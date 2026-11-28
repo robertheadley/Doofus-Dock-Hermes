@@ -173,12 +173,32 @@
     {
       "kind": "isolated_test_gateway",
       "model": null,
-      "note": "Gateway PID 32964 matches gateway_state.json in the isolated HermesNative-Delivery-Test-20261128-0128 profile; active_agents=0 and no active work. Leave running to preserve the successful session for cold restart/resume acceptance.",
-      "observed_at": "2026-11-28T01:42:55Z",
+      "note": "Reconciled from the isolated profile gateway_state.json: prior PID 21008 is no longer current or present; PID 28652 was gracefully stopped before the dedicated-key restart.",
+      "observed_at": "2026-11-28T21:21:14Z",
+      "pid": 21008,
+      "process_id": "hermesnative-livecoding-gateway-21008",
+      "provider": "codex",
+      "state": "stopped"
+    },
+    {
+      "kind": "isolated_test_gateway",
+      "model": null,
+      "note": "Started only for the disposable delivery-test profile with the OpenRouter key inherited through process environment; state file reports running, active_agents=0, active_work=null. No credential value recorded.",
+      "observed_at": "2026-11-28T21:21:17Z",
+      "pid": 32380,
+      "process_id": "hermesnative-livecoding-gateway-32380",
+      "provider": "codex",
+      "state": "running"
+    },
+    {
+      "kind": "isolated_test_gateway",
+      "model": null,
+      "note": "Reconciled from the exact isolated profile's gateway_state.json, which now names PID 21008; Windows process table confirms PID 32964 is absent. PID 21008 is the current live profile Gateway.",
+      "observed_at": "2026-11-28T20:53:01Z",
       "pid": 32964,
       "process_id": "hermesnative-livecoding-gateway-32964",
       "provider": "codex",
-      "state": "running"
+      "state": "stopped"
     },
     {
       "kind": "isolated_test_gateway",
@@ -859,32 +879,68 @@
     {
       "change_type": "modified",
       "owner": "unattributed_preexisting",
+      "path": ".doofus/events.jsonl",
+      "status": "M "
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
+      "path": ".doofus/handoff.json",
+      "status": "M "
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-skills-loaded-2026-11-28T21-07-34-832Z.json",
+      "status": "A "
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-skills-loaded-2026-11-28T21-07-34-832Z.png",
+      "status": "A "
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/docs/AGENT_AUTOMATION.md",
+      "status": "M "
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
       "path": "apps/hermes-native/docs/BACKLOG.md",
-      "status": " M"
+      "status": "M "
     },
     {
       "change_type": "modified",
       "owner": "unattributed_preexisting",
       "path": "apps/hermes-native/docs/CHANGELOG.agent.md",
-      "status": " M"
+      "status": "M "
     },
     {
       "change_type": "modified",
       "owner": "unattributed_preexisting",
       "path": "apps/hermes-native/docs/DELIVERY_OBJECTIVE.md",
-      "status": " M"
+      "status": "M "
     },
     {
       "change_type": "modified",
       "owner": "unattributed_preexisting",
       "path": "apps/hermes-native/docs/EXECUTION_LOGS.md",
-      "status": " M"
+      "status": "M "
     },
     {
       "change_type": "modified",
       "owner": "unattributed_preexisting",
       "path": "apps/hermes-native/docs/PLAN.md",
-      "status": " M"
+      "status": "M "
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/src/app.rs",
+      "status": "M "
     },
     {
       "change_type": "untracked",
@@ -1129,18 +1185,6 @@
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-resume-after-2026-11-28T01-42Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-resume-result-2026-11-28T01-42Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
       "path": "apps/hermes-native/artifacts/agent-ui/live-coding-session-readback-20261125.json",
       "status": "??"
     },
@@ -1220,6 +1264,42 @@
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
       "path": "apps/hermes-native/artifacts/agent-ui/live-session-resumed-after-scope-merge-20261125.png",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-2026-11-28T01-55Z.json",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-2026-11-28T01-55Z.png",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-2026-11-28T01-58Z.json",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-2026-11-28T01-58Z.png",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-result-2026-11-28T01-55Z.json",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-result-2026-11-28T01-58Z.json",
       "status": "??"
     },
     {
@@ -1908,14 +1988,14 @@
     }
   ],
   "checkpoint": {
-    "command": "node --input-type=module (headless HermesPage attach, accessible session click, state/tree readback, screenshot)",
+    "command": null,
     "evidence": [
-      "apps/hermes-native/artifacts/agent-ui/live-coding-resume-result-2026-11-28T01-42Z.json#outcome",
-      "apps/hermes-native/docs/PLAN.md#Working revision 399"
+      "apps/hermes-native/src/app.rs#automation_state_exposes_capability_load_diagnostics_without_remote_origin_secrets",
+      "apps/hermes-native/artifacts/agent-ui/live-skills-loaded-2026-11-28T21-07-34-832Z.json#screenshot_sha256"
     ],
     "state": "in_progress",
-    "summary": "A fresh Hermes Native process reconnected and resumed the completed nine-message coding session without replaying a prompt. The same session ID appeared in two sidebar rows immediately after resume; a subsequent fresh process showed one before resuming, so cause is unresolved. The isolated Gateway remained running; true Gateway cold restart remains untested.",
-    "verified_at": "2026-11-28T20:41:04Z"
+    "summary": "Live native Skills/Toolsets inventory is verified (38 Skills, no load error) with screenshot evidence and sanitized metadata. Dedicated OpenRouter credential is available in the local Hermes env and was inherited only by the disposable Gateway (PID 32380); no model request was made because fresh-session model options remain loading and the session list is ambiguous. Diagnostics test and automation build pass.",
+    "verified_at": "2026-11-28T21:30:19Z"
   },
   "completed_subtasks": [
     "hermes-par-0017",
@@ -2011,7 +2091,7 @@
   ],
   "created_at": "2026-11-17T01:04:31Z",
   "current_owner": {
-    "lease_expires_at": "2026-11-28T21:41:04Z",
+    "lease_expires_at": "2026-11-28T22:30:19Z",
     "lease_id": "d2bef172-5f0f-4002-a8f5-8fcabdf1faa4",
     "model": null,
     "ownership_state": "active",
@@ -4382,9 +4462,9 @@
       "state": "failed"
     }
   ],
-  "last_event_id": "aa4a52af-24dd-4038-9e30-946fb8211443",
+  "last_event_id": "skills-model-options-open-checkpoint-20261128T212717Z",
   "last_operation": {
-    "request_id": "aa4a52af-24dd-4038-9e30-946fb8211443",
+    "request_id": "skills-model-options-open-checkpoint-20261128T212717Z",
     "state": "committed",
     "type": "task.checkpointed"
   },
@@ -4420,7 +4500,7 @@
     "provider": "codex"
   },
   "project_id": "doofus-dock-hermes",
-  "recommended_next_action": "Trace the repeated same-ID session row through ownership/profile merging and confirm whether the duplicate persists after frames settle; then cold-restart the isolated Gateway and repeat recovery, followed by live Skills/plugins and packaging checks.",
+  "recommended_next_action": "Trace authenticated profile-scoped /api/model/options and UI response correlation; diagnose duplicate session row identity; then make one minimal DeepSeek Flash request and one harmless Skill invocation through the UI. Continue plugin/MCP, cold Gateway restart, packaging, and source-paired acceptance.",
   "remaining_subtasks": [
     "hermes-native-project",
     "hermes-native-ui-parity",
@@ -4837,27 +4917,51 @@
   ],
   "repository": {
     "branch": "main",
-    "change_fingerprint": "485a7d86862547fcc6051bccbc5ea216649ba542647b5403ffb25a8e4f9e0a5e",
+    "change_fingerprint": "69de752d4f6c277a5bd49d7c860da2af220344447dd1cedfb4e340f97d729ddf",
     "changed_files": [
       {
+        "path": ".doofus/events.jsonl",
+        "status": "M "
+      },
+      {
+        "path": ".doofus/handoff.json",
+        "status": "M "
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/live-skills-loaded-2026-11-28T21-07-34-832Z.json",
+        "status": "A "
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/live-skills-loaded-2026-11-28T21-07-34-832Z.png",
+        "status": "A "
+      },
+      {
+        "path": "apps/hermes-native/docs/AGENT_AUTOMATION.md",
+        "status": "M "
+      },
+      {
         "path": "apps/hermes-native/docs/BACKLOG.md",
-        "status": " M"
+        "status": "M "
       },
       {
         "path": "apps/hermes-native/docs/CHANGELOG.agent.md",
-        "status": " M"
+        "status": "M "
       },
       {
         "path": "apps/hermes-native/docs/DELIVERY_OBJECTIVE.md",
-        "status": " M"
+        "status": "M "
       },
       {
         "path": "apps/hermes-native/docs/EXECUTION_LOGS.md",
-        "status": " M"
+        "status": "M "
       },
       {
         "path": "apps/hermes-native/docs/PLAN.md",
-        "status": " M"
+        "status": "M "
+      },
+      {
+        "path": "apps/hermes-native/src/app.rs",
+        "status": "M "
       },
       {
         "path": "apps/hermes-native/artifacts/agent-ui/existing-session-model-after-readback-2026-11-27.json",
@@ -5020,14 +5124,6 @@
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-resume-after-2026-11-28T01-42Z.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-resume-result-2026-11-28T01-42Z.json",
-        "status": "??"
-      },
-      {
         "path": "apps/hermes-native/artifacts/agent-ui/live-coding-session-readback-20261125.json",
         "status": "??"
       },
@@ -5081,6 +5177,30 @@
       },
       {
         "path": "apps/hermes-native/artifacts/agent-ui/live-session-resumed-after-scope-merge-20261125.png",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-2026-11-28T01-55Z.json",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-2026-11-28T01-55Z.png",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-2026-11-28T01-58Z.json",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-2026-11-28T01-58Z.png",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-result-2026-11-28T01-55Z.json",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-result-2026-11-28T01-58Z.json",
         "status": "??"
       },
       {
@@ -5540,14 +5660,14 @@
         "status": "??"
       }
     ],
-    "head_commit": "6b41dd322821cf390bfd0b248056e2b155011ea0",
+    "head_commit": "f76c6b8af878e555c1b26466d75aad1c11f72216",
     "repository_identity": "https://github.com/robertheadley/Doofus-Dock-Hermes.git",
     "worktree_id": "1322166886f6d3be0108b6ae"
   },
-  "revision": 1207,
+  "revision": 1215,
   "schema_version": 1,
   "scope_task_id": "hermes-native-project",
-  "state_revision": 1207,
+  "state_revision": 1215,
   "task_description": "Deliver a first usable native Hermes agent-workflow UI on DoofusDock against pinned downloaded source 8783054ef6cbafd86f10892241436862c1171a66, covering model/provider connection, chat and prompt lifecycle, tools, skills, plugins/MCP and required supporting context/attachments. Visual polish and unrelated Desktop administration are deferred.",
   "task_id": "hermes-par-0263",
   "task_ledger_revision": 201,
@@ -8021,9 +8141,19 @@
       "command": "fresh app-process reconnect and stored-session resume",
       "result": "PARTIAL PASS: same runtime session and 9 messages restored; no pending submission/uncertainty/approval/clarification; duplicate same-ID sidebar row labels observed; Gateway cold restart not exercised.",
       "timestamp": "2026-11-28T20:41:04Z"
+    },
+    {
+      "command": "live native Skills inventory load diagnosis",
+      "result": "GAP: Gateway connected; UI Skills controls visible; Loading capabilities persisted 20s; CLI listed 38 built-ins; unauthenticated API read returned 401 at 127.0.0.1:57287; black delayed screenshot excluded.",
+      "timestamp": "2026-11-28T20:54:50Z"
+    },
+    {
+      "command": "cargo test -p hermes-native --features agent-automation automation_state_exposes_capability_load_diagnostics_without_remote_origin_secrets",
+      "result": "PASS: focused diagnostics regression 1/1; cargo build -p hermes-native --features agent-automation --bin hermes-automation passed. Live Skills screen reports 38 Skills and loaded Toolsets; no model request submitted.",
+      "timestamp": "2026-11-28T21:30:19Z"
     }
   ],
   "uncertain_operations": [],
   "unresolved_questions": [],
-  "updated_at": "2026-11-28T20:41:04Z"
+  "updated_at": "2026-11-28T21:30:19Z"
 }

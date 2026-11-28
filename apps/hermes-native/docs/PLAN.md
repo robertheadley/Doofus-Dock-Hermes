@@ -2489,3 +2489,44 @@ Immediately after the resume, the active app reported two session rows with the 
 Validation: restarted the Hermes Native child process three times without submitting a prompt; each reconnect reached the isolated Gateway; the resume returned the same runtime session and nine-message transcript. A read-only fresh-process check showed one sidebar row before resume; the resume capture recorded duplicate row labels.
 
 Next: trace the session-list merge/update path to explain the same-ID duplicate and add a focused regression if the behavior is incorrect. Then restart the isolated Gateway and verify resume again without prompt replay.
+
+
+## Working revision 400 — live Skills inventory loading gap (2026-11-28)
+
+A headless Hermes Native process connected to the isolated Gateway and navigated through Capabilities → Skills. The Skills controls were accessible, but the content remained at “Loading capabilities…” after 20 seconds. The same isolated Hermes profile's CLI returned 38 enabled built-in skills, so data exists on the Hermes side; native UI inventory loading is not yet verified. No prompt or state-changing skill action was issued. The 01:55 UI capture shows the loading panel; a later screenshot call returned a black image and is explicitly excluded as visual evidence. Evidence: `apps/hermes-native/artifacts/agent-ui/live-skills-hub-2026-11-28T01-55Z.png` and sanitized `apps/hermes-native/artifacts/agent-ui/live-skills-hub-result-2026-11-28T01-58Z.json`.
+
+This is a live integration gap, not a missing-data conclusion. The current evidence does not yet isolate whether the native ticketed HTTP request, Gateway response, or UI event ownership is responsible.
+
+Validation: connected state confirmed before navigation; `hermes skills list` against the same disposable profile listed 38 built-ins; the app's loading label persisted through the bounded 20-second poll; no prompt was submitted.
+
+Next: trace `load_capabilities_http`/native ticket issuance and the correlated `CapabilitiesLoaded` event for the current profile and connection, expose sanitized pending/error diagnostics if needed, then verify the installed list renders and one harmless skill can be selected and invoked.
+
+
+## Working revision 401 — identify protected Skills API listener (2026-11-28)
+
+A read-only unauthenticated `GET /api/skills` to the isolated Gateway's loopback listener returned HTTP 401, while the adjacent listener did not answer that HTTP route. This established the protected API socket but did not prove which port Hermes Native resolved or whether the app minted its one-use ticket.
+
+Validation: isolated Gateway state and listening sockets were read; only loopback port numbers and HTTP status codes were recorded. No credential or request body was sent.
+
+Next: expose redacted capability loading state, resolve the app's API origin, and verify the ticketed inventory read in the live UI.
+
+## Working revision 402 — live Skills and Toolsets inventory read (2026-11-28)
+
+The rebuilt Hermes Native binary connected to the isolated profile and rendered Capabilities → Skills. Its diagnostics reported a loopback API origin, no pending/error state, `installed_skills_loaded=true`, 38 installed Skills, and `toolsets_loaded=true`; an unauthenticated request to the resolved API port returned the expected 401. The screenshot shows the populated inventory at 1440×900 and was visually checked. Screenshot and protocol sidecar: `apps/hermes-native/artifacts/agent-ui/live-skills-loaded-2026-11-28T21-07-34-832Z.png` and `.json`.
+
+The dedicated OpenRouter key was found in the local Hermes `.env` and passed only through the environment of the disposable Gateway process. No model request was made: the fresh-session model selection remained loading, and an exact accessible-name click did not resolve to its currently rendered button. Skill selection/invocation, the OpenRouter model turn, duplicate same-ID session rows, packaged behavior, and source-paired acceptance remain open.
+
+Validation: `cargo test -p hermes-native --features agent-automation automation_state_exposes_capability_load_diagnostics_without_remote_origin_secrets` passed 1/1; `cargo build -p hermes-native --features agent-automation --bin hermes-automation` passed; connected live UI reported 38 Skills and loaded Toolsets; screenshot PNG/hash/sidecar were produced by the atomic artifact capture and visually reviewed.
+
+Next: fix/verify fresh-session model-option loading with the isolated key, invoke one harmless Skill through chat, then diagnose the duplicate session rows and continue connector/plugin, cold restart, and package acceptance.
+
+
+## Working revision 403 — dedicated OpenRouter key available, fresh model options unresolved (2026-11-28)
+
+A nonempty `OPENROUTER_API_KEY` entry was detected in the local Hermes `.env` without reading its value into output or artifacts. The old isolated Gateway was stopped with the profile-scoped Hermes command; the replacement Gateway (PID 32380) inherited the key only through process environment. Hermes Native reconnected and the Skills inventory again loaded 38 Skills. No provider request was made.
+
+A fresh new-session view remained in `new_chat_model_selection.status=loading` after a 12-second wait. Opening the picker showed only “Use Hermes default” and “Add custom model…”, without a selected provider/model. The existing session list also exposes the same stored session under `default` and `local` profile labels; later UI setup produced two default rows, so selecting a unique test session was not safe. No prompt was submitted.
+
+Validation: isolated Gateway status was running with no active work; the headless app connected; the model picker remained unresolved. A launch attempt missing the pinned Hermes CLI path failed closed before a provider request; the corrected process launch succeeded. The user key value remains outside the repository.
+
+Next: inspect the profile-scoped `/api/model/options` request/response and UI pending correlation; resolve the duplicate profile/session row merge and test session identity before submitting a minimal no-tool DeepSeek Flash prompt.

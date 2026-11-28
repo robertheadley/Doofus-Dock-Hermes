@@ -50618,6 +50618,49 @@ mod tests {
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
     }
 
+    #[cfg(feature = "agent-automation")]
+    #[test]
+    fn automation_state_exposes_capability_load_diagnostics_without_remote_origin_secrets() {
+        let (mut app, profile_dir) = isolated_app();
+        app.capabilities_pending = true;
+        app.gateway_endpoint = Some(GatewayEndpoint {
+            profile_id: "diagnostic-profile".into(),
+            instance_id: "diagnostic-instance".into(),
+            authority_epoch: 1,
+            runtime_protocol: 1,
+            api_origin: "https://user:secret@gateway.example.test:8443/private?token=remote-token"
+                .into(),
+            capabilities: Vec::new(),
+            control_home: None,
+            remote_auth: None,
+        });
+
+        let capabilities = &app.automation_state()["capabilities"];
+        assert_eq!(capabilities["load_pending"], true);
+        assert_eq!(capabilities["load_error"], serde_json::Value::Null);
+        assert_eq!(capabilities["installed_skills_loaded"], false);
+        assert_eq!(
+            capabilities["installed_skill_count"],
+            serde_json::Value::Null
+        );
+        assert_eq!(capabilities["toolsets_loaded"], false);
+        assert_eq!(capabilities["toolset_count"], serde_json::Value::Null);
+        assert_eq!(capabilities["gateway_api"]["origin_class"], "remote");
+        assert_eq!(capabilities["gateway_api"]["port"], serde_json::Value::Null);
+        assert_eq!(capabilities["gateway_api"]["runtime_protocol"], 1);
+        let encoded = serde_json::to_string(capabilities).unwrap();
+        for private in [
+            "user:secret",
+            "gateway.example.test",
+            "/private",
+            "remote-token",
+        ] {
+            assert!(!encoded.contains(private));
+        }
+
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
     #[test]
     fn profile_main_model_settings_confirm_before_saving_and_keep_chat_overrides_separate() {
         let (mut native, profile_dir) = isolated_app();
@@ -74631,22 +74674,31 @@ impl HermesNativeApp {
         } else {
             "unavailable"
         };
-        let mut state = serde_json::json!({
-            "route": self.current_route_path(),
-            "route_title": self.route.title(),
-            "native_window": {
-                "id": self.native_window_id,
-                "pending_open_requests": self.native_window_launch_count(),
-                "child_readiness_pending": self.child_window_readiness.as_ref().is_some_and(|state| !state.sent),
-                "native_launch_enabled": self.allow_native_window_launch,
-            },
-            "peer_session_sync": {
-                "enabled": self.session_peer_sync.is_some(),
-                "error": self.session_peer_sync_error,
-            },
-            "capabilities": {
+        let gateway_api_diagnostics = self.gateway_endpoint.as_ref().map(|endpoint| {
+            let loopback = endpoint.uses_local_loopback_gateway();
+            let port = if loopback {
+                url::Url::parse(&endpoint.api_origin)
+                    .ok()
+                    .and_then(|url| url.port_or_known_default())
+            } else {
+                None
+            };
+            serde_json::json!({
+                "origin_class": if loopback { "loopback" } else { "remote" },
+                "port": port,
+                "runtime_protocol": endpoint.runtime_protocol,
+            })
+        });
+        let capabilities_state = serde_json::json!({
                 "tab": self.capabilities_tab.as_str(),
                 "query": self.capabilities_query,
+                "load_pending": self.capabilities_pending,
+                "load_error": self.capabilities_error.as_deref(),
+                "installed_skills_loaded": self.skills.is_some(),
+                "installed_skill_count": self.skills.as_ref().map(Vec::len),
+                "toolsets_loaded": self.toolsets.is_some(),
+                "toolset_count": self.toolsets.as_ref().map(Vec::len),
+                "gateway_api": gateway_api_diagnostics,
                 "plugin_catalog_pending": self.plugin_catalog_pending,
                 "plugin_catalog_error": self.plugin_catalog_error,
                 "plugin_catalog_entry_count": self.plugin_catalog.as_ref().map(Vec::len),
@@ -74703,7 +74755,21 @@ impl HermesNativeApp {
                 "mcp_servers_pending": self.mcp_servers_pending,
                 "mcp_servers_error": self.mcp_servers_error,
                 "mcp_servers_count": self.mcp_servers.as_ref().map(|value| value.servers.len()),
+        });
+        let mut state = serde_json::json!({
+            "route": self.current_route_path(),
+            "route_title": self.route.title(),
+            "native_window": {
+                "id": self.native_window_id,
+                "pending_open_requests": self.native_window_launch_count(),
+                "child_readiness_pending": self.child_window_readiness.as_ref().is_some_and(|state| !state.sent),
+                "native_launch_enabled": self.allow_native_window_launch,
             },
+            "peer_session_sync": {
+                "enabled": self.session_peer_sync.is_some(),
+                "error": self.session_peer_sync_error,
+            },
+            "capabilities": capabilities_state,
             "interface_mode": mode,
             "layout_profile": self.workspace.active_profile(),
             "layout_revision": layout.revision,

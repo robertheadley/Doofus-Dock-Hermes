@@ -4029,3 +4029,63 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** Resume completed within the bounded 45-second acceptance window; not used as an ETA sample.
 - **risks:** Gateway cold restart remains untested; the duplicate row may be a UI cache/ownership issue and is not yet understood.
 - **follow_up:** Trace same-ID session list merge/update, add regression coverage if appropriate, then cold-restart the isolated Gateway and repeat resume.
+
+
+- **id:** hermes-native-live-skills-panel-load-20261128T205023Z
+- **timestamp:** 2026-11-28T20:50:23Z
+- **what:** Recorded the native Skills panel's live loading gap and same-profile CLI inventory evidence.
+- **why:** Skills discovery and invocation are required for the usable agent-workflow release.
+- **components:** Capabilities > Skills, native Gateway HTTP/ticket read path, live acceptance artifacts and release docs.
+- **type:** Partial live integration acceptance.
+- **validation:** Isolated Gateway connected; Skills controls reachable; “Loading capabilities…” persisted for 20 seconds; same profile's CLI listed 38 enabled built-in Skills; no prompt or mutation issued; 01:55 screenshot reviewed.
+- **performance:** Loading did not settle within the 20-second bounded observation; no throughput estimate.
+- **risks:** Root cause may be ticket issuance, backend response, or event ownership; the 01:58 delayed screenshot was black and excluded as visual proof.
+- **follow_up:** Trace the ticketed profile read and correlated `CapabilitiesLoaded` event, then verify inventory and a harmless skill invocation in native chat.
+
+
+- **id:** hermes-native-skills-api-port-probe-20261128T205313Z
+- **timestamp:** 2026-11-28T20:53:13Z
+- **what:** Confirmed which loopback port hosts the isolated Gateway Skills API and recorded the unauthenticated response.
+- **why:** The native Skills panel remained loading while CLI inventory data was available.
+- **components:** Local Gateway API diagnostics and Skills load follow-up.
+- **type:** Read-only runtime diagnosis.
+- **validation:** Exact isolated profile state identified PID 21008; its listener on 57287 returned HTTP 401 to unauthenticated `GET /api/skills`; adjacent port 57288 did not answer.
+- **performance:** Three-second bounded probe.
+- **risks:** The probe did not test the app's resolved origin or valid ticket.
+- **follow_up:** Trace endpoint and ticket resolution in Hermes Native and verify an authenticated Skills response.
+
+
+- **id:** hermes-native-live-skills-load-and-openrouter-key-20261128T211931Z
+- **timestamp:** 2026-11-28T21:19:31Z
+- **what:** Added sanitized capability-load state and recorded the live Skills/Toolsets inventory read.
+- **why:** Agent workflow needs observable capability discovery, and the earlier loading report did not identify whether the app resolved the protected Gateway API.
+- **components:** Hermes Native automation diagnostics, Capabilities > Skills, isolated Gateway, agent automation docs and live evidence.
+- **type:** Diagnostic observability and live integration verification.
+- **validation:** Focused diagnostics regression 1/1 and automation binary build passed. Headless UI reported connected, 38 Skills loaded, Toolsets loaded, and no load error; 1440×900 screenshot and sidecar were captured and visually reviewed.
+- **performance:** Live load completed within the bounded navigation run; no stable latency benchmark was collected.
+- **risks:** Inventory read does not prove a Skill can be invoked. Fresh-session model options remain loading, the key has not been exercised in a model request, and duplicate same-ID session rows remain unresolved.
+- **follow_up:** Repair model-option loading, send a minimal authorized OpenRouter turn and invoke one harmless Skill; investigate session-row merge provenance, then continue plugin, recovery and package acceptance.
+
+
+- **id:** hermes-native-openrouter-key-and-model-picker-diagnostic-20261128T212550Z
+- **timestamp:** 2026-11-28T21:25:50Z
+- **what:** Made the dedicated OpenRouter key available only to the isolated Gateway process and inspected new-session model selection.
+- **why:** The operator created a key for this project and authorized DeepSeek Flash/OpenRouter testing.
+- **components:** Isolated Hermes profile, model-selection UI, local env-based credential handling, task/process records.
+- **type:** Credential availability and read-only UI diagnosis.
+- **validation:** Profile-specific Gateway restart reached running state with zero active agents; Hermes Native reconnected; no credential value was printed; no model prompt was submitted. Picker remained loading and exposed no model options.
+- **performance:** Picker remained loading for at least 12 seconds; no response latency was measured.
+- **risks:** The new key has not been validated by a model response. Duplicate session rows made unique-session selection unsafe.
+- **follow_up:** Diagnose authenticated `/api/model/options` handling, repair session-row merge/identity, then submit one minimal no-tool DeepSeek Flash prompt and invoke one harmless Skill.
+
+
+- **id:** sanitize-live-skills-sidecar-local-paths-20261128T212717Z
+- **timestamp:** 2026-11-28T21:27:17Z
+- **what:** Replaced machine-specific absolute paths in live screenshot metadata with a disposable-profile label.
+- **why:** Keep user-local directory details out of the published artifact while retaining reproducible route and image-hash evidence.
+- **components:** Live Skills screenshot sidecar and evidence journal.
+- **type:** Evidence redaction.
+- **validation:** JSON schema parse and four-path redaction check passed; image SHA-256 remained unchanged.
+- **performance:** No runtime impact.
+- **risks:** None known; the image itself still visually shows the native UI as captured.
+- **follow_up:** Keep future evidence sidecars free of local absolute paths.
