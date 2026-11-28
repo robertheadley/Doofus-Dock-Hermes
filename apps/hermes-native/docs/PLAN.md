@@ -2477,4 +2477,15 @@ The run used an isolated temporary profile and project; the installed Hermes pro
 
 Validation: `cargo build --locked -p hermes-native --bins --features agent-automation` passed; the live acceptance reported `coding_assignment_passed`; the fixture unit suite passed 4/4; transcript and changed-file readback showed only `calc.py`; screenshots were visually inspected.
 
-Next: exercise a cold restart/resume, then complete live Skill/plugin/MCP workflows and package/cold-launch acceptance.
+Next: diagnose the duplicate same-ID sidebar rows observed after resume; then verify a cold Gateway restart, continue live Skill/plugin/MCP workflows, and package/cold-launch acceptance.
+
+
+## Working revision 399 — app-process session resume and duplicate-row follow-up (2026-11-28)
+
+A fresh Hermes Native automation process reconnected to the same isolated Gateway, opened the stored coding session, and restored its complete nine-message transcript without replaying a prompt. The selected runtime session ID matched the prior run, with submission pending/uncertain false and no approval or clarification pending. The Gateway process remained running, so this is an app-process restart check, not a cold Gateway restart.
+
+Immediately after the resume, the active app reported two session rows with the same title and session ID; one accessible name included `profile default` while the other omitted the profile. The duplicate was visible in the after-resume capture. On a subsequent fresh app process, the list returned to one row before resuming. The precise cause and whether the duplicate can affect other profiles remain unresolved, so recovery acceptance is partial. Sanitized readback: `artifacts/agent-ui/live-coding-resume-result-2026-11-28T01-42Z.json`; screenshot: `apps/hermes-native/artifacts/agent-ui/live-coding-resume-after-2026-11-28T01-42Z.png`.
+
+Validation: restarted the Hermes Native child process three times without submitting a prompt; each reconnect reached the isolated Gateway; the resume returned the same runtime session and nine-message transcript. A read-only fresh-process check showed one sidebar row before resume; the resume capture recorded duplicate row labels.
+
+Next: trace the session-list merge/update path to explain the same-ID duplicate and add a focused regression if the behavior is incorrect. Then restart the isolated Gateway and verify resume again without prompt replay.

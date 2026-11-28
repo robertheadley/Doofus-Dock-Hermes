@@ -4017,3 +4017,15 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** Live acceptance took about 34 seconds after the Gateway was ready; not used as a delivery-time estimate.
 - **risks:** Only a single repeated fixture scenario; provider breadth, cold restart/resume, Skills/plugins/MCP, packaged Windows, and source-paired acceptance remain open. Secret value is not included in artifacts or repository text.
 - **follow_up:** Test cold restart/resume without duplicate submission; then complete one live Skill, Agent Plugin and MCP workflow and package/cold-launch acceptance.
+
+
+- **id:** hermes-native-app-restart-resume-20261128T015115Z
+- **timestamp:** 2026-11-28T01:51:15Z
+- **what:** Verified app-process reconnect and stored-session resume through Hermes Native; preserved transcript and no-prompt-replay evidence; recorded a duplicate same-ID sidebar row issue.
+- **why:** The first live coding gate now needs restart/recovery evidence before it can be considered reliable.
+- **components:** Session resume, isolated Gateway reconnect, headless UI automation, release acceptance records and screenshot evidence.
+- **type:** Partial live recovery acceptance.
+- **validation:** Fresh app process reconnected to the isolated Gateway; existing runtime ID and all 9 messages restored; prompt/uncertainty/approval/clarification state clear; duplicate row labels observed after resume; one row appeared before resume in a subsequent fresh process.
+- **performance:** Resume completed within the bounded 45-second acceptance window; not used as an ETA sample.
+- **risks:** Gateway cold restart remains untested; the duplicate row may be a UI cache/ownership issue and is not yet understood.
+- **follow_up:** Trace same-ID session list merge/update, add regression coverage if appropriate, then cold-restart the isolated Gateway and repeat resume.

@@ -1,0 +1,18 @@
+{
+  "outcome": "existing_session_resumed_after_fresh_native_process",
+  "gateway_state": "connected",
+  "session_count": 2,
+  "active_runtime_session_id": "local-2a1ef5f38cff03dfb75bdae6e6a5d9e305c8c662074400d9e3a44eeb5f1076c1",
+  "transcript_message_count": 9,
+  "submission_pending": false,
+  "submission_uncertain": false,
+  "approval_pending_count": 0,
+  "clarify_pending_count": 0,
+  "screenshot_path": "apps/hermes-native/artifacts/agent-ui/live-coding-resume-after-2026-11-28T01-42Z.png",
+  "gateway_session_count_before_resume": 1,
+  "gateway_session_count_after_resume": 2,
+  "same_session_id_appeared_twice_after_resume": true,
+  "next_fresh_process_before_resume_session_count": 1,
+  "no_prompt_replayed": true,
+  "limitation": "The transcript resumed after a fresh Hermes Native process, but the same session ID appeared twice in the active session list immediately after resume. A later fresh process showed one row before resume; cause remains under investigation. Gateway itself was not restarted."
+}

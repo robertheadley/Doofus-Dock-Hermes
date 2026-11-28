@@ -2,7 +2,7 @@
 
 1. **Live model response — passed for the coding gate:** two isolated OpenRouter DeepSeek Flash coding runs completed through Hermes Native. Broader provider reliability and existing-session model switching remain open.
 2. **Tool workflow — coding gate passed twice:** the latest run used Hermes tools to patch only the isolated `calc.py`, preserved `test_calc.py`, passed all four tests, and returned an accurate summary. Cold restart/resume and repeatability remain open.
-3. **Approval/clarification, stop/recovery, and session resume:** exercise the existing UI actions against live runtime events; acceptance requires correct owner scoping and no duplicate prompt admission.
+3. **Approval/clarification, stop/recovery, and session resume — partial:** a fresh Hermes Native process restored the same nine-message transcript without prompt replay. Same-ID duplicate sidebar rows appeared immediately after resume; cold Gateway restart and clean session-list recovery remain open.
 4. **Project context and artifacts:** verify working directory, file/image attachment handling, terminal/file/artifact access in the same workflow.
 5. **Reliability/release:** restart and resume, isolate two concurrent sessions, then package and launch the Windows executable.
 
