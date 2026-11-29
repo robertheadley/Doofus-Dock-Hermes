@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "kind": "hermes_native_portable_package_ui_smoke",
+  "run_id": "2878b05c-abf6-44fe-b624-52af21d6624f",
+  "captured_at_utc": "2026-11-29T21:53:12.496Z",
+  "status": "failed",
+  "source_commit": "e0eef31021c8d7e61a250bfea2f48fb885625705",
+  "hermes_source": "8783054ef6cbafd86f10892241436862c1171a66",
+  "doofusdock_source": "197d1ffdcc18b8667aafbf64718fdc1b94276253",
+  "package_directory_name": "HermesNative-Package-Acceptance-20261129-e0eef310",
+  "gateway_disabled": true,
+  "package_files": [
+    {
+      "path": "hermes-native.exe",
+      "bytes": 34578944,
+      "sha256": "5737825f80c7a7e7a01a459c2cd6595b6e9db4ff61224954a775ed27d3252e4d"
+    },
+    {
+      "path": "hermes-automation.exe",
+      "bytes": 43525632,
+      "sha256": "235c4bfe260acd8b7857ac24300ca9554229a7b18b517a33c328cd473274afed"
+    },
+    {
+      "path": "pdfium-8125.dll",
+      "bytes": 7586816,
+      "sha256": "4b0dec92555d69437bef0df37be630181ab3e83a6823ca264ede355a4f2ef994"
+    },
+    {
+      "path": "agent/hermes-page.mjs",
+      "bytes": 20725,
+      "sha256": "b49a22d3370d12965707dc10f291e4146fbbaa1072432984e92c065805fa5942"
+    }
+  ],
+  "navigation": [
+    {
+      "control": "startup",
+      "route": "/",
+      "title": "New session",
+      "capability_tab": "skills",
+      "visible_enabled_controls": 30
+    },
+    {
+      "control": "Settings",
+      "route": "/settings",
+      "title": "Settings",
+      "capability_tab": "skills",
+      "visible_enabled_controls": 37
+    },
+    {
+      "control": "Capabilities",
+      "route": "/capabilities",
+      "title": "Capabilities",
+      "capability_tab": "skills",
+      "visible_enabled_controls": 35
+    },
+    {
+      "control": "Skills",
+      "route": "/capabilities",
+      "title": "Capabilities",
+      "capability_tab": "skills",
+      "visible_enabled_controls": 35
+    },
+    {
+      "control": "Plugins",
+      "route": "/capabilities",
+      "title": "Capabilities",
+      "capability_tab": "plugins",
+      "visible_enabled_controls": 37
+    }
+  ],
+  "screenshot": null,
+  "limitations": [
+    "Headless/off-screen package interaction; no live Gateway, provider call, or physical display acceptance."
+  ],
+  "error": "HermesAgentError: UI Automation tree query exceeded its 8-second limit"
+}

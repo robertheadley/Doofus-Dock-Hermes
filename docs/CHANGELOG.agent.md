@@ -5954,3 +5954,27 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: Not measured.
 - risks: GitHub Actions remains unverified pending `DOOFUSDOCK_READ_KEY`; packaged Hermes was not rebuilt; A2UI controls remain disabled pending permission routing.
 - follow_up: Continue the A2UI interaction and authorization slice; configure private source read access before claiming scheduled CI is active.
+## Portable package UI acceptance — 2026-11-29T21:43:50Z
+
+- id: hermes-native-package-ui-smoke-e0eef310-20261129
+- timestamp: 2026-11-29T21:43:50Z
+- what: Added a reusable headless package UI smoke runner and verified a fresh Windows x64 package from main commit `e0eef31021c8d7e61a250bfea2f48fb885625705` against Hermes source `8783054ef6cbafd86f10892241436862c1171a66` and DoofusDock `197d1ffdcc18b8667aafbf64718fdc1b94276253`. The package opened Home, Settings, Capabilities, Skills, Plugins, Connectors, Toolsets, Messaging, Artifacts and Scheduled jobs with readback of every route or tab.
+- why: The older package receipt covered a prior main revision and only Settings; the current delivery gate needs direct evidence from the latest packaged binaries.
+- components: Hermes Native package build, native automation helper, HermesPage acceptance runner, release status documentation.
+- type: package acceptance and automation
+- validation: Release build passed; four package payload lengths and SHA-256 values matched `PACKAGE.json`; off-screen packaged helper completed ten route/tab readbacks with Gateway isolated and zero sessions; receipt `apps/hermes-native/artifacts/agent-ui/portable-package-ui-smoke-e0eef310-2026-11-29T21-38-03-443Z.json` passed; `node --check`, `git diff --check`, and task ledger validation passed.
+- performance: Cargo release build completed in 8m55s; no before/after benchmark was performed.
+- risks: No Gateway/provider call, approval/recovery, restart through the packaged app, or physical display behavior was tested. The package remains in a dedicated system-temp directory and is not a signed installer.
+- follow_up: Run the package-backed isolated Gateway and live coding assignment when a usable OpenRouter credential is available; continue prompt lifecycle and concurrent-session acceptance.
+## Packaged client acceptance refinement — 2026-11-29T22:00:43Z
+
+- id: hermes-native-package-bundled-client-smoke-e0eef310-20261129
+- timestamp: 2026-11-29T22:00:43Z
+- what: Changed the portable package smoke runner to load the package-bundled `agent/hermes-page.mjs`, verify route/tab state directly after each action, and visit the dense Plugins tab last. The current `main` package passed all 11 route/tab states with four matching file hashes and an isolated Gateway.
+- why: Running the source-tree client was weaker evidence for a portable package, and the packaged client exposed the UI Automation tree's 8-second bound on the dense Plugins screen.
+- components: Portable package acceptance runner, shipped HermesPage client, acceptance README, delivery status.
+- type: acceptance improvement and failure-path hardening
+- validation: Bundled-client package smoke passed; all package manifest hashes matched; source pin metadata matched `e0eef310`/Hermes `8783054`/DoofusDock `197d1ff`; Gateway stayed isolated with zero sessions; `node --check`, ledger validation and `git diff --check` passed.
+- performance: Runner completed in under 10 seconds after the package had been built; no performance benchmark was run.
+- risks: Native helper runs off-screen. This is not live Gateway/provider, approval recovery, restart, or physical display acceptance.
+- follow_up: Use the same bundled-client runner after each release package; continue live prompt lifecycle and concurrent session gates.
