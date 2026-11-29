@@ -2602,3 +2602,13 @@ The attempted repo-scoped deploy-key/Actions-secret setup was rejected by automa
 Validation: Doofus task state validates at revision 1298; publish operation reconciled from `main`/`origin/main` at `c9d7607b2dec709da47261fc2072b46a3b08cc87`; YAML parse, sync tests, Hermes 849-test suite, locked checks, Clippy and formatting passed in revision 413. Current GitHub run failed at checkout, so its audit/test/PR stages are explicitly unverified.
 
 Next: publish the explicit-secret workflow fix to main, then implement the assistant-message A2UI stream path with conversation-owned surface state. Keep event rendering data-only until connected to Hermes authorization.
+
+### Working revision 415 — first conversational A2UI rendering slice (2026-11-29)
+
+Added assistant transcript support for complete `a2ui` and `a2ui-jsonl` fenced JSONL blocks. Hermes bounds the stream to 256 KiB, validates it through the pinned DoofusDock A2UI catalog and surface adapter, preserves the source block in transcript history, hides the protocol lines from prose, and renders validated surfaces inline. Parsed adapters are cached by profile/session identity and transcript row, then rebuilt from persisted transcript content after reload. Incomplete blocks remain visible until complete. Rendered widgets are explicitly disabled; generated data and events do not execute Hermes capabilities.
+
+Validation: `cargo test --locked -p hermes-native --lib --features agent-automation transcript_a2ui_tests` passed 4/4; `cargo fmt --all -- --check` passed. The initial test command omitted the required `agent-automation` feature and failed to compile the feature-gated harness; rerunning with the feature passed.
+
+Current gap: incremental partial-block parsing, app-render headless screenshot coverage, interactive data patches, permissioned function routing, compiled theme inheritance, Dock detachment, URNE diagnostics, and application promotion remain open. Authenticated GitHub API now reports DoofusDock main at `dfc52feffb1648062cc5a5cbcdcfddc3a577374e`, ahead of consumed pin `4fa1f747`; refresh must run in an isolated integration checkout because the framework worktree is operator-owned and dirty.
+
+Next: refresh from the verified upstream revision in an isolated checkout, run locked contracts and Hermes tests, then continue A2UI rendering/permission/restoration and native live acceptance.

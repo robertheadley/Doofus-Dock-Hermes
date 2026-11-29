@@ -577,6 +577,8 @@ Existing native code and headless regressions already cover profile routing, ret
 - [x] Add headless scheduled/manual CI that validates the candidate and creates a PR only after its checks pass.
 - [ ] Execute the CI workflow in GitHub and validate its credentials/permissions, runner behavior, first scheduled status artifact, and PR creation path.
 - [ ] Integrate A2UI v1 surfaces into Hermes assistant message streaming with structural validation, session/message/surface ownership, restoration, and Dock detachment.
+  - [x] Initial transcript slice: complete assistant `a2ui` / `a2ui-jsonl` fences are bounded to 256 KiB, validated by the pinned DoofusDock catalog/adapter, hidden from prose rendering, rendered inline, and cached by profile/session plus message index. Transcript content remains the restoration source; incomplete fences stay visible. Focused tests pass 4/4.
+  - [ ] Continue incremental partial-stream rendering, persistent surface snapshots, compiled theme inheritance, detach-to-Dock, and restoring after window/session changes.
 - [ ] Route interactive surface events through Hermes authorization, expose state in URNE/Debug Bridge, and implement explicit promotion into reusable applications.
 - [ ] Validate charts, tables, calculators, forms, configuration editors, task trees, dashboards, accessibility, reduced motion, and persisted/restored surfaces with native UI plus live agent acceptance.
 

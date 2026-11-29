@@ -11,8 +11,8 @@
       "apps/hermes-native/vendor/doofusdock-core/tests/a2ui_contract.rs"
     ],
     "framework_state": "integrated_and_contract_tested",
-    "hermes_runtime_state": "deferred",
-    "notes": "The upstream adapter is vendored and contract-tested. Assistant stream framing, message embedding, persistence, and session routing are not yet wired into Hermes Native."
+    "hermes_runtime_state": "partial",
+    "notes": "Complete assistant a2ui/a2ui-jsonl fences are bounded, parsed by the pinned adapter, cached by profile/session and transcript message index, and rebuilt from persisted transcript content. Partial-fence incremental rendering and direct persisted surface snapshots remain open."
   },
   {
     "id": "ucm-a2ui-catalog",
@@ -29,8 +29,8 @@
     "upstream_sources": ["crates/doofusdock-render-egui/src/a2ui_renderer.rs"],
     "hermes_evidence": ["apps/hermes-native/vendor/doofusdock-render-egui/src/a2ui_renderer.rs"],
     "framework_state": "integrated_and_contract_tested",
-    "hermes_runtime_state": "deferred",
-    "notes": "The renderer is available to Hermes panels, but assistant messages do not render A2UI surfaces yet."
+    "hermes_runtime_state": "partial",
+    "notes": "Validated transcript surfaces render inline through the pinned egui renderer. Controls are disabled and no compiled Hermes theme resources are passed to the renderer yet."
   },
   {
     "id": "reactive-data-binding",
@@ -38,8 +38,8 @@
     "upstream_sources": ["crates/doofusdock-core/src/a2ui/pointer.rs", "crates/doofusdock-core/src/a2ui/surface.rs"],
     "hermes_evidence": ["apps/hermes-native/vendor/doofusdock-core/src/a2ui/pointer.rs"],
     "framework_state": "integrated_and_contract_tested",
-    "hermes_runtime_state": "deferred",
-    "notes": "Bindings are supported by the pinned framework adapter; Hermes has no persisted per-surface conversation state."
+    "hermes_runtime_state": "partial",
+    "notes": "The adapter applies message data-model updates and the renderer resolves bound values for display. User interaction events are not yet applied or persisted by Hermes."
   },
   {
     "id": "permission-checked-function-dispatch",

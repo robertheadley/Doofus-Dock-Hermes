@@ -4199,3 +4199,14 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - performance: No runtime performance change or benchmark.
 - risks: Scheduled integration remains unavailable until the read-only deploy key and matching Hermes repository secret are configured. Automatic approval review blocked creating these credentials; no side effects were observed.
 - follow_up: Publish the fix, configure the key through an approved path, then rerun CI. Continue A2UI message streaming, persistence, authorization and Dock integration independently.
+
+- id: hermes-a2ui-transcript-render-20261129
+- timestamp: 2026-11-29T11:27:34Z
+- what: Added bounded assistant-message `a2ui` / `a2ui-jsonl` fence parsing, DoofusDock catalog validation, session/message-scoped adapter caching, inline egui surface rendering and safe disabled-control presentation.
+- why: Begin wiring the pinned DoofusDock A2UI library into actual Hermes conversations while ensuring generated surfaces cannot trigger tools or capabilities.
+- components: apps/hermes-native/src/app.rs; apps/hermes-native/docs/integration/doofusdock-capabilities.json; apps/hermes-native/docs/ARCHITECTURE.md; apps/hermes-native/docs/BACKLOG.md; apps/hermes-native/README.md.
+- type: Agent UI runtime integration.
+- validation: Four focused transcript/A2UI parser tests pass with `agent-automation`; rustfmt check passes. Initial test run omitted the test feature and was rerun correctly.
+- performance: Adapter parsing is cached by transcript session/message and stream contents; no benchmark run.
+- risks: Surface controls remain disabled; only complete fences render; compiled themes, partial streaming, snapshots, event permissioning, Dock detachment, accessibility/reduced motion, URNE and promotion remain unimplemented.
+- follow_up: Refresh the pinned framework to current private upstream main `dfc52fe` in an isolated checkout; add rendered UI/headless evidence and permission-bound event handling.

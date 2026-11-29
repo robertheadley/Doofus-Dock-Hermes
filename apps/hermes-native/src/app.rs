@@ -52,10 +52,12 @@ use crate::skill_catalog::{
     SkillCatalogEntry, SkillCatalogWorker, SkillHubScanResult, parse_skill_hub_install_block,
 };
 use doofusdock_core::{
-    CommandId, DragSession, Node, NodeId, NodeKind, Operation, Orientation, PanelId,
+    A2uiSurfaceAdapter, CommandId, DragSession, Node, NodeId, NodeKind, Operation, Orientation,
+    PanelId,
 };
 use doofusdock_presentation::{Box2, project};
 use doofusdock_render_egui::{
+    a2ui_renderer::render_a2ui_surface,
     chrome::{
         PanelChromeControl, PanelChromeStyle, ResizeAxis, ResizeHandleStyle, panel_title_bar,
         resize_handle,
@@ -2504,6 +2506,12 @@ struct ToolImageLightbox {
     artifact: ArtifactRecord,
 }
 
+struct CachedTranscriptA2ui {
+    stream: String,
+    adapter: Option<A2uiSurfaceAdapter>,
+    error: Option<String>,
+}
+
 pub struct HermesNativeApp {
     workspace: Workspace,
     narrow_viewport: bool,
@@ -2946,6 +2954,7 @@ pub struct HermesNativeApp {
     active_transcript_refresh: Option<PendingActiveTranscriptRefresh>,
     peer_transcript_refreshes: BTreeMap<String, PendingPeerTranscriptRefresh>,
     markdown_cache: CommonMarkCache,
+    a2ui_render_cache: BTreeMap<String, CachedTranscriptA2ui>,
     active_runtime_session_id: Option<String>,
     active_session_profile: Option<String>,
     draft: String,
@@ -5580,6 +5589,7 @@ fn render_message() -> &'static str {
             active_transcript_refresh: None,
             peer_transcript_refreshes: BTreeMap::new(),
             markdown_cache: CommonMarkCache::default(),
+            a2ui_render_cache: BTreeMap::new(),
             active_runtime_session_id: None,
             active_session_profile: None,
             draft: String::new(),
@@ -9174,6 +9184,8 @@ fn render_message() -> &'static str {
                     view.transcript_scroll_position
                 });
             let markdown_cache = &mut self.markdown_cache;
+            let a2ui_render_cache = &mut self.a2ui_render_cache;
+            let mut active_a2ui_cache_keys = BTreeSet::new();
             let mut open_tool_image = None;
             let mut open_transcript_file = None;
             let mut request_tool_image_previews = Vec::new();
@@ -9193,6 +9205,44 @@ fn render_message() -> &'static str {
                     ui.set_max_width(ui.available_width().min(860.0));
                     for (index, message) in messages.iter().cloned().enumerate() {
                         let (speaker, body) = transcript_message(&message);
+                        let is_assistant = message
+                            .get("role")
+                            .and_then(serde_json::Value::as_str)
+                            == Some("assistant");
+                        let (display_body, a2ui_stream) = if is_assistant {
+                            split_transcript_a2ui(&body)
+                        } else {
+                            (body.clone(), None)
+                        };
+                        let has_a2ui_stream = a2ui_stream.is_some();
+                        let a2ui_cache_key = format!("{transcript_scroll_key}:{index}");
+                        let mut a2ui_parse_error = None;
+                        let mut a2ui_adapter = None;
+                        if is_assistant && let Some(stream) = a2ui_stream {
+                            active_a2ui_cache_keys.insert(a2ui_cache_key.clone());
+                            let refresh = a2ui_render_cache
+                                .get(&a2ui_cache_key)
+                                .is_none_or(|cached| cached.stream != stream);
+                            if refresh {
+                                let parsed = build_transcript_a2ui_adapter(&stream);
+                                let (adapter, error) = match parsed {
+                                    Ok(adapter) => (Some(adapter), None),
+                                    Err(error) => (None, Some(error)),
+                                };
+                                a2ui_render_cache.insert(
+                                    a2ui_cache_key.clone(),
+                                    CachedTranscriptA2ui {
+                                        stream,
+                                        adapter,
+                                        error,
+                                    },
+                                );
+                            }
+                            if let Some(cached) = a2ui_render_cache.get(&a2ui_cache_key) {
+                                a2ui_parse_error = cached.error.clone();
+                                a2ui_adapter = cached.adapter.as_ref();
+                            }
+                        }
                         let structured_error = structured_turn_error_presentation(&message);
                         let error_detail = message
                             .get("error")
@@ -9862,7 +9912,33 @@ fn render_message() -> &'static str {
                                 }
                             } else {
                                 open_transcript_file =
-                                    render_transcript_markdown(ui, markdown_cache, &body);
+                                    render_transcript_markdown(ui, markdown_cache, &display_body);
+                            }
+                            if has_a2ui_stream {
+                                ui.separator();
+                                ui.label(RichText::new("Generated surface").strong());
+                                if let Some(error) = &a2ui_parse_error {
+                                    ui.colored_label(
+                                        Color32::from_rgb(230, 151, 114),
+                                        format!("A2UI surface unavailable · {error}"),
+                                    );
+                                } else if let Some(adapter) = a2ui_adapter {
+                                    ui.add_enabled_ui(false, |ui| {
+                                        for surface in adapter.surfaces().values() {
+                                            ui.heading(&surface.title);
+                                            let report = render_a2ui_surface(
+                                                ui,
+                                                surface,
+                                                None,
+                                                None,
+                                            );
+                                            if report.rendered_nodes == 0 {
+                                                ui.weak("Surface is waiting for its root component.");
+                                            }
+                                        }
+                                    });
+                                    ui.weak("Generated controls stay read-only until connected to Hermes permission checks.");
+                                }
                             }
                             if message.get("type").and_then(serde_json::Value::as_str)
                                 == Some("tool_call")
@@ -10085,6 +10161,7 @@ fn render_message() -> &'static str {
                         ui.add_space(transcript_message_gap(previous, &message));
                     }
                 });
+            a2ui_render_cache.retain(|key, _| active_a2ui_cache_keys.contains(key));
             let max_offset = (transcript_scroll_output.content_size.y
                 - transcript_scroll_output.inner_rect.height())
             .max(0.0);
@@ -45180,6 +45257,112 @@ fn safe_transcript_preview_path(
     canonical_target
         .starts_with(canonical_cwd)
         .then_some(canonical_target)
+}
+
+const MAX_TRANSCRIPT_A2UI_BYTES: usize = 256 * 1024;
+
+/// Hide complete A2UI JSONL fences from the prose view while leaving incomplete
+/// fences visible during streaming. Multiple complete blocks share one ordered
+/// protocol stream so surface updates retain their message order.
+fn split_transcript_a2ui(markdown: &str) -> (String, Option<String>) {
+    let mut visible = Vec::new();
+    let mut current_block: Option<Vec<String>> = None;
+    let mut blocks = Vec::new();
+
+    for line in markdown.lines() {
+        let trimmed = line.trim();
+        if current_block.is_none()
+            && matches!(
+                trimmed.to_ascii_lowercase().as_str(),
+                "```a2ui" | "```a2ui-jsonl"
+            )
+        {
+            current_block = Some(Vec::new());
+        } else if trimmed == "```" {
+            if let Some(block) = current_block.take() {
+                blocks.push(block.join("\n"));
+            } else {
+                visible.push(line.to_owned());
+            }
+        } else if let Some(block) = current_block.as_mut() {
+            block.push(line.to_owned());
+        } else {
+            visible.push(line.to_owned());
+        }
+    }
+
+    if let Some(block) = current_block {
+        visible.push("```a2ui".to_owned());
+        visible.extend(block);
+    }
+
+    let visible = visible.join("\n");
+    let stream = (!blocks.is_empty()).then(|| blocks.join("\n"));
+    (visible, stream)
+}
+
+fn build_transcript_a2ui_adapter(stream: &str) -> Result<A2uiSurfaceAdapter, String> {
+    if stream.len() > MAX_TRANSCRIPT_A2UI_BYTES {
+        return Err(format!(
+            "A2UI stream exceeds the {} byte transcript limit.",
+            MAX_TRANSCRIPT_A2UI_BYTES
+        ));
+    }
+    let catalog = doofusdock_core::export_doofusdock_a2ui_catalog()
+        .map_err(|error| format!("Could not load the DoofusDock A2UI catalog: {error}"))?;
+    let mut adapter = A2uiSurfaceAdapter::new(catalog, Vec::new())
+        .map_err(|error| format!("Could not initialize the A2UI surface adapter: {error}"))?;
+    adapter
+        .apply_jsonl_stream(stream, None)
+        .map_err(|error| format!("Invalid A2UI surface stream: {error}"))?;
+    if adapter.surfaces().is_empty() {
+        return Err("The A2UI stream did not create a surface.".into());
+    }
+    Ok(adapter)
+}
+
+#[cfg(test)]
+mod transcript_a2ui_tests {
+    use super::*;
+
+    #[test]
+    fn complete_a2ui_fence_is_hidden_and_available_as_ordered_jsonl() {
+        let markdown = concat!(
+            "Before the surface.\n",
+            "```a2ui\n",
+            "{\"type\":\"createSurface\",\"version\":\"1.0\",\"surface_id\":\"demo\",\"title\":\"Demo\",\"catalog_ids\":[\"basic_catalog\"],\"placement\":{\"mode\":\"docked\"}}\n",
+            "```\n",
+            "After the surface."
+        );
+        let (visible, stream) = split_transcript_a2ui(markdown);
+        assert_eq!(visible, "Before the surface.\nAfter the surface.");
+        let adapter = build_transcript_a2ui_adapter(stream.as_deref().unwrap()).unwrap();
+        assert_eq!(adapter.surfaces().len(), 1);
+        assert_eq!(adapter.surface("demo").unwrap().title, "Demo");
+    }
+
+    #[test]
+    fn incomplete_a2ui_fence_remains_visible_until_closed() {
+        let markdown = "Still streaming.\n```a2ui\n{\\\"type\\\":\\\"createSurface\\\"}";
+        let (visible, stream) = split_transcript_a2ui(markdown);
+        assert_eq!(visible, markdown);
+        assert!(stream.is_none());
+    }
+
+    #[test]
+    fn ordinary_markdown_fences_remain_visible() {
+        let markdown = "```rust\nfn main() {}\n```";
+        let (visible, stream) = split_transcript_a2ui(markdown);
+        assert_eq!(visible, markdown);
+        assert!(stream.is_none());
+    }
+
+    #[test]
+    fn malformed_stream_fails_closed() {
+        assert!(build_transcript_a2ui_adapter("{not json}").is_err());
+        assert!(build_transcript_a2ui_adapter("\n\n").is_err());
+        assert!(build_transcript_a2ui_adapter(&"x".repeat(MAX_TRANSCRIPT_A2UI_BYTES + 1)).is_err());
+    }
 }
 
 fn render_transcript_markdown(
