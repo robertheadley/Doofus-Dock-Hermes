@@ -4111,3 +4111,14 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No runtime change.
 - **risks:** These two live paths do not cover other chat, Skill management, approval, recovery, package, or Windows interaction cases.
 - **follow_up:** Diagnose duplicate session rows and profile identity mapping, then verify the full tool-backed coding workflow.
+
+- **id:** github-secret-alert-review-20261129T014742Z
+- **timestamp:** 2026-11-29T01:47:42Z
+- **what:** Reviewed and resolved two GitHub secret-scanning alerts for `.doofus/events.jsonl` as false positives.
+- **why:** The alerts pointed at newly appended task-evidence records and required verification before continuing publication.
+- **components:** GitHub secret-scanning alerts 1 and 2; task evidence event log.
+- **type:** Security alert review.
+- **validation:** Parsed both flagged event records and confirmed they contain only task metadata and repository-relative evidence paths; no credential value is present. GitHub API reports both alerts resolved as false positives.
+- **performance:** No runtime impact.
+- **risks:** None identified in the flagged commit lines; alerts refer to the current published commit only.
+- **follow_up:** Keep credentials out of task evidence and inspect future secret-scanning alerts before resolution.
