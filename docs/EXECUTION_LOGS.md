@@ -886,3 +886,16 @@ Append-only records for this workspace.
 - error: First runner version deduplicated IDs before asserting uniqueness and was marked failed; final runner asserts raw row count equals unique ID count and records both Gateway session counts. No prompt/model request occurred.
 - duration_ms: 23000
 - affected_files: `apps/hermes-native/agent/acceptance/concurrent-session-isolation.mjs`; `apps/hermes-native/artifacts/agent-ui/concurrent-session-isolation-2026-11-29T23-16-18-057Z.json`; `apps/hermes-native/agent/acceptance/README.md`; `apps/hermes-native/docs/DELIVERY_OBJECTIVE.md`; `apps/hermes-native/docs/PLAN.md`; `docs/EXECUTION_LOGS.md`; `docs/CHANGELOG.agent.md`
+## publish-session-switching-9ca1375
+
+- timestamp: 2026-11-29T23:52:17Z
+- request_id: `publish-session-switching-9ca1375`
+- intent: Publish the corrected saved-session acceptance slice to the repository's main branch.
+- tool/action: Fetched origin/main; verified it matched local main; staged exactly the acceptance runner, final receipt, README, delivery objective, plan, changelog, and execution log; committed; pushed; fetched again and compared HEAD, main, and origin/main.
+- inputs: Prior main `b77541c1b0694a8967918fbbc398482d7f4edd03`; intended commit `9ca1375fc03acf2b947d13dc262e06df27dae162`.
+- preconditions: Clean index; authenticated origin; only seven explicitly named acceptance files staged; operator-owned `.doofus` state and unrelated untracked artifacts preserved unstaged.
+- postconditions: Push succeeded; local HEAD, local main, and origin/main all equal `9ca1375fc03acf2b947d13dc262e06df27dae162`; task protocol validation passed.
+- result: Published successfully to `main`.
+- error: None.
+- duration_ms: 4900
+- affected_files: `docs/EXECUTION_LOGS.md`; publication commit includes the seven-file saved-session acceptance slice.
