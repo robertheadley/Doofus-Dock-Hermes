@@ -9209,12 +9209,12 @@ fn render_message() -> &'static str {
                             .get("role")
                             .and_then(serde_json::Value::as_str)
                             == Some("assistant");
-                        let (display_body, a2ui_stream) = if is_assistant {
+                        let (display_body, a2ui_stream, a2ui_streaming) = if is_assistant {
                             split_transcript_a2ui(&body)
                         } else {
-                            (body.clone(), None)
+                            (body.clone(), None, false)
                         };
-                        let has_a2ui_stream = a2ui_stream.is_some();
+                        let has_a2ui_stream = a2ui_stream.is_some() || a2ui_streaming;
                         let a2ui_cache_key = format!("{transcript_scroll_key}:{index}");
                         let mut a2ui_parse_error = None;
                         let mut a2ui_adapter = None;
@@ -9916,7 +9916,11 @@ fn render_message() -> &'static str {
                             }
                             if has_a2ui_stream {
                                 ui.separator();
-                                ui.label(RichText::new("Generated surface").strong());
+                                ui.label(RichText::new(if a2ui_streaming {
+                                    "Generated surface · streaming"
+                                } else {
+                                    "Generated surface"
+                                }).strong());
                                 if let Some(error) = &a2ui_parse_error {
                                     ui.colored_label(
                                         Color32::from_rgb(230, 151, 114),
@@ -9938,6 +9942,8 @@ fn render_message() -> &'static str {
                                         }
                                     });
                                     ui.weak("Generated controls stay read-only until connected to Hermes permission checks.");
+                                } else if a2ui_streaming {
+                                    ui.weak("Waiting for a complete A2UI event…");
                                 }
                             }
                             if message.get("type").and_then(serde_json::Value::as_str)
@@ -45264,12 +45270,17 @@ const MAX_TRANSCRIPT_A2UI_BYTES: usize = 256 * 1024;
 /// Hide complete A2UI JSONL fences from the prose view while leaving incomplete
 /// fences visible during streaming. Multiple complete blocks share one ordered
 /// protocol stream so surface updates retain their message order.
-fn split_transcript_a2ui(markdown: &str) -> (String, Option<String>) {
+fn split_transcript_a2ui(markdown: &str) -> (String, Option<String>, bool) {
     let mut visible = Vec::new();
     let mut current_block: Option<Vec<String>> = None;
     let mut blocks = Vec::new();
+    let lines = markdown
+        .split_terminator('\n')
+        .map(|line| line.strip_suffix('\r').unwrap_or(line))
+        .collect::<Vec<_>>();
+    let has_trailing_newline = markdown.ends_with('\n');
 
-    for line in markdown.lines() {
+    for line in &lines {
         let trimmed = line.trim();
         if current_block.is_none()
             && matches!(
@@ -45282,23 +45293,41 @@ fn split_transcript_a2ui(markdown: &str) -> (String, Option<String>) {
             if let Some(block) = current_block.take() {
                 blocks.push(block.join("\n"));
             } else {
-                visible.push(line.to_owned());
+                visible.push((*line).to_owned());
             }
         } else if let Some(block) = current_block.as_mut() {
-            block.push(line.to_owned());
+            block.push((*line).to_owned());
         } else {
-            visible.push(line.to_owned());
+            visible.push((*line).to_owned());
         }
     }
 
+    let streaming = current_block.is_some();
     if let Some(block) = current_block {
         visible.push("```a2ui".to_owned());
-        visible.extend(block);
+        visible.extend(block.iter().cloned());
+        // A JSONL event is eligible for incremental rendering only after its
+        // newline arrives. The final unterminated fragment may still be in the
+        // middle of a JSON token and must never be treated as a complete event.
+        let complete_lines = if has_trailing_newline {
+            block.len()
+        } else {
+            block.len().saturating_sub(1)
+        };
+        if complete_lines > 0 {
+            blocks.push(
+                block
+                    .into_iter()
+                    .take(complete_lines)
+                    .collect::<Vec<_>>()
+                    .join("\n"),
+            );
+        }
     }
 
     let visible = visible.join("\n");
     let stream = (!blocks.is_empty()).then(|| blocks.join("\n"));
-    (visible, stream)
+    (visible, stream, streaming)
 }
 
 fn build_transcript_a2ui_adapter(stream: &str) -> Result<A2uiSurfaceAdapter, String> {
@@ -45334,7 +45363,8 @@ mod transcript_a2ui_tests {
             "```\n",
             "After the surface."
         );
-        let (visible, stream) = split_transcript_a2ui(markdown);
+        let (visible, stream, streaming) = split_transcript_a2ui(markdown);
+        assert!(!streaming);
         assert_eq!(visible, "Before the surface.\nAfter the surface.");
         let adapter = build_transcript_a2ui_adapter(stream.as_deref().unwrap()).unwrap();
         assert_eq!(adapter.surfaces().len(), 1);
@@ -45342,18 +45372,65 @@ mod transcript_a2ui_tests {
     }
 
     #[test]
+    fn complete_fence_with_trailing_newline_does_not_add_a_prose_line() {
+        let markdown = concat!(
+            "Before.\n",
+            "```a2ui\n",
+            "{\"type\":\"createSurface\"}\n",
+            "```\n",
+            "After.\n"
+        );
+        let (visible, _, streaming) = split_transcript_a2ui(markdown);
+        assert_eq!(visible, "Before.\nAfter.");
+        assert!(!streaming);
+    }
+
+    #[test]
     fn incomplete_a2ui_fence_remains_visible_until_closed() {
         let markdown = "Still streaming.\n```a2ui\n{\\\"type\\\":\\\"createSurface\\\"}";
-        let (visible, stream) = split_transcript_a2ui(markdown);
+        let (visible, stream, streaming) = split_transcript_a2ui(markdown);
         assert_eq!(visible, markdown);
         assert!(stream.is_none());
+        assert!(streaming);
     }
 
     #[test]
     fn ordinary_markdown_fences_remain_visible() {
         let markdown = "```rust\nfn main() {}\n```";
-        let (visible, stream) = split_transcript_a2ui(markdown);
+        let (visible, stream, streaming) = split_transcript_a2ui(markdown);
         assert_eq!(visible, markdown);
+        assert!(stream.is_none());
+        assert!(!streaming);
+    }
+
+    #[test]
+    fn complete_events_render_while_the_fence_is_still_streaming() {
+        let create_surface = concat!(
+            "{\"type\":\"createSurface\",\"version\":\"1.0\",",
+            "\"surface_id\":\"live\",\"title\":\"Live\",",
+            "\"catalog_ids\":[\"basic_catalog\"],",
+            "\"placement\":{\"mode\":\"docked\"}}"
+        );
+        let markdown = format!("Before.\n```a2ui-jsonl\n{create_surface}\n{{\"type\":");
+        let (visible, stream, streaming) = split_transcript_a2ui(&markdown);
+        assert!(visible.starts_with("Before.\n```a2ui\n"));
+        assert!(visible.ends_with("{\"type\":"));
+        assert!(streaming);
+        let adapter = build_transcript_a2ui_adapter(stream.as_deref().unwrap()).unwrap();
+        assert_eq!(adapter.surface("live").unwrap().title, "Live");
+    }
+
+    #[test]
+    fn unterminated_json_event_is_not_applied_during_streaming() {
+        let create_surface = concat!(
+            "{\"type\":\"createSurface\",\"version\":\"1.0\",",
+            "\"surface_id\":\"live\",\"title\":\"Live\",",
+            "\"catalog_ids\":[\"basic_catalog\"],",
+            "\"placement\":{\"mode\":\"docked\"}}"
+        );
+        let markdown = format!("```a2ui\n{create_surface}{{\"type\":\"updateComponents\"");
+        let (_, stream, streaming) = split_transcript_a2ui(&markdown);
+        assert!(streaming);
         assert!(stream.is_none());
     }
 

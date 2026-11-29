@@ -2634,3 +2634,11 @@ Validation at the tested implementation commit: all vendored DoofusDock package 
 External limitation: GitHub Actions could not check out the private upstream because `DOOFUSDOCK_READ_KEY` is still not configured; schedule/dispatch execution remains unverified. The installed Hermes package was not rebuilt.
 
 Next: continue the A2UI vertical slice with incremental stream parsing and persisted interaction state, then permission-checked capability routing and live agent workflow acceptance. Keep A2UI controls disabled until the authorization path is implemented and verified.
+
+### Working revision 418 — incremental A2UI transcript streaming (2026-11-29)
+
+The assistant transcript now feeds validated complete A2UI JSONL events to the pinned DoofusDock adapter before the fenced block closes. Only newline-terminated lines are eligible while a response is streaming; an unterminated JSON fragment is held back, and the raw open block remains visible for inspection. The inline surface indicates streaming state and controls remain disabled. A bounded adapter rebuilds from the transcript stream on updates, while saved transcript content remains the restoration source.
+
+Validation: `cargo test --locked -p hermes-native --lib --features agent-automation transcript_a2ui_tests` passes 7/7; `cargo test --workspace --all-targets --features agent-automation --locked` passes 856 tests (836 library, 17 automation, 3 launcher); rustfmt passes. The first compile found a nested-reference type mismatch after switching to `split('\n')`; the first assertion run also caught the existing canonicalization of open `a2ui-jsonl` fences to `a2ui`, and a follow-up caught trailing-newline preservation. These cases were corrected and the final focused and workspace suites passed.
+
+Remaining A2UI gaps: durable post-interaction snapshots, catalog/theme compilation, authorized action dispatch, Dock detachment, URNE diagnostics, accessibility/reduced-motion acceptance and application promotion. Continue the primary Hermes workflow acceptance in parallel with these supplemental surfaces; do not enable generated controls before permission checks are wired.

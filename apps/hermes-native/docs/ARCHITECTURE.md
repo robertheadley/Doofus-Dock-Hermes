@@ -46,6 +46,10 @@ This document applies the Hermes-specific parts of the supplied Doofus Apps Agen
 - **Hermes Native app core:** owns navigation and view-specific state; feature mutations use the same approved Hermes gateway methods as source UI.
 - **egui/eframe host:** owns rendered widgets, accessibility integration and native windows. Hermes Native remains a standalone app when development control is disabled.
 - **DoofusDock:** owns canonical `LayoutDocument`, revision-checked layout changes, profiles and presentation. App owns panel content. Logical layout acceptance and physical OS behavior are separate evidence.
+
+## Generated assistant surfaces
+
+Hermes Native treats assistant A2UI JSONL as untrusted transcript content. A bounded parser validates it against the pinned DoofusDock catalog and applies only newline-terminated events, allowing a valid surface preview to appear while later events are still streaming. An incomplete JSON line is never applied. Parsed state is a transcript-derived cache and can be reconstructed from saved messages; generated controls remain disabled until their events pass through Hermes authorization. Persistent post-interaction surface snapshots, Dock detachment and permissioned dispatch are not yet implemented.
 - **Semantic control service (in progress):** the initial typed app-action registry is shared by human route/layout controls and the agent protocol; remaining actions, permissions, and feature-level DoofusDock/Hermes operations are still open.
 - **Development Debug Bridge (planned):** authenticated local transport for bounded state, semantic actions, events and diagnostics. It is distinct from Hermes gateway and disabled/absent in production.
 - **Development supervisor (planned):** declarative reload, Rust rebuild/restart, generation/readiness handshake and automation-client recovery.

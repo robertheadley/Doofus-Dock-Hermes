@@ -12,7 +12,7 @@
     ],
     "framework_state": "integrated_and_contract_tested",
     "hermes_runtime_state": "partial",
-    "notes": "Complete assistant a2ui/a2ui-jsonl fences are bounded, parsed by the pinned adapter, cached by profile/session and transcript message index, and rebuilt from persisted transcript content. Partial-fence incremental rendering and direct persisted surface snapshots remain open."
+    "notes": "Assistant a2ui/a2ui-jsonl streams are bounded and parsed by the pinned adapter. Complete newline-terminated events render incrementally before the fence closes; an unterminated JSON fragment is never applied. Adapters are cached by profile/session and transcript message index, then rebuilt from persisted transcript content. Direct persisted interactive surface snapshots remain open."
   },
   {
     "id": "ucm-a2ui-catalog",

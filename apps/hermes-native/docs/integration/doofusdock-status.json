@@ -4,13 +4,14 @@
       "framework_state": "integrated_and_contract_tested",
       "hermes_evidence": [
         "apps/hermes-native/vendor/doofusdock-core/src/a2ui/protocol.rs",
-        "apps/hermes-native/vendor/doofusdock-core/tests/a2ui_contract.rs"
+        "apps/hermes-native/vendor/doofusdock-core/tests/a2ui_contract.rs",
+        "apps/hermes-native/src/app.rs"
       ],
       "hermes_evidence_exists": true,
       "hermes_runtime_state": "partial",
       "id": "a2ui-v1-protocol",
       "name": "A2UI v1 protocol parsing and validated surface state",
-      "notes": "Complete assistant a2ui/a2ui-jsonl fences are bounded, parsed by the pinned adapter, cached by profile/session and transcript message index, and rebuilt from persisted transcript content. Partial-fence incremental rendering and direct persisted surface snapshots remain open.",
+      "notes": "Assistant a2ui/a2ui-jsonl streams are bounded and parsed by the pinned adapter. Complete newline-terminated events render incrementally before the fence closes; an unterminated JSON fragment is never applied. Adapters are cached by profile/session and transcript message index, then rebuilt from persisted transcript content. Direct persisted interactive surface snapshots remain open.",
       "upstream_available": true,
       "upstream_sources": [
         "crates/doofusdock-core/src/a2ui/protocol.rs",

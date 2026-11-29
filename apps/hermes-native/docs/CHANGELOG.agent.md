@@ -4210,3 +4210,14 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - performance: Adapter parsing is cached by transcript session/message and stream contents; no benchmark run.
 - risks: Surface controls remain disabled; only complete fences render; compiled themes, partial streaming, snapshots, event permissioning, Dock detachment, accessibility/reduced motion, URNE and promotion remain unimplemented.
 - follow_up: Refresh the pinned framework to current private upstream main `dfc52fe` in an isolated checkout; add rendered UI/headless evidence and permission-bound event handling.
+
+- id: hermes-a2ui-incremental-transcript-20261129
+- timestamp: 2026-11-29T14:23:20Z
+- what: Render each complete newline-terminated A2UI JSONL event while its assistant fence is still streaming; defer incomplete JSON fragments, retain visible raw open-fence text, and indicate streaming state.
+- why: Let the user and automation see generated agent surfaces as they arrive without applying partial or malformed protocol messages.
+- components: apps/hermes-native/src/app.rs; apps/hermes-native/docs/integration/doofusdock-capabilities.json; apps/hermes-native/docs/ARCHITECTURE.md; apps/hermes-native/docs/BACKLOG.md; apps/hermes-native/README.md.
+- type: Agent UI runtime integration.
+- validation: `cargo test --locked -p hermes-native --lib --features agent-automation transcript_a2ui_tests` passes 7/7; `cargo test --workspace --all-targets --features agent-automation --locked` passes 856 tests; `cargo fmt --all -- --check` passes.
+- performance: Bounded stream is reparsed only when transcript stream content changes; no benchmark run.
+- risks: Surface adapter state remains derived from transcript; interactive persistence, authorization, Dock detachment and live Gateway streaming acceptance remain open.
+- follow_up: Persist validated post-interaction snapshots with session/message ownership, then wire UI events through Hermes authorization before enabling controls.
