@@ -2550,3 +2550,19 @@ The live/stored session merge now maps Hermes' logical `default` profile alias t
 Validation: `cargo test -p hermes-native --features agent-automation attached_` passed 7 tests; `git diff --check` passed. The existing `RuntimeDescription::supports` dead-code warning remains. Live UI confirmation and source-paired acceptance are still pending.
 
 Next: reproduce the prior duplicate-row session against a disposable live local Gateway and confirm only one row opens without an identity mismatch; then continue tool-backed coding, approval/recovery, OAuth, connector/plugin, cold restart, packaged Windows, and pinned-source acceptance.
+
+## Working revision 406 — canonicalize session sidebar refresh ownership (2026-11-29)
+
+Live Gateway inspection of the updated headless binary still showed the same titles twice: once under logical profile `default` and once as an unscoped local-home row. The first fix covered the WebSocket live/stored merge but not the later REST sidebar refresh, which merges `default` rows against cached rows keyed by the absolute local home path. Canonicalize the `default` alias at both session HTTP loading and sidebar refresh replacement for local absolute-home endpoints. Preserve cached rows when the default profile explicitly failed, and keep named sibling profiles distinct.
+
+Validation: `cargo test -p hermes-native --features agent-automation default_alias` passed 2/2, covering the attached WebSocket merge and the REST sidebar refresh replacement; `git diff --check` passed. A post-fix live UI run is still required; the workspace formatter check remains non-clean from unrelated pre-existing differences.
+
+Next: rebuild the automation executable and reconnect to the same disposable local profile; compare the visible session rows for duplicate owner IDs and identity mismatches. Then continue the remaining live coding, approval/recovery, OAuth, plugins/MCP, cold restart, packaged Windows, and pinned-source acceptance.
+
+## Working revision 407 — verify local session ownership in the live UI (2026-11-29)
+
+The rebuilt headless automation executable reattached to the same disposable profile after the REST refresh fix. The UI exposed 9 session row labels for 9 distinct session IDs, with no duplicate groups and no identity-mismatch labels. Opening a prior no-tool session produced `Session open · 2 messages`; `gateway_identity.status` was `Connected`, the session and endpoint both resolved to local-home identities, `matches=true`, and pending/uncertain work remained clear. The isolated Gateway was then stopped using its scoped profile; its state reports stopped with zero active agents. The installed Hermes Gateway remained running and was not targeted.
+
+Validation: `cargo test -p hermes-native --features agent-automation default_alias` passed 2/2; `cargo build --locked -p hermes-native --bins --features agent-automation` passed; the live headless UI connected, listed and opened the session successfully; `git diff --check` passed. Full feature parity, authenticated approval/recovery, and packaged/source-paired acceptance remain open.
+
+Next: complete a live tool-backed coding assignment using the pinned source profile, then validate tool approval/clarification and recovery, provider OAuth, plugin/MCP lifecycle, cold restart, packaged Windows, and pinned-source acceptance.

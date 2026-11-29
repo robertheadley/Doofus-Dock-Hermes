@@ -8441,7 +8441,10 @@ fn merge_attached_session_scopes(
     }
 }
 
-fn normalize_attached_session_profile(session: &mut SessionSummary, endpoint_profile_id: &str) {
+pub(crate) fn normalize_attached_session_profile(
+    session: &mut SessionSummary,
+    endpoint_profile_id: &str,
+) {
     // A local Gateway ticket is scoped to its canonical home path. Hermes may
     // still label that same owner's default-profile rows with the logical alias
     // "default". Canonicalize only this alias for local home identities so the
@@ -12740,7 +12743,7 @@ fn session_profile_params(
     Ok(params)
 }
 
-fn is_local_profile_home_identity(profile: &str) -> bool {
+pub(crate) fn is_local_profile_home_identity(profile: &str) -> bool {
     let bytes = profile.as_bytes();
     PathBuf::from(profile).is_absolute()
         || profile.starts_with('/')
@@ -15148,9 +15151,7 @@ fn load_sessions_http(endpoint: &GatewayEndpoint) -> Result<Vec<SessionSummary>,
         );
         let mut sessions = request_remote_session_page(endpoint, &path)?.sessions;
         for session in &mut sessions {
-            if session.profile.is_none() {
-                session.profile = Some(endpoint.profile_id.clone());
-            }
+            normalize_attached_session_profile(session, &endpoint.profile_id);
         }
         return Ok(sessions);
     }
@@ -15161,9 +15162,7 @@ fn load_sessions_http(endpoint: &GatewayEndpoint) -> Result<Vec<SessionSummary>,
     validate_http_ticket(&ticket)?;
     let mut sessions = request_session_list(&endpoint.api_origin, ticket.as_str())?;
     for session in &mut sessions {
-        if session.profile.is_none() {
-            session.profile = Some(endpoint.profile_id.clone());
-        }
+        normalize_attached_session_profile(session, &endpoint.profile_id);
     }
     Ok(sessions)
 }

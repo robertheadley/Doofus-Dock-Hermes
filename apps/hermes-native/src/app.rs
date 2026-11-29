@@ -27,6 +27,7 @@ use crate::gateway::{
     PromptSubmitReceipt, RemoteGatewayAuth, SessionExportTranscript, SessionSearchResult,
     SessionSummary, SkillContent, SkillInfo, SlashCompletionItem, SlashCompletionResult,
     TelegramOnboardingApplyReceipt, TelegramOnboardingStart, TelegramOnboardingStatus, ToolsetInfo,
+    is_local_profile_home_identity, normalize_attached_session_profile,
     project_tree_session_colors,
 };
 use crate::gateway_event_dedup::GatewayEventDeduplicator;
@@ -46673,6 +46674,16 @@ fn replace_sidebar_profile_sessions(
     failed_profiles: &BTreeSet<String>,
 ) -> Vec<SessionSummary> {
     let all_profiles = refreshed_profile.eq_ignore_ascii_case("all");
+    let normalize_default_alias = !all_profiles
+        && !failed_profiles.contains("default")
+        && is_local_profile_home_identity(refreshed_profile);
+    let mut loaded = loaded;
+    let mut existing = existing;
+    if normalize_default_alias {
+        for session in loaded.iter_mut().chain(existing.iter_mut()) {
+            normalize_attached_session_profile(session, refreshed_profile);
+        }
+    }
     let mut seen = BTreeSet::new();
     loaded
         .into_iter()
@@ -59967,6 +59978,46 @@ mod tests {
         assert_eq!(merged.len(), 2);
         assert_eq!(merged[0].title, "Default profile");
         assert_eq!(merged[1].title, "Work profile");
+    }
+
+    #[test]
+    fn sidebar_refresh_replaces_local_default_alias_rows_without_dropping_siblings() {
+        let endpoint_home = r"C:\Users\tester\.hermes";
+        let make_session = |profile: Option<&str>, title: &str| SessionSummary {
+            connection_id: None,
+            cwd: None,
+            id: "shared-session-id".into(),
+            lineage_root_id: None,
+            profile: profile.map(str::to_owned),
+            title: title.into(),
+            preview: String::new(),
+            message_count: 1,
+            source: "desktop".into(),
+            started_at: 1.0,
+            last_active: None,
+            pinned: false,
+            unread: false,
+            archived: false,
+        };
+        let merged = replace_sidebar_profile_sessions(
+            vec![make_session(Some("default"), "Refreshed default")],
+            vec![
+                make_session(Some(endpoint_home), "Stale local home"),
+                make_session(None, "Unscoped cached local row"),
+                make_session(Some("work"), "Work sibling"),
+            ],
+            endpoint_home,
+            &BTreeSet::new(),
+        );
+
+        assert_eq!(merged.len(), 2);
+        assert!(merged.iter().any(|session| {
+            session.title == "Refreshed default"
+                && session.profile.as_deref() == Some(endpoint_home)
+        }));
+        assert!(merged.iter().any(|session| {
+            session.title == "Work sibling" && session.profile.as_deref() == Some("work")
+        }));
     }
 
     #[test]

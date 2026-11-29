@@ -4133,3 +4133,25 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** O(n) normalization over the existing bounded live/stored session lists; no additional Gateway requests.
 - **risks:** Live UI confirmation remains outstanding; alias normalization is deliberately limited to absolute local-home endpoint identities.
 - **follow_up:** Verify the previous duplicate in a disposable live Gateway and continue coding, approval, recovery, connector/plugin, cold restart, and package acceptance.
+
+- **id:** hermes-native-sidebar-default-owner-refresh-20261129T024559Z
+- **timestamp:** 2026-11-29T02:45:59Z
+- **what:** Extended local `default` alias normalization to HTTP session loading and sidebar refresh replacement.
+- **why:** Headless live inspection still showed duplicate sidebar rows after the first fix; the REST refresh path merged logical `default` rows with cached canonical home-path rows separately from the WebSocket live/stored merge.
+- **components:** Hermes Native session loading, sidebar refresh replacement, and session ownership keys.
+- **type:** Correctness fix.
+- **validation:** `cargo test -p hermes-native --features agent-automation default_alias` passed 2/2; `git diff --check` passed. Pre-fix live check connected to a disposable Gateway and exposed both row aliases; post-fix live verification remains pending.
+- **performance:** Normalization runs over existing bounded session lists and adds no network requests.
+- **risks:** Session list aliasing is not declared resolved until the updated binary is rechecked live; failed-profile rows and named sibling profiles must remain isolated.
+- **follow_up:** Rebuild and verify the duplicate session in the disposable live profile, then continue remaining agent workflow acceptance.
+
+- **id:** hermes-native-live-session-alias-verified-20261129T030351Z
+- **timestamp:** 2026-11-29T03:03:51Z
+- **what:** Verified the corrected local session ownership mapping through the live headless Hermes Native UI and opened a prior no-tool session.
+- **why:** Confirm the alias correction across both Gateway session loading and the later REST sidebar refresh, including resume identity.
+- **components:** Hermes Native live local Gateway connection, session sidebar, and active session identity.
+- **type:** Live acceptance evidence.
+- **validation:** 9 visible row labels mapped to 9 unique session IDs; zero duplicate groups and identity-mismatch labels. Opening a prior session returned `Connected`, matching local-home ownership, zero pending submissions, and no uncertain outcome. The disposable Gateway was stopped and reports zero active agents; installed Hermes Gateway was left running.
+- **performance:** No prompt submitted; no model or tool invocation.
+- **risks:** This validates one disposable local profile and does not establish broad multi-profile, remote, packaged Windows, or pinned-source parity.
+- **follow_up:** Complete the tool-backed coding assignment and remaining approval, recovery, OAuth, plugin/MCP, cold restart, and package acceptance.
