@@ -44,6 +44,32 @@ Example for the prepared disposable profile:
     & $gatewayCli gateway stop
 
 Never stop the installed/user Gateway as part of this check. Confirm the temporary profile's gateway_state.json is running, its hermes_home equals the requested profile, and active_agents is zero before running either phase.
+## Same-profile saved-session switching (read-only)
+
+`concurrent-session-isolation.mjs` attaches one native client to one disposable local Gateway and switches between two saved sessions A -> B -> A. It checks raw visible session-row uniqueness, active runtime/session IDs, profile ownership, transcript message counts, and pending-work state. It never submits a prompt or calls a model. The receipt explicitly does not prove parallel generation, overlapping profiles, message-content isolation, or in-flight approval/clarification recovery.
+
+Use only a prepared profile beneath `%TEMP%\HermesNative-Delivery-Test-*`, with a sibling `project` directory. Build the automation executable first:
+
+```powershell
+cargo build --locked -p hermes-native --bins --features agent-automation
+$env:HERMES_TEST_PROFILE = "$env:TEMP\HermesNative-Delivery-Test-<date>\gateway-profile"
+$env:HERMES_TEST_PROJECT = "$env:TEMP\HermesNative-Delivery-Test-<date>\project"
+$env:HERMES_TEST_EXE = (Resolve-Path .\target\debug\hermes-automation.exe).Path
+$env:HERMES_TEST_SCRIPTS = "$env:TEMP\hermes-native-pinned-test-venv\Scripts"
+$env:HERMES_HOME = $env:HERMES_TEST_PROFILE
+$gatewayCli = "$env:HERMES_TEST_SCRIPTS\hermes.exe"
+Start-Process -FilePath $gatewayCli -ArgumentList @("gateway", "run", "--quiet", "--idle-exit") -WindowStyle Hidden
+```
+
+Wait for that profile's `gateway_state.json` to report `running`, `active_agents=0`, and the same `hermes_home` before running the acceptance. Then stop only this profile after the runner exits:
+
+```powershell
+node apps/hermes-native/agent/acceptance/concurrent-session-isolation.mjs
+& $gatewayCli gateway stop
+```
+
+The runner writes a JSON receipt under `apps/hermes-native/artifacts/agent-ui/`; it does not capture screenshots or change transcript data.
+
 ## Portable package headless UI smoke
 
 `package-ui-smoke.mjs` verifies the hashes and pinned sources in a freshly built Windows portable package, then launches that package's own `hermes-automation.exe` and bundled `agent/hermes-page.mjs` through the off-screen native window interface. It checks New session, Settings, Capabilities, Skills, Plugins, Connectors, Toolsets, Messaging, Artifacts, and Scheduled jobs through semantic controls and reads every resulting route/tab state back without requesting a full accessibility tree after each navigation. It requires an isolated, credential-free package directory directly under `%TEMP%` named `HermesNative-Package-Acceptance-*`; it confirms the Gateway remains isolated with zero sessions and writes a JSON receipt without a screenshot.

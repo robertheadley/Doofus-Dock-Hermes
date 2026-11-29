@@ -2672,3 +2672,14 @@ Validation: current automation binary built with cargo build --locked -p hermes-
 This verifies completed-session recovery only. No model request was made. In-flight submission, approval/clarification restoration, concurrent-session restart isolation, packaged Windows behavior, and source-paired acceptance remain open. The current OpenRouter credential failure remains separate from this no-model recovery check.
 
 Next: validate actual live approval/clarification server requests when an accepted OpenRouter credential is available; in parallel, continue concurrent-session isolation and the package-backed Windows workflow.
+### Working revision 422 — sequential saved-session switching acceptance (2026-11-29)
+
+Added a headless acceptance runner for switching between two saved sessions in one disposable Hermes profile. The runner now counts raw visible row nodes before asserting identity uniqueness; the earlier version deduplicated IDs before its uniqueness assertion and was recorded as a failed acceptance attempt.
+
+The final live run passed: 13 visible row nodes and 13 unique identities; both sessions restored their own active runtime ID, route, and profile; A -> B -> A switching preserved each 2-message transcript count; no prompt/model call, pending submission, uncertainty, approval, or clarification occurred; Gateway session count was recorded as 13 before and after. The exact isolated Gateway was stopped afterward; its profile reports stopped with zero active agents. Evidence: `apps/hermes-native/artifacts/agent-ui/concurrent-session-isolation-2026-11-29T23-35-57-984Z.json`.
+
+Validation: `node --check apps/hermes-native/agent/acceptance/concurrent-session-isolation.mjs`; live runner passed. The first run was marked failed because its row uniqueness assertion was tautological and was not used as proof.
+
+This only verifies sequential session switching in one profile. Parallel model turns, overlapping profiles, transcript-content comparison, and in-flight approval/clarification recovery remain open. The earlier two-profile PAR-0086 evidence remains scoped separately.
+
+Next: validate concurrent session ownership during overlapping work and pending approval/clarification recovery; repeat packaged live coding when a usable OpenRouter credential is available.

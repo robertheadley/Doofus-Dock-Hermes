@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "kind": "hermes_native_live_concurrent_session_isolation",
+  "run_id": "1809dc17-0649-4b38-8c9e-64cc734dc6ff",
+  "captured_at_utc": "2026-11-29T23:35:57.984Z",
+  "status": "passed",
+  "source_commit": "b77541c1b0694a8967918fbbc398482d7f4edd03",
+  "hermes_source": "8783054ef6cbafd86f10892241436862c1171a66",
+  "doofusdock_source": "197d1ffdcc18b8667aafbf64718fdc1b94276253",
+  "test_profile_name": "HermesNative-Delivery-Test-20261128-0128",
+  "gateway_pid": 35296,
+  "gateway_session_count_before": 13,
+  "gateway_session_count_after": 13,
+  "row_count": 13,
+  "unique_row_count": 13,
+  "opened_sessions": [
+    {
+      "session_id": "local-4d511e1ed3f95d81bb93f5b245a7372a46865ac5cb9e7a0f739ec6fc62aa112a",
+      "route": "/local-4d511e1ed3f95d81bb93f5b245a7372a46865ac5cb9e7a0f739ec6fc62aa112a",
+      "runtime_session_id": "local-4d511e1ed3f95d81bb93f5b245a7372a46865ac5cb9e7a0f739ec6fc62aa112a",
+      "profile_owner_matches": true,
+      "transcript_message_count": 2,
+      "submission_pending": false,
+      "submission_uncertain": false,
+      "approval_pending_count": 0,
+      "clarify_pending_count": 0
+    },
+    {
+      "session_id": "local-96a2481220251b262a7bbacc616d07aca8fc7f3a1cbbf8686be4ac4a59e80dc0",
+      "route": "/local-96a2481220251b262a7bbacc616d07aca8fc7f3a1cbbf8686be4ac4a59e80dc0",
+      "runtime_session_id": "local-96a2481220251b262a7bbacc616d07aca8fc7f3a1cbbf8686be4ac4a59e80dc0",
+      "profile_owner_matches": true,
+      "transcript_message_count": 2,
+      "submission_pending": false,
+      "submission_uncertain": false,
+      "approval_pending_count": 0,
+      "clarify_pending_count": 0
+    }
+  ],
+  "switch_sequence": [
+    "local-4d511e1ed3f95d81bb93f5b245a7372a46865ac5cb9e7a0f739ec6fc62aa112a",
+    "local-96a2481220251b262a7bbacc616d07aca8fc7f3a1cbbf8686be4ac4a59e80dc0",
+    "local-4d511e1ed3f95d81bb93f5b245a7372a46865ac5cb9e7a0f739ec6fc62aa112a"
+  ],
+  "no_prompt_submitted": true,
+  "pending_work_clear": true,
+  "screenshot": null,
+  "limitations": [
+    "One disposable Gateway profile and one Hermes Native client; no parallel model generation, multi-profile overlap, physical display, or prompt-content comparison was performed."
+  ],
+  "visible_row_node_count": 13
+}

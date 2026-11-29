@@ -5978,3 +5978,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: Runner completed in under 10 seconds after the package had been built; no performance benchmark was run.
 - risks: Native helper runs off-screen. This is not live Gateway/provider, approval recovery, restart, or physical display acceptance.
 - follow_up: Use the same bundled-client runner after each release package; continue live prompt lifecycle and concurrent session gates.
+## Saved-session switching acceptance — 2026-11-29T23:35:57Z
+
+- id: hermes-native-session-switching-20261129
+- timestamp: 2026-11-29T23:35:57Z
+- what: Added a headless saved-session switching runner and passed A->B->A between two saved sessions in one disposable profile. Fixed the row-uniqueness assertion to compare raw visible session-row nodes with unique IDs; it also records the raw row count in the receipt.
+- why: The previous uniqueness check deduplicated first, so it could not detect duplicate visible UI rows. Reliable concurrent-session evidence requires a meaningful check.
+- components: Hermes Native acceptance runner, portable task receipts, delivery objective, acceptance instructions, execution and change logs.
+- type: acceptance test correction and coverage
+- validation: Node syntax check passed; live isolated acceptance passed with 13 visible rows/13 unique IDs, two restored session identities and profile owners, stable transcript counts, no pending agent work, no prompt/model call, Gateway session count 13 before/after, and confirmed isolated Gateway shutdown.
+- performance: Final live runner completed in approximately 7 seconds; no performance benchmark was performed.
+- risks: Sequential navigation within one profile is not proof of parallel model turns, overlapping profile operations, transcript-content isolation, or in-flight approval/clarification recovery.
+- follow_up: Test overlapping session work and approval/clarification recovery; retry package-backed coding with a usable OpenRouter credential.
