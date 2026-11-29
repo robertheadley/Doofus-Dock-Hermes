@@ -2530,3 +2530,15 @@ A fresh new-session view remained in `new_chat_model_selection.status=loading` a
 Validation: isolated Gateway status was running with no active work; the headless app connected; the model picker remained unresolved. A launch attempt missing the pinned Hermes CLI path failed closed before a provider request; the corrected process launch succeeded. The user key value remains outside the repository.
 
 Next: inspect the profile-scoped `/api/model/options` request/response and UI pending correlation; resolve the duplicate profile/session row merge and test session identity before submitting a minimal no-tool DeepSeek Flash prompt.
+
+## Working revision 404 — live model and Skill calls verified; session identity issue remains (2026-11-28)
+
+The dedicated OpenRouter key is available from the user-local Hermes environment and was passed only through the environment of the disposable Hermes Gateway process. The fresh-session model-options request loaded two providers; the UI selected `openrouter` / `deepseek/deepseek-v4.1-flash-1017`. A no-tool prompt returned exact `OPENROUTER_OK` through Hermes Native, with a settled transcript and no pending or uncertain submission.
+
+A separate text-only chat explicitly requested the `humanizer` Skill. Hermes loaded the Skill output through the agent workflow (Gateway recorded two model API calls), and the assistant returned a rewrite. The first attempt failed before provider initialization because that Gateway had auto-started without inheriting the environment key; after verifying the terminal failure and zero active work, the disposable Gateway was restarted with the key in its process environment, then the Skill request succeeded. No credential value was read into output or written to artifacts. The successful model and Skill captures are `apps/hermes-native/artifacts/agent-ui/live-openrouter-key-verified-2026-11-28T22-47-48-489Z.png` and `apps/hermes-native/artifacts/agent-ui/live-humanizer-skill-result-2026-11-28T23-20-57-780Z.png`.
+
+The same session is still rendered twice under `profile default` and an unscoped/local label. Opening the default-scoped row shows `Identity mismatch` because the session alias (`default`) is compared directly to the Gateway home path; determine whether the UI should map profile aliases to Gateway home identities or the session merge is duplicating distinct owners. The first wide UI-tree read also exceeded the protocol's 256 KiB cap; compact state reads and direct stable row locators succeeded without replaying a pending request.
+
+Validation: focused diagnostics regression passed 1/1; `cargo build -p hermes-native --features agent-automation --bin hermes-automation` passed. The live headless model turn returned the exact expected text; the live Skill turn settled with four transcript messages, no pending or uncertain state, and a visible Skill result.
+
+Next: trace duplicate session provenance and profile/home identity mapping; make agent-control state reads and UI-tree limits robust on larger session lists; then complete a real tool-backed coding assignment, approval/recovery, MCP/plugin workflows, cold Gateway restart, and packaged acceptance.

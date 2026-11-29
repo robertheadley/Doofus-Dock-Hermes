@@ -173,6 +173,16 @@
     {
       "kind": "isolated_test_gateway",
       "model": null,
+      "note": "Keyed disposable Gateway auto-exited under configured idle timeout after successful model and Skill turns; process absent, gateway_state stopped, active_agents=0, active_work=null.",
+      "observed_at": "2026-11-28T23:57:32Z",
+      "pid": 10720,
+      "process_id": "hermesnative-keyed-gateway-10720",
+      "provider": "codex",
+      "state": "stopped"
+    },
+    {
+      "kind": "isolated_test_gateway",
+      "model": null,
       "note": "Reconciled from the isolated profile gateway_state.json: prior PID 21008 is no longer current or present; PID 28652 was gracefully stopped before the dedicated-key restart.",
       "observed_at": "2026-11-28T21:21:14Z",
       "pid": 21008,
@@ -183,12 +193,12 @@
     {
       "kind": "isolated_test_gateway",
       "model": null,
-      "note": "Started only for the disposable delivery-test profile with the OpenRouter key inherited through process environment; state file reports running, active_agents=0, active_work=null. No credential value recorded.",
-      "observed_at": "2026-11-28T21:21:17Z",
+      "note": "Windows process lookup confirms PID 32380 is absent; prior isolated gateway record closed during reconciliation.",
+      "observed_at": "2026-11-28T22:55:10Z",
       "pid": 32380,
       "process_id": "hermesnative-livecoding-gateway-32380",
       "provider": "codex",
-      "state": "running"
+      "state": "stopped"
     },
     {
       "kind": "isolated_test_gateway",
@@ -203,12 +213,32 @@
     {
       "kind": "isolated_test_gateway",
       "model": null,
-      "note": "PID 6524 is the pinned test venv Hermes Gateway for the isolated PAR-0263 profile. gateway_state.json confirms the profile path, running state, zero active agents, and no active work. Preserve the profile and let the configured idle-exit policy stop it.",
-      "observed_at": "2026-11-28T01:22:06Z",
+      "note": "Gateway auto-exited under its configured 600-second idle timeout; process absent and profile state subsequently replaced by later run.",
+      "observed_at": "2026-11-28T23:57:27Z",
+      "pid": 38080,
+      "process_id": "hermesnative-openrouter-gateway-38080",
+      "provider": "codex",
+      "state": "stopped"
+    },
+    {
+      "kind": "isolated_test_gateway",
+      "model": null,
+      "note": "Windows process lookup confirms PID 6524 is absent; no current process uses this recorded PID.",
+      "observed_at": "2026-11-28T22:55:15Z",
       "pid": 6524,
       "process_id": "hermesnative-par0263-gateway-6524",
       "provider": "codex",
-      "state": "running"
+      "state": "stopped"
+    },
+    {
+      "kind": "isolated_test_gateway",
+      "model": null,
+      "note": "Stopped with hermes gateway stop after the unkeyed auto-start produced a terminal provider-configuration failure; no active agents/work.",
+      "observed_at": "2026-11-28T23:57:30Z",
+      "pid": 7572,
+      "process_id": "hermesnative-unkeyed-gateway-7572",
+      "provider": "codex",
+      "state": "stopped"
     },
     {
       "kind": "isolated_test_gateway",
@@ -243,12 +273,12 @@
     {
       "kind": "unattributed_test_gateway",
       "model": null,
-      "note": "PID 3336 is still present and runs hermes_cli.main gateway run under the pinned test venv. No matching gateway_state.json was found in top-level Temp directories or the installed Hermes root; profile ownership remains unknown, so do not stop it.",
-      "observed_at": "2026-11-28T01:22:08Z",
+      "note": "Windows process lookup confirms PID 3336 is absent; this formerly unknown process is no longer live.",
+      "observed_at": "2026-11-28T22:55:18Z",
       "pid": 3336,
       "process_id": "pinned-venv-gateway-unattributed-3336",
       "provider": "codex",
-      "state": "unknown"
+      "state": "stopped"
     },
     {
       "kind": "delegated_agent",
@@ -880,67 +910,67 @@
       "change_type": "modified",
       "owner": "unattributed_preexisting",
       "path": ".doofus/events.jsonl",
-      "status": "M "
+      "status": " M"
     },
     {
       "change_type": "modified",
       "owner": "unattributed_preexisting",
       "path": ".doofus/handoff.json",
-      "status": "M "
+      "status": " M"
     },
     {
       "change_type": "modified",
       "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-skills-loaded-2026-11-28T21-07-34-832Z.json",
-      "status": "A "
+      "path": ".doofus/task-ledger.json",
+      "status": " M"
     },
     {
       "change_type": "modified",
       "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-skills-loaded-2026-11-28T21-07-34-832Z.png",
-      "status": "A "
-    },
-    {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/docs/AGENT_AUTOMATION.md",
-      "status": "M "
+      "path": "apps/hermes-native/docs/AGENT_AUTOMATION_PROTOCOL.md",
+      "status": " M"
     },
     {
       "change_type": "modified",
       "owner": "unattributed_preexisting",
       "path": "apps/hermes-native/docs/BACKLOG.md",
-      "status": "M "
+      "status": " M"
     },
     {
       "change_type": "modified",
       "owner": "unattributed_preexisting",
       "path": "apps/hermes-native/docs/CHANGELOG.agent.md",
-      "status": "M "
-    },
-    {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/docs/DELIVERY_OBJECTIVE.md",
-      "status": "M "
+      "status": " M"
     },
     {
       "change_type": "modified",
       "owner": "unattributed_preexisting",
       "path": "apps/hermes-native/docs/EXECUTION_LOGS.md",
-      "status": "M "
+      "status": " M"
     },
     {
       "change_type": "modified",
       "owner": "unattributed_preexisting",
       "path": "apps/hermes-native/docs/PLAN.md",
-      "status": "M "
+      "status": " M"
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/docs/status/CHAT_TOOL_PROGRESS.csv",
+      "status": " M"
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/docs/status/IMPLEMENTATION_PROGRESS.csv",
+      "status": " M"
     },
     {
       "change_type": "modified",
       "owner": "unattributed_preexisting",
       "path": "apps/hermes-native/src/app.rs",
-      "status": "M "
+      "status": " M"
     },
     {
       "change_type": "untracked",
@@ -1191,6 +1221,30 @@
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-humanizer-skill-invocation-2026-11-28T23-06-09-366Z.json",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-humanizer-skill-invocation-2026-11-28T23-06-09-366Z.png",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-humanizer-skill-result-2026-11-28T23-20-57-780Z.json",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-humanizer-skill-result-2026-11-28T23-20-57-780Z.png",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
       "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-fixed-2026-11-25.json",
       "status": "??"
     },
@@ -1246,6 +1300,30 @@
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
       "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-waited-2026-11-25.png",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-openrouter-key-response-2026-11-28T22-20-14-457Z.json",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-openrouter-key-response-2026-11-28T22-20-14-457Z.png",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-openrouter-key-verified-2026-11-28T22-47-48-489Z.json",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-openrouter-key-verified-2026-11-28T22-47-48-489Z.png",
       "status": "??"
     },
     {
@@ -1991,11 +2069,14 @@
     "command": null,
     "evidence": [
       "apps/hermes-native/src/app.rs#automation_state_exposes_capability_load_diagnostics_without_remote_origin_secrets",
-      "apps/hermes-native/artifacts/agent-ui/live-skills-loaded-2026-11-28T21-07-34-832Z.json#screenshot_sha256"
+      "apps/hermes-native/artifacts/agent-ui/live-openrouter-key-verified-2026-11-28T22-47-48-489Z.json#screenshot_sha256",
+      "apps/hermes-native/artifacts/agent-ui/live-humanizer-skill-result-2026-11-28T23-20-57-780Z.json#screenshot_sha256",
+      "apps/hermes-native/docs/status/CHAT_TOOL_PROGRESS.csv#PAR-0033",
+      "apps/hermes-native/docs/status/CHAT_TOOL_PROGRESS.csv#PAR-0251"
     ],
     "state": "in_progress",
-    "summary": "Live native Skills/Toolsets inventory is verified (38 Skills, no load error) with screenshot evidence and sanitized metadata. Dedicated OpenRouter credential is available in the local Hermes env and was inherited only by the disposable Gateway (PID 32380); no model request was made because fresh-session model options remain loading and the session list is ambiguous. Diagnostics test and automation build pass.",
-    "verified_at": "2026-11-28T21:30:19Z"
+    "summary": "Added redacted model-options diagnostics and protocol docs; focused regression/build pass. Live OpenRouter DeepSeek Flash chat returned OPENROUTER_OK, and humanizer Skill invocation returned a rewrite. PAR-0033/PAR-0251 live evidence and task locators are recorded; source acceptance remains pending. All test Gateways stopped. Duplicate session rows and profile alias/Gateway-home identity mismatch remain.",
+    "verified_at": "2026-11-29T00:54:30Z"
   },
   "completed_subtasks": [
     "hermes-par-0017",
@@ -2091,8 +2172,8 @@
   ],
   "created_at": "2026-11-17T01:04:31Z",
   "current_owner": {
-    "lease_expires_at": "2026-11-28T22:30:19Z",
-    "lease_id": "d2bef172-5f0f-4002-a8f5-8fcabdf1faa4",
+    "lease_expires_at": "2026-11-29T01:54:30Z",
+    "lease_id": "96287a9e-f9d3-4be4-9430-da6a1fb4bea7",
     "model": null,
     "ownership_state": "active",
     "provider": "codex",
@@ -4462,9 +4543,9 @@
       "state": "failed"
     }
   ],
-  "last_event_id": "skills-model-options-open-checkpoint-20261128T212717Z",
+  "last_event_id": "final-status-checkpoint-20261129T004907Z",
   "last_operation": {
-    "request_id": "skills-model-options-open-checkpoint-20261128T212717Z",
+    "request_id": "final-status-checkpoint-20261129T004907Z",
     "state": "committed",
     "type": "task.checkpointed"
   },
@@ -4500,7 +4581,7 @@
     "provider": "codex"
   },
   "project_id": "doofus-dock-hermes",
-  "recommended_next_action": "Trace authenticated profile-scoped /api/model/options and UI response correlation; diagnose duplicate session row identity; then make one minimal DeepSeek Flash request and one harmless Skill invocation through the UI. Continue plugin/MCP, cold Gateway restart, packaging, and source-paired acceptance.",
+  "recommended_next_action": "Trace duplicate session row provenance and profile alias to Gateway-home identity mapping, then complete a live tool-backed coding assignment and continue approval/recovery, plugins/MCP, cold restart, packaging and pinned-source acceptance.",
   "remaining_subtasks": [
     "hermes-native-project",
     "hermes-native-ui-parity",
@@ -4917,51 +4998,51 @@
   ],
   "repository": {
     "branch": "main",
-    "change_fingerprint": "69de752d4f6c277a5bd49d7c860da2af220344447dd1cedfb4e340f97d729ddf",
+    "change_fingerprint": "d3d9b24fb1d7b600de0044a1837d3dd603d185afb934b37c3e15e0e92fd36753",
     "changed_files": [
       {
         "path": ".doofus/events.jsonl",
-        "status": "M "
+        "status": " M"
       },
       {
         "path": ".doofus/handoff.json",
-        "status": "M "
+        "status": " M"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-skills-loaded-2026-11-28T21-07-34-832Z.json",
-        "status": "A "
+        "path": ".doofus/task-ledger.json",
+        "status": " M"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-skills-loaded-2026-11-28T21-07-34-832Z.png",
-        "status": "A "
-      },
-      {
-        "path": "apps/hermes-native/docs/AGENT_AUTOMATION.md",
-        "status": "M "
+        "path": "apps/hermes-native/docs/AGENT_AUTOMATION_PROTOCOL.md",
+        "status": " M"
       },
       {
         "path": "apps/hermes-native/docs/BACKLOG.md",
-        "status": "M "
+        "status": " M"
       },
       {
         "path": "apps/hermes-native/docs/CHANGELOG.agent.md",
-        "status": "M "
-      },
-      {
-        "path": "apps/hermes-native/docs/DELIVERY_OBJECTIVE.md",
-        "status": "M "
+        "status": " M"
       },
       {
         "path": "apps/hermes-native/docs/EXECUTION_LOGS.md",
-        "status": "M "
+        "status": " M"
       },
       {
         "path": "apps/hermes-native/docs/PLAN.md",
-        "status": "M "
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/docs/status/CHAT_TOOL_PROGRESS.csv",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/docs/status/IMPLEMENTATION_PROGRESS.csv",
+        "status": " M"
       },
       {
         "path": "apps/hermes-native/src/app.rs",
-        "status": "M "
+        "status": " M"
       },
       {
         "path": "apps/hermes-native/artifacts/agent-ui/existing-session-model-after-readback-2026-11-27.json",
@@ -5128,6 +5209,22 @@
         "status": "??"
       },
       {
+        "path": "apps/hermes-native/artifacts/agent-ui/live-humanizer-skill-invocation-2026-11-28T23-06-09-366Z.json",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/live-humanizer-skill-invocation-2026-11-28T23-06-09-366Z.png",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/live-humanizer-skill-result-2026-11-28T23-20-57-780Z.json",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/live-humanizer-skill-result-2026-11-28T23-20-57-780Z.png",
+        "status": "??"
+      },
+      {
         "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-fixed-2026-11-25.json",
         "status": "??"
       },
@@ -5165,6 +5262,22 @@
       },
       {
         "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-waited-2026-11-25.png",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/live-openrouter-key-response-2026-11-28T22-20-14-457Z.json",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/live-openrouter-key-response-2026-11-28T22-20-14-457Z.png",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/live-openrouter-key-verified-2026-11-28T22-47-48-489Z.json",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/live-openrouter-key-verified-2026-11-28T22-47-48-489Z.png",
         "status": "??"
       },
       {
@@ -5660,17 +5773,17 @@
         "status": "??"
       }
     ],
-    "head_commit": "f76c6b8af878e555c1b26466d75aad1c11f72216",
+    "head_commit": "caa953cd70acd36c711ca984a6032a7bad133f40",
     "repository_identity": "https://github.com/robertheadley/Doofus-Dock-Hermes.git",
     "worktree_id": "1322166886f6d3be0108b6ae"
   },
-  "revision": 1215,
+  "revision": 1228,
   "schema_version": 1,
   "scope_task_id": "hermes-native-project",
-  "state_revision": 1215,
+  "state_revision": 1228,
   "task_description": "Deliver a first usable native Hermes agent-workflow UI on DoofusDock against pinned downloaded source 8783054ef6cbafd86f10892241436862c1171a66, covering model/provider connection, chat and prompt lifecycle, tools, skills, plugins/MCP and required supporting context/attachments. Visual polish and unrelated Desktop administration are deferred.",
   "task_id": "hermes-par-0263",
-  "task_ledger_revision": 201,
+  "task_ledger_revision": 203,
   "tests_executed": [
     {
       "command": "test_doofus_task.py provider handoff and crash recovery suite",
@@ -8151,9 +8264,19 @@
       "command": "cargo test -p hermes-native --features agent-automation automation_state_exposes_capability_load_diagnostics_without_remote_origin_secrets",
       "result": "PASS: focused diagnostics regression 1/1; cargo build -p hermes-native --features agent-automation --bin hermes-automation passed. Live Skills screen reports 38 Skills and loaded Toolsets; no model request submitted.",
       "timestamp": "2026-11-28T21:30:19Z"
+    },
+    {
+      "command": "cargo test -p hermes-native --features agent-automation automation_state_exposes_capability_load_diagnostics_without_remote_origin_secrets; cargo build -p hermes-native --features agent-automation --bin hermes-automation",
+      "result": "PASS: focused regression 1/1 and automation build. Live headless OpenRouter DeepSeek Flash response exact OPENROUTER_OK; humanizer Skill returned a rewrite. Both settled with pending=false and uncertain=false; all disposable Gateways stopped.",
+      "timestamp": "2026-11-29T00:23:36Z"
+    },
+    {
+      "command": "cargo test -p hermes-native --features agent-automation automation_state_exposes_capability_load_diagnostics_without_remote_origin_secrets; cargo build -p hermes-native --features agent-automation --bin hermes-automation",
+      "result": "PASS: focused regression 1/1; automation build passed. Live no-tool OpenRouter response exact OPENROUTER_OK; humanizer Skill loaded and returned rewrite. No pending or uncertain submission; all isolated Gateways exited/stopped.",
+      "timestamp": "2026-11-29T00:54:30Z"
     }
   ],
   "uncertain_operations": [],
   "unresolved_questions": [],
-  "updated_at": "2026-11-28T21:30:19Z"
+  "updated_at": "2026-11-29T00:54:30Z"
 }

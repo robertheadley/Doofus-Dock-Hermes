@@ -4089,3 +4089,25 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No runtime impact.
 - **risks:** None known; the image itself still visually shows the native UI as captured.
 - **follow_up:** Keep future evidence sidecars free of local absolute paths.
+
+- **id:** hermes-native-live-openrouter-and-humanizer-skill-20261128T232411Z
+- **timestamp:** 2026-11-28T23:24:11Z
+- **what:** Added redacted new-chat and existing-chat model-options diagnostics and verified one live DeepSeek Flash response plus one text-only Skill invocation through the headless Hermes UI.
+- **why:** Make capability loading observable and confirm that the user-provided OpenRouter key works for real chat and Skill workflows.
+- **components:** Hermes Native automation state, model-option diagnostics, isolated Hermes Gateway, Skills, live evidence, acceptance/backlog documentation.
+- **type:** Diagnostic observability and live integration validation.
+- **validation:** Focused Rust regression passed 1/1; automation binary build passed; OpenRouter response was exactly `OPENROUTER_OK`; the `humanizer` Skill appeared in the transcript and produced a rewrite; both turns settled without pending or uncertain submissions.
+- **performance:** Gateway logs measured 4.1 seconds for the no-tool model turn and 6.8 seconds for the Skill turn; these are single-run timings, not benchmarks.
+- **risks:** Duplicate same-ID sidebar rows and a profile-alias/Gateway-home identity mismatch remain; a large UI-tree response exceeded the 256 KiB protocol limit. OAuth, full tool-backed coding, approval/recovery, cold restart, packaged behavior, and source-paired acceptance remain open.
+- **follow_up:** Trace profile row ownership/mapping and bounded UI-tree output; then verify a real coding assignment and the remaining release workflows.
+
+- **id:** hermes-native-sync-live-agent-workflow-evidence-20261129T004907Z
+- **timestamp:** 2026-11-29T00:49:07Z
+- **what:** Synchronized the agent-workflow progress rows and canonical task evidence with the verified live chat and Skills results.
+- **why:** Keep the reported partial completion grounded in the latest native UI observations while preserving pending source acceptance.
+- **components:** Agent-workflow progress ledger, Doofus task ledger, live verification sidecars.
+- **type:** Evidence and status update.
+- **validation:** CSV parse and row-count checks passed; PAR-0033 and PAR-0251 now show live runtime evidence; task rows remain `tested`, and source-pair acceptance remains pending.
+- **performance:** No runtime change.
+- **risks:** These two live paths do not cover other chat, Skill management, approval, recovery, package, or Windows interaction cases.
+- **follow_up:** Diagnose duplicate session rows and profile identity mapping, then verify the full tool-backed coding workflow.

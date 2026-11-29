@@ -50623,6 +50623,12 @@ mod tests {
     fn automation_state_exposes_capability_load_diagnostics_without_remote_origin_secrets() {
         let (mut app, profile_dir) = isolated_app();
         app.capabilities_pending = true;
+        let connection_id = app.active_gateway_connection_id().to_owned();
+        app.new_chat_model_options_pending = Some(PendingNewChatModelOptions {
+            request_id: "diagnostic-model-options".into(),
+            profile: "diagnostic-profile".into(),
+            connection_id,
+        });
         app.gateway_endpoint = Some(GatewayEndpoint {
             profile_id: "diagnostic-profile".into(),
             instance_id: "diagnostic-instance".into(),
@@ -50635,7 +50641,12 @@ mod tests {
             remote_auth: None,
         });
 
-        let capabilities = &app.automation_state()["capabilities"];
+        let pending_state = app.automation_state();
+        let chat_options = &pending_state["chat"]["new_chat_model_options"];
+        assert_eq!(chat_options["load_pending"], true);
+        assert_eq!(chat_options["load_error_class"], serde_json::Value::Null);
+        assert_eq!(chat_options["loaded_provider_count"], serde_json::Value::Null);
+        let capabilities = &pending_state["capabilities"];
         assert_eq!(capabilities["load_pending"], true);
         assert_eq!(capabilities["load_error"], serde_json::Value::Null);
         assert_eq!(capabilities["installed_skills_loaded"], false);
@@ -50648,7 +50659,23 @@ mod tests {
         assert_eq!(capabilities["gateway_api"]["origin_class"], "remote");
         assert_eq!(capabilities["gateway_api"]["port"], serde_json::Value::Null);
         assert_eq!(capabilities["gateway_api"]["runtime_protocol"], 1);
-        let encoded = serde_json::to_string(capabilities).unwrap();
+        app.new_chat_model_options_pending = None;
+        app.new_chat_model_options_error = Some(
+            "HTTP 401 from https://user:secret@gateway.example.test/private?token=remote-token".into(),
+        );
+        app.chat_model_options_error = Some(
+            "HTTP 403 from https://user:secret@gateway.example.test/private?token=remote-token".into(),
+        );
+        let failed_state = app.automation_state();
+        assert_eq!(
+            failed_state["chat"]["new_chat_model_options"]["load_error_class"],
+            "unauthorized"
+        );
+        assert_eq!(
+            failed_state["chat"]["chat_model_options"]["load_error_class"],
+            "unauthorized"
+        );
+        let encoded = serde_json::to_string(&failed_state).unwrap();
         for private in [
             "user:secret",
             "gateway.example.test",
@@ -74674,6 +74701,29 @@ impl HermesNativeApp {
         } else {
             "unavailable"
         };
+        let new_chat_model_options_pending = new_chat_model_owner.is_some_and(|(profile, connection_id)| {
+            self.new_chat_model_options_pending.as_ref().is_some_and(|pending| {
+                pending.profile == profile && pending.connection_id == connection_id
+            })
+        });
+        let new_chat_model_options_error_class = self.new_chat_model_options_error.as_deref().map(|error| {
+            let lower = error.to_ascii_lowercase();
+            if lower.contains("401") || lower.contains("403") || lower.contains("unauthorized") {
+                "unauthorized"
+            } else if lower.contains("timeout") || lower.contains("timed out") {
+                "timeout"
+            } else if lower.contains("http 4") {
+                "http_client"
+            } else if lower.contains("http 5") {
+                "http_server"
+            } else if lower.contains("invalid") || lower.contains("malformed") {
+                "invalid_response"
+            } else if lower.contains("unavailable") || lower.contains("closed") {
+                "transport"
+            } else {
+                "other"
+            }
+        });
         let gateway_api_diagnostics = self.gateway_endpoint.as_ref().map(|endpoint| {
             let loopback = endpoint.uses_local_loopback_gateway();
             let port = if loopback {
@@ -74756,6 +74806,79 @@ impl HermesNativeApp {
                 "mcp_servers_error": self.mcp_servers_error,
                 "mcp_servers_count": self.mcp_servers.as_ref().map(|value| value.servers.len()),
         });
+        let chat_model_options_error_class = self.chat_model_options_error.as_deref().map(|error| {
+            let lower = error.to_ascii_lowercase();
+            if lower.contains("401") || lower.contains("403") || lower.contains("unauthorized") {
+                "unauthorized"
+            } else if lower.contains("timeout") || lower.contains("timed out") {
+                "timeout"
+            } else if lower.contains("http 4") {
+                "http_client"
+            } else if lower.contains("http 5") {
+                "http_server"
+            } else if lower.contains("invalid") || lower.contains("malformed") {
+                "invalid_response"
+            } else if lower.contains("unavailable") || lower.contains("closed") {
+                "transport"
+            } else {
+                "other"
+            }
+        });
+        let chat_state = serde_json::json!({
+    "active_runtime_session_id": self.active_runtime_session_id.as_deref(),
+    "transcript_visible_message_count": self.transcript.len(),
+    "transcript_total_message_count": self.transcript_message_count,
+    "transcript_has_older_messages": self.transcript_has_more,
+    "transcript_page_loading": self.older_transcript_request.is_some(),
+    "transcript_page_error": self.older_transcript_error.as_deref(),
+    "active_profile": self.active_session_profile.as_deref(),
+    "new_chat_model_selection": {
+        "status": new_chat_model_selection_status,
+        "source": new_chat_model_selection_source,
+        "provider_slug": new_chat_model_selection
+            .map(|selection| selection.provider.as_str())
+            .or_else(|| new_chat_model_options.and_then(|options| options.provider.as_deref())),
+        "model": new_chat_model_selection
+            .map(|selection| selection.model.as_str())
+            .or_else(|| new_chat_model_options.and_then(|options| options.model.as_deref())),
+    },
+    "new_chat_model_options": {
+        "load_pending": new_chat_model_options_pending,
+        "load_error_class": new_chat_model_options_error_class,
+        "loaded_provider_count": new_chat_model_options.map(|options| options.providers.len()),
+    },
+    "chat_model_options": {
+        "load_pending": self.chat_model_options_pending.is_some(),
+        "load_error_class": chat_model_options_error_class,
+        "loaded_provider_count": self.chat_model_options.as_ref().map(|options| options.providers.len()),
+    },
+    "cached_session_view_count": self.session_chat_views.len(),
+    "submission_pending": self.active_runtime_session_id.as_ref().is_some_and(|session_id| {
+        self.pending_submissions.contains_key(&session_identity_key(session_id, self.active_session_profile.as_deref()))
+    }),
+    "submission_pending_count": self.pending_submissions.len(),
+    "submission_uncertain": self.active_runtime_session_id.as_ref().and_then(|session_id| {
+        self.pending_submissions.get(&session_identity_key(session_id, self.active_session_profile.as_deref()))
+    }).is_some_and(|pending| pending.uncertain),
+    "admission_id": self.active_runtime_session_id.as_ref().and_then(|session_id| {
+        self.pending_submissions.get(&session_identity_key(session_id, self.active_session_profile.as_deref()))
+    }).and_then(|pending| pending.admission_id.as_deref()),
+    "interrupt_pending": self.pending_interrupt.is_some(),
+    "approval_pending_count": self.approval_prompts.len(),
+    "sudo_pending_count": self.sudo_prompts.len(),
+    "vault_unlock_pending_count": self.vault_unlock_prompts.len(),
+    "vault_agent_pending_count": self.vault_agent_prompts.len(),
+    "secret_pending_count": self.vault_agent_prompts.values().filter(|prompt| {
+        matches!(&prompt.kind, VaultAgentPromptKind::Secret { .. })
+    }).count(),
+    "clarify_pending_count": self.clarify_prompts.len() + self.batch_clarify_prompts.len(),
+    "can_stop": self.gateway_connected
+        && self.active_runtime_session_id.as_ref().is_some_and(|session_id| {
+            self.pending_submissions.get(&session_identity_key(session_id, self.active_session_profile.as_deref()))
+                .is_some_and(|pending| !pending.uncertain)
+        }),
+        });
+
         let mut state = serde_json::json!({
             "route": self.current_route_path(),
             "route_title": self.route.title(),
@@ -74855,50 +74978,7 @@ impl HermesNativeApp {
                 "pending_count": self.pending_session_branches.len(),
                 "uncertain_count": self.uncertain_session_branches.len(),
             },
-            "chat": {
-                "active_runtime_session_id": self.active_runtime_session_id.as_deref(),
-                "transcript_visible_message_count": self.transcript.len(),
-                "transcript_total_message_count": self.transcript_message_count,
-                "transcript_has_older_messages": self.transcript_has_more,
-                "transcript_page_loading": self.older_transcript_request.is_some(),
-                "transcript_page_error": self.older_transcript_error.as_deref(),
-                "active_profile": self.active_session_profile.as_deref(),
-                "new_chat_model_selection": {
-                    "status": new_chat_model_selection_status,
-                    "source": new_chat_model_selection_source,
-                    "provider_slug": new_chat_model_selection
-                        .map(|selection| selection.provider.as_str())
-                        .or_else(|| new_chat_model_options.and_then(|options| options.provider.as_deref())),
-                    "model": new_chat_model_selection
-                        .map(|selection| selection.model.as_str())
-                        .or_else(|| new_chat_model_options.and_then(|options| options.model.as_deref())),
-                },
-                "cached_session_view_count": self.session_chat_views.len(),
-                "submission_pending": self.active_runtime_session_id.as_ref().is_some_and(|session_id| {
-                    self.pending_submissions.contains_key(&session_identity_key(session_id, self.active_session_profile.as_deref()))
-                }),
-                "submission_pending_count": self.pending_submissions.len(),
-                "submission_uncertain": self.active_runtime_session_id.as_ref().and_then(|session_id| {
-                    self.pending_submissions.get(&session_identity_key(session_id, self.active_session_profile.as_deref()))
-                }).is_some_and(|pending| pending.uncertain),
-                "admission_id": self.active_runtime_session_id.as_ref().and_then(|session_id| {
-                    self.pending_submissions.get(&session_identity_key(session_id, self.active_session_profile.as_deref()))
-                }).and_then(|pending| pending.admission_id.as_deref()),
-                "interrupt_pending": self.pending_interrupt.is_some(),
-                "approval_pending_count": self.approval_prompts.len(),
-                "sudo_pending_count": self.sudo_prompts.len(),
-                "vault_unlock_pending_count": self.vault_unlock_prompts.len(),
-                "vault_agent_pending_count": self.vault_agent_prompts.len(),
-                "secret_pending_count": self.vault_agent_prompts.values().filter(|prompt| {
-                    matches!(&prompt.kind, VaultAgentPromptKind::Secret { .. })
-                }).count(),
-                "clarify_pending_count": self.clarify_prompts.len() + self.batch_clarify_prompts.len(),
-                "can_stop": self.gateway_connected
-                    && self.active_runtime_session_id.as_ref().is_some_and(|session_id| {
-                        self.pending_submissions.get(&session_identity_key(session_id, self.active_session_profile.as_deref()))
-                            .is_some_and(|pending| !pending.uncertain)
-                    }),
-            },
+            "chat": chat_state,
             "transcript_message_count": self.transcript.len(),
             "load_error": self.load_error.as_deref(),
         });

@@ -1,5 +1,5 @@
 {
-  "revision": 201,
+  "revision": 203,
   "schema_version": 1,
   "tasks": [
     {
@@ -1112,8 +1112,8 @@
                 "priority": "P0",
                 "source_snapshot": "8783054ef6cbafd86f10892241436862c1171a66"
               },
-              "last_updated_at": "2026-11-20T15:14:42Z",
-              "lease_id": "cccae5f2-22ce-4b31-8aee-63827dddbfc2",
+              "last_updated_at": "2026-11-29T00:46:21Z",
+              "lease_id": "96287a9e-f9d3-4be4-9430-da6a1fb4bea7",
               "objective": "ui-create-a-chat-and-send-a-prompt",
               "outputs": [],
               "owner": "codex",
@@ -1132,7 +1132,9 @@
               "task_id": "hermes-par-0033",
               "title": "PAR-0033 Create a chat and send a prompt",
               "verification_evidence": [
-                "apps/hermes-native/src/app.rs#new_chat_send_creates_session_then_submits_draft_on_runtime_id"
+                "apps/hermes-native/src/app.rs#new_chat_send_creates_session_then_submits_draft_on_runtime_id",
+                "apps/hermes-native/artifacts/agent-ui/live-openrouter-key-verified-2026-11-28T22-47-48-489Z.json#screenshot_sha256",
+                "apps/hermes-native/src/app.rs#automation_state_exposes_capability_load_diagnostics_without_remote_origin_secrets"
               ]
             },
             {
@@ -8328,8 +8330,8 @@
                 "priority": "P2",
                 "source_snapshot": "8783054ef6cbafd86f10892241436862c1171a66"
               },
-              "last_updated_at": "2026-11-19T19:54:49Z",
-              "lease_id": "398fe06d-c943-45fa-96d6-4c39efd42746",
+              "last_updated_at": "2026-11-29T00:46:24Z",
+              "lease_id": "96287a9e-f9d3-4be4-9430-da6a1fb4bea7",
               "objective": "ui-list-installed-skills",
               "outputs": [],
               "owner": "codex",
@@ -8347,7 +8349,9 @@
               "task_id": "hermes-par-0251",
               "title": "PAR-0251 List installed skills",
               "verification_evidence": [
-                "apps/hermes-native/src/app.rs#installed_skills_search_matches_name_category_and_description"
+                "apps/hermes-native/src/app.rs#installed_skills_search_matches_name_category_and_description",
+                "apps/hermes-native/artifacts/agent-ui/live-skills-loaded-2026-11-28T21-07-34-832Z.json#screenshot_sha256",
+                "apps/hermes-native/artifacts/agent-ui/live-humanizer-skill-result-2026-11-28T23-20-57-780Z.json#screenshot_sha256"
               ]
             },
             {
@@ -16623,5 +16627,5 @@
       "verification_evidence": []
     }
   ],
-  "updated_at": "2026-11-28T00:16:48Z"
+  "updated_at": "2026-11-29T00:46:24Z"
 }
