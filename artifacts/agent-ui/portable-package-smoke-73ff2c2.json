@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "captured_at_utc": "2026-11-29T17:47:00Z",
+  "kind": "hermes_native_portable_package_headless_ui_smoke",
+  "package_directory": "artifacts/releases/hermes-native-windows-x64-73ff2c2694e5",
+  "source_commit": "73ff2c2694e5c3dfc03354e307ca1597b01d79c2",
+  "hermes_source": "8783054ef6cbafd86f10892241436862c1171a66",
+  "doofusdock_source": "197d1ffdcc18b8667aafbf64718fdc1b94276253",
+  "package_files": [
+    {
+      "path": "hermes-native.exe",
+      "length": 34578944,
+      "sha256": "8144e3a337c64612e86a3c2fd766a07686c683b89bf542b430ce0ad04903aff6"
+    },
+    {
+      "path": "hermes-automation.exe",
+      "length": 43525632,
+      "sha256": "b8e83b48b564fca13213ec95814283da15ee0f545fbfe93bf049bbbe1fb0f0fc"
+    },
+    {
+      "path": "pdfium-8125.dll",
+      "length": 7586816,
+      "sha256": "4b0dec92555d69437bef0df37be630181ab3e83a6823ca264ede355a4f2ef994"
+    },
+    {
+      "path": "agent/hermes-page.mjs",
+      "length": 21233,
+      "sha256": "593430e3ddf20584dfd5cd34474792ac9e51e52f58bfd365e9177ebaf31c5618"
+    }
+  ],
+  "package_excludes_user_profiles_and_credentials": true,
+  "checks": {
+    "package_manifest_lengths_and_sha256": "passed",
+    "packaged_native_helper_protocol": "hermes-native-window/1",
+    "gateway": "disabled",
+    "settings_button_clicked": true,
+    "settings_view_visible": true,
+    "settings_accessible_labels": [
+      "Workspace settings",
+      "Chat behavior settings",
+      "Profile main model settings",
+      "Model fallback settings",
+      "Security settings",
+      "Keybindings settings"
+    ],
+    "accessible_controls_before": 34,
+    "accessible_controls_after": 38,
+    "home_and_settings_screenshots_distinct": true,
+    "window_closed_cleanly": true
+  },
+  "screenshots": [
+    {
+      "path": "artifacts/agent-ui/portable-home-73ff2c2694e5.png",
+      "view": "new session home",
+      "sha256": "8e91cb72691203df85a9f8783dd503ec041a9c1e615d78c540cb4902826fc4fb"
+    },
+    {
+      "path": "artifacts/agent-ui/portable-settings-73ff2c2694e5.png",
+      "view": "settings modal",
+      "sha256": "03dfff4a88eb7dfd5908eabebd0fe6b7bad4f65686487e89c95e0ad49098ede3"
+    }
+  ],
+  "limit": "Offline headless helper interaction only; no visible cold launch, live Gateway connection, provider model turn, or session resume was verified."
+}
