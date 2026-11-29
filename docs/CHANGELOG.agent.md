@@ -5941,3 +5941,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: Not measured.
 - risks: GitHub integration workflow needs `DOOFUSDOCK_READ_KEY`; no live GitHub Actions run verified. Existing Windows package not rebuilt. A2UI controls remain disabled and capability execution is deferred.
 - follow_up: Verify clean Windows checkout, fast-forward/push main, record promotion evidence and continue agent-focused runtime work.
+
+
+## Revision 398 — publish and verify DoofusDock 905f
+- id: doofusdock-refresh-905f-publish-20261129
+- timestamp: 2026-11-29T14:07:35Z
+- what: Verified the candidate in a clean Windows checkout with `core.autocrlf=true`; published the 905f source sync and exact Hermes compatibility receipt to `main` at `e6fff05be651858cbcc380b44c44e098b674786f`.
+- why: Complete the controlled refresh only after package, workspace, lockfile, source-manifest and Windows line-ending acceptance succeeded.
+- components: Hermes Native DoofusDock integration, generated ecosystem manifest/consumer receipt, vendored A2UI renderer and test fixtures.
+- type: validation and main publication
+- validation: Main and origin/main match at e6fff05; clean Windows checkout passed A2UI 6/6 and ecosystem contracts 2/2; full workspace 853/853, all vendor contracts, locked active/rev1 checks, formatting and sync tests passed.
+- performance: Not measured.
+- risks: GitHub Actions remains unverified pending `DOOFUSDOCK_READ_KEY`; packaged Hermes was not rebuilt; A2UI controls remain disabled pending permission routing.
+- follow_up: Continue the A2UI interaction and authorization slice; configure private source read access before claiming scheduled CI is active.

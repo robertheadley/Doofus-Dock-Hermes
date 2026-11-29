@@ -2623,3 +2623,14 @@ Validation: the four vendored package `--all-targets --locked` suites pass; `car
 External integration limitation: the GitHub workflow has not been verified because the private DoofusDock checkout is blocked until repository secret `DOOFUSDOCK_READ_KEY` is configured through GitHub. No credential or access-policy change was made. The existing packaged Hermes app is untouched and has not been rebuilt for 905f.
 
 Next: verify application JSON line endings and A2UI contracts in a clean Windows checkout with default autocrlf, promote the validated candidate to main, record its upstream receipt, then continue the A2UI interaction/permission and agent-workflow acceptance slices.
+
+
+### Working revision 417 — verify clean Windows checkout and publish 905f (2026-11-29)
+
+The isolated DoofusDock `905f9a64b5c909753e9c4798a2fe6831bbe6fa84` integration passed its final clean-checkout gate and was fast-forwarded to `main`. Published commits: `b72dcbc` (framework integration) and `e6fff05` (Hermes compatibility receipt). A fresh Windows checkout with `core.autocrlf=true` kept compiled application JSON at LF and passed the focused A2UI contract (6/6) plus ecosystem manifest/consumer contracts (2/2). The exact 905f framework manifest was generated from the pinned Rust exporter and contains 89 capabilities.
+
+Validation at the tested implementation commit: all vendored DoofusDock package all-target suites passed; Hermes workspace passed 853 tests; active and preserved rev1 locked checks, rustfmt, strict sync audit, and sync helper tests 7/7 passed. The final receipt records consumer commit `b72dcbc`, framework 905f, and the lock refresh. Fast-forward push plus a fresh fetch verified `main` and `origin/main` at `e6fff05be651858cbcc380b44c44e098b674786f`.
+
+External limitation: GitHub Actions could not check out the private upstream because `DOOFUSDOCK_READ_KEY` is still not configured; schedule/dispatch execution remains unverified. The installed Hermes package was not rebuilt.
+
+Next: continue the A2UI vertical slice with incremental stream parsing and persisted interaction state, then permission-checked capability routing and live agent workflow acceptance. Keep A2UI controls disabled until the authorization path is implemented and verified.
