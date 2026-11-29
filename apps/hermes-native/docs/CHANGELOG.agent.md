@@ -4257,3 +4257,14 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - performance: No runtime performance change or benchmark.
 - risks: Approval/clarification were not re-tested against an authenticated live Gateway or packaged Windows binary; cold Gateway restart and concurrent session recovery remain open.
 - follow_up: Run the workflow against a disposable Gateway, then test cold restart/resume and existing-session model switching.
+
+- id: hermes-cold-gateway-session-resume-20261129
+- timestamp: 2026-11-29T20:24:32Z
+- what: Added a reusable headless HermesPage acceptance runner for completed-session resume before and after a cold restart of a disposable Hermes Gateway.
+- why: Verify persisted conversation recovery and prevent duplicate session rows or prompt replay across the actual Gateway restart boundary.
+- components: apps/hermes-native/agent/acceptance/cold-gateway-resume.mjs; acceptance README; delivery objective; plan; backlog; two sanitized JSON receipts.
+- type: Recovery acceptance harness and live validation.
+- validation: Current agent-automation binary builds; Node syntax validation passes; live pre- and post-Gateway restart checks restore the same 9-message session, report 13 unique session rows, match profile identity, and keep all pending states clear. The script sent no prompt. Gateway cleanup was confirmed for both exact temp-profile PIDs.
+- performance: No application runtime performance change or benchmark.
+- risks: Completed-session recovery only; in-flight work, live approval/clarification restoration, concurrent sessions, packaged Windows behavior, and source-paired acceptance remain open. Provider/model behavior was not exercised.
+- follow_up: Verify live approval and clarification requests with a usable OpenRouter credential; then concurrent-session recovery and packaged acceptance.

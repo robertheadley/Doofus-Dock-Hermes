@@ -1,0 +1,25 @@
+{
+  "schema": "hermes-native-cold-gateway-resume/1",
+  "phase": "before_gateway_restart",
+  "outcome": "pass",
+  "observed_at": "2026-11-29T20:12:01.643Z",
+  "source_commit": "308013ec2d6e618404a2334620fdfab4b447fc21",
+  "gateway_pid": 17372,
+  "session_id": "local-d384bc2390971bd66897867e64fe516b7ab58559a2fb6194e669c123c9fda19d",
+  "session_count": 13,
+  "transcript_message_count": 9,
+  "visible_session_rows": 13,
+  "duplicate_session_ids": [],
+  "checks": {
+    "gateway_connected": true,
+    "profile_identity_matches": true,
+    "target_session_active": true,
+    "transcript_restored": true,
+    "no_pending_submission": true,
+    "no_uncertain_submission": true,
+    "no_pending_approval": true,
+    "no_pending_clarification": true,
+    "session_rows_unique": true,
+    "prompt_not_submitted": true
+  }
+}
