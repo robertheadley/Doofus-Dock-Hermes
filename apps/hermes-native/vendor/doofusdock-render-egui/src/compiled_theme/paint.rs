@@ -16,7 +16,7 @@ use doofusdock_core::{
     ShadowSpec, StrokeAlignment, TextSlotSpec, VisualEmphasis,
 };
 use doofusdock_presentation::FlattenedPath2D;
-use egui::{Align2, Color32, ColorImage, FontId, Pos2, Rect, Stroke, TextureOptions, pos2};
+use egui::{Align2, Color32, ColorImage, FontId, Pos2, Rect, Stroke, pos2};
 use std::hash::{Hash, Hasher};
 
 #[allow(clippy::too_many_arguments)]
@@ -75,24 +75,21 @@ pub(super) fn paint_material_in_contour(
     format!("{contour:?}").hash(&mut hasher);
     format!("{material:?}").hash(&mut hasher);
     resources.shaders_enabled.hash(&mut hasher);
-    if update_policy == MaterialUpdatePolicy::OnAnimationTick {
-        resources.animation_tick.hash(&mut hasher);
-    }
     let cache_key = hasher.finish();
 
-    let use_cache = update_policy != MaterialUpdatePolicy::Continuous;
-    let (nearest_tex, already_cached) = {
-        let nearest = matches!(
-            material,
-            MaterialKind::Texture {
-                nearest_neighbor: true,
-                ..
-            }
-        );
-        (
-            nearest,
-            use_cache && resources.texture_cache.contains_key(&cache_key),
-        )
+    let nearest_tex = matches!(
+        material,
+        MaterialKind::Texture {
+            nearest_neighbor: true,
+            ..
+        }
+    );
+    let cached_handle = match update_policy {
+        MaterialUpdatePolicy::Static => resources.texture_cache.get(&cache_key).cloned(),
+        MaterialUpdatePolicy::OnAnimationTick => {
+            resources.get_animated_slot(cache_key, resources.animation_tick)
+        }
+        MaterialUpdatePolicy::Continuous => None,
     };
 
     // Always record honest backend execution telemetry even when texture upload hits cache.
@@ -127,9 +124,9 @@ pub(super) fn paint_material_in_contour(
         }
     }
 
-    let handle = if already_cached {
+    let handle = if let Some(existing) = cached_handle {
         report.texture_cache_hits += 1;
-        resources.texture_cache.get(&cache_key).unwrap().clone()
+        existing
     } else {
         report.texture_cache_misses += 1;
         let mut pixels = vec![Color32::TRANSPARENT; (target_w * target_h) as usize];
@@ -376,25 +373,29 @@ pub(super) fn paint_material_in_contour(
         }
 
         let img = ColorImage::new([target_w as usize, target_h as usize], pixels);
-        if use_cache {
-            resources.get_or_upload_texture(
+        match update_policy {
+            MaterialUpdatePolicy::Static => resources.get_or_upload_texture(
                 painter.ctx(),
                 cache_key,
                 &format!("doofus-mat-{component_id}-{layer_id}"),
                 img,
                 nearest_tex,
-            )
-        } else {
-            let opts = if nearest_tex {
-                TextureOptions::NEAREST
-            } else {
-                TextureOptions::LINEAR
-            };
-            painter.ctx().load_texture(
-                format!("doofus-mat-{component_id}-{layer_id}-live"),
-                img,
-                opts,
-            )
+            ),
+            MaterialUpdatePolicy::OnAnimationTick | MaterialUpdatePolicy::Continuous => {
+                let tick = resources.animation_tick;
+                let (handle, updated_in_place) = resources.upsert_animated_slot(
+                    painter.ctx(),
+                    cache_key,
+                    tick,
+                    &format!("doofus-mat-{component_id}-{layer_id}-slot"),
+                    img,
+                    nearest_tex,
+                );
+                if updated_in_place {
+                    report.animated_slot_in_place_updates += 1;
+                }
+                handle
+            }
         }
     };
 

@@ -6,7 +6,7 @@ use crate::topology::{VisibleCorners, VisibleEdges};
 use doofusdock_core::{
     AnchorEdge, BevelKind, BevelSpec, BorderOwnership, CompiledComponentSpec, CompositionRules,
     ContourSpec, ContourStrokeSpec, CornerOrnamentPolicy, FixedAnchorSpec, GraphicalLayer,
-    MaterialKind, MaterialSpec, RenderingMethod, ShadowSpec, StrokeAlignment,
+    MaterialKind, MaterialSpec, MaterialUpdatePolicy, RenderingMethod, ShadowSpec, StrokeAlignment,
     THEME_IR_SCHEMA_VERSION, ThemeCompilationMode,
 };
 use egui::{Pos2, Rect, pos2};
@@ -550,4 +550,197 @@ fn quiet_emphasis_attenuates_stroke_alpha_relative_to_prominent() {
         quiet_border_r < prom_border_r,
         "expected quiet stroke red channel ({quiet_border_r}) < prominent ({prom_border_r})"
     );
+}
+
+#[test]
+fn animated_materials_reuse_slot_textures_in_place_without_evicting_static_cache() {
+    let mut materials = BTreeMap::new();
+    for (mat_id, angle_deg, policy) in [
+        ("mat.static", 90.0_f32, MaterialUpdatePolicy::Static),
+        ("mat.tick", 45.0_f32, MaterialUpdatePolicy::OnAnimationTick),
+        (
+            "mat.continuous",
+            135.0_f32,
+            MaterialUpdatePolicy::Continuous,
+        ),
+    ] {
+        materials.insert(
+            mat_id.into(),
+            MaterialSpec {
+                id: mat_id.into(),
+                material: MaterialKind::LinearGradient {
+                    angle_deg,
+                    stops: vec![(0.0, "#3A5A80".into()), (1.0, "#A8C8E8".into())],
+                },
+                update_policy: policy,
+                ..Default::default()
+            },
+        );
+    }
+
+    let mut components = BTreeMap::new();
+    for (comp_id, mat_id) in [
+        ("static_panel", "mat.static"),
+        ("animated_tick_panel", "mat.tick"),
+        ("continuous_panel", "mat.continuous"),
+    ] {
+        components.insert(
+            comp_id.into(),
+            CompiledComponentSpec {
+                component_id: comp_id.into(),
+                ucm_id: format!("ui.{comp_id}"),
+                role: "panel".into(),
+                min_size_px: [24.0, 20.0],
+                padding_px: [2.0; 4],
+                layers: vec![GraphicalLayer {
+                    id: "bg".into(),
+                    anatomy_slot: "background".into(),
+                    method: RenderingMethod::ProceduralGeometry,
+                    z_order: 0,
+                    material_id: Some(mat_id.into()),
+                    ..Default::default()
+                }],
+                ..Default::default()
+            },
+        );
+    }
+
+    let ir = ThemeIr {
+        schema_version: THEME_IR_SCHEMA_VERSION,
+        theme_id: "animated-slot-reuse-test".into(),
+        name: "Animated Slot Reuse Test".into(),
+        mode: ThemeCompilationMode::Hybrid,
+        source_sha256: "0".repeat(64),
+        reference_dimensions: [64, 64],
+        materials,
+        components,
+        ..Default::default()
+    };
+
+    let ctx = egui::Context::default();
+    let rect = Rect::from_min_size(Pos2::ZERO, egui::vec2(32.0, 32.0));
+    let mut init_output = ctx.run_ui(
+        egui::RawInput {
+            screen_rect: Some(rect),
+            ..Default::default()
+        },
+        &mut |_: &mut egui::Ui| {},
+    );
+    init_output.textures_delta.clear();
+    let mut resources =
+        CompiledThemeResources::from_in_memory(ir, BTreeMap::new(), BTreeMap::new());
+
+    let paint_once = |ctx: &egui::Context,
+                      resources: &mut CompiledThemeResources,
+                      component_id: &str|
+     -> (RenderExecutionReport, Vec<egui::TextureId>) {
+        let mut report = RenderExecutionReport::default();
+        let mut output = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(rect),
+                ..Default::default()
+            },
+            &mut |ui: &mut egui::Ui| {
+                let (_, r) = paint_compiled_component_with_resources(
+                    ui.painter(),
+                    rect,
+                    resources,
+                    component_id,
+                    None,
+                )
+                .expect("component paints cleanly");
+                report = r;
+            },
+        );
+        assert!(
+            output.textures_delta.free.is_empty(),
+            "in-place animated texture updates must not free or churn textures"
+        );
+        let uploaded_ids: Vec<egui::TextureId> =
+            output.textures_delta.set.keys().copied().collect();
+        output.textures_delta.clear();
+        (report, uploaded_ids)
+    };
+
+    // Frame 0: warm the static cache and verify same-tick cache hit.
+    let (static_cold, static_ids) = paint_once(&ctx, &mut resources, "static_panel");
+    assert_eq!(static_cold.texture_cache_misses, 1);
+    assert_eq!(static_cold.texture_cache_hits, 0);
+    assert_eq!(static_ids.len(), 1);
+    assert_eq!(resources.static_texture_cache_count(), 1);
+    assert_eq!(resources.animated_texture_slot_count(), 0);
+
+    let (static_warm, warm_ids) = paint_once(&ctx, &mut resources, "static_panel");
+    assert_eq!(static_warm.texture_cache_hits, 1);
+    assert_eq!(static_warm.texture_cache_misses, 0);
+    assert!(warm_ids.is_empty());
+
+    let mut tick_slot_id = None;
+    let mut continuous_slot_id = None;
+
+    // Advance across 300 ticks for OnAnimationTick and Continuous materials.
+    for tick in 1..=300_u64 {
+        resources.animation_tick = tick;
+
+        let (tick_first, tick_ids) = paint_once(&ctx, &mut resources, "animated_tick_panel");
+        assert_eq!(tick_first.texture_cache_misses, 1);
+        assert_eq!(tick_first.texture_cache_hits, 0);
+        assert_eq!(
+            tick_first.animated_slot_in_place_updates,
+            usize::from(tick > 1),
+            "expected in-place update on advancing tick {tick}"
+        );
+        assert_eq!(tick_ids.len(), 1);
+        match tick_slot_id {
+            None => tick_slot_id = Some(tick_ids[0]),
+            Some(expected) => assert_eq!(
+                tick_ids[0], expected,
+                "OnAnimationTick changed TextureId instead of updating in place at tick {tick}"
+            ),
+        }
+
+        // Same tick second paint hits animated slot without re-uploading.
+        if tick <= 5 {
+            let (tick_repeat, repeat_ids) = paint_once(&ctx, &mut resources, "animated_tick_panel");
+            assert_eq!(tick_repeat.texture_cache_hits, 1);
+            assert_eq!(tick_repeat.texture_cache_misses, 0);
+            assert_eq!(tick_repeat.animated_slot_in_place_updates, 0);
+            assert!(repeat_ids.is_empty());
+        }
+
+        let (cont_rep, cont_ids) = paint_once(&ctx, &mut resources, "continuous_panel");
+        assert_eq!(cont_rep.texture_cache_misses, 1);
+        assert_eq!(cont_rep.texture_cache_hits, 0);
+        assert_eq!(
+            cont_rep.animated_slot_in_place_updates,
+            usize::from(tick > 1),
+            "expected in-place slot update for continuous policy at tick {tick}"
+        );
+        assert_eq!(cont_ids.len(), 1);
+        match continuous_slot_id {
+            None => continuous_slot_id = Some(cont_ids[0]),
+            Some(expected) => assert_eq!(
+                cont_ids[0], expected,
+                "Continuous changed TextureId instead of updating in place at tick {tick}"
+            ),
+        }
+    }
+
+    // Even after 300 animation ticks, only 2 animated slots exist and static cache was never evicted.
+    assert_eq!(resources.animated_texture_slot_count(), 2);
+    assert_eq!(resources.static_texture_cache_count(), 1);
+    assert_eq!(resources.texture_cache_len(), 3);
+
+    // Continuous still updates in-place within the same tick without allocating a new slot.
+    let (cont_same_tick, same_tick_ids) = paint_once(&ctx, &mut resources, "continuous_panel");
+    assert_eq!(cont_same_tick.animated_slot_in_place_updates, 1);
+    assert_eq!(same_tick_ids, vec![continuous_slot_id.unwrap()]);
+    assert_eq!(resources.animated_texture_slot_count(), 2);
+
+    // Static panel remains a cache hit with 0 misses after 300 ticks.
+    let (static_after, static_after_ids) = paint_once(&ctx, &mut resources, "static_panel");
+    assert_eq!(static_after.texture_cache_hits, 1);
+    assert_eq!(static_after.texture_cache_misses, 0);
+    assert_eq!(static_after.animated_slot_in_place_updates, 0);
+    assert!(static_after_ids.is_empty());
 }

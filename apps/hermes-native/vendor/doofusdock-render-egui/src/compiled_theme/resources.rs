@@ -15,6 +15,7 @@ use std::path::Path;
 
 pub(super) const MAX_SURFACE_DIM: u32 = 256;
 const MAX_TEXTURE_CACHE_ENTRIES: usize = 256;
+const MAX_ANIMATED_TEXTURE_SLOTS: usize = 128;
 
 /// Truthful reporting of which backend actually evaluated shader materials.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -46,6 +47,8 @@ pub struct RenderExecutionReport {
     pub shader_backend_used: ShaderExecutionBackend,
     pub texture_cache_hits: usize,
     pub texture_cache_misses: usize,
+    #[serde(default)]
+    pub animated_slot_in_place_updates: usize,
     pub shader_module_cache_hits: usize,
     pub shader_module_cache_misses: usize,
     pub consumed_materials: BTreeSet<String>,
@@ -63,6 +66,7 @@ pub struct CompiledThemeResources {
     pub coverage: ThemeCoverageTracker,
     decoded_images: HashMap<String, RgbaImage>,
     pub(super) texture_cache: HashMap<u64, TextureHandle>,
+    pub(super) animated_texture_slots: HashMap<u64, (u64, TextureHandle)>,
     pub(super) shader_cache: HashMap<u64, CompiledWgslFragment>,
     #[cfg(feature = "wgpu-shaders")]
     pub(super) wgpu_backend: Option<crate::wgpu_shader::WgpuShaderBackend>,
@@ -84,6 +88,7 @@ impl CompiledThemeResources {
             coverage: ThemeCoverageTracker::new(Some(theme_id)),
             decoded_images: HashMap::new(),
             texture_cache: HashMap::new(),
+            animated_texture_slots: HashMap::new(),
             shader_cache: HashMap::new(),
             #[cfg(feature = "wgpu-shaders")]
             wgpu_backend: None,
@@ -120,7 +125,15 @@ impl CompiledThemeResources {
     }
 
     pub fn texture_cache_len(&self) -> usize {
+        self.texture_cache.len() + self.animated_texture_slots.len()
+    }
+
+    pub fn static_texture_cache_count(&self) -> usize {
         self.texture_cache.len()
+    }
+
+    pub fn animated_texture_slot_count(&self) -> usize {
+        self.animated_texture_slots.len()
     }
 
     pub fn shader_cache_len(&self) -> usize {
@@ -231,6 +244,7 @@ impl CompiledThemeResources {
 
     pub fn clear_texture_cache(&mut self) {
         self.texture_cache.clear();
+        self.animated_texture_slots.clear();
     }
 
     pub(super) fn decode_png_asset(&mut self, asset_id: &str) -> Result<RgbaImage, String> {
@@ -270,5 +284,39 @@ impl CompiledThemeResources {
         let handle = ctx.load_texture(name, image, opts);
         self.texture_cache.insert(key, handle.clone());
         handle
+    }
+
+    pub(super) fn get_animated_slot(&self, slot_key: u64, tick: u64) -> Option<TextureHandle> {
+        self.animated_texture_slots
+            .get(&slot_key)
+            .and_then(|(last_tick, handle)| (*last_tick == tick).then(|| handle.clone()))
+    }
+
+    pub(super) fn upsert_animated_slot(
+        &mut self,
+        ctx: &egui::Context,
+        slot_key: u64,
+        tick: u64,
+        name: &str,
+        image: ColorImage,
+        nearest: bool,
+    ) -> (TextureHandle, bool) {
+        let opts = if nearest {
+            TextureOptions::NEAREST
+        } else {
+            TextureOptions::LINEAR
+        };
+        if let Some((stored_tick, existing)) = self.animated_texture_slots.get_mut(&slot_key) {
+            existing.set(image, opts);
+            *stored_tick = tick;
+            return (existing.clone(), true);
+        }
+        if self.animated_texture_slots.len() >= MAX_ANIMATED_TEXTURE_SLOTS {
+            self.animated_texture_slots.clear();
+        }
+        let handle = ctx.load_texture(name, image, opts);
+        self.animated_texture_slots
+            .insert(slot_key, (tick, handle.clone()));
+        (handle, false)
     }
 }

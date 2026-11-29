@@ -6,12 +6,14 @@
 //!   mutating `LayoutDocument` directly.
 //! - Renderer function calls enforce `PermissionManifestEntry` fail-closed.
 
+pub mod adapters;
 pub mod host;
 pub mod pointer;
 pub mod protocol;
 pub mod surface;
 mod urne;
 
+pub use adapters::*;
 pub use host::*;
 pub use pointer::*;
 pub use protocol::*;
