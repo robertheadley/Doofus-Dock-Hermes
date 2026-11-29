@@ -1,0 +1,467 @@
+{
+  "version": 2,
+  "nodes": [
+    {
+      "id": "app_binding:6370755f6b7069",
+      "type": "app_binding",
+      "label": "CPU Utilization KPI",
+      "state": "bound",
+      "source": "doofus.app",
+      "source_ref": "cpu_kpi",
+      "parent_ids": [
+        "app_root:626c696e642d74656c656d657472792d64617368626f617264"
+      ],
+      "child_ids": [
+        "app_state_field:73746174652e6370755f6b7069"
+      ]
+    },
+    {
+      "id": "app_binding:646173685f6d6f6465",
+      "type": "app_binding",
+      "label": "Telemetry Mode",
+      "state": "bound",
+      "source": "doofus.app",
+      "source_ref": "dash_mode",
+      "parent_ids": [
+        "app_root:626c696e642d74656c656d657472792d64617368626f617264"
+      ],
+      "child_ids": [
+        "app_state_field:73746174652e646173685f6d6f6465"
+      ]
+    },
+    {
+      "id": "app_binding:646173685f737461747573",
+      "type": "app_binding",
+      "label": "System Status Readout",
+      "state": "bound",
+      "source": "doofus.app",
+      "source_ref": "dash_status",
+      "parent_ids": [
+        "app_root:626c696e642d74656c656d657472792d64617368626f617264"
+      ],
+      "child_ids": [
+        "app_state_field:73746174652e646173685f737461747573"
+      ]
+    },
+    {
+      "id": "app_binding:646173685f7468656d65",
+      "type": "app_binding",
+      "label": "Theme Switcher",
+      "state": "bound",
+      "source": "doofus.app",
+      "source_ref": "dash_theme",
+      "parent_ids": [
+        "app_root:626c696e642d74656c656d657472792d64617368626f617264"
+      ],
+      "child_ids": [
+        "app_state_field:73746174652e646173685f7468656d65"
+      ]
+    },
+    {
+      "id": "app_binding:6d656d5f6b7069",
+      "type": "app_binding",
+      "label": "MEM Allocation Telemetry",
+      "state": "bound",
+      "source": "doofus.app",
+      "source_ref": "mem_kpi",
+      "parent_ids": [
+        "app_root:626c696e642d74656c656d657472792d64617368626f617264"
+      ],
+      "child_ids": [
+        "app_state_field:73746174652e6d656d5f6b7069"
+      ]
+    },
+    {
+      "id": "app_binding:6e61765f636c7573746572",
+      "type": "app_binding",
+      "label": "Host Explorer",
+      "state": "bound",
+      "source": "doofus.app",
+      "source_ref": "nav_cluster",
+      "parent_ids": [
+        "app_root:626c696e642d74656c656d657472792d64617368626f617264"
+      ],
+      "child_ids": [
+        "app_state_field:73746174652e6e61765f636c7573746572"
+      ]
+    },
+    {
+      "id": "app_binding:6e61765f70726f6373",
+      "type": "app_binding",
+      "label": "Process Tree",
+      "state": "bound",
+      "source": "doofus.app",
+      "source_ref": "nav_procs",
+      "parent_ids": [
+        "app_root:626c696e642d74656c656d657472792d64617368626f617264"
+      ],
+      "child_ids": [
+        "app_state_field:73746174652e6e61765f70726f6373"
+      ]
+    },
+    {
+      "id": "app_command:636d642e646173685f7468656d65",
+      "type": "app_command",
+      "label": "cmd.dash_theme",
+      "state": "declared",
+      "source": "doofus.app",
+      "source_ref": "cmd.dash_theme",
+      "parent_ids": [
+        "app_root:626c696e642d74656c656d657472792d64617368626f617264"
+      ]
+    },
+    {
+      "id": "app_command:636d642e6e61765f636c7573746572",
+      "type": "app_command",
+      "label": "cmd.nav_cluster",
+      "state": "declared",
+      "source": "doofus.app",
+      "source_ref": "cmd.nav_cluster",
+      "parent_ids": [
+        "app_root:626c696e642d74656c656d657472792d64617368626f617264"
+      ]
+    },
+    {
+      "id": "app_command:636d642e6e61765f70726f6373",
+      "type": "app_command",
+      "label": "cmd.nav_procs",
+      "state": "declared",
+      "source": "doofus.app",
+      "source_ref": "cmd.nav_procs",
+      "parent_ids": [
+        "app_root:626c696e642d74656c656d657472792d64617368626f617264"
+      ]
+    },
+    {
+      "id": "app_dataflow_node:66696c65735f776f726b73706163655f6578706c6f726572",
+      "type": "app_dataflow_node",
+      "label": "files_workspace_explorer",
+      "state": "streaming",
+      "source": "doofus.app",
+      "source_ref": "files_workspace_explorer",
+      "parent_ids": [
+        "app_root:626c696e642d74656c656d657472792d64617368626f617264"
+      ]
+    },
+    {
+      "id": "app_dataflow_node:74656c656d657472795f686f73745f6d657472696373",
+      "type": "app_dataflow_node",
+      "label": "telemetry_host_metrics",
+      "state": "streaming",
+      "source": "doofus.app",
+      "source_ref": "telemetry_host_metrics",
+      "parent_ids": [
+        "app_root:626c696e642d74656c656d657472792d64617368626f617264"
+      ]
+    },
+    {
+      "id": "app_dataflow_node:7468656d655f72756e74696d655f7377697463686572",
+      "type": "app_dataflow_node",
+      "label": "theme_runtime_switcher",
+      "state": "streaming",
+      "source": "doofus.app",
+      "source_ref": "theme_runtime_switcher",
+      "parent_ids": [
+        "app_root:626c696e642d74656c656d657472792d64617368626f617264"
+      ]
+    },
+    {
+      "id": "app_layout:626c696e642d646173682d6c61796f7574",
+      "type": "app_layout",
+      "label": "Telemetry Dashboard",
+      "state": "validated",
+      "source": "doofus.app",
+      "source_ref": "blind-dash-layout",
+      "parent_ids": [
+        "app_root:626c696e642d74656c656d657472792d64617368626f617264"
+      ]
+    },
+    {
+      "id": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "type": "app_root",
+      "label": "Operations Telemetry & KPI Dashboard",
+      "state": "compiled",
+      "source": "doofus.app",
+      "source_ref": "blind-telemetry-dashboard",
+      "child_ids": [
+        "app_binding:6370755f6b7069",
+        "app_binding:646173685f6d6f6465",
+        "app_binding:646173685f737461747573",
+        "app_binding:646173685f7468656d65",
+        "app_binding:6d656d5f6b7069",
+        "app_binding:6e61765f636c7573746572",
+        "app_binding:6e61765f70726f6373",
+        "app_command:636d642e646173685f7468656d65",
+        "app_command:636d642e6e61765f636c7573746572",
+        "app_command:636d642e6e61765f70726f6373",
+        "app_dataflow_node:66696c65735f776f726b73706163655f6578706c6f726572",
+        "app_dataflow_node:74656c656d657472795f686f73745f6d657472696373",
+        "app_dataflow_node:7468656d655f72756e74696d655f7377697463686572",
+        "app_layout:626c696e642d646173682d6c61796f7574",
+        "app_state_field:73746174652e6370755f6b7069",
+        "app_state_field:73746174652e646173685f6d6f6465",
+        "app_state_field:73746174652e646173685f737461747573",
+        "app_state_field:73746174652e646173685f7468656d65",
+        "app_state_field:73746174652e6d656d5f6b7069",
+        "app_state_field:73746174652e6e61765f636c7573746572",
+        "app_state_field:73746174652e6e61765f70726f6373"
+      ],
+      "metadata": {
+        "theme_id": "doofusdock-blind-ceramic",
+        "domain": "dashboard",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "app_state_field:73746174652e6370755f6b7069",
+      "type": "app_state_field",
+      "label": "state.cpu_kpi",
+      "state": "transient",
+      "source": "doofus.app",
+      "source_ref": "state.cpu_kpi",
+      "parent_ids": [
+        "app_binding:6370755f6b7069",
+        "app_root:626c696e642d74656c656d657472792d64617368626f617264"
+      ],
+      "metadata": {
+        "unit": "percent"
+      }
+    },
+    {
+      "id": "app_state_field:73746174652e646173685f6d6f6465",
+      "type": "app_state_field",
+      "label": "state.dash_mode",
+      "state": "transient",
+      "source": "doofus.app",
+      "source_ref": "state.dash_mode",
+      "parent_ids": [
+        "app_binding:646173685f6d6f6465",
+        "app_root:626c696e642d74656c656d657472792d64617368626f617264"
+      ],
+      "metadata": {
+        "unit": "percent"
+      }
+    },
+    {
+      "id": "app_state_field:73746174652e646173685f737461747573",
+      "type": "app_state_field",
+      "label": "state.dash_status",
+      "state": "transient",
+      "source": "doofus.app",
+      "source_ref": "state.dash_status",
+      "parent_ids": [
+        "app_binding:646173685f737461747573",
+        "app_root:626c696e642d74656c656d657472792d64617368626f617264"
+      ],
+      "metadata": {
+        "unit": "percent"
+      }
+    },
+    {
+      "id": "app_state_field:73746174652e646173685f7468656d65",
+      "type": "app_state_field",
+      "label": "state.dash_theme",
+      "state": "persistent",
+      "source": "doofus.app",
+      "source_ref": "state.dash_theme",
+      "parent_ids": [
+        "app_binding:646173685f7468656d65",
+        "app_root:626c696e642d74656c656d657472792d64617368626f617264"
+      ],
+      "metadata": {
+        "unit": "none"
+      }
+    },
+    {
+      "id": "app_state_field:73746174652e6d656d5f6b7069",
+      "type": "app_state_field",
+      "label": "state.mem_kpi",
+      "state": "transient",
+      "source": "doofus.app",
+      "source_ref": "state.mem_kpi",
+      "parent_ids": [
+        "app_binding:6d656d5f6b7069",
+        "app_root:626c696e642d74656c656d657472792d64617368626f617264"
+      ],
+      "metadata": {
+        "unit": "percent"
+      }
+    },
+    {
+      "id": "app_state_field:73746174652e6e61765f636c7573746572",
+      "type": "app_state_field",
+      "label": "state.nav_cluster",
+      "state": "persistent",
+      "source": "doofus.app",
+      "source_ref": "state.nav_cluster",
+      "parent_ids": [
+        "app_binding:6e61765f636c7573746572",
+        "app_root:626c696e642d74656c656d657472792d64617368626f617264"
+      ],
+      "metadata": {
+        "unit": "none"
+      }
+    },
+    {
+      "id": "app_state_field:73746174652e6e61765f70726f6373",
+      "type": "app_state_field",
+      "label": "state.nav_procs",
+      "state": "persistent",
+      "source": "doofus.app",
+      "source_ref": "state.nav_procs",
+      "parent_ids": [
+        "app_binding:6e61765f70726f6373",
+        "app_root:626c696e642d74656c656d657472792d64617368626f617264"
+      ],
+      "metadata": {
+        "unit": "none"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "target": "app_binding:6370755f6b7069",
+      "type": "binds_control"
+    },
+    {
+      "source": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "target": "app_binding:646173685f6d6f6465",
+      "type": "binds_control"
+    },
+    {
+      "source": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "target": "app_binding:646173685f737461747573",
+      "type": "binds_control"
+    },
+    {
+      "source": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "target": "app_binding:646173685f7468656d65",
+      "type": "binds_control"
+    },
+    {
+      "source": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "target": "app_binding:6d656d5f6b7069",
+      "type": "binds_control"
+    },
+    {
+      "source": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "target": "app_binding:6e61765f636c7573746572",
+      "type": "binds_control"
+    },
+    {
+      "source": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "target": "app_binding:6e61765f70726f6373",
+      "type": "binds_control"
+    },
+    {
+      "source": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "target": "app_dataflow_node:66696c65735f776f726b73706163655f6578706c6f726572",
+      "type": "contains_dataflow_node"
+    },
+    {
+      "source": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "target": "app_dataflow_node:74656c656d657472795f686f73745f6d657472696373",
+      "type": "contains_dataflow_node"
+    },
+    {
+      "source": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "target": "app_dataflow_node:7468656d655f72756e74696d655f7377697463686572",
+      "type": "contains_dataflow_node"
+    },
+    {
+      "source": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "target": "app_state_field:73746174652e6370755f6b7069",
+      "type": "defines_state"
+    },
+    {
+      "source": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "target": "app_state_field:73746174652e646173685f6d6f6465",
+      "type": "defines_state"
+    },
+    {
+      "source": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "target": "app_state_field:73746174652e646173685f737461747573",
+      "type": "defines_state"
+    },
+    {
+      "source": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "target": "app_state_field:73746174652e646173685f7468656d65",
+      "type": "defines_state"
+    },
+    {
+      "source": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "target": "app_state_field:73746174652e6d656d5f6b7069",
+      "type": "defines_state"
+    },
+    {
+      "source": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "target": "app_state_field:73746174652e6e61765f636c7573746572",
+      "type": "defines_state"
+    },
+    {
+      "source": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "target": "app_state_field:73746174652e6e61765f70726f6373",
+      "type": "defines_state"
+    },
+    {
+      "source": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "target": "app_command:636d642e646173685f7468656d65",
+      "type": "handles_command"
+    },
+    {
+      "source": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "target": "app_command:636d642e6e61765f636c7573746572",
+      "type": "handles_command"
+    },
+    {
+      "source": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "target": "app_command:636d642e6e61765f70726f6373",
+      "type": "handles_command"
+    },
+    {
+      "source": "app_root:626c696e642d74656c656d657472792d64617368626f617264",
+      "target": "app_layout:626c696e642d646173682d6c61796f7574",
+      "type": "owns_layout"
+    },
+    {
+      "source": "app_binding:6370755f6b7069",
+      "target": "app_state_field:73746174652e6370755f6b7069",
+      "type": "reads_writes_state"
+    },
+    {
+      "source": "app_binding:646173685f6d6f6465",
+      "target": "app_state_field:73746174652e646173685f6d6f6465",
+      "type": "reads_writes_state"
+    },
+    {
+      "source": "app_binding:646173685f737461747573",
+      "target": "app_state_field:73746174652e646173685f737461747573",
+      "type": "reads_writes_state"
+    },
+    {
+      "source": "app_binding:646173685f7468656d65",
+      "target": "app_state_field:73746174652e646173685f7468656d65",
+      "type": "reads_writes_state"
+    },
+    {
+      "source": "app_binding:6d656d5f6b7069",
+      "target": "app_state_field:73746174652e6d656d5f6b7069",
+      "type": "reads_writes_state"
+    },
+    {
+      "source": "app_binding:6e61765f636c7573746572",
+      "target": "app_state_field:73746174652e6e61765f636c7573746572",
+      "type": "reads_writes_state"
+    },
+    {
+      "source": "app_binding:6e61765f70726f6373",
+      "target": "app_state_field:73746174652e6e61765f70726f6373",
+      "type": "reads_writes_state"
+    }
+  ],
+  "diagnostics": [],
+  "sources": {
+    "doofus.app": "Compiled ApplicationIR Projection"
+  }
+}

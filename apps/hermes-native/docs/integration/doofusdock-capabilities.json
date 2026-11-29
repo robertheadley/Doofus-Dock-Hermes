@@ -1,0 +1,116 @@
+[
+  {
+    "id": "a2ui-v1-protocol",
+    "name": "A2UI v1 protocol parsing and validated surface state",
+    "upstream_sources": [
+      "crates/doofusdock-core/src/a2ui/protocol.rs",
+      "crates/doofusdock-core/src/a2ui/surface.rs"
+    ],
+    "hermes_evidence": [
+      "apps/hermes-native/vendor/doofusdock-core/src/a2ui/protocol.rs",
+      "apps/hermes-native/vendor/doofusdock-core/tests/a2ui_contract.rs"
+    ],
+    "framework_state": "integrated_and_contract_tested",
+    "hermes_runtime_state": "deferred",
+    "notes": "The upstream adapter is vendored and contract-tested. Assistant stream framing, message embedding, persistence, and session routing are not yet wired into Hermes Native."
+  },
+  {
+    "id": "ucm-a2ui-catalog",
+    "name": "UCM-derived generative UI component catalog",
+    "upstream_sources": ["crates/doofus-ucm/src/a2ui_catalog.rs"],
+    "hermes_evidence": ["apps/hermes-native/vendor/doofus-ucm/src/a2ui_catalog.rs"],
+    "framework_state": "integrated_and_contract_tested",
+    "hermes_runtime_state": "deferred",
+    "notes": "The catalog is present in the pinned crate; no Hermes conversation catalog or permission UX consumes it yet."
+  },
+  {
+    "id": "themed-interactive-surfaces",
+    "name": "Native themed A2UI rendering",
+    "upstream_sources": ["crates/doofusdock-render-egui/src/a2ui_renderer.rs"],
+    "hermes_evidence": ["apps/hermes-native/vendor/doofusdock-render-egui/src/a2ui_renderer.rs"],
+    "framework_state": "integrated_and_contract_tested",
+    "hermes_runtime_state": "deferred",
+    "notes": "The renderer is available to Hermes panels, but assistant messages do not render A2UI surfaces yet."
+  },
+  {
+    "id": "reactive-data-binding",
+    "name": "Reactive A2UI data binding and local calculations",
+    "upstream_sources": ["crates/doofusdock-core/src/a2ui/pointer.rs", "crates/doofusdock-core/src/a2ui/surface.rs"],
+    "hermes_evidence": ["apps/hermes-native/vendor/doofusdock-core/src/a2ui/pointer.rs"],
+    "framework_state": "integrated_and_contract_tested",
+    "hermes_runtime_state": "deferred",
+    "notes": "Bindings are supported by the pinned framework adapter; Hermes has no persisted per-surface conversation state."
+  },
+  {
+    "id": "permission-checked-function-dispatch",
+    "name": "Permission-checked A2UI function dispatch",
+    "upstream_sources": ["crates/doofusdock-core/src/a2ui/surface.rs"],
+    "hermes_evidence": ["apps/hermes-native/vendor/doofusdock-core/src/a2ui/surface.rs"],
+    "framework_state": "integrated_and_contract_tested",
+    "hermes_runtime_state": "deferred",
+    "notes": "Renderer events must remain data-only until Hermes binds them to its existing authorization and capability execution path."
+  },
+  {
+    "id": "application-ir-runtime",
+    "name": "Application IR and compiled application runtime",
+    "upstream_sources": ["crates/doofusdock-core/src/application_ir.rs", "crates/doofusdock-core/src/app_runtime.rs"],
+    "hermes_evidence": ["apps/hermes-native/vendor/doofusdock-core/src/application_ir.rs", "apps/hermes-native/vendor/doofusdock-core/src/app_runtime.rs"],
+    "framework_state": "integrated",
+    "hermes_runtime_state": "deferred",
+    "notes": "Framework code is vendored; Hermes does not yet promote conversation surfaces to reusable application packages."
+  },
+  {
+    "id": "a2ui-surface-promotion",
+    "name": "Promotion of validated A2UI surfaces to application packages",
+    "upstream_sources": ["crates/doofusdock-core/src/a2ui/surface.rs", "crates/doofusdock-core/src/app_package.rs"],
+    "hermes_evidence": ["apps/hermes-native/vendor/doofusdock-core/src/app_package.rs"],
+    "framework_state": "integrated_and_upstream_contract_tested",
+    "hermes_runtime_state": "deferred",
+    "notes": "Promotion remains gated on conversation ownership, validation, explicit user intent, and package tests."
+  },
+  {
+    "id": "theme-compiler",
+    "name": "Theme compiler and compiled renderer resources",
+    "upstream_sources": ["crates/doofusdock-core/src/theme_compile.rs", "crates/doofusdock-render-egui/src/compiled_theme.rs"],
+    "hermes_evidence": ["apps/hermes-native/vendor/doofusdock-core/src/theme_compile.rs", "apps/hermes-native/vendor/doofusdock-render-egui/src/compiled_theme.rs"],
+    "framework_state": "integrated_and_contract_tested",
+    "hermes_runtime_state": "partial",
+    "notes": "Theme packages compile in the vendored framework; per-surface conversation theme inheritance is not connected."
+  },
+  {
+    "id": "theme-switching",
+    "name": "Theme switching and accessibility-aware styling",
+    "upstream_sources": ["crates/doofusdock-core/src/theme.rs", "crates/doofusdock-render-egui/src/themed_widgets.rs"],
+    "hermes_evidence": ["apps/hermes-native/vendor/doofusdock-core/src/theme.rs", "apps/hermes-native/vendor/doofusdock-render-egui/src/themed_widgets.rs"],
+    "framework_state": "integrated",
+    "hermes_runtime_state": "partial",
+    "notes": "Hermes-level theme selection exists; accessibility and dynamic theme updates for generated surfaces still need runtime acceptance."
+  },
+  {
+    "id": "debug-bridge-urne",
+    "name": "DoofusDock Debug Bridge and URNE introspection",
+    "upstream_sources": ["crates/doofusdock-core/src/debug_bridge.rs", "crates/doofusdock-core/src/urne.rs"],
+    "hermes_evidence": ["apps/hermes-native/vendor/doofusdock-core/src/debug_bridge.rs", "apps/hermes-native/vendor/doofusdock-core/src/urne.rs"],
+    "framework_state": "integrated",
+    "hermes_runtime_state": "deferred",
+    "notes": "Framework inspection APIs are present; generated conversation surface state is not yet exposed through Hermes diagnostics."
+  },
+  {
+    "id": "animation-presentation",
+    "name": "Presentation animation and reduced-motion behavior",
+    "upstream_sources": ["crates/doofusdock-presentation/src/animation.rs", "crates/doofusdock-render-egui/src/transition.rs"],
+    "hermes_evidence": ["apps/hermes-native/vendor/doofusdock-presentation/src/animation.rs", "apps/hermes-native/vendor/doofusdock-render-egui/src/transition.rs"],
+    "framework_state": "integrated",
+    "hermes_runtime_state": "partial",
+    "notes": "The pinned presentation and renderer sources are available; generated UI animation has no Hermes-level acceptance evidence."
+  },
+  {
+    "id": "persistence-migration-rollback",
+    "name": "Dock persistence, migration, and rollback support",
+    "upstream_sources": ["crates/doofusdock-core/src/persistence.rs", "crates/doofusdock-core/src/migration.rs", "crates/doofusdock-core/src/upgrade.rs"],
+    "hermes_evidence": ["apps/hermes-native/vendor/doofusdock-core/src/persistence.rs", "apps/hermes-native/vendor/doofusdock-core/src/migration.rs", "apps/hermes-native/vendor/doofusdock-core/src/upgrade.rs"],
+    "framework_state": "integrated_and_contract_tested",
+    "hermes_runtime_state": "partial",
+    "notes": "Existing Hermes layouts are preserved; migrations for persistent conversational surfaces are not implemented."
+  }
+]

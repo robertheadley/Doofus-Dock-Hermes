@@ -46,6 +46,14 @@ Unless a concrete dependency blocks the acceptance scenario: Electron Desktop pl
 
 Continue to preserve the prior broad Hermes functional-parity objective against the downloaded pinned source, complete DoofusDock integration, later invert Hermes into a Doofus-hosted execution backend, support alternative workspace layouts/layout morphing, build an extensible native plugin architecture, provide hierarchical URNE task visualization and agent orchestration/delegation, maintain software provenance/attribution, and retain existing Doofus architecture requirements. These are later milestones and do not delay the first usable agent release.
 
+## Continuous DoofusDock integration objective (2026-11-29)
+
+DoofusDock is the reusable Rust UI/windowing framework for Hermes. Hermes remains the owner of agent sessions, provider/tool loops, permissions, and conversation meaning; DoofusDock owns reusable docking, rendering, surface, theme, and application-runtime capabilities. Framework upgrades are revision-pinned and source-verified. Never equate a changed Cargo revision with refreshed vendored crates.
+
+At session start, safe checkpoints, and before release, inspect upstream `main` and the pinned source. Produce a deterministic capability crosswalk that distinguishes framework code present in Hermes from features actually wired into Hermes runtime. On an upstream advance, prepare the update in an isolated CI checkout, preserve the explicit Hermes GroupRail/group-minimize overlays, reconcile vendor files with three-way merges, refresh lockfiles, and run format, Clippy, unit, integration, native UI, and live workflow acceptance. Conflicts, unclassified vendor drift, or failed acceptance reject the candidate and retain the last-known-good pin. A green candidate is delivered as a source-qualified integration PR; it is not silently substituted into a running app.
+
+The native Conversational Generative UI milestone reuses DoofusDock's A2UI v1 surface adapter, UCM catalog, and themed renderer. It must render validated surfaces inside assistant messages while streaming, bind state and events to the owning session/message/surface, persist and restore state, and allow detach/promotion into Dock surfaces and application packages. Renderer input is untrusted and cannot authorize tool or capability execution; dispatch must pass Hermes' existing permission checks. Keep the crosswalk and live status at `docs/integration/doofusdock-status.json`; current evidence and deferred runtime work are cataloged in `docs/integration/doofusdock-capabilities.json`.
+
 ## Current verified state (2026-11-25)
 
 - The current Hermes Native automation executable compiled and launched headlessly against an isolated local Hermes Gateway. The profile-scope fix is present; the live prompt reached the configured model.
@@ -86,9 +94,10 @@ Use the operator-provided Doofus Design Guide as the visual target: warm charcoa
 - DoofusDock remains the reusable UI/windowing library; the Agent output section and its process/session semantics belong to Hermes.
 
 
-## Latest dependency and process contract check (2026-11-25T23:02Z)
+## Current dependency and process contract check (2026-11-29)
 
-- Hermes Native pins all four DoofusDock crates (`core`, `host-egui`, `presentation`, `render-egui`) to `f23ed02a99c7f8c57f83164d98feadb17cc4ed87`; a read-only remote ref check found DoofusDock `main` at the same commit. No dependency refresh is currently needed.
+- Hermes Native and preserved rev1 now pin `robertheadley/doofusdock@4fa1f747fa35a09a7a47718b227e41816161b9ef`, fetched from `main`. The active app uses vendored current core, presentation, render-egui, and UCM packages, while `host-egui` resolves from the same Git revision. `cargo check --workspace --all-targets --features agent-automation` and the locked 849-test workspace suite pass.
+- The existing Windows bundle was built against `f23ed02a99c7f8c57f83164d98feadb17cc4ed87`; rebuild it before treating it as a usable current package.
 - The pinned Hermes Gateway provides background-process list/stop/kill operations, but no process-spawn RPC. Spawning comes from Hermes' `terminal(background=true)` agent tool, so producing a populated live process pane without a model/tool turn is unsupported. No synthetic process was injected.
 
 

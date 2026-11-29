@@ -4,7 +4,7 @@ The delivery goal is verified support for the Hermes workflows needed for agenti
 
 For the isolated provider-backed coding acceptance runner, its bounded path checks, evidence output, and invocation, see [agent/acceptance/README.md](agent/acceptance/README.md). Prompt admission by itself does not pass that acceptance; it requires a Hermes tool result, changed fixture file, and passing test.
 
-Independent native Rust/egui implementation of the stock upstream Hermes Desktop GUI. It uses the Hermes Python gateway as the runtime and DoofusDock for canonical workspace layouts, profiles, docking and presentation.
+Native Rust/egui client for Hermes agent workflows. Hermes Gateway remains authoritative for sessions, tools, models and approvals; DoofusDock supplies reusable workspace composition and windowing.
 
 Pinned `secret`, `vault.code`, and `vault.save_login` server prompts now have masked, owner-fenced native responses with ephemeral drafts and no automatic resend after an unknown write outcome; this has headless coverage only, with authenticated Gateway and packaged Windows verification open.
 
@@ -19,11 +19,11 @@ Session-scoped MCP and connector setup appears on the originating tool row from 
 ## Source pins
 
 - Hermes Agent parity snapshot: `8783054ef6cbafd86f10892241436862c1171a66` (downloaded and fixed on 2026-11-14)
-- DoofusDock: `f23ed02a99c7f8c57f83164d98feadb17cc4ed87`
+- DoofusDock: `4fa1f747fa35a09a7a47718b227e41816161b9ef`
 
-This is a fixed DoofusDock source pin, updated explicitly on 2026-11-24. The vendored renderer/core/presentation snapshots match this source, with the Hermes GroupRail restore projection documented as a local presentation extension. Later upstream commits are not pulled automatically.
+DoofusDock is pinned per build for reproducibility; the active pin is refreshed from the latest fetched main when Hermes work resumes. Capture metadata is derived from the Cargo dependency revision to prevent stale source labels.
 
-The source pin and source tree evidence are recorded in `docs/SOURCE_AUDIT.md`. Parity work targets this downloaded snapshot and does not follow later upstream releases unless the target is explicitly changed. The prior Doofus/Hermes prototype remains in the parent workspace and is not part of this crate.
+The Hermes source pin and source tree evidence are recorded in docs/SOURCE_AUDIT.md. Hermes remains fixed to its downloaded snapshot. DoofusDock is checked against current main at the start of a resumed work chunk and then pinned for repeatable builds. The prior Doofus/Hermes prototype remains in the parent workspace and is not part of this crate.
 
 The active chat composer reads the current session's configured model and provider capabilities, exposes reasoning-effort choices, and applies changes with fresh revision and execution-generation checks through Hermes Gateway. “Add custom model” accepts a provider-specific model ID and remembers it after Hermes accepts the switch; configured custom provider slugs pass through the same scoped mutation. Headless fixtures cover the editor, provider-scoped persistence, Gateway request/receipt contracts, and an error-only model-catalog retry that preserves the current draft and attachment after failure, plus structured model/provider error cards that distinguish policy/auth rejection from provider timeouts and interrupted streams. Failed-turn cards offer non-truncating prompt edit for policy refusals, the current chat model picker for missing models, the known provider settings page followed by model choice for policy blocks, and Start new session for read-only/oversized failures; retry is suppressed when Hermes cannot confirm whether admission already happened. Account and billing setup navigation and scheduled retry remain open; complete error-code coverage, live Gateway behavior and packaged Windows acceptance are not verified.
 
@@ -300,3 +300,13 @@ MCP server credentials can be entered through a masked, accessible per-server ed
 MCP stdio server creation supports explicit masked environment assignments and separate environment passthrough rows. A passthrough variable `NAME` is sent as `${NAME}` for Hermes profile resolution; imported exact self-references are restored to the passthrough list. The Connector directory is height-bounded and MCP management has a dedicated view so server setup stays reachable in a normal window. Headless UI harnesses pass at 1440×900 for the add form and profile-scoped credential entry; a separate disposable Gateway receipt proves live profile secret persistence and tool registration. Native-UI persistence against a live profile and model-driven tool invocation remain open.
 
 For local profile-bound HTTP and Gateway RPC calls, the attached Hermes-home filesystem path is an authority identity, not an upstream logical profile name. Native requests omit that path from the profile selector and rely on the ticket-bound local authority; remote logical profile names continue to be sent. The headless automation actions.click dispatches a primary pointer move/down/up sequence through egui so live UI hit-testing follows the same input path as a person. Automated protocol tests pass; live headless credential entry against an isolated profile is verified with a synthetic value. Physical native-window behavior, OpenRouter-key setup and a live model call remain open.
+
+## DoofusDock integration status
+
+Hermes pins DoofusDock by commit and mirrors the crates that need Hermes-local overlays. Audit the consumed revision, upstream changes, vendor parity, and runtime-vs-framework capability map with:
+
+```powershell
+python apps/hermes-native/tools/doofusdock_sync.py --repo . --upstream-repo ..\DoofusDock --upstream-ref origin/main --output apps/hermes-native/docs/integration/doofusdock-status.json
+```
+
+`--prepare-update` is intended for an isolated integration checkout only; it fails closed on undeclared vendor edits and conflicts. The scheduled/manual `.github/workflows/doofusdock-integration.yml` runs the audit, prepares an upstream advance, validates it, and opens a PR only after the candidate passes. The current pinned A2UI sources are present and source-tested, but assistant-message streaming, conversation persistence, permission-bound events, and detachable/promotion flows are still deferred; see `docs/integration/doofusdock-capabilities.json`.

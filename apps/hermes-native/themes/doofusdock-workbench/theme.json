@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "id": "doofusdock-workbench",
+  "metadata": {
+    "name": "DoofusDock Workbench",
+    "version": "1.0.0",
+    "description": "A token-only theme demonstrating portable docking chrome tokens and accessible variants.",
+    "license": "MIT",
+    "authors": ["DoofusDock contributors"],
+    "homepage": "https://github.com/robertheadley/doofusdock"
+  },
+  "tokens": {
+    "color.surface.base": {"type": "color", "value": "#111722"},
+    "color.surface.panel": {"type": "color", "value": "#1D2430"},
+    "color.surface.raised": {"type": "color", "value": "#303947"},
+    "color.text.primary": {"type": "color", "value": "#F5F7FA"},
+    "color.text.muted": {"type": "color", "value": "#C6CDD8"},
+    "color.text.on_accent": {"type": "color", "value": "#111722"},
+    "color.border": {"type": "color", "value": "#667386"},
+    "color.accent": {"type": "color", "value": "#F28C28"},
+    "color.focus": {"type": "color", "value": "#FFD166"},
+    "color.bevel.highlight": {"type": "color", "value": "#7D8999"},
+    "color.bevel.shadow": {"type": "color", "value": "#090D13"},
+    "metric.bevel.width": {"type": "metric", "value": {"amount": 2, "unit": "logical_px"}},
+    "metric.corner.radius": {"type": "metric", "value": {"amount": 5, "unit": "logical_px"}},
+    "metric.spacing.unit": {"type": "metric", "value": {"amount": 8, "unit": "logical_px"}},
+    "effect.dither.enabled": {"type": "boolean", "value": false},
+    "effect.dither.strength": {"type": "number", "value": 0}
+  },
+  "variants": {
+    "dark": {
+      "label": "Dark",
+      "extends": null,
+      "tokens": {},
+      "components": {}
+    },
+    "light": {
+      "label": "Light",
+      "extends": "dark",
+      "tokens": {
+        "color.surface.base": {"type": "color", "value": "#F4F6F9"},
+        "color.surface.panel": {"type": "color", "value": "#FFFFFF"},
+        "color.surface.raised": {"type": "color", "value": "#E5EAF0"},
+        "color.text.primary": {"type": "color", "value": "#17202B"},
+        "color.text.muted": {"type": "color", "value": "#4B596B"},
+        "color.text.on_accent": {"type": "color", "value": "#FFFFFF"},
+        "color.border": {"type": "color", "value": "#56677A"},
+        "color.accent": {"type": "color", "value": "#9A4700"},
+        "color.focus": {"type": "color", "value": "#784000"},
+        "color.bevel.highlight": {"type": "color", "value": "#FFFFFF"},
+        "color.bevel.shadow": {"type": "color", "value": "#536173"}
+      },
+      "components": {}
+    },
+    "high_contrast": {
+      "label": "High Contrast",
+      "extends": "dark",
+      "tokens": {
+        "color.surface.base": {"type": "color", "value": "#000000"},
+        "color.surface.panel": {"type": "color", "value": "#000000"},
+        "color.surface.raised": {"type": "color", "value": "#000000"},
+        "color.text.primary": {"type": "color", "value": "#FFFFFF"},
+        "color.text.muted": {"type": "color", "value": "#FFFFFF"},
+        "color.text.on_accent": {"type": "color", "value": "#000000"},
+        "color.border": {"type": "color", "value": "#FFFFFF"},
+        "color.accent": {"type": "color", "value": "#FFFF00"},
+        "color.focus": {"type": "color", "value": "#FFFF00"},
+        "color.bevel.highlight": {"type": "color", "value": "#FFFFFF"},
+        "color.bevel.shadow": {"type": "color", "value": "#000000"},
+        "effect.dither.enabled": {"type": "boolean", "value": false},
+        "effect.dither.strength": {"type": "number", "value": 0}
+      },
+      "components": {}
+    }
+  },
+  "components": {
+    "tab": {
+      "states": {
+        "normal": {
+          "requires": [],
+          "tokens": {
+            "background": {"type": "reference", "value": "color.surface.raised"},
+            "foreground": {"type": "reference", "value": "color.text.primary"},
+            "border": {"type": "reference", "value": "color.border"}
+          },
+          "fallback": null
+        },
+        "hover": {
+          "requires": [],
+          "tokens": {
+            "background": {"type": "reference", "value": "color.accent"},
+            "foreground": {"type": "reference", "value": "color.text.on_accent"}
+          },
+          "fallback": null
+        },
+        "selected": {
+          "requires": [],
+          "tokens": {
+            "background": {"type": "reference", "value": "color.accent"},
+            "foreground": {"type": "reference", "value": "color.text.on_accent"},
+            "focus-ring": {"type": "reference", "value": "color.focus"}
+          },
+          "fallback": null
+        }
+      }
+    },
+    "splitter": {
+      "states": {
+        "grip": {
+          "requires": ["custom_chrome"],
+          "tokens": {
+            "foreground": {"type": "reference", "value": "color.bevel.highlight"},
+            "shadow": {"type": "reference", "value": "color.bevel.shadow"}
+          },
+          "fallback": {
+            "foreground": {"type": "reference", "value": "color.border"},
+            "shadow": {"type": "reference", "value": "color.surface.base"}
+          }
+        }
+      }
+    },
+    "drop-target": {
+      "states": {
+        "valid": {
+          "requires": [],
+          "tokens": {"border": {"type": "reference", "value": "color.accent"}},
+          "fallback": null
+        },
+        "invalid": {
+          "requires": [],
+          "tokens": {"border": {"type": "color", "value": "#FF5555"}},
+          "fallback": null
+        }
+      }
+    }
+  },
+  "parameters": {
+    "bevel_width": {
+      "kind": "metric",
+      "default": 2,
+      "minimum": 0,
+      "maximum": 8,
+      "step": 1,
+      "unit": "logical_px",
+      "target_token": "metric.bevel.width"
+    },
+    "corner_radius": {
+      "kind": "metric",
+      "default": 5,
+      "minimum": 0,
+      "maximum": 24,
+      "step": 1,
+      "unit": "logical_px",
+      "target_token": "metric.corner.radius"
+    }
+  },
+  "assets": [],
+  "dependencies": [],
+  "contrast_pairs": [
+    {"id": "primary-text-panel", "foreground": "color.text.primary", "background": "color.surface.panel", "target": "normal_text_aa"},
+    {"id": "muted-text-panel", "foreground": "color.text.muted", "background": "color.surface.panel", "target": "normal_text_aa"},
+    {"id": "accent-text", "foreground": "color.text.on_accent", "background": "color.accent", "target": "normal_text_aa"},
+    {"id": "focus-boundary-panel", "foreground": "color.focus", "background": "color.surface.panel", "target": "non_text_aa"},
+    {"id": "selected-tab-text", "foreground": "foreground", "background": "background", "target": "normal_text_aa", "component": "tab", "state": "selected"}
+  ],
+  "provenance": {
+    "kind": "hand_authored",
+    "source": "DoofusDock token-only proof theme",
+    "generator": null,
+    "prompt": null,
+    "inputs": {"palette": "Workbench blue-gray with orange accent"}
+  }
+}

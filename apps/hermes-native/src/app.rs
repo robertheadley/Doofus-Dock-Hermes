@@ -16043,7 +16043,9 @@ fn render_message() -> &'static str {
                             let mut accounts = snapshot
                                 .accounts
                                 .iter()
-                                .filter(|account| account.connector == row.slug && !account.disabled)
+                                .filter(|account| {
+                                    account.connector == row.slug && !account.disabled
+                                })
                                 .collect::<Vec<_>>();
                             accounts.sort_by(|left, right| {
                                 right
@@ -16056,17 +16058,18 @@ fn render_message() -> &'static str {
                             let enabled = state.is_none_or(|item| item.enabled);
                             let connected =
                                 !accounts.is_empty() || state.is_some_and(|item| item.connected);
-                            let status = account_status
-                                .or_else(|| state.and_then(|item| item.connection_status.as_deref()));
+                            let status = account_status.or_else(|| {
+                                state.and_then(|item| item.connection_status.as_deref())
+                            });
                             let (label, segment, rank) =
                                 connector_directory_state(enabled, connected, status);
                             (row, state, accounts, label, segment, rank)
                         })
                         .collect::<Vec<_>>();
                     all_rows.sort_by(|left, right| {
-                        left.5
-                            .cmp(&right.5)
-                            .then_with(|| left.0.name.to_lowercase().cmp(&right.0.name.to_lowercase()))
+                        left.5.cmp(&right.5).then_with(|| {
+                            left.0.name.to_lowercase().cmp(&right.0.name.to_lowercase())
+                        })
                     });
                     let mut segments = vec![(ConnectorsSegment::All, all_rows.len())];
                     for segment in [
@@ -16088,21 +16091,28 @@ fn render_message() -> &'static str {
                     let shown_segment = self.connectors_segment;
                     let rows = all_rows
                         .iter()
-                        .filter(|row| shown_segment == ConnectorsSegment::All || row.4 == shown_segment)
+                        .filter(|row| {
+                            shown_segment == ConnectorsSegment::All || row.4 == shown_segment
+                        })
                         .collect::<Vec<_>>();
                     let hidden_matches = all_rows.len().saturating_sub(rows.len());
                     ui.horizontal(|ui| {
                         ui.add_space(4.0);
                         ui.label(
-                            RichText::new(format!("Connectors · {} of {}", rows.len(), all_rows.len()))
-                                .strong()
-                                .color(TEXT),
+                            RichText::new(format!(
+                                "Connectors · {} of {}",
+                                rows.len(),
+                                all_rows.len()
+                            ))
+                            .strong()
+                            .color(TEXT),
                         );
                     });
                     if segments.len() > 2 {
                         ui.horizontal_wrapped(|ui| {
                             for (segment, count) in &segments {
-                                let label = format!("{} {count}", connector_segment_label(*segment));
+                                let label =
+                                    format!("{} {count}", connector_segment_label(*segment));
                                 if ui
                                     .selectable_label(self.connectors_segment == *segment, label)
                                     .clicked()
@@ -16114,9 +16124,11 @@ fn render_message() -> &'static str {
                         if hidden_matches > 0 && !query.is_empty() {
                             ui.horizontal(|ui| {
                                 ui.label(
-                                    RichText::new(format!("{hidden_matches} matches in other groups"))
-                                        .size(MICRO_TEXT_SIZE)
-                                        .color(MUTED),
+                                    RichText::new(format!(
+                                        "{hidden_matches} matches in other groups"
+                                    ))
+                                    .size(MICRO_TEXT_SIZE)
+                                    .color(MUTED),
                                 );
                                 if ui.small_button("Show all matches").clicked() {
                                     self.connectors_segment = ConnectorsSegment::All;
@@ -16152,58 +16164,65 @@ fn render_message() -> &'static str {
                                                 .size(15.0)
                                                 .color(TEXT),
                                         );
-                                        ui.label(RichText::new(group_count.to_string()).color(MUTED));
-                                });
-                                if *group == ConnectorsSegment::Off {
-                                    ui.label(
-                                        RichText::new(
-                                            "These connectors are turned off for this profile.",
-                                        )
-                                        .size(TOOL_TEXT_SIZE)
-                                        .color(MUTED),
-                                    );
-                                }
-                                previous_group = Some(*group);
-                            }
-                            egui::CollapsingHeader::new(
-                                RichText::new(format!("{} · {state_text}", row.name))
-                                    .strong()
-                                    .color(TEXT),
-                            )
-                            .id_salt(("connector-row", &row.slug))
-                            .show(ui, |ui| {
-                                ui.horizontal(|ui| {
-                                    ui.label(RichText::new(*state_text).color(ACCENT));
-                                    if !row.category.is_empty() {
-                                        ui.label(RichText::new(&row.category).color(MUTED));
-                                    }
-                                });
-                                ui.label(
-                                    RichText::new(&row.description)
-                                        .size(CAPTION_TEXT_SIZE)
-                                        .color(MUTED),
-                                );
-                                if let Some(item) = state
-                                    && let Some(reason) = item.status_reason.as_deref()
-                                    && !reason.trim().is_empty()
-                                {
-                                    ui.label(RichText::new(reason).size(TOOL_TEXT_SIZE).color(MUTED));
-                                }
-                                for account in accounts {
-                                    let name = account
-                                        .alias
-                                        .as_deref()
-                                        .filter(|v| !v.trim().is_empty())
-                                        .unwrap_or(&account.label);
-                                    ui.label(
-                                        RichText::new(format!("Account · {name} · {}", account.status))
+                                        ui.label(
+                                            RichText::new(group_count.to_string()).color(MUTED),
+                                        );
+                                    });
+                                    if *group == ConnectorsSegment::Off {
+                                        ui.label(
+                                            RichText::new(
+                                                "These connectors are turned off for this profile.",
+                                            )
                                             .size(TOOL_TEXT_SIZE)
                                             .color(MUTED),
-                                    );
+                                        );
+                                    }
+                                    previous_group = Some(*group);
                                 }
-                            });
-                            ui.add_space(4.0);
-                        }
+                                egui::CollapsingHeader::new(
+                                    RichText::new(format!("{} · {state_text}", row.name))
+                                        .strong()
+                                        .color(TEXT),
+                                )
+                                .id_salt(("connector-row", &row.slug))
+                                .show(ui, |ui| {
+                                    ui.horizontal(|ui| {
+                                        ui.label(RichText::new(*state_text).color(ACCENT));
+                                        if !row.category.is_empty() {
+                                            ui.label(RichText::new(&row.category).color(MUTED));
+                                        }
+                                    });
+                                    ui.label(
+                                        RichText::new(&row.description)
+                                            .size(CAPTION_TEXT_SIZE)
+                                            .color(MUTED),
+                                    );
+                                    if let Some(item) = state
+                                        && let Some(reason) = item.status_reason.as_deref()
+                                        && !reason.trim().is_empty()
+                                    {
+                                        ui.label(
+                                            RichText::new(reason).size(TOOL_TEXT_SIZE).color(MUTED),
+                                        );
+                                    }
+                                    for account in accounts {
+                                        let name = account
+                                            .alias
+                                            .as_deref()
+                                            .filter(|v| !v.trim().is_empty())
+                                            .unwrap_or(&account.label);
+                                        ui.label(
+                                            RichText::new(format!(
+                                                "Account · {name} · {}",
+                                                account.status
+                                            ))
+                                            .size(TOOL_TEXT_SIZE)
+                                            .color(MUTED),
+                                        );
+                                    }
+                                });
+                                ui.add_space(4.0);
+                            }
                         });
                 }
                 ui.add_space(12.0);
@@ -50656,7 +50675,10 @@ mod tests {
         let chat_options = &pending_state["chat"]["new_chat_model_options"];
         assert_eq!(chat_options["load_pending"], true);
         assert_eq!(chat_options["load_error_class"], serde_json::Value::Null);
-        assert_eq!(chat_options["loaded_provider_count"], serde_json::Value::Null);
+        assert_eq!(
+            chat_options["loaded_provider_count"],
+            serde_json::Value::Null
+        );
         let capabilities = &pending_state["capabilities"];
         assert_eq!(capabilities["load_pending"], true);
         assert_eq!(capabilities["load_error"], serde_json::Value::Null);
@@ -50672,10 +50694,12 @@ mod tests {
         assert_eq!(capabilities["gateway_api"]["runtime_protocol"], 1);
         app.new_chat_model_options_pending = None;
         app.new_chat_model_options_error = Some(
-            "HTTP 401 from https://user:secret@gateway.example.test/private?token=remote-token".into(),
+            "HTTP 401 from https://user:secret@gateway.example.test/private?token=remote-token"
+                .into(),
         );
         app.chat_model_options_error = Some(
-            "HTTP 403 from https://user:secret@gateway.example.test/private?token=remote-token".into(),
+            "HTTP 403 from https://user:secret@gateway.example.test/private?token=remote-token"
+                .into(),
         );
         let failed_state = app.automation_state();
         assert_eq!(
@@ -74752,29 +74776,34 @@ impl HermesNativeApp {
         } else {
             "unavailable"
         };
-        let new_chat_model_options_pending = new_chat_model_owner.is_some_and(|(profile, connection_id)| {
-            self.new_chat_model_options_pending.as_ref().is_some_and(|pending| {
-                pending.profile == profile && pending.connection_id == connection_id
-            })
-        });
-        let new_chat_model_options_error_class = self.new_chat_model_options_error.as_deref().map(|error| {
-            let lower = error.to_ascii_lowercase();
-            if lower.contains("401") || lower.contains("403") || lower.contains("unauthorized") {
-                "unauthorized"
-            } else if lower.contains("timeout") || lower.contains("timed out") {
-                "timeout"
-            } else if lower.contains("http 4") {
-                "http_client"
-            } else if lower.contains("http 5") {
-                "http_server"
-            } else if lower.contains("invalid") || lower.contains("malformed") {
-                "invalid_response"
-            } else if lower.contains("unavailable") || lower.contains("closed") {
-                "transport"
-            } else {
-                "other"
-            }
-        });
+        let new_chat_model_options_pending =
+            new_chat_model_owner.is_some_and(|(profile, connection_id)| {
+                self.new_chat_model_options_pending
+                    .as_ref()
+                    .is_some_and(|pending| {
+                        pending.profile == profile && pending.connection_id == connection_id
+                    })
+            });
+        let new_chat_model_options_error_class =
+            self.new_chat_model_options_error.as_deref().map(|error| {
+                let lower = error.to_ascii_lowercase();
+                if lower.contains("401") || lower.contains("403") || lower.contains("unauthorized")
+                {
+                    "unauthorized"
+                } else if lower.contains("timeout") || lower.contains("timed out") {
+                    "timeout"
+                } else if lower.contains("http 4") {
+                    "http_client"
+                } else if lower.contains("http 5") {
+                    "http_server"
+                } else if lower.contains("invalid") || lower.contains("malformed") {
+                    "invalid_response"
+                } else if lower.contains("unavailable") || lower.contains("closed") {
+                    "transport"
+                } else {
+                    "other"
+                }
+            });
         let gateway_api_diagnostics = self.gateway_endpoint.as_ref().map(|endpoint| {
             let loopback = endpoint.uses_local_loopback_gateway();
             let port = if loopback {
@@ -74857,78 +74886,80 @@ impl HermesNativeApp {
                 "mcp_servers_error": self.mcp_servers_error,
                 "mcp_servers_count": self.mcp_servers.as_ref().map(|value| value.servers.len()),
         });
-        let chat_model_options_error_class = self.chat_model_options_error.as_deref().map(|error| {
-            let lower = error.to_ascii_lowercase();
-            if lower.contains("401") || lower.contains("403") || lower.contains("unauthorized") {
-                "unauthorized"
-            } else if lower.contains("timeout") || lower.contains("timed out") {
-                "timeout"
-            } else if lower.contains("http 4") {
-                "http_client"
-            } else if lower.contains("http 5") {
-                "http_server"
-            } else if lower.contains("invalid") || lower.contains("malformed") {
-                "invalid_response"
-            } else if lower.contains("unavailable") || lower.contains("closed") {
-                "transport"
-            } else {
-                "other"
-            }
-        });
+        let chat_model_options_error_class =
+            self.chat_model_options_error.as_deref().map(|error| {
+                let lower = error.to_ascii_lowercase();
+                if lower.contains("401") || lower.contains("403") || lower.contains("unauthorized")
+                {
+                    "unauthorized"
+                } else if lower.contains("timeout") || lower.contains("timed out") {
+                    "timeout"
+                } else if lower.contains("http 4") {
+                    "http_client"
+                } else if lower.contains("http 5") {
+                    "http_server"
+                } else if lower.contains("invalid") || lower.contains("malformed") {
+                    "invalid_response"
+                } else if lower.contains("unavailable") || lower.contains("closed") {
+                    "transport"
+                } else {
+                    "other"
+                }
+            });
         let chat_state = serde_json::json!({
-    "active_runtime_session_id": self.active_runtime_session_id.as_deref(),
-    "transcript_visible_message_count": self.transcript.len(),
-    "transcript_total_message_count": self.transcript_message_count,
-    "transcript_has_older_messages": self.transcript_has_more,
-    "transcript_page_loading": self.older_transcript_request.is_some(),
-    "transcript_page_error": self.older_transcript_error.as_deref(),
-    "active_profile": self.active_session_profile.as_deref(),
-    "new_chat_model_selection": {
-        "status": new_chat_model_selection_status,
-        "source": new_chat_model_selection_source,
-        "provider_slug": new_chat_model_selection
-            .map(|selection| selection.provider.as_str())
-            .or_else(|| new_chat_model_options.and_then(|options| options.provider.as_deref())),
-        "model": new_chat_model_selection
-            .map(|selection| selection.model.as_str())
-            .or_else(|| new_chat_model_options.and_then(|options| options.model.as_deref())),
-    },
-    "new_chat_model_options": {
-        "load_pending": new_chat_model_options_pending,
-        "load_error_class": new_chat_model_options_error_class,
-        "loaded_provider_count": new_chat_model_options.map(|options| options.providers.len()),
-    },
-    "chat_model_options": {
-        "load_pending": self.chat_model_options_pending.is_some(),
-        "load_error_class": chat_model_options_error_class,
-        "loaded_provider_count": self.chat_model_options.as_ref().map(|options| options.providers.len()),
-    },
-    "cached_session_view_count": self.session_chat_views.len(),
-    "submission_pending": self.active_runtime_session_id.as_ref().is_some_and(|session_id| {
-        self.pending_submissions.contains_key(&session_identity_key(session_id, self.active_session_profile.as_deref()))
-    }),
-    "submission_pending_count": self.pending_submissions.len(),
-    "submission_uncertain": self.active_runtime_session_id.as_ref().and_then(|session_id| {
-        self.pending_submissions.get(&session_identity_key(session_id, self.active_session_profile.as_deref()))
-    }).is_some_and(|pending| pending.uncertain),
-    "admission_id": self.active_runtime_session_id.as_ref().and_then(|session_id| {
-        self.pending_submissions.get(&session_identity_key(session_id, self.active_session_profile.as_deref()))
-    }).and_then(|pending| pending.admission_id.as_deref()),
-    "interrupt_pending": self.pending_interrupt.is_some(),
-    "approval_pending_count": self.approval_prompts.len(),
-    "sudo_pending_count": self.sudo_prompts.len(),
-    "vault_unlock_pending_count": self.vault_unlock_prompts.len(),
-    "vault_agent_pending_count": self.vault_agent_prompts.len(),
-    "secret_pending_count": self.vault_agent_prompts.values().filter(|prompt| {
-        matches!(&prompt.kind, VaultAgentPromptKind::Secret { .. })
-    }).count(),
-    "clarify_pending_count": self.clarify_prompts.len() + self.batch_clarify_prompts.len(),
-    "can_stop": self.gateway_connected
-        && self.active_runtime_session_id.as_ref().is_some_and(|session_id| {
-            self.pending_submissions.get(&session_identity_key(session_id, self.active_session_profile.as_deref()))
-                .is_some_and(|pending| !pending.uncertain)
+        "active_runtime_session_id": self.active_runtime_session_id.as_deref(),
+        "transcript_visible_message_count": self.transcript.len(),
+        "transcript_total_message_count": self.transcript_message_count,
+        "transcript_has_older_messages": self.transcript_has_more,
+        "transcript_page_loading": self.older_transcript_request.is_some(),
+        "transcript_page_error": self.older_transcript_error.as_deref(),
+        "active_profile": self.active_session_profile.as_deref(),
+        "new_chat_model_selection": {
+            "status": new_chat_model_selection_status,
+            "source": new_chat_model_selection_source,
+            "provider_slug": new_chat_model_selection
+                .map(|selection| selection.provider.as_str())
+                .or_else(|| new_chat_model_options.and_then(|options| options.provider.as_deref())),
+            "model": new_chat_model_selection
+                .map(|selection| selection.model.as_str())
+                .or_else(|| new_chat_model_options.and_then(|options| options.model.as_deref())),
+        },
+        "new_chat_model_options": {
+            "load_pending": new_chat_model_options_pending,
+            "load_error_class": new_chat_model_options_error_class,
+            "loaded_provider_count": new_chat_model_options.map(|options| options.providers.len()),
+        },
+        "chat_model_options": {
+            "load_pending": self.chat_model_options_pending.is_some(),
+            "load_error_class": chat_model_options_error_class,
+            "loaded_provider_count": self.chat_model_options.as_ref().map(|options| options.providers.len()),
+        },
+        "cached_session_view_count": self.session_chat_views.len(),
+        "submission_pending": self.active_runtime_session_id.as_ref().is_some_and(|session_id| {
+            self.pending_submissions.contains_key(&session_identity_key(session_id, self.active_session_profile.as_deref()))
         }),
-        });
+        "submission_pending_count": self.pending_submissions.len(),
+        "submission_uncertain": self.active_runtime_session_id.as_ref().and_then(|session_id| {
+            self.pending_submissions.get(&session_identity_key(session_id, self.active_session_profile.as_deref()))
+        }).is_some_and(|pending| pending.uncertain),
+        "admission_id": self.active_runtime_session_id.as_ref().and_then(|session_id| {
+            self.pending_submissions.get(&session_identity_key(session_id, self.active_session_profile.as_deref()))
+        }).and_then(|pending| pending.admission_id.as_deref()),
+        "interrupt_pending": self.pending_interrupt.is_some(),
+        "approval_pending_count": self.approval_prompts.len(),
+        "sudo_pending_count": self.sudo_prompts.len(),
+        "vault_unlock_pending_count": self.vault_unlock_prompts.len(),
+        "vault_agent_pending_count": self.vault_agent_prompts.len(),
+        "secret_pending_count": self.vault_agent_prompts.values().filter(|prompt| {
+            matches!(&prompt.kind, VaultAgentPromptKind::Secret { .. })
+        }).count(),
+        "clarify_pending_count": self.clarify_prompts.len() + self.batch_clarify_prompts.len(),
+        "can_stop": self.gateway_connected
+            && self.active_runtime_session_id.as_ref().is_some_and(|session_id| {
+                self.pending_submissions.get(&session_identity_key(session_id, self.active_session_profile.as_deref()))
+                    .is_some_and(|pending| !pending.uncertain)
+            }),
+            });
 
         let mut state = serde_json::json!({
             "route": self.current_route_path(),

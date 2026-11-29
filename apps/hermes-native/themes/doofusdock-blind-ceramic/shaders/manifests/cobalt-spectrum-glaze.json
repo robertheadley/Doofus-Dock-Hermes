@@ -1,0 +1,20 @@
+{
+  "id": "cobalt-spectrum-glaze",
+  "version": "1.0.0",
+  "language": "wgsl",
+  "entry_points": {
+    "vertex": "vs_main",
+    "fragment": "fs_main"
+  },
+  "required_capabilities": [
+    "render.shader.naga_eval"
+  ],
+  "uniforms": {
+    "glow_intensity": {
+      "type": "f32",
+      "default": 0.48
+    }
+  },
+  "fallback_color": "#164A91",
+  "source_sha256": "5fa32cf85dbdb9751c6358f7b58a23f88db021be8012e686f52058fb8ff20611"
+}

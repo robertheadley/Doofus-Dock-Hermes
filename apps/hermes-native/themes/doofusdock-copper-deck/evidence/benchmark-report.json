@@ -1,0 +1,17 @@
+{
+  "theme_id": "doofusdock-copper-deck",
+  "component_count": 22,
+  "cold_first_frame_us": 1529406,
+  "warm_iterations": 50,
+  "warm_mean_us": 110081.72,
+  "warm_p50_us": 109445,
+  "warm_p95_us": 117149,
+  "warm_p99_us": 122214,
+  "cold_texture_cache_misses": 28,
+  "warm_texture_cache_hits": 1400,
+  "warm_texture_cache_misses": 0,
+  "cold_shader_module_misses": 3,
+  "warm_shader_module_hits": 0,
+  "warm_shader_module_misses": 0,
+  "shader_backend_used": "cpu_naga_fallback"
+}

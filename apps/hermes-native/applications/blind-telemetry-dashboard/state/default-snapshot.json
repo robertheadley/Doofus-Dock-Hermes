@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "app_id": "blind-telemetry-dashboard",
+  "values": {
+    "state.cpu_kpi": {
+      "type": "float",
+      "value": 0.0
+    },
+    "state.dash_mode": {
+      "type": "float",
+      "value": 0.0
+    },
+    "state.dash_status": {
+      "type": "float",
+      "value": 0.0
+    },
+    "state.dash_theme": {
+      "type": "string",
+      "value": ""
+    },
+    "state.mem_kpi": {
+      "type": "float",
+      "value": 0.0
+    },
+    "state.nav_cluster": {
+      "type": "string",
+      "value": ""
+    },
+    "state.nav_procs": {
+      "type": "string",
+      "value": ""
+    }
+  },
+  "machine_states": {}
+}

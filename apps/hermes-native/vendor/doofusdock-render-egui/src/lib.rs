@@ -1,11 +1,14 @@
 //! Optional native egui software host and bounded bitmap chrome. Canonical state remains host-owned.
+pub mod a2ui_renderer;
 pub mod accessibility;
 pub mod chrome;
+pub mod compiled_theme;
 pub mod cube_transition;
 #[cfg(feature = "wgpu-shaders")]
 pub mod hlsl;
 pub mod input;
 pub mod modal;
+pub mod naga_eval;
 pub mod panel_contexts;
 pub mod panel_surface;
 pub mod raster;
@@ -16,9 +19,11 @@ pub mod software;
 pub mod svg;
 pub mod tabs;
 pub mod theme_style;
+pub mod themed_widgets;
 pub mod topology;
 pub mod transient;
 pub mod transition;
+pub mod ucm_contract;
 pub mod vector_path;
 #[cfg(feature = "wgpu-shaders")]
 pub mod wgpu_shader;

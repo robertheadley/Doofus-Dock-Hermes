@@ -1,0 +1,893 @@
+{
+  "schema_version": 1,
+  "lighting": {
+    "light_angle_deg": 315.0,
+    "ambient_strength": 0.45,
+    "specular_strength": 0.48,
+    "highlight_tint": "#FFFFFF",
+    "shadow_tint": "#9B8F82"
+  },
+  "composition": {
+    "shared_edge_collapse": true,
+    "nested_border_suppression": true,
+    "corner_ornament_policy": "exterior_corners_only",
+    "accent_budget_max_ratio": 0.14,
+    "panel_gap_px": 4.0,
+    "control_group_gap_px": 10.0,
+    "border_ownership": "shared_seam"
+  },
+  "typography_hierarchy": {
+    "display_px": 18.0,
+    "title_px": 14.0,
+    "section_header_px": 12.5,
+    "tab_active_px": 12.5,
+    "tab_inactive_px": 12.0,
+    "body_px": 12.0,
+    "control_px": 12.0,
+    "caption_px": 10.5,
+    "monospace_px": 12.0
+  },
+  "palette": {
+    "surface_base": "#F2EDE4",
+    "surface_panel": "#FAF7F1",
+    "surface_raised": "#EDE6DA",
+    "accent": "#1E5AA8",
+    "text_primary": "#1C1917",
+    "text_on_accent": "#FAF7F1",
+    "border": "#A85E3B",
+    "corner_radius_px": 10.0,
+    "typography_family": "Segoe UI, sans-serif",
+    "title_size_px": 15.0,
+    "caption_size_px": 12.0,
+    "chrome_titlebar": "#E8E0D4",
+    "chrome_titlebar_text": "#1C1917",
+    "focus": "#1E5AA8",
+    "typography_roles": {
+      "titlebar": {
+        "font_family": "Segoe UI, sans-serif",
+        "font_size_px": 14.0,
+        "font_weight": 700,
+        "color": "#1C1917"
+      },
+      "button_label": {
+        "font_family": "Segoe UI, sans-serif",
+        "font_size_px": 12.5,
+        "font_weight": 600,
+        "color": "#26201C"
+      },
+      "accent_label": {
+        "font_family": "Segoe UI, sans-serif",
+        "font_size_px": 12.5,
+        "font_weight": 700,
+        "color": "#FAF7F1"
+      },
+      "label": {
+        "font_family": "Segoe UI, sans-serif",
+        "font_size_px": 12.0,
+        "font_weight": 500,
+        "color": "#26201C"
+      },
+      "window_control": {
+        "font_family": "Segoe UI, sans-serif",
+        "font_size_px": 12.0,
+        "font_weight": 700,
+        "color": "#5C3622"
+      },
+      "monospace_readout": {
+        "font_family": "Consolas, monospace",
+        "font_size_px": 12.0,
+        "font_weight": 600,
+        "color": "#1E5AA8"
+      }
+    }
+  },
+  "materials": {
+    "mat.ceramic.base": {
+      "id": "mat.ceramic.base",
+      "material": {
+        "kind": "texture",
+        "asset_id": "ceramic-speckle-tile",
+        "nearest_neighbor": false,
+        "tiled": true
+      },
+      "required_capabilities": ["render.texture.layer"],
+      "fallback_material_id": "mat.ceramic.flat"
+    },
+    "mat.ceramic.flat": {
+      "id": "mat.ceramic.flat",
+      "material": {
+        "kind": "flat",
+        "color": "#FAF7F1"
+      },
+      "required_capabilities": ["render.style"]
+    },
+    "mat.ceramic.stone": {
+      "id": "mat.ceramic.stone",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [0.0, "#EFEAE0"],
+          [0.5, "#E8E0D4"],
+          [1.0, "#DED4C6"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.multistop"]
+    },
+    "mat.ceramic.pill": {
+      "id": "mat.ceramic.pill",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [0.0, "#FFFFFF"],
+          [0.45, "#F6F1E9"],
+          [1.0, "#E5DBD0"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.multistop"]
+    },
+    "mat.ceramic.hover": {
+      "id": "mat.ceramic.hover",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [0.0, "#FFFFFF"],
+          [0.5, "#EDF3FA"],
+          [1.0, "#DCE6F2"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.multistop"]
+    },
+    "mat.ceramic.cobalt": {
+      "id": "mat.ceramic.cobalt",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [0.0, "#2B6EC2"],
+          [0.5, "#1E5AA8"],
+          [1.0, "#123D78"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.multistop"]
+    },
+    "mat.ceramic.pressed": {
+      "id": "mat.ceramic.pressed",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [0.0, "#DEC6B6"],
+          [0.5, "#CFA891"],
+          [1.0, "#E6D7CC"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.multistop"]
+    },
+    "mat.ceramic.input": {
+      "id": "mat.ceramic.input",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [0.0, "#E3DCD0"],
+          [0.35, "#EFEAE1"],
+          [1.0, "#F7F3EC"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.multistop"]
+    },
+    "mat.terracotta.rim": {
+      "id": "mat.terracotta.rim",
+      "material": {
+        "kind": "radial_gradient",
+        "center": [0.4, 0.35],
+        "radius": 0.65,
+        "stops": [
+          [0.0, "#D48863"],
+          [0.55, "#A85E3B"],
+          [1.0, "#703A20"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.radial"]
+    },
+    "mat.dial.cap": {
+      "id": "mat.dial.cap",
+      "material": {
+        "kind": "radial_gradient",
+        "center": [0.38, 0.35],
+        "radius": 0.65,
+        "stops": [
+          [0.0, "#FAF7F1"],
+          [0.55, "#EAE2D6"],
+          [1.0, "#CFC4B4"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.radial"]
+    },
+    "mat.cobalt.solid": {
+      "id": "mat.cobalt.solid",
+      "material": {
+        "kind": "flat",
+        "color": "#1E5AA8"
+      },
+      "required_capabilities": ["render.contour"]
+    },
+    "mat.cobalt.grid": {
+      "id": "mat.cobalt.grid",
+      "material": {
+        "kind": "procedural_pattern",
+        "pattern": "dot_grid",
+        "primary_color": "#14407E",
+        "secondary_color": "#7EC8FA",
+        "cell_size_px": 5,
+        "angle_deg": 0.0,
+        "intensity": 0.38
+      },
+      "required_capabilities": ["render.pattern.procedural"]
+    }
+  },
+  "inline_assets": [
+    {
+      "kind": "procedural_texture",
+      "id": "ceramic-speckle-tile",
+      "pattern": "dot_grid",
+      "primary_color": "#FAF7F1",
+      "secondary_color": "#EAE2D4",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "kind": "svg",
+      "id": "glyph-check-white",
+      "width": 12,
+      "height": 12,
+      "svg_source": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 12 12\" width=\"12\" height=\"12\"><path class=\"glyph-stroke\" d=\"M2.4 6.2 L5.1 8.8 L9.6 3.2\" fill=\"none\" stroke=\"#FAF7F1\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    }
+  ],
+  "custom_shaders": [
+    {
+      "id": "ceramic-glaze",
+      "uniforms": { "grain_depth": 0.04 },
+      "fallback_color": "#FAF7F1",
+      "required_capabilities": ["render.shader.naga_eval"],
+      "wgsl_source": "@vertex\nfn vs_main(@builtin(vertex_index) idx: u32) -> @builtin(position) vec4<f32> {\n    let x = f32(i32(idx & 1u) * 2 - 1);\n    let y = f32(i32((idx >> 1u) & 1u) * 2 - 1);\n    return vec4<f32>(x, y, 0.0, 1.0);\n}\n\n@fragment\nfn fs_main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {\n    let grain = 0.014 * sin(pos.x * 0.9 + pos.y * 0.7) + 0.01 * cos(pos.y * 1.1);\n    let sheen = 0.03 * (1.0 - distance(vec2<f32>(pos.z, pos.w), vec2<f32>(0.35, 0.25)));\n    return vec4<f32>(clamp(0.955 + sheen + grain, 0.86, 1.0), clamp(0.935 + sheen + grain, 0.84, 0.99), clamp(0.895 + sheen + grain, 0.80, 0.96), 1.0);\n}\n"
+    },
+    {
+      "id": "cobalt-spectrum-glaze",
+      "uniforms": { "glow_intensity": 0.48 },
+      "fallback_color": "#164A91",
+      "required_capabilities": ["render.shader.naga_eval"],
+      "wgsl_source": "@vertex\nfn vs_main(@builtin(vertex_index) idx: u32) -> @builtin(position) vec4<f32> {\n    let x = f32(i32(idx & 1u) * 2 - 1);\n    let y = f32(i32((idx >> 1u) & 1u) * 2 - 1);\n    return vec4<f32>(x, y, 0.0, 1.0);\n}\n\n@fragment\nfn fs_main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {\n    let d = distance(vec2<f32>(pos.z, pos.w), vec2<f32>(0.45, 0.52));\n    let glow = exp(-d * 2.5) * 0.42;\n    let wave = 0.06 * sin(pos.z * 12.0 + pos.w * 4.0);\n    return vec4<f32>(clamp(0.08 + glow * 0.40 + wave, 0.04, 0.55), clamp(0.28 + glow * 0.72 + wave, 0.16, 0.82), clamp(0.56 + glow * 0.85, 0.35, 0.98), 1.0);\n}\n"
+    }
+  ],
+  "components": {
+    "window": {
+      "component_id": "window",
+      "ucm_id": "ui.docking.window",
+      "role": "window",
+      "min_size_px": [160.0, 120.0],
+      "padding_px": [8.0, 8.0, 8.0, 8.0],
+      "reference_regions": [
+        { "bounds_px": [0, 0, 1264, 848], "weight": 0.8, "label": "ceramic-shell" }
+      ],
+      "layers": [
+        {
+          "id": "win-ceramic-bg",
+          "anatomy_slot": "background",
+          "method": "shader",
+          "z_order": 0,
+          "material_id": "mat.shader.ceramic-glaze",
+          "contour": { "shape": "rect", "corner_radii_px": [10.0, 10.0, 10.0, 10.0] },
+          "stroke": { "color": "#C7B8A5", "width_px": 1.5, "alignment": "inside" }
+        }
+      ],
+      "state_layers": {}
+    },
+    "titlebar": {
+      "component_id": "titlebar",
+      "ucm_id": "ui.docking.titlebar",
+      "role": "titlebar",
+      "min_size_px": [120.0, 32.0],
+      "padding_px": [6.0, 10.0, 6.0, 10.0],
+      "reference_regions": [
+        { "bounds_px": [0, 0, 1264, 90], "weight": 0.9, "label": "sand-titlebar" }
+      ],
+      "layers": [
+        {
+          "id": "titlebar-stone",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.ceramic.stone",
+          "contour": { "shape": "rect", "corner_radii_px": [0.0, 0.0, 0.0, 0.0] },
+          "border": {
+            "top_color": "#FAF7F1",
+            "left_color": "#E8E0D4",
+            "right_color": "#E8E0D4",
+            "bottom_color": "#C7B8A5",
+            "width_px": 1.2
+          }
+        }
+      ],
+      "state_layers": {}
+    },
+    "toolbar": {
+      "component_id": "toolbar",
+      "ucm_id": "ui.toolbar",
+      "role": "toolbar",
+      "min_size_px": [120.0, 32.0],
+      "padding_px": [4.0, 8.0, 4.0, 8.0],
+      "reference_regions": [
+        { "bounds_px": [0, 92, 1264, 92], "weight": 0.9, "label": "transport-toolbar" }
+      ],
+      "layers": [
+        {
+          "id": "toolbar-stone",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.ceramic.stone",
+          "contour": { "shape": "rect", "corner_radii_px": [0.0, 0.0, 0.0, 0.0] },
+          "border": {
+            "top_color": "#FAF7F1",
+            "left_color": "#E8E0D4",
+            "right_color": "#E8E0D4",
+            "bottom_color": "#C7B8A5",
+            "width_px": 1.2
+          }
+        }
+      ],
+      "state_layers": {}
+    },
+    "statusbar": {
+      "component_id": "statusbar",
+      "ucm_id": "ui.statusbar",
+      "role": "status",
+      "min_size_px": [120.0, 24.0],
+      "padding_px": [4.0, 10.0, 4.0, 10.0],
+      "reference_regions": [
+        { "bounds_px": [0, 778, 1264, 70], "weight": 0.9, "label": "bottom-stone-status" }
+      ],
+      "layers": [
+        {
+          "id": "status-stone",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.ceramic.stone",
+          "contour": { "shape": "rect", "corner_radii_px": [0.0, 0.0, 0.0, 0.0] },
+          "border": {
+            "top_color": "#C7B8A5",
+            "left_color": "#E2D9CB",
+            "right_color": "#E2D9CB",
+            "bottom_color": "#D4C9B8",
+            "width_px": 1.2
+          }
+        }
+      ],
+      "state_layers": {}
+    },
+    "tab": {
+      "component_id": "tab",
+      "ucm_id": "ui.docking.tab",
+      "role": "tab",
+      "min_size_px": [72.0, 26.0],
+      "padding_px": [4.0, 14.0, 4.0, 14.0],
+      "reference_regions": [
+        { "bounds_px": [425, 22, 188, 56], "weight": 1.0, "state": "selected", "label": "master-cobalt-pill-tab" }
+      ],
+      "layers": [
+        {
+          "id": "tab-pill",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.ceramic.pill",
+          "contour": { "shape": "rect", "corner_radii_px": [14.0, 14.0, 14.0, 14.0] },
+          "stroke": { "color": "#C7B8A5", "width_px": 1.2, "alignment": "inside" }
+        }
+      ],
+      "state_layers": {
+        "hover": [
+          {
+            "id": "tab-pill",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.ceramic.hover",
+            "contour": { "shape": "rect", "corner_radii_px": [14.0, 14.0, 14.0, 14.0] },
+            "stroke": { "color": "#1E5AA8", "width_px": 1.4, "alignment": "inside" },
+            "state_predicates": ["hover"]
+          }
+        ],
+        "selected": [
+          {
+            "id": "tab-pill",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.ceramic.cobalt",
+            "contour": { "shape": "rect", "corner_radii_px": [14.0, 14.0, 14.0, 14.0] },
+            "stroke": { "color": "#5CA0F0", "width_px": 1.4, "alignment": "inside" },
+            "shadows": [
+              { "inset": false, "offset_px": [0.0, 1.0], "blur_px": 4.0, "spread_px": 0.0, "color": "#1E5AA855" }
+            ],
+            "state_predicates": ["selected"]
+          }
+        ]
+      }
+    },
+    "panel": {
+      "component_id": "panel",
+      "ucm_id": "ui.docking.panel",
+      "role": "group",
+      "min_size_px": [64.0, 64.0],
+      "padding_px": [8.0, 8.0, 8.0, 8.0],
+      "reference_regions": [
+        { "bounds_px": [34, 200, 424, 578], "weight": 1.0, "label": "parameters-ceramic-panel" }
+      ],
+      "layers": [
+        {
+          "id": "panel-ceramic-glaze",
+          "anatomy_slot": "background",
+          "method": "hybrid_layered",
+          "z_order": 0,
+          "material_id": "mat.ceramic.base",
+          "contour": { "shape": "rect", "corner_radii_px": [10.0, 10.0, 10.0, 10.0] },
+          "stroke": { "color": "#A85E3B", "width_px": 1.5, "alignment": "inside" },
+          "shadows": [
+            { "inset": false, "offset_px": [0.0, 2.0], "blur_px": 4.0, "spread_px": 0.0, "color": "#6E5A482E" }
+          ]
+        },
+        {
+          "id": "panel-glaze-shader",
+          "anatomy_slot": "material_overlay",
+          "method": "shader",
+          "z_order": 1,
+          "inset_px": [2.0, 2.0, 2.0, 2.0],
+          "opacity": 0.55,
+          "material_id": "mat.shader.ceramic-glaze",
+          "contour": { "shape": "rect", "corner_radii_px": [9.0, 9.0, 9.0, 9.0] }
+        }
+      ],
+      "state_layers": {}
+    },
+    "button": {
+      "component_id": "button",
+      "ucm_id": "ui.button",
+      "role": "button",
+      "min_size_px": [48.0, 24.0],
+      "padding_px": [4.0, 12.0, 4.0, 12.0],
+      "reference_regions": [
+        { "bounds_px": [205, 118, 152, 56], "weight": 1.0, "label": "stop-pill-button" }
+      ],
+      "layers": [
+        {
+          "id": "btn-ceramic-pill",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.ceramic.pill",
+          "contour": { "shape": "rect", "corner_radii_px": [13.0, 13.0, 13.0, 13.0] },
+          "stroke": { "color": "#A85E3B", "width_px": 1.5, "alignment": "inside" },
+          "shadows": [
+            { "inset": false, "offset_px": [0.0, 1.5], "blur_px": 3.0, "spread_px": 0.0, "color": "#5C362238" }
+          ]
+        }
+      ],
+      "state_layers": {
+        "hover": [
+          {
+            "id": "btn-ceramic-pill",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.ceramic.hover",
+            "contour": { "shape": "rect", "corner_radii_px": [13.0, 13.0, 13.0, 13.0] },
+            "stroke": { "color": "#1E5AA8", "width_px": 1.6, "alignment": "inside" },
+            "state_predicates": ["hover"]
+          }
+        ],
+        "pressed": [
+          {
+            "id": "btn-ceramic-pill",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.ceramic.pressed",
+            "contour": { "shape": "rect", "corner_radii_px": [13.0, 13.0, 13.0, 13.0] },
+            "stroke": { "color": "#8E4B2B", "width_px": 1.6, "alignment": "inside" },
+            "state_predicates": ["pressed"]
+          }
+        ],
+        "selected": [
+          {
+            "id": "btn-ceramic-pill",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.ceramic.cobalt",
+            "contour": { "shape": "rect", "corner_radii_px": [13.0, 13.0, 13.0, 13.0] },
+            "stroke": { "color": "#1E5AA8", "width_px": 1.6, "alignment": "inside" },
+            "state_predicates": ["selected"]
+          }
+        ]
+      }
+    },
+    "window_control": {
+      "component_id": "window_control",
+      "ucm_id": "ui.window_control",
+      "role": "button",
+      "min_size_px": [22.0, 22.0],
+      "padding_px": [2.0, 2.0, 2.0, 2.0],
+      "reference_regions": [
+        { "bounds_px": [1072, 118, 152, 56], "weight": 0.9, "label": "bypass-pill-control" }
+      ],
+      "layers": [
+        {
+          "id": "winctrl-pill",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.ceramic.pill",
+          "contour": { "shape": "rect", "corner_radii_px": [10.0, 10.0, 10.0, 10.0] },
+          "stroke": { "color": "#A85E3B", "width_px": 1.4, "alignment": "inside" }
+        }
+      ],
+      "state_layers": {
+        "hover": [
+          {
+            "id": "winctrl-pill",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.ceramic.hover",
+            "contour": { "shape": "rect", "corner_radii_px": [10.0, 10.0, 10.0, 10.0] },
+            "stroke": { "color": "#1E5AA8", "width_px": 1.5, "alignment": "inside" },
+            "state_predicates": ["hover"]
+          }
+        ]
+      }
+    },
+    "dropdown": {
+      "component_id": "dropdown",
+      "ucm_id": "ui.dropdown",
+      "role": "combobox",
+      "min_size_px": [80.0, 24.0],
+      "padding_px": [3.0, 8.0, 3.0, 8.0],
+      "reference_regions": [
+        { "bounds_px": [60, 274, 372, 62], "weight": 1.0, "label": "ceramic-master-dropdown" }
+      ],
+      "layers": [
+        {
+          "id": "dd-ceramic",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.ceramic.pill",
+          "contour": { "shape": "rect", "corner_radii_px": [8.0, 8.0, 8.0, 8.0] },
+          "stroke": { "color": "#A85E3B", "width_px": 1.4, "alignment": "inside" }
+        }
+      ],
+      "state_layers": {
+        "hover": [
+          {
+            "id": "dd-ceramic",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.ceramic.hover",
+            "contour": { "shape": "rect", "corner_radii_px": [8.0, 8.0, 8.0, 8.0] },
+            "stroke": { "color": "#1E5AA8", "width_px": 1.5, "alignment": "inside" },
+            "state_predicates": ["hover"]
+          }
+        ]
+      }
+    },
+    "text_input": {
+      "component_id": "text_input",
+      "ucm_id": "ui.text_input",
+      "role": "textbox",
+      "min_size_px": [64.0, 24.0],
+      "padding_px": [3.0, 8.0, 3.0, 8.0],
+      "reference_regions": [
+        { "bounds_px": [60, 360, 372, 56], "weight": 1.0, "label": "warm-glaze-input" }
+      ],
+      "layers": [
+        {
+          "id": "input-ceramic-well",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.ceramic.input",
+          "contour": { "shape": "rect", "corner_radii_px": [12.0, 12.0, 12.0, 12.0] },
+          "stroke": { "color": "#C4B4A0", "width_px": 1.2, "alignment": "inside" },
+          "shadows": [
+            { "inset": true, "offset_px": [0.0, 1.0], "blur_px": 2.5, "spread_px": 0.0, "color": "#5C4B3B28" }
+          ]
+        }
+      ],
+      "state_layers": {
+        "focused": [
+          {
+            "id": "input-ceramic-well",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.ceramic.input",
+            "contour": { "shape": "rect", "corner_radii_px": [12.0, 12.0, 12.0, 12.0] },
+            "stroke": { "color": "#1E5AA8", "width_px": 1.6, "alignment": "inside" },
+            "state_predicates": ["focused"]
+          }
+        ]
+      }
+    },
+    "checkbox": {
+      "component_id": "checkbox",
+      "ucm_id": "ui.checkbox",
+      "role": "checkbox",
+      "min_size_px": [18.0, 18.0],
+      "padding_px": [2.0, 2.0, 2.0, 2.0],
+      "reference_regions": [
+        { "bounds_px": [66, 444, 34, 34], "weight": 1.0, "state": "selected", "label": "soft-saturation-checkbox" }
+      ],
+      "layers": [
+        {
+          "id": "cb-ceramic",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.ceramic.flat",
+          "contour": { "shape": "rect", "corner_radii_px": [4.0, 4.0, 4.0, 4.0] },
+          "stroke": { "color": "#B8A996", "width_px": 1.3, "alignment": "inside" }
+        }
+      ],
+      "state_layers": {
+        "selected": [
+          {
+            "id": "cb-ceramic",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.ceramic.cobalt",
+            "contour": { "shape": "rect", "corner_radii_px": [4.0, 4.0, 4.0, 4.0] },
+            "stroke": { "color": "#1E5AA8", "width_px": 1.4, "alignment": "inside" },
+            "state_predicates": ["selected"]
+          },
+          {
+            "id": "cb-check-svg",
+            "anatomy_slot": "glyph",
+            "method": "svg",
+            "z_order": 2,
+            "asset_id": "glyph-check-white",
+            "inset_px": [2.0, 2.0, 2.0, 2.0],
+            "state_predicates": ["selected"]
+          }
+        ]
+      }
+    },
+    "radio": {
+      "component_id": "radio",
+      "ucm_id": "ui.radio",
+      "role": "radio",
+      "min_size_px": [18.0, 18.0],
+      "padding_px": [2.0, 2.0, 2.0, 2.0],
+      "reference_regions": [
+        { "bounds_px": [66, 616, 36, 36], "weight": 1.0, "state": "selected", "label": "linear-radio" }
+      ],
+      "layers": [
+        {
+          "id": "radio-ceramic",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.ceramic.stone",
+          "contour": { "shape": "ellipse" },
+          "stroke": { "color": "#1E5AA8", "width_px": 1.4, "alignment": "inside" }
+        }
+      ],
+      "state_layers": {
+        "selected": [
+          {
+            "id": "radio-ceramic",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.ceramic.flat",
+            "contour": { "shape": "ellipse" },
+            "stroke": { "color": "#1E5AA8", "width_px": 1.8, "alignment": "inside" },
+            "state_predicates": ["selected"]
+          },
+          {
+            "id": "radio-dot",
+            "anatomy_slot": "indicator",
+            "method": "procedural_geometry",
+            "z_order": 1,
+            "inset_px": [5.0, 5.0, 5.0, 5.0],
+            "material_id": "mat.cobalt.solid",
+            "contour": { "shape": "ellipse" },
+            "state_predicates": ["selected"]
+          }
+        ]
+      }
+    },
+    "splitter": {
+      "component_id": "splitter",
+      "ucm_id": "ui.docking.splitter",
+      "role": "splitter",
+      "min_size_px": [4.0, 4.0],
+      "padding_px": [0.0, 0.0, 0.0, 0.0],
+      "layers": [
+        {
+          "id": "splitter-stone",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.ceramic.stone",
+          "contour": { "shape": "rect", "corner_radii_px": [0.0, 0.0, 0.0, 0.0] }
+        }
+      ],
+      "state_layers": {
+        "hover": [
+          {
+            "id": "splitter-stone",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.terracotta.rim",
+            "state_predicates": ["hover"]
+          }
+        ],
+        "pressed": [
+          {
+            "id": "splitter-stone",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.cobalt.solid",
+            "state_predicates": ["pressed"]
+          }
+        ]
+      }
+    },
+    "slider": {
+      "component_id": "slider",
+      "ucm_id": "ui.slider",
+      "role": "slider",
+      "min_size_px": [24.0, 14.0],
+      "padding_px": [2.0, 2.0, 2.0, 2.0],
+      "layers": [
+        {
+          "id": "slider-ceramic-well",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.ceramic.input",
+          "contour": { "shape": "rect", "corner_radii_px": [6.0, 6.0, 6.0, 6.0] },
+          "stroke": { "color": "#A85E3B", "width_px": 1.2, "alignment": "inside" }
+        }
+      ],
+      "state_layers": {}
+    },
+    "rotary_dial": {
+      "component_id": "rotary_dial",
+      "ucm_id": "ui.rotary_dial",
+      "role": "slider",
+      "min_size_px": [40.0, 40.0],
+      "padding_px": [4.0, 4.0, 4.0, 4.0],
+      "reference_regions": [
+        { "bounds_px": [522, 586, 134, 134], "weight": 1.0, "label": "warmth-ceramic-knob" }
+      ],
+      "layers": [
+        {
+          "id": "dial-terracotta-collar",
+          "anatomy_slot": "collar",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.terracotta.rim",
+          "contour": { "shape": "ellipse" },
+          "stroke": { "color": "#703A20", "width_px": 1.4, "alignment": "inside" },
+          "shadows": [
+            { "inset": false, "offset_px": [0.0, 2.0], "blur_px": 4.0, "spread_px": 0.0, "color": "#5C362248" }
+          ]
+        },
+        {
+          "id": "dial-ceramic-cap",
+          "anatomy_slot": "cap",
+          "method": "procedural_geometry",
+          "z_order": 1,
+          "inset_px": [6.0, 6.0, 6.0, 6.0],
+          "material_id": "mat.dial.cap",
+          "contour": { "shape": "ellipse" },
+          "stroke": { "color": "#FFFFFF", "width_px": 1.0, "alignment": "inside" }
+        },
+        {
+          "id": "dial-cobalt-needle",
+          "anatomy_slot": "indicator",
+          "method": "procedural_geometry",
+          "z_order": 2,
+          "anchor_rect": [0.47, 0.14, 0.06, 0.28],
+          "material_id": "mat.cobalt.solid",
+          "contour": { "shape": "rect", "corner_radii_px": [1.5, 1.5, 1.5, 1.5] }
+        }
+      ],
+      "state_layers": {}
+    },
+    "display_surface": {
+      "component_id": "display_surface",
+      "ucm_id": "ui.display.surface",
+      "role": "region",
+      "min_size_px": [80.0, 48.0],
+      "padding_px": [4.0, 4.0, 4.0, 4.0],
+      "reference_regions": [
+        { "bounds_px": [520, 276, 672, 214], "weight": 1.0, "label": "cobalt-spectrum-display" }
+      ],
+      "layers": [
+        {
+          "id": "spectrum-shader-well",
+          "anatomy_slot": "background",
+          "method": "shader",
+          "z_order": 0,
+          "material_id": "mat.shader.cobalt-spectrum-glaze",
+          "contour": { "shape": "rect", "corner_radii_px": [10.0, 10.0, 10.0, 10.0] },
+          "stroke": { "color": "#1E5AA8", "width_px": 1.4, "alignment": "inside" },
+          "shadows": [
+            { "inset": true, "offset_px": [0.0, 0.0], "blur_px": 5.0, "spread_px": 0.0, "color": "#0A224880" }
+          ]
+        },
+        {
+          "id": "spectrum-grid-overlay",
+          "anatomy_slot": "grid",
+          "method": "procedural_geometry",
+          "z_order": 1,
+          "inset_px": [4.0, 4.0, 4.0, 4.0],
+          "opacity": 0.35,
+          "material_id": "mat.cobalt.grid",
+          "contour": { "shape": "rect", "corner_radii_px": [8.0, 8.0, 8.0, 8.0] }
+        }
+      ],
+      "state_layers": {}
+    },
+    "list_surface": {
+      "component_id": "list_surface",
+      "ucm_id": "ui.list.surface",
+      "role": "list",
+      "min_size_px": [80.0, 48.0],
+      "padding_px": [4.0, 4.0, 4.0, 4.0],
+      "layers": [
+        {
+          "id": "list-ceramic",
+          "anatomy_slot": "background",
+          "method": "repeatable_tile",
+          "z_order": 0,
+          "material_id": "mat.ceramic.base",
+          "contour": { "shape": "rect", "corner_radii_px": [8.0, 8.0, 8.0, 8.0] },
+          "stroke": { "color": "#C7B8A5", "width_px": 1.2, "alignment": "inside" }
+        }
+      ],
+      "state_layers": {}
+    },
+    "meter": {
+      "component_id": "meter",
+      "ucm_id": "ui.meter",
+      "role": "meter",
+      "min_size_px": [40.0, 16.0],
+      "padding_px": [2.0, 2.0, 2.0, 2.0],
+      "layers": [
+        {
+          "id": "meter-cobalt",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.cobalt.grid",
+          "contour": { "shape": "rect", "corner_radii_px": [6.0, 6.0, 6.0, 6.0] },
+          "stroke": { "color": "#A85E3B", "width_px": 1.0, "alignment": "inside" }
+        }
+      ],
+      "state_layers": {}
+    }
+  }
+}

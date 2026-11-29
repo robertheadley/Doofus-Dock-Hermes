@@ -1,0 +1,20 @@
+{
+  "id": "spectrum-glass-glow",
+  "version": "1.0.0",
+  "language": "wgsl",
+  "entry_points": {
+    "vertex": "vs_main",
+    "fragment": "fs_main"
+  },
+  "required_capabilities": [
+    "render.shader.naga_eval"
+  ],
+  "uniforms": {
+    "glow_intensity": {
+      "type": "f32",
+      "default": 0.6
+    }
+  },
+  "fallback_color": "#0A1B1D",
+  "source_sha256": "ad4036c0fdb2938c30bc32474895e49a44d2c042e343ea5972fc2e51f8c3719d"
+}

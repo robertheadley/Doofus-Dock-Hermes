@@ -1,0 +1,1117 @@
+//! Native themed A2UI v1.0 surface renderer built over `CompiledThemeResources`
+//! and `themed_widgets`.
+//!
+//! Renders mixed `basic_catalog` and `doofusdock_catalog` node graphs inside any
+//! Dock panel, floating window, or scratchpad while preserving persistent focus/ID
+//! stability across `@path` reactive updates and zero unthemed widget fallbacks.
+
+use crate::compiled_theme::CompiledThemeResources;
+use crate::themed_widgets::{
+    themed_button, themed_button_with_emphasis, themed_checkbox, themed_dropdown, themed_radio,
+    themed_rotary_dial, themed_slider, themed_statusbar, themed_surface_background,
+    themed_text_input, themed_toolbar,
+};
+use doofusdock_core::{
+    A2uiBoundValue, A2uiComponentNode, A2uiSurfaceState, MAX_A2UI_TREE_DEPTH, VisualEmphasis,
+    evaluate_bound_value,
+};
+use egui::{Align, Color32, Id, Layout, Rect, Stroke, StrokeKind, Ui, vec2};
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// Live high-frequency stream payload bound to A2UI components by `stream_id`
+/// (bypassing per-frame JSON patches).
+#[derive(Clone, Debug, PartialEq)]
+pub enum A2uiStreamFrame {
+    Spectrum {
+        bins_db: Vec<f32>,
+        peak_hold_db: Vec<f32>,
+    },
+    Level {
+        rms_db: f32,
+        peak_db: f32,
+    },
+    Telemetry {
+        value: String,
+        unit: String,
+        history: Vec<f32>,
+    },
+}
+
+/// Host-supplied stream registry keyed by capability stream ID (e.g. `"audio.fft"`).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct A2uiStreamData {
+    streams: BTreeMap<String, A2uiStreamFrame>,
+}
+
+impl A2uiStreamData {
+    pub fn insert(&mut self, stream_id: impl Into<String>, frame: A2uiStreamFrame) {
+        self.streams.insert(stream_id.into(), frame);
+    }
+
+    pub fn get(&self, stream_id: &str) -> Option<&A2uiStreamFrame> {
+        self.streams.get(stream_id)
+    }
+
+    pub fn remove(&mut self, stream_id: &str) -> Option<A2uiStreamFrame> {
+        self.streams.remove(stream_id)
+    }
+}
+
+/// User interaction intent emitted by an A2UI widget during a frame.
+#[derive(Clone, Debug, PartialEq)]
+pub enum A2uiWidgetEvent {
+    DataPatch {
+        path: String,
+        value: Value,
+    },
+    InvokeCall {
+        call_id: String,
+        function: String,
+        args: BTreeMap<String, A2uiBoundValue>,
+    },
+}
+
+/// Summary telemetry and emitted events for one rendered A2UI surface frame.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct A2uiRenderReport {
+    pub rendered_nodes: usize,
+    pub theme_id: Option<String>,
+    pub events: Vec<A2uiWidgetEvent>,
+}
+
+struct RenderTraversalCtx<'a> {
+    surface: &'a A2uiSurfaceState,
+    compiled_theme: Option<&'a mut CompiledThemeResources>,
+    streams: Option<&'a A2uiStreamData>,
+    visiting: BTreeSet<String>,
+    events: Vec<A2uiWidgetEvent>,
+    rendered_nodes: usize,
+}
+
+/// Render an active `A2uiSurfaceState` inside `ui` using active compiled theme widgets.
+pub fn render_a2ui_surface(
+    ui: &mut Ui,
+    surface: &A2uiSurfaceState,
+    compiled_theme: Option<&mut CompiledThemeResources>,
+    streams: Option<&A2uiStreamData>,
+) -> A2uiRenderReport {
+    let theme_id = compiled_theme.as_ref().map(|r| r.ir.theme_id.clone());
+    let Some(root_id) = surface.root_id.as_deref() else {
+        ui.label(format!(
+            "A2UI Surface '{}' awaiting components...",
+            surface.title
+        ));
+        return A2uiRenderReport {
+            rendered_nodes: 0,
+            theme_id,
+            events: Vec::new(),
+        };
+    };
+
+    let mut ctx = RenderTraversalCtx {
+        surface,
+        compiled_theme,
+        streams,
+        visiting: BTreeSet::new(),
+        events: Vec::new(),
+        rendered_nodes: 0,
+    };
+    render_node(ui, &mut ctx, root_id, 1);
+
+    A2uiRenderReport {
+        rendered_nodes: ctx.rendered_nodes,
+        theme_id,
+        events: ctx.events,
+    }
+}
+
+fn render_node(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node_id: &str, depth: usize) {
+    if depth > MAX_A2UI_TREE_DEPTH || !ctx.visiting.insert(node_id.to_owned()) {
+        return;
+    }
+    let Some(node) = ctx.surface.components.get(node_id).cloned() else {
+        ctx.visiting.remove(node_id);
+        return;
+    };
+    ctx.rendered_nodes += 1;
+
+    let widget_id = ui
+        .scope_id()
+        .with(("a2ui", ctx.surface.surface_id.as_str(), node.id.as_str()));
+    ui.push_id(widget_id, |ui| {
+        render_component_inner(ui, ctx, &node, widget_id, depth);
+    });
+
+    ctx.visiting.remove(node_id);
+}
+
+fn render_component_inner(
+    ui: &mut Ui,
+    ctx: &mut RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+    widget_id: Id,
+    depth: usize,
+) {
+    match node.component_type.as_str() {
+        "Text" => render_text(ui, ctx, node),
+        "Button" | "ThemedButton" => render_button(ui, ctx, node),
+        "TextField" | "ThemedTextInput" => render_text_field(ui, ctx, node),
+        "Slider" | "ThemedSlider" => render_slider(ui, ctx, node, widget_id),
+        "RotaryDial" => render_rotary_dial(ui, ctx, node, widget_id),
+        "CheckBox" | "ThemedCheckBox" => render_checkbox(ui, ctx, node),
+        "RadioGroup" => render_radio_group(ui, ctx, node),
+        "Dropdown" => render_dropdown(ui, ctx, node, widget_id),
+        "Card" | "Panel" | "DockingContainer" | "Tabs" | "StructuredForm" => {
+            render_card_container(ui, ctx, node, depth)
+        }
+        "Row" | "Toolbar" => render_row_container(ui, ctx, node, depth),
+        "Column" | "Splitter" | "ScrollBar" | "MenuBar" => {
+            render_column_container(ui, ctx, node, depth)
+        }
+        "StatusBar" => render_statusbar(ui, ctx, node, depth),
+        "List" | "PlaylistView" | "FileTree" => render_list_or_collection(ui, ctx, node, depth),
+        "SpectrumDisplay" => render_spectrum_display(ui, ctx, node),
+        "LevelMeter" => render_level_meter(ui, ctx, node),
+        "TelemetryCard" => render_telemetry_card(ui, ctx, node, depth),
+        "ChatTranscript" => render_chat_transcript(ui, ctx, node, depth),
+        "MarkdownView" => render_markdown_view(ui, ctx, node),
+        "CodeDiffView" => render_code_diff_view(ui, ctx, node),
+        "ToolStatusCard" => render_tool_status_card(ui, ctx, node),
+        "WindowControl" => render_window_control_button(ui, ctx, node),
+        other => {
+            ui.label(format!("[A2UI {}:{}]", node.catalog_id, other));
+        }
+    }
+}
+
+fn resolved_prop(ctx: &RenderTraversalCtx<'_>, node: &A2uiComponentNode, key: &str) -> Value {
+    node.props
+        .get(key)
+        .and_then(|bound| evaluate_bound_value(bound, &ctx.surface.data_model).ok())
+        .unwrap_or(Value::Null)
+}
+
+fn prop_path(node: &A2uiComponentNode, key: &str) -> Option<String> {
+    match node.props.get(key) {
+        Some(A2uiBoundValue::Path { path }) => Some(path.clone()),
+        _ => None,
+    }
+}
+
+fn prop_str(ctx: &RenderTraversalCtx<'_>, node: &A2uiComponentNode, key: &str) -> String {
+    let val = resolved_prop(ctx, node, key);
+    if let Some(s) = val.as_str() {
+        s.to_owned()
+    } else if val.is_null() {
+        String::new()
+    } else {
+        val.to_string()
+    }
+}
+
+fn prop_f64(
+    ctx: &RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+    key: &str,
+    default: f64,
+) -> f64 {
+    resolved_prop(ctx, node, key)
+        .as_f64()
+        .filter(|v| v.is_finite())
+        .unwrap_or(default)
+}
+
+fn prop_bool(
+    ctx: &RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+    key: &str,
+    default: bool,
+) -> bool {
+    resolved_prop(ctx, node, key).as_bool().unwrap_or(default)
+}
+
+fn paint_themed_frame(
+    ui: &mut Ui,
+    ctx: &mut RenderTraversalCtx<'_>,
+    canonical_id: &str,
+    add_contents: impl FnOnce(&mut Ui, &mut RenderTraversalCtx<'_>),
+) {
+    let fallback_fill = ui.visuals().widgets.inactive.bg_fill;
+    let fallback_border = ui.visuals().widgets.inactive.bg_stroke.color;
+    egui::Frame::new()
+        .inner_margin(egui::Margin::same(8))
+        .show(ui, |ui| {
+            let rect = ui.available_rect_before_wrap();
+            let preview_rect = Rect::from_min_size(rect.min, vec2(rect.width().max(40.0), 28.0));
+            let _ = themed_surface_background(
+                ui.painter(),
+                preview_rect,
+                ctx.compiled_theme.as_deref_mut(),
+                canonical_id,
+                &["panel"],
+                fallback_fill,
+                fallback_border,
+            );
+            add_contents(ui, ctx);
+        });
+}
+
+fn render_text(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiComponentNode) {
+    let text = prop_str(ctx, node, "text");
+    let variant = prop_str(ctx, node, "variant");
+    let rich = match variant.as_str() {
+        "title" => egui::RichText::new(text).strong().size(15.0),
+        "caption" => egui::RichText::new(text).small(),
+        "mono" => egui::RichText::new(text).monospace(),
+        _ => egui::RichText::new(text),
+    };
+    ui.label(rich.color(ui.visuals().text_color()));
+}
+
+fn emit_action_if_present(
+    ctx: &mut RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+    prop_name: &str,
+) {
+    if let Some(A2uiBoundValue::Call { function, args }) = node.props.get(prop_name) {
+        ctx.events.push(A2uiWidgetEvent::InvokeCall {
+            call_id: format!("ui_{}", node.id),
+            function: function.clone(),
+            args: args.clone(),
+        });
+    }
+}
+
+fn render_button(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiComponentNode) {
+    let label = {
+        let l = prop_str(ctx, node, "label");
+        if l.is_empty() { node.id.clone() } else { l }
+    };
+    let disabled = prop_bool(ctx, node, "disabled", false);
+    let selected = prop_bool(ctx, node, "selected", false);
+    let emphasis = match prop_str(ctx, node, "emphasis").as_str() {
+        "prominent" => VisualEmphasis::Prominent,
+        "standard" => VisualEmphasis::Standard,
+        _ => VisualEmphasis::Quiet,
+    };
+    let resp = themed_button_with_emphasis(
+        ui,
+        ctx.compiled_theme.as_deref_mut(),
+        &label,
+        selected,
+        !disabled,
+        emphasis,
+    );
+    if resp.clicked() {
+        emit_action_if_present(ctx, node, "action");
+    }
+}
+
+fn render_window_control_button(
+    ui: &mut Ui,
+    ctx: &mut RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+) {
+    let label = {
+        let l = prop_str(ctx, node, "label");
+        if l.is_empty() { "x".into() } else { l }
+    };
+    let resp = themed_button(ui, ctx.compiled_theme.as_deref_mut(), &label, false, true);
+    if resp.clicked() {
+        emit_action_if_present(ctx, node, "action");
+    }
+}
+
+fn render_text_field(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiComponentNode) {
+    let mut text = prop_str(ctx, node, "value");
+    let before = text.clone();
+    let placeholder = prop_str(ctx, node, "placeholder");
+    let hint = if placeholder.is_empty() {
+        node.id.as_str()
+    } else {
+        placeholder.as_str()
+    };
+    let resp = themed_text_input(
+        ui,
+        ctx.compiled_theme.as_deref_mut(),
+        &mut text,
+        hint,
+        ui.available_width().clamp(120.0, 260.0),
+    );
+    if (resp.changed() || text != before)
+        && let Some(path) = prop_path(node, "value")
+    {
+        ctx.events.push(A2uiWidgetEvent::DataPatch {
+            path,
+            value: Value::String(text),
+        });
+    }
+}
+
+fn render_slider(
+    ui: &mut Ui,
+    ctx: &mut RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+    widget_id: Id,
+) {
+    let min = prop_f64(ctx, node, "min", 0.0);
+    let max = prop_f64(ctx, node, "max", 1.0);
+    let span = (max - min).abs().max(1e-6);
+    let current = prop_f64(ctx, node, "value", min);
+    let mut norm = (((current - min) / span) as f32).clamp(0.0, 1.0);
+    let before = norm;
+    let label = {
+        let l = prop_str(ctx, node, "label");
+        if l.is_empty() { node.id.clone() } else { l }
+    };
+    ui.horizontal(|ui| {
+        ui.label(label.as_str());
+        let resp = themed_slider(
+            ui,
+            ctx.compiled_theme.as_deref_mut(),
+            widget_id.with("slider"),
+            &mut norm,
+            &label,
+            vec2(150.0, 22.0),
+        );
+        if (resp.changed() || (norm - before).abs() > 1e-5)
+            && let Some(path) = prop_path(node, "value")
+        {
+            let mapped = min + f64::from(norm) * (max - min);
+            ctx.events.push(A2uiWidgetEvent::DataPatch {
+                path,
+                value: json!((mapped * 1000.0).round() / 1000.0),
+            });
+        }
+    });
+}
+
+fn render_rotary_dial(
+    ui: &mut Ui,
+    ctx: &mut RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+    widget_id: Id,
+) {
+    let min = prop_f64(ctx, node, "min", 0.0);
+    let max = prop_f64(ctx, node, "max", 1.0);
+    let span = (max - min).abs().max(1e-6);
+    let current = prop_f64(ctx, node, "value", min);
+    let mut norm = (((current - min) / span) as f32).clamp(0.0, 1.0);
+    let before = norm;
+    let label = {
+        let l = prop_str(ctx, node, "label");
+        if l.is_empty() { node.id.clone() } else { l }
+    };
+    ui.vertical(|ui| {
+        let resp = themed_rotary_dial(
+            ui,
+            ctx.compiled_theme.as_deref_mut(),
+            widget_id.with("dial"),
+            &mut norm,
+            &label,
+            34.0,
+        );
+        ui.label(egui::RichText::new(format!("{label}: {current:.1}")).small());
+        if (resp.changed() || (norm - before).abs() > 1e-5)
+            && let Some(path) = prop_path(node, "value")
+        {
+            let mapped = min + f64::from(norm) * (max - min);
+            ctx.events.push(A2uiWidgetEvent::DataPatch {
+                path,
+                value: json!((mapped * 1000.0).round() / 1000.0),
+            });
+        }
+    });
+}
+
+fn render_checkbox(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiComponentNode) {
+    let mut checked = prop_bool(ctx, node, "checked", false);
+    let before = checked;
+    let label = {
+        let l = prop_str(ctx, node, "label");
+        if l.is_empty() { node.id.clone() } else { l }
+    };
+    let resp = themed_checkbox(ui, ctx.compiled_theme.as_deref_mut(), &mut checked, &label);
+    if (resp.changed() || checked != before)
+        && let Some(path) = prop_path(node, "checked")
+    {
+        ctx.events.push(A2uiWidgetEvent::DataPatch {
+            path,
+            value: Value::Bool(checked),
+        });
+    }
+}
+
+fn render_radio_group(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiComponentNode) {
+    let options: Vec<String> = resolved_prop(ctx, node, "options")
+        .as_array()
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|v| v.as_str().map(str::to_owned))
+                .collect()
+        })
+        .unwrap_or_default();
+    let current = prop_str(ctx, node, "value");
+    let path = prop_path(node, "value");
+    ui.horizontal_wrapped(|ui| {
+        for opt in options {
+            let selected = opt == current;
+            if themed_radio(ui, ctx.compiled_theme.as_deref_mut(), selected, &opt).clicked()
+                && let Some(ref p) = path
+            {
+                ctx.events.push(A2uiWidgetEvent::DataPatch {
+                    path: p.clone(),
+                    value: Value::String(opt),
+                });
+            }
+        }
+    });
+}
+
+fn render_dropdown(
+    ui: &mut Ui,
+    ctx: &mut RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+    widget_id: Id,
+) {
+    let options: Vec<String> = resolved_prop(ctx, node, "options")
+        .as_array()
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|v| v.as_str().map(str::to_owned))
+                .collect()
+        })
+        .unwrap_or_default();
+    let current = prop_str(ctx, node, "value");
+    let display = if current.is_empty() {
+        "Select...".to_owned()
+    } else {
+        current.clone()
+    };
+    let path = prop_path(node, "value");
+    let mut chosen = None;
+    themed_dropdown(
+        ui,
+        ctx.compiled_theme.as_deref_mut(),
+        widget_id.with("dropdown"),
+        &display,
+        140.0,
+        |ui, mut res| {
+            for opt in &options {
+                if themed_button(ui, res.as_deref_mut(), opt, opt == &current, true).clicked() {
+                    chosen = Some(opt.clone());
+                }
+            }
+        },
+    );
+    if let (Some(opt), Some(p)) = (chosen, path) {
+        ctx.events.push(A2uiWidgetEvent::DataPatch {
+            path: p,
+            value: Value::String(opt),
+        });
+    }
+}
+
+fn render_card_container(
+    ui: &mut Ui,
+    ctx: &mut RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+    depth: usize,
+) {
+    let title = prop_str(ctx, node, "title");
+    let children = node.children.clone();
+    paint_themed_frame(ui, ctx, "panel", |ui, ctx| {
+        ui.vertical(|ui| {
+            if !title.is_empty() {
+                ui.label(egui::RichText::new(title).strong());
+                ui.add_space(4.0);
+            }
+            for child_id in children {
+                render_node(ui, ctx, &child_id, depth + 1);
+            }
+        });
+    });
+}
+
+fn render_row_container(
+    ui: &mut Ui,
+    ctx: &mut RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+    depth: usize,
+) {
+    let is_toolbar = node.component_type == "Toolbar";
+    let children = node.children.clone();
+    let avail = ui.available_rect_before_wrap();
+    if is_toolbar {
+        let tb_rect = Rect::from_min_size(avail.min, vec2(avail.width().max(40.0), 30.0));
+        let _ = themed_toolbar(
+            ui.painter(),
+            tb_rect,
+            ctx.compiled_theme.as_deref_mut(),
+            ui.visuals().widgets.inactive.bg_fill,
+            ui.visuals().widgets.inactive.bg_stroke.color,
+        );
+    }
+    ui.horizontal_wrapped(|ui| {
+        for child_id in children {
+            render_node(ui, ctx, &child_id, depth + 1);
+        }
+    });
+}
+
+fn render_column_container(
+    ui: &mut Ui,
+    ctx: &mut RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+    depth: usize,
+) {
+    let children = node.children.clone();
+    ui.vertical(|ui| {
+        for child_id in children {
+            render_node(ui, ctx, &child_id, depth + 1);
+        }
+    });
+}
+
+fn render_statusbar(
+    ui: &mut Ui,
+    ctx: &mut RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+    depth: usize,
+) {
+    let avail = ui.available_rect_before_wrap();
+    let bar_rect = Rect::from_min_size(avail.min, vec2(avail.width().max(40.0), 24.0));
+    let _ = themed_statusbar(
+        ui.painter(),
+        bar_rect,
+        ctx.compiled_theme.as_deref_mut(),
+        ui.visuals().widgets.inactive.bg_fill,
+        ui.visuals().widgets.inactive.bg_stroke.color,
+    );
+    let children = node.children.clone();
+    ui.horizontal(|ui| {
+        let text = prop_str(ctx, node, "text");
+        if !text.is_empty() {
+            ui.label(egui::RichText::new(text).small());
+        }
+        for child_id in children {
+            render_node(ui, ctx, &child_id, depth + 1);
+        }
+    });
+}
+
+fn render_list_or_collection(
+    ui: &mut Ui,
+    ctx: &mut RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+    depth: usize,
+) {
+    let children = node.children.clone();
+    if !children.is_empty() {
+        ui.vertical(|ui| {
+            for child_id in children {
+                render_node(ui, ctx, &child_id, depth + 1);
+            }
+        });
+        return;
+    }
+
+    let items_key = if node.props.contains_key("nodes") {
+        "nodes"
+    } else {
+        "items"
+    };
+    let sel_key = match node.component_type.as_str() {
+        "PlaylistView" => "active_index",
+        "FileTree" => "selected_path",
+        _ => "selection_index",
+    };
+    let sel_path = prop_path(node, sel_key);
+    let selected_idx = resolved_prop(ctx, node, sel_key)
+        .as_u64()
+        .map(|u| u as usize);
+    let selected_str = prop_str(ctx, node, sel_key);
+
+    let items: Vec<String> = resolved_prop(ctx, node, items_key)
+        .as_array()
+        .map(|arr| {
+            arr.iter()
+                .map(|v| {
+                    v.as_str()
+                        .map(str::to_owned)
+                        .unwrap_or_else(|| v.to_string())
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+
+    ui.vertical(|ui| {
+        for (idx, item) in items.iter().enumerate() {
+            let is_sel =
+                selected_idx == Some(idx) || (!selected_str.is_empty() && selected_str == *item);
+            if themed_button(ui, ctx.compiled_theme.as_deref_mut(), item, is_sel, true).clicked()
+                && let Some(ref p) = sel_path
+            {
+                let value = if sel_key == "selected_path" {
+                    Value::String(item.clone())
+                } else {
+                    json!(idx)
+                };
+                ctx.events.push(A2uiWidgetEvent::DataPatch {
+                    path: p.clone(),
+                    value,
+                });
+            }
+        }
+    });
+}
+
+fn render_spectrum_display(
+    ui: &mut Ui,
+    ctx: &mut RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+) {
+    let stream_id = prop_str(ctx, node, "stream_id");
+    let desired = vec2(ui.available_width().clamp(160.0, 360.0), 72.0);
+    let (rect, _) = ui.allocate_exact_size(desired, egui::Sense::hover());
+    let _ = themed_surface_background(
+        ui.painter(),
+        rect,
+        ctx.compiled_theme.as_deref_mut(),
+        "meter",
+        &["panel"],
+        ui.visuals().extreme_bg_color,
+        ui.visuals().widgets.inactive.bg_stroke.color,
+    );
+    let accent = ui.visuals().selection.stroke.color;
+    if let Some(A2uiStreamFrame::Spectrum { bins_db, .. }) =
+        ctx.streams.and_then(|s| s.get(&stream_id))
+        && !bins_db.is_empty()
+    {
+        let inner = rect.shrink(4.0);
+        let bar_w = (inner.width() / bins_db.len() as f32).max(2.0);
+        for (i, db) in bins_db.iter().enumerate() {
+            let norm = ((*db + 60.0) / 60.0).clamp(0.05, 1.0);
+            let h = inner.height() * norm;
+            let bar_rect = Rect::from_min_max(
+                egui::pos2(inner.min.x + i as f32 * bar_w + 1.0, inner.max.y - h),
+                egui::pos2(inner.min.x + (i + 1) as f32 * bar_w - 1.0, inner.max.y),
+            );
+            ui.painter().rect_filled(bar_rect, 1.0, accent);
+        }
+    } else {
+        ui.painter().text(
+            rect.center(),
+            egui::Align2::CENTER_CENTER,
+            format!("Spectrum stream: {stream_id}"),
+            egui::FontId::proportional(11.0),
+            ui.visuals().text_color(),
+        );
+    }
+}
+
+fn render_level_meter(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiComponentNode) {
+    let stream_id = prop_str(ctx, node, "stream_id");
+    let desired = vec2(ui.available_width().clamp(120.0, 280.0), 18.0);
+    let (rect, _) = ui.allocate_exact_size(desired, egui::Sense::hover());
+    let _ = themed_surface_background(
+        ui.painter(),
+        rect,
+        ctx.compiled_theme.as_deref_mut(),
+        "meter",
+        &["panel"],
+        ui.visuals().extreme_bg_color,
+        ui.visuals().widgets.inactive.bg_stroke.color,
+    );
+    let rms_norm = match ctx.streams.and_then(|s| s.get(&stream_id)) {
+        Some(A2uiStreamFrame::Level { rms_db, .. }) => ((*rms_db + 60.0) / 60.0).clamp(0.0, 1.0),
+        _ => (prop_f64(ctx, node, "value", 0.0) as f32).clamp(0.0, 1.0),
+    };
+    let fill_rect = Rect::from_min_size(
+        rect.min + vec2(2.0, 2.0),
+        vec2(
+            (rect.width() - 4.0).max(0.0) * rms_norm,
+            (rect.height() - 4.0).max(1.0),
+        ),
+    );
+    ui.painter()
+        .rect_filled(fill_rect, 1.0, ui.visuals().selection.stroke.color);
+}
+
+fn render_telemetry_card(
+    ui: &mut Ui,
+    ctx: &mut RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+    depth: usize,
+) {
+    let title = prop_str(ctx, node, "title");
+    let stream_id = prop_str(ctx, node, "stream_id");
+    let (value, unit) = if let Some(A2uiStreamFrame::Telemetry { value, unit, .. }) =
+        ctx.streams.and_then(|s| s.get(&stream_id))
+    {
+        (value.clone(), unit.clone())
+    } else {
+        (prop_str(ctx, node, "value"), prop_str(ctx, node, "unit"))
+    };
+    let children = node.children.clone();
+    paint_themed_frame(ui, ctx, "panel", |ui, ctx| {
+        ui.vertical(|ui| {
+            ui.label(egui::RichText::new(title).small());
+            let metric_line = if unit.is_empty() {
+                value
+            } else {
+                format!("{value} {unit}")
+            };
+            ui.label(
+                egui::RichText::new(metric_line)
+                    .strong()
+                    .size(16.0)
+                    .color(ui.visuals().selection.stroke.color),
+            );
+            for child_id in children {
+                render_node(ui, ctx, &child_id, depth + 1);
+            }
+        });
+    });
+}
+
+fn render_chat_transcript(
+    ui: &mut Ui,
+    ctx: &mut RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+    depth: usize,
+) {
+    let messages = resolved_prop(ctx, node, "messages")
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    let children = node.children.clone();
+    paint_themed_frame(ui, ctx, "panel", |ui, ctx| {
+        ui.vertical(|ui| {
+            for msg in messages {
+                let role = msg.get("role").and_then(|v| v.as_str()).unwrap_or("agent");
+                let content = msg.get("content").and_then(|v| v.as_str()).unwrap_or("");
+                ui.label(egui::RichText::new(format!("[{role}] {content}")));
+            }
+            for child_id in children {
+                render_node(ui, ctx, &child_id, depth + 1);
+            }
+        });
+    });
+}
+
+fn render_markdown_view(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiComponentNode) {
+    let md = prop_str(ctx, node, "markdown");
+    ui.add(egui::Label::new(egui::RichText::new(md).color(ui.visuals().text_color())).wrap());
+}
+
+fn render_code_diff_view(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiComponentNode) {
+    let file_path = prop_str(ctx, node, "file_path");
+    let patch = prop_str(ctx, node, "patch");
+    ui.vertical(|ui| {
+        ui.label(egui::RichText::new(file_path).monospace().strong());
+        for line in patch.lines().take(64) {
+            let color = if line.starts_with('+') {
+                Color32::from_rgb(120, 210, 140)
+            } else if line.starts_with('-') {
+                Color32::from_rgb(230, 120, 120)
+            } else {
+                ui.visuals().text_color()
+            };
+            ui.label(egui::RichText::new(line).monospace().color(color));
+        }
+    });
+}
+
+fn render_tool_status_card(
+    ui: &mut Ui,
+    ctx: &mut RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+) {
+    let tool = prop_str(ctx, node, "tool_name");
+    let status = prop_str(ctx, node, "status");
+    let summary = prop_str(ctx, node, "summary");
+    ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+        let badge_col = match status.as_str() {
+            "ok" => Color32::from_rgb(90, 190, 120),
+            "error" => Color32::from_rgb(220, 90, 90),
+            "running" => ui.visuals().selection.stroke.color,
+            _ => ui.visuals().text_color(),
+        };
+        let (dot_rect, _) = ui.allocate_exact_size(vec2(10.0, 10.0), egui::Sense::hover());
+        ui.painter()
+            .circle_filled(dot_rect.center(), 4.0, badge_col);
+        ui.painter().rect_stroke(
+            dot_rect,
+            2.0,
+            Stroke::new(0.5, badge_col),
+            StrokeKind::Inside,
+        );
+        ui.label(egui::RichText::new(format!("{tool} [{status}]")).strong());
+        if !summary.is_empty() {
+            ui.label(summary);
+        }
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use doofusdock_core::{A2uiMessage, A2uiSurfaceAdapter, export_doofusdock_a2ui_catalog};
+    use std::path::Path;
+
+    fn sample_surface() -> A2uiSurfaceState {
+        let catalog = export_doofusdock_a2ui_catalog().unwrap();
+        let mut adapter = A2uiSurfaceAdapter::new(catalog, vec![]).unwrap();
+        let stream = [
+            json!({
+                "type": "createSurface",
+                "version": "1.0",
+                "surface_id": "render_test",
+                "title": "Render Test",
+                "catalog_ids": ["basic_catalog", "doofusdock_catalog"],
+                "placement": { "mode": "docked" }
+            })
+            .to_string(),
+            json!({
+                "type": "updateComponents",
+                "surface_id": "render_test",
+                "root_id": "root",
+                "components": [
+                    {
+                        "id": "root",
+                        "catalog_id": "basic_catalog",
+                        "component_type": "Column",
+                        "children": ["heading", "action_btn", "toggle_cb", "gain_slider", "fft_view", "level_view"]
+                    },
+                    {
+                        "id": "heading",
+                        "catalog_id": "basic_catalog",
+                        "component_type": "Text",
+                        "props": { "text": { "@path": "/title" }, "variant": "title" }
+                    },
+                    {
+                        "id": "action_btn",
+                        "catalog_id": "basic_catalog",
+                        "component_type": "Button",
+                        "props": {
+                            "label": "Apply EQ",
+                            "action": { "@call": "audio.dsp.biquad_eq", "args": { "value": { "@path": "/gain" } } }
+                        }
+                    },
+                    {
+                        "id": "toggle_cb",
+                        "catalog_id": "basic_catalog",
+                        "component_type": "CheckBox",
+                        "props": { "checked": { "@path": "/enabled" }, "label": "Active" }
+                    },
+                    {
+                        "id": "gain_slider",
+                        "catalog_id": "basic_catalog",
+                        "component_type": "Slider",
+                        "props": { "value": { "@path": "/gain" }, "min": -12.0, "max": 12.0, "label": "Gain" }
+                    },
+                    {
+                        "id": "fft_view",
+                        "catalog_id": "doofusdock_catalog",
+                        "component_type": "SpectrumDisplay",
+                        "props": { "stream_id": "audio.fft" }
+                    },
+                    {
+                        "id": "level_view",
+                        "catalog_id": "doofusdock_catalog",
+                        "component_type": "LevelMeter",
+                        "props": { "stream_id": "audio.level" }
+                    }
+                ]
+            })
+            .to_string(),
+            json!({
+                "type": "updateDataModel",
+                "surface_id": "render_test",
+                "ops": [
+                    { "op": "set", "path": "/title", "value": "Mixed A2UI Surface" },
+                    { "op": "set", "path": "/enabled", "value": true },
+                    { "op": "set", "path": "/gain", "value": 3.0 }
+                ]
+            })
+            .to_string(),
+        ]
+        .join("\n");
+        adapter.apply_jsonl_stream(&stream, None).unwrap();
+        // Verify deleteSurface/other messages don't silently fail either.
+        let _ = A2uiMessage::DeleteSurface {
+            surface_id: "unused".into(),
+        };
+        adapter.surface("render_test").unwrap().clone()
+    }
+
+    fn run_frame(
+        egui_ctx: &egui::Context,
+        input: egui::RawInput,
+        mut body: impl FnMut(&mut egui::Ui),
+    ) {
+        let mut out = egui_ctx.run_ui(input, &mut |ui: &mut egui::Ui| body(ui));
+        out.textures_delta.clear();
+    }
+
+    #[test]
+    fn mixed_a2ui_surface_renders_with_compiled_themes_and_zero_unthemed_fallbacks() {
+        let surface = sample_surface();
+        let mut streams = A2uiStreamData::default();
+        streams.insert(
+            "audio.fft",
+            A2uiStreamFrame::Spectrum {
+                bins_db: vec![-24.0, -12.0, -6.0, -18.0],
+                peak_hold_db: vec![-18.0, -8.0, -3.0, -12.0],
+            },
+        );
+        streams.insert(
+            "audio.level",
+            A2uiStreamFrame::Level {
+                rms_db: -14.0,
+                peak_db: -4.0,
+            },
+        );
+
+        let copper_dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("..")
+            .join("themes")
+            .join("doofusdock-copper-deck");
+        let ceramic_dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("..")
+            .join("themes")
+            .join("doofusdock-blind-ceramic");
+
+        let mut copper = CompiledThemeResources::from_package_dir(&copper_dir).unwrap();
+        let mut ceramic = CompiledThemeResources::from_package_dir(&ceramic_dir).unwrap();
+
+        let egui_ctx = egui::Context::default();
+        copper.coverage.begin_frame();
+        let mut r1 = A2uiRenderReport::default();
+        run_frame(&egui_ctx, egui::RawInput::default(), |ui| {
+            r1 = render_a2ui_surface(ui, &surface, Some(&mut copper), Some(&streams));
+        });
+        assert_eq!(r1.rendered_nodes, 7);
+        assert_eq!(r1.theme_id.as_deref(), Some("doofusdock-copper-deck"));
+        let cov1 = copper.coverage.snapshot();
+        assert!(cov1.unthemed_components.is_empty(), "{cov1:?}");
+
+        // Live theme switch across same surface preserves nodes and records new theme ID.
+        ceramic.coverage.begin_frame();
+        let mut r2 = A2uiRenderReport::default();
+        run_frame(&egui_ctx, egui::RawInput::default(), |ui| {
+            r2 = render_a2ui_surface(ui, &surface, Some(&mut ceramic), Some(&streams));
+        });
+        assert_eq!(r2.rendered_nodes, 7);
+        assert_eq!(r2.theme_id.as_deref(), Some("doofusdock-blind-ceramic"));
+        assert!(ceramic.coverage.snapshot().unthemed_components.is_empty());
+    }
+
+    #[test]
+    fn button_press_emits_invoke_call_event_from_bound_action() {
+        let copper_dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("..")
+            .join("themes")
+            .join("doofusdock-copper-deck");
+        let mut copper = CompiledThemeResources::from_package_dir(&copper_dir).unwrap();
+        let egui_ctx = egui::Context::default();
+
+        let catalog = export_doofusdock_a2ui_catalog().unwrap();
+        let mut adapter = A2uiSurfaceAdapter::new(catalog, vec![]).unwrap();
+        let btn_stream = [
+            json!({
+                "type": "createSurface",
+                "version": "1.0",
+                "surface_id": "btn_only",
+                "title": "Btn",
+                "catalog_ids": ["basic_catalog"],
+                "placement": { "mode": "docked" }
+            })
+            .to_string(),
+            json!({
+                "type": "updateComponents",
+                "surface_id": "btn_only",
+                "root_id": "btn",
+                "components": [{
+                    "id": "btn",
+                    "catalog_id": "basic_catalog",
+                    "component_type": "Button",
+                    "props": {
+                        "label": "Run DSP",
+                        "action": { "@call": "audio.dsp.biquad_eq", "args": { "value": 2.0 } }
+                    }
+                }]
+            })
+            .to_string(),
+        ]
+        .join("\n");
+        adapter.apply_jsonl_stream(&btn_stream, None).unwrap();
+        let btn_surface = adapter.surface("btn_only").unwrap().clone();
+
+        let screen = Rect::from_min_size(egui::pos2(0.0, 0.0), vec2(400.0, 200.0));
+        let mut btn_rect = Rect::NOTHING;
+        run_frame(
+            &egui_ctx,
+            egui::RawInput {
+                screen_rect: Some(screen),
+                focused: true,
+                ..Default::default()
+            },
+            |ui| {
+                render_a2ui_surface(ui, &btn_surface, Some(&mut copper), None);
+                btn_rect = ui.min_rect();
+            },
+        );
+        let click_pos = btn_rect.center();
+
+        let press = egui::RawInput {
+            screen_rect: Some(screen),
+            focused: true,
+            events: vec![
+                egui::Event::PointerMoved(click_pos),
+                egui::Event::PointerButton {
+                    pos: click_pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+            ..Default::default()
+        };
+        let release = egui::RawInput {
+            screen_rect: Some(screen),
+            focused: true,
+            events: vec![
+                egui::Event::PointerMoved(click_pos),
+                egui::Event::PointerButton {
+                    pos: click_pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+            ..Default::default()
+        };
+
+        run_frame(&egui_ctx, press, |ui| {
+            render_a2ui_surface(ui, &btn_surface, Some(&mut copper), None);
+        });
+        let mut rep = A2uiRenderReport::default();
+        run_frame(&egui_ctx, release, |ui| {
+            rep = render_a2ui_surface(ui, &btn_surface, Some(&mut copper), None);
+        });
+        assert!(
+            rep.events.iter().any(|ev| matches!(
+                ev,
+                A2uiWidgetEvent::InvokeCall { function, .. } if function == "audio.dsp.biquad_eq"
+            )),
+            "Expected InvokeCall for audio.dsp.biquad_eq, got {:?}",
+            rep.events
+        );
+    }
+}

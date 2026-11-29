@@ -1,0 +1,1179 @@
+//! Automatic capability discovery and parity gates for DoofusDock (P2 / A02 / A06).
+//!
+//! Derives a `CapabilityLibrary` directly from authoritative core definitions
+//! (`builtin_operation_json_schema`, `builtin_operation_catalog`, `ExtensionRegistry`,
+//! and core UI component contracts) so generated catalogs cannot silently drift.
+
+use crate::{
+    DockError, ErrorCode, ExtensionRegistry, HostCapabilities, builtin_operation_catalog,
+    builtin_operation_json_schema,
+};
+use doofus_ucm::{
+    AccessibilityContract, AnatomyContract, CapabilityContracts, CapabilityDomain,
+    CapabilityImplementation, CapabilityKind, CapabilityLibrary, CapabilitySpec,
+    ConstraintContract, ContentDigest, EvidenceClaim, EvidenceRecord, EvidenceSourceKind,
+    EvidenceStatus, ProvenanceOriginKind, ProvenanceRecord, StateAxisContract, UCM_SCHEMA_VERSION,
+};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// Discover all built-in DoofusDock operations, modalities, and UI component
+/// contracts from authoritative definitions.
+pub fn discover_doofusdock_capabilities() -> Result<CapabilityLibrary, DockError> {
+    let mut library = CapabilityLibrary::new();
+    let schema = builtin_operation_json_schema();
+    let catalog = builtin_operation_catalog(&HostCapabilities::default())?;
+
+    let catalog_map: BTreeMap<String, _> = catalog
+        .into_iter()
+        .map(|entry| (entry.name.clone(), entry))
+        .collect();
+
+    let branches = schema
+        .get("oneOf")
+        .and_then(|v| v.as_array())
+        .ok_or_else(|| {
+            DockError::new(
+                ErrorCode::SchemaError,
+                "builtin_operation_json_schema missing oneOf branches.",
+                "ucm_discovery",
+            )
+        })?;
+
+    for branch in branches {
+        let op_name = branch
+            .pointer("/properties/operation/const")
+            .and_then(|v| v.as_str())
+            .ok_or_else(|| {
+                DockError::new(
+                    ErrorCode::SchemaError,
+                    "Operation schema branch missing const discriminator.",
+                    "ucm_discovery",
+                )
+            })?;
+        let cat_entry = catalog_map.get(op_name).ok_or_else(|| {
+            DockError::new(
+                ErrorCode::SchemaError,
+                "Operation present in JSON schema is missing from builtin_operation_catalog.",
+                op_name,
+            )
+        })?;
+
+        let spec = CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: format!("doofusdock.op.{op_name}"),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            domain: CapabilityDomain::Software,
+            kind: CapabilityKind::Operation,
+            name: op_name.to_owned(),
+            role: Some(cat_entry.family.clone()),
+            provides: vec![format!("operation.{op_name}")],
+            requires: cat_entry
+                .required_host_capabilities
+                .iter()
+                .map(|c| format!("host.{c}"))
+                .collect(),
+            implementations: vec![CapabilityImplementation {
+                toolkit: "core".into(),
+                provider: "doofusdock-core".into(),
+                symbol: Some(format!("Operation::{op_name}")),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts {
+                input_schema: Some(branch.clone()),
+                ..CapabilityContracts::default()
+            },
+            evidence: vec![EvidenceClaim {
+                claim: format!("doofusdock.op.{op_name}"),
+                status: EvidenceStatus::Declared,
+                confidence: Some(1.0),
+                evidence: vec![EvidenceRecord {
+                    kind: EvidenceSourceKind::SourceDefinition,
+                    asset_digest: None,
+                    bounds: None,
+                    detector: None,
+                    detector_version: None,
+                    license: Some("MIT".into()),
+                    detail: "crates/doofusdock-core/src/operations.rs".into(),
+                }],
+            }],
+            provenance: Some(ProvenanceRecord {
+                artifact: format!("doofusdock.op.{op_name}"),
+                digest: ContentDigest::from_bytes(branch.to_string().as_bytes()),
+                origin_kind: ProvenanceOriginKind::Derived,
+                source_uri: Some("crates/doofusdock-core/src/operations.rs".into()),
+                license: Some("MIT".into()),
+                generator: Some("doofusdock-core::ucm_discovery".into()),
+                transformations: vec![],
+                external_provenance: Default::default(),
+                inputs: BTreeMap::new(),
+            }),
+        };
+        library
+            .register(spec)
+            .map_err(|msg| DockError::new(ErrorCode::SchemaError, msg, op_name))?;
+    }
+
+    register_builtin_ui_components(&mut library)?;
+    register_theme_compilation_capabilities(&mut library)?;
+    Ok(library)
+}
+
+fn register_theme_compilation_capabilities(
+    library: &mut CapabilityLibrary,
+) -> Result<(), DockError> {
+    let caps = [
+        (
+            "ui.theme.compile",
+            CapabilityDomain::Software,
+            CapabilityKind::Workflow,
+            "Theme Compilation",
+            vec!["ui.theme.decompose", "ui.theme.validate", "ui.theme.export"],
+            "doofus-theme-compiler",
+        ),
+        (
+            "render.bevel",
+            CapabilityDomain::Ui,
+            CapabilityKind::Provider,
+            "Procedural Multilayer Bevel Renderer",
+            vec!["render.bevel.raised", "render.bevel.recessed"],
+            "doofusdock-render-egui",
+        ),
+        (
+            "render.layer",
+            CapabilityDomain::Ui,
+            CapabilityKind::Provider,
+            "Hybrid Graphical Layer Compositor",
+            vec!["render.layer.compose", "render.material.pattern"],
+            "doofusdock-render-egui",
+        ),
+        (
+            "render.contour",
+            CapabilityDomain::Ui,
+            CapabilityKind::Provider,
+            "Arbitrary Vector & Chamfered Contour Renderer",
+            vec![
+                "render.contour.chamfer",
+                "render.contour.polygon",
+                "render.contour.ellipse",
+                "render.contour.vector_path",
+            ],
+            "doofusdock-render-egui",
+        ),
+        (
+            "render.gradient.multistop",
+            CapabilityDomain::Ui,
+            CapabilityKind::Provider,
+            "Arbitrary-Angle Multistop Linear Gradient Renderer",
+            vec!["render.gradient.linear"],
+            "doofusdock-render-egui",
+        ),
+        (
+            "render.gradient.radial",
+            CapabilityDomain::Ui,
+            CapabilityKind::Provider,
+            "Multistop Radial Gradient Renderer",
+            vec!["render.gradient.radial"],
+            "doofusdock-render-egui",
+        ),
+        (
+            "render.pattern.procedural",
+            CapabilityDomain::Ui,
+            CapabilityKind::Provider,
+            "Procedural Surface Pattern Renderer (Brushed Metal, Scanlines, Dither)",
+            vec!["render.pattern.brushed_metal", "render.pattern.dither"],
+            "doofusdock-render-egui",
+        ),
+        (
+            "render.texture.layer",
+            CapabilityDomain::Ui,
+            CapabilityKind::Provider,
+            "Tiled and Nine-Slice Texture Layer Renderer",
+            vec!["render.texture.tiled", "render.texture.nine_slice"],
+            "doofusdock-render-egui",
+        ),
+        (
+            "render.svg.layer",
+            CapabilityDomain::Ui,
+            CapabilityKind::Provider,
+            "SVG Style-Bound Vector Layer Rasterizer",
+            vec!["render.svg.glyph"],
+            "doofusdock-render-egui",
+        ),
+        (
+            "render.shader.naga_eval",
+            CapabilityDomain::Ui,
+            CapabilityKind::Provider,
+            "Deterministic Naga WGSL Fragment Evaluator",
+            vec!["render.shader.wgsl"],
+            "doofusdock-render-egui",
+        ),
+        (
+            "render.shader.wgpu_surface",
+            CapabilityDomain::Ui,
+            CapabilityKind::Provider,
+            "Offscreen WGPU Procedural Shader Surface Evaluator",
+            vec!["render.shader.wgpu", "render.shader.procedural"],
+            "doofusdock-render-egui",
+        ),
+        (
+            "ui.theme.universal_widgets",
+            CapabilityDomain::Ui,
+            CapabilityKind::Provider,
+            "Universal Themeable Widget Adapters and Coverage Tracker",
+            vec!["ui.theme.coverage", "ui.theme.widgets"],
+            "doofusdock-render-egui",
+        ),
+        (
+            "ui.theme.compile.spec",
+            CapabilityDomain::Software,
+            CapabilityKind::Workflow,
+            "Declarative VisualDesignSpec Compiler",
+            vec!["ui.theme.compile.from_spec"],
+            "doofus-theme-compiler",
+        ),
+        (
+            "ui.theme.optimize",
+            CapabilityDomain::Software,
+            CapabilityKind::Workflow,
+            "Closed-Loop Visual Fidelity Parameter Optimizer",
+            vec!["ui.theme.optimize.component", "ui.theme.optimize.theme"],
+            "doofus-theme-compiler",
+        ),
+        (
+            "render.theme.context_aware_composition",
+            CapabilityDomain::Ui,
+            CapabilityKind::Provider,
+            "Context-Aware Theme Composition Renderer",
+            vec![
+                "render.composition.shared_edges",
+                "render.composition.directional_lighting",
+                "render.composition.emphasis_hierarchy",
+                "render.composition.clipped_glow",
+            ],
+            "doofusdock-render-egui",
+        ),
+        (
+            "layout.compile.ir",
+            CapabilityDomain::Software,
+            CapabilityKind::Workflow,
+            "Deterministic LayoutIR Segmentation & Lowering",
+            vec!["layout.segment.png", "layout.lower.document"],
+            "doofus-theme-compiler",
+        ),
+        (
+            "semantic.infer.spec",
+            CapabilityDomain::Software,
+            CapabilityKind::Workflow,
+            "Domain, Region, Control, Action & Workflow Semantic Inference",
+            vec!["semantic.infer.hints", "capability.plan.dependencies"],
+            "doofus-ucm",
+        ),
+        (
+            "app.compile.ir",
+            CapabilityDomain::Software,
+            CapabilityKind::Workflow,
+            "Authoritative ApplicationIR State, FSM, Data-Flow & Binding Compiler",
+            vec!["app.compile.state", "app.compile.dataflow"],
+            "doofus-theme-compiler",
+        ),
+        (
+            "a2ui.catalog.export",
+            CapabilityDomain::Agent,
+            CapabilityKind::Provider,
+            "Deterministic UCM -> A2UI v1.0 Catalog Exporter",
+            vec!["a2ui.catalog.export_v1"],
+            "doofusdock-core",
+        ),
+        (
+            "a2ui.surface.adapter",
+            CapabilityDomain::Agent,
+            CapabilityKind::Provider,
+            "GUI-Independent A2UI v1.0 JSONL Surface Protocol Adapter",
+            vec!["a2ui.surface.lifecycle", "a2ui.data.json_pointer"],
+            "doofusdock-core",
+        ),
+        (
+            "validation.visual",
+            CapabilityDomain::Validation,
+            CapabilityKind::Validator,
+            "Component-Level Visual Fidelity Validator",
+            vec![
+                "validation.visual.border",
+                "validation.visual.edge_alignment",
+                "validation.visual.reference_crop",
+                "validation.visual.theme_coverage",
+            ],
+            "doofus-assets",
+        ),
+    ];
+    for (id, domain, kind, name, provides, provider) in caps {
+        library
+            .register(CapabilitySpec {
+                schema_version: UCM_SCHEMA_VERSION,
+                id: id.into(),
+                version: env!("CARGO_PKG_VERSION").to_owned(),
+                domain,
+                kind,
+                name: name.into(),
+                role: None,
+                provides: provides.into_iter().map(str::to_owned).collect(),
+                requires: vec![],
+                implementations: vec![CapabilityImplementation {
+                    toolkit: "core".into(),
+                    provider: provider.into(),
+                    symbol: None,
+                    deterministic: true,
+                }],
+                contracts: CapabilityContracts::default(),
+                evidence: vec![],
+                provenance: None,
+            })
+            .map_err(|msg| DockError::new(ErrorCode::SchemaError, msg, id))?;
+    }
+    Ok(())
+}
+
+/// Also register dynamic extensions from an `ExtensionRegistry` into a
+/// `CapabilityLibrary` without invoking provider callbacks.
+pub fn discover_extensions_into_library(
+    library: &mut CapabilityLibrary,
+    registry: &ExtensionRegistry,
+    host: &HostCapabilities,
+) -> Result<(), DockError> {
+    for snapshot in registry.capability_snapshot(host) {
+        let id = format!("doofusdock.ext.{}", snapshot.id.replace(':', "."));
+        let spec = CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: id.clone(),
+            version: format!("{}.{}.0", snapshot.version.major, snapshot.version.minor),
+            domain: CapabilityDomain::Service,
+            kind: CapabilityKind::Provider,
+            name: snapshot.id.clone(),
+            role: None,
+            provides: snapshot.provided_capabilities,
+            requires: snapshot.required_capabilities,
+            implementations: vec![CapabilityImplementation {
+                toolkit: "extension".into(),
+                provider: snapshot.id.clone(),
+                symbol: None,
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts {
+                input_schema: snapshot.configuration_schema,
+                required_operations: snapshot.operations,
+                ..CapabilityContracts::default()
+            },
+            evidence: vec![],
+            provenance: None,
+        };
+        library
+            .register(spec)
+            .map_err(|msg| DockError::new(ErrorCode::SchemaError, msg, id))?;
+    }
+    Ok(())
+}
+
+fn register_builtin_ui_components(library: &mut CapabilityLibrary) -> Result<(), DockError> {
+    let semantic_axis = StateAxisContract {
+        dimension: "semantic".into(),
+        values: vec!["selected".into(), "active".into()],
+        mutually_exclusive: false,
+    };
+    let interaction_axis = StateAxisContract {
+        dimension: "interaction".into(),
+        values: vec!["hovered".into(), "pressed".into(), "dragging".into()],
+        mutually_exclusive: false,
+    };
+    let focus_axis = StateAxisContract {
+        dimension: "focus".into(),
+        values: vec!["focused".into()],
+        mutually_exclusive: true,
+    };
+    let availability_axis = StateAxisContract {
+        dimension: "availability".into(),
+        values: vec!["disabled".into()],
+        mutually_exclusive: true,
+    };
+    let structural_axis = StateAxisContract {
+        dimension: "structural".into(),
+        values: vec![
+            "pinned".into(),
+            "auto_hidden".into(),
+            "floating".into(),
+            "maximized".into(),
+        ],
+        mutually_exclusive: false,
+    };
+
+    let components = [
+        CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: "ui.docking.container".into(),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            domain: CapabilityDomain::Ui,
+            kind: CapabilityKind::Component,
+            name: "Docking Container".into(),
+            role: Some("tablist".into()),
+            provides: vec!["ui.container.select".into(), "ui.container.reorder".into()],
+            requires: vec![],
+            implementations: vec![CapabilityImplementation {
+                toolkit: "egui".into(),
+                provider: "doofusdock-render-egui".into(),
+                symbol: Some("tabs::tab_strip".into()),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts {
+                anatomy: AnatomyContract {
+                    required_parts: vec!["tab-list".into()],
+                    optional_parts: vec!["scroll-prev".into(), "scroll-next".into()],
+                },
+                state_axes: vec![availability_axis.clone()],
+                accessibility: AccessibilityContract {
+                    role: Some("tablist".into()),
+                    required_properties: vec!["accessible_name".into()],
+                    relations: BTreeMap::new(),
+                },
+                ..CapabilityContracts::default()
+            },
+            evidence: vec![],
+            provenance: None,
+        },
+        CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: "ui.docking.tab".into(),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            domain: CapabilityDomain::Ui,
+            kind: CapabilityKind::Component,
+            name: "Docking Tab".into(),
+            role: Some("tab".into()),
+            provides: vec![
+                "ui.tab.activate".into(),
+                "ui.tab.close".into(),
+                "ui.tab.pin".into(),
+                "ui.tab.reorder".into(),
+                "ui.tab.detach".into(),
+            ],
+            requires: vec!["ui.docking.container".into()],
+            implementations: vec![CapabilityImplementation {
+                toolkit: "egui".into(),
+                provider: "doofusdock-render-egui".into(),
+                symbol: Some("tabs::tab_strip_with_context_menu".into()),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts {
+                anatomy: AnatomyContract {
+                    required_parts: vec!["label".into()],
+                    optional_parts: vec![
+                        "icon".into(),
+                        "dirty-indicator".into(),
+                        "close-button".into(),
+                        "pin-indicator".into(),
+                    ],
+                },
+                state_axes: vec![
+                    semantic_axis.clone(),
+                    interaction_axis.clone(),
+                    focus_axis.clone(),
+                    structural_axis.clone(),
+                    availability_axis.clone(),
+                ],
+                constraints: ConstraintContract {
+                    min_hit_target_px: Some([24.0, 24.0]),
+                    max_items: None,
+                },
+                accessibility: AccessibilityContract {
+                    role: Some("tab".into()),
+                    required_properties: vec!["accessible_name".into(), "selected".into()],
+                    relations: BTreeMap::from([("controls".into(), "ui.docking.panel".into())]),
+                },
+                required_operations: vec!["select_tab".into(), "close_panel".into()],
+                ..CapabilityContracts::default()
+            },
+            evidence: vec![],
+            provenance: None,
+        },
+        CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: "ui.docking.panel".into(),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            domain: CapabilityDomain::Ui,
+            kind: CapabilityKind::Component,
+            name: "Docking Panel Shell".into(),
+            role: Some("group".into()),
+            provides: vec![
+                "ui.panel.drag".into(),
+                "ui.panel.float".into(),
+                "ui.panel.maximize".into(),
+                "ui.panel.close".into(),
+            ],
+            requires: vec![],
+            implementations: vec![CapabilityImplementation {
+                toolkit: "egui".into(),
+                provider: "doofusdock-render-egui".into(),
+                symbol: Some("chrome::panel_shell".into()),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts {
+                anatomy: AnatomyContract {
+                    required_parts: vec!["titlebar".into(), "content".into()],
+                    optional_parts: vec!["icon".into(), "status".into(), "actions".into()],
+                },
+                state_axes: vec![
+                    interaction_axis.clone(),
+                    focus_axis.clone(),
+                    structural_axis,
+                    availability_axis.clone(),
+                ],
+                accessibility: AccessibilityContract {
+                    role: Some("group".into()),
+                    required_properties: vec!["accessible_name".into()],
+                    relations: BTreeMap::new(),
+                },
+                required_operations: vec![
+                    "float_panel".into(),
+                    "maximize".into(),
+                    "close_panel".into(),
+                ],
+                ..CapabilityContracts::default()
+            },
+            evidence: vec![],
+            provenance: None,
+        },
+        CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: "ui.docking.splitter".into(),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            domain: CapabilityDomain::Ui,
+            kind: CapabilityKind::Component,
+            name: "Split Resize Handle".into(),
+            role: Some("splitter".into()),
+            provides: vec!["ui.split.resize".into()],
+            requires: vec![],
+            implementations: vec![CapabilityImplementation {
+                toolkit: "egui".into(),
+                provider: "doofusdock-render-egui".into(),
+                symbol: Some("chrome::resize_handle".into()),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts {
+                anatomy: AnatomyContract {
+                    required_parts: vec!["divider".into()],
+                    optional_parts: vec![],
+                },
+                state_axes: vec![
+                    interaction_axis.clone(),
+                    focus_axis.clone(),
+                    availability_axis.clone(),
+                ],
+                constraints: ConstraintContract {
+                    min_hit_target_px: Some([4.0, 4.0]),
+                    max_items: None,
+                },
+                accessibility: AccessibilityContract {
+                    role: Some("splitter".into()),
+                    required_properties: vec!["accessible_name".into()],
+                    relations: BTreeMap::new(),
+                },
+                required_operations: vec!["resize_split".into()],
+                ..CapabilityContracts::default()
+            },
+            evidence: vec![],
+            provenance: None,
+        },
+        CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: "ui.button".into(),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            domain: CapabilityDomain::Ui,
+            kind: CapabilityKind::Component,
+            name: "Push / Toggle Button".into(),
+            role: Some("button".into()),
+            provides: vec!["ui.button.click".into(), "ui.button.toggle".into()],
+            requires: vec![],
+            implementations: vec![CapabilityImplementation {
+                toolkit: "egui".into(),
+                provider: "doofusdock-render-egui".into(),
+                symbol: Some("themed_widgets::themed_button".into()),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts {
+                anatomy: AnatomyContract {
+                    required_parts: vec!["background".into(), "label".into()],
+                    optional_parts: vec!["icon".into(), "border".into(), "glow".into()],
+                },
+                state_axes: vec![
+                    interaction_axis.clone(),
+                    focus_axis.clone(),
+                    availability_axis.clone(),
+                ],
+                accessibility: AccessibilityContract {
+                    role: Some("button".into()),
+                    required_properties: vec!["accessible_name".into()],
+                    relations: BTreeMap::new(),
+                },
+                ..CapabilityContracts::default()
+            },
+            evidence: vec![],
+            provenance: None,
+        },
+        CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: "ui.window_control".into(),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            domain: CapabilityDomain::Ui,
+            kind: CapabilityKind::Component,
+            name: "Window Chrome Control".into(),
+            role: Some("button".into()),
+            provides: vec![
+                "ui.window.minimize".into(),
+                "ui.window.maximize".into(),
+                "ui.window.close".into(),
+            ],
+            requires: vec![],
+            implementations: vec![CapabilityImplementation {
+                toolkit: "egui".into(),
+                provider: "doofusdock-render-egui".into(),
+                symbol: Some("themed_widgets::themed_window_control".into()),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts {
+                anatomy: AnatomyContract {
+                    required_parts: vec!["background".into(), "glyph".into()],
+                    optional_parts: vec!["border".into(), "glow".into()],
+                },
+                state_axes: vec![
+                    interaction_axis.clone(),
+                    focus_axis.clone(),
+                    availability_axis.clone(),
+                ],
+                accessibility: AccessibilityContract {
+                    role: Some("button".into()),
+                    required_properties: vec!["accessible_name".into()],
+                    relations: BTreeMap::new(),
+                },
+                ..CapabilityContracts::default()
+            },
+            evidence: vec![],
+            provenance: None,
+        },
+        CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: "ui.checkbox".into(),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            domain: CapabilityDomain::Ui,
+            kind: CapabilityKind::Component,
+            name: "Checkbox Toggle".into(),
+            role: Some("checkbox".into()),
+            provides: vec!["ui.checkbox.toggle".into()],
+            requires: vec![],
+            implementations: vec![CapabilityImplementation {
+                toolkit: "egui".into(),
+                provider: "doofusdock-render-egui".into(),
+                symbol: Some("themed_widgets::themed_checkbox".into()),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts {
+                anatomy: AnatomyContract {
+                    required_parts: vec!["box".into(), "indicator".into(), "label".into()],
+                    optional_parts: vec!["border".into()],
+                },
+                state_axes: vec![
+                    interaction_axis.clone(),
+                    focus_axis.clone(),
+                    availability_axis.clone(),
+                ],
+                accessibility: AccessibilityContract {
+                    role: Some("checkbox".into()),
+                    required_properties: vec!["accessible_name".into(), "checked".into()],
+                    relations: BTreeMap::new(),
+                },
+                ..CapabilityContracts::default()
+            },
+            evidence: vec![],
+            provenance: None,
+        },
+        CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: "ui.radio".into(),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            domain: CapabilityDomain::Ui,
+            kind: CapabilityKind::Component,
+            name: "Radio Option Control".into(),
+            role: Some("radio".into()),
+            provides: vec!["ui.radio.select".into()],
+            requires: vec![],
+            implementations: vec![CapabilityImplementation {
+                toolkit: "egui".into(),
+                provider: "doofusdock-render-egui".into(),
+                symbol: Some("themed_widgets::themed_checkbox".into()),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts {
+                anatomy: AnatomyContract {
+                    required_parts: vec!["ring".into(), "indicator".into(), "label".into()],
+                    optional_parts: vec![],
+                },
+                state_axes: vec![
+                    interaction_axis.clone(),
+                    focus_axis.clone(),
+                    availability_axis.clone(),
+                ],
+                accessibility: AccessibilityContract {
+                    role: Some("radio".into()),
+                    required_properties: vec!["accessible_name".into(), "checked".into()],
+                    relations: BTreeMap::new(),
+                },
+                ..CapabilityContracts::default()
+            },
+            evidence: vec![],
+            provenance: None,
+        },
+        CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: "ui.dropdown".into(),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            domain: CapabilityDomain::Ui,
+            kind: CapabilityKind::Component,
+            name: "Dropdown Selector".into(),
+            role: Some("combobox".into()),
+            provides: vec!["ui.dropdown.select".into()],
+            requires: vec![],
+            implementations: vec![CapabilityImplementation {
+                toolkit: "egui".into(),
+                provider: "doofusdock-render-egui".into(),
+                symbol: Some("themed_widgets::themed_dropdown".into()),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts {
+                anatomy: AnatomyContract {
+                    required_parts: vec!["background".into(), "label".into(), "chevron".into()],
+                    optional_parts: vec!["popup".into()],
+                },
+                state_axes: vec![
+                    interaction_axis.clone(),
+                    focus_axis.clone(),
+                    availability_axis.clone(),
+                ],
+                accessibility: AccessibilityContract {
+                    role: Some("combobox".into()),
+                    required_properties: vec!["accessible_name".into()],
+                    relations: BTreeMap::new(),
+                },
+                ..CapabilityContracts::default()
+            },
+            evidence: vec![],
+            provenance: None,
+        },
+        CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: "ui.text_input".into(),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            domain: CapabilityDomain::Ui,
+            kind: CapabilityKind::Component,
+            name: "Text Input Field".into(),
+            role: Some("textbox".into()),
+            provides: vec!["ui.text_input.edit".into()],
+            requires: vec![],
+            implementations: vec![CapabilityImplementation {
+                toolkit: "egui".into(),
+                provider: "doofusdock-render-egui".into(),
+                symbol: Some("themed_widgets::themed_text_input".into()),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts {
+                anatomy: AnatomyContract {
+                    required_parts: vec!["well".into(), "border".into()],
+                    optional_parts: vec!["placeholder".into()],
+                },
+                state_axes: vec![
+                    interaction_axis.clone(),
+                    focus_axis.clone(),
+                    availability_axis.clone(),
+                ],
+                accessibility: AccessibilityContract {
+                    role: Some("textbox".into()),
+                    required_properties: vec!["accessible_name".into()],
+                    relations: BTreeMap::new(),
+                },
+                ..CapabilityContracts::default()
+            },
+            evidence: vec![],
+            provenance: None,
+        },
+        CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: "ui.slider".into(),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            domain: CapabilityDomain::Ui,
+            kind: CapabilityKind::Component,
+            name: "Linear Track Slider".into(),
+            role: Some("slider".into()),
+            provides: vec!["ui.slider.adjust".into()],
+            requires: vec![],
+            implementations: vec![CapabilityImplementation {
+                toolkit: "egui".into(),
+                provider: "doofusdock-render-egui".into(),
+                symbol: Some("themed_widgets::themed_slider".into()),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts {
+                anatomy: AnatomyContract {
+                    required_parts: vec!["track".into(), "thumb".into()],
+                    optional_parts: vec!["fill".into()],
+                },
+                state_axes: vec![
+                    interaction_axis.clone(),
+                    focus_axis.clone(),
+                    availability_axis.clone(),
+                ],
+                accessibility: AccessibilityContract {
+                    role: Some("slider".into()),
+                    required_properties: vec!["accessible_name".into()],
+                    relations: BTreeMap::new(),
+                },
+                ..CapabilityContracts::default()
+            },
+            evidence: vec![],
+            provenance: None,
+        },
+        CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: "ui.rotary_dial".into(),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            domain: CapabilityDomain::Ui,
+            kind: CapabilityKind::Component,
+            name: "Rotary Control Dial".into(),
+            role: Some("slider".into()),
+            provides: vec!["ui.dial.adjust".into()],
+            requires: vec![],
+            implementations: vec![CapabilityImplementation {
+                toolkit: "egui".into(),
+                provider: "doofusdock-render-egui".into(),
+                symbol: Some("themed_widgets::themed_rotary_dial".into()),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts {
+                anatomy: AnatomyContract {
+                    required_parts: vec!["bezel".into(), "cap".into(), "indicator".into()],
+                    optional_parts: vec!["ticks".into()],
+                },
+                state_axes: vec![
+                    interaction_axis.clone(),
+                    focus_axis.clone(),
+                    availability_axis.clone(),
+                ],
+                accessibility: AccessibilityContract {
+                    role: Some("slider".into()),
+                    required_properties: vec!["accessible_name".into()],
+                    relations: BTreeMap::new(),
+                },
+                ..CapabilityContracts::default()
+            },
+            evidence: vec![],
+            provenance: None,
+        },
+        CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: "ui.meter".into(),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            domain: CapabilityDomain::Ui,
+            kind: CapabilityKind::Component,
+            name: "Segmented Telemetry Meter".into(),
+            role: Some("meter".into()),
+            provides: vec!["ui.meter.display".into()],
+            requires: vec![],
+            implementations: vec![CapabilityImplementation {
+                toolkit: "egui".into(),
+                provider: "doofusdock-render-egui".into(),
+                symbol: Some("themed_widgets::themed_surface".into()),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts {
+                anatomy: AnatomyContract {
+                    required_parts: vec!["well".into(), "segments".into()],
+                    optional_parts: vec!["scale".into()],
+                },
+                state_axes: vec![availability_axis.clone()],
+                accessibility: AccessibilityContract {
+                    role: Some("meter".into()),
+                    required_properties: vec!["accessible_name".into()],
+                    relations: BTreeMap::new(),
+                },
+                ..CapabilityContracts::default()
+            },
+            evidence: vec![],
+            provenance: None,
+        },
+        CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: "ui.toolbar".into(),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            domain: CapabilityDomain::Ui,
+            kind: CapabilityKind::Component,
+            name: "Application Toolbar Chrome".into(),
+            role: Some("toolbar".into()),
+            provides: vec!["ui.toolbar.host".into()],
+            requires: vec![],
+            implementations: vec![CapabilityImplementation {
+                toolkit: "egui".into(),
+                provider: "doofusdock-render-egui".into(),
+                symbol: Some("themed_widgets::themed_surface".into()),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts {
+                anatomy: AnatomyContract {
+                    required_parts: vec!["background".into()],
+                    optional_parts: vec!["border".into()],
+                },
+                state_axes: vec![availability_axis.clone()],
+                accessibility: AccessibilityContract {
+                    role: Some("toolbar".into()),
+                    required_properties: vec!["accessible_name".into()],
+                    relations: BTreeMap::new(),
+                },
+                ..CapabilityContracts::default()
+            },
+            evidence: vec![],
+            provenance: None,
+        },
+        CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: "ui.statusbar".into(),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            domain: CapabilityDomain::Ui,
+            kind: CapabilityKind::Component,
+            name: "Application Status Bar".into(),
+            role: Some("status".into()),
+            provides: vec!["ui.statusbar.host".into()],
+            requires: vec![],
+            implementations: vec![CapabilityImplementation {
+                toolkit: "egui".into(),
+                provider: "doofusdock-render-egui".into(),
+                symbol: Some("themed_widgets::themed_surface".into()),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts {
+                anatomy: AnatomyContract {
+                    required_parts: vec!["background".into()],
+                    optional_parts: vec!["border".into(), "indicator".into()],
+                },
+                state_axes: vec![availability_axis.clone()],
+                accessibility: AccessibilityContract {
+                    role: Some("status".into()),
+                    required_properties: vec!["accessible_name".into()],
+                    relations: BTreeMap::new(),
+                },
+                ..CapabilityContracts::default()
+            },
+            evidence: vec![],
+            provenance: None,
+        },
+        CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: "ui.menu_bar".into(),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            domain: CapabilityDomain::Ui,
+            kind: CapabilityKind::Component,
+            name: "Menu Bar Chrome".into(),
+            role: Some("menubar".into()),
+            provides: vec!["ui.menu_bar.host".into()],
+            requires: vec![],
+            implementations: vec![CapabilityImplementation {
+                toolkit: "egui".into(),
+                provider: "doofusdock-render-egui".into(),
+                symbol: Some("themed_widgets::themed_surface".into()),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts {
+                anatomy: AnatomyContract {
+                    required_parts: vec!["background".into()],
+                    optional_parts: vec!["border".into()],
+                },
+                state_axes: vec![availability_axis.clone()],
+                accessibility: AccessibilityContract {
+                    role: Some("menubar".into()),
+                    required_properties: vec!["accessible_name".into()],
+                    relations: BTreeMap::new(),
+                },
+                ..CapabilityContracts::default()
+            },
+            evidence: vec![],
+            provenance: None,
+        },
+        CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: "ui.scroll_bar".into(),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            domain: CapabilityDomain::Ui,
+            kind: CapabilityKind::Component,
+            name: "Scrollbar Track and Thumb".into(),
+            role: Some("scrollbar".into()),
+            provides: vec!["ui.scroll.adjust".into()],
+            requires: vec![],
+            implementations: vec![CapabilityImplementation {
+                toolkit: "egui".into(),
+                provider: "doofusdock-render-egui".into(),
+                symbol: Some("themed_widgets::themed_slider".into()),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts {
+                anatomy: AnatomyContract {
+                    required_parts: vec!["track".into(), "thumb".into()],
+                    optional_parts: vec![],
+                },
+                state_axes: vec![interaction_axis, focus_axis, availability_axis],
+                accessibility: AccessibilityContract {
+                    role: Some("scrollbar".into()),
+                    required_properties: vec!["accessible_name".into()],
+                    relations: BTreeMap::new(),
+                },
+                ..CapabilityContracts::default()
+            },
+            evidence: vec![],
+            provenance: None,
+        },
+    ];
+
+    for spec in components {
+        let id = spec.id.clone();
+        library
+            .register(spec)
+            .map_err(|msg| DockError::new(ErrorCode::SchemaError, msg, id))?;
+    }
+    Ok(())
+}
+
+/// Authoritative entry describing one themeable UI component derived from UCM discovery.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct ThemeableComponentEntry {
+    pub component_id: String,
+    pub ucm_id: String,
+    pub name: String,
+    pub role: Option<String>,
+    pub widget_symbol: Option<String>,
+    pub required_for_shell: bool,
+}
+
+/// Maps canonical UCM component IDs to normalized theme component keys without duplicating definitions.
+pub fn ucm_component_key(ucm_id: &str) -> String {
+    match ucm_id {
+        "ui.docking.tab" => "tab".into(),
+        "ui.docking.panel" => "panel".into(),
+        "ui.docking.container" => "tab_strip".into(),
+        "ui.docking.splitter" => "splitter".into(),
+        other => other.strip_prefix("ui.").unwrap_or(other).into(),
+    }
+}
+
+/// Derive the authoritative list of themeable UI components directly from UCM discovery.
+pub fn canonical_themeable_components() -> Result<Vec<ThemeableComponentEntry>, DockError> {
+    let library = discover_doofusdock_capabilities()?;
+    let core_shell_keys = [
+        "panel",
+        "tab",
+        "button",
+        "window_control",
+        "checkbox",
+        "dropdown",
+        "text_input",
+        "splitter",
+        "toolbar",
+        "statusbar",
+        "slider",
+    ];
+    let mut entries: Vec<ThemeableComponentEntry> = library
+        .capabilities
+        .values()
+        .filter(|spec| {
+            spec.kind == CapabilityKind::Component && spec.domain == CapabilityDomain::Ui
+        })
+        .map(|spec| {
+            let component_id = ucm_component_key(&spec.id);
+            let widget_symbol = spec
+                .implementations
+                .first()
+                .and_then(|impl_spec| impl_spec.symbol.clone());
+            ThemeableComponentEntry {
+                required_for_shell: core_shell_keys.contains(&component_id.as_str()),
+                component_id,
+                ucm_id: spec.id.clone(),
+                name: spec.name.clone(),
+                role: spec.role.clone(),
+                widget_symbol,
+            }
+        })
+        .collect();
+    entries.sort_by(|a, b| a.component_id.cmp(&b.component_id));
+    Ok(entries)
+}
+
+/// Release-gate parity check (A06): ensures every schema operation appears in
+/// `builtin_operation_catalog()` and in `discover_doofusdock_capabilities()`.
+pub fn verify_operation_catalog_parity() -> Result<(), DockError> {
+    let schema = builtin_operation_json_schema();
+    let schema_names: BTreeSet<String> = schema
+        .get("oneOf")
+        .and_then(|v| v.as_array())
+        .into_iter()
+        .flatten()
+        .filter_map(|b| {
+            b.pointer("/properties/operation/const")
+                .and_then(|v| v.as_str())
+                .map(str::to_owned)
+        })
+        .collect();
+    let catalog_names: BTreeSet<String> = builtin_operation_catalog(&HostCapabilities::default())?
+        .into_iter()
+        .map(|entry| entry.name)
+        .collect();
+    if schema_names != catalog_names {
+        return Err(DockError::new(
+            ErrorCode::SchemaError,
+            "Operation JSON schema and operation catalog are out of parity.",
+            format!(
+                "schema={} catalog={}",
+                schema_names.len(),
+                catalog_names.len()
+            ),
+        ));
+    }
+    let library = discover_doofusdock_capabilities()?;
+    let discovered_ops: BTreeSet<String> = library
+        .query(
+            Some(CapabilityDomain::Software),
+            Some(CapabilityKind::Operation),
+            None,
+        )
+        .into_iter()
+        .map(|s| s.name.clone())
+        .collect();
+    if discovered_ops != schema_names {
+        return Err(DockError::new(
+            ErrorCode::SchemaError,
+            "UCM discovered operations do not match operation schema.",
+            format!(
+                "discovered={} schema={}",
+                discovered_ops.len(),
+                schema_names.len()
+            ),
+        ));
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::project_ucm_to_urne;
+
+    #[test]
+    fn operation_catalog_and_ucm_discovery_maintain_exact_parity() {
+        verify_operation_catalog_parity().unwrap();
+        let lib = discover_doofusdock_capabilities().unwrap();
+        assert!(lib.get("ui.docking.tab").is_some());
+        assert!(lib.get("ui.docking.splitter").is_some());
+        assert!(lib.get("doofusdock.op.float_panel").is_some());
+        let urne = project_ucm_to_urne(&lib, None).unwrap();
+        assert!(urne.nodes.len() >= 42);
+    }
+}

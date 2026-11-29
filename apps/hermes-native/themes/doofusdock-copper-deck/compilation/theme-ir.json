@@ -1,0 +1,3802 @@
+{
+  "schema_version": 2,
+  "theme_id": "doofusdock-copper-deck",
+  "name": "doofusdock-copper-deck",
+  "mode": "hybrid",
+  "source_sha256": "cf4f53e1afd2bdd35f66e94f6c9a8f597ce992cdd66f7d70a85511a47a8ae4ce",
+  "reference_dimensions": [
+    1024,
+    682
+  ],
+  "materials": {
+    "mat.button.amber": {
+      "id": "mat.button.amber",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [
+            0.0,
+            "#F2AB61"
+          ],
+          [
+            0.5,
+            "#C87A38"
+          ],
+          [
+            1.0,
+            "#753E12"
+          ]
+        ]
+      },
+      "required_capabilities": [
+        "render.gradient.multistop"
+      ],
+      "update_policy": "static"
+    },
+    "mat.button.cyan": {
+      "id": "mat.button.cyan",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [
+            0.0,
+            "#166A65"
+          ],
+          [
+            0.5,
+            "#0E4744"
+          ],
+          [
+            1.0,
+            "#092D2B"
+          ]
+        ]
+      },
+      "required_capabilities": [
+        "render.gradient.multistop"
+      ],
+      "update_policy": "static"
+    },
+    "mat.button.hover": {
+      "id": "mat.button.hover",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [
+            0.0,
+            "#59606C"
+          ],
+          [
+            0.45,
+            "#373B45"
+          ],
+          [
+            1.0,
+            "#24272E"
+          ]
+        ]
+      },
+      "required_capabilities": [
+        "render.gradient.multistop"
+      ],
+      "update_policy": "static"
+    },
+    "mat.button.metal": {
+      "id": "mat.button.metal",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [
+            0.0,
+            "#333740"
+          ],
+          [
+            0.45,
+            "#24272E"
+          ],
+          [
+            1.0,
+            "#1C1E24"
+          ]
+        ]
+      },
+      "required_capabilities": [
+        "render.gradient.multistop"
+      ],
+      "update_policy": "static"
+    },
+    "mat.copper.frame": {
+      "id": "mat.copper.frame",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 135.0,
+        "stops": [
+          [
+            0.0,
+            "#E7BA92"
+          ],
+          [
+            0.25,
+            "#B77A4C"
+          ],
+          [
+            0.52,
+            "#7C4C2B"
+          ],
+          [
+            0.78,
+            "#D49B6E"
+          ],
+          [
+            1.0,
+            "#593218"
+          ]
+        ]
+      },
+      "required_capabilities": [
+        "render.gradient.multistop"
+      ],
+      "update_policy": "static"
+    },
+    "mat.dial.cap": {
+      "id": "mat.dial.cap",
+      "material": {
+        "kind": "radial_gradient",
+        "center": [
+          0.38,
+          0.36
+        ],
+        "radius": 0.62,
+        "stops": [
+          [
+            0.0,
+            "#F5D2AE"
+          ],
+          [
+            0.45,
+            "#C5895D"
+          ],
+          [
+            1.0,
+            "#4E2B14"
+          ]
+        ]
+      },
+      "required_capabilities": [
+        "render.gradient.radial"
+      ],
+      "update_policy": "static"
+    },
+    "mat.dial.needle": {
+      "id": "mat.dial.needle",
+      "material": {
+        "kind": "flat",
+        "color": "#1CE5D8"
+      },
+      "required_capabilities": [
+        "render.contour"
+      ],
+      "update_policy": "static"
+    },
+    "mat.dial.ring": {
+      "id": "mat.dial.ring",
+      "material": {
+        "kind": "radial_gradient",
+        "center": [
+          0.5,
+          0.5
+        ],
+        "radius": 0.52,
+        "stops": [
+          [
+            0.0,
+            "#2B2F37"
+          ],
+          [
+            0.72,
+            "#191B20"
+          ],
+          [
+            1.0,
+            "#0D0E12"
+          ]
+        ]
+      },
+      "required_capabilities": [
+        "render.gradient.radial"
+      ],
+      "update_policy": "static"
+    },
+    "mat.display.grid": {
+      "id": "mat.display.grid",
+      "material": {
+        "kind": "procedural_pattern",
+        "pattern": "dot_grid",
+        "primary_color": "#09181A",
+        "secondary_color": "#113E40",
+        "cell_size_px": 4,
+        "angle_deg": 0.0,
+        "intensity": 0.45
+      },
+      "required_capabilities": [
+        "render.pattern.procedural"
+      ],
+      "update_policy": "static"
+    },
+    "mat.input.well": {
+      "id": "mat.input.well",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [
+            0.0,
+            "#0F1115"
+          ],
+          [
+            0.45,
+            "#15181E"
+          ],
+          [
+            1.0,
+            "#1D2027"
+          ]
+        ]
+      },
+      "required_capabilities": [
+        "render.gradient.multistop"
+      ],
+      "update_policy": "static"
+    },
+    "mat.list.selected_wash": {
+      "id": "mat.list.selected_wash",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 90.0,
+        "stops": [
+          [
+            0.0,
+            "#1CE5D8B8"
+          ],
+          [
+            0.35,
+            "#0D6A6690"
+          ],
+          [
+            1.0,
+            "#12242940"
+          ]
+        ]
+      },
+      "required_capabilities": [
+        "render.gradient.multistop"
+      ],
+      "update_policy": "static"
+    },
+    "mat.panel.brushed": {
+      "id": "mat.panel.brushed",
+      "material": {
+        "kind": "texture",
+        "asset_id": "brushed-charcoal-tile",
+        "nearest_neighbor": false,
+        "tiled": true
+      },
+      "required_capabilities": [
+        "render.texture.layer"
+      ],
+      "fallback_material_id": "mat.panel.flat",
+      "update_policy": "static"
+    },
+    "mat.panel.flat": {
+      "id": "mat.panel.flat",
+      "material": {
+        "kind": "flat",
+        "color": "#1F2126"
+      },
+      "required_capabilities": [
+        "render.style"
+      ],
+      "update_policy": "static"
+    },
+    "mat.scrollbar.copper": {
+      "id": "mat.scrollbar.copper",
+      "material": {
+        "kind": "texture",
+        "asset_id": "copper-bevel-tile",
+        "nearest_neighbor": false,
+        "tiled": false,
+        "nine_slice": [
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      "required_capabilities": [
+        "render.texture.layer"
+      ],
+      "fallback_material_id": "mat.panel.flat",
+      "update_policy": "static"
+    },
+    "mat.shader.brushed-gunmetal": {
+      "id": "mat.shader.brushed-gunmetal",
+      "material": {
+        "kind": "shader",
+        "shader_id": "brushed-gunmetal",
+        "uniforms": {
+          "grain_depth": 0.12
+        },
+        "fallback_color": "#1E2025",
+        "wgsl_source": "@vertex\nfn vs_main(@builtin(vertex_index) idx: u32) -> @builtin(position) vec4<f32> {\n    let x = f32(i32(idx & 1u) * 2 - 1);\n    let y = f32(i32((idx >> 1u) & 1u) * 2 - 1);\n    return vec4<f32>(x, y, 0.0, 1.0);\n}\n\n@fragment\nfn fs_main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {\n    let light = clamp(1.0 - (pos.z * 0.65 + pos.w * 0.55), 0.0, 1.0);\n    let key = pow(light, 1.5) * 0.038;\n    let y_row = floor(pos.y);\n    let h1 = fract(sin(y_row * 12.9898 + floor(pos.x * 0.04) * 78.233) * 43758.5453);\n    let h2 = fract(sin(y_row * 39.346 + floor(pos.x * 0.11 + 17.0) * 19.137) * 24634.6345);\n    let micro = ((h1 * 0.6 + h2 * 0.4) - 0.5) * 0.014;\n    let vig = 0.022 * (1.0 - clamp(distance(vec2<f32>(pos.z, pos.w), vec2<f32>(0.42, 0.36)) * 1.15, 0.0, 1.0));\n    let base = clamp(0.105 + key + micro + vig, 0.06, 0.19);\n    return vec4<f32>(base, base * 1.02, base * 1.07, 1.0);\n}\n"
+      },
+      "required_capabilities": [
+        "render.shader.naga_eval"
+      ],
+      "update_policy": "static"
+    },
+    "mat.shader.copper-metallic-frame": {
+      "id": "mat.shader.copper-metallic-frame",
+      "material": {
+        "kind": "shader",
+        "shader_id": "copper-metallic-frame",
+        "uniforms": {
+          "sheen": 0.22
+        },
+        "fallback_color": "#B5794E",
+        "wgsl_source": "@vertex\nfn vs_main(@builtin(vertex_index) idx: u32) -> @builtin(position) vec4<f32> {\n    let x = f32(i32(idx & 1u) * 2 - 1);\n    let y = f32(i32((idx >> 1u) & 1u) * 2 - 1);\n    return vec4<f32>(x, y, 0.0, 1.0);\n}\n\n@fragment\nfn fs_main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {\n    let diag = clamp(pos.z * 0.58 + pos.w * 0.42, 0.0, 1.0);\n    let spec = exp(-pow((diag - 0.24) * 3.4, 2.0)) * 0.14;\n    let grain = (fract(sin(floor(pos.x * 0.25 + pos.y * 0.75) * 19.31) * 43758.5453) - 0.5) * 0.014;\n    let shadow_edge = smoothstep(0.45, 1.0, diag) * 0.18;\n    let r = clamp(0.70 + spec + grain - shadow_edge * 0.85, 0.22, 0.92);\n    let g = clamp(0.45 + spec * 0.82 + grain * 0.7 - shadow_edge * 0.92, 0.13, 0.72);\n    let b = clamp(0.28 + spec * 0.65 + grain * 0.5 - shadow_edge * 0.95, 0.07, 0.52);\n    return vec4<f32>(r, g, b, 1.0);\n}\n"
+      },
+      "required_capabilities": [
+        "render.shader.naga_eval"
+      ],
+      "update_policy": "static"
+    },
+    "mat.shader.spectrum-glass-glow": {
+      "id": "mat.shader.spectrum-glass-glow",
+      "material": {
+        "kind": "shader",
+        "shader_id": "spectrum-glass-glow",
+        "uniforms": {
+          "glow_intensity": 0.6
+        },
+        "fallback_color": "#0A1B1D",
+        "wgsl_source": "@vertex\nfn vs_main(@builtin(vertex_index) idx: u32) -> @builtin(position) vec4<f32> {\n    let x = f32(i32(idx & 1u) * 2 - 1);\n    let y = f32(i32((idx >> 1u) & 1u) * 2 - 1);\n    return vec4<f32>(x, y, 0.0, 1.0);\n}\n\n@fragment\nfn fs_main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {\n    let d = distance(vec2<f32>(pos.z, pos.w), vec2<f32>(0.5, 0.58));\n    let glow = exp(-d * 3.4) * 0.16;\n    let glint = pow(clamp(1.0 - (pos.z * 0.7 + pos.w * 0.9), 0.0, 1.0), 3.0) * 0.035;\n    let r = clamp(0.035 + glow * 0.14 + glint * 0.6, 0.02, 0.22);\n    let g = clamp(0.070 + glow * 0.78 + glint * 0.85, 0.04, 0.42);\n    let b = clamp(0.082 + glow * 0.80 + glint * 0.90, 0.05, 0.44);\n    return vec4<f32>(r, g, b, 1.0);\n}\n"
+      },
+      "required_capabilities": [
+        "render.shader.naga_eval"
+      ],
+      "update_policy": "static"
+    },
+    "mat.slider.thumb": {
+      "id": "mat.slider.thumb",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [
+            0.0,
+            "#F3CFA9"
+          ],
+          [
+            0.25,
+            "#C98E62"
+          ],
+          [
+            0.5,
+            "#8E5933"
+          ],
+          [
+            0.78,
+            "#DDA375"
+          ],
+          [
+            1.0,
+            "#5C351B"
+          ]
+        ]
+      },
+      "required_capabilities": [
+        "render.gradient.multistop"
+      ],
+      "update_policy": "static"
+    },
+    "mat.slider.track": {
+      "id": "mat.slider.track",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 90.0,
+        "stops": [
+          [
+            0.0,
+            "#101417"
+          ],
+          [
+            0.5,
+            "#1CE5D8"
+          ],
+          [
+            1.0,
+            "#101417"
+          ]
+        ]
+      },
+      "required_capabilities": [
+        "render.gradient.multistop"
+      ],
+      "update_policy": "static"
+    },
+    "mat.tab.hover": {
+      "id": "mat.tab.hover",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [
+            0.0,
+            "#574132"
+          ],
+          [
+            0.5,
+            "#362C25"
+          ],
+          [
+            1.0,
+            "#23252B"
+          ]
+        ]
+      },
+      "required_capabilities": [
+        "render.gradient.multistop"
+      ],
+      "update_policy": "static"
+    },
+    "mat.tab.normal": {
+      "id": "mat.tab.normal",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [
+            0.0,
+            "#3B2F27"
+          ],
+          [
+            0.45,
+            "#26211E"
+          ],
+          [
+            1.0,
+            "#1A1B1F"
+          ]
+        ]
+      },
+      "required_capabilities": [
+        "render.gradient.multistop"
+      ],
+      "update_policy": "static"
+    },
+    "mat.tab.selected": {
+      "id": "mat.tab.selected",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [
+            0.0,
+            "#176B66"
+          ],
+          [
+            0.45,
+            "#0E4542"
+          ],
+          [
+            1.0,
+            "#181E24"
+          ]
+        ]
+      },
+      "required_capabilities": [
+        "render.gradient.multistop"
+      ],
+      "update_policy": "static"
+    }
+  },
+  "components": {
+    "button": {
+      "component_id": "button",
+      "ucm_id": "ui.button",
+      "role": "button",
+      "min_size_px": [
+        36.0,
+        24.0
+      ],
+      "padding_px": [
+        4.0,
+        10.0,
+        4.0,
+        10.0
+      ],
+      "layers": [
+        {
+          "id": "btn-metal",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.button.metal",
+          "state_predicates": [],
+          "contour": {
+            "shape": "chamfered_rect",
+            "chamfers_px": [
+              4.0,
+              4.0,
+              4.0,
+              4.0
+            ]
+          },
+          "stroke": {
+            "color": "#4D443E",
+            "width_px": 1.0,
+            "alignment": "inside",
+            "gradient_stops": [
+              [
+                0.0,
+                "#665A51"
+              ],
+              [
+                1.0,
+                "#2B2724"
+              ]
+            ],
+            "gradient_angle_deg": 180.0
+          },
+          "shadows": [
+            {
+              "inset": false,
+              "offset_px": [
+                0.0,
+                1.5
+              ],
+              "blur_px": 3.0,
+              "spread_px": 0.0,
+              "color": "#000000A0"
+            }
+          ],
+          "blend_mode": "normal"
+        }
+      ],
+      "state_layers": {
+        "hover": [
+          {
+            "id": "btn-metal",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "inset_px": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "corner_radius_px": 0.0,
+            "opacity": 1.0,
+            "material_id": "mat.button.hover",
+            "state_predicates": [
+              "hover"
+            ],
+            "contour": {
+              "shape": "chamfered_rect",
+              "chamfers_px": [
+                4.0,
+                4.0,
+                4.0,
+                4.0
+              ]
+            },
+            "stroke": {
+              "color": "#1CE5D8",
+              "width_px": 1.5,
+              "alignment": "inside",
+              "gradient_angle_deg": 0.0
+            },
+            "shadows": [
+              {
+                "inset": false,
+                "offset_px": [
+                  0.0,
+                  0.0
+                ],
+                "blur_px": 4.0,
+                "spread_px": 0.0,
+                "color": "#1CE5D866"
+              }
+            ],
+            "blend_mode": "normal"
+          }
+        ],
+        "pressed": [
+          {
+            "id": "btn-metal",
+            "anatomy_slot": "background",
+            "method": "hybrid_layered",
+            "z_order": 0,
+            "inset_px": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "corner_radius_px": 0.0,
+            "opacity": 1.0,
+            "material_id": "mat.button.amber",
+            "state_predicates": [
+              "pressed"
+            ],
+            "contour": {
+              "shape": "chamfered_rect",
+              "chamfers_px": [
+                4.0,
+                4.0,
+                4.0,
+                4.0
+              ]
+            },
+            "stroke": {
+              "color": "#FFD3A3",
+              "width_px": 1.5,
+              "alignment": "inside",
+              "gradient_angle_deg": 0.0
+            },
+            "shadows": [
+              {
+                "inset": false,
+                "offset_px": [
+                  0.0,
+                  0.0
+                ],
+                "blur_px": 6.0,
+                "spread_px": 1.0,
+                "color": "#E68A38CC"
+              }
+            ],
+            "blend_mode": "normal"
+          }
+        ],
+        "selected": [
+          {
+            "id": "btn-metal",
+            "anatomy_slot": "background",
+            "method": "hybrid_layered",
+            "z_order": 0,
+            "inset_px": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "corner_radius_px": 0.0,
+            "opacity": 1.0,
+            "material_id": "mat.button.cyan",
+            "state_predicates": [
+              "selected"
+            ],
+            "contour": {
+              "shape": "chamfered_rect",
+              "chamfers_px": [
+                4.0,
+                4.0,
+                4.0,
+                4.0
+              ]
+            },
+            "stroke": {
+              "color": "#3EE5DA",
+              "width_px": 1.3,
+              "alignment": "inside",
+              "gradient_angle_deg": 0.0
+            },
+            "shadows": [
+              {
+                "inset": false,
+                "offset_px": [
+                  0.0,
+                  0.0
+                ],
+                "blur_px": 3.0,
+                "spread_px": 0.0,
+                "color": "#1CE5D860"
+              }
+            ],
+            "blend_mode": "normal"
+          }
+        ]
+      },
+      "evidence": [],
+      "reference_regions": [
+        {
+          "bounds_px": [
+            522,
+            266,
+            72,
+            28
+          ],
+          "weight": 1.0,
+          "label": "loop-metallic-button"
+        }
+      ]
+    },
+    "checkbox": {
+      "component_id": "checkbox",
+      "ucm_id": "ui.checkbox",
+      "role": "checkbox",
+      "min_size_px": [
+        18.0,
+        18.0
+      ],
+      "padding_px": [
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "layers": [
+        {
+          "id": "cb-well",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.panel.flat",
+          "state_predicates": [],
+          "contour": {
+            "shape": "chamfered_rect",
+            "chamfers_px": [
+              3.0,
+              3.0,
+              3.0,
+              3.0
+            ]
+          },
+          "stroke": {
+            "color": "#C98E62",
+            "width_px": 1.3,
+            "alignment": "inside",
+            "gradient_angle_deg": 0.0
+          },
+          "blend_mode": "normal"
+        }
+      ],
+      "state_layers": {
+        "selected": [
+          {
+            "id": "cb-well",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "inset_px": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "corner_radius_px": 0.0,
+            "opacity": 1.0,
+            "material_id": "mat.panel.flat",
+            "state_predicates": [
+              "selected"
+            ],
+            "contour": {
+              "shape": "chamfered_rect",
+              "chamfers_px": [
+                3.0,
+                3.0,
+                3.0,
+                3.0
+              ]
+            },
+            "stroke": {
+              "color": "#1CE5D8",
+              "width_px": 1.5,
+              "alignment": "inside",
+              "gradient_angle_deg": 0.0
+            },
+            "blend_mode": "normal"
+          },
+          {
+            "id": "cb-check",
+            "anatomy_slot": "glyph",
+            "method": "svg",
+            "z_order": 2,
+            "inset_px": [
+              2.0,
+              2.0,
+              2.0,
+              2.0
+            ],
+            "corner_radius_px": 0.0,
+            "opacity": 1.0,
+            "asset_id": "glyph-check",
+            "state_predicates": [
+              "selected"
+            ],
+            "blend_mode": "normal"
+          }
+        ]
+      },
+      "evidence": [],
+      "reference_regions": [
+        {
+          "bounds_px": [
+            790,
+            224,
+            24,
+            22
+          ],
+          "weight": 0.9,
+          "state": "selected",
+          "label": "auto-scale-checkbox"
+        }
+      ]
+    },
+    "close_button": {
+      "component_id": "close_button",
+      "ucm_id": "ui.window.close",
+      "role": "window_control",
+      "min_size_px": [
+        18.0,
+        18.0
+      ],
+      "padding_px": [
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "layers": [
+        {
+          "id": "close-bg",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.button.metal",
+          "state_predicates": [],
+          "contour": {
+            "shape": "chamfered_rect",
+            "chamfers_px": [
+              2.5,
+              2.5,
+              2.5,
+              2.5
+            ]
+          },
+          "stroke": {
+            "color": "#C98E62",
+            "width_px": 1.2,
+            "alignment": "inside",
+            "gradient_angle_deg": 0.0
+          },
+          "blend_mode": "normal"
+        },
+        {
+          "id": "close-x",
+          "anatomy_slot": "glyph",
+          "method": "svg",
+          "z_order": 1,
+          "inset_px": [
+            3.0,
+            3.0,
+            3.0,
+            3.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "asset_id": "glyph-close",
+          "state_predicates": [],
+          "blend_mode": "normal"
+        }
+      ],
+      "state_layers": {},
+      "evidence": []
+    },
+    "display_surface": {
+      "component_id": "display_surface",
+      "ucm_id": "ui.display.surface",
+      "role": "region",
+      "min_size_px": [
+        80.0,
+        48.0
+      ],
+      "padding_px": [
+        4.0,
+        4.0,
+        4.0,
+        4.0
+      ],
+      "layers": [
+        {
+          "id": "display-shader-well",
+          "anatomy_slot": "background",
+          "method": "shader",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.shader.spectrum-glass-glow",
+          "state_predicates": [],
+          "contour": {
+            "shape": "chamfered_rect",
+            "chamfers_px": [
+              6.0,
+              6.0,
+              6.0,
+              6.0
+            ]
+          },
+          "stroke": {
+            "color": "#1CE5D8",
+            "width_px": 1.4,
+            "alignment": "inside",
+            "gradient_stops": [
+              [
+                0.0,
+                "#C98E62"
+              ],
+              [
+                0.5,
+                "#1CE5D8"
+              ],
+              [
+                1.0,
+                "#754627"
+              ]
+            ],
+            "gradient_angle_deg": 90.0
+          },
+          "shadows": [
+            {
+              "inset": true,
+              "offset_px": [
+                0.0,
+                0.0
+              ],
+              "blur_px": 6.0,
+              "spread_px": 0.0,
+              "color": "#1CE5D860"
+            }
+          ],
+          "blend_mode": "normal"
+        },
+        {
+          "id": "display-grid-overlay",
+          "anatomy_slot": "grid",
+          "method": "procedural_geometry",
+          "z_order": 1,
+          "inset_px": [
+            3.0,
+            3.0,
+            3.0,
+            3.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 0.42,
+          "material_id": "mat.display.grid",
+          "state_predicates": [],
+          "contour": {
+            "shape": "chamfered_rect",
+            "chamfers_px": [
+              4.0,
+              4.0,
+              4.0,
+              4.0
+            ]
+          },
+          "blend_mode": "normal"
+        }
+      ],
+      "state_layers": {},
+      "evidence": [],
+      "reference_regions": [
+        {
+          "bounds_px": [
+            194,
+            118,
+            560,
+            124
+          ],
+          "weight": 0.9,
+          "label": "spectrum-glass-display"
+        }
+      ]
+    },
+    "dropdown": {
+      "component_id": "dropdown",
+      "ucm_id": "ui.dropdown",
+      "role": "combobox",
+      "min_size_px": [
+        80.0,
+        24.0
+      ],
+      "padding_px": [
+        3.0,
+        8.0,
+        3.0,
+        8.0
+      ],
+      "layers": [
+        {
+          "id": "dropdown-well",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.button.metal",
+          "state_predicates": [],
+          "contour": {
+            "shape": "chamfered_rect",
+            "chamfers_px": [
+              3.5,
+              3.5,
+              3.5,
+              3.5
+            ]
+          },
+          "stroke": {
+            "color": "#544840",
+            "width_px": 1.0,
+            "alignment": "inside",
+            "gradient_stops": [
+              [
+                0.0,
+                "#6F5D50"
+              ],
+              [
+                1.0,
+                "#2C2724"
+              ]
+            ],
+            "gradient_angle_deg": 180.0
+          },
+          "shadows": [
+            {
+              "inset": true,
+              "offset_px": [
+                0.0,
+                1.0
+              ],
+              "blur_px": 2.0,
+              "spread_px": 0.0,
+              "color": "#00000090"
+            }
+          ],
+          "blend_mode": "normal"
+        }
+      ],
+      "state_layers": {
+        "hover": [
+          {
+            "id": "dropdown-well",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "inset_px": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "corner_radius_px": 0.0,
+            "opacity": 1.0,
+            "material_id": "mat.button.hover",
+            "state_predicates": [
+              "hover"
+            ],
+            "contour": {
+              "shape": "chamfered_rect",
+              "chamfers_px": [
+                3.5,
+                3.5,
+                3.5,
+                3.5
+              ]
+            },
+            "stroke": {
+              "color": "#1CE5D8",
+              "width_px": 1.4,
+              "alignment": "inside",
+              "gradient_angle_deg": 0.0
+            },
+            "blend_mode": "normal"
+          }
+        ],
+        "selected": [
+          {
+            "id": "dropdown-well",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "inset_px": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "corner_radius_px": 0.0,
+            "opacity": 1.0,
+            "material_id": "mat.button.hover",
+            "state_predicates": [
+              "selected"
+            ],
+            "contour": {
+              "shape": "chamfered_rect",
+              "chamfers_px": [
+                3.5,
+                3.5,
+                3.5,
+                3.5
+              ]
+            },
+            "stroke": {
+              "color": "#E7BA92",
+              "width_px": 1.5,
+              "alignment": "inside",
+              "gradient_angle_deg": 0.0
+            },
+            "blend_mode": "normal"
+          }
+        ]
+      },
+      "evidence": [],
+      "reference_regions": [
+        {
+          "bounds_px": [
+            858,
+            134,
+            128,
+            24
+          ],
+          "weight": 1.0,
+          "label": "properties-mode-dropdown"
+        }
+      ]
+    },
+    "list_surface": {
+      "component_id": "list_surface",
+      "ucm_id": "ui.list.surface",
+      "role": "list",
+      "min_size_px": [
+        80.0,
+        48.0
+      ],
+      "padding_px": [
+        4.0,
+        4.0,
+        4.0,
+        4.0
+      ],
+      "layers": [
+        {
+          "id": "list-plate",
+          "anatomy_slot": "background",
+          "method": "repeatable_tile",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.panel.brushed",
+          "state_predicates": [],
+          "contour": {
+            "shape": "chamfered_rect",
+            "chamfers_px": [
+              4.0,
+              4.0,
+              4.0,
+              4.0
+            ]
+          },
+          "stroke": {
+            "color": "#8C5835",
+            "width_px": 1.2,
+            "alignment": "inside",
+            "gradient_angle_deg": 0.0
+          },
+          "blend_mode": "normal"
+        }
+      ],
+      "state_layers": {
+        "selected": [
+          {
+            "id": "list-plate",
+            "anatomy_slot": "background",
+            "method": "hybrid_layered",
+            "z_order": 0,
+            "inset_px": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "corner_radius_px": 0.0,
+            "opacity": 1.0,
+            "material_id": "mat.list.selected_wash",
+            "state_predicates": [
+              "selected"
+            ],
+            "contour": {
+              "shape": "chamfered_rect",
+              "chamfers_px": [
+                4.0,
+                4.0,
+                4.0,
+                4.0
+              ]
+            },
+            "stroke": {
+              "color": "#1CE5D8",
+              "width_px": 1.4,
+              "alignment": "inside",
+              "gradient_angle_deg": 0.0
+            },
+            "blend_mode": "normal"
+          }
+        ]
+      },
+      "evidence": [],
+      "reference_regions": [
+        {
+          "bounds_px": [
+            22,
+            484,
+            326,
+            146
+          ],
+          "weight": 0.8,
+          "label": "playlist-panel"
+        }
+      ]
+    },
+    "meter": {
+      "component_id": "meter",
+      "ucm_id": "ui.meter",
+      "role": "meter",
+      "min_size_px": [
+        40.0,
+        16.0
+      ],
+      "padding_px": [
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "layers": [
+        {
+          "id": "meter-well",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.display.grid",
+          "state_predicates": [],
+          "contour": {
+            "shape": "rect",
+            "corner_radii_px": [
+              2.0,
+              2.0,
+              2.0,
+              2.0
+            ]
+          },
+          "stroke": {
+            "color": "#9B6741",
+            "width_px": 1.1,
+            "alignment": "inside",
+            "gradient_angle_deg": 0.0
+          },
+          "blend_mode": "normal"
+        }
+      ],
+      "state_layers": {},
+      "evidence": []
+    },
+    "panel": {
+      "component_id": "panel",
+      "ucm_id": "ui.docking.panel",
+      "role": "group",
+      "min_size_px": [
+        48.0,
+        48.0
+      ],
+      "padding_px": [
+        6.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "layers": [
+        {
+          "id": "panel-brushed-tex",
+          "anatomy_slot": "background",
+          "method": "hybrid_layered",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.panel.brushed",
+          "state_predicates": [],
+          "contour": {
+            "shape": "chamfered_rect",
+            "chamfers_px": [
+              6.0,
+              6.0,
+              6.0,
+              6.0
+            ]
+          },
+          "stroke": {
+            "color": "#B3784C",
+            "width_px": 1.3,
+            "alignment": "inside",
+            "gradient_stops": [
+              [
+                0.0,
+                "#D9A478"
+              ],
+              [
+                0.5,
+                "#9D653C"
+              ],
+              [
+                1.0,
+                "#492914"
+              ]
+            ],
+            "gradient_angle_deg": 135.0
+          },
+          "shadows": [
+            {
+              "inset": true,
+              "offset_px": [
+                0.0,
+                0.0
+              ],
+              "blur_px": 4.0,
+              "spread_px": 0.0,
+              "color": "#000000B0"
+            }
+          ],
+          "blend_mode": "normal"
+        },
+        {
+          "id": "panel-sheen-shader",
+          "anatomy_slot": "material_overlay",
+          "method": "shader",
+          "z_order": 1,
+          "inset_px": [
+            2.0,
+            2.0,
+            2.0,
+            2.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 0.32,
+          "material_id": "mat.shader.brushed-gunmetal",
+          "state_predicates": [],
+          "contour": {
+            "shape": "chamfered_rect",
+            "chamfers_px": [
+              5.0,
+              5.0,
+              5.0,
+              5.0
+            ]
+          },
+          "blend_mode": "normal"
+        },
+        {
+          "id": "panel-screw-tl",
+          "anatomy_slot": "decorative",
+          "method": "svg",
+          "z_order": 4,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "asset_id": "screw-head",
+          "state_predicates": [],
+          "blend_mode": "normal",
+          "fixed_anchor": {
+            "edge": "top_left",
+            "offset_px": [
+              5.0,
+              5.0
+            ],
+            "size_px": [
+              11.0,
+              11.0
+            ]
+          }
+        },
+        {
+          "id": "panel-screw-tr",
+          "anatomy_slot": "decorative",
+          "method": "svg",
+          "z_order": 4,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "asset_id": "screw-head",
+          "state_predicates": [],
+          "blend_mode": "normal",
+          "fixed_anchor": {
+            "edge": "top_right",
+            "offset_px": [
+              5.0,
+              5.0
+            ],
+            "size_px": [
+              11.0,
+              11.0
+            ]
+          }
+        },
+        {
+          "id": "panel-screw-bl",
+          "anatomy_slot": "decorative",
+          "method": "svg",
+          "z_order": 4,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "asset_id": "screw-head",
+          "state_predicates": [],
+          "blend_mode": "normal",
+          "fixed_anchor": {
+            "edge": "bottom_left",
+            "offset_px": [
+              5.0,
+              5.0
+            ],
+            "size_px": [
+              11.0,
+              11.0
+            ]
+          }
+        },
+        {
+          "id": "panel-screw-br",
+          "anatomy_slot": "decorative",
+          "method": "svg",
+          "z_order": 4,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "asset_id": "screw-head",
+          "state_predicates": [],
+          "blend_mode": "normal",
+          "fixed_anchor": {
+            "edge": "bottom_right",
+            "offset_px": [
+              5.0,
+              5.0
+            ],
+            "size_px": [
+              11.0,
+              11.0
+            ]
+          }
+        }
+      ],
+      "state_layers": {},
+      "evidence": [],
+      "reference_regions": [
+        {
+          "bounds_px": [
+            22,
+            112,
+            160,
+            200
+          ],
+          "weight": 1.0,
+          "label": "system-copper-panel"
+        }
+      ]
+    },
+    "radio": {
+      "component_id": "radio",
+      "ucm_id": "ui.radio",
+      "role": "radio",
+      "min_size_px": [
+        18.0,
+        18.0
+      ],
+      "padding_px": [
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "layers": [
+        {
+          "id": "radio-ring",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.dial.ring",
+          "state_predicates": [],
+          "contour": {
+            "shape": "ellipse"
+          },
+          "stroke": {
+            "color": "#C98E62",
+            "width_px": 1.4,
+            "alignment": "inside",
+            "gradient_angle_deg": 0.0
+          },
+          "blend_mode": "normal"
+        }
+      ],
+      "state_layers": {
+        "selected": [
+          {
+            "id": "radio-ring",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "inset_px": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "corner_radius_px": 0.0,
+            "opacity": 1.0,
+            "material_id": "mat.dial.ring",
+            "state_predicates": [
+              "selected"
+            ],
+            "contour": {
+              "shape": "ellipse"
+            },
+            "stroke": {
+              "color": "#1CE5D8",
+              "width_px": 1.5,
+              "alignment": "inside",
+              "gradient_angle_deg": 0.0
+            },
+            "blend_mode": "normal"
+          },
+          {
+            "id": "radio-dot",
+            "anatomy_slot": "indicator",
+            "method": "procedural_geometry",
+            "z_order": 1,
+            "inset_px": [
+              5.0,
+              5.0,
+              5.0,
+              5.0
+            ],
+            "corner_radius_px": 0.0,
+            "opacity": 1.0,
+            "material_id": "mat.dial.needle",
+            "state_predicates": [
+              "selected"
+            ],
+            "contour": {
+              "shape": "ellipse"
+            },
+            "blend_mode": "normal"
+          }
+        ]
+      },
+      "evidence": [],
+      "reference_regions": [
+        {
+          "bounds_px": [
+            762,
+            502,
+            22,
+            22
+          ],
+          "weight": 0.9,
+          "state": "selected",
+          "label": "realtime-radio"
+        }
+      ]
+    },
+    "rotary_dial": {
+      "component_id": "rotary_dial",
+      "ucm_id": "ui.rotary_dial",
+      "role": "slider",
+      "min_size_px": [
+        36.0,
+        36.0
+      ],
+      "padding_px": [
+        4.0,
+        4.0,
+        4.0,
+        4.0
+      ],
+      "layers": [
+        {
+          "id": "dial-outer-collar",
+          "anatomy_slot": "collar",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.dial.ring",
+          "state_predicates": [],
+          "contour": {
+            "shape": "ellipse"
+          },
+          "stroke": {
+            "color": "#A36B42",
+            "width_px": 1.5,
+            "alignment": "inside",
+            "gradient_angle_deg": 0.0
+          },
+          "shadows": [
+            {
+              "inset": false,
+              "offset_px": [
+                0.0,
+                2.0
+              ],
+              "blur_px": 4.0,
+              "spread_px": 0.0,
+              "color": "#000000C8"
+            }
+          ],
+          "blend_mode": "normal"
+        },
+        {
+          "id": "dial-copper-cap",
+          "anatomy_slot": "cap",
+          "method": "procedural_geometry",
+          "z_order": 1,
+          "inset_px": [
+            5.0,
+            5.0,
+            5.0,
+            5.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.dial.cap",
+          "state_predicates": [],
+          "contour": {
+            "shape": "ellipse"
+          },
+          "stroke": {
+            "color": "#F0C69E",
+            "width_px": 1.0,
+            "alignment": "inside",
+            "gradient_angle_deg": 0.0
+          },
+          "blend_mode": "normal"
+        },
+        {
+          "id": "dial-indicator",
+          "anatomy_slot": "indicator",
+          "method": "procedural_geometry",
+          "z_order": 2,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.dial.needle",
+          "state_predicates": [],
+          "contour": {
+            "shape": "rect",
+            "corner_radii_px": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "transform": {
+            "translate_px": [
+              0.0,
+              0.0
+            ],
+            "scale": [
+              1.0,
+              1.0
+            ],
+            "rotate_deg": -28.0,
+            "pivot": [
+              0.5,
+              1.0
+            ]
+          },
+          "blend_mode": "normal",
+          "anchor_rect": [
+            0.44,
+            0.14,
+            0.12,
+            0.34
+          ]
+        }
+      ],
+      "state_layers": {},
+      "evidence": [],
+      "reference_regions": [
+        {
+          "bounds_px": [
+            268,
+            336,
+            68,
+            68
+          ],
+          "weight": 1.0,
+          "label": "gain-rotary-dial"
+        }
+      ]
+    },
+    "scrollbar_track": {
+      "component_id": "scrollbar_track",
+      "ucm_id": "ui.scrollbar.track",
+      "role": "scrollbar",
+      "min_size_px": [
+        16.0,
+        16.0
+      ],
+      "padding_px": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "layers": [
+        {
+          "id": "scroll-nine-slice",
+          "anatomy_slot": "background",
+          "method": "nine_slice",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.scrollbar.copper",
+          "state_predicates": [],
+          "contour": {
+            "shape": "rect",
+            "corner_radii_px": [
+              2.0,
+              2.0,
+              2.0,
+              2.0
+            ]
+          },
+          "blend_mode": "normal"
+        }
+      ],
+      "state_layers": {},
+      "evidence": []
+    },
+    "slider": {
+      "component_id": "slider",
+      "ucm_id": "ui.slider",
+      "role": "slider",
+      "min_size_px": [
+        24.0,
+        14.0
+      ],
+      "padding_px": [
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "layers": [
+        {
+          "id": "slider-well",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.slider.track",
+          "state_predicates": [],
+          "contour": {
+            "shape": "rect",
+            "corner_radii_px": [
+              4.0,
+              4.0,
+              4.0,
+              4.0
+            ]
+          },
+          "stroke": {
+            "color": "#9B6741",
+            "width_px": 1.2,
+            "alignment": "inside",
+            "gradient_angle_deg": 0.0
+          },
+          "shadows": [
+            {
+              "inset": true,
+              "offset_px": [
+                0.0,
+                0.0
+              ],
+              "blur_px": 3.0,
+              "spread_px": 0.0,
+              "color": "#000000D0"
+            }
+          ],
+          "blend_mode": "normal"
+        }
+      ],
+      "state_layers": {},
+      "evidence": [],
+      "reference_regions": [
+        {
+          "bounds_px": [
+            402,
+            536,
+            228,
+            22
+          ],
+          "weight": 0.9,
+          "label": "transport-slider"
+        }
+      ]
+    },
+    "slider_thumb": {
+      "component_id": "slider_thumb",
+      "ucm_id": "ui.slider.thumb",
+      "role": "slider_thumb",
+      "min_size_px": [
+        18.0,
+        14.0
+      ],
+      "padding_px": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "layers": [
+        {
+          "id": "thumb-cap",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.slider.thumb",
+          "state_predicates": [],
+          "contour": {
+            "shape": "chamfered_rect",
+            "chamfers_px": [
+              2.0,
+              2.0,
+              2.0,
+              2.0
+            ]
+          },
+          "stroke": {
+            "color": "#F5D2AE",
+            "width_px": 1.0,
+            "alignment": "inside",
+            "gradient_angle_deg": 0.0
+          },
+          "shadows": [
+            {
+              "inset": false,
+              "offset_px": [
+                0.0,
+                1.5
+              ],
+              "blur_px": 3.0,
+              "spread_px": 0.0,
+              "color": "#000000B0"
+            }
+          ],
+          "blend_mode": "normal"
+        }
+      ],
+      "state_layers": {},
+      "evidence": []
+    },
+    "slider_track": {
+      "component_id": "slider_track",
+      "ucm_id": "ui.slider.track",
+      "role": "slider",
+      "min_size_px": [
+        24.0,
+        14.0
+      ],
+      "padding_px": [
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "layers": [
+        {
+          "id": "slider-well",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.slider.track",
+          "state_predicates": [],
+          "contour": {
+            "shape": "rect",
+            "corner_radii_px": [
+              4.0,
+              4.0,
+              4.0,
+              4.0
+            ]
+          },
+          "stroke": {
+            "color": "#9B6741",
+            "width_px": 1.2,
+            "alignment": "inside",
+            "gradient_angle_deg": 0.0
+          },
+          "shadows": [
+            {
+              "inset": true,
+              "offset_px": [
+                0.0,
+                0.0
+              ],
+              "blur_px": 3.0,
+              "spread_px": 0.0,
+              "color": "#000000D0"
+            }
+          ],
+          "blend_mode": "normal"
+        }
+      ],
+      "state_layers": {},
+      "evidence": []
+    },
+    "splitter": {
+      "component_id": "splitter",
+      "ucm_id": "ui.docking.splitter",
+      "role": "splitter",
+      "min_size_px": [
+        4.0,
+        4.0
+      ],
+      "padding_px": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "layers": [
+        {
+          "id": "splitter-copper-bar",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.copper.frame",
+          "state_predicates": [],
+          "contour": {
+            "shape": "rect",
+            "corner_radii_px": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "blend_mode": "normal"
+        }
+      ],
+      "state_layers": {
+        "hover": [
+          {
+            "id": "splitter-copper-bar",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "inset_px": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "corner_radius_px": 0.0,
+            "opacity": 1.0,
+            "material_id": "mat.button.amber",
+            "state_predicates": [
+              "hover"
+            ],
+            "blend_mode": "normal"
+          }
+        ],
+        "pressed": [
+          {
+            "id": "splitter-copper-bar",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "inset_px": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "corner_radius_px": 0.0,
+            "opacity": 1.0,
+            "material_id": "mat.dial.needle",
+            "state_predicates": [
+              "pressed"
+            ],
+            "blend_mode": "normal"
+          }
+        ]
+      },
+      "evidence": []
+    },
+    "statusbar": {
+      "component_id": "statusbar",
+      "ucm_id": "ui.statusbar",
+      "role": "status",
+      "min_size_px": [
+        120.0,
+        22.0
+      ],
+      "padding_px": [
+        3.0,
+        8.0,
+        3.0,
+        8.0
+      ],
+      "layers": [
+        {
+          "id": "statusbar-deck",
+          "anatomy_slot": "background",
+          "method": "shader",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.shader.brushed-gunmetal",
+          "state_predicates": [],
+          "contour": {
+            "shape": "chamfered_rect",
+            "chamfers_px": [
+              0.0,
+              0.0,
+              6.0,
+              6.0
+            ]
+          },
+          "stroke": {
+            "color": "#B3784C",
+            "width_px": 1.3,
+            "alignment": "inside",
+            "gradient_stops": [
+              [
+                0.0,
+                "#6E4121"
+              ],
+              [
+                0.5,
+                "#C98E62"
+              ],
+              [
+                1.0,
+                "#6E4121"
+              ]
+            ],
+            "gradient_angle_deg": 90.0
+          },
+          "blend_mode": "normal"
+        },
+        {
+          "id": "statusbar-top-rail",
+          "anatomy_slot": "trim",
+          "method": "procedural_geometry",
+          "z_order": 1,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.copper.frame",
+          "state_predicates": [],
+          "blend_mode": "normal",
+          "anchor_rect": [
+            0.0,
+            0.0,
+            1.0,
+            0.12
+          ]
+        }
+      ],
+      "state_layers": {},
+      "evidence": [],
+      "reference_regions": [
+        {
+          "bounds_px": [
+            18,
+            636,
+            988,
+            34
+          ],
+          "weight": 0.9,
+          "label": "bottom-statusbar"
+        }
+      ]
+    },
+    "tab": {
+      "component_id": "tab",
+      "ucm_id": "ui.docking.tab",
+      "role": "tab",
+      "min_size_px": [
+        64.0,
+        24.0
+      ],
+      "padding_px": [
+        3.0,
+        12.0,
+        3.0,
+        12.0
+      ],
+      "layers": [
+        {
+          "id": "tab-body",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.tab.normal",
+          "state_predicates": [],
+          "contour": {
+            "shape": "polygon",
+            "space": "normalized",
+            "points": [
+              [
+                0.06,
+                0.0
+              ],
+              [
+                0.94,
+                0.0
+              ],
+              [
+                1.0,
+                1.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          "stroke": {
+            "color": "#745036",
+            "width_px": 1.1,
+            "alignment": "inside",
+            "gradient_stops": [
+              [
+                0.0,
+                "#8F6444"
+              ],
+              [
+                1.0,
+                "#442C1C"
+              ]
+            ],
+            "gradient_angle_deg": 180.0
+          },
+          "blend_mode": "normal"
+        }
+      ],
+      "state_layers": {
+        "hover": [
+          {
+            "id": "tab-body",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "inset_px": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "corner_radius_px": 0.0,
+            "opacity": 1.0,
+            "material_id": "mat.tab.hover",
+            "state_predicates": [
+              "hover"
+            ],
+            "contour": {
+              "shape": "polygon",
+              "space": "normalized",
+              "points": [
+                [
+                  0.06,
+                  0.0
+                ],
+                [
+                  0.94,
+                  0.0
+                ],
+                [
+                  1.0,
+                  1.0
+                ],
+                [
+                  0.0,
+                  1.0
+                ]
+              ]
+            },
+            "stroke": {
+              "color": "#C99A73",
+              "width_px": 1.3,
+              "alignment": "inside",
+              "gradient_angle_deg": 0.0
+            },
+            "blend_mode": "normal"
+          }
+        ],
+        "selected": [
+          {
+            "id": "tab-body",
+            "anatomy_slot": "background",
+            "method": "hybrid_layered",
+            "z_order": 0,
+            "inset_px": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "corner_radius_px": 0.0,
+            "opacity": 1.0,
+            "material_id": "mat.tab.selected",
+            "state_predicates": [
+              "selected"
+            ],
+            "contour": {
+              "shape": "polygon",
+              "space": "normalized",
+              "points": [
+                [
+                  0.06,
+                  0.0
+                ],
+                [
+                  0.94,
+                  0.0
+                ],
+                [
+                  1.0,
+                  1.0
+                ],
+                [
+                  0.0,
+                  1.0
+                ]
+              ]
+            },
+            "stroke": {
+              "color": "#3DF2E5",
+              "width_px": 1.4,
+              "alignment": "inside",
+              "gradient_angle_deg": 0.0
+            },
+            "shadows": [
+              {
+                "inset": false,
+                "offset_px": [
+                  0.0,
+                  0.0
+                ],
+                "blur_px": 3.0,
+                "spread_px": 0.0,
+                "color": "#1CE5D855"
+              }
+            ],
+            "blend_mode": "normal"
+          }
+        ]
+      },
+      "evidence": [],
+      "reference_regions": [
+        {
+          "bounds_px": [
+            18,
+            52,
+            182,
+            34
+          ],
+          "weight": 1.0,
+          "state": "selected",
+          "label": "console-selected-tab"
+        }
+      ]
+    },
+    "text_input": {
+      "component_id": "text_input",
+      "ucm_id": "ui.text_input",
+      "role": "textbox",
+      "min_size_px": [
+        64.0,
+        24.0
+      ],
+      "padding_px": [
+        3.0,
+        6.0,
+        3.0,
+        6.0
+      ],
+      "layers": [
+        {
+          "id": "input-well",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.input.well",
+          "state_predicates": [],
+          "contour": {
+            "shape": "chamfered_rect",
+            "chamfers_px": [
+              3.0,
+              3.0,
+              3.0,
+              3.0
+            ]
+          },
+          "stroke": {
+            "color": "#9B6741",
+            "width_px": 1.2,
+            "alignment": "inside",
+            "gradient_angle_deg": 0.0
+          },
+          "shadows": [
+            {
+              "inset": true,
+              "offset_px": [
+                0.0,
+                1.0
+              ],
+              "blur_px": 3.0,
+              "spread_px": 0.0,
+              "color": "#000000D0"
+            }
+          ],
+          "blend_mode": "normal"
+        }
+      ],
+      "state_layers": {
+        "focused": [
+          {
+            "id": "input-well",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "inset_px": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "corner_radius_px": 0.0,
+            "opacity": 1.0,
+            "material_id": "mat.input.well",
+            "state_predicates": [
+              "focused"
+            ],
+            "contour": {
+              "shape": "chamfered_rect",
+              "chamfers_px": [
+                3.0,
+                3.0,
+                3.0,
+                3.0
+              ]
+            },
+            "stroke": {
+              "color": "#1CE5D8",
+              "width_px": 1.4,
+              "alignment": "inside",
+              "gradient_angle_deg": 0.0
+            },
+            "blend_mode": "normal"
+          }
+        ]
+      },
+      "evidence": []
+    },
+    "titlebar": {
+      "component_id": "titlebar",
+      "ucm_id": "ui.docking.titlebar",
+      "role": "titlebar",
+      "min_size_px": [
+        120.0,
+        28.0
+      ],
+      "padding_px": [
+        4.0,
+        8.0,
+        4.0,
+        8.0
+      ],
+      "layers": [
+        {
+          "id": "titlebar-gunmetal",
+          "anatomy_slot": "background",
+          "method": "shader",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.shader.brushed-gunmetal",
+          "border": {
+            "top_color": "#D49B6E",
+            "right_color": "#754627",
+            "bottom_color": "#C98E62",
+            "left_color": "#A36B42",
+            "width_px": 1.5
+          },
+          "state_predicates": [],
+          "contour": {
+            "shape": "chamfered_rect",
+            "chamfers_px": [
+              4.0,
+              4.0,
+              0.0,
+              0.0
+            ]
+          },
+          "blend_mode": "normal"
+        },
+        {
+          "id": "titlebar-copper-trim",
+          "anatomy_slot": "trim",
+          "method": "procedural_geometry",
+          "z_order": 1,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.copper.frame",
+          "state_predicates": [],
+          "blend_mode": "normal",
+          "anchor_rect": [
+            0.0,
+            0.88,
+            1.0,
+            0.08
+          ]
+        },
+        {
+          "id": "titlebar-glow-rule",
+          "anatomy_slot": "accent_trim",
+          "method": "procedural_geometry",
+          "z_order": 2,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 0.45,
+          "material_id": "mat.dial.needle",
+          "state_predicates": [],
+          "blend_mode": "additive",
+          "anchor_rect": [
+            0.02,
+            0.94,
+            0.96,
+            0.05
+          ]
+        }
+      ],
+      "state_layers": {},
+      "evidence": [],
+      "reference_regions": [
+        {
+          "bounds_px": [
+            0,
+            0,
+            860,
+            48
+          ],
+          "weight": 0.8,
+          "label": "main-titlebar"
+        }
+      ]
+    },
+    "toolbar": {
+      "component_id": "toolbar",
+      "ucm_id": "ui.toolbar",
+      "role": "toolbar",
+      "min_size_px": [
+        120.0,
+        28.0
+      ],
+      "padding_px": [
+        4.0,
+        8.0,
+        4.0,
+        8.0
+      ],
+      "layers": [
+        {
+          "id": "toolbar-gunmetal",
+          "anatomy_slot": "background",
+          "method": "shader",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.shader.brushed-gunmetal",
+          "state_predicates": [],
+          "contour": {
+            "shape": "chamfered_rect",
+            "chamfers_px": [
+              4.0,
+              4.0,
+              0.0,
+              0.0
+            ]
+          },
+          "stroke": {
+            "color": "#B3784C",
+            "width_px": 1.4,
+            "alignment": "inside",
+            "gradient_stops": [
+              [
+                0.0,
+                "#E3B48B"
+              ],
+              [
+                1.0,
+                "#6E4121"
+              ]
+            ],
+            "gradient_angle_deg": 90.0
+          },
+          "blend_mode": "normal"
+        },
+        {
+          "id": "toolbar-bottom-seam",
+          "anatomy_slot": "trim",
+          "method": "procedural_geometry",
+          "z_order": 1,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.copper.frame",
+          "state_predicates": [],
+          "blend_mode": "normal",
+          "anchor_rect": [
+            0.0,
+            0.93,
+            1.0,
+            0.07
+          ]
+        }
+      ],
+      "state_layers": {},
+      "evidence": [],
+      "reference_regions": [
+        {
+          "bounds_px": [
+            194,
+            256,
+            560,
+            46
+          ],
+          "weight": 0.9,
+          "label": "transport-toolbar-deck"
+        }
+      ]
+    },
+    "transport_play": {
+      "component_id": "transport_play",
+      "ucm_id": "ui.button.transport_play",
+      "role": "button",
+      "min_size_px": [
+        36.0,
+        24.0
+      ],
+      "padding_px": [
+        4.0,
+        8.0,
+        4.0,
+        8.0
+      ],
+      "layers": [
+        {
+          "id": "play-bg",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.button.metal",
+          "state_predicates": [],
+          "contour": {
+            "shape": "chamfered_rect",
+            "chamfers_px": [
+              4.0,
+              4.0,
+              4.0,
+              4.0
+            ]
+          },
+          "stroke": {
+            "color": "#C98E62",
+            "width_px": 1.3,
+            "alignment": "inside",
+            "gradient_angle_deg": 0.0
+          },
+          "blend_mode": "normal"
+        },
+        {
+          "id": "play-glyph",
+          "anatomy_slot": "glyph",
+          "method": "svg",
+          "z_order": 1,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "asset_id": "glyph-play",
+          "state_predicates": [],
+          "blend_mode": "normal",
+          "anchor_rect": [
+            0.32,
+            0.24,
+            0.36,
+            0.52
+          ]
+        }
+      ],
+      "state_layers": {},
+      "evidence": []
+    },
+    "window": {
+      "component_id": "window",
+      "ucm_id": "ui.docking.window",
+      "role": "window",
+      "min_size_px": [
+        120.0,
+        80.0
+      ],
+      "padding_px": [
+        6.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "layers": [
+        {
+          "id": "window-copper-outer",
+          "anatomy_slot": "frame",
+          "method": "shader",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.shader.copper-metallic-frame",
+          "state_predicates": [],
+          "contour": {
+            "shape": "chamfered_rect",
+            "chamfers_px": [
+              10.0,
+              10.0,
+              10.0,
+              10.0
+            ]
+          },
+          "stroke": {
+            "color": "#E7BA92",
+            "width_px": 1.8,
+            "alignment": "inside",
+            "gradient_stops": [
+              [
+                0.0,
+                "#F5D2AE"
+              ],
+              [
+                0.5,
+                "#C98E62"
+              ],
+              [
+                1.0,
+                "#4F2B14"
+              ]
+            ],
+            "gradient_angle_deg": 135.0
+          },
+          "shadows": [
+            {
+              "inset": false,
+              "offset_px": [
+                0.0,
+                2.0
+              ],
+              "blur_px": 5.0,
+              "spread_px": 0.0,
+              "color": "#000000B8"
+            }
+          ],
+          "blend_mode": "normal"
+        },
+        {
+          "id": "window-inner-deck",
+          "anatomy_slot": "background",
+          "method": "hybrid_layered",
+          "z_order": 1,
+          "inset_px": [
+            5.0,
+            5.0,
+            5.0,
+            5.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.shader.brushed-gunmetal",
+          "state_predicates": [],
+          "contour": {
+            "shape": "chamfered_rect",
+            "chamfers_px": [
+              6.0,
+              6.0,
+              6.0,
+              6.0
+            ]
+          },
+          "stroke": {
+            "color": "#5C351B",
+            "width_px": 1.0,
+            "alignment": "inside",
+            "gradient_angle_deg": 0.0
+          },
+          "shadows": [
+            {
+              "inset": true,
+              "offset_px": [
+                0.0,
+                0.0
+              ],
+              "blur_px": 4.0,
+              "spread_px": 0.0,
+              "color": "#000000C8"
+            }
+          ],
+          "blend_mode": "normal"
+        },
+        {
+          "id": "win-screw-tl",
+          "anatomy_slot": "decorative",
+          "method": "svg",
+          "z_order": 5,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "asset_id": "screw-head",
+          "state_predicates": [],
+          "blend_mode": "normal",
+          "fixed_anchor": {
+            "edge": "top_left",
+            "offset_px": [
+              8.0,
+              8.0
+            ],
+            "size_px": [
+              12.0,
+              12.0
+            ]
+          }
+        },
+        {
+          "id": "win-screw-tr",
+          "anatomy_slot": "decorative",
+          "method": "svg",
+          "z_order": 5,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "asset_id": "screw-head",
+          "state_predicates": [],
+          "blend_mode": "normal",
+          "fixed_anchor": {
+            "edge": "top_right",
+            "offset_px": [
+              8.0,
+              8.0
+            ],
+            "size_px": [
+              12.0,
+              12.0
+            ]
+          }
+        }
+      ],
+      "state_layers": {},
+      "evidence": [],
+      "reference_regions": [
+        {
+          "bounds_px": [
+            0,
+            0,
+            1024,
+            682
+          ],
+          "weight": 0.6,
+          "label": "shell-frame"
+        }
+      ]
+    },
+    "window_control": {
+      "component_id": "window_control",
+      "ucm_id": "ui.window_control",
+      "role": "button",
+      "min_size_px": [
+        22.0,
+        20.0
+      ],
+      "padding_px": [
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "layers": [
+        {
+          "id": "winctrl-metal",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "inset_px": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "corner_radius_px": 0.0,
+          "opacity": 1.0,
+          "material_id": "mat.button.metal",
+          "state_predicates": [],
+          "contour": {
+            "shape": "chamfered_rect",
+            "chamfers_px": [
+              3.0,
+              3.0,
+              3.0,
+              3.0
+            ]
+          },
+          "stroke": {
+            "color": "#C98E62",
+            "width_px": 1.3,
+            "alignment": "inside",
+            "gradient_stops": [
+              [
+                0.0,
+                "#F0C69E"
+              ],
+              [
+                1.0,
+                "#5C351B"
+              ]
+            ],
+            "gradient_angle_deg": 180.0
+          },
+          "blend_mode": "normal"
+        }
+      ],
+      "state_layers": {
+        "hover": [
+          {
+            "id": "winctrl-metal",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "inset_px": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "corner_radius_px": 0.0,
+            "opacity": 1.0,
+            "material_id": "mat.button.amber",
+            "state_predicates": [
+              "hover"
+            ],
+            "contour": {
+              "shape": "chamfered_rect",
+              "chamfers_px": [
+                3.0,
+                3.0,
+                3.0,
+                3.0
+              ]
+            },
+            "stroke": {
+              "color": "#FFD3A3",
+              "width_px": 1.4,
+              "alignment": "inside",
+              "gradient_angle_deg": 0.0
+            },
+            "blend_mode": "normal"
+          }
+        ]
+      },
+      "evidence": [],
+      "reference_regions": [
+        {
+          "bounds_px": [
+            958,
+            12,
+            34,
+            34
+          ],
+          "weight": 0.9,
+          "label": "top-right-close-control"
+        }
+      ]
+    }
+  },
+  "strategy_decisions": [
+    {
+      "component_id": "button",
+      "selected": "procedural_geometry",
+      "rationale": "Component 'button' selected ProceduralGeometry (score 0.757): Exact vector polygon / chamfer contour geometry across DPI scales.",
+      "rejected": [
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.757: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "hybrid_layered",
+          "Score 0.516 < 0.757: Composes 1 layers cleanly (shaders=false, non_rect=true, svg=false, texture=false)."
+        ],
+        [
+          "css_style",
+          "Score 0.463 < 0.757: Lightweight declarative surface fill and border styling."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.757: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "checkbox",
+      "selected": "procedural_geometry",
+      "rationale": "Component 'checkbox' selected ProceduralGeometry (score 0.757): Exact vector polygon / chamfer contour geometry across DPI scales.",
+      "rejected": [
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.757: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "hybrid_layered",
+          "Score 0.516 < 0.757: Composes 1 layers cleanly (shaders=false, non_rect=true, svg=false, texture=false)."
+        ],
+        [
+          "css_style",
+          "Score 0.463 < 0.757: Lightweight declarative surface fill and border styling."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.757: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "close_button",
+      "selected": "procedural_geometry",
+      "rationale": "Component 'close_button' selected ProceduralGeometry (score 0.757): Exact vector polygon / chamfer contour geometry across DPI scales.",
+      "rejected": [
+        [
+          "hybrid_layered",
+          "Score 0.703 < 0.757: Composes 2 layers cleanly (shaders=false, non_rect=true, svg=true, texture=false)."
+        ],
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.757: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "css_style",
+          "Score 0.463 < 0.757: Lightweight declarative surface fill and border styling."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.757: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "display_surface",
+      "selected": "hybrid_layered",
+      "rationale": "Component 'display_surface' selected HybridLayered (score 0.703): Composes 2 layers cleanly (shaders=true, non_rect=true, svg=false, texture=false).",
+      "rejected": [
+        [
+          "procedural_geometry",
+          "Score 0.575 < 0.703: Exact vector polygon / chamfer contour geometry across DPI scales."
+        ],
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.703: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "css_style",
+          "Score 0.463 < 0.703: Lightweight declarative surface fill and border styling."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.703: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "dropdown",
+      "selected": "procedural_geometry",
+      "rationale": "Component 'dropdown' selected ProceduralGeometry (score 0.757): Exact vector polygon / chamfer contour geometry across DPI scales.",
+      "rejected": [
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.757: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "hybrid_layered",
+          "Score 0.516 < 0.757: Composes 1 layers cleanly (shaders=false, non_rect=true, svg=false, texture=false)."
+        ],
+        [
+          "css_style",
+          "Score 0.463 < 0.757: Lightweight declarative surface fill and border styling."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.757: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "list_surface",
+      "selected": "procedural_geometry",
+      "rationale": "Component 'list_surface' selected ProceduralGeometry (score 0.757): Exact vector polygon / chamfer contour geometry across DPI scales.",
+      "rejected": [
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.757: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "hybrid_layered",
+          "Score 0.516 < 0.757: Composes 1 layers cleanly (shaders=false, non_rect=true, svg=false, texture=true)."
+        ],
+        [
+          "css_style",
+          "Score 0.463 < 0.757: Lightweight declarative surface fill and border styling."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.757: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "meter",
+      "selected": "css_style",
+      "rationale": "Component 'meter' selected CssStyle (score 0.782): Lightweight declarative surface fill and border styling.",
+      "rejected": [
+        [
+          "procedural_geometry",
+          "Score 0.575 < 0.782: Exact vector polygon / chamfer contour geometry across DPI scales."
+        ],
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.782: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "hybrid_layered",
+          "Score 0.516 < 0.782: Composes 1 layers cleanly (shaders=false, non_rect=false, svg=false, texture=false)."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.782: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "panel",
+      "selected": "hybrid_layered",
+      "rationale": "Component 'panel' selected HybridLayered (score 0.703): Composes 6 layers cleanly (shaders=true, non_rect=true, svg=true, texture=true).",
+      "rejected": [
+        [
+          "procedural_geometry",
+          "Score 0.575 < 0.703: Exact vector polygon / chamfer contour geometry across DPI scales."
+        ],
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.703: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "css_style",
+          "Score 0.463 < 0.703: Lightweight declarative surface fill and border styling."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.703: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "radio",
+      "selected": "procedural_geometry",
+      "rationale": "Component 'radio' selected ProceduralGeometry (score 0.757): Exact vector polygon / chamfer contour geometry across DPI scales.",
+      "rejected": [
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.757: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "hybrid_layered",
+          "Score 0.516 < 0.757: Composes 1 layers cleanly (shaders=false, non_rect=true, svg=false, texture=false)."
+        ],
+        [
+          "css_style",
+          "Score 0.463 < 0.757: Lightweight declarative surface fill and border styling."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.757: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "rotary_dial",
+      "selected": "procedural_geometry",
+      "rationale": "Component 'rotary_dial' selected ProceduralGeometry (score 0.757): Exact vector polygon / chamfer contour geometry across DPI scales.",
+      "rejected": [
+        [
+          "hybrid_layered",
+          "Score 0.703 < 0.757: Composes 3 layers cleanly (shaders=false, non_rect=true, svg=false, texture=false)."
+        ],
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.757: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "css_style",
+          "Score 0.463 < 0.757: Lightweight declarative surface fill and border styling."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.757: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "scrollbar_track",
+      "selected": "css_style",
+      "rationale": "Component 'scrollbar_track' selected CssStyle (score 0.782): Lightweight declarative surface fill and border styling.",
+      "rejected": [
+        [
+          "procedural_geometry",
+          "Score 0.575 < 0.782: Exact vector polygon / chamfer contour geometry across DPI scales."
+        ],
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.782: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "hybrid_layered",
+          "Score 0.516 < 0.782: Composes 1 layers cleanly (shaders=false, non_rect=false, svg=false, texture=true)."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.782: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "slider",
+      "selected": "css_style",
+      "rationale": "Component 'slider' selected CssStyle (score 0.782): Lightweight declarative surface fill and border styling.",
+      "rejected": [
+        [
+          "procedural_geometry",
+          "Score 0.575 < 0.782: Exact vector polygon / chamfer contour geometry across DPI scales."
+        ],
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.782: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "hybrid_layered",
+          "Score 0.516 < 0.782: Composes 1 layers cleanly (shaders=false, non_rect=false, svg=false, texture=false)."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.782: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "slider_thumb",
+      "selected": "procedural_geometry",
+      "rationale": "Component 'slider_thumb' selected ProceduralGeometry (score 0.757): Exact vector polygon / chamfer contour geometry across DPI scales.",
+      "rejected": [
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.757: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "hybrid_layered",
+          "Score 0.516 < 0.757: Composes 1 layers cleanly (shaders=false, non_rect=true, svg=false, texture=false)."
+        ],
+        [
+          "css_style",
+          "Score 0.463 < 0.757: Lightweight declarative surface fill and border styling."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.757: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "slider_track",
+      "selected": "css_style",
+      "rationale": "Component 'slider_track' selected CssStyle (score 0.782): Lightweight declarative surface fill and border styling.",
+      "rejected": [
+        [
+          "procedural_geometry",
+          "Score 0.575 < 0.782: Exact vector polygon / chamfer contour geometry across DPI scales."
+        ],
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.782: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "hybrid_layered",
+          "Score 0.516 < 0.782: Composes 1 layers cleanly (shaders=false, non_rect=false, svg=false, texture=false)."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.782: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "splitter",
+      "selected": "css_style",
+      "rationale": "Component 'splitter' selected CssStyle (score 0.782): Lightweight declarative surface fill and border styling.",
+      "rejected": [
+        [
+          "procedural_geometry",
+          "Score 0.575 < 0.782: Exact vector polygon / chamfer contour geometry across DPI scales."
+        ],
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.782: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "hybrid_layered",
+          "Score 0.516 < 0.782: Composes 1 layers cleanly (shaders=false, non_rect=false, svg=false, texture=false)."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.782: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "statusbar",
+      "selected": "hybrid_layered",
+      "rationale": "Component 'statusbar' selected HybridLayered (score 0.703): Composes 2 layers cleanly (shaders=true, non_rect=true, svg=false, texture=false).",
+      "rejected": [
+        [
+          "procedural_geometry",
+          "Score 0.575 < 0.703: Exact vector polygon / chamfer contour geometry across DPI scales."
+        ],
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.703: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "css_style",
+          "Score 0.463 < 0.703: Lightweight declarative surface fill and border styling."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.703: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "tab",
+      "selected": "procedural_geometry",
+      "rationale": "Component 'tab' selected ProceduralGeometry (score 0.757): Exact vector polygon / chamfer contour geometry across DPI scales.",
+      "rejected": [
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.757: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "hybrid_layered",
+          "Score 0.516 < 0.757: Composes 1 layers cleanly (shaders=false, non_rect=true, svg=false, texture=false)."
+        ],
+        [
+          "css_style",
+          "Score 0.463 < 0.757: Lightweight declarative surface fill and border styling."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.757: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "text_input",
+      "selected": "procedural_geometry",
+      "rationale": "Component 'text_input' selected ProceduralGeometry (score 0.757): Exact vector polygon / chamfer contour geometry across DPI scales.",
+      "rejected": [
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.757: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "hybrid_layered",
+          "Score 0.516 < 0.757: Composes 1 layers cleanly (shaders=false, non_rect=true, svg=false, texture=false)."
+        ],
+        [
+          "css_style",
+          "Score 0.463 < 0.757: Lightweight declarative surface fill and border styling."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.757: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "titlebar",
+      "selected": "hybrid_layered",
+      "rationale": "Component 'titlebar' selected HybridLayered (score 0.703): Composes 3 layers cleanly (shaders=true, non_rect=true, svg=false, texture=false).",
+      "rejected": [
+        [
+          "procedural_geometry",
+          "Score 0.575 < 0.703: Exact vector polygon / chamfer contour geometry across DPI scales."
+        ],
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.703: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "css_style",
+          "Score 0.463 < 0.703: Lightweight declarative surface fill and border styling."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.703: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "toolbar",
+      "selected": "hybrid_layered",
+      "rationale": "Component 'toolbar' selected HybridLayered (score 0.703): Composes 2 layers cleanly (shaders=true, non_rect=true, svg=false, texture=false).",
+      "rejected": [
+        [
+          "procedural_geometry",
+          "Score 0.575 < 0.703: Exact vector polygon / chamfer contour geometry across DPI scales."
+        ],
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.703: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "css_style",
+          "Score 0.463 < 0.703: Lightweight declarative surface fill and border styling."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.703: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "transport_play",
+      "selected": "procedural_geometry",
+      "rationale": "Component 'transport_play' selected ProceduralGeometry (score 0.757): Exact vector polygon / chamfer contour geometry across DPI scales.",
+      "rejected": [
+        [
+          "hybrid_layered",
+          "Score 0.703 < 0.757: Composes 2 layers cleanly (shaders=false, non_rect=true, svg=true, texture=false)."
+        ],
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.757: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "css_style",
+          "Score 0.463 < 0.757: Lightweight declarative surface fill and border styling."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.757: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "window",
+      "selected": "hybrid_layered",
+      "rationale": "Component 'window' selected HybridLayered (score 0.703): Composes 4 layers cleanly (shaders=true, non_rect=true, svg=true, texture=false).",
+      "rejected": [
+        [
+          "procedural_geometry",
+          "Score 0.575 < 0.703: Exact vector polygon / chamfer contour geometry across DPI scales."
+        ],
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.703: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "css_style",
+          "Score 0.463 < 0.703: Lightweight declarative surface fill and border styling."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.703: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    },
+    {
+      "component_id": "window_control",
+      "selected": "procedural_geometry",
+      "rationale": "Component 'window_control' selected ProceduralGeometry (score 0.757): Exact vector polygon / chamfer contour geometry across DPI scales.",
+      "rejected": [
+        [
+          "procedural_bevel",
+          "Score 0.540 < 0.757: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+        ],
+        [
+          "hybrid_layered",
+          "Score 0.516 < 0.757: Composes 1 layers cleanly (shaders=false, non_rect=true, svg=false, texture=false)."
+        ],
+        [
+          "css_style",
+          "Score 0.463 < 0.757: Lightweight declarative surface fill and border styling."
+        ],
+        [
+          "shader",
+          "Score 0.419 < 0.757: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+        ]
+      ]
+    }
+  ],
+  "unresolved_capabilities": [],
+  "provenance": [
+    {
+      "artifact": "doofusdock-copper-deck",
+      "digest": {
+        "sha256": "cf4f53e1afd2bdd35f66e94f6c9a8f597ce992cdd66f7d70a85511a47a8ae4ce"
+      },
+      "origin_kind": "derived",
+      "source_uri": "C:\\Users\\orphe\\.gemini\\antigravity\\brain\\a7618982-a7c9-441e-84c1-3a0d22f7e0a8\\scratch\\copper_deck_ref.png",
+      "license": "unspecified-local-reference",
+      "generator": "doofus-theme-compiler",
+      "transformations": [
+        {
+          "tool": "doofus-theme-compiler",
+          "version": "0.2.0",
+          "operation": "compile_from_design_spec_with_reference",
+          "input_sha256": "cf4f53e1afd2bdd35f66e94f6c9a8f597ce992cdd66f7d70a85511a47a8ae4ce",
+          "output_sha256": "e6e5518c40be6833b4385dc0da98a2ff6c412bd05ad9e033d521f432d93cd610"
+        }
+      ],
+      "external_provenance": {},
+      "inputs": {
+        "components": "23",
+        "mode": "Hybrid",
+        "shaders": "3"
+      }
+    }
+  ],
+  "typography_roles": {
+    "accent_label": {
+      "font_family": "Segoe UI, sans-serif",
+      "font_size_px": 12.0,
+      "font_weight": 700,
+      "color": "#1CE5D8",
+      "shadow_offset_px": [
+        0.0,
+        0.0
+      ],
+      "glow_color": "#1CE5D880",
+      "letter_spacing_px": 0.0
+    },
+    "button_label": {
+      "font_family": "Segoe UI, sans-serif",
+      "font_size_px": 12.0,
+      "font_weight": 600,
+      "color": "#F2E6D5",
+      "shadow_color": "#000000B0",
+      "shadow_offset_px": [
+        0.0,
+        1.0
+      ],
+      "letter_spacing_px": 0.0
+    },
+    "label": {
+      "font_family": "Segoe UI, sans-serif",
+      "font_size_px": 12.0,
+      "font_weight": 500,
+      "color": "#EEDEC8",
+      "shadow_color": "#00000090",
+      "shadow_offset_px": [
+        0.0,
+        1.0
+      ],
+      "letter_spacing_px": 0.0
+    },
+    "monospace_readout": {
+      "font_family": "Consolas, monospace",
+      "font_size_px": 12.0,
+      "font_weight": 700,
+      "color": "#3DF8EC",
+      "shadow_offset_px": [
+        0.0,
+        0.0
+      ],
+      "glow_color": "#1CE5D880",
+      "letter_spacing_px": 0.0
+    },
+    "titlebar": {
+      "font_family": "Segoe UI, sans-serif",
+      "font_size_px": 13.5,
+      "font_weight": 700,
+      "color": "#F5DFC2",
+      "shadow_color": "#000000CC",
+      "shadow_offset_px": [
+        0.0,
+        1.0
+      ],
+      "letter_spacing_px": 0.0
+    },
+    "window_control": {
+      "font_family": "Segoe UI, sans-serif",
+      "font_size_px": 12.0,
+      "font_weight": 700,
+      "color": "#F0C69E",
+      "shadow_color": "#000000B0",
+      "shadow_offset_px": [
+        0.0,
+        1.0
+      ],
+      "letter_spacing_px": 0.0
+    }
+  },
+  "lighting": {
+    "light_angle_deg": 315.0,
+    "ambient_strength": 0.36,
+    "specular_strength": 0.62,
+    "highlight_tint": "#FFE5C8",
+    "shadow_tint": "#090A0D"
+  },
+  "composition": {
+    "shared_edge_collapse": true,
+    "nested_border_suppression": true,
+    "corner_ornament_policy": "exterior_corners_only",
+    "accent_budget_max_ratio": 0.14,
+    "panel_gap_px": 4.0,
+    "control_group_gap_px": 10.0,
+    "border_ownership": "shared_seam"
+  },
+  "typography_hierarchy": {
+    "display_px": 17.0,
+    "title_px": 13.5,
+    "section_header_px": 12.0,
+    "tab_active_px": 12.5,
+    "tab_inactive_px": 11.5,
+    "body_px": 12.0,
+    "control_px": 11.5,
+    "caption_px": 10.5,
+    "monospace_px": 12.0
+  }
+}

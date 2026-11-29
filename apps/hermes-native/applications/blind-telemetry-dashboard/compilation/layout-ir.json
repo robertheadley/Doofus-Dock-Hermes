@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "layout_id": "blind-dash-layout",
+  "workspace_title": "Telemetry Dashboard",
+  "reference_dimensions": [
+    1280,
+    800
+  ],
+  "root": {
+    "id": "dash_split",
+    "kind": "split",
+    "orientation": "horizontal",
+    "weights": [
+      0.22,
+      0.52,
+      0.26
+    ],
+    "responsive": {
+      "min_width_px": 80,
+      "min_height_px": 48,
+      "max_width_px": 4096,
+      "max_height_px": 4096,
+      "scrollable": true,
+      "priority": 1
+    },
+    "children": [
+      {
+        "id": "dash_nav",
+        "kind": "panel",
+        "weights": [],
+        "title": "Workspace Navigation",
+        "panel_id": "nav",
+        "semantic_region_id": "navigation",
+        "responsive": {
+          "min_width_px": 140,
+          "min_height_px": 200,
+          "max_width_px": 4096,
+          "max_height_px": 4096,
+          "scrollable": true,
+          "priority": 1
+        },
+        "children": []
+      },
+      {
+        "id": "dash_center",
+        "kind": "panel",
+        "weights": [],
+        "title": "Live KPI & Resource Telemetry",
+        "panel_id": "kpi_center",
+        "semantic_region_id": "telemetry",
+        "responsive": {
+          "min_width_px": 300,
+          "min_height_px": 200,
+          "max_width_px": 4096,
+          "max_height_px": 4096,
+          "scrollable": true,
+          "priority": 2
+        },
+        "children": []
+      },
+      {
+        "id": "dash_controls",
+        "kind": "panel",
+        "weights": [],
+        "title": "Filters & Theme",
+        "panel_id": "controls",
+        "semantic_region_id": "controls",
+        "responsive": {
+          "min_width_px": 180,
+          "min_height_px": 200,
+          "max_width_px": 4096,
+          "max_height_px": 4096,
+          "scrollable": true,
+          "priority": 1
+        },
+        "children": []
+      }
+    ]
+  },
+  "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "evidence": []
+}

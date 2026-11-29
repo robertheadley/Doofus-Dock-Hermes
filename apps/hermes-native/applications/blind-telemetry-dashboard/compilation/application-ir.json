@@ -1,0 +1,924 @@
+{
+  "schema_version": 1,
+  "app_id": "blind-telemetry-dashboard",
+  "name": "Operations Telemetry & KPI Dashboard",
+  "version": "1.0.0",
+  "theme_id": "doofusdock-blind-ceramic",
+  "layout_ir": {
+    "schema_version": 1,
+    "layout_id": "blind-dash-layout",
+    "workspace_title": "Telemetry Dashboard",
+    "reference_dimensions": [
+      1280,
+      800
+    ],
+    "root": {
+      "id": "dash_split",
+      "kind": "split",
+      "orientation": "horizontal",
+      "weights": [
+        0.22,
+        0.52,
+        0.26
+      ],
+      "responsive": {
+        "min_width_px": 80,
+        "min_height_px": 48,
+        "max_width_px": 4096,
+        "max_height_px": 4096,
+        "scrollable": true,
+        "priority": 1
+      },
+      "children": [
+        {
+          "id": "dash_nav",
+          "kind": "panel",
+          "weights": [],
+          "title": "Workspace Navigation",
+          "panel_id": "nav",
+          "semantic_region_id": "navigation",
+          "responsive": {
+            "min_width_px": 140,
+            "min_height_px": 200,
+            "max_width_px": 4096,
+            "max_height_px": 4096,
+            "scrollable": true,
+            "priority": 1
+          },
+          "children": []
+        },
+        {
+          "id": "dash_center",
+          "kind": "panel",
+          "weights": [],
+          "title": "Live KPI & Resource Telemetry",
+          "panel_id": "kpi_center",
+          "semantic_region_id": "telemetry",
+          "responsive": {
+            "min_width_px": 300,
+            "min_height_px": 200,
+            "max_width_px": 4096,
+            "max_height_px": 4096,
+            "scrollable": true,
+            "priority": 2
+          },
+          "children": []
+        },
+        {
+          "id": "dash_controls",
+          "kind": "panel",
+          "weights": [],
+          "title": "Filters & Theme",
+          "panel_id": "controls",
+          "semantic_region_id": "controls",
+          "responsive": {
+            "min_width_px": 180,
+            "min_height_px": 200,
+            "max_width_px": 4096,
+            "max_height_px": 4096,
+            "scrollable": true,
+            "priority": 1
+          },
+          "children": []
+        }
+      ]
+    },
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evidence": []
+  },
+  "semantic_spec": {
+    "schema_version": 1,
+    "app_id": "blind-telemetry-dashboard",
+    "inferred_domain": "dashboard",
+    "secondary_domains": [
+      "file_management",
+      "utility"
+    ],
+    "domain_confidence": 0.5714285714285714,
+    "purpose": "Cross-domain host telemetry & live KPI aggregation dashboard compiled without any dashboard-specific Rust host code.",
+    "regions": [
+      {
+        "id": "controls",
+        "name": "controls",
+        "purpose": "Controls and views for controls",
+        "component_ids": [
+          "dash_mode",
+          "dash_theme"
+        ],
+        "bounds_norm": [
+          0.76,
+          0.12,
+          0.2,
+          0.08
+        ]
+      },
+      {
+        "id": "navigation",
+        "name": "navigation",
+        "purpose": "Controls and views for navigation",
+        "component_ids": [
+          "nav_cluster",
+          "nav_procs"
+        ],
+        "bounds_norm": [
+          0.02,
+          0.1,
+          0.18,
+          0.2
+        ]
+      },
+      {
+        "id": "telemetry",
+        "name": "telemetry",
+        "purpose": "Controls and views for telemetry",
+        "component_ids": [
+          "cpu_kpi",
+          "mem_kpi",
+          "dash_status"
+        ],
+        "bounds_norm": [
+          0.24,
+          0.1,
+          0.48,
+          0.3
+        ]
+      }
+    ],
+    "components": [
+      {
+        "id": "nav_cluster",
+        "label": "Host Explorer",
+        "role": "navigation_tree",
+        "region_id": "navigation",
+        "data_type": "string",
+        "unit": "none",
+        "capability_hint": "files.explorer",
+        "confidence": 0.89,
+        "evidence": [
+          {
+            "claim": "semantic.component.nav_cluster",
+            "status": "inferred",
+            "confidence": 0.89,
+            "evidence": [
+              {
+                "kind": "static_analyzer",
+                "asset_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bounds": [
+                  0.02,
+                  0.1,
+                  0.18,
+                  0.2
+                ],
+                "detector": "doofus-ucm::semantics",
+                "detector_version": "0.2.0",
+                "license": "MIT",
+                "detail": "label='Host Explorer' kind='tree' -> NavigationTree"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nav_procs",
+        "label": "Process Tree",
+        "role": "navigation_tree",
+        "region_id": "navigation",
+        "data_type": "string",
+        "unit": "none",
+        "capability_hint": "files.explorer",
+        "confidence": 0.89,
+        "evidence": [
+          {
+            "claim": "semantic.component.nav_procs",
+            "status": "inferred",
+            "confidence": 0.89,
+            "evidence": [
+              {
+                "kind": "static_analyzer",
+                "asset_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bounds": [
+                  0.02,
+                  0.32,
+                  0.18,
+                  0.2
+                ],
+                "detector": "doofus-ucm::semantics",
+                "detector_version": "0.2.0",
+                "license": "MIT",
+                "detail": "label='Process Tree' kind='tree' -> NavigationTree"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cpu_kpi",
+        "label": "CPU Utilization KPI",
+        "role": "telemetry_meter",
+        "region_id": "telemetry",
+        "data_type": "f64",
+        "unit": "percent",
+        "min_value": 0.0,
+        "max_value": 100.0,
+        "default_value": 0.0,
+        "capability_hint": "telemetry.host",
+        "confidence": 0.89,
+        "evidence": [
+          {
+            "claim": "semantic.component.cpu_kpi",
+            "status": "inferred",
+            "confidence": 0.89,
+            "evidence": [
+              {
+                "kind": "static_analyzer",
+                "asset_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bounds": [
+                  0.24,
+                  0.1,
+                  0.48,
+                  0.3
+                ],
+                "detector": "doofus-ucm::semantics",
+                "detector_version": "0.2.0",
+                "license": "MIT",
+                "detail": "label='CPU Utilization KPI' kind='meter' -> TelemetryMeter"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mem_kpi",
+        "label": "MEM Allocation Telemetry",
+        "role": "telemetry_meter",
+        "region_id": "telemetry",
+        "data_type": "f64",
+        "unit": "percent",
+        "min_value": 0.0,
+        "max_value": 100.0,
+        "default_value": 0.0,
+        "capability_hint": "telemetry.host",
+        "confidence": 0.89,
+        "evidence": [
+          {
+            "claim": "semantic.component.mem_kpi",
+            "status": "inferred",
+            "confidence": 0.89,
+            "evidence": [
+              {
+                "kind": "static_analyzer",
+                "asset_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bounds": [
+                  0.24,
+                  0.44,
+                  0.48,
+                  0.3
+                ],
+                "detector": "doofus-ucm::semantics",
+                "detector_version": "0.2.0",
+                "license": "MIT",
+                "detail": "label='MEM Allocation Telemetry' kind='meter' -> TelemetryMeter"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dash_status",
+        "label": "System Status Readout",
+        "role": "telemetry_meter",
+        "region_id": "telemetry",
+        "data_type": "f64",
+        "unit": "percent",
+        "min_value": 0.0,
+        "max_value": 100.0,
+        "default_value": 0.0,
+        "capability_hint": "telemetry.host",
+        "confidence": 0.89,
+        "evidence": [
+          {
+            "claim": "semantic.component.dash_status",
+            "status": "inferred",
+            "confidence": 0.89,
+            "evidence": [
+              {
+                "kind": "static_analyzer",
+                "asset_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bounds": [
+                  0.24,
+                  0.78,
+                  0.48,
+                  0.12
+                ],
+                "detector": "doofus-ucm::semantics",
+                "detector_version": "0.2.0",
+                "license": "MIT",
+                "detail": "label='System Status Readout' kind='display_surface' -> TelemetryMeter"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dash_mode",
+        "label": "Telemetry Mode",
+        "role": "telemetry_meter",
+        "region_id": "controls",
+        "data_type": "f64",
+        "unit": "percent",
+        "min_value": 0.0,
+        "max_value": 100.0,
+        "default_value": 0.0,
+        "capability_hint": "telemetry.host",
+        "confidence": 0.89,
+        "evidence": [
+          {
+            "claim": "semantic.component.dash_mode",
+            "status": "inferred",
+            "confidence": 0.89,
+            "evidence": [
+              {
+                "kind": "static_analyzer",
+                "asset_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bounds": [
+                  0.76,
+                  0.12,
+                  0.2,
+                  0.08
+                ],
+                "detector": "doofus-ucm::semantics",
+                "detector_version": "0.2.0",
+                "license": "MIT",
+                "detail": "label='Telemetry Mode' kind='dropdown' -> TelemetryMeter"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dash_theme",
+        "label": "Theme Switcher",
+        "role": "theme_selector",
+        "region_id": "controls",
+        "data_type": "string",
+        "unit": "none",
+        "capability_hint": "theme.runtime",
+        "confidence": 0.92,
+        "evidence": [
+          {
+            "claim": "semantic.component.dash_theme",
+            "status": "inferred",
+            "confidence": 0.92,
+            "evidence": [
+              {
+                "kind": "static_analyzer",
+                "asset_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bounds": [
+                  0.76,
+                  0.24,
+                  0.2,
+                  0.08
+                ],
+                "detector": "doofus-ucm::semantics",
+                "detector_version": "0.2.0",
+                "license": "MIT",
+                "detail": "label='Theme Switcher' kind='dropdown' -> ThemeSelector"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "act_nav_cluster_0",
+        "source_component_id": "nav_cluster",
+        "kind": "selection",
+        "sensitivity": "benign",
+        "target_capability_tag": "files.explorer",
+        "description": "Host Explorer (navigation)"
+      },
+      {
+        "id": "act_nav_procs_1",
+        "source_component_id": "nav_procs",
+        "kind": "selection",
+        "sensitivity": "benign",
+        "target_capability_tag": "files.explorer",
+        "description": "Process Tree (navigation)"
+      },
+      {
+        "id": "act_dash_theme_6",
+        "source_component_id": "dash_theme",
+        "kind": "selection",
+        "sensitivity": "benign",
+        "target_capability_tag": "theme.runtime",
+        "description": "Theme Switcher (controls)"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "workflow.primary_interaction",
+        "name": "Inspect and update primary workspace",
+        "steps": [
+          "Select item or mode",
+          "Inspect updated output"
+        ],
+        "involved_regions": [
+          "controls",
+          "navigation",
+          "telemetry"
+        ]
+      }
+    ],
+    "ambiguities": [],
+    "evidence_ledger": {
+      "claims": {
+        "semantic.component.cpu_kpi": {
+          "claim": "semantic.component.cpu_kpi",
+          "status": "inferred",
+          "confidence": 0.89,
+          "evidence": [
+            {
+              "kind": "static_analyzer",
+              "asset_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bounds": [
+                0.24,
+                0.1,
+                0.48,
+                0.3
+              ],
+              "detector": "doofus-ucm::semantics",
+              "detector_version": "0.2.0",
+              "license": "MIT",
+              "detail": "label='CPU Utilization KPI' kind='meter' -> TelemetryMeter"
+            }
+          ]
+        },
+        "semantic.component.dash_mode": {
+          "claim": "semantic.component.dash_mode",
+          "status": "inferred",
+          "confidence": 0.89,
+          "evidence": [
+            {
+              "kind": "static_analyzer",
+              "asset_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bounds": [
+                0.76,
+                0.12,
+                0.2,
+                0.08
+              ],
+              "detector": "doofus-ucm::semantics",
+              "detector_version": "0.2.0",
+              "license": "MIT",
+              "detail": "label='Telemetry Mode' kind='dropdown' -> TelemetryMeter"
+            }
+          ]
+        },
+        "semantic.component.dash_status": {
+          "claim": "semantic.component.dash_status",
+          "status": "inferred",
+          "confidence": 0.89,
+          "evidence": [
+            {
+              "kind": "static_analyzer",
+              "asset_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bounds": [
+                0.24,
+                0.78,
+                0.48,
+                0.12
+              ],
+              "detector": "doofus-ucm::semantics",
+              "detector_version": "0.2.0",
+              "license": "MIT",
+              "detail": "label='System Status Readout' kind='display_surface' -> TelemetryMeter"
+            }
+          ]
+        },
+        "semantic.component.dash_theme": {
+          "claim": "semantic.component.dash_theme",
+          "status": "inferred",
+          "confidence": 0.92,
+          "evidence": [
+            {
+              "kind": "static_analyzer",
+              "asset_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bounds": [
+                0.76,
+                0.24,
+                0.2,
+                0.08
+              ],
+              "detector": "doofus-ucm::semantics",
+              "detector_version": "0.2.0",
+              "license": "MIT",
+              "detail": "label='Theme Switcher' kind='dropdown' -> ThemeSelector"
+            }
+          ]
+        },
+        "semantic.component.mem_kpi": {
+          "claim": "semantic.component.mem_kpi",
+          "status": "inferred",
+          "confidence": 0.89,
+          "evidence": [
+            {
+              "kind": "static_analyzer",
+              "asset_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bounds": [
+                0.24,
+                0.44,
+                0.48,
+                0.3
+              ],
+              "detector": "doofus-ucm::semantics",
+              "detector_version": "0.2.0",
+              "license": "MIT",
+              "detail": "label='MEM Allocation Telemetry' kind='meter' -> TelemetryMeter"
+            }
+          ]
+        },
+        "semantic.component.nav_cluster": {
+          "claim": "semantic.component.nav_cluster",
+          "status": "inferred",
+          "confidence": 0.89,
+          "evidence": [
+            {
+              "kind": "static_analyzer",
+              "asset_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bounds": [
+                0.02,
+                0.1,
+                0.18,
+                0.2
+              ],
+              "detector": "doofus-ucm::semantics",
+              "detector_version": "0.2.0",
+              "license": "MIT",
+              "detail": "label='Host Explorer' kind='tree' -> NavigationTree"
+            }
+          ]
+        },
+        "semantic.component.nav_procs": {
+          "claim": "semantic.component.nav_procs",
+          "status": "inferred",
+          "confidence": 0.89,
+          "evidence": [
+            {
+              "kind": "static_analyzer",
+              "asset_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bounds": [
+                0.02,
+                0.32,
+                0.18,
+                0.2
+              ],
+              "detector": "doofus-ucm::semantics",
+              "detector_version": "0.2.0",
+              "license": "MIT",
+              "detail": "label='Process Tree' kind='tree' -> NavigationTree"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "capability_plan": {
+    "app_id": "blind-telemetry-dashboard",
+    "target_toolkit": "egui",
+    "resolutions": [
+      {
+        "requirement_id": "req.files.explorer",
+        "status": "exact_match",
+        "matched_capability_ids": [
+          "files.workspace.explorer"
+        ],
+        "compatibility_score": 0.95,
+        "rationale": "Matched 'files.workspace.explorer' (Bounded Read-Only Workspace Directory Explorer) at compatibility score 0.95.",
+        "missing_tags": []
+      },
+      {
+        "requirement_id": "req.telemetry.host",
+        "status": "exact_match",
+        "matched_capability_ids": [
+          "telemetry.host.metrics"
+        ],
+        "selected_algorithm": {
+          "algorithm_id": "sampler.bounded_ring_ema",
+          "capability_id": "telemetry.host.metrics",
+          "estimated_cost": 0.15,
+          "deterministic": true,
+          "streaming_safe": true,
+          "rationale": "Selected deterministic streaming algorithm 'sampler.bounded_ring_ema' for 'telemetry.host'."
+        },
+        "compatibility_score": 0.95,
+        "rationale": "Matched 'telemetry.host.metrics' (Process & System CPU / Memory Telemetry) at compatibility score 0.95.",
+        "missing_tags": []
+      },
+      {
+        "requirement_id": "req.theme.runtime",
+        "status": "exact_match",
+        "matched_capability_ids": [
+          "theme.runtime.switcher"
+        ],
+        "compatibility_score": 0.95,
+        "rationale": "Matched 'theme.runtime.switcher' (Atomic Compiled Theme Package & Accent Switcher) at compatibility score 0.95.",
+        "missing_tags": []
+      }
+    ],
+    "ordered_steps": [
+      {
+        "step_index": 0,
+        "capability_id": "files.workspace.explorer",
+        "depends_on": [],
+        "implementation": {
+          "toolkit": "egui",
+          "provider": "doofusdock-demo",
+          "symbol": "host::WorkspaceExplorer",
+          "deterministic": true
+        }
+      },
+      {
+        "step_index": 1,
+        "capability_id": "telemetry.host.metrics",
+        "depends_on": [],
+        "implementation": {
+          "toolkit": "egui",
+          "provider": "doofusdock-demo",
+          "symbol": "telemetry::HostSampler",
+          "deterministic": true
+        }
+      },
+      {
+        "step_index": 2,
+        "capability_id": "theme.runtime.switcher",
+        "depends_on": [],
+        "implementation": {
+          "toolkit": "egui",
+          "provider": "doofusdock-demo",
+          "symbol": "Demo::activate_theme",
+          "deterministic": true
+        }
+      }
+    ],
+    "unresolved_gaps": [],
+    "restricted_requirements": []
+  },
+  "state_fields": [
+    {
+      "id": "state.nav_cluster",
+      "value_type": {
+        "kind": "string"
+      },
+      "unit": "none",
+      "default_value": {
+        "type": "string",
+        "value": ""
+      },
+      "persistent": true,
+      "read_only": false
+    },
+    {
+      "id": "state.nav_procs",
+      "value_type": {
+        "kind": "string"
+      },
+      "unit": "none",
+      "default_value": {
+        "type": "string",
+        "value": ""
+      },
+      "persistent": true,
+      "read_only": false
+    },
+    {
+      "id": "state.cpu_kpi",
+      "value_type": {
+        "kind": "float"
+      },
+      "unit": "percent",
+      "default_value": {
+        "type": "float",
+        "value": 0.0
+      },
+      "min_value": 0.0,
+      "max_value": 100.0,
+      "persistent": false,
+      "read_only": true
+    },
+    {
+      "id": "state.mem_kpi",
+      "value_type": {
+        "kind": "float"
+      },
+      "unit": "percent",
+      "default_value": {
+        "type": "float",
+        "value": 0.0
+      },
+      "min_value": 0.0,
+      "max_value": 100.0,
+      "persistent": false,
+      "read_only": true
+    },
+    {
+      "id": "state.dash_status",
+      "value_type": {
+        "kind": "float"
+      },
+      "unit": "percent",
+      "default_value": {
+        "type": "float",
+        "value": 0.0
+      },
+      "min_value": 0.0,
+      "max_value": 100.0,
+      "persistent": false,
+      "read_only": true
+    },
+    {
+      "id": "state.dash_mode",
+      "value_type": {
+        "kind": "float"
+      },
+      "unit": "percent",
+      "default_value": {
+        "type": "float",
+        "value": 0.0
+      },
+      "min_value": 0.0,
+      "max_value": 100.0,
+      "persistent": false,
+      "read_only": true
+    },
+    {
+      "id": "state.dash_theme",
+      "value_type": {
+        "kind": "string"
+      },
+      "unit": "none",
+      "default_value": {
+        "type": "string",
+        "value": ""
+      },
+      "persistent": true,
+      "read_only": false
+    }
+  ],
+  "state_machines": [],
+  "commands": [
+    {
+      "id": "cmd.nav_cluster",
+      "target_capability_id": "files.workspace.explorer",
+      "parameter_type": {
+        "kind": "string"
+      },
+      "async_execution": true,
+      "cancellable": true,
+      "error_recovery": {
+        "policy": "fail_visible"
+      }
+    },
+    {
+      "id": "cmd.nav_procs",
+      "target_capability_id": "files.workspace.explorer",
+      "parameter_type": {
+        "kind": "string"
+      },
+      "async_execution": true,
+      "cancellable": true,
+      "error_recovery": {
+        "policy": "fail_visible"
+      }
+    },
+    {
+      "id": "cmd.dash_theme",
+      "target_capability_id": "theme.runtime.switcher",
+      "parameter_type": {
+        "kind": "string"
+      },
+      "async_execution": false,
+      "cancellable": false,
+      "error_recovery": {
+        "policy": "fail_visible"
+      }
+    }
+  ],
+  "events": [],
+  "data_flow_nodes": [
+    {
+      "id": "files_workspace_explorer",
+      "kind": "source",
+      "capability_id": "files.workspace.explorer",
+      "streaming": true,
+      "max_buffer_frames": 1024
+    },
+    {
+      "id": "telemetry_host_metrics",
+      "kind": "source",
+      "capability_id": "telemetry.host.metrics",
+      "streaming": true,
+      "max_buffer_frames": 1024
+    },
+    {
+      "id": "theme_runtime_switcher",
+      "kind": "source",
+      "capability_id": "theme.runtime.switcher",
+      "streaming": true,
+      "max_buffer_frames": 1024
+    }
+  ],
+  "data_flow_edges": [],
+  "bindings": [
+    {
+      "control_id": "nav_cluster",
+      "panel_id": "nav",
+      "component_kind": "files.explorer",
+      "label": "Host Explorer",
+      "state_field_id": "state.nav_cluster",
+      "on_change_command": "cmd.nav_cluster",
+      "two_way": true,
+      "loop_guard_max_depth": 4
+    },
+    {
+      "control_id": "nav_procs",
+      "panel_id": "nav",
+      "component_kind": "files.explorer",
+      "label": "Process Tree",
+      "state_field_id": "state.nav_procs",
+      "on_change_command": "cmd.nav_procs",
+      "two_way": true,
+      "loop_guard_max_depth": 4
+    },
+    {
+      "control_id": "cpu_kpi",
+      "panel_id": "kpi_center",
+      "component_kind": "telemetry.host",
+      "label": "CPU Utilization KPI",
+      "state_field_id": "state.cpu_kpi",
+      "two_way": true,
+      "loop_guard_max_depth": 4
+    },
+    {
+      "control_id": "mem_kpi",
+      "panel_id": "kpi_center",
+      "component_kind": "telemetry.host",
+      "label": "MEM Allocation Telemetry",
+      "state_field_id": "state.mem_kpi",
+      "two_way": true,
+      "loop_guard_max_depth": 4
+    },
+    {
+      "control_id": "dash_status",
+      "panel_id": "kpi_center",
+      "component_kind": "telemetry.host",
+      "label": "System Status Readout",
+      "state_field_id": "state.dash_status",
+      "two_way": true,
+      "loop_guard_max_depth": 4
+    },
+    {
+      "control_id": "dash_mode",
+      "panel_id": "controls",
+      "component_kind": "telemetry.host",
+      "label": "Telemetry Mode",
+      "state_field_id": "state.dash_mode",
+      "two_way": true,
+      "loop_guard_max_depth": 4
+    },
+    {
+      "control_id": "dash_theme",
+      "panel_id": "controls",
+      "component_kind": "theme.runtime",
+      "label": "Theme Switcher",
+      "state_field_id": "state.dash_theme",
+      "on_change_command": "cmd.dash_theme",
+      "two_way": true,
+      "loop_guard_max_depth": 4
+    }
+  ],
+  "permissions": [],
+  "provenance": [
+    {
+      "artifact": "blind-telemetry-dashboard",
+      "digest": {
+        "sha256": "ba9c69fc17fdf958fb2d5fd125689e34499b3fa2a2c0b73bf06dac5b205070eb",
+        "fnv1a64": "a704460ddf22245a"
+      },
+      "origin_kind": "derived",
+      "source_uri": "doofus-app://blind-telemetry-dashboard",
+      "license": "MIT",
+      "generator": "doofus-theme-compiler::app_compiler",
+      "transformations": [
+        {
+          "tool": "doofus-theme-compiler",
+          "version": "0.2.0",
+          "operation": "compile_application_ir",
+          "input_sha256": "ba9c69fc17fdf958fb2d5fd125689e34499b3fa2a2c0b73bf06dac5b205070eb",
+          "output_sha256": "ba9c69fc17fdf958fb2d5fd125689e34499b3fa2a2c0b73bf06dac5b205070eb"
+        }
+      ],
+      "external_provenance": {}
+    }
+  ]
+}

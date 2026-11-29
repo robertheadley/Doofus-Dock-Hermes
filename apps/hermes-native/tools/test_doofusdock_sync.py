@@ -1,0 +1,153 @@
+from __future__ import annotations
+
+import importlib.util
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).with_name("doofusdock_sync.py")
+SPEC = importlib.util.spec_from_file_location("doofusdock_sync", SCRIPT)
+assert SPEC and SPEC.loader
+sync = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(sync)
+
+
+def run_git(repo: Path, *args: str) -> str:
+    return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
+
+
+class DoofusDockSyncAuditTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.hermes = self.root / "hermes"
+        self.upstream = self.root / "upstream"
+        self.hermes.mkdir()
+        self.upstream.mkdir()
+        run_git(self.upstream, "init", "-b", "main")
+        run_git(self.upstream, "config", "user.email", "sync-test@example.invalid")
+        run_git(self.upstream, "config", "user.name", "Sync Test")
+        for package, source_prefix in sync.PACKAGES.items():
+            package_root = self.upstream / source_prefix
+            source = package_root / "src" / "lib.rs"
+            source.parent.mkdir(parents=True, exist_ok=True)
+            source.write_text("// source\n\npub fn value() -> u8 { 1 }\n\npub fn stable() {}\n", encoding="utf-8")
+            (package_root / "Cargo.toml").write_text(
+                f'[package]\nname = "{package}"\nversion = "0.2.0"\n', encoding="utf-8"
+            )
+        run_git(self.upstream, "add", ".")
+        run_git(self.upstream, "commit", "-m", "fixture")
+        self.revision = run_git(self.upstream, "rev-parse", "HEAD")
+        for relative in sync.MANIFESTS:
+            path = self.hermes / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f'doofusdock-core = {{ git = "{sync.UPSTREAM_URL}", rev = "{self.revision}" }}\n', encoding="utf-8")
+        for relative in sync.LOCKFILES:
+            lock = self.hermes / relative
+            lock.parent.mkdir(parents=True, exist_ok=True)
+            lock.write_text(
+                f'source = "git+https://github.com/robertheadley/doofusdock?rev={self.revision}#{self.revision}"\n',
+                encoding="utf-8",
+            )
+        for package, source_prefix in sync.PACKAGES.items():
+            vendor = self.hermes / "apps/hermes-native/vendor" / package
+            source_relative = Path("src/lib.rs")
+            file = vendor / source_relative
+            file.parent.mkdir(parents=True, exist_ok=True)
+            source = (self.upstream / source_prefix / "src/lib.rs").read_bytes()
+            file.write_bytes(source)
+            upstream_manifest = (self.upstream / source_prefix / "Cargo.toml").read_text(encoding="utf-8")
+            (vendor / "Cargo.toml").write_text(
+                upstream_manifest + f'\n[package.metadata.doofusdock-vendor]\nsource_revision = "{self.revision}"\n',
+                encoding="utf-8",
+            )
+        capabilities_path = self.hermes / "apps/hermes-native/docs/integration/doofusdock-capabilities.json"
+        capabilities_path.parent.mkdir(parents=True, exist_ok=True)
+        capabilities_path.write_text("[]\n", encoding="utf-8")
+
+    def tearDown(self) -> None:
+        self.temp.cleanup()
+
+    def test_audit_reports_one_consistent_pin_and_matching_vendor(self) -> None:
+        report = sync.audit(self.hermes, self.upstream, "HEAD")
+        self.assertEqual(report["consumed_revision"], self.revision)
+        self.assertFalse(report["update_available"])
+        self.assertTrue(all(row["matches_pin"] for row in report["vendor"].values()))
+        self.assertTrue(all(not row["mismatches"] for row in report["vendor"].values()))
+
+    def test_audit_fails_closed_when_manifests_disagree(self) -> None:
+        path = self.hermes / "apps/hermes-native-rev1/Cargo.toml"
+        path.write_text('doofusdock-core = { git = "x", rev = "' + "0" * 40 + '" }\n', encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "pins disagree"):
+            sync.audit(self.hermes, self.upstream, "HEAD")
+
+    def test_lockfile_revision_must_match_manifest_pin(self) -> None:
+        lock = self.hermes / "Cargo.lock"
+        lock.write_text('source = "git+https://github.com/robertheadley/doofusdock?rev=' + "0" * 40 + "#" + "0" * 40 + '"\n', encoding="utf-8")
+        report = sync.audit(self.hermes, self.upstream, "HEAD")
+        self.assertFalse(report["lockfiles"]["Cargo.lock"]["matches_pin"])
+
+    def test_local_overlay_is_preserved_and_not_classified_as_drift(self) -> None:
+        overlay = self.hermes / "apps/hermes-native/vendor/doofusdock-core/tests/group_minimize_contract.rs"
+        overlay.parent.mkdir(parents=True, exist_ok=True)
+        overlay.write_text("// Hermes contract\n", encoding="utf-8")
+        row = sync.vendor_audit(self.hermes, self.revision, self.upstream)["doofusdock-core"]
+        self.assertEqual(row["upstream_comparison"], "matched_with_declared_overlays")
+        self.assertNotIn("tests/group_minimize_contract.rs", row["mismatches"])
+
+    def test_new_upstream_revision_is_visible_without_mutation(self) -> None:
+        source = self.upstream / "crates/doofusdock-core/src/new.rs"
+        source.write_text("pub fn new_api() {}\n", encoding="utf-8")
+        run_git(self.upstream, "add", ".")
+        run_git(self.upstream, "commit", "-m", "advance")
+        report = sync.audit(self.hermes, self.upstream, "HEAD")
+        self.assertTrue(report["update_available"])
+        self.assertEqual(report["consumed_revision"], self.revision)
+        changed = [row["path"] for row in report["source_changes"]["changed_paths"]]
+        self.assertIn("crates/doofusdock-core/src/new.rs", changed)
+        declarations = report["source_changes"]["public_declarations"]
+        self.assertIn({"change": "added", "path": "crates/doofusdock-core/src/new.rs", "declaration": "pub fn new_api() {}"}, declarations)
+
+    def test_prepare_update_merges_known_hermes_overlay_and_updates_pins(self) -> None:
+        presentation = self.hermes / "apps/hermes-native/vendor/doofusdock-presentation/src/lib.rs"
+        presentation.write_text(presentation.read_text(encoding="utf-8") + "pub fn hermes_extension() {}\n", encoding="utf-8")
+        (self.upstream / "crates/doofusdock-core/src/lib.rs").write_text(
+            "// source\n\npub fn value() -> u8 { 2 }\n\npub fn stable() {}\n", encoding="utf-8"
+        )
+        (self.upstream / "crates/doofusdock-presentation/src/lib.rs").write_text(
+            "// source\n\npub fn value() -> u8 { 2 }\n\npub fn stable() {}\n", encoding="utf-8"
+        )
+        run_git(self.upstream, "add", ".")
+        run_git(self.upstream, "commit", "-m", "compatible update")
+        target = run_git(self.upstream, "rev-parse", "HEAD")
+
+        result = sync.prepare_update(self.hermes, self.upstream, target)
+
+        self.assertEqual(result["result"], "prepared")
+        self.assertEqual(sync.source_revision((self.hermes / "Cargo.toml").read_text(encoding="utf-8"), "root"), target)
+        updated = presentation.read_text(encoding="utf-8")
+        self.assertIn("pub fn value() -> u8 { 2 }", updated)
+        self.assertIn("pub fn hermes_extension() {}", updated)
+        self.assertIn(f'source_revision = "{target}"', (self.hermes / "apps/hermes-native/vendor/doofusdock-core/Cargo.toml").read_text(encoding="utf-8"))
+
+    def test_prepare_update_rejects_unclassified_changes_without_writing(self) -> None:
+        local = self.hermes / "apps/hermes-native/vendor/doofusdock-core/src/lib.rs"
+        local.write_text(local.read_text(encoding="utf-8") + "// unclassified local edit\n", encoding="utf-8")
+        original = local.read_bytes()
+        source = self.upstream / "crates/doofusdock-core/src/new.rs"
+        source.write_text("pub const NEW: bool = true;\n", encoding="utf-8")
+        run_git(self.upstream, "add", ".")
+        run_git(self.upstream, "commit", "-m", "advance")
+        target = run_git(self.upstream, "rev-parse", "HEAD")
+
+        with self.assertRaisesRegex(ValueError, "unclassified local vendor change"):
+            sync.prepare_update(self.hermes, self.upstream, target)
+
+        self.assertEqual(local.read_bytes(), original)
+        self.assertEqual(sync.source_revision((self.hermes / "Cargo.toml").read_text(encoding="utf-8"), "root"), self.revision)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,7 +1,7 @@
 # Immediate release critical path (updated 2026-11-28)
 
 1. **Live model response — verified:** a headless Hermes Native chat used the configured OpenRouter DeepSeek Flash model and returned the exact `OPENROUTER_OK` response. The isolated Gateway received the dedicated key through process environment only. Broader provider reliability remains open.
-2. **Tool workflow — coding gate passed twice:** the latest coding run used Hermes tools to patch only the isolated `calc.py`, preserved `test_calc.py`, passed all four tests, and returned an accurate summary. Cold restart/resume and repeatability remain open.
+2. **Tool workflow — live coding gate passes on current DoofusDock:** Hermes tools patched only isolated `calc.py`, preserved `test_calc.py`, passed all four tests, and returned an accurate summary after the refresh to DoofusDock `4d9e215`. The tool response carried a partial-read warning; complete-file-read compliance, approval/recovery, and cold restart/resume remain open.
 3. **Approval/clarification, stop/recovery, and session resume — partial:** a fresh Hermes Native process restored the same nine-message transcript without prompt replay. Same-ID duplicate sidebar rows remain, and opening a profile-default row reports an identity mismatch; cold Gateway restart and clean session-list recovery remain open.
 4. **Project context and artifacts:** verify working directory, file/image attachment handling, terminal/file/artifact access in the same workflow.
 5. **Reliability/release:** restart and resume, isolate two concurrent sessions, then package and launch the Windows executable.
@@ -22,7 +22,9 @@ Electron Desktop plugin compatibility, comprehensive native Desktop plugin hosti
 
 The pinned source inventory is downloaded Hermes snapshot 8783054ef6cbafd86f10892241436862c1171a66. The preserved research package has 499 stock Desktop rows and 66 excluded Hermes-Doofus rows. The current milestone is a first usable agent-workflow version: model/provider connection, chat and prompt lifecycle, tool execution/progress/results and approvals, skills, plugins/MCP, plus supporting context and attachments. It is not a full Hermes Desktop replica; pixel matching and unrelated administration are deferred. Doofus Hermes follows the agent-focused milestone.
 
-**DoofusDock baseline (2026-11-24):** Cargo pins `robertheadley/doofusdock@f23ed02a99c7f8c57f83164d98feadb17cc4ed87`. Core, presentation and egui renderer vendor snapshots were refreshed from that commit; upstream supplies the group-minimize operation and tab context menu, while Hermes keeps its `GroupRail` restore projection extension. This pin stays fixed until an explicit refresh request.
+**Historical DoofusDock baseline (2026-11-24):** Cargo pinned `robertheadley/doofusdock@f23ed02a99c7f8c57f83164d98feadb17cc4ed87`; the historical refresh decision was superseded by the operator’s later request to keep future work on the latest DoofusDock source.
+
+**Current DoofusDock baseline (2026-11-29):** Active Hermes Native and preserved rev1 manifests/lockfiles target `robertheadley/doofusdock@4fa1f747fa35a09a7a47718b227e41816161b9ef`. Core, presentation and egui renderer are vendored from that commit, with its new `doofus-ucm` dependency; Hermes’s GroupRail projection and local acceptance tests remain intact. Workspace check and all 849 tests pass. Rebuild the existing Windows package before claiming packaged acceptance because its provenance still pins the previous commit.
 
 
 PAR-0064 now displays a dedicated `agent_init_failed` recovery card and opens the current chat's model picker. The Retry action remains separately controlled by Hermes' `retryable` flag. `payload_too_large` now offers current-session context compression plus a new-session fallback; `ssl_cert_verification` opens the pinned TLS setup guide; `format_error` offers model selection or a new session; and `upstream_blocked` opens the current chat model picker. Provider API-key editing and OAuth reauthentication still lack a native provider-secret API.
@@ -562,6 +564,18 @@ Existing native code and headless regressions already cover profile routing, ret
 - [x] Canonicalize the local Gateway `default` profile alias to its absolute endpoint home identity when merging live and stored session lists; regression confirms one same-owner row remains while a named sibling profile stays distinct.
 - [x] Canonicalize the same local alias during HTTP session loading and sidebar refresh replacement; regression keeps sibling profiles intact and retains cached rows when the default profile reports an explicit failure.
 - [x] Re-run the prior session list against the corrected binary in a disposable live Gateway: 9 visible row labels map to 9 distinct session IDs; open-session identity reports Connected/matching with no pending work. The disposable Gateway was stopped after verification.
-- [ ] Validate OAuth, cold restart/recovery, packaged Windows behavior, source-paired acceptance, tool approval/clarification, and a complete coding assignment before claiming full agent-workflow acceptance.
+- [x] Complete one live tool-backed coding assignment after the DoofusDock refresh; four fixture tests passed and only the authorized source fixture changed.
+- [ ] Validate OAuth, cold restart/recovery, packaged Windows behavior, source-paired acceptance, and tool approval/clarification before claiming full agent-workflow acceptance.
 
 - [x] PAR-0263 follow-up: pointer-event automation and the MCP Set API key flow were verified headlessly against the isolated live profile with a synthetic credential; the editor opened and saved without echoing the value. The dedicated OpenRouter key was used only in a disposable Gateway process environment; one live DeepSeek Flash chat and one harmless Skill invocation now pass. The failed provider-setup turn and the 256 KiB UI-tree response cap are recorded; no key value is stored in evidence.
+
+### DoofusDock continuous integration and conversational A2UI (2026-11-29)
+
+- [x] Fetch and compare upstream `main` with all root/native/rev1 dependency pins. Current upstream and consumed revision both resolve to `4fa1f747fa35a09a7a47718b227e41816161b9ef`.
+- [x] Verify vendored core, presentation, render-egui, and UCM source against that revision; preserve the declared Hermes GroupRail/group-minimize overlays.
+- [x] Add deterministic status/capability crosswalk and unit-tested revision/vendor audit plus fail-closed three-way update preparation.
+- [x] Add headless scheduled/manual CI that validates the candidate and creates a PR only after its checks pass.
+- [ ] Execute the CI workflow in GitHub and validate its credentials/permissions, runner behavior, first scheduled status artifact, and PR creation path.
+- [ ] Integrate A2UI v1 surfaces into Hermes assistant message streaming with structural validation, session/message/surface ownership, restoration, and Dock detachment.
+- [ ] Route interactive surface events through Hermes authorization, expose state in URNE/Debug Bridge, and implement explicit promotion into reusable applications.
+- [ ] Validate charts, tables, calculators, forms, configuration editors, task trees, dashboards, accessibility, reduced motion, and persisted/restored surfaces with native UI plus live agent acceptance.

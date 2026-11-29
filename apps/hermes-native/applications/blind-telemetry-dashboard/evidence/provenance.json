@@ -1,0 +1,23 @@
+[
+  {
+    "artifact": "blind-telemetry-dashboard",
+    "digest": {
+      "sha256": "ba9c69fc17fdf958fb2d5fd125689e34499b3fa2a2c0b73bf06dac5b205070eb",
+      "fnv1a64": "a704460ddf22245a"
+    },
+    "origin_kind": "derived",
+    "source_uri": "doofus-app://blind-telemetry-dashboard",
+    "license": "MIT",
+    "generator": "doofus-theme-compiler::app_compiler",
+    "transformations": [
+      {
+        "tool": "doofus-theme-compiler",
+        "version": "0.2.0",
+        "operation": "compile_application_ir",
+        "input_sha256": "ba9c69fc17fdf958fb2d5fd125689e34499b3fa2a2c0b73bf06dac5b205070eb",
+        "output_sha256": "ba9c69fc17fdf958fb2d5fd125689e34499b3fa2a2c0b73bf06dac5b205070eb"
+      }
+    ],
+    "external_provenance": {}
+  }
+]

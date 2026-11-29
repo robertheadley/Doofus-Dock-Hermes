@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "app_id": "blind-telemetry-dashboard",
+  "name": "Operations Telemetry & KPI Dashboard",
+  "version": "1.0.0",
+  "theme_package_path": "themes/doofusdock-blind-ceramic",
+  "purpose": "Cross-domain host telemetry & live KPI aggregation dashboard compiled without any dashboard-specific Rust host code.",
+  "layout_ir": {
+    "schema_version": 1,
+    "layout_id": "blind-dash-layout",
+    "workspace_title": "Telemetry Dashboard",
+    "reference_dimensions": [1280, 800],
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "root": {
+      "id": "dash_split",
+      "kind": "split",
+      "orientation": "horizontal",
+      "weights": [0.22, 0.52, 0.26],
+      "children": [
+        {
+          "id": "dash_nav",
+          "kind": "panel",
+          "title": "Workspace Navigation",
+          "panel_id": "nav",
+          "semantic_region_id": "navigation",
+          "responsive": { "min_width_px": 140, "min_height_px": 200, "max_width_px": 4096, "max_height_px": 4096, "scrollable": true, "priority": 1 }
+        },
+        {
+          "id": "dash_center",
+          "kind": "panel",
+          "title": "Live KPI & Resource Telemetry",
+          "panel_id": "kpi_center",
+          "semantic_region_id": "telemetry",
+          "responsive": { "min_width_px": 300, "min_height_px": 200, "max_width_px": 4096, "max_height_px": 4096, "scrollable": true, "priority": 2 }
+        },
+        {
+          "id": "dash_controls",
+          "kind": "panel",
+          "title": "Filters & Theme",
+          "panel_id": "controls",
+          "semantic_region_id": "controls",
+          "responsive": { "min_width_px": 180, "min_height_px": 200, "max_width_px": 4096, "max_height_px": 4096, "scrollable": true, "priority": 1 }
+        }
+      ]
+    }
+  },
+  "semantic_hints": [
+    { "id": "nav_cluster", "region_name": "navigation", "label": "Host Explorer", "widget_kind": "tree", "bounds_norm": [0.02, 0.1, 0.18, 0.2] },
+    { "id": "nav_procs", "region_name": "navigation", "label": "Process Tree", "widget_kind": "tree", "bounds_norm": [0.02, 0.32, 0.18, 0.2] },
+    { "id": "cpu_kpi", "region_name": "telemetry", "label": "CPU Utilization KPI", "widget_kind": "meter", "bounds_norm": [0.24, 0.1, 0.48, 0.3], "unit_hint": "percent" },
+    { "id": "mem_kpi", "region_name": "telemetry", "label": "MEM Allocation Telemetry", "widget_kind": "meter", "bounds_norm": [0.24, 0.44, 0.48, 0.3], "unit_hint": "percent" },
+    { "id": "dash_status", "region_name": "telemetry", "label": "System Status Readout", "widget_kind": "display_surface", "bounds_norm": [0.24, 0.78, 0.48, 0.12] },
+    { "id": "dash_mode", "region_name": "controls", "label": "Telemetry Mode", "widget_kind": "dropdown", "bounds_norm": [0.76, 0.12, 0.2, 0.08] },
+    { "id": "dash_theme", "region_name": "controls", "label": "Theme Switcher", "widget_kind": "dropdown", "bounds_norm": [0.76, 0.24, 0.2, 0.08] }
+  ]
+}

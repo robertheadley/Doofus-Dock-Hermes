@@ -4155,3 +4155,36 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No prompt submitted; no model or tool invocation.
 - **risks:** This validates one disposable local profile and does not establish broad multi-profile, remote, packaged Windows, or pinned-source parity.
 - **follow_up:** Complete the tool-backed coding assignment and remaining approval, recovery, OAuth, plugin/MCP, cold restart, and package acceptance.
+
+- id: doofusdock-latest-main-679778e-20261129
+- timestamp: 2026-11-29T06:58:30Z
+- what: Refreshed Hermes Native and the preserved rev1 prototype to DoofusDock main 679778e, included the new upstream A2UI core/UCM catalog source, and made capture provenance read the Cargo revision.
+- why: The operator directed that current and future Hermes work use the latest DoofusDock source; a fresh fetch advanced main beyond the previously integrated commit.
+- components: Root/app/rev1 Cargo pins and lockfiles; vendored core/UCM; pinned upstream contract fixtures; build-time screenshot provenance; architecture and delivery docs.
+- type: Dependency refresh and vendor integration.
+- validation: Active and rev1 all-target cargo check passed; Hermes workspace serial suite 849/849; full vendored core all-target suite passed; doofus-ucm 9/9; A2UI contract 5/5; group-minimize core 4/4; GroupRail projection 1/1.
+- performance: No performance benchmark was run; this change updates source integration and test metadata only.
+- risks: Current-source live coding was verified on 4d9e215 but has not yet been repeated on 679778e. The previous parallel Hermes test invocation stalled; serial execution passed. Portable package and full agent-workflow completion remain open.
+- follow_up: Publish the latest source refresh, build/hash-verify portable Windows output, then repeat live and packaged acceptance gates.
+
+- id: doofusdock-continuous-sync-20261129
+- timestamp: 2026-11-29T09:14:17Z
+- what: Added a deterministic DoofusDock pin/vendor/capability audit, fail-closed isolated three-way source update preparation, and scheduled/manual Windows CI that validates candidate updates before creating a main-targeted integration PR. Added a framework/runtime capability crosswalk and recorded the current 4fa1f74 source pairing.
+- why: The operator wants DoofusDock updates integrated at safe checkpoints without manually requesting each refresh, while preserving Hermes-specific behavior and the pinned last-known-good source.
+- components: apps/hermes-native/tools/doofusdock_sync.py; apps/hermes-native/tools/test_doofusdock_sync.py; apps/hermes-native/docs/integration; .github/workflows/doofusdock-integration.yml; Hermes delivery, architecture, README, backlog and progress records.
+- type: Continuous integration and source reconciliation.
+- validation: Six Python audit/merge tests passed; source/vendor audit matched all four packages to 4fa1f747fa35a09a7a47718b227e41816161b9ef with declared overlays; locked Hermes workspace tests passed 849/849; active/rev1 locked checks and Clippy exited 0.
+- performance: No performance benchmark was run; this change adds CI and audit tooling.
+- risks: GitHub runner execution and token permissions have not been exercised. Full workspace rustfmt check reports existing current-worktree formatting differences in app.rs and gateway.rs. A2UI is vendored/tested but remains deferred in Hermes conversation runtime.
+- follow_up: Publish source/tooling, run the workflow in GitHub, and continue streamed A2UI session/persistence/permission integration and native acceptance.
+
+- id: doofusdock-sync-validation-followup-20261129
+- timestamp: 2026-11-29T09:39:08Z
+- what: Added lockfile pin validation and public declaration extraction to the DoofusDock sync status; corrected active Hermes rustfmt differences and verified workflow YAML syntax.
+- why: The integration contract requires proving Cargo.lock agrees with the manifest pin, identifying API surface changes, and making formatting a usable promotion gate.
+- components: apps/hermes-native/tools/doofusdock_sync.py; apps/hermes-native/tools/test_doofusdock_sync.py; .github/workflows/doofusdock-integration.yml; apps/hermes-native/src/app.rs; apps/hermes-native/src/gateway.rs; integration status and validation records.
+- type: Integration audit hardening and formatting.
+- validation: Sync suite 7/7; current DoofusDock pin, vendor trees, and root/rev1 lock entries match; cargo fmt --all -- --check passed; locked Clippy passed with warnings; workflow YAML parsed using temporary PyYAML; Hermes workspace suite passed 849/849 before format-only edits.
+- performance: No performance benchmark was run.
+- risks: The GitHub-hosted workflow and PR-creation permissions have not yet been exercised; A2UI conversation integration and live acceptance remain open.
+- follow_up: Publish the verified state and run the scheduled/manual workflow against a real upstream advance.

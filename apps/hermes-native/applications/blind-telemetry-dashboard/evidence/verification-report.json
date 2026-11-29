@@ -1,0 +1,81 @@
+{
+  "app_id": "blind-telemetry-dashboard",
+  "schema_valid": true,
+  "digests_valid": true,
+  "total_controls": 7,
+  "real_controls": 7,
+  "restricted_controls": 0,
+  "unresolved_controls": 0,
+  "simulated_controls": 0,
+  "failed_controls": 0,
+  "simulated_claimed_as_real": 0,
+  "fsm_checks_passed": true,
+  "dataflow_checks_passed": true,
+  "permission_checks_passed": true,
+  "persistence_roundtrip_passed": true,
+  "controls": [
+    {
+      "control_id": "nav_cluster",
+      "panel_id": "nav",
+      "label": "Host Explorer",
+      "command_id": "cmd.nav_cluster",
+      "target_capability_id": "files.workspace.explorer",
+      "status": "real",
+      "detail": "Verified live dispatch against 'files.workspace.explorer'."
+    },
+    {
+      "control_id": "nav_procs",
+      "panel_id": "nav",
+      "label": "Process Tree",
+      "command_id": "cmd.nav_procs",
+      "target_capability_id": "files.workspace.explorer",
+      "status": "real",
+      "detail": "Verified live dispatch against 'files.workspace.explorer'."
+    },
+    {
+      "control_id": "cpu_kpi",
+      "panel_id": "kpi_center",
+      "label": "CPU Utilization KPI",
+      "command_id": null,
+      "target_capability_id": "telemetry.host.metrics",
+      "status": "real",
+      "detail": "Verified streaming/display sink backed by 'telemetry.host.metrics'."
+    },
+    {
+      "control_id": "mem_kpi",
+      "panel_id": "kpi_center",
+      "label": "MEM Allocation Telemetry",
+      "command_id": null,
+      "target_capability_id": "telemetry.host.metrics",
+      "status": "real",
+      "detail": "Verified streaming/display sink backed by 'telemetry.host.metrics'."
+    },
+    {
+      "control_id": "dash_status",
+      "panel_id": "kpi_center",
+      "label": "System Status Readout",
+      "command_id": null,
+      "target_capability_id": "telemetry.host.metrics",
+      "status": "real",
+      "detail": "Verified streaming/display sink backed by 'telemetry.host.metrics'."
+    },
+    {
+      "control_id": "dash_mode",
+      "panel_id": "controls",
+      "label": "Telemetry Mode",
+      "command_id": null,
+      "target_capability_id": "telemetry.host.metrics",
+      "status": "real",
+      "detail": "Verified streaming/display sink backed by 'telemetry.host.metrics'."
+    },
+    {
+      "control_id": "dash_theme",
+      "panel_id": "controls",
+      "label": "Theme Switcher",
+      "command_id": "cmd.dash_theme",
+      "target_capability_id": "theme.runtime.switcher",
+      "status": "real",
+      "detail": "Verified live dispatch against 'theme.runtime.switcher'."
+    }
+  ]
+}

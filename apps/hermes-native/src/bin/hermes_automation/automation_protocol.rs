@@ -1595,7 +1595,7 @@ fn capture_screenshot(
         "timestamp_utc": captured_at,
         "request_id": request_id,
         "source_sha": "8783054ef6cbafd86f10892241436862c1171a66",
-        "doofusdock_sha": "f23ed02a99c7f8c57f83164d98feadb17cc4ed87",
+        "doofusdock_sha": env!("HERMES_NATIVE_DOOFUSDOCK_SHA"),
         "target_commit": target_git_commit,
         "target_worktree_dirty": target_worktree_dirty,
         "build_id": executable_sha256,
@@ -3337,7 +3337,7 @@ mod tests {
         );
         assert_eq!(
             metadata["doofusdock_sha"],
-            "f23ed02a99c7f8c57f83164d98feadb17cc4ed87"
+            env!("HERMES_NATIVE_DOOFUSDOCK_SHA")
         );
         assert!(metadata["timestamp_utc"].as_str().unwrap().ends_with('Z'));
         assert!(

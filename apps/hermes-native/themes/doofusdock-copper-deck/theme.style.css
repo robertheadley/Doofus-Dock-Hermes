@@ -1,0 +1,3 @@
+button { background-color: var(--color.surface.panel); color: var(--color.text.primary); border-top-color: #4D443E; border-left-color: #4D443E; border-right-color: #4D443E; border-bottom-color: #4D443E; bevel-style: flat; border-radius: 4px; }
+button:pressed { border-top-color: #FFD3A3; border-left-color: #FFD3A3; border-right-color: #FFD3A3; border-bottom-color: #FFD3A3; bevel-style: flat; }
+tab:selected:hover { background-color: var(--color.accent); color: var(--color.text.on_accent); }

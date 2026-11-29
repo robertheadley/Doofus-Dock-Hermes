@@ -37,12 +37,30 @@ pub struct VisibleEdges {
     pub left: bool,
 }
 
+impl VisibleEdges {
+    pub const ALL: Self = Self {
+        top: true,
+        right: true,
+        bottom: true,
+        left: true,
+    };
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct VisibleCorners {
     pub top_left: bool,
     pub top_right: bool,
     pub bottom_right: bool,
     pub bottom_left: bool,
+}
+
+impl VisibleCorners {
+    pub const ALL: Self = Self {
+        top_left: true,
+        top_right: true,
+        bottom_right: true,
+        bottom_left: true,
+    };
 }
 
 #[derive(Clone, Debug, PartialEq)]

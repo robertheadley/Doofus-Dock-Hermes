@@ -2566,3 +2566,29 @@ The rebuilt headless automation executable reattached to the same disposable pro
 Validation: `cargo test -p hermes-native --features agent-automation default_alias` passed 2/2; `cargo build --locked -p hermes-native --bins --features agent-automation` passed; the live headless UI connected, listed and opened the session successfully; `git diff --check` passed. Full feature parity, authenticated approval/recovery, and packaged/source-paired acceptance remain open.
 
 Next: complete a live tool-backed coding assignment using the pinned source profile, then validate tool approval/clarification and recovery, provider OAuth, plugin/MCP lifecycle, cold restart, packaged Windows, and pinned-source acceptance.
+
+### Working revision 411 — refresh to DoofusDock main 679778e (2026-11-29)
+
+A fresh fetch showed DoofusDock main advanced from 4d9e215 to 679778e1e05b6f05786f91129bf8e05d5720db74. Refreshed Hermes root/app/rev1 pins and lockfiles; added upstream A2UI core and UCM catalog source/tests; kept Hermes GroupRail and group-minimize extensions. Mirrored the upstream theme and application-package test fixtures needed by repository-root-relative contract tests. Capture sidecar metadata now gets the DoofusDock SHA from the active Hermes Cargo pin rather than a hardcoded historical commit.
+
+Validation: active and rev1 all-target cargo checks passed; Hermes workspace passed 849/849 serial tests; full DoofusDock core all-target suite passed; UCM passed 9/9; A2UI contract passed 5/5; core group-minimize passed 4/4; presentation GroupRail projection passed 1/1. The existing gateway_runtime.rs dead-code warning remains.
+
+Next: publish only the intended refreshed source/docs to main, then build the portable package from that committed source and verify its manifest/notices/hashes plus headless UI. Live provider-backed workflows against 679778e, recovery/approval/OAuth/plugin/MCP breadth, cold visible launch and source-paired acceptance remain open.
+
+### Working revision 412 — continuous DoofusDock integration audit and gate (2026-11-29)
+
+Fetched upstream DoofusDock main and confirmed the available and consumed revision both equal `4fa1f747fa35a09a7a47718b227e41816161b9ef`. Root/native/rev1 Cargo pins, vendor source metadata, and all four vendored package trees are consistent. The only source overlays are Hermes GroupRail and group-minimize work; these are explicitly preserved and three-way merged by the sync preparer.
+
+Added `tools/doofusdock_sync.py`, a deterministic status/capability report, and six unit tests. It compares source changes across interface, UCM/capability, URNE/Debug Bridge, persistence/migration, and presentation categories. The scheduled/manual GitHub workflow prepares updates only in an isolated checkout, fails closed on unclassified edits/conflicts, refreshes lockfiles, runs Clippy and Hermes/framework tests, then opens a PR only after passing checks. No candidate is activated in the running app. The generated crosswalk currently reports eight capabilities not yet wired into Hermes runtime and four partial; all twelve framework source mappings exist at the pin.
+
+Validation: six sync audit/prepare tests passed; Hermes locked serial workspace suite passed 849/849; locked active and rev1 checks passed; Clippy exited 0 with existing warnings. `cargo fmt --all -- --check` still reports formatting changes in the current uncommitted `app.rs` and `gateway.rs`; no mass format was applied. GitHub workflow execution, scheduled artifact/PR creation, package acceptance, and A2UI conversation runtime remain unverified/open.
+
+Next: execute the workflow through GitHub after publishing, fix any runner or permission issues, then build the first A2UI conversation vertical slice with streamed message ownership, validated surface state, session restoration, permissioned event dispatch, and dock detachment.
+
+### Working revision 413 — lockfile audit and final validation (2026-11-29)
+
+Extended the integration report to inspect the root, preserved rev1, and every standalone vendor Cargo.lock. Root and rev1 contain only the 4fa1f747 upstream revision; standalone path-only vendor locks are explicitly reported as having no DoofusDock Git source entry. Changed upstream Rust files now surface added/removed public declarations for review. Added a stale-lock regression test and made CI reject a manifest/lock mismatch.
+
+The previously reported rustfmt issue was corrected in the active app/gateway files. `cargo fmt --all -- --check`, `git diff --check`, locked Clippy, and the integration workflow YAML parse now pass. The sync unit suite passes 7/7. Hermes workspace tests remain 849/849 from the current 4fa pin. The GitHub schedule/dispatch, runner permission and actual PR creation are still unverified; the A2UI conversation runtime remains deferred.
+
+Next: publish the scoped pin refresh and integration tooling, observe the first GitHub workflow run, and proceed with the assistant-message A2UI vertical slice.

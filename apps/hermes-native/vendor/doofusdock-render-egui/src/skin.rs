@@ -1,4 +1,8 @@
 //! Nine-slice PNG chrome shared by GPU and software adapters.
+//!
+//! Unified asset loader supporting both `doofusdock_core::ResolvedThemeAsset`
+//! (with stretch/tile modes) and legacy `SkinSpec` (`skin.json`) packages.
+use doofusdock_core::{ResolvedThemeAsset, ThemeAssetFormat, ThemeTiling};
 use egui::{Color32, Rect, TextureHandle};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -24,6 +28,8 @@ pub struct Skin {
     texture: TextureHandle,
     size: [usize; 2],
     insets: Insets,
+    edge_tiling: ThemeTiling,
+    center_tiling: ThemeTiling,
 }
 #[derive(Clone, Copy)]
 pub enum State {
@@ -36,8 +42,58 @@ fn installed_skin_id() -> egui::Id {
     egui::Id::unique("doofusdock-installed-raster-skin")
 }
 impl Skin {
+    /// Load a unified `ResolvedThemeAsset` PNG through the shared nine-slice pipeline.
+    pub fn from_resolved_asset(
+        ctx: &egui::Context,
+        root: &Path,
+        asset: &ResolvedThemeAsset,
+        edge_tiling: ThemeTiling,
+        center_tiling: ThemeTiling,
+    ) -> Result<Self, String> {
+        if !asset.enabled {
+            return Err(format!("Theme asset '{}' is disabled.", asset.id));
+        }
+        if asset.format != ThemeAssetFormat::Png {
+            return Err(format!("Theme asset '{}' is not a PNG asset.", asset.id));
+        }
+        let insets = asset
+            .nine_slice
+            .map(|ns| Insets {
+                left: ns.left,
+                top: ns.top,
+                right: ns.right,
+                bottom: ns.bottom,
+            })
+            .unwrap_or(Insets {
+                left: 0,
+                top: 0,
+                right: 0,
+                bottom: 0,
+            });
+        Self::load_png_with_insets(ctx, root, &asset.path, insets, edge_tiling, center_tiling)
+    }
+
+    /// Legacy `SkinSpec` loader delegating to the unified PNG nine-slice pipeline.
     pub fn load(ctx: &egui::Context, root: &Path, spec: &SkinSpec) -> Result<Self, String> {
-        let relative = Path::new(&spec.png);
+        Self::load_png_with_insets(
+            ctx,
+            root,
+            &spec.png,
+            spec.insets,
+            ThemeTiling::Stretch,
+            ThemeTiling::Stretch,
+        )
+    }
+
+    fn load_png_with_insets(
+        ctx: &egui::Context,
+        root: &Path,
+        relative_path: &str,
+        insets: Insets,
+        edge_tiling: ThemeTiling,
+        center_tiling: ThemeTiling,
+    ) -> Result<Self, String> {
+        let relative = Path::new(relative_path);
         if relative
             .components()
             .any(|c| !matches!(c, Component::Normal(_)))
@@ -74,7 +130,7 @@ impl Skin {
             .map_err(|e| format!("Skin decode: {e}"))?
             .to_rgba8();
         let size = [img.width() as usize, img.height() as usize];
-        validate(size, spec.insets)?;
+        validate(size, insets)?;
         let texture = ctx.load_texture(
             "doofusdock-nine-slice",
             egui::ColorImage::from_rgba_unmultiplied(size, img.as_raw()),
@@ -83,7 +139,9 @@ impl Skin {
         Ok(Self {
             texture,
             size,
-            insets: spec.insets,
+            insets,
+            edge_tiling,
+            center_tiling,
         })
     }
     /// Original 12x12 raster art generated from integer colors; no third-party assets.
@@ -114,6 +172,8 @@ impl Skin {
                 right: 3,
                 bottom: 3,
             },
+            edge_tiling: ThemeTiling::Stretch,
+            center_tiling: ThemeTiling::Stretch,
         }
     }
     pub fn paint(&self, painter: &egui::Painter, rect: Rect, state: State) {
@@ -123,7 +183,13 @@ impl Skin {
             State::Focus => Color32::from_rgb(150, 255, 200),
             State::Disabled => Color32::from_gray(110),
         };
-        for (dest, uv) in slices(rect, self.size, self.insets) {
+        for (dest, uv) in slices_tiled(
+            rect,
+            self.size,
+            self.insets,
+            self.edge_tiling,
+            self.center_tiling,
+        ) {
             painter.image(self.texture.id(), dest, uv, tint);
         }
     }
@@ -179,6 +245,73 @@ pub fn slices(rect: Rect, size: [usize; 2], i: Insets) -> Vec<(Rect, Rect)> {
         }
     }
     result
+}
+
+/// Compute nine-slice `(dest_rect, uv_rect)` quads honoring independent edge
+/// and center `ThemeTiling` (`Stretch` or `Tile`).
+pub fn slices_tiled(
+    rect: Rect,
+    size: [usize; 2],
+    i: Insets,
+    edge_tiling: ThemeTiling,
+    center_tiling: ThemeTiling,
+) -> Vec<(Rect, Rect)> {
+    let base = slices(rect, size, i);
+    if base.is_empty()
+        || (edge_tiling == ThemeTiling::Stretch && center_tiling == ThemeTiling::Stretch)
+    {
+        return base;
+    }
+    let tile_w = (size[0].saturating_sub((i.left + i.right) as usize)).max(1) as f32;
+    let tile_h = (size[1].saturating_sub((i.top + i.bottom) as usize)).max(1) as f32;
+    let mut out = Vec::with_capacity(base.len());
+    for (idx, (dest, uv)) in base.into_iter().enumerate() {
+        let row = idx / 3;
+        let col = idx % 3;
+        let is_corner = (row == 0 || row == 2) && (col == 0 || col == 2);
+        let is_center = row == 1 && col == 1;
+        let mode = if is_corner {
+            ThemeTiling::Stretch
+        } else if is_center {
+            center_tiling
+        } else {
+            edge_tiling
+        };
+        if mode == ThemeTiling::Stretch || dest.width() <= 0.0 || dest.height() <= 0.0 {
+            out.push((dest, uv));
+            continue;
+        }
+        let repeat_x = if col == 1 {
+            (dest.width() / tile_w).ceil().max(1.0) as usize
+        } else {
+            1
+        }
+        .min(64);
+        let repeat_y = if row == 1 {
+            (dest.height() / tile_h).ceil().max(1.0) as usize
+        } else {
+            1
+        }
+        .min(64);
+        let step_w = dest.width() / repeat_x as f32;
+        let step_h = dest.height() / repeat_y as f32;
+        for ty in 0..repeat_y {
+            for tx in 0..repeat_x {
+                let sub = Rect::from_min_max(
+                    egui::pos2(
+                        dest.min.x + tx as f32 * step_w,
+                        dest.min.y + ty as f32 * step_h,
+                    ),
+                    egui::pos2(
+                        (dest.min.x + (tx + 1) as f32 * step_w).min(dest.max.x),
+                        (dest.min.y + (ty + 1) as f32 * step_h).min(dest.max.y),
+                    ),
+                );
+                out.push((sub, uv));
+            }
+        }
+    }
+    out
 }
 pub fn install(ctx: &egui::Context, skin: Option<Skin>) {
     ctx.data_mut(|d| d.insert_temp(installed_skin_id(), skin));

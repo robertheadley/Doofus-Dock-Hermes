@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "app_id": "blind-telemetry-dashboard",
+  "name": "Operations Telemetry & KPI Dashboard",
+  "version": "1.0.0",
+  "theme_package_path": "themes/doofusdock-blind-ceramic",
+  "application_ir_path": "compilation/application-ir.json",
+  "layout_ir_path": "compilation/layout-ir.json",
+  "semantic_spec_path": "compilation/semantic-spec.json",
+  "capability_plan_path": "compilation/capability-plan.json",
+  "provenance_path": "evidence/provenance.json",
+  "urne_path": "compilation/app-urne.json",
+  "state_snapshot_path": "state/default-snapshot.json",
+  "cache_fingerprint": "e17c69a7655fbd33484ee272c879ab532c5af6530f5f9ca64aa9717b673a3b62",
+  "file_digests": {
+    "compilation/app-urne.json": "192869651aa3ca036c3b68141007ada33f6254d376c1891a508478496b7ab1bc",
+    "compilation/application-ir.json": "1e7013bda6d185fd9e40b63770b794ca4dac672e2cc2aee963c0dcce27e86def",
+    "compilation/capability-plan.json": "1485e56a6ab8865ba4a999b14a44c76ac82b4cc5787b7a21363774fcd129453c",
+    "compilation/layout-ir.json": "20eed9ec68c21c1c29bc6271a8f684110a55741ab8360b30830ae184ece49834",
+    "compilation/semantic-spec.json": "6e7971964ad42b178e10d1e8fd92291f144729d87f2d2a0548a1594a0db7474a",
+    "evidence/provenance.json": "03ee86f56f10c688736bfb65b629c477c923b263c245cae90c3b1d662689aa7e",
+    "state/default-snapshot.json": "743ac59032a0dd66ca8a7a9b21019ffe03bbbe4c1b9abe5014a7f19d718d3922"
+  },
+  "promoted_capabilities": [
+    "app.compiled.blind-telemetry-dashboard"
+  ],
+  "extension_id": "app:blind_telemetry_dashboard"
+}

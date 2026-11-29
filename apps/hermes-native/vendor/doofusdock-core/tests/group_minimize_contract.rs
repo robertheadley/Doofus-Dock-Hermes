@@ -149,10 +149,8 @@ fn group_minimize_preflight_and_wire_catalog_are_registered() {
     )
     .unwrap();
     assert!(!wrong_kind.core_available);
-    assert_eq!(
-        wrong_kind.rejection_code.as_deref(),
-        Some("unsupported_operation")
-    );
+    assert_eq!(wrong_kind.rejection_code.as_deref(), Some("not_found"));
+    assert_eq!(wrong_kind.reason, "Tab group not found.");
 }
 
 #[test]

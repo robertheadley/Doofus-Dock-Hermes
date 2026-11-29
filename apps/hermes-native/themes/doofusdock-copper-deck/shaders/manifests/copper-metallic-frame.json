@@ -1,0 +1,20 @@
+{
+  "id": "copper-metallic-frame",
+  "version": "1.0.0",
+  "language": "wgsl",
+  "entry_points": {
+    "vertex": "vs_main",
+    "fragment": "fs_main"
+  },
+  "required_capabilities": [
+    "render.shader.naga_eval"
+  ],
+  "uniforms": {
+    "sheen": {
+      "type": "f32",
+      "default": 0.22
+    }
+  },
+  "fallback_color": "#B5794E",
+  "source_sha256": "28258a1c19b3c22d81251ea120050c2c2489587c8fa7e0c2f7d0c431907b4c70"
+}

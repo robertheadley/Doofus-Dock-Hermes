@@ -1,0 +1,51 @@
+{
+  "theme_id": "doofusdock-blind-ceramic",
+  "test_protocol": "Frozen Rust source verified with `cargo check --workspace --locked` before generating unseen reference image via `image-generator`. Zero `.rs` or `Cargo.toml` modifications made during spec authoring, compilation, optimization, benchmarking, or runtime screenshot capture.",
+  "reference_image": "themes/doofusdock-blind-ceramic/evidence/blind-reference.png",
+  "reference_dimensions": [1264, 848],
+  "compiled_components": 18,
+  "compiled_materials": 14,
+  "compiled_assets": 2,
+  "compiled_shaders": 2,
+  "validation_status": "valid",
+  "urne_projection": {
+    "nodes": 104,
+    "edges": 152,
+    "missing_shell_components": []
+  },
+  "runtime_coverage": {
+    "rendered_components": 10,
+    "themed_components": 10,
+    "fallback_components": 0,
+    "unthemed_components": 0,
+    "component_coverage_ratio": 1.0,
+    "instance_coverage_ratio": 1.0
+  },
+  "independent_fidelity": {
+    "evaluated_components": 14,
+    "mean_weighted_fidelity": 0.5277832308789953,
+    "min_weighted_fidelity": 0.4412123502851984,
+    "mean_silhouette_fidelity": 0.7780095905899568,
+    "mean_material_variance_fidelity": 0.7574931186064212,
+    "mean_texture_frequency_fidelity": 0.6362312119117177
+  },
+  "optimization_highlights": {
+    "button_initial_fidelity": 0.583549940665464,
+    "button_final_fidelity": 0.6067554487529665,
+    "button_improvement": 0.023205508087502547,
+    "button_accepted_steps": 2,
+    "button_evaluations": 16
+  },
+  "benchmark_debug_build": {
+    "cold_first_frame_us": 860980,
+    "warm_p50_us": 75005,
+    "warm_p95_us": 76814,
+    "warm_texture_cache_hits": 1000,
+    "warm_texture_cache_misses": 0,
+    "shader_backend_used": "cpu_naga_fallback"
+  },
+  "honest_visual_findings": [
+    "All 18 blind ceramic components (pill tabs, terracotta-rimmed ceramic panels, ceramic knobs with cobalt needle, recessed stoneware inputs, cobalt spectrum glaze shader well, checkboxes, radio toggles, toolbar, statusbar, splitters) compiled and rendered cleanly with zero Rust changes and 100% widget coverage in doofusdock-demo.",
+    "Runtime visual inspection caught one genuine consumer-side limitation on light themes: while themed_widgets read light-theme dark ink from typography_roles (#1C1917 / #26201C), raw panel body labels and statusbar labels still follow egui_visuals dark-mode text when theme.json registers its default compiled variant under 'dark' rather than 'light'."
+  ]
+}

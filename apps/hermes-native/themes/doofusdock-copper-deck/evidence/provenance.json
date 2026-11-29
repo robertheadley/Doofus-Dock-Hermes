@@ -1,0 +1,27 @@
+[
+  {
+    "artifact": "doofusdock-copper-deck",
+    "digest": {
+      "sha256": "cf4f53e1afd2bdd35f66e94f6c9a8f597ce992cdd66f7d70a85511a47a8ae4ce"
+    },
+    "origin_kind": "derived",
+    "source_uri": "C:\\Users\\orphe\\.gemini\\antigravity\\brain\\a7618982-a7c9-441e-84c1-3a0d22f7e0a8\\scratch\\copper_deck_ref.png",
+    "license": "unspecified-local-reference",
+    "generator": "doofus-theme-compiler",
+    "transformations": [
+      {
+        "tool": "doofus-theme-compiler",
+        "version": "0.2.0",
+        "operation": "compile_from_design_spec_with_reference",
+        "input_sha256": "cf4f53e1afd2bdd35f66e94f6c9a8f597ce992cdd66f7d70a85511a47a8ae4ce",
+        "output_sha256": "e6e5518c40be6833b4385dc0da98a2ff6c412bd05ad9e033d521f432d93cd610"
+      }
+    ],
+    "external_provenance": {},
+    "inputs": {
+      "components": "23",
+      "mode": "Hybrid",
+      "shaders": "3"
+    }
+  }
+]

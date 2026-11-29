@@ -1,0 +1,850 @@
+{
+  "theme_id": "doofusdock-blind-ceramic",
+  "mode": "independent_reference_comparison",
+  "evaluated_components": 14,
+  "mean_weighted_fidelity": 0.5242643673762178,
+  "min_weighted_fidelity": 0.4388422910291339,
+  "mean_ssim": 0.035037714417230796,
+  "mean_silhouette_fidelity": 0.7790857386872307,
+  "mean_material_variance_fidelity": 0.7290485479893346,
+  "mean_edge_alignment_fidelity": 0.060423514496814344,
+  "mean_gradient_orientation_cosine": 0.49551728035277953,
+  "mean_texture_frequency_fidelity": 0.6155898295067657,
+  "components": [
+    {
+      "component_id": "button",
+      "mode": "independent_reference_comparison",
+      "masked_rmse": 0.30287203888117936,
+      "mae": 0.1705858165634516,
+      "palette_fidelity": 0.977765645731977,
+      "border_fidelity": 0.5725009611687821,
+      "edge_alignment_fidelity": 0.13073273589878756,
+      "silhouette_fidelity": 0.5608140655105973,
+      "material_variance_fidelity": 0.8984712617602916,
+      "ssim": 0.1661594959284111,
+      "gradient_orientation_cosine": 0.5628906865462464,
+      "texture_frequency_fidelity": 0.7137363844435576,
+      "weighted_fidelity": 0.5747450659032639,
+      "reference_crop_bounds": [
+        205,
+        118,
+        152,
+        56
+      ],
+      "discrepancies": [
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.3192672641012124,
+          "metric_name": "edge_alignment_fidelity",
+          "actual_score": 0.13073273589878756,
+          "target_score": 0.45,
+          "suggested_parameter": "chamfer_px / stroke_width_px",
+          "detail": "Structural edges do not align with reference contours."
+        },
+        {
+          "cause": "silhouette_shape_mismatch",
+          "severity": 0.18918593448940269,
+          "metric_name": "silhouette_fidelity",
+          "actual_score": 0.5608140655105973,
+          "target_score": 0.75,
+          "suggested_parameter": "chamfer_px / corner_radius_px",
+          "detail": "Component foreground silhouette deviates from reference crop shape."
+        },
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.17749903883121787,
+          "metric_name": "border_fidelity",
+          "actual_score": 0.5725009611687821,
+          "target_score": 0.75,
+          "suggested_parameter": "stroke_width_px / bevel_depth_px",
+          "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+        },
+        {
+          "cause": "material_or_gradient_mismatch",
+          "severity": 0.13710931345375355,
+          "metric_name": "gradient_orientation_cosine",
+          "actual_score": 0.5628906865462464,
+          "target_score": 0.7,
+          "suggested_parameter": "gradient_angle_deg",
+          "detail": "Directional lighting / gradient sweep angle diverges from reference."
+        }
+      ]
+    },
+    {
+      "component_id": "checkbox",
+      "mode": "independent_reference_comparison",
+      "masked_rmse": 0.46815133831410916,
+      "mae": 0.35053514485378556,
+      "palette_fidelity": 0.6652181287740009,
+      "border_fidelity": 0.5138250612745104,
+      "edge_alignment_fidelity": 0.22394678492239467,
+      "silhouette_fidelity": 0.8600352112676056,
+      "material_variance_fidelity": 0.7668390098352528,
+      "ssim": 0.0,
+      "gradient_orientation_cosine": 0.374277668189799,
+      "texture_frequency_fidelity": 0.7044556305369294,
+      "weighted_fidelity": 0.5187237349527305,
+      "reference_crop_bounds": [
+        66,
+        444,
+        34,
+        34
+      ],
+      "discrepancies": [
+        {
+          "cause": "material_or_gradient_mismatch",
+          "severity": 0.32572233181020094,
+          "metric_name": "gradient_orientation_cosine",
+          "actual_score": 0.374277668189799,
+          "target_score": 0.7,
+          "suggested_parameter": "gradient_angle_deg",
+          "detail": "Directional lighting / gradient sweep angle diverges from reference."
+        },
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.23617493872548956,
+          "metric_name": "border_fidelity",
+          "actual_score": 0.5138250612745104,
+          "target_score": 0.75,
+          "suggested_parameter": "stroke_width_px / bevel_depth_px",
+          "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+        },
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.22605321507760534,
+          "metric_name": "edge_alignment_fidelity",
+          "actual_score": 0.22394678492239467,
+          "target_score": 0.45,
+          "suggested_parameter": "chamfer_px / stroke_width_px",
+          "detail": "Structural edges do not align with reference contours."
+        },
+        {
+          "cause": "palette_or_contrast_drift",
+          "severity": 0.13478187122599916,
+          "metric_name": "palette_fidelity",
+          "actual_score": 0.6652181287740009,
+          "target_score": 0.8,
+          "suggested_parameter": "layer_opacity / glow_blur_px",
+          "detail": "Mean RGB brightness or color balance drifts from reference crop."
+        }
+      ]
+    },
+    {
+      "component_id": "display_surface",
+      "mode": "independent_reference_comparison",
+      "masked_rmse": 0.22420484386735112,
+      "mae": 0.12097197223079803,
+      "palette_fidelity": 0.8687705312159586,
+      "border_fidelity": 0.6859552373581073,
+      "edge_alignment_fidelity": 0.02153788021915738,
+      "silhouette_fidelity": 0.8948610809637508,
+      "material_variance_fidelity": 0.38882517246490866,
+      "ssim": 0.0,
+      "gradient_orientation_cosine": 0.5016252688258747,
+      "texture_frequency_fidelity": 0.5522913519450005,
+      "weighted_fidelity": 0.5080243278949168,
+      "reference_crop_bounds": [
+        520,
+        276,
+        672,
+        214
+      ],
+      "discrepancies": [
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.42846211978084264,
+          "metric_name": "edge_alignment_fidelity",
+          "actual_score": 0.02153788021915738,
+          "target_score": 0.45,
+          "suggested_parameter": "chamfer_px / stroke_width_px",
+          "detail": "Structural edges do not align with reference contours."
+        },
+        {
+          "cause": "material_or_gradient_mismatch",
+          "severity": 0.1983747311741253,
+          "metric_name": "gradient_orientation_cosine",
+          "actual_score": 0.5016252688258747,
+          "target_score": 0.7,
+          "suggested_parameter": "gradient_angle_deg",
+          "detail": "Directional lighting / gradient sweep angle diverges from reference."
+        },
+        {
+          "cause": "texture_frequency_mismatch",
+          "severity": 0.1477086480549995,
+          "metric_name": "texture_frequency_fidelity",
+          "actual_score": 0.5522913519450005,
+          "target_score": 0.7,
+          "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+          "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+        },
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.06404476264189274,
+          "metric_name": "border_fidelity",
+          "actual_score": 0.6859552373581073,
+          "target_score": 0.75,
+          "suggested_parameter": "stroke_width_px / bevel_depth_px",
+          "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+        }
+      ]
+    },
+    {
+      "component_id": "dropdown",
+      "mode": "independent_reference_comparison",
+      "masked_rmse": 0.3161634544029367,
+      "mae": 0.17309340738982623,
+      "palette_fidelity": 0.9801141155386885,
+      "border_fidelity": 0.6154000000000008,
+      "edge_alignment_fidelity": 0.0,
+      "silhouette_fidelity": 0.8596476439349238,
+      "material_variance_fidelity": 0.8234773335837123,
+      "ssim": 0.09231197528542026,
+      "gradient_orientation_cosine": 0.4981726508866043,
+      "texture_frequency_fidelity": 0.21344871145347755,
+      "weighted_fidelity": 0.542457354688582,
+      "reference_crop_bounds": [
+        60,
+        274,
+        372,
+        62
+      ],
+      "discrepancies": [
+        {
+          "cause": "texture_frequency_mismatch",
+          "severity": 0.4865512885465224,
+          "metric_name": "texture_frequency_fidelity",
+          "actual_score": 0.21344871145347755,
+          "target_score": 0.7,
+          "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+          "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+        },
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.45,
+          "metric_name": "edge_alignment_fidelity",
+          "actual_score": 0.0,
+          "target_score": 0.45,
+          "suggested_parameter": "chamfer_px / stroke_width_px",
+          "detail": "Structural edges do not align with reference contours."
+        },
+        {
+          "cause": "material_or_gradient_mismatch",
+          "severity": 0.20182734911339567,
+          "metric_name": "gradient_orientation_cosine",
+          "actual_score": 0.4981726508866043,
+          "target_score": 0.7,
+          "suggested_parameter": "gradient_angle_deg",
+          "detail": "Directional lighting / gradient sweep angle diverges from reference."
+        },
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.13459999999999916,
+          "metric_name": "border_fidelity",
+          "actual_score": 0.6154000000000008,
+          "target_score": 0.75,
+          "suggested_parameter": "stroke_width_px / bevel_depth_px",
+          "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+        }
+      ]
+    },
+    {
+      "component_id": "panel",
+      "mode": "independent_reference_comparison",
+      "masked_rmse": 0.2907361336290328,
+      "mae": 0.13605340030991817,
+      "palette_fidelity": 0.9455130605482934,
+      "border_fidelity": 0.4393021155830761,
+      "edge_alignment_fidelity": 0.0024390243902439024,
+      "silhouette_fidelity": 0.7938138696103613,
+      "material_variance_fidelity": 0.6129734269164568,
+      "ssim": 0.0,
+      "gradient_orientation_cosine": 0.49512223818252604,
+      "texture_frequency_fidelity": 0.8367316703990665,
+      "weighted_fidelity": 0.5131509572576062,
+      "reference_crop_bounds": [
+        34,
+        200,
+        424,
+        578
+      ],
+      "discrepancies": [
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.4475609756097561,
+          "metric_name": "edge_alignment_fidelity",
+          "actual_score": 0.0024390243902439024,
+          "target_score": 0.45,
+          "suggested_parameter": "chamfer_px / stroke_width_px",
+          "detail": "Structural edges do not align with reference contours."
+        },
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.3106978844169239,
+          "metric_name": "border_fidelity",
+          "actual_score": 0.4393021155830761,
+          "target_score": 0.75,
+          "suggested_parameter": "stroke_width_px / bevel_depth_px",
+          "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+        },
+        {
+          "cause": "material_or_gradient_mismatch",
+          "severity": 0.2048777618174739,
+          "metric_name": "gradient_orientation_cosine",
+          "actual_score": 0.49512223818252604,
+          "target_score": 0.7,
+          "suggested_parameter": "gradient_angle_deg",
+          "detail": "Directional lighting / gradient sweep angle diverges from reference."
+        }
+      ]
+    },
+    {
+      "component_id": "radio",
+      "mode": "independent_reference_comparison",
+      "masked_rmse": 0.4755615333789626,
+      "mae": 0.3316312636165538,
+      "palette_fidelity": 0.6900004034535625,
+      "border_fidelity": 0.489089532871974,
+      "edge_alignment_fidelity": 0.10154905335628227,
+      "silhouette_fidelity": 0.58,
+      "material_variance_fidelity": 0.9893037798874624,
+      "ssim": 0.0,
+      "gradient_orientation_cosine": 0.49735967923281915,
+      "texture_frequency_fidelity": 0.5954594670719682,
+      "weighted_fidelity": 0.4902132425728439,
+      "reference_crop_bounds": [
+        66,
+        616,
+        36,
+        36
+      ],
+      "discrepancies": [
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.34845094664371773,
+          "metric_name": "edge_alignment_fidelity",
+          "actual_score": 0.10154905335628227,
+          "target_score": 0.45,
+          "suggested_parameter": "chamfer_px / stroke_width_px",
+          "detail": "Structural edges do not align with reference contours."
+        },
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.260910467128026,
+          "metric_name": "border_fidelity",
+          "actual_score": 0.489089532871974,
+          "target_score": 0.75,
+          "suggested_parameter": "stroke_width_px / bevel_depth_px",
+          "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+        },
+        {
+          "cause": "material_or_gradient_mismatch",
+          "severity": 0.2026403207671808,
+          "metric_name": "gradient_orientation_cosine",
+          "actual_score": 0.49735967923281915,
+          "target_score": 0.7,
+          "suggested_parameter": "gradient_angle_deg",
+          "detail": "Directional lighting / gradient sweep angle diverges from reference."
+        },
+        {
+          "cause": "silhouette_shape_mismatch",
+          "severity": 0.17000000000000004,
+          "metric_name": "silhouette_fidelity",
+          "actual_score": 0.58,
+          "target_score": 0.75,
+          "suggested_parameter": "chamfer_px / corner_radius_px",
+          "detail": "Component foreground silhouette deviates from reference crop shape."
+        },
+        {
+          "cause": "palette_or_contrast_drift",
+          "severity": 0.10999959654643754,
+          "metric_name": "palette_fidelity",
+          "actual_score": 0.6900004034535625,
+          "target_score": 0.8,
+          "suggested_parameter": "layer_opacity / glow_blur_px",
+          "detail": "Mean RGB brightness or color balance drifts from reference crop."
+        },
+        {
+          "cause": "texture_frequency_mismatch",
+          "severity": 0.10454053292803178,
+          "metric_name": "texture_frequency_fidelity",
+          "actual_score": 0.5954594670719682,
+          "target_score": 0.7,
+          "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+          "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+        }
+      ]
+    },
+    {
+      "component_id": "rotary_dial",
+      "mode": "independent_reference_comparison",
+      "masked_rmse": 0.47186667530464127,
+      "mae": 0.3116040189745757,
+      "palette_fidelity": 0.7277686050287049,
+      "border_fidelity": 0.37527109328580066,
+      "edge_alignment_fidelity": 0.07492877492877494,
+      "silhouette_fidelity": 0.7302733367715317,
+      "material_variance_fidelity": 0.5839373329667528,
+      "ssim": 0.0,
+      "gradient_orientation_cosine": 0.49256613946946465,
+      "texture_frequency_fidelity": 0.5018734068400319,
+      "weighted_fidelity": 0.4388422910291339,
+      "reference_crop_bounds": [
+        522,
+        586,
+        134,
+        134
+      ],
+      "discrepancies": [
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.3750712250712251,
+          "metric_name": "edge_alignment_fidelity",
+          "actual_score": 0.07492877492877494,
+          "target_score": 0.45,
+          "suggested_parameter": "chamfer_px / stroke_width_px",
+          "detail": "Structural edges do not align with reference contours."
+        },
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.37472890671419934,
+          "metric_name": "border_fidelity",
+          "actual_score": 0.37527109328580066,
+          "target_score": 0.75,
+          "suggested_parameter": "stroke_width_px / bevel_depth_px",
+          "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+        },
+        {
+          "cause": "material_or_gradient_mismatch",
+          "severity": 0.2074338605305353,
+          "metric_name": "gradient_orientation_cosine",
+          "actual_score": 0.49256613946946465,
+          "target_score": 0.7,
+          "suggested_parameter": "gradient_angle_deg",
+          "detail": "Directional lighting / gradient sweep angle diverges from reference."
+        },
+        {
+          "cause": "texture_frequency_mismatch",
+          "severity": 0.19812659315996806,
+          "metric_name": "texture_frequency_fidelity",
+          "actual_score": 0.5018734068400319,
+          "target_score": 0.7,
+          "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+          "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+        },
+        {
+          "cause": "palette_or_contrast_drift",
+          "severity": 0.07223139497129516,
+          "metric_name": "palette_fidelity",
+          "actual_score": 0.7277686050287049,
+          "target_score": 0.8,
+          "suggested_parameter": "layer_opacity / glow_blur_px",
+          "detail": "Mean RGB brightness or color balance drifts from reference crop."
+        },
+        {
+          "cause": "silhouette_shape_mismatch",
+          "severity": 0.019726663228468277,
+          "metric_name": "silhouette_fidelity",
+          "actual_score": 0.7302733367715317,
+          "target_score": 0.75,
+          "suggested_parameter": "chamfer_px / corner_radius_px",
+          "detail": "Component foreground silhouette deviates from reference crop shape."
+        }
+      ]
+    },
+    {
+      "component_id": "statusbar",
+      "mode": "independent_reference_comparison",
+      "masked_rmse": 0.2517526437365782,
+      "mae": 0.11631659955648521,
+      "palette_fidelity": 0.9386049836601307,
+      "border_fidelity": 0.4673003115975045,
+      "edge_alignment_fidelity": 0.003811338732729871,
+      "silhouette_fidelity": 0.7785043216835776,
+      "material_variance_fidelity": 0.4107673275142594,
+      "ssim": 0.04356105876187892,
+      "gradient_orientation_cosine": 0.5114994914561675,
+      "texture_frequency_fidelity": 0.8556206930028184,
+      "weighted_fidelity": 0.4983580608093602,
+      "reference_crop_bounds": [
+        0,
+        778,
+        1264,
+        70
+      ],
+      "discrepancies": [
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.44618866126727014,
+          "metric_name": "edge_alignment_fidelity",
+          "actual_score": 0.003811338732729871,
+          "target_score": 0.45,
+          "suggested_parameter": "chamfer_px / stroke_width_px",
+          "detail": "Structural edges do not align with reference contours."
+        },
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.2826996884024955,
+          "metric_name": "border_fidelity",
+          "actual_score": 0.4673003115975045,
+          "target_score": 0.75,
+          "suggested_parameter": "stroke_width_px / bevel_depth_px",
+          "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+        },
+        {
+          "cause": "material_or_gradient_mismatch",
+          "severity": 0.1885005085438325,
+          "metric_name": "gradient_orientation_cosine",
+          "actual_score": 0.5114994914561675,
+          "target_score": 0.7,
+          "suggested_parameter": "gradient_angle_deg",
+          "detail": "Directional lighting / gradient sweep angle diverges from reference."
+        }
+      ]
+    },
+    {
+      "component_id": "tab",
+      "mode": "independent_reference_comparison",
+      "masked_rmse": 0.20208941403564493,
+      "mae": 0.10591876378209147,
+      "palette_fidelity": 0.9669446679380972,
+      "border_fidelity": 0.7597988153594789,
+      "edge_alignment_fidelity": 0.025405168637757335,
+      "silhouette_fidelity": 0.9524738947984775,
+      "material_variance_fidelity": 0.5766301987570354,
+      "ssim": 0.0,
+      "gradient_orientation_cosine": 0.4856355618402411,
+      "texture_frequency_fidelity": 0.6723287311728294,
+      "weighted_fidelity": 0.5750147935005749,
+      "reference_crop_bounds": [
+        425,
+        22,
+        188,
+        56
+      ],
+      "discrepancies": [
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.4245948313622427,
+          "metric_name": "edge_alignment_fidelity",
+          "actual_score": 0.025405168637757335,
+          "target_score": 0.45,
+          "suggested_parameter": "chamfer_px / stroke_width_px",
+          "detail": "Structural edges do not align with reference contours."
+        },
+        {
+          "cause": "material_or_gradient_mismatch",
+          "severity": 0.21436443815975886,
+          "metric_name": "gradient_orientation_cosine",
+          "actual_score": 0.4856355618402411,
+          "target_score": 0.7,
+          "suggested_parameter": "gradient_angle_deg",
+          "detail": "Directional lighting / gradient sweep angle diverges from reference."
+        },
+        {
+          "cause": "texture_frequency_mismatch",
+          "severity": 0.027671268827170525,
+          "metric_name": "texture_frequency_fidelity",
+          "actual_score": 0.6723287311728294,
+          "target_score": 0.7,
+          "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+          "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+        }
+      ]
+    },
+    {
+      "component_id": "text_input",
+      "mode": "independent_reference_comparison",
+      "masked_rmse": 0.29959585571820935,
+      "mae": 0.14444207370447618,
+      "palette_fidelity": 0.9622009220354808,
+      "border_fidelity": 0.47081324333012875,
+      "edge_alignment_fidelity": 0.004526462395543176,
+      "silhouette_fidelity": 0.8947667266016844,
+      "material_variance_fidelity": 0.9924021195093619,
+      "ssim": 0.009358453379828241,
+      "gradient_orientation_cosine": 0.5085874649156157,
+      "texture_frequency_fidelity": 0.420090457494235,
+      "weighted_fidelity": 0.5496888154576003,
+      "reference_crop_bounds": [
+        60,
+        360,
+        372,
+        56
+      ],
+      "discrepancies": [
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.44547353760445685,
+          "metric_name": "edge_alignment_fidelity",
+          "actual_score": 0.004526462395543176,
+          "target_score": 0.45,
+          "suggested_parameter": "chamfer_px / stroke_width_px",
+          "detail": "Structural edges do not align with reference contours."
+        },
+        {
+          "cause": "texture_frequency_mismatch",
+          "severity": 0.27990954250576494,
+          "metric_name": "texture_frequency_fidelity",
+          "actual_score": 0.420090457494235,
+          "target_score": 0.7,
+          "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+          "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+        },
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.27918675666987125,
+          "metric_name": "border_fidelity",
+          "actual_score": 0.47081324333012875,
+          "target_score": 0.75,
+          "suggested_parameter": "stroke_width_px / bevel_depth_px",
+          "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+        },
+        {
+          "cause": "material_or_gradient_mismatch",
+          "severity": 0.19141253508438427,
+          "metric_name": "gradient_orientation_cosine",
+          "actual_score": 0.5085874649156157,
+          "target_score": 0.7,
+          "suggested_parameter": "gradient_angle_deg",
+          "detail": "Directional lighting / gradient sweep angle diverges from reference."
+        }
+      ]
+    },
+    {
+      "component_id": "titlebar",
+      "mode": "independent_reference_comparison",
+      "masked_rmse": 0.3205600307061519,
+      "mae": 0.17470735748005498,
+      "palette_fidelity": 0.9814789094650206,
+      "border_fidelity": 0.43311732966567107,
+      "edge_alignment_fidelity": 0.008211143695014663,
+      "silhouette_fidelity": 0.8578210026629617,
+      "material_variance_fidelity": 0.8417586917461821,
+      "ssim": 0.0,
+      "gradient_orientation_cosine": 0.4843774548978982,
+      "texture_frequency_fidelity": 0.578934357410785,
+      "weighted_fidelity": 0.5336558867452639,
+      "reference_crop_bounds": [
+        0,
+        0,
+        1264,
+        90
+      ],
+      "discrepancies": [
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.4417888563049853,
+          "metric_name": "edge_alignment_fidelity",
+          "actual_score": 0.008211143695014663,
+          "target_score": 0.45,
+          "suggested_parameter": "chamfer_px / stroke_width_px",
+          "detail": "Structural edges do not align with reference contours."
+        },
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.31688267033432893,
+          "metric_name": "border_fidelity",
+          "actual_score": 0.43311732966567107,
+          "target_score": 0.75,
+          "suggested_parameter": "stroke_width_px / bevel_depth_px",
+          "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+        },
+        {
+          "cause": "material_or_gradient_mismatch",
+          "severity": 0.21562254510210177,
+          "metric_name": "gradient_orientation_cosine",
+          "actual_score": 0.4843774548978982,
+          "target_score": 0.7,
+          "suggested_parameter": "gradient_angle_deg",
+          "detail": "Directional lighting / gradient sweep angle diverges from reference."
+        },
+        {
+          "cause": "texture_frequency_mismatch",
+          "severity": 0.12106564258921493,
+          "metric_name": "texture_frequency_fidelity",
+          "actual_score": 0.578934357410785,
+          "target_score": 0.7,
+          "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+          "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+        }
+      ]
+    },
+    {
+      "component_id": "toolbar",
+      "mode": "independent_reference_comparison",
+      "masked_rmse": 0.2952260446873078,
+      "mae": 0.14505680102654067,
+      "palette_fidelity": 0.9003099986975467,
+      "border_fidelity": 0.4253413865546427,
+      "edge_alignment_fidelity": 0.10609299839657937,
+      "silhouette_fidelity": 0.806345009914078,
+      "material_variance_fidelity": 0.5064917462892948,
+      "ssim": 0.02567199819202277,
+      "gradient_orientation_cosine": 0.4458932758684268,
+      "texture_frequency_fidelity": 0.5511033756544668,
+      "weighted_fidelity": 0.48346492426343196,
+      "reference_crop_bounds": [
+        0,
+        92,
+        1264,
+        92
+      ],
+      "discrepancies": [
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.34390700160342064,
+          "metric_name": "edge_alignment_fidelity",
+          "actual_score": 0.10609299839657937,
+          "target_score": 0.45,
+          "suggested_parameter": "chamfer_px / stroke_width_px",
+          "detail": "Structural edges do not align with reference contours."
+        },
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.3246586134453573,
+          "metric_name": "border_fidelity",
+          "actual_score": 0.4253413865546427,
+          "target_score": 0.75,
+          "suggested_parameter": "stroke_width_px / bevel_depth_px",
+          "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+        },
+        {
+          "cause": "material_or_gradient_mismatch",
+          "severity": 0.25410672413157315,
+          "metric_name": "gradient_orientation_cosine",
+          "actual_score": 0.4458932758684268,
+          "target_score": 0.7,
+          "suggested_parameter": "gradient_angle_deg",
+          "detail": "Directional lighting / gradient sweep angle diverges from reference."
+        },
+        {
+          "cause": "texture_frequency_mismatch",
+          "severity": 0.1488966243455332,
+          "metric_name": "texture_frequency_fidelity",
+          "actual_score": 0.5511033756544668,
+          "target_score": 0.7,
+          "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+          "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+        }
+      ]
+    },
+    {
+      "component_id": "window",
+      "mode": "independent_reference_comparison",
+      "masked_rmse": 0.3134943236338766,
+      "mae": 0.17506220532926473,
+      "palette_fidelity": 0.9623167792869463,
+      "border_fidelity": 0.41794956140350226,
+      "edge_alignment_fidelity": 0.044035391030204415,
+      "silhouette_fidelity": 0.8248236570808465,
+      "material_variance_fidelity": 0.8335107514465294,
+      "ssim": 0.0,
+      "gradient_orientation_cosine": 0.5329565788881047,
+      "texture_frequency_fidelity": 0.4491426274684891,
+      "weighted_fidelity": 0.5210721079281299,
+      "reference_crop_bounds": [
+        0,
+        0,
+        1264,
+        848
+      ],
+      "discrepancies": [
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.4059646089697956,
+          "metric_name": "edge_alignment_fidelity",
+          "actual_score": 0.044035391030204415,
+          "target_score": 0.45,
+          "suggested_parameter": "chamfer_px / stroke_width_px",
+          "detail": "Structural edges do not align with reference contours."
+        },
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.33205043859649774,
+          "metric_name": "border_fidelity",
+          "actual_score": 0.41794956140350226,
+          "target_score": 0.75,
+          "suggested_parameter": "stroke_width_px / bevel_depth_px",
+          "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+        },
+        {
+          "cause": "texture_frequency_mismatch",
+          "severity": 0.25085737253151086,
+          "metric_name": "texture_frequency_fidelity",
+          "actual_score": 0.4491426274684891,
+          "target_score": 0.7,
+          "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+          "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+        },
+        {
+          "cause": "material_or_gradient_mismatch",
+          "severity": 0.1670434211118953,
+          "metric_name": "gradient_orientation_cosine",
+          "actual_score": 0.5329565788881047,
+          "target_score": 0.7,
+          "suggested_parameter": "gradient_angle_deg",
+          "detail": "Directional lighting / gradient sweep angle diverges from reference."
+        }
+      ]
+    },
+    {
+      "component_id": "window_control",
+      "mode": "independent_reference_comparison",
+      "masked_rmse": 0.30899155677806794,
+      "mae": 0.16631353199172935,
+      "palette_fidelity": 0.9851168976362474,
+      "border_fidelity": 0.5706999711649368,
+      "edge_alignment_fidelity": 0.09871244635193133,
+      "silhouette_fidelity": 0.5130205208208328,
+      "material_variance_fidelity": 0.981291519173185,
+      "ssim": 0.15346502029366987,
+      "gradient_orientation_cosine": 0.5462777657391252,
+      "texture_frequency_fidelity": 0.9730407482010642,
+      "weighted_fidelity": 0.5922895802636141,
+      "reference_crop_bounds": [
+        1072,
+        118,
+        152,
+        56
+      ],
+      "discrepancies": [
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.3512875536480687,
+          "metric_name": "edge_alignment_fidelity",
+          "actual_score": 0.09871244635193133,
+          "target_score": 0.45,
+          "suggested_parameter": "chamfer_px / stroke_width_px",
+          "detail": "Structural edges do not align with reference contours."
+        },
+        {
+          "cause": "silhouette_shape_mismatch",
+          "severity": 0.23697947917916717,
+          "metric_name": "silhouette_fidelity",
+          "actual_score": 0.5130205208208328,
+          "target_score": 0.75,
+          "suggested_parameter": "chamfer_px / corner_radius_px",
+          "detail": "Component foreground silhouette deviates from reference crop shape."
+        },
+        {
+          "cause": "border_or_edge_alignment_mismatch",
+          "severity": 0.17930002883506324,
+          "metric_name": "border_fidelity",
+          "actual_score": 0.5706999711649368,
+          "target_score": 0.75,
+          "suggested_parameter": "stroke_width_px / bevel_depth_px",
+          "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+        },
+        {
+          "cause": "material_or_gradient_mismatch",
+          "severity": 0.15372223426087472,
+          "metric_name": "gradient_orientation_cosine",
+          "actual_score": 0.5462777657391252,
+          "target_score": 0.7,
+          "suggested_parameter": "gradient_angle_deg",
+          "detail": "Directional lighting / gradient sweep angle diverges from reference."
+        }
+      ]
+    }
+  ]
+}

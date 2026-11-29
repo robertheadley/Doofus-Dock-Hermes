@@ -7,8 +7,8 @@ rust-version = "1.88"
 repository = "https://github.com/robertheadley/doofusdock"
 
 [package.metadata.doofusdock-vendor]
-source_revision = "f23ed02a99c7f8c57f83164d98feadb17cc4ed87"
-local_changes = "None; tab context menu API is included in upstream source"
+source_revision = "4fa1f747fa35a09a7a47718b227e41816161b9ef"
+local_changes = "None"
 
 [features]
 default = []
@@ -16,6 +16,7 @@ wgpu-shaders = ["dep:wgpu", "dep:shaderc"]
 
 [dependencies]
 accesskit = "0.25.2"
+doofus-ucm = { path = "../doofus-ucm", version = "0.2.0" }
 doofusdock-core = { path = "../doofusdock-core", version = "0.2.0" }
 doofusdock-presentation = { path = "../doofusdock-presentation", version = "0.2.0" }
 egui = { version = "0.37", default-features = false, features = ["default_fonts"] }
@@ -31,3 +32,9 @@ imagesize = "0.15.0"
 naga = { version = "=25.0.1", default-features = false, features = ["glsl-in", "wgsl-in", "spv-out"] }
 wgpu = { version = "=25.0.2", default-features = false, features = ["gles", "glsl", "metal", "spirv", "vulkan", "wgsl"], optional = true }
 shaderc = { version = "=0.10.1", default-features = false, features = ["build-from-source"], optional = true }
+
+[dev-dependencies]
+accesskit_consumer = "0.39.2"
+base64 = "0.23.1"
+
+[workspace]

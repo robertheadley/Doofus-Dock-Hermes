@@ -1,0 +1,1348 @@
+{
+  "schema_version": 1,
+  "lighting": {
+    "light_angle_deg": 315.0,
+    "ambient_strength": 0.36,
+    "specular_strength": 0.62,
+    "highlight_tint": "#FFE5C8",
+    "shadow_tint": "#090A0D"
+  },
+  "composition": {
+    "shared_edge_collapse": true,
+    "nested_border_suppression": true,
+    "corner_ornament_policy": "exterior_corners_only",
+    "accent_budget_max_ratio": 0.14,
+    "panel_gap_px": 4.0,
+    "control_group_gap_px": 10.0,
+    "border_ownership": "shared_seam"
+  },
+  "typography_hierarchy": {
+    "display_px": 17.0,
+    "title_px": 13.5,
+    "section_header_px": 12.0,
+    "tab_active_px": 12.5,
+    "tab_inactive_px": 11.5,
+    "body_px": 12.0,
+    "control_px": 11.5,
+    "caption_px": 10.5,
+    "monospace_px": 12.0
+  },
+  "palette": {
+    "surface_base": "#16171A",
+    "surface_panel": "#1F2126",
+    "surface_raised": "#2C3038",
+    "accent": "#1CE5D8",
+    "text_primary": "#F2E6D5",
+    "text_on_accent": "#0B1A19",
+    "border": "#C98E62",
+    "corner_radius_px": 4.0,
+    "typography_family": "Segoe UI, sans-serif",
+    "title_size_px": 14.0,
+    "caption_size_px": 11.0,
+    "chrome_titlebar": "#1E1B19",
+    "chrome_titlebar_text": "#F2E6D5",
+    "focus": "#1CE5D8",
+    "typography_roles": {
+      "titlebar": {
+        "font_family": "Segoe UI, sans-serif",
+        "font_size_px": 13.5,
+        "font_weight": 700,
+        "color": "#F5DFC2",
+        "shadow_color": "#000000CC",
+        "shadow_offset_px": [0.0, 1.0]
+      },
+      "button_label": {
+        "font_family": "Segoe UI, sans-serif",
+        "font_size_px": 12.0,
+        "font_weight": 600,
+        "color": "#F2E6D5",
+        "shadow_color": "#000000B0",
+        "shadow_offset_px": [0.0, 1.0]
+      },
+      "accent_label": {
+        "font_family": "Segoe UI, sans-serif",
+        "font_size_px": 12.0,
+        "font_weight": 700,
+        "color": "#1CE5D8",
+        "glow_color": "#1CE5D880"
+      },
+      "label": {
+        "font_family": "Segoe UI, sans-serif",
+        "font_size_px": 12.0,
+        "font_weight": 500,
+        "color": "#EEDEC8",
+        "shadow_color": "#00000090",
+        "shadow_offset_px": [0.0, 1.0]
+      },
+      "window_control": {
+        "font_family": "Segoe UI, sans-serif",
+        "font_size_px": 12.0,
+        "font_weight": 700,
+        "color": "#F0C69E",
+        "shadow_color": "#000000B0",
+        "shadow_offset_px": [0.0, 1.0]
+      },
+      "monospace_readout": {
+        "font_family": "Consolas, monospace",
+        "font_size_px": 12.0,
+        "font_weight": 700,
+        "color": "#3DF8EC",
+        "glow_color": "#1CE5D880"
+      }
+    }
+  },
+  "materials": {
+    "mat.copper.frame": {
+      "id": "mat.copper.frame",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 135.0,
+        "stops": [
+          [0.0, "#E7BA92"],
+          [0.25, "#B77A4C"],
+          [0.52, "#7C4C2B"],
+          [0.78, "#D49B6E"],
+          [1.0, "#593218"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.multistop"]
+    },
+    "mat.panel.brushed": {
+      "id": "mat.panel.brushed",
+      "material": {
+        "kind": "texture",
+        "asset_id": "brushed-charcoal-tile",
+        "nearest_neighbor": false,
+        "tiled": true
+      },
+      "required_capabilities": ["render.texture.layer"],
+      "fallback_material_id": "mat.panel.flat"
+    },
+    "mat.panel.flat": {
+      "id": "mat.panel.flat",
+      "material": {
+        "kind": "flat",
+        "color": "#1F2126"
+      },
+      "required_capabilities": ["render.style"]
+    },
+    "mat.input.well": {
+      "id": "mat.input.well",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [0.0, "#0F1115"],
+          [0.45, "#15181E"],
+          [1.0, "#1D2027"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.multistop"]
+    },
+    "mat.tab.normal": {
+      "id": "mat.tab.normal",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [0.0, "#3B2F27"],
+          [0.45, "#26211E"],
+          [1.0, "#1A1B1F"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.multistop"]
+    },
+    "mat.tab.hover": {
+      "id": "mat.tab.hover",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [0.0, "#574132"],
+          [0.5, "#362C25"],
+          [1.0, "#23252B"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.multistop"]
+    },
+    "mat.tab.selected": {
+      "id": "mat.tab.selected",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [0.0, "#176B66"],
+          [0.45, "#0E4542"],
+          [1.0, "#181E24"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.multistop"]
+    },
+    "mat.button.metal": {
+      "id": "mat.button.metal",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [0.0, "#333740"],
+          [0.45, "#24272E"],
+          [1.0, "#1C1E24"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.multistop"]
+    },
+    "mat.button.hover": {
+      "id": "mat.button.hover",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [0.0, "#59606C"],
+          [0.45, "#373B45"],
+          [1.0, "#24272E"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.multistop"]
+    },
+    "mat.button.amber": {
+      "id": "mat.button.amber",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [0.0, "#F2AB61"],
+          [0.5, "#C87A38"],
+          [1.0, "#753E12"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.multistop"]
+    },
+    "mat.button.cyan": {
+      "id": "mat.button.cyan",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [0.0, "#166A65"],
+          [0.5, "#0E4744"],
+          [1.0, "#092D2B"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.multistop"]
+    },
+    "mat.slider.track": {
+      "id": "mat.slider.track",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 90.0,
+        "stops": [
+          [0.0, "#101417"],
+          [0.5, "#1CE5D8"],
+          [1.0, "#101417"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.multistop"]
+    },
+    "mat.slider.thumb": {
+      "id": "mat.slider.thumb",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 180.0,
+        "stops": [
+          [0.0, "#F3CFA9"],
+          [0.25, "#C98E62"],
+          [0.5, "#8E5933"],
+          [0.78, "#DDA375"],
+          [1.0, "#5C351B"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.multistop"]
+    },
+    "mat.dial.ring": {
+      "id": "mat.dial.ring",
+      "material": {
+        "kind": "radial_gradient",
+        "center": [0.5, 0.5],
+        "radius": 0.52,
+        "stops": [
+          [0.0, "#2B2F37"],
+          [0.72, "#191B20"],
+          [1.0, "#0D0E12"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.radial"]
+    },
+    "mat.dial.cap": {
+      "id": "mat.dial.cap",
+      "material": {
+        "kind": "radial_gradient",
+        "center": [0.38, 0.36],
+        "radius": 0.62,
+        "stops": [
+          [0.0, "#F5D2AE"],
+          [0.45, "#C5895D"],
+          [1.0, "#4E2B14"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.radial"]
+    },
+    "mat.dial.needle": {
+      "id": "mat.dial.needle",
+      "material": {
+        "kind": "flat",
+        "color": "#1CE5D8"
+      },
+      "required_capabilities": ["render.contour"]
+    },
+    "mat.display.grid": {
+      "id": "mat.display.grid",
+      "material": {
+        "kind": "procedural_pattern",
+        "pattern": "dot_grid",
+        "primary_color": "#09181A",
+        "secondary_color": "#113E40",
+        "cell_size_px": 4,
+        "angle_deg": 0.0,
+        "intensity": 0.45
+      },
+      "required_capabilities": ["render.pattern.procedural"]
+    },
+    "mat.scrollbar.copper": {
+      "id": "mat.scrollbar.copper",
+      "material": {
+        "kind": "texture",
+        "asset_id": "copper-bevel-tile",
+        "nearest_neighbor": false,
+        "tiled": false,
+        "nine_slice": [4, 4, 4, 4]
+      },
+      "required_capabilities": ["render.texture.layer"],
+      "fallback_material_id": "mat.panel.flat"
+    },
+    "mat.list.selected_wash": {
+      "id": "mat.list.selected_wash",
+      "material": {
+        "kind": "linear_gradient",
+        "angle_deg": 90.0,
+        "stops": [
+          [0.0, "#1CE5D8B8"],
+          [0.35, "#0D6A6690"],
+          [1.0, "#12242940"]
+        ]
+      },
+      "required_capabilities": ["render.gradient.multistop"]
+    }
+  },
+  "inline_assets": [
+    {
+      "kind": "procedural_texture",
+      "id": "brushed-charcoal-tile",
+      "pattern": "brushed_metal",
+      "primary_color": "#1B1D22",
+      "secondary_color": "#242830",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "kind": "procedural_texture",
+      "id": "copper-bevel-tile",
+      "pattern": "brushed_metal",
+      "primary_color": "#8C5835",
+      "secondary_color": "#D49B6E",
+      "width": 24,
+      "height": 24,
+      "nine_slice": [4, 4, 4, 4]
+    },
+    {
+      "kind": "svg",
+      "id": "screw-head",
+      "width": 16,
+      "height": 16,
+      "svg_source": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\"><circle cx=\"8\" cy=\"8\" r=\"6.6\" fill=\"#17110C\"/><circle cx=\"8\" cy=\"8\" r=\"5.4\" fill=\"#B77A4C\" stroke=\"#4A2B16\" stroke-width=\"1.0\"/><circle cx=\"7.6\" cy=\"7.6\" r=\"3.7\" fill=\"#D8A377\"/><line class=\"glyph-stroke\" x1=\"5.2\" y1=\"5.2\" x2=\"10.8\" y2=\"10.8\" stroke=\"#24140A\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "kind": "svg",
+      "id": "glyph-close",
+      "width": 12,
+      "height": 12,
+      "svg_source": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 12 12\" width=\"12\" height=\"12\"><path class=\"glyph-stroke\" d=\"M3 3 L9 9 M9 3 L3 9\" fill=\"none\" stroke=\"#E3B48B\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "kind": "svg",
+      "id": "glyph-check",
+      "width": 12,
+      "height": 12,
+      "svg_source": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 12 12\" width=\"12\" height=\"12\"><path class=\"glyph-stroke\" d=\"M2.5 6.2 L5.2 8.8 L9.6 3.2\" fill=\"none\" stroke=\"#1CE5D8\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    },
+    {
+      "kind": "svg",
+      "id": "glyph-play",
+      "width": 12,
+      "height": 12,
+      "svg_source": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 12 12\" width=\"12\" height=\"12\"><polygon class=\"glyph-stroke\" points=\"3,2 10,6 3,10\" fill=\"#F2E6D5\" stroke=\"#E3B48B\" stroke-width=\"0.8\"/></svg>"
+    }
+  ],
+  "custom_shaders": [
+    {
+      "id": "copper-metallic-frame",
+      "uniforms": { "sheen": 0.22 },
+      "fallback_color": "#B5794E",
+      "required_capabilities": ["render.shader.naga_eval"],
+      "wgsl_source": "@vertex\nfn vs_main(@builtin(vertex_index) idx: u32) -> @builtin(position) vec4<f32> {\n    let x = f32(i32(idx & 1u) * 2 - 1);\n    let y = f32(i32((idx >> 1u) & 1u) * 2 - 1);\n    return vec4<f32>(x, y, 0.0, 1.0);\n}\n\n@fragment\nfn fs_main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {\n    let diag = clamp(pos.z * 0.58 + pos.w * 0.42, 0.0, 1.0);\n    let spec = exp(-pow((diag - 0.24) * 3.4, 2.0)) * 0.14;\n    let grain = (fract(sin(floor(pos.x * 0.25 + pos.y * 0.75) * 19.31) * 43758.5453) - 0.5) * 0.014;\n    let shadow_edge = smoothstep(0.45, 1.0, diag) * 0.18;\n    let r = clamp(0.70 + spec + grain - shadow_edge * 0.85, 0.22, 0.92);\n    let g = clamp(0.45 + spec * 0.82 + grain * 0.7 - shadow_edge * 0.92, 0.13, 0.72);\n    let b = clamp(0.28 + spec * 0.65 + grain * 0.5 - shadow_edge * 0.95, 0.07, 0.52);\n    return vec4<f32>(r, g, b, 1.0);\n}\n"
+    },
+    {
+      "id": "brushed-gunmetal",
+      "uniforms": { "grain_depth": 0.12 },
+      "fallback_color": "#1E2025",
+      "required_capabilities": ["render.shader.naga_eval"],
+      "wgsl_source": "@vertex\nfn vs_main(@builtin(vertex_index) idx: u32) -> @builtin(position) vec4<f32> {\n    let x = f32(i32(idx & 1u) * 2 - 1);\n    let y = f32(i32((idx >> 1u) & 1u) * 2 - 1);\n    return vec4<f32>(x, y, 0.0, 1.0);\n}\n\n@fragment\nfn fs_main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {\n    let light = clamp(1.0 - (pos.z * 0.65 + pos.w * 0.55), 0.0, 1.0);\n    let key = pow(light, 1.5) * 0.038;\n    let y_row = floor(pos.y);\n    let h1 = fract(sin(y_row * 12.9898 + floor(pos.x * 0.04) * 78.233) * 43758.5453);\n    let h2 = fract(sin(y_row * 39.346 + floor(pos.x * 0.11 + 17.0) * 19.137) * 24634.6345);\n    let micro = ((h1 * 0.6 + h2 * 0.4) - 0.5) * 0.014;\n    let vig = 0.022 * (1.0 - clamp(distance(vec2<f32>(pos.z, pos.w), vec2<f32>(0.42, 0.36)) * 1.15, 0.0, 1.0));\n    let base = clamp(0.105 + key + micro + vig, 0.06, 0.19);\n    return vec4<f32>(base, base * 1.02, base * 1.07, 1.0);\n}\n"
+    },
+    {
+      "id": "spectrum-glass-glow",
+      "uniforms": { "glow_intensity": 0.6 },
+      "fallback_color": "#0A1B1D",
+      "required_capabilities": ["render.shader.naga_eval"],
+      "wgsl_source": "@vertex\nfn vs_main(@builtin(vertex_index) idx: u32) -> @builtin(position) vec4<f32> {\n    let x = f32(i32(idx & 1u) * 2 - 1);\n    let y = f32(i32((idx >> 1u) & 1u) * 2 - 1);\n    return vec4<f32>(x, y, 0.0, 1.0);\n}\n\n@fragment\nfn fs_main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {\n    let d = distance(vec2<f32>(pos.z, pos.w), vec2<f32>(0.5, 0.58));\n    let glow = exp(-d * 3.4) * 0.16;\n    let glint = pow(clamp(1.0 - (pos.z * 0.7 + pos.w * 0.9), 0.0, 1.0), 3.0) * 0.035;\n    let r = clamp(0.035 + glow * 0.14 + glint * 0.6, 0.02, 0.22);\n    let g = clamp(0.070 + glow * 0.78 + glint * 0.85, 0.04, 0.42);\n    let b = clamp(0.082 + glow * 0.80 + glint * 0.90, 0.05, 0.44);\n    return vec4<f32>(r, g, b, 1.0);\n}\n"
+    }
+  ],
+  "components": {
+    "window": {
+      "component_id": "window",
+      "ucm_id": "ui.docking.window",
+      "role": "window",
+      "min_size_px": [120.0, 80.0],
+      "padding_px": [6.0, 6.0, 6.0, 6.0],
+      "reference_regions": [
+        { "bounds_px": [0, 0, 1024, 682], "weight": 0.6, "label": "shell-frame" }
+      ],
+      "layers": [
+        {
+          "id": "window-copper-outer",
+          "anatomy_slot": "frame",
+          "method": "shader",
+          "z_order": 0,
+          "material_id": "mat.shader.copper-metallic-frame",
+          "contour": { "shape": "chamfered_rect", "chamfers_px": [10.0, 10.0, 10.0, 10.0] },
+          "stroke": {
+            "color": "#E7BA92",
+            "width_px": 1.8,
+            "alignment": "inside",
+            "gradient_stops": [[0.0, "#F5D2AE"], [0.5, "#C98E62"], [1.0, "#4F2B14"]],
+            "gradient_angle_deg": 135.0
+          },
+          "shadows": [
+            { "inset": false, "offset_px": [0.0, 2.0], "blur_px": 5.0, "spread_px": 0.0, "color": "#000000B8" }
+          ]
+        },
+        {
+          "id": "window-inner-deck",
+          "anatomy_slot": "background",
+          "method": "hybrid_layered",
+          "z_order": 1,
+          "inset_px": [5.0, 5.0, 5.0, 5.0],
+          "material_id": "mat.shader.brushed-gunmetal",
+          "contour": { "shape": "chamfered_rect", "chamfers_px": [6.0, 6.0, 6.0, 6.0] },
+          "stroke": { "color": "#5C351B", "width_px": 1.0, "alignment": "inside" },
+          "shadows": [
+            { "inset": true, "offset_px": [0.0, 0.0], "blur_px": 4.0, "spread_px": 0.0, "color": "#000000C8" }
+          ]
+        },
+        {
+          "id": "win-screw-tl",
+          "anatomy_slot": "decorative",
+          "method": "svg",
+          "z_order": 5,
+          "asset_id": "screw-head",
+          "fixed_anchor": { "edge": "top_left", "offset_px": [8.0, 8.0], "size_px": [12.0, 12.0] }
+        },
+        {
+          "id": "win-screw-tr",
+          "anatomy_slot": "decorative",
+          "method": "svg",
+          "z_order": 5,
+          "asset_id": "screw-head",
+          "fixed_anchor": { "edge": "top_right", "offset_px": [8.0, 8.0], "size_px": [12.0, 12.0] }
+        }
+      ],
+      "state_layers": {}
+    },
+    "titlebar": {
+      "component_id": "titlebar",
+      "ucm_id": "ui.docking.titlebar",
+      "role": "titlebar",
+      "min_size_px": [120.0, 28.0],
+      "padding_px": [4.0, 8.0, 4.0, 8.0],
+      "reference_regions": [
+        { "bounds_px": [0, 0, 860, 48], "weight": 0.8, "label": "main-titlebar" }
+      ],
+      "layers": [
+        {
+          "id": "titlebar-gunmetal",
+          "anatomy_slot": "background",
+          "method": "shader",
+          "z_order": 0,
+          "material_id": "mat.shader.brushed-gunmetal",
+          "contour": { "shape": "chamfered_rect", "chamfers_px": [4.0, 4.0, 0.0, 0.0] },
+          "border": {
+            "top_color": "#D49B6E",
+            "left_color": "#A36B42",
+            "right_color": "#754627",
+            "bottom_color": "#C98E62",
+            "width_px": 1.5
+          }
+        },
+        {
+          "id": "titlebar-copper-trim",
+          "anatomy_slot": "trim",
+          "method": "procedural_geometry",
+          "z_order": 1,
+          "anchor_rect": [0.0, 0.88, 1.0, 0.08],
+          "material_id": "mat.copper.frame"
+        },
+        {
+          "id": "titlebar-glow-rule",
+          "anatomy_slot": "accent_trim",
+          "method": "procedural_geometry",
+          "z_order": 2,
+          "anchor_rect": [0.02, 0.94, 0.96, 0.05],
+          "material_id": "mat.dial.needle",
+          "opacity": 0.45,
+          "blend_mode": "additive"
+        }
+      ],
+      "state_layers": {}
+    },
+    "toolbar": {
+      "component_id": "toolbar",
+      "ucm_id": "ui.toolbar",
+      "role": "toolbar",
+      "min_size_px": [120.0, 28.0],
+      "padding_px": [4.0, 8.0, 4.0, 8.0],
+      "reference_regions": [
+        { "bounds_px": [194, 256, 560, 46], "weight": 0.9, "label": "transport-toolbar-deck" }
+      ],
+      "layers": [
+        {
+          "id": "toolbar-gunmetal",
+          "anatomy_slot": "background",
+          "method": "shader",
+          "z_order": 0,
+          "material_id": "mat.shader.brushed-gunmetal",
+          "contour": { "shape": "chamfered_rect", "chamfers_px": [4.0, 4.0, 0.0, 0.0] },
+          "stroke": {
+            "color": "#B3784C",
+            "width_px": 1.4,
+            "alignment": "inside",
+            "gradient_stops": [[0.0, "#E3B48B"], [1.0, "#6E4121"]],
+            "gradient_angle_deg": 90.0
+          }
+        },
+        {
+          "id": "toolbar-bottom-seam",
+          "anatomy_slot": "trim",
+          "method": "procedural_geometry",
+          "z_order": 1,
+          "anchor_rect": [0.0, 0.93, 1.0, 0.07],
+          "material_id": "mat.copper.frame"
+        }
+      ],
+      "state_layers": {}
+    },
+    "statusbar": {
+      "component_id": "statusbar",
+      "ucm_id": "ui.statusbar",
+      "role": "status",
+      "min_size_px": [120.0, 22.0],
+      "padding_px": [3.0, 8.0, 3.0, 8.0],
+      "reference_regions": [
+        { "bounds_px": [18, 636, 988, 34], "weight": 0.9, "label": "bottom-statusbar" }
+      ],
+      "layers": [
+        {
+          "id": "statusbar-deck",
+          "anatomy_slot": "background",
+          "method": "shader",
+          "z_order": 0,
+          "material_id": "mat.shader.brushed-gunmetal",
+          "contour": { "shape": "chamfered_rect", "chamfers_px": [0.0, 0.0, 6.0, 6.0] },
+          "stroke": {
+            "color": "#B3784C",
+            "width_px": 1.3,
+            "alignment": "inside",
+            "gradient_stops": [[0.0, "#6E4121"], [0.5, "#C98E62"], [1.0, "#6E4121"]],
+            "gradient_angle_deg": 90.0
+          }
+        },
+        {
+          "id": "statusbar-top-rail",
+          "anatomy_slot": "trim",
+          "method": "procedural_geometry",
+          "z_order": 1,
+          "anchor_rect": [0.0, 0.0, 1.0, 0.12],
+          "material_id": "mat.copper.frame"
+        }
+      ],
+      "state_layers": {}
+    },
+    "tab": {
+      "component_id": "tab",
+      "ucm_id": "ui.docking.tab",
+      "role": "tab",
+      "min_size_px": [64.0, 24.0],
+      "padding_px": [3.0, 12.0, 3.0, 12.0],
+      "reference_regions": [
+        { "bounds_px": [18, 52, 182, 34], "weight": 1.0, "state": "selected", "label": "console-selected-tab" }
+      ],
+      "layers": [
+        {
+          "id": "tab-body",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.tab.normal",
+          "contour": {
+            "shape": "polygon",
+            "space": "normalized",
+            "points": [[0.06, 0.0], [0.94, 0.0], [1.0, 1.0], [0.0, 1.0]]
+          },
+          "stroke": {
+            "color": "#745036",
+            "width_px": 1.1,
+            "alignment": "inside",
+            "gradient_stops": [[0.0, "#8F6444"], [1.0, "#442C1C"]],
+            "gradient_angle_deg": 180.0
+          }
+        }
+      ],
+      "state_layers": {
+        "hover": [
+          {
+            "id": "tab-body",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.tab.hover",
+            "contour": {
+              "shape": "polygon",
+              "space": "normalized",
+              "points": [[0.06, 0.0], [0.94, 0.0], [1.0, 1.0], [0.0, 1.0]]
+            },
+            "stroke": { "color": "#C99A73", "width_px": 1.3, "alignment": "inside" },
+            "state_predicates": ["hover"]
+          }
+        ],
+        "selected": [
+          {
+            "id": "tab-body",
+            "anatomy_slot": "background",
+            "method": "hybrid_layered",
+            "z_order": 0,
+            "material_id": "mat.tab.selected",
+            "contour": {
+              "shape": "polygon",
+              "space": "normalized",
+              "points": [[0.06, 0.0], [0.94, 0.0], [1.0, 1.0], [0.0, 1.0]]
+            },
+            "stroke": { "color": "#3DF2E5", "width_px": 1.4, "alignment": "inside" },
+            "shadows": [
+              { "inset": false, "offset_px": [0.0, 0.0], "blur_px": 3.0, "spread_px": 0.0, "color": "#1CE5D855" }
+            ],
+            "blend_mode": "normal",
+            "state_predicates": ["selected"]
+          }
+        ]
+      }
+    },
+    "panel": {
+      "component_id": "panel",
+      "ucm_id": "ui.docking.panel",
+      "role": "group",
+      "min_size_px": [48.0, 48.0],
+      "padding_px": [6.0, 6.0, 6.0, 6.0],
+      "reference_regions": [
+        { "bounds_px": [22, 112, 160, 200], "weight": 1.0, "label": "system-copper-panel" }
+      ],
+      "layers": [
+        {
+          "id": "panel-brushed-tex",
+          "anatomy_slot": "background",
+          "method": "hybrid_layered",
+          "z_order": 0,
+          "material_id": "mat.panel.brushed",
+          "contour": { "shape": "chamfered_rect", "chamfers_px": [6.0, 6.0, 6.0, 6.0] },
+          "stroke": {
+            "color": "#B3784C",
+            "width_px": 1.3,
+            "alignment": "inside",
+            "gradient_stops": [[0.0, "#D9A478"], [0.5, "#9D653C"], [1.0, "#492914"]],
+            "gradient_angle_deg": 135.0
+          },
+          "shadows": [
+            { "inset": true, "offset_px": [0.0, 0.0], "blur_px": 4.0, "spread_px": 0.0, "color": "#000000B0" }
+          ]
+        },
+        {
+          "id": "panel-sheen-shader",
+          "anatomy_slot": "material_overlay",
+          "method": "shader",
+          "z_order": 1,
+          "inset_px": [2.0, 2.0, 2.0, 2.0],
+          "opacity": 0.32,
+          "material_id": "mat.shader.brushed-gunmetal",
+          "contour": { "shape": "chamfered_rect", "chamfers_px": [5.0, 5.0, 5.0, 5.0] }
+        },
+        {
+          "id": "panel-screw-tl",
+          "anatomy_slot": "decorative",
+          "method": "svg",
+          "z_order": 4,
+          "asset_id": "screw-head",
+          "fixed_anchor": { "edge": "top_left", "offset_px": [5.0, 5.0], "size_px": [11.0, 11.0] }
+        },
+        {
+          "id": "panel-screw-tr",
+          "anatomy_slot": "decorative",
+          "method": "svg",
+          "z_order": 4,
+          "asset_id": "screw-head",
+          "fixed_anchor": { "edge": "top_right", "offset_px": [5.0, 5.0], "size_px": [11.0, 11.0] }
+        },
+        {
+          "id": "panel-screw-bl",
+          "anatomy_slot": "decorative",
+          "method": "svg",
+          "z_order": 4,
+          "asset_id": "screw-head",
+          "fixed_anchor": { "edge": "bottom_left", "offset_px": [5.0, 5.0], "size_px": [11.0, 11.0] }
+        },
+        {
+          "id": "panel-screw-br",
+          "anatomy_slot": "decorative",
+          "method": "svg",
+          "z_order": 4,
+          "asset_id": "screw-head",
+          "fixed_anchor": { "edge": "bottom_right", "offset_px": [5.0, 5.0], "size_px": [11.0, 11.0] }
+        }
+      ],
+      "state_layers": {}
+    },
+    "button": {
+      "component_id": "button",
+      "ucm_id": "ui.button",
+      "role": "button",
+      "min_size_px": [36.0, 24.0],
+      "padding_px": [4.0, 10.0, 4.0, 10.0],
+      "reference_regions": [
+        { "bounds_px": [522, 266, 72, 28], "weight": 1.0, "label": "loop-metallic-button" }
+      ],
+      "layers": [
+        {
+          "id": "btn-metal",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.button.metal",
+          "contour": { "shape": "chamfered_rect", "chamfers_px": [4.0, 4.0, 4.0, 4.0] },
+          "stroke": {
+            "color": "#4D443E",
+            "width_px": 1.0,
+            "alignment": "inside",
+            "gradient_stops": [[0.0, "#665A51"], [1.0, "#2B2724"]],
+            "gradient_angle_deg": 180.0
+          },
+          "shadows": [
+            { "inset": false, "offset_px": [0.0, 1.5], "blur_px": 3.0, "spread_px": 0.0, "color": "#000000A0" }
+          ]
+        }
+      ],
+      "state_layers": {
+        "hover": [
+          {
+            "id": "btn-metal",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.button.hover",
+            "contour": { "shape": "chamfered_rect", "chamfers_px": [4.0, 4.0, 4.0, 4.0] },
+            "stroke": { "color": "#1CE5D8", "width_px": 1.5, "alignment": "inside" },
+            "shadows": [
+              { "inset": false, "offset_px": [0.0, 0.0], "blur_px": 4.0, "spread_px": 0.0, "color": "#1CE5D866" }
+            ],
+            "state_predicates": ["hover"]
+          }
+        ],
+        "pressed": [
+          {
+            "id": "btn-metal",
+            "anatomy_slot": "background",
+            "method": "hybrid_layered",
+            "z_order": 0,
+            "material_id": "mat.button.amber",
+            "contour": { "shape": "chamfered_rect", "chamfers_px": [4.0, 4.0, 4.0, 4.0] },
+            "stroke": { "color": "#FFD3A3", "width_px": 1.5, "alignment": "inside" },
+            "shadows": [
+              { "inset": false, "offset_px": [0.0, 0.0], "blur_px": 6.0, "spread_px": 1.0, "color": "#E68A38CC" }
+            ],
+            "state_predicates": ["pressed"]
+          }
+        ],
+        "selected": [
+          {
+            "id": "btn-metal",
+            "anatomy_slot": "background",
+            "method": "hybrid_layered",
+            "z_order": 0,
+            "material_id": "mat.button.cyan",
+            "contour": { "shape": "chamfered_rect", "chamfers_px": [4.0, 4.0, 4.0, 4.0] },
+            "stroke": { "color": "#3EE5DA", "width_px": 1.3, "alignment": "inside" },
+            "shadows": [
+              { "inset": false, "offset_px": [0.0, 0.0], "blur_px": 3.0, "spread_px": 0.0, "color": "#1CE5D860" }
+            ],
+            "state_predicates": ["selected"]
+          }
+        ]
+      }
+    },
+    "window_control": {
+      "component_id": "window_control",
+      "ucm_id": "ui.window_control",
+      "role": "button",
+      "min_size_px": [22.0, 20.0],
+      "padding_px": [2.0, 2.0, 2.0, 2.0],
+      "reference_regions": [
+        { "bounds_px": [958, 12, 34, 34], "weight": 0.9, "label": "top-right-close-control" }
+      ],
+      "layers": [
+        {
+          "id": "winctrl-metal",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.button.metal",
+          "contour": { "shape": "chamfered_rect", "chamfers_px": [3.0, 3.0, 3.0, 3.0] },
+          "stroke": {
+            "color": "#C98E62",
+            "width_px": 1.3,
+            "alignment": "inside",
+            "gradient_stops": [[0.0, "#F0C69E"], [1.0, "#5C351B"]],
+            "gradient_angle_deg": 180.0
+          }
+        }
+      ],
+      "state_layers": {
+        "hover": [
+          {
+            "id": "winctrl-metal",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.button.amber",
+            "contour": { "shape": "chamfered_rect", "chamfers_px": [3.0, 3.0, 3.0, 3.0] },
+            "stroke": { "color": "#FFD3A3", "width_px": 1.4, "alignment": "inside" },
+            "state_predicates": ["hover"]
+          }
+        ]
+      }
+    },
+    "dropdown": {
+      "component_id": "dropdown",
+      "ucm_id": "ui.dropdown",
+      "role": "combobox",
+      "min_size_px": [80.0, 24.0],
+      "padding_px": [3.0, 8.0, 3.0, 8.0],
+      "reference_regions": [
+        { "bounds_px": [858, 134, 128, 24], "weight": 1.0, "label": "properties-mode-dropdown" }
+      ],
+      "layers": [
+        {
+          "id": "dropdown-well",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.button.metal",
+          "contour": { "shape": "chamfered_rect", "chamfers_px": [3.5, 3.5, 3.5, 3.5] },
+          "stroke": {
+            "color": "#544840",
+            "width_px": 1.0,
+            "alignment": "inside",
+            "gradient_stops": [[0.0, "#6F5D50"], [1.0, "#2C2724"]],
+            "gradient_angle_deg": 180.0
+          },
+          "shadows": [
+            { "inset": true, "offset_px": [0.0, 1.0], "blur_px": 2.0, "spread_px": 0.0, "color": "#00000090" }
+          ]
+        }
+      ],
+      "state_layers": {
+        "hover": [
+          {
+            "id": "dropdown-well",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.button.hover",
+            "contour": { "shape": "chamfered_rect", "chamfers_px": [3.5, 3.5, 3.5, 3.5] },
+            "stroke": { "color": "#1CE5D8", "width_px": 1.4, "alignment": "inside" },
+            "state_predicates": ["hover"]
+          }
+        ],
+        "selected": [
+          {
+            "id": "dropdown-well",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.button.hover",
+            "contour": { "shape": "chamfered_rect", "chamfers_px": [3.5, 3.5, 3.5, 3.5] },
+            "stroke": { "color": "#E7BA92", "width_px": 1.5, "alignment": "inside" },
+            "state_predicates": ["selected"]
+          }
+        ]
+      }
+    },
+    "text_input": {
+      "component_id": "text_input",
+      "ucm_id": "ui.text_input",
+      "role": "textbox",
+      "min_size_px": [64.0, 24.0],
+      "padding_px": [3.0, 6.0, 3.0, 6.0],
+      "layers": [
+        {
+          "id": "input-well",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.input.well",
+          "contour": { "shape": "chamfered_rect", "chamfers_px": [3.0, 3.0, 3.0, 3.0] },
+          "stroke": { "color": "#9B6741", "width_px": 1.2, "alignment": "inside" },
+          "shadows": [
+            { "inset": true, "offset_px": [0.0, 1.0], "blur_px": 3.0, "spread_px": 0.0, "color": "#000000D0" }
+          ]
+        }
+      ],
+      "state_layers": {
+        "focused": [
+          {
+            "id": "input-well",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.input.well",
+            "contour": { "shape": "chamfered_rect", "chamfers_px": [3.0, 3.0, 3.0, 3.0] },
+            "stroke": { "color": "#1CE5D8", "width_px": 1.4, "alignment": "inside" },
+            "state_predicates": ["focused"]
+          }
+        ]
+      }
+    },
+    "splitter": {
+      "component_id": "splitter",
+      "ucm_id": "ui.docking.splitter",
+      "role": "splitter",
+      "min_size_px": [4.0, 4.0],
+      "padding_px": [0.0, 0.0, 0.0, 0.0],
+      "layers": [
+        {
+          "id": "splitter-copper-bar",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.copper.frame",
+          "contour": { "shape": "rect", "corner_radii_px": [0.0, 0.0, 0.0, 0.0] }
+        }
+      ],
+      "state_layers": {
+        "hover": [
+          {
+            "id": "splitter-copper-bar",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.button.amber",
+            "state_predicates": ["hover"]
+          }
+        ],
+        "pressed": [
+          {
+            "id": "splitter-copper-bar",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.dial.needle",
+            "state_predicates": ["pressed"]
+          }
+        ]
+      }
+    },
+    "slider": {
+      "component_id": "slider",
+      "ucm_id": "ui.slider",
+      "role": "slider",
+      "min_size_px": [24.0, 14.0],
+      "padding_px": [2.0, 2.0, 2.0, 2.0],
+      "reference_regions": [
+        { "bounds_px": [402, 536, 228, 22], "weight": 0.9, "label": "transport-slider" }
+      ],
+      "layers": [
+        {
+          "id": "slider-well",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.slider.track",
+          "contour": { "shape": "rect", "corner_radii_px": [4.0, 4.0, 4.0, 4.0] },
+          "stroke": { "color": "#9B6741", "width_px": 1.2, "alignment": "inside" },
+          "shadows": [
+            { "inset": true, "offset_px": [0.0, 0.0], "blur_px": 3.0, "spread_px": 0.0, "color": "#000000D0" }
+          ]
+        }
+      ],
+      "state_layers": {}
+    },
+    "slider_track": {
+      "component_id": "slider_track",
+      "ucm_id": "ui.slider.track",
+      "role": "slider",
+      "min_size_px": [24.0, 14.0],
+      "padding_px": [2.0, 2.0, 2.0, 2.0],
+      "layers": [
+        {
+          "id": "slider-well",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.slider.track",
+          "contour": { "shape": "rect", "corner_radii_px": [4.0, 4.0, 4.0, 4.0] },
+          "stroke": { "color": "#9B6741", "width_px": 1.2, "alignment": "inside" },
+          "shadows": [
+            { "inset": true, "offset_px": [0.0, 0.0], "blur_px": 3.0, "spread_px": 0.0, "color": "#000000D0" }
+          ]
+        }
+      ],
+      "state_layers": {}
+    },
+    "slider_thumb": {
+      "component_id": "slider_thumb",
+      "ucm_id": "ui.slider.thumb",
+      "role": "slider_thumb",
+      "min_size_px": [18.0, 14.0],
+      "padding_px": [1.0, 1.0, 1.0, 1.0],
+      "layers": [
+        {
+          "id": "thumb-cap",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.slider.thumb",
+          "contour": { "shape": "chamfered_rect", "chamfers_px": [2.0, 2.0, 2.0, 2.0] },
+          "stroke": { "color": "#F5D2AE", "width_px": 1.0, "alignment": "inside" },
+          "shadows": [
+            { "inset": false, "offset_px": [0.0, 1.5], "blur_px": 3.0, "spread_px": 0.0, "color": "#000000B0" }
+          ]
+        }
+      ],
+      "state_layers": {}
+    },
+    "rotary_dial": {
+      "component_id": "rotary_dial",
+      "ucm_id": "ui.rotary_dial",
+      "role": "slider",
+      "min_size_px": [36.0, 36.0],
+      "padding_px": [4.0, 4.0, 4.0, 4.0],
+      "reference_regions": [
+        { "bounds_px": [268, 336, 68, 68], "weight": 1.0, "label": "gain-rotary-dial" }
+      ],
+      "layers": [
+        {
+          "id": "dial-outer-collar",
+          "anatomy_slot": "collar",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.dial.ring",
+          "contour": { "shape": "ellipse" },
+          "stroke": { "color": "#A36B42", "width_px": 1.5, "alignment": "inside" },
+          "shadows": [
+            { "inset": false, "offset_px": [0.0, 2.0], "blur_px": 4.0, "spread_px": 0.0, "color": "#000000C8" }
+          ]
+        },
+        {
+          "id": "dial-copper-cap",
+          "anatomy_slot": "cap",
+          "method": "procedural_geometry",
+          "z_order": 1,
+          "inset_px": [5.0, 5.0, 5.0, 5.0],
+          "material_id": "mat.dial.cap",
+          "contour": { "shape": "ellipse" },
+          "stroke": { "color": "#F0C69E", "width_px": 1.0, "alignment": "inside" }
+        },
+        {
+          "id": "dial-indicator",
+          "anatomy_slot": "indicator",
+          "method": "procedural_geometry",
+          "z_order": 2,
+          "anchor_rect": [0.44, 0.14, 0.12, 0.34],
+          "material_id": "mat.dial.needle",
+          "contour": { "shape": "rect", "corner_radii_px": [1.0, 1.0, 1.0, 1.0] },
+          "transform": { "translate_px": [0.0, 0.0], "scale": [1.0, 1.0], "rotate_deg": -28.0, "pivot": [0.5, 1.0] }
+        }
+      ],
+      "state_layers": {}
+    },
+    "display_surface": {
+      "component_id": "display_surface",
+      "ucm_id": "ui.display.surface",
+      "role": "region",
+      "min_size_px": [80.0, 48.0],
+      "padding_px": [4.0, 4.0, 4.0, 4.0],
+      "reference_regions": [
+        { "bounds_px": [194, 118, 560, 124], "weight": 0.9, "label": "spectrum-glass-display" }
+      ],
+      "layers": [
+        {
+          "id": "display-shader-well",
+          "anatomy_slot": "background",
+          "method": "shader",
+          "z_order": 0,
+          "material_id": "mat.shader.spectrum-glass-glow",
+          "contour": { "shape": "chamfered_rect", "chamfers_px": [6.0, 6.0, 6.0, 6.0] },
+          "stroke": {
+            "color": "#1CE5D8",
+            "width_px": 1.4,
+            "alignment": "inside",
+            "gradient_stops": [[0.0, "#C98E62"], [0.5, "#1CE5D8"], [1.0, "#754627"]],
+            "gradient_angle_deg": 90.0
+          },
+          "shadows": [
+            { "inset": true, "offset_px": [0.0, 0.0], "blur_px": 6.0, "spread_px": 0.0, "color": "#1CE5D860" }
+          ]
+        },
+        {
+          "id": "display-grid-overlay",
+          "anatomy_slot": "grid",
+          "method": "procedural_geometry",
+          "z_order": 1,
+          "inset_px": [3.0, 3.0, 3.0, 3.0],
+          "opacity": 0.42,
+          "material_id": "mat.display.grid",
+          "contour": { "shape": "chamfered_rect", "chamfers_px": [4.0, 4.0, 4.0, 4.0] }
+        }
+      ],
+      "state_layers": {}
+    },
+    "meter": {
+      "component_id": "meter",
+      "ucm_id": "ui.meter",
+      "role": "meter",
+      "min_size_px": [40.0, 16.0],
+      "padding_px": [2.0, 2.0, 2.0, 2.0],
+      "layers": [
+        {
+          "id": "meter-well",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.display.grid",
+          "contour": { "shape": "rect", "corner_radii_px": [2.0, 2.0, 2.0, 2.0] },
+          "stroke": { "color": "#9B6741", "width_px": 1.1, "alignment": "inside" }
+        }
+      ],
+      "state_layers": {}
+    },
+    "list_surface": {
+      "component_id": "list_surface",
+      "ucm_id": "ui.list.surface",
+      "role": "list",
+      "min_size_px": [80.0, 48.0],
+      "padding_px": [4.0, 4.0, 4.0, 4.0],
+      "reference_regions": [
+        { "bounds_px": [22, 484, 326, 146], "weight": 0.8, "label": "playlist-panel" }
+      ],
+      "layers": [
+        {
+          "id": "list-plate",
+          "anatomy_slot": "background",
+          "method": "repeatable_tile",
+          "z_order": 0,
+          "material_id": "mat.panel.brushed",
+          "contour": { "shape": "chamfered_rect", "chamfers_px": [4.0, 4.0, 4.0, 4.0] },
+          "stroke": { "color": "#8C5835", "width_px": 1.2, "alignment": "inside" }
+        }
+      ],
+      "state_layers": {
+        "selected": [
+          {
+            "id": "list-plate",
+            "anatomy_slot": "background",
+            "method": "hybrid_layered",
+            "z_order": 0,
+            "material_id": "mat.list.selected_wash",
+            "contour": { "shape": "chamfered_rect", "chamfers_px": [4.0, 4.0, 4.0, 4.0] },
+            "stroke": { "color": "#1CE5D8", "width_px": 1.4, "alignment": "inside" },
+            "state_predicates": ["selected"]
+          }
+        ]
+      }
+    },
+    "scrollbar_track": {
+      "component_id": "scrollbar_track",
+      "ucm_id": "ui.scrollbar.track",
+      "role": "scrollbar",
+      "min_size_px": [16.0, 16.0],
+      "padding_px": [1.0, 1.0, 1.0, 1.0],
+      "layers": [
+        {
+          "id": "scroll-nine-slice",
+          "anatomy_slot": "background",
+          "method": "nine_slice",
+          "z_order": 0,
+          "material_id": "mat.scrollbar.copper",
+          "contour": { "shape": "rect", "corner_radii_px": [2.0, 2.0, 2.0, 2.0] }
+        }
+      ],
+      "state_layers": {}
+    },
+    "checkbox": {
+      "component_id": "checkbox",
+      "ucm_id": "ui.checkbox",
+      "role": "checkbox",
+      "min_size_px": [18.0, 18.0],
+      "padding_px": [2.0, 2.0, 2.0, 2.0],
+      "reference_regions": [
+        { "bounds_px": [790, 224, 24, 22], "weight": 0.9, "state": "selected", "label": "auto-scale-checkbox" }
+      ],
+      "layers": [
+        {
+          "id": "cb-well",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.panel.flat",
+          "contour": { "shape": "chamfered_rect", "chamfers_px": [3.0, 3.0, 3.0, 3.0] },
+          "stroke": { "color": "#C98E62", "width_px": 1.3, "alignment": "inside" }
+        }
+      ],
+      "state_layers": {
+        "selected": [
+          {
+            "id": "cb-well",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.panel.flat",
+            "contour": { "shape": "chamfered_rect", "chamfers_px": [3.0, 3.0, 3.0, 3.0] },
+            "stroke": { "color": "#1CE5D8", "width_px": 1.5, "alignment": "inside" },
+            "state_predicates": ["selected"]
+          },
+          {
+            "id": "cb-check",
+            "anatomy_slot": "glyph",
+            "method": "svg",
+            "z_order": 2,
+            "asset_id": "glyph-check",
+            "inset_px": [2.0, 2.0, 2.0, 2.0],
+            "state_predicates": ["selected"]
+          }
+        ]
+      }
+    },
+    "radio": {
+      "component_id": "radio",
+      "ucm_id": "ui.radio",
+      "role": "radio",
+      "min_size_px": [18.0, 18.0],
+      "padding_px": [2.0, 2.0, 2.0, 2.0],
+      "reference_regions": [
+        { "bounds_px": [762, 502, 22, 22], "weight": 0.9, "state": "selected", "label": "realtime-radio" }
+      ],
+      "layers": [
+        {
+          "id": "radio-ring",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.dial.ring",
+          "contour": { "shape": "ellipse" },
+          "stroke": { "color": "#C98E62", "width_px": 1.4, "alignment": "inside" }
+        }
+      ],
+      "state_layers": {
+        "selected": [
+          {
+            "id": "radio-ring",
+            "anatomy_slot": "background",
+            "method": "procedural_geometry",
+            "z_order": 0,
+            "material_id": "mat.dial.ring",
+            "contour": { "shape": "ellipse" },
+            "stroke": { "color": "#1CE5D8", "width_px": 1.5, "alignment": "inside" },
+            "state_predicates": ["selected"]
+          },
+          {
+            "id": "radio-dot",
+            "anatomy_slot": "indicator",
+            "method": "procedural_geometry",
+            "z_order": 1,
+            "inset_px": [5.0, 5.0, 5.0, 5.0],
+            "material_id": "mat.dial.needle",
+            "contour": { "shape": "ellipse" },
+            "state_predicates": ["selected"]
+          }
+        ]
+      }
+    },
+    "close_button": {
+      "component_id": "close_button",
+      "ucm_id": "ui.window.close",
+      "role": "window_control",
+      "min_size_px": [18.0, 18.0],
+      "padding_px": [2.0, 2.0, 2.0, 2.0],
+      "layers": [
+        {
+          "id": "close-bg",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.button.metal",
+          "contour": { "shape": "chamfered_rect", "chamfers_px": [2.5, 2.5, 2.5, 2.5] },
+          "stroke": { "color": "#C98E62", "width_px": 1.2, "alignment": "inside" }
+        },
+        {
+          "id": "close-x",
+          "anatomy_slot": "glyph",
+          "method": "svg",
+          "z_order": 1,
+          "asset_id": "glyph-close",
+          "inset_px": [3.0, 3.0, 3.0, 3.0]
+        }
+      ],
+      "state_layers": {}
+    },
+    "transport_play": {
+      "component_id": "transport_play",
+      "ucm_id": "ui.button.transport_play",
+      "role": "button",
+      "min_size_px": [36.0, 24.0],
+      "padding_px": [4.0, 8.0, 4.0, 8.0],
+      "layers": [
+        {
+          "id": "play-bg",
+          "anatomy_slot": "background",
+          "method": "procedural_geometry",
+          "z_order": 0,
+          "material_id": "mat.button.metal",
+          "contour": { "shape": "chamfered_rect", "chamfers_px": [4.0, 4.0, 4.0, 4.0] },
+          "stroke": { "color": "#C98E62", "width_px": 1.3, "alignment": "inside" }
+        },
+        {
+          "id": "play-glyph",
+          "anatomy_slot": "glyph",
+          "method": "svg",
+          "z_order": 1,
+          "asset_id": "glyph-play",
+          "anchor_rect": [0.32, 0.24, 0.36, 0.52]
+        }
+      ],
+      "state_layers": {}
+    }
+  }
+}

@@ -370,6 +370,40 @@ fn sample(tex: &Texture, u: f32, v: f32) -> [f32; 4] {
             + (at(x0, y1)[c] as f32 * (1.0 - fx) + at(x1, y1)[c] as f32 * fx) * fy
     })
 }
+
+/// Encode an `0x00RRGGBB` pixel buffer produced by `Rasterizer::paint` as an RGBA PNG file.
+pub fn save_argb_png(
+    path: &std::path::Path,
+    width: u32,
+    height: u32,
+    pixels: &[u32],
+) -> Result<(), String> {
+    if usize::try_from(width)
+        .ok()
+        .and_then(|w| usize::try_from(height).ok().and_then(|h| w.checked_mul(h)))
+        != Some(pixels.len())
+    {
+        return Err("Pixel buffer length does not match width * height.".into());
+    }
+    let mut img = image::RgbaImage::new(width, height);
+    for y in 0..height {
+        for x in 0..width {
+            let px = pixels[(y * width + x) as usize];
+            let r = ((px >> 16) & 0xFF) as u8;
+            let g = ((px >> 8) & 0xFF) as u8;
+            let b = (px & 0xFF) as u8;
+            img.put_pixel(x, y, image::Rgba([r, g, b, 255]));
+        }
+    }
+    if let Some(parent) = path.parent()
+        && !parent.as_os_str().is_empty()
+    {
+        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    img.save_with_format(path, image::ImageFormat::Png)
+        .map_err(|e| e.to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

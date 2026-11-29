@@ -6,7 +6,7 @@ Build a portable Windows x64 bundle from the current Hermes Native source:
 pwsh -NoProfile -File apps/hermes-native/tools/package-windows-portable.ps1
 ```
 
-The script performs a locked release build of `hermes-native.exe` and the `agent-automation` feature binary, verifies the bundled PDFium DLL against the pinned asset, includes the PDFium/Fira Code/JetBrains Mono notices, hashes package files, and publishes the completed folder by an atomic same-volume rename. It refuses to replace an existing output folder. The default result is `artifacts/releases/hermes-native-windows-x64-<source-commit>/`.
+The script performs a locked release build of `hermes-native.exe` and the `agent-automation` feature binary, verifies the bundled PDFium DLL against the pinned asset, includes PDFium/Fira Code/JetBrains Mono and DoofusDock core/presentation/renderer/UCM notices, hashes package files, and publishes the completed folder by an atomic same-volume rename. It refuses to replace an existing output folder. The default result is `artifacts/releases/hermes-native-windows-x64-<source-commit>/`.
 
 The bundle is a portable application folder, not an installer. Keep `hermes-native.exe`, `hermes-automation.exe`, and `pdfium-8125.dll` together. It contains no Hermes profile, credential, Gateway database, session history, or app preferences. Hermes' Python runtime is not bundled: connecting to a local Gateway requires the Hermes CLI installed separately and discoverable as `hermes` on `PATH`. The original Hermes Desktop window is not required. The HTML preview depends on the Microsoft Edge WebView2 Runtime on the host.
 

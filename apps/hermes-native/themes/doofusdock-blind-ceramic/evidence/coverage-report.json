@@ -1,0 +1,59 @@
+{
+  "active_theme_id": "doofusdock-blind-ceramic",
+  "canonical_component_count": 17,
+  "canonical_shell_required_count": 11,
+  "rendered_components": [
+    "button",
+    "checkbox",
+    "dropdown",
+    "panel",
+    "splitter",
+    "statusbar",
+    "tab",
+    "text_input",
+    "toolbar",
+    "window_control"
+  ],
+  "themed_components": [
+    "button",
+    "checkbox",
+    "dropdown",
+    "panel",
+    "splitter",
+    "statusbar",
+    "tab",
+    "text_input",
+    "toolbar",
+    "window_control"
+  ],
+  "fallback_components": [],
+  "unthemed_components": [],
+  "rendered_counts": {
+    "button": 28,
+    "checkbox": 1,
+    "dropdown": 3,
+    "panel": 4,
+    "splitter": 3,
+    "statusbar": 1,
+    "tab": 2,
+    "text_input": 2,
+    "toolbar": 1,
+    "window_control": 3
+  },
+  "themed_counts": {
+    "button": 28,
+    "checkbox": 1,
+    "dropdown": 3,
+    "panel": 4,
+    "splitter": 3,
+    "statusbar": 1,
+    "tab": 2,
+    "text_input": 2,
+    "toolbar": 1,
+    "window_control": 3
+  },
+  "fallback_counts": {},
+  "unthemed_counts": {},
+  "component_coverage_ratio": 1.0,
+  "instance_coverage_ratio": 1.0
+}

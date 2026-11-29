@@ -1,0 +1,416 @@
+[
+  {
+    "component_id": "button",
+    "selected": "css_style",
+    "rationale": "Component 'button' selected CssStyle (score 0.782): Lightweight declarative surface fill and border styling.",
+    "rejected": [
+      [
+        "procedural_geometry",
+        "Score 0.575 < 0.782: Exact vector polygon / chamfer contour geometry across DPI scales."
+      ],
+      [
+        "procedural_bevel",
+        "Score 0.540 < 0.782: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+      ],
+      [
+        "hybrid_layered",
+        "Score 0.516 < 0.782: Composes 1 layers cleanly (shaders=false, non_rect=false, svg=false, texture=false)."
+      ],
+      [
+        "shader",
+        "Score 0.419 < 0.782: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+      ]
+    ]
+  },
+  {
+    "component_id": "checkbox",
+    "selected": "css_style",
+    "rationale": "Component 'checkbox' selected CssStyle (score 0.782): Lightweight declarative surface fill and border styling.",
+    "rejected": [
+      [
+        "procedural_geometry",
+        "Score 0.575 < 0.782: Exact vector polygon / chamfer contour geometry across DPI scales."
+      ],
+      [
+        "procedural_bevel",
+        "Score 0.540 < 0.782: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+      ],
+      [
+        "hybrid_layered",
+        "Score 0.516 < 0.782: Composes 1 layers cleanly (shaders=false, non_rect=false, svg=false, texture=false)."
+      ],
+      [
+        "shader",
+        "Score 0.419 < 0.782: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+      ]
+    ]
+  },
+  {
+    "component_id": "display_surface",
+    "selected": "hybrid_layered",
+    "rationale": "Component 'display_surface' selected HybridLayered (score 0.703): Composes 2 layers cleanly (shaders=true, non_rect=false, svg=false, texture=false).",
+    "rejected": [
+      [
+        "procedural_geometry",
+        "Score 0.575 < 0.703: Exact vector polygon / chamfer contour geometry across DPI scales."
+      ],
+      [
+        "procedural_bevel",
+        "Score 0.540 < 0.703: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+      ],
+      [
+        "css_style",
+        "Score 0.463 < 0.703: Lightweight declarative surface fill and border styling."
+      ],
+      [
+        "shader",
+        "Score 0.419 < 0.703: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+      ]
+    ]
+  },
+  {
+    "component_id": "dropdown",
+    "selected": "css_style",
+    "rationale": "Component 'dropdown' selected CssStyle (score 0.782): Lightweight declarative surface fill and border styling.",
+    "rejected": [
+      [
+        "procedural_geometry",
+        "Score 0.575 < 0.782: Exact vector polygon / chamfer contour geometry across DPI scales."
+      ],
+      [
+        "procedural_bevel",
+        "Score 0.540 < 0.782: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+      ],
+      [
+        "hybrid_layered",
+        "Score 0.516 < 0.782: Composes 1 layers cleanly (shaders=false, non_rect=false, svg=false, texture=false)."
+      ],
+      [
+        "shader",
+        "Score 0.419 < 0.782: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+      ]
+    ]
+  },
+  {
+    "component_id": "list_surface",
+    "selected": "css_style",
+    "rationale": "Component 'list_surface' selected CssStyle (score 0.782): Lightweight declarative surface fill and border styling.",
+    "rejected": [
+      [
+        "procedural_geometry",
+        "Score 0.575 < 0.782: Exact vector polygon / chamfer contour geometry across DPI scales."
+      ],
+      [
+        "procedural_bevel",
+        "Score 0.540 < 0.782: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+      ],
+      [
+        "hybrid_layered",
+        "Score 0.516 < 0.782: Composes 1 layers cleanly (shaders=false, non_rect=false, svg=false, texture=true)."
+      ],
+      [
+        "shader",
+        "Score 0.419 < 0.782: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+      ]
+    ]
+  },
+  {
+    "component_id": "meter",
+    "selected": "css_style",
+    "rationale": "Component 'meter' selected CssStyle (score 0.782): Lightweight declarative surface fill and border styling.",
+    "rejected": [
+      [
+        "procedural_geometry",
+        "Score 0.575 < 0.782: Exact vector polygon / chamfer contour geometry across DPI scales."
+      ],
+      [
+        "procedural_bevel",
+        "Score 0.540 < 0.782: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+      ],
+      [
+        "hybrid_layered",
+        "Score 0.516 < 0.782: Composes 1 layers cleanly (shaders=false, non_rect=false, svg=false, texture=false)."
+      ],
+      [
+        "shader",
+        "Score 0.419 < 0.782: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+      ]
+    ]
+  },
+  {
+    "component_id": "panel",
+    "selected": "hybrid_layered",
+    "rationale": "Component 'panel' selected HybridLayered (score 0.703): Composes 2 layers cleanly (shaders=true, non_rect=false, svg=false, texture=true).",
+    "rejected": [
+      [
+        "procedural_geometry",
+        "Score 0.575 < 0.703: Exact vector polygon / chamfer contour geometry across DPI scales."
+      ],
+      [
+        "procedural_bevel",
+        "Score 0.540 < 0.703: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+      ],
+      [
+        "css_style",
+        "Score 0.463 < 0.703: Lightweight declarative surface fill and border styling."
+      ],
+      [
+        "shader",
+        "Score 0.419 < 0.703: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+      ]
+    ]
+  },
+  {
+    "component_id": "radio",
+    "selected": "procedural_geometry",
+    "rationale": "Component 'radio' selected ProceduralGeometry (score 0.757): Exact vector polygon / chamfer contour geometry across DPI scales.",
+    "rejected": [
+      [
+        "procedural_bevel",
+        "Score 0.540 < 0.757: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+      ],
+      [
+        "hybrid_layered",
+        "Score 0.516 < 0.757: Composes 1 layers cleanly (shaders=false, non_rect=true, svg=false, texture=false)."
+      ],
+      [
+        "css_style",
+        "Score 0.463 < 0.757: Lightweight declarative surface fill and border styling."
+      ],
+      [
+        "shader",
+        "Score 0.419 < 0.757: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+      ]
+    ]
+  },
+  {
+    "component_id": "rotary_dial",
+    "selected": "procedural_geometry",
+    "rationale": "Component 'rotary_dial' selected ProceduralGeometry (score 0.757): Exact vector polygon / chamfer contour geometry across DPI scales.",
+    "rejected": [
+      [
+        "hybrid_layered",
+        "Score 0.703 < 0.757: Composes 3 layers cleanly (shaders=false, non_rect=true, svg=false, texture=false)."
+      ],
+      [
+        "procedural_bevel",
+        "Score 0.540 < 0.757: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+      ],
+      [
+        "css_style",
+        "Score 0.463 < 0.757: Lightweight declarative surface fill and border styling."
+      ],
+      [
+        "shader",
+        "Score 0.419 < 0.757: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+      ]
+    ]
+  },
+  {
+    "component_id": "slider",
+    "selected": "css_style",
+    "rationale": "Component 'slider' selected CssStyle (score 0.782): Lightweight declarative surface fill and border styling.",
+    "rejected": [
+      [
+        "procedural_geometry",
+        "Score 0.575 < 0.782: Exact vector polygon / chamfer contour geometry across DPI scales."
+      ],
+      [
+        "procedural_bevel",
+        "Score 0.540 < 0.782: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+      ],
+      [
+        "hybrid_layered",
+        "Score 0.516 < 0.782: Composes 1 layers cleanly (shaders=false, non_rect=false, svg=false, texture=false)."
+      ],
+      [
+        "shader",
+        "Score 0.419 < 0.782: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+      ]
+    ]
+  },
+  {
+    "component_id": "splitter",
+    "selected": "css_style",
+    "rationale": "Component 'splitter' selected CssStyle (score 0.782): Lightweight declarative surface fill and border styling.",
+    "rejected": [
+      [
+        "procedural_geometry",
+        "Score 0.575 < 0.782: Exact vector polygon / chamfer contour geometry across DPI scales."
+      ],
+      [
+        "procedural_bevel",
+        "Score 0.540 < 0.782: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+      ],
+      [
+        "hybrid_layered",
+        "Score 0.516 < 0.782: Composes 1 layers cleanly (shaders=false, non_rect=false, svg=false, texture=false)."
+      ],
+      [
+        "shader",
+        "Score 0.419 < 0.782: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+      ]
+    ]
+  },
+  {
+    "component_id": "statusbar",
+    "selected": "css_style",
+    "rationale": "Component 'statusbar' selected CssStyle (score 0.782): Lightweight declarative surface fill and border styling.",
+    "rejected": [
+      [
+        "procedural_geometry",
+        "Score 0.575 < 0.782: Exact vector polygon / chamfer contour geometry across DPI scales."
+      ],
+      [
+        "procedural_bevel",
+        "Score 0.540 < 0.782: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+      ],
+      [
+        "hybrid_layered",
+        "Score 0.516 < 0.782: Composes 1 layers cleanly (shaders=false, non_rect=false, svg=false, texture=false)."
+      ],
+      [
+        "shader",
+        "Score 0.419 < 0.782: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+      ]
+    ]
+  },
+  {
+    "component_id": "tab",
+    "selected": "css_style",
+    "rationale": "Component 'tab' selected CssStyle (score 0.782): Lightweight declarative surface fill and border styling.",
+    "rejected": [
+      [
+        "procedural_geometry",
+        "Score 0.575 < 0.782: Exact vector polygon / chamfer contour geometry across DPI scales."
+      ],
+      [
+        "procedural_bevel",
+        "Score 0.540 < 0.782: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+      ],
+      [
+        "hybrid_layered",
+        "Score 0.516 < 0.782: Composes 1 layers cleanly (shaders=false, non_rect=false, svg=false, texture=false)."
+      ],
+      [
+        "shader",
+        "Score 0.419 < 0.782: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+      ]
+    ]
+  },
+  {
+    "component_id": "text_input",
+    "selected": "css_style",
+    "rationale": "Component 'text_input' selected CssStyle (score 0.782): Lightweight declarative surface fill and border styling.",
+    "rejected": [
+      [
+        "procedural_geometry",
+        "Score 0.575 < 0.782: Exact vector polygon / chamfer contour geometry across DPI scales."
+      ],
+      [
+        "procedural_bevel",
+        "Score 0.540 < 0.782: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+      ],
+      [
+        "hybrid_layered",
+        "Score 0.516 < 0.782: Composes 1 layers cleanly (shaders=false, non_rect=false, svg=false, texture=false)."
+      ],
+      [
+        "shader",
+        "Score 0.419 < 0.782: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+      ]
+    ]
+  },
+  {
+    "component_id": "titlebar",
+    "selected": "css_style",
+    "rationale": "Component 'titlebar' selected CssStyle (score 0.782): Lightweight declarative surface fill and border styling.",
+    "rejected": [
+      [
+        "procedural_geometry",
+        "Score 0.575 < 0.782: Exact vector polygon / chamfer contour geometry across DPI scales."
+      ],
+      [
+        "procedural_bevel",
+        "Score 0.540 < 0.782: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+      ],
+      [
+        "hybrid_layered",
+        "Score 0.516 < 0.782: Composes 1 layers cleanly (shaders=false, non_rect=false, svg=false, texture=false)."
+      ],
+      [
+        "shader",
+        "Score 0.419 < 0.782: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+      ]
+    ]
+  },
+  {
+    "component_id": "toolbar",
+    "selected": "css_style",
+    "rationale": "Component 'toolbar' selected CssStyle (score 0.782): Lightweight declarative surface fill and border styling.",
+    "rejected": [
+      [
+        "procedural_geometry",
+        "Score 0.575 < 0.782: Exact vector polygon / chamfer contour geometry across DPI scales."
+      ],
+      [
+        "procedural_bevel",
+        "Score 0.540 < 0.782: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+      ],
+      [
+        "hybrid_layered",
+        "Score 0.516 < 0.782: Composes 1 layers cleanly (shaders=false, non_rect=false, svg=false, texture=false)."
+      ],
+      [
+        "shader",
+        "Score 0.419 < 0.782: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+      ]
+    ]
+  },
+  {
+    "component_id": "window",
+    "selected": "hybrid_layered",
+    "rationale": "Component 'window' selected HybridLayered (score 0.703): Composes 1 layers cleanly (shaders=true, non_rect=false, svg=false, texture=false).",
+    "rejected": [
+      [
+        "shader",
+        "Score 0.649 < 0.703: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+      ],
+      [
+        "procedural_geometry",
+        "Score 0.575 < 0.703: Exact vector polygon / chamfer contour geometry across DPI scales."
+      ],
+      [
+        "procedural_bevel",
+        "Score 0.540 < 0.703: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+      ],
+      [
+        "css_style",
+        "Score 0.463 < 0.703: Lightweight declarative surface fill and border styling."
+      ]
+    ]
+  },
+  {
+    "component_id": "window_control",
+    "selected": "css_style",
+    "rationale": "Component 'window_control' selected CssStyle (score 0.782): Lightweight declarative surface fill and border styling.",
+    "rejected": [
+      [
+        "procedural_geometry",
+        "Score 0.575 < 0.782: Exact vector polygon / chamfer contour geometry across DPI scales."
+      ],
+      [
+        "procedural_bevel",
+        "Score 0.540 < 0.782: Crisp multi-stop directional edge bevels without bitmap stretch blur."
+      ],
+      [
+        "hybrid_layered",
+        "Score 0.516 < 0.782: Composes 1 layers cleanly (shaders=false, non_rect=false, svg=false, texture=false)."
+      ],
+      [
+        "shader",
+        "Score 0.419 < 0.782: Per-pixel WGSL evaluation for continuous metallic sheen or glow wells."
+      ]
+    ]
+  }
+]

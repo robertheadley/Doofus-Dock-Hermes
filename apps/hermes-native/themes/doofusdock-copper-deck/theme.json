@@ -1,0 +1,1146 @@
+{
+  "format_version": 1,
+  "manifest": {
+    "schema_version": 3,
+    "id": "doofusdock-copper-deck",
+    "metadata": {
+      "name": "doofusdock-copper-deck",
+      "version": "1.0.0",
+      "description": "Compiled from C:\\Users\\orphe\\.gemini\\antigravity\\brain\\a7618982-a7c9-441e-84c1-3a0d22f7e0a8\\scratch\\copper_deck_ref.png (23 components, 22 materials, 3 shaders).",
+      "license": "MIT",
+      "authors": [
+        "DoofusDock Theme Compiler"
+      ],
+      "homepage": null
+    },
+    "tokens": {
+      "color.accent": {
+        "type": "color",
+        "value": "#1CE5D8"
+      },
+      "color.border": {
+        "type": "color",
+        "value": "#C98E62"
+      },
+      "color.chrome.titlebar": {
+        "type": "color",
+        "value": "#1E1B19"
+      },
+      "color.chrome.titlebar_text": {
+        "type": "color",
+        "value": "#F2E6D5"
+      },
+      "color.focus": {
+        "type": "color",
+        "value": "#1CE5D8"
+      },
+      "color.surface.base": {
+        "type": "color",
+        "value": "#16171A"
+      },
+      "color.surface.panel": {
+        "type": "color",
+        "value": "#1F2126"
+      },
+      "color.surface.raised": {
+        "type": "color",
+        "value": "#2C3038"
+      },
+      "color.text.on_accent": {
+        "type": "color",
+        "value": "#0B1A19"
+      },
+      "color.text.primary": {
+        "type": "color",
+        "value": "#F2E6D5"
+      },
+      "metric.corner.radius": {
+        "type": "metric",
+        "value": {
+          "amount": 4.0,
+          "unit": "logical_px"
+        }
+      },
+      "metric.font.caption": {
+        "type": "metric",
+        "value": {
+          "amount": 11.0,
+          "unit": "logical_px"
+        }
+      },
+      "metric.font.chrome": {
+        "type": "metric",
+        "value": {
+          "amount": 14.0,
+          "unit": "logical_px"
+        }
+      },
+      "text.typography.chrome": {
+        "type": "text",
+        "value": "Segoe UI, sans-serif"
+      }
+    },
+    "variants": {
+      "dark": {
+        "label": "doofusdock-copper-deck Dark",
+        "extends": null,
+        "tokens": {
+          "color.accent": {
+            "type": "color",
+            "value": "#1CE5D8"
+          },
+          "color.border": {
+            "type": "color",
+            "value": "#C98E62"
+          },
+          "color.chrome.titlebar": {
+            "type": "color",
+            "value": "#1E1B19"
+          },
+          "color.chrome.titlebar_text": {
+            "type": "color",
+            "value": "#F2E6D5"
+          },
+          "color.focus": {
+            "type": "color",
+            "value": "#1CE5D8"
+          },
+          "color.surface.base": {
+            "type": "color",
+            "value": "#16171A"
+          },
+          "color.surface.panel": {
+            "type": "color",
+            "value": "#1F2126"
+          },
+          "color.surface.raised": {
+            "type": "color",
+            "value": "#2C3038"
+          },
+          "color.text.on_accent": {
+            "type": "color",
+            "value": "#111111"
+          },
+          "color.text.primary": {
+            "type": "color",
+            "value": "#F2E6D5"
+          },
+          "metric.corner.radius": {
+            "type": "metric",
+            "value": {
+              "amount": 4.0,
+              "unit": "logical_px"
+            }
+          }
+        },
+        "components": {}
+      },
+      "high_contrast": {
+        "label": "doofusdock-copper-deck High Contrast",
+        "extends": null,
+        "tokens": {
+          "color.accent": {
+            "type": "color",
+            "value": "#FFFF00"
+          },
+          "color.border": {
+            "type": "color",
+            "value": "#FFFFFF"
+          },
+          "color.chrome.titlebar": {
+            "type": "color",
+            "value": "#FFFF00"
+          },
+          "color.chrome.titlebar_text": {
+            "type": "color",
+            "value": "#000000"
+          },
+          "color.focus": {
+            "type": "color",
+            "value": "#FFFF00"
+          },
+          "color.surface.base": {
+            "type": "color",
+            "value": "#000000"
+          },
+          "color.surface.panel": {
+            "type": "color",
+            "value": "#0A0A0A"
+          },
+          "color.surface.raised": {
+            "type": "color",
+            "value": "#1A1A1A"
+          },
+          "color.text.on_accent": {
+            "type": "color",
+            "value": "#000000"
+          },
+          "color.text.primary": {
+            "type": "color",
+            "value": "#FFFFFF"
+          },
+          "metric.corner.radius": {
+            "type": "metric",
+            "value": {
+              "amount": 4.0,
+              "unit": "logical_px"
+            }
+          }
+        },
+        "components": {}
+      },
+      "light": {
+        "label": "doofusdock-copper-deck Light",
+        "extends": null,
+        "tokens": {
+          "color.accent": {
+            "type": "color",
+            "value": "#1CE5D8"
+          },
+          "color.border": {
+            "type": "color",
+            "value": "#C98E62"
+          },
+          "color.chrome.titlebar": {
+            "type": "color",
+            "value": "#1E1B19"
+          },
+          "color.chrome.titlebar_text": {
+            "type": "color",
+            "value": "#0B1A19"
+          },
+          "color.focus": {
+            "type": "color",
+            "value": "#1CE5D8"
+          },
+          "color.surface.base": {
+            "type": "color",
+            "value": "#16171A"
+          },
+          "color.surface.panel": {
+            "type": "color",
+            "value": "#1F2126"
+          },
+          "color.surface.raised": {
+            "type": "color",
+            "value": "#2C3038"
+          },
+          "color.text.on_accent": {
+            "type": "color",
+            "value": "#0B1A19"
+          },
+          "color.text.primary": {
+            "type": "color",
+            "value": "#F2E6D5"
+          },
+          "metric.corner.radius": {
+            "type": "metric",
+            "value": {
+              "amount": 4.0,
+              "unit": "logical_px"
+            }
+          }
+        },
+        "components": {}
+      }
+    },
+    "components": {
+      "button": {
+        "states": {
+          "hover": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.raised"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": [
+              {
+                "asset_id": "screw-head",
+                "selector": ".glyph-stroke",
+                "property": "stroke",
+                "token": "foreground"
+              }
+            ]
+          },
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": [
+              {
+                "asset_id": "screw-head",
+                "selector": ".glyph-stroke",
+                "property": "stroke",
+                "token": "foreground"
+              }
+            ]
+          },
+          "pressed": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": [
+              {
+                "asset_id": "screw-head",
+                "selector": ".glyph-stroke",
+                "property": "stroke",
+                "token": "foreground"
+              }
+            ]
+          },
+          "selected": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.accent"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.on_accent"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": [
+              {
+                "asset_id": "screw-head",
+                "selector": ".glyph-stroke",
+                "property": "stroke",
+                "token": "foreground"
+              }
+            ]
+          }
+        }
+      },
+      "checkbox": {
+        "states": {
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          },
+          "selected": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.accent"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.on_accent"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          }
+        }
+      },
+      "close_button": {
+        "states": {
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": [
+              {
+                "asset_id": "glyph-close",
+                "selector": ".glyph-stroke",
+                "property": "stroke",
+                "token": "foreground"
+              }
+            ]
+          }
+        }
+      },
+      "display_surface": {
+        "states": {
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          }
+        }
+      },
+      "dropdown": {
+        "states": {
+          "hover": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.raised"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          },
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          },
+          "selected": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.accent"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.on_accent"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          }
+        }
+      },
+      "list_surface": {
+        "states": {
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          },
+          "selected": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.accent"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.on_accent"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          }
+        }
+      },
+      "meter": {
+        "states": {
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          }
+        }
+      },
+      "panel": {
+        "states": {
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": [
+              {
+                "asset_id": "screw-head",
+                "selector": ".glyph-stroke",
+                "property": "stroke",
+                "token": "foreground"
+              }
+            ]
+          }
+        }
+      },
+      "radio": {
+        "states": {
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          },
+          "selected": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.accent"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.on_accent"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          }
+        }
+      },
+      "rotary_dial": {
+        "states": {
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          }
+        }
+      },
+      "scrollbar_track": {
+        "states": {
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          }
+        }
+      },
+      "slider": {
+        "states": {
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          }
+        }
+      },
+      "slider_thumb": {
+        "states": {
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          }
+        }
+      },
+      "slider_track": {
+        "states": {
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          }
+        }
+      },
+      "splitter": {
+        "states": {
+          "hover": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.raised"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          },
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          },
+          "pressed": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          }
+        }
+      },
+      "statusbar": {
+        "states": {
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          }
+        }
+      },
+      "tab": {
+        "states": {
+          "hover": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.raised"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          },
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          },
+          "selected": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.accent"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.on_accent"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          }
+        }
+      },
+      "text_input": {
+        "states": {
+          "focused": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.raised"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          },
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          }
+        }
+      },
+      "titlebar": {
+        "states": {
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          }
+        }
+      },
+      "toolbar": {
+        "states": {
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          }
+        }
+      },
+      "transport_play": {
+        "states": {
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": [
+              {
+                "asset_id": "glyph-play",
+                "selector": ".glyph-stroke",
+                "property": "stroke",
+                "token": "foreground"
+              }
+            ]
+          }
+        }
+      },
+      "window": {
+        "states": {
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": [
+              {
+                "asset_id": "screw-head",
+                "selector": ".glyph-stroke",
+                "property": "stroke",
+                "token": "foreground"
+              }
+            ]
+          }
+        }
+      },
+      "window_control": {
+        "states": {
+          "hover": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.raised"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          },
+          "normal": {
+            "requires": [],
+            "tokens": {
+              "background": {
+                "type": "reference",
+                "value": "color.surface.panel"
+              },
+              "foreground": {
+                "type": "reference",
+                "value": "color.text.primary"
+              }
+            },
+            "fallback": null,
+            "svg_bindings": []
+          }
+        }
+      }
+    },
+    "parameters": {
+      "corner_radius": {
+        "kind": "metric",
+        "default": 4.0,
+        "minimum": 0.0,
+        "maximum": 24.0,
+        "step": 1.0,
+        "unit": "logical_px",
+        "target_token": "metric.corner.radius"
+      }
+    },
+    "assets": [
+      {
+        "id": "brushed-charcoal-tile",
+        "path": "assets/brushed-charcoal-tile.png",
+        "format": "png",
+        "source_width": 128,
+        "source_height": 128,
+        "scale": 1.0,
+        "transparency": "alpha",
+        "color_key": null,
+        "nine_slice": null,
+        "edge_tiling": "tile",
+        "center_tiling": "tile",
+        "provenance": {
+          "kind": "generated_assets",
+          "tool": "doofus-theme-compiler",
+          "prompt": null,
+          "inputs": {
+            "asset_sha256": "86cfcbac24f46ef6e7b0a3dfac3405a69a8c54598509db8b765ab5860d2d5dca",
+            "source_license": "unspecified-local-reference",
+            "source_sha256": "cf4f53e1afd2bdd35f66e94f6c9a8f597ce992cdd66f7d70a85511a47a8ae4ce"
+          }
+        }
+      },
+      {
+        "id": "copper-bevel-tile",
+        "path": "assets/copper-bevel-tile.png",
+        "format": "png",
+        "source_width": 24,
+        "source_height": 24,
+        "scale": 1.0,
+        "transparency": "alpha",
+        "color_key": null,
+        "nine_slice": {
+          "left": 4,
+          "top": 4,
+          "right": 4,
+          "bottom": 4
+        },
+        "edge_tiling": "stretch",
+        "center_tiling": "stretch",
+        "provenance": {
+          "kind": "generated_assets",
+          "tool": "doofus-theme-compiler",
+          "prompt": null,
+          "inputs": {
+            "asset_sha256": "d7709c91acb7ff31954f5663594540788577f3bdcc25a70513e3079ccd645b26",
+            "source_license": "unspecified-local-reference",
+            "source_sha256": "cf4f53e1afd2bdd35f66e94f6c9a8f597ce992cdd66f7d70a85511a47a8ae4ce"
+          }
+        }
+      },
+      {
+        "id": "screw-head",
+        "path": "assets/screw-head.svg",
+        "format": "svg",
+        "source_width": 16,
+        "source_height": 16,
+        "scale": 1.0,
+        "transparency": "alpha",
+        "color_key": null,
+        "nine_slice": null,
+        "edge_tiling": "stretch",
+        "center_tiling": "stretch",
+        "provenance": {
+          "kind": "generated_assets",
+          "tool": "doofus-theme-compiler",
+          "prompt": null,
+          "inputs": {
+            "asset_sha256": "8782d87dd3e992e8128d255db4af5bc077e0e36e3244283c2e1b0c03375e35b3",
+            "source_license": "unspecified-local-reference",
+            "source_sha256": "cf4f53e1afd2bdd35f66e94f6c9a8f597ce992cdd66f7d70a85511a47a8ae4ce"
+          }
+        }
+      },
+      {
+        "id": "glyph-close",
+        "path": "assets/glyph-close.svg",
+        "format": "svg",
+        "source_width": 12,
+        "source_height": 12,
+        "scale": 1.0,
+        "transparency": "alpha",
+        "color_key": null,
+        "nine_slice": null,
+        "edge_tiling": "stretch",
+        "center_tiling": "stretch",
+        "provenance": {
+          "kind": "generated_assets",
+          "tool": "doofus-theme-compiler",
+          "prompt": null,
+          "inputs": {
+            "asset_sha256": "138feb0368a70f61ca9d6b172ca80be9d88b08d0221b47cfbea2d18337eb633c",
+            "source_license": "unspecified-local-reference",
+            "source_sha256": "cf4f53e1afd2bdd35f66e94f6c9a8f597ce992cdd66f7d70a85511a47a8ae4ce"
+          }
+        }
+      },
+      {
+        "id": "glyph-check",
+        "path": "assets/glyph-check.svg",
+        "format": "svg",
+        "source_width": 12,
+        "source_height": 12,
+        "scale": 1.0,
+        "transparency": "alpha",
+        "color_key": null,
+        "nine_slice": null,
+        "edge_tiling": "stretch",
+        "center_tiling": "stretch",
+        "provenance": {
+          "kind": "generated_assets",
+          "tool": "doofus-theme-compiler",
+          "prompt": null,
+          "inputs": {
+            "asset_sha256": "d80a99782a33c63b95484d2aa43ffb16850f7158dc8f5e557bd36fbb8bc065c3",
+            "source_license": "unspecified-local-reference",
+            "source_sha256": "cf4f53e1afd2bdd35f66e94f6c9a8f597ce992cdd66f7d70a85511a47a8ae4ce"
+          }
+        }
+      },
+      {
+        "id": "glyph-play",
+        "path": "assets/glyph-play.svg",
+        "format": "svg",
+        "source_width": 12,
+        "source_height": 12,
+        "scale": 1.0,
+        "transparency": "alpha",
+        "color_key": null,
+        "nine_slice": null,
+        "edge_tiling": "stretch",
+        "center_tiling": "stretch",
+        "provenance": {
+          "kind": "generated_assets",
+          "tool": "doofus-theme-compiler",
+          "prompt": null,
+          "inputs": {
+            "asset_sha256": "5f989b8e42d760ffdddc0536c3aa377db803d9c1f0a2a241658f3b9bcb408588",
+            "source_license": "unspecified-local-reference",
+            "source_sha256": "cf4f53e1afd2bdd35f66e94f6c9a8f597ce992cdd66f7d70a85511a47a8ae4ce"
+          }
+        }
+      }
+    ],
+    "dependencies": [],
+    "contrast_pairs": [
+      {
+        "id": "primary-text-panel",
+        "foreground": "color.text.primary",
+        "background": "color.surface.panel",
+        "target": "normal_text_aa",
+        "component": null,
+        "state": null
+      },
+      {
+        "id": "accent-text",
+        "foreground": "color.text.on_accent",
+        "background": "color.accent",
+        "target": "normal_text_aa",
+        "component": null,
+        "state": null
+      },
+      {
+        "id": "focus-boundary-panel",
+        "foreground": "color.focus",
+        "background": "color.surface.panel",
+        "target": "non_text_aa",
+        "component": null,
+        "state": null
+      }
+    ],
+    "provenance": {
+      "kind": "generated_assets",
+      "source": "C:\\Users\\orphe\\.gemini\\antigravity\\brain\\a7618982-a7c9-441e-84c1-3a0d22f7e0a8\\scratch\\copper_deck_ref.png",
+      "generator": "doofusdock-core::theme_compile",
+      "prompt": null,
+      "inputs": {
+        "source_sha256": "cf4f53e1afd2bdd35f66e94f6c9a8f597ce992cdd66f7d70a85511a47a8ae4ce"
+      }
+    }
+  },
+  "checksum": "fnv1a64:d3bab2073e417e84"
+}

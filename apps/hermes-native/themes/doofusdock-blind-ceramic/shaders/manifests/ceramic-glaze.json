@@ -1,0 +1,20 @@
+{
+  "id": "ceramic-glaze",
+  "version": "1.0.0",
+  "language": "wgsl",
+  "entry_points": {
+    "vertex": "vs_main",
+    "fragment": "fs_main"
+  },
+  "required_capabilities": [
+    "render.shader.naga_eval"
+  ],
+  "uniforms": {
+    "grain_depth": {
+      "type": "f32",
+      "default": 0.04
+    }
+  },
+  "fallback_color": "#FAF7F1",
+  "source_sha256": "03a5d0739f3293cd84c0511d4bed36e7f2c2e872f0526fa101dc203b58deb7c5"
+}

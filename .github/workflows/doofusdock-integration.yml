@@ -1,0 +1,165 @@
+name: DoofusDock integration
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 14 * * *"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: doofusdock-integration-main
+  cancel-in-progress: false
+
+jobs:
+  audit-and-prepare:
+    runs-on: windows-latest
+    steps:
+      - name: Check out Hermes
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Check out current DoofusDock main
+        uses: actions/checkout@v4
+        with:
+          repository: robertheadley/doofusdock
+          ref: main
+          path: .doofusdock-upstream
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Audit consumed revision and vendor overlays
+        id: audit
+        shell: pwsh
+        run: |
+          python apps/hermes-native/tools/doofusdock_sync.py `
+            --repo . `
+            --upstream-repo .doofusdock-upstream `
+            --upstream-ref HEAD `
+            --output apps/hermes-native/docs/integration/doofusdock-status.json
+          if ($LASTEXITCODE -notin @(0, 2)) { exit $LASTEXITCODE }
+          $report = Get-Content apps/hermes-native/docs/integration/doofusdock-status.json -Raw | ConvertFrom-Json
+          "update_available=$($report.update_available.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          "upstream_revision=$($report.upstream.available_revision)" >> $env:GITHUB_OUTPUT
+          if ($report.vendor.PSObject.Properties | Where-Object { $_.Value.mismatches.Count -gt 0 -or -not $_.Value.matches_pin }) {
+            throw "DoofusDock vendor drift detected; review the uploaded status artifact before integration."
+          }
+          if ($report.lockfiles.PSObject.Properties | Where-Object { -not $_.Value.matches_pin }) {
+            throw "A Cargo.lock DoofusDock revision does not match the manifest pin."
+          }
+
+      - name: Prepare isolated vendor refresh
+        if: steps.audit.outputs.update_available == 'true'
+        id: prepare
+        shell: pwsh
+        run: |
+          python apps/hermes-native/tools/doofusdock_sync.py `
+            --repo . `
+            --upstream-repo .doofusdock-upstream `
+            --upstream-ref HEAD `
+            --prepare-update
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Refresh Cargo lockfiles
+        if: steps.audit.outputs.update_available == 'true'
+        shell: pwsh
+        run: |
+          cargo check --workspace --all-targets --features agent-automation
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo check --manifest-path apps/hermes-native-rev1/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo check --manifest-path apps/hermes-native/vendor/doofusdock-core/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo check --manifest-path apps/hermes-native/vendor/doofusdock-presentation/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo check --manifest-path apps/hermes-native/vendor/doofusdock-render-egui/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo check --manifest-path apps/hermes-native/vendor/doofus-ucm/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run DoofusDock sync audit tests
+        shell: pwsh
+        run: python -m unittest apps.hermes-native.tools.test_doofusdock_sync -v
+
+      - name: Validate Rust formatting
+        if: steps.audit.outputs.update_available == 'true'
+        shell: pwsh
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy
+        if: steps.audit.outputs.update_available == 'true'
+        shell: pwsh
+        run: cargo clippy --workspace --all-targets --features agent-automation --locked
+
+      - name: Run Hermes native integration and acceptance tests
+        if: steps.audit.outputs.update_available == 'true'
+        shell: pwsh
+        run: cargo test --workspace --all-targets --features agent-automation --locked -- --test-threads=1
+
+      - name: Verify refreshed pin and vendor sources
+        if: steps.audit.outputs.update_available == 'true'
+        shell: pwsh
+        run: |
+          python apps/hermes-native/tools/doofusdock_sync.py `
+            --repo . `
+            --upstream-repo .doofusdock-upstream `
+            --upstream-ref HEAD `
+            --fail-on-update `
+            --output apps/hermes-native/docs/integration/doofusdock-status.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run vendored DoofusDock and UCM contract suites
+        if: steps.audit.outputs.update_available == 'true'
+        shell: pwsh
+        run: |
+          cargo test --manifest-path apps/hermes-native/vendor/doofusdock-core/Cargo.toml --locked --all-targets
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --manifest-path apps/hermes-native/vendor/doofusdock-presentation/Cargo.toml --locked --all-targets
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --manifest-path apps/hermes-native/vendor/doofusdock-render-egui/Cargo.toml --locked --lib
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --manifest-path apps/hermes-native/vendor/doofus-ucm/Cargo.toml --locked --all-targets
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Publish status artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: doofusdock-integration-${{ steps.audit.outputs.upstream_revision }}
+          path: apps/hermes-native/docs/integration/doofusdock-status.json
+          if-no-files-found: warn
+
+      - name: Open or update validated integration pull request
+        if: steps.audit.outputs.update_available == 'true' && success()
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: codex/doofusdock-sync
+          delete-branch: false
+          title: "build: integrate DoofusDock ${{ steps.audit.outputs.upstream_revision }}"
+          commit-message: "build: refresh pinned DoofusDock integration"
+          body: |
+            Automated, isolated DoofusDock integration candidate.
+
+            - Upstream revision: `${{ steps.audit.outputs.upstream_revision }}`
+            - Hermes pins and vendored sources refreshed with three-way preservation of declared Hermes overlays.
+            - Cargo lockfiles refreshed during dependency resolution; acceptance checks then use `--locked`.
+            - Formatting, Clippy, and Hermes workspace tests must pass before this PR is created.
+            - A conflicting or undeclared vendor edit rejects the candidate; no files are overwritten in that case.
+
+            Review the attached `doofusdock-status.json` workflow artifact for the capability crosswalk and source evidence.
+          add-paths: |
+            Cargo.toml
+            Cargo.lock
+            apps/hermes-native/Cargo.toml
+            apps/hermes-native-rev1/Cargo.toml
+            apps/hermes-native-rev1/Cargo.lock
+            apps/hermes-native/vendor/**
+            apps/hermes-native/docs/integration/**

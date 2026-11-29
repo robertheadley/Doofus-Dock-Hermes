@@ -1,0 +1,20 @@
+{
+  "id": "brushed-gunmetal",
+  "version": "1.0.0",
+  "language": "wgsl",
+  "entry_points": {
+    "vertex": "vs_main",
+    "fragment": "fs_main"
+  },
+  "required_capabilities": [
+    "render.shader.naga_eval"
+  ],
+  "uniforms": {
+    "grain_depth": {
+      "type": "f32",
+      "default": 0.12
+    }
+  },
+  "fallback_color": "#1E2025",
+  "source_sha256": "e588912a394f29eba69360419218aace84252b042029d2ed165ec9ff703438ad"
+}

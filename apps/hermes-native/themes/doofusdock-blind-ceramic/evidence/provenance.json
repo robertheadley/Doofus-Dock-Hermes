@@ -1,0 +1,27 @@
+[
+  {
+    "artifact": "doofusdock-blind-ceramic",
+    "digest": {
+      "sha256": "eda4a0df0bf940aab8b9eb4c47b70c303775f54b0af0b63b3353981ae77f46a6"
+    },
+    "origin_kind": "derived",
+    "source_uri": "themes/doofusdock-blind-ceramic/evidence/blind-reference.png",
+    "license": "unspecified-local-reference",
+    "generator": "doofus-theme-compiler",
+    "transformations": [
+      {
+        "tool": "doofus-theme-compiler",
+        "version": "0.2.0",
+        "operation": "compile_from_design_spec_with_reference",
+        "input_sha256": "eda4a0df0bf940aab8b9eb4c47b70c303775f54b0af0b63b3353981ae77f46a6",
+        "output_sha256": "34954ec40f4e7a6d1283c9cc75866ed93f723eacfc5d060287eea6ff2d603cc6"
+      }
+    ],
+    "external_provenance": {},
+    "inputs": {
+      "components": "18",
+      "mode": "Hybrid",
+      "shaders": "2"
+    }
+  }
+]

@@ -8,12 +8,15 @@ description = "Toolkit-independent docking model and transaction engine"
 repository = "https://github.com/robertheadley/doofusdock"
 
 [package.metadata.doofusdock-vendor]
-source_revision = "f23ed02a99c7f8c57f83164d98feadb17cc4ed87"
+source_revision = "4fa1f747fa35a09a7a47718b227e41816161b9ef"
 local_changes = "Hermes group-minimize acceptance test"
 
 [dependencies]
+doofus-ucm = { path = "../doofus-ucm", version = "0.2.0" }
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
 serde_repr = "0.1"
 roxmltree = "0.21.2"
 fs4 = { version = "1", features = ["sync"] }
+
+[workspace]

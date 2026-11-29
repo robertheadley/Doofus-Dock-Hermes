@@ -344,6 +344,203 @@ impl WgpuShaderBackend {
         )
         .await
     }
+
+    /// Compile and execute a standalone `@fragment` WGSL procedural shader offscreen
+    /// on this `WgpuShaderBackend` device and read back `width * height` RGBA8 pixels.
+    pub fn render_procedural_surface(
+        &self,
+        wgsl_source: &str,
+        width: u32,
+        height: u32,
+    ) -> Result<Vec<[u8; 4]>, WgpuShaderError> {
+        if width == 0 || height == 0 || width > 256 || height > 256 {
+            return Err(WgpuShaderError::Pipeline(
+                "Procedural shader surface dimensions must be 1..=256.".into(),
+            ));
+        }
+
+        let vertex = compile_stage(
+            WgpuShaderSource::Wgsl {
+                source: BUILTIN_FULLSCREEN_VERTEX_WGSL,
+                entry_point: "vs_main",
+            },
+            WgpuPipelineStage::Vertex,
+        )?;
+        let fragment = compile_stage(
+            WgpuShaderSource::Wgsl {
+                source: wgsl_source,
+                entry_point: "fs_main",
+            },
+            WgpuPipelineStage::Fragment,
+        )?;
+
+        self.device.push_error_scope(wgpu::ErrorFilter::Validation);
+        let vertex_module = self
+            .device
+            .create_shader_module(wgpu::ShaderModuleDescriptor {
+                label: Some("DoofusDock procedural surface vertex"),
+                source: wgpu::ShaderSource::SpirV(Cow::Owned(vertex.words)),
+            });
+        let fragment_module = self
+            .device
+            .create_shader_module(wgpu::ShaderModuleDescriptor {
+                label: Some("DoofusDock procedural surface fragment"),
+                source: wgpu::ShaderSource::SpirV(Cow::Owned(fragment.words)),
+            });
+        let layout = self
+            .device
+            .create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+                label: Some("DoofusDock procedural surface layout"),
+                bind_group_layouts: &[],
+                push_constant_ranges: &[],
+            });
+        let target_format = wgpu::TextureFormat::Rgba8Unorm;
+        let color_targets = [Some(wgpu::ColorTargetState {
+            format: target_format,
+            blend: None,
+            write_mask: wgpu::ColorWrites::ALL,
+        })];
+        let pipeline = self
+            .device
+            .create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+                label: Some("DoofusDock procedural surface pipeline"),
+                layout: Some(&layout),
+                vertex: wgpu::VertexState {
+                    module: &vertex_module,
+                    entry_point: Some(&vertex.entry_point),
+                    compilation_options: Default::default(),
+                    buffers: &[],
+                },
+                primitive: wgpu::PrimitiveState::default(),
+                depth_stencil: None,
+                multisample: wgpu::MultisampleState::default(),
+                fragment: Some(wgpu::FragmentState {
+                    module: &fragment_module,
+                    entry_point: Some(&fragment.entry_point),
+                    compilation_options: Default::default(),
+                    targets: &color_targets,
+                }),
+                multiview: None,
+                cache: None,
+            });
+        if let Some(err) = poll_error_scope(&self.device) {
+            return Err(WgpuShaderError::Pipeline(err));
+        }
+
+        let target = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("DoofusDock procedural surface target"),
+            size: wgpu::Extent3d {
+                width,
+                height,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: target_format,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+            view_formats: &[],
+        });
+        let target_view = target.create_view(&wgpu::TextureViewDescriptor::default());
+        let align = wgpu::COPY_BYTES_PER_ROW_ALIGNMENT;
+        let raw_bytes_per_row = width * 4;
+        let padded_bytes_per_row = raw_bytes_per_row.div_ceil(align) * align;
+        let staging = self.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("DoofusDock procedural surface readback"),
+            size: u64::from(padded_bytes_per_row * height),
+            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+            mapped_at_creation: false,
+        });
+
+        let mut encoder = self
+            .device
+            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("DoofusDock procedural surface pass"),
+            });
+        {
+            let color_attachments = [Some(wgpu::RenderPassColorAttachment {
+                view: &target_view,
+                resolve_target: None,
+                ops: wgpu::Operations {
+                    load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
+                    store: wgpu::StoreOp::Store,
+                },
+            })];
+            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("DoofusDock procedural surface draw"),
+                color_attachments: &color_attachments,
+                depth_stencil_attachment: None,
+                timestamp_writes: None,
+                occlusion_query_set: None,
+            });
+            pass.set_pipeline(&pipeline);
+            pass.draw(0..3, 0..1);
+        }
+        encoder.copy_texture_to_buffer(
+            wgpu::TexelCopyTextureInfo {
+                texture: &target,
+                mip_level: 0,
+                origin: wgpu::Origin3d::ZERO,
+                aspect: wgpu::TextureAspect::All,
+            },
+            wgpu::TexelCopyBufferInfo {
+                buffer: &staging,
+                layout: wgpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(padded_bytes_per_row),
+                    rows_per_image: Some(height),
+                },
+            },
+            wgpu::Extent3d {
+                width,
+                height,
+                depth_or_array_layers: 1,
+            },
+        );
+        self.queue.submit([encoder.finish()]);
+
+        let slice = staging.slice(..);
+        let (tx, rx) = std::sync::mpsc::channel();
+        slice.map_async(wgpu::MapMode::Read, move |res| {
+            let _ = tx.send(res);
+        });
+        self.device
+            .poll(wgpu::PollType::Wait)
+            .map_err(|e| WgpuShaderError::Device(format!("Device poll failed: {e:?}")))?;
+        rx.recv()
+            .map_err(|e| WgpuShaderError::Device(format!("Readback channel failed: {e}")))?
+            .map_err(|e| WgpuShaderError::Device(format!("Buffer map failed: {e}")))?;
+
+        let mapped = slice.get_mapped_range();
+        let mut pixels = Vec::with_capacity((width * height) as usize);
+        for y in 0..height as usize {
+            for x in 0..width as usize {
+                let off = y * padded_bytes_per_row as usize + x * 4;
+                pixels.push([
+                    mapped[off],
+                    mapped[off + 1],
+                    mapped[off + 2],
+                    mapped[off + 3],
+                ]);
+            }
+        }
+        drop(mapped);
+        staging.unmap();
+        Ok(pixels)
+    }
+}
+
+fn poll_error_scope(device: &wgpu::Device) -> Option<String> {
+    let fut = device.pop_error_scope();
+    // Synchronous noop waker works because `pop_error_scope` resolves immediately after `poll(Wait)` or when queue drains; fall back safely if pending.
+    let _ = device.poll(wgpu::PollType::Poll);
+    let waker = std::task::Waker::noop();
+    let mut cx = std::task::Context::from_waker(waker);
+    let mut pinned = std::pin::pin!(fut);
+    match std::future::Future::poll(pinned.as_mut(), &mut cx) {
+        std::task::Poll::Ready(Some(err)) => Some(err.to_string()),
+        _ => None,
+    }
 }
 
 /// Binding contract for fullscreen shader sources: group 0, binding 0 is a

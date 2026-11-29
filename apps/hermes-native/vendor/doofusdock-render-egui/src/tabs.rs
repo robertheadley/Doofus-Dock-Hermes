@@ -42,9 +42,9 @@ pub struct TabStripResponse {
     pub visible_bounds: Vec<(usize, Rect)>,
 }
 
-/// Paint a bounded, keyboard-navigable tab strip. Overflow is exposed through
-/// previous/next controls; only visible tabs receive widgets each frame.
-pub fn tab_strip(
+/// Paint a bounded, keyboard-navigable tab strip with optional compiled `ThemeIr` rendering.
+#[allow(clippy::too_many_arguments)]
+pub fn tab_strip_with_compiled_theme(
     ui: &mut Ui,
     id: Id,
     rect: Rect,
@@ -52,6 +52,7 @@ pub fn tab_strip(
     selected_index: usize,
     state: &mut TabStripState,
     style: &PanelChromeStyle,
+    compiled: Option<&mut crate::compiled_theme::CompiledThemeResources>,
 ) -> TabStripResponse {
     let mut pin_toggle = None;
     let mut context_menu = |ui: &mut Ui, index: usize, item: TabStripItem<'_>| {
@@ -63,7 +64,7 @@ pub fn tab_strip(
             ui.close();
         }
     };
-    let mut response = tab_strip_with_context_menu(
+    let mut response = tab_strip_with_context_menu_and_theme(
         ui,
         id,
         rect,
@@ -71,10 +72,25 @@ pub fn tab_strip(
         selected_index,
         state,
         style,
+        compiled,
         &mut context_menu,
     );
     response.pin_toggle = pin_toggle;
     response
+}
+
+/// Paint a bounded, keyboard-navigable tab strip. Overflow is exposed through
+/// previous/next controls; only visible tabs receive widgets each frame.
+pub fn tab_strip(
+    ui: &mut Ui,
+    id: Id,
+    rect: Rect,
+    items: &[TabStripItem<'_>],
+    selected_index: usize,
+    state: &mut TabStripState,
+    style: &PanelChromeStyle,
+) -> TabStripResponse {
+    tab_strip_with_compiled_theme(ui, id, rect, items, selected_index, state, style, None)
 }
 
 /// Paint a tab strip while letting the host provide additional context actions.
@@ -88,10 +104,47 @@ pub fn tab_strip_with_context_menu(
     selected_index: usize,
     state: &mut TabStripState,
     style: &PanelChromeStyle,
+    context_menu: impl FnMut(&mut Ui, usize, TabStripItem<'_>),
+) -> TabStripResponse {
+    tab_strip_with_context_menu_and_theme(
+        ui,
+        id,
+        rect,
+        items,
+        selected_index,
+        state,
+        style,
+        None,
+        context_menu,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn tab_strip_with_context_menu_and_theme(
+    ui: &mut Ui,
+    id: Id,
+    rect: Rect,
+    items: &[TabStripItem<'_>],
+    selected_index: usize,
+    state: &mut TabStripState,
+    style: &PanelChromeStyle,
+    mut compiled: Option<&mut crate::compiled_theme::CompiledThemeResources>,
     mut context_menu: impl FnMut(&mut Ui, usize, TabStripItem<'_>),
 ) -> TabStripResponse {
-    ui.painter()
-        .rect_filled(rect, style.corner_radius, style.control);
+    if let Some(res) = compiled.as_deref_mut()
+        && res.has_component("titlebar")
+    {
+        let _ = crate::compiled_theme::paint_compiled_component_with_resources(
+            ui.painter(),
+            rect,
+            res,
+            "titlebar",
+            None,
+        );
+    } else {
+        ui.painter()
+            .rect_filled(rect, style.corner_radius, style.control);
+    }
     let mut output = TabStripResponse::default();
     let order = if state.query.trim().is_empty() && !items.iter().any(|item| item.pinned) {
         TabOrder::Canonical(items.len())
@@ -194,26 +247,90 @@ pub fn tab_strip_with_context_menu(
             )
         });
         response.context_menu(|ui| context_menu(ui, index, item));
-        ui.painter().rect_filled(
-            tab_rect,
-            style.corner_radius,
-            if selected || item.multi_selected {
-                style.control_hover
-            } else if response.hovered() {
-                style.focus
+        let painted_compiled_tab = if let Some(res) = compiled.as_deref_mut() {
+            if res.has_component("tab") {
+                let tab_state = if selected || item.multi_selected {
+                    Some("selected")
+                } else if response.hovered() {
+                    Some("hover")
+                } else {
+                    None
+                };
+                let tab_comp_ctx = crate::compiled_theme::ComponentCompositionContext {
+                    exposed_edges: crate::topology::VisibleEdges {
+                        top: true,
+                        right: true,
+                        bottom: false,
+                        left: true,
+                    },
+                    exposed_corners: crate::topology::VisibleCorners {
+                        top_left: true,
+                        top_right: true,
+                        bottom_right: false,
+                        bottom_left: false,
+                    },
+                    elevation: if selected || item.multi_selected {
+                        doofusdock_core::SurfaceElevation::Raised
+                    } else {
+                        doofusdock_core::SurfaceElevation::Base
+                    },
+                    emphasis: if selected || item.multi_selected || response.hovered() {
+                        doofusdock_core::VisualEmphasis::Prominent
+                    } else {
+                        doofusdock_core::VisualEmphasis::Quiet
+                    },
+                    parent_owns_frame: false,
+                    clip_to_bounds: true,
+                };
+                let ok = crate::compiled_theme::paint_compiled_component_in_context(
+                    ui.painter(),
+                    tab_rect,
+                    res,
+                    "tab",
+                    tab_state,
+                    &tab_comp_ctx,
+                )
+                .is_ok();
+                if ok {
+                    res.coverage.record_themed("tab");
+                } else {
+                    res.coverage.record_unthemed("tab");
+                }
+                ok
             } else {
-                style.control
-            },
-        );
-        if selected || item.multi_selected {
-            ui.painter().rect_stroke(
+                res.coverage.record_unthemed("tab");
+                false
+            }
+        } else {
+            false
+        };
+        if !painted_compiled_tab {
+            ui.painter().rect_filled(
                 tab_rect,
                 style.corner_radius,
-                Stroke::new(1.0, style.control_border),
-                StrokeKind::Inside,
+                if selected || item.multi_selected {
+                    style.control_hover
+                } else if response.hovered() {
+                    style.focus
+                } else {
+                    style.control
+                },
             );
+            if selected || item.multi_selected {
+                ui.painter().rect_stroke(
+                    tab_rect,
+                    style.corner_radius,
+                    Stroke::new(1.0, style.control_border),
+                    StrokeKind::Inside,
+                );
+            }
         }
 
+        let tab_fg = if selected || item.multi_selected {
+            style.control_text
+        } else {
+            style.title
+        };
         let close_width = if item.closable { 18.0 } else { 0.0 };
         let label_left = tab_rect.min.x + 6.0;
         if let Some(icon) = item.icon {
@@ -222,7 +339,7 @@ pub fn tab_strip_with_context_menu(
                 Align2::LEFT_CENTER,
                 icon,
                 style.font.clone(),
-                style.title,
+                tab_fg,
             );
         }
         let icon_width = item.icon.map_or(0.0, |_| 16.0);
@@ -239,7 +356,7 @@ pub fn tab_strip_with_context_menu(
             Align2::LEFT_CENTER,
             item.title,
             style.font.clone(),
-            style.title,
+            tab_fg,
         );
         if item.pinned {
             ui.painter().line_segment(

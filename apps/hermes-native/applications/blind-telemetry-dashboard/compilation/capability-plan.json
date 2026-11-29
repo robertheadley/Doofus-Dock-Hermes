@@ -1,0 +1,81 @@
+{
+  "app_id": "blind-telemetry-dashboard",
+  "target_toolkit": "egui",
+  "resolutions": [
+    {
+      "requirement_id": "req.files.explorer",
+      "status": "exact_match",
+      "matched_capability_ids": [
+        "files.workspace.explorer"
+      ],
+      "compatibility_score": 0.95,
+      "rationale": "Matched 'files.workspace.explorer' (Bounded Read-Only Workspace Directory Explorer) at compatibility score 0.95.",
+      "missing_tags": []
+    },
+    {
+      "requirement_id": "req.telemetry.host",
+      "status": "exact_match",
+      "matched_capability_ids": [
+        "telemetry.host.metrics"
+      ],
+      "selected_algorithm": {
+        "algorithm_id": "sampler.bounded_ring_ema",
+        "capability_id": "telemetry.host.metrics",
+        "estimated_cost": 0.15,
+        "deterministic": true,
+        "streaming_safe": true,
+        "rationale": "Selected deterministic streaming algorithm 'sampler.bounded_ring_ema' for 'telemetry.host'."
+      },
+      "compatibility_score": 0.95,
+      "rationale": "Matched 'telemetry.host.metrics' (Process & System CPU / Memory Telemetry) at compatibility score 0.95.",
+      "missing_tags": []
+    },
+    {
+      "requirement_id": "req.theme.runtime",
+      "status": "exact_match",
+      "matched_capability_ids": [
+        "theme.runtime.switcher"
+      ],
+      "compatibility_score": 0.95,
+      "rationale": "Matched 'theme.runtime.switcher' (Atomic Compiled Theme Package & Accent Switcher) at compatibility score 0.95.",
+      "missing_tags": []
+    }
+  ],
+  "ordered_steps": [
+    {
+      "step_index": 0,
+      "capability_id": "files.workspace.explorer",
+      "depends_on": [],
+      "implementation": {
+        "toolkit": "egui",
+        "provider": "doofusdock-demo",
+        "symbol": "host::WorkspaceExplorer",
+        "deterministic": true
+      }
+    },
+    {
+      "step_index": 1,
+      "capability_id": "telemetry.host.metrics",
+      "depends_on": [],
+      "implementation": {
+        "toolkit": "egui",
+        "provider": "doofusdock-demo",
+        "symbol": "telemetry::HostSampler",
+        "deterministic": true
+      }
+    },
+    {
+      "step_index": 2,
+      "capability_id": "theme.runtime.switcher",
+      "depends_on": [],
+      "implementation": {
+        "toolkit": "egui",
+        "provider": "doofusdock-demo",
+        "symbol": "Demo::activate_theme",
+        "deterministic": true
+      }
+    }
+  ],
+  "unresolved_gaps": [],
+  "restricted_requirements": []
+}

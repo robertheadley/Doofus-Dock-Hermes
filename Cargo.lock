@@ -1191,9 +1191,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "doofus-ucm"
+version = "0.2.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "doofusdock-core"
 version = "0.2.0"
 dependencies = [
+ "doofus-ucm",
  "fs4",
  "roxmltree 0.21.2",
  "serde",
@@ -1204,7 +1213,7 @@ dependencies = [
 [[package]]
 name = "doofusdock-host-egui"
 version = "0.2.0"
-source = "git+https://github.com/robertheadley/doofusdock?rev=f23ed02a99c7f8c57f83164d98feadb17cc4ed87#f23ed02a99c7f8c57f83164d98feadb17cc4ed87"
+source = "git+https://github.com/robertheadley/doofusdock?rev=4fa1f747fa35a09a7a47718b227e41816161b9ef#4fa1f747fa35a09a7a47718b227e41816161b9ef"
 dependencies = [
  "doofusdock-core",
  "egui",
@@ -1227,6 +1236,7 @@ name = "doofusdock-render-egui"
 version = "0.2.0"
 dependencies = [
  "accesskit",
+ "doofus-ucm",
  "doofusdock-core",
  "doofusdock-presentation",
  "egui",

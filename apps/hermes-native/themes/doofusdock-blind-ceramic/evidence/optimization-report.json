@@ -1,0 +1,2754 @@
+[
+  {
+    "component_id": "button",
+    "initial_fidelity": 0.583549940665464,
+    "final_fidelity": 0.6067554487529665,
+    "improvement": 0.023205508087502547,
+    "evaluations": 16,
+    "accepted_steps": 2,
+    "initial_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.3218323586744639,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.12816764132553607,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "silhouette_shape_mismatch",
+        "severity": 0.18918593448940269,
+        "metric_name": "silhouette_fidelity",
+        "actual_score": 0.5608140655105973,
+        "target_score": 0.75,
+        "suggested_parameter": "chamfer_px / corner_radius_px",
+        "detail": "Component foreground silhouette deviates from reference crop shape."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.17749903883121787,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.5725009611687821,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.1431420236699874,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.5568579763300125,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      }
+    ],
+    "final_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.3324096385542169,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.11759036144578314,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.16934352172241418,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.5806564782775858,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "silhouette_shape_mismatch",
+        "severity": 0.15112386417981827,
+        "metric_name": "silhouette_fidelity",
+        "actual_score": 0.5988761358201817,
+        "target_score": 0.75,
+        "suggested_parameter": "chamfer_px / corner_radius_px",
+        "detail": "Component foreground silhouette deviates from reference crop shape."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.1496882553133586,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.5503117446866413,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      }
+    ],
+    "history": [
+      {
+        "evaluation": 2,
+        "parameter": "button.layers[0].stroke.width_px",
+        "previous_value": 1.5,
+        "candidate_value": 0.75,
+        "previous_fidelity": 0.583549940665464,
+        "candidate_fidelity": 0.5636073358132341,
+        "accepted": false
+      },
+      {
+        "evaluation": 3,
+        "parameter": "button.layers[0].stroke.width_px",
+        "previous_value": 1.5,
+        "candidate_value": 2.25,
+        "previous_fidelity": 0.583549940665464,
+        "candidate_fidelity": 0.569262037522625,
+        "accepted": false
+      },
+      {
+        "evaluation": 4,
+        "parameter": "button.layers[0].stroke.width_px",
+        "previous_value": 1.5,
+        "candidate_value": 1.25,
+        "previous_fidelity": 0.583549940665464,
+        "candidate_fidelity": 0.5747986455703847,
+        "accepted": false
+      },
+      {
+        "evaluation": 5,
+        "parameter": "button.layers[0].stroke.width_px",
+        "previous_value": 1.5,
+        "candidate_value": 1.75,
+        "previous_fidelity": 0.583549940665464,
+        "candidate_fidelity": 0.583805538782254,
+        "accepted": false
+      },
+      {
+        "evaluation": 6,
+        "parameter": "button.layers[0].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 3.0,
+        "previous_fidelity": 0.583549940665464,
+        "candidate_fidelity": 0.600993193473847,
+        "accepted": true
+      },
+      {
+        "evaluation": 7,
+        "parameter": "button.layers[0].corner_radius_px",
+        "previous_value": 3.0,
+        "candidate_value": 2.0,
+        "previous_fidelity": 0.600993193473847,
+        "candidate_fidelity": 0.6019496842809344,
+        "accepted": false
+      },
+      {
+        "evaluation": 8,
+        "parameter": "button.layers[0].corner_radius_px",
+        "previous_value": 3.0,
+        "candidate_value": 4.0,
+        "previous_fidelity": 0.600993193473847,
+        "candidate_fidelity": 0.5996486076711656,
+        "accepted": false
+      },
+      {
+        "evaluation": 9,
+        "parameter": "mat.ceramic.pill.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 150.0,
+        "previous_fidelity": 0.600993193473847,
+        "candidate_fidelity": 0.6013806663668424,
+        "accepted": false
+      },
+      {
+        "evaluation": 10,
+        "parameter": "mat.ceramic.pill.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 210.0,
+        "previous_fidelity": 0.600993193473847,
+        "candidate_fidelity": 0.601229089529832,
+        "accepted": false
+      },
+      {
+        "evaluation": 11,
+        "parameter": "mat.ceramic.pill.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 165.0,
+        "previous_fidelity": 0.600993193473847,
+        "candidate_fidelity": 0.6014424540084364,
+        "accepted": false
+      },
+      {
+        "evaluation": 12,
+        "parameter": "mat.ceramic.pill.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 195.0,
+        "previous_fidelity": 0.600993193473847,
+        "candidate_fidelity": 0.601146920512607,
+        "accepted": false
+      },
+      {
+        "evaluation": 13,
+        "parameter": "button.layers[0].shadows[0].blur_px",
+        "previous_value": 3.0,
+        "candidate_value": 0.5,
+        "previous_fidelity": 0.600993193473847,
+        "candidate_fidelity": 0.6001234872379574,
+        "accepted": false
+      },
+      {
+        "evaluation": 14,
+        "parameter": "button.layers[0].shadows[0].blur_px",
+        "previous_value": 3.0,
+        "candidate_value": 5.5,
+        "previous_fidelity": 0.600993193473847,
+        "candidate_fidelity": 0.6067554487529665,
+        "accepted": true
+      },
+      {
+        "evaluation": 15,
+        "parameter": "button.layers[0].shadows[0].blur_px",
+        "previous_value": 5.5,
+        "candidate_value": 4.5,
+        "previous_fidelity": 0.6067554487529665,
+        "candidate_fidelity": 0.6043626515477074,
+        "accepted": false
+      },
+      {
+        "evaluation": 16,
+        "parameter": "button.layers[0].shadows[0].blur_px",
+        "previous_value": 5.5,
+        "candidate_value": 6.5,
+        "previous_fidelity": 0.6067554487529665,
+        "candidate_fidelity": 0.6029322747081025,
+        "accepted": false
+      }
+    ]
+  },
+  {
+    "component_id": "checkbox",
+    "initial_fidelity": 0.5404152034442491,
+    "final_fidelity": 0.5592364778717268,
+    "improvement": 0.01882127442747772,
+    "evaluations": 9,
+    "accepted_steps": 1,
+    "initial_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.25525045955882375,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.49474954044117625,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.23490401878212153,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.46509598121787843,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.18770491803278688,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.26229508196721313,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      }
+    ],
+    "final_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.25525045955882375,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.49474954044117625,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.22471264367816093,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.22528735632183908,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.21831464848411408,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.4816853515158859,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      }
+    ],
+    "history": [
+      {
+        "evaluation": 2,
+        "parameter": "checkbox.layers[0].stroke.width_px",
+        "previous_value": 1.2999999523162842,
+        "candidate_value": 0.5499999523162842,
+        "previous_fidelity": 0.5404152034442491,
+        "candidate_fidelity": 0.527991021850716,
+        "accepted": false
+      },
+      {
+        "evaluation": 3,
+        "parameter": "checkbox.layers[0].stroke.width_px",
+        "previous_value": 1.2999999523162842,
+        "candidate_value": 2.049999952316284,
+        "previous_fidelity": 0.5404152034442491,
+        "candidate_fidelity": 0.5592364778717268,
+        "accepted": true
+      },
+      {
+        "evaluation": 4,
+        "parameter": "checkbox.layers[0].stroke.width_px",
+        "previous_value": 2.049999952316284,
+        "candidate_value": 1.7999999523162842,
+        "previous_fidelity": 0.5592364778717268,
+        "candidate_fidelity": 0.5577261598766049,
+        "accepted": false
+      },
+      {
+        "evaluation": 5,
+        "parameter": "checkbox.layers[0].stroke.width_px",
+        "previous_value": 2.049999952316284,
+        "candidate_value": 2.299999952316284,
+        "previous_fidelity": 0.5592364778717268,
+        "candidate_fidelity": 0.554292719357887,
+        "accepted": false
+      },
+      {
+        "evaluation": 6,
+        "parameter": "checkbox.layers[0].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 3.0,
+        "previous_fidelity": 0.5592364778717268,
+        "candidate_fidelity": 0.5521452562285549,
+        "accepted": false
+      },
+      {
+        "evaluation": 7,
+        "parameter": "checkbox.layers[0].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 1.0,
+        "previous_fidelity": 0.5592364778717268,
+        "candidate_fidelity": 0.5420456059819815,
+        "accepted": false
+      },
+      {
+        "evaluation": 8,
+        "parameter": "checkbox.layers[0].opacity",
+        "previous_value": 1.0,
+        "candidate_value": 0.85,
+        "previous_fidelity": 0.5592364778717268,
+        "candidate_fidelity": 0.5062372200990991,
+        "accepted": false
+      },
+      {
+        "evaluation": 9,
+        "parameter": "checkbox.layers[0].opacity",
+        "previous_value": 1.0,
+        "candidate_value": 0.95,
+        "previous_fidelity": 0.5592364778717268,
+        "candidate_fidelity": 0.5325630696801846,
+        "accepted": false
+      }
+    ]
+  },
+  {
+    "component_id": "display_surface",
+    "initial_fidelity": 0.5027962259401916,
+    "final_fidelity": 0.5041890728671142,
+    "improvement": 0.0013928469269226529,
+    "evaluations": 16,
+    "accepted_steps": 1,
+    "initial_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.42799607072691553,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.02200392927308448,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.19884237201376853,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.5011576279862314,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      },
+      {
+        "cause": "texture_frequency_mismatch",
+        "severity": 0.19260145333824374,
+        "metric_name": "texture_frequency_fidelity",
+        "actual_score": 0.5073985466617562,
+        "target_score": 0.7,
+        "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+        "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.06404476264189274,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.6859552373581073,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      }
+    ],
+    "final_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.4280306002353864,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.021969399764613574,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.1983378045298434,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.5016621954701566,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      },
+      {
+        "cause": "texture_frequency_mismatch",
+        "severity": 0.18726361348545184,
+        "metric_name": "texture_frequency_fidelity",
+        "actual_score": 0.5127363865145481,
+        "target_score": 0.7,
+        "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+        "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.06404476264189274,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.6859552373581073,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      }
+    ],
+    "history": [
+      {
+        "evaluation": 2,
+        "parameter": "display_surface.layers[0].stroke.width_px",
+        "previous_value": 1.399999976158142,
+        "candidate_value": 0.6499999761581421,
+        "previous_fidelity": 0.5027962259401916,
+        "candidate_fidelity": 0.5003933733250903,
+        "accepted": false
+      },
+      {
+        "evaluation": 3,
+        "parameter": "display_surface.layers[0].stroke.width_px",
+        "previous_value": 1.399999976158142,
+        "candidate_value": 2.149999976158142,
+        "previous_fidelity": 0.5027962259401916,
+        "candidate_fidelity": 0.5022749193328114,
+        "accepted": false
+      },
+      {
+        "evaluation": 4,
+        "parameter": "display_surface.layers[0].stroke.width_px",
+        "previous_value": 1.399999976158142,
+        "candidate_value": 1.149999976158142,
+        "previous_fidelity": 0.5027962259401916,
+        "candidate_fidelity": 0.5034523812682705,
+        "accepted": false
+      },
+      {
+        "evaluation": 5,
+        "parameter": "display_surface.layers[0].stroke.width_px",
+        "previous_value": 1.399999976158142,
+        "candidate_value": 1.649999976158142,
+        "previous_fidelity": 0.5027962259401916,
+        "candidate_fidelity": 0.5022663911025526,
+        "accepted": false
+      },
+      {
+        "evaluation": 6,
+        "parameter": "display_surface.layers[0].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 3.0,
+        "previous_fidelity": 0.5027962259401916,
+        "candidate_fidelity": 0.503350330236484,
+        "accepted": false
+      },
+      {
+        "evaluation": 7,
+        "parameter": "display_surface.layers[0].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 1.0,
+        "previous_fidelity": 0.5027962259401916,
+        "candidate_fidelity": 0.5034960784124163,
+        "accepted": false
+      },
+      {
+        "evaluation": 8,
+        "parameter": "display_surface.layers[1].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 3.0,
+        "previous_fidelity": 0.5027962259401916,
+        "candidate_fidelity": 0.5036600612458558,
+        "accepted": false
+      },
+      {
+        "evaluation": 9,
+        "parameter": "display_surface.layers[1].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 1.0,
+        "previous_fidelity": 0.5027962259401916,
+        "candidate_fidelity": 0.5037683187145142,
+        "accepted": false
+      },
+      {
+        "evaluation": 10,
+        "parameter": "display_surface.layers[0].shadows[0].blur_px",
+        "previous_value": 5.0,
+        "candidate_value": 2.5,
+        "previous_fidelity": 0.5027962259401916,
+        "candidate_fidelity": 0.5041890728671142,
+        "accepted": true
+      },
+      {
+        "evaluation": 11,
+        "parameter": "display_surface.layers[0].shadows[0].blur_px",
+        "previous_value": 2.5,
+        "candidate_value": 5.0,
+        "previous_fidelity": 0.5041890728671142,
+        "candidate_fidelity": 0.5037840329301435,
+        "accepted": false
+      },
+      {
+        "evaluation": 12,
+        "parameter": "display_surface.layers[0].shadows[0].blur_px",
+        "previous_value": 2.5,
+        "candidate_value": 1.5,
+        "previous_fidelity": 0.5041890728671142,
+        "candidate_fidelity": 0.503634956319276,
+        "accepted": false
+      },
+      {
+        "evaluation": 13,
+        "parameter": "display_surface.layers[0].shadows[0].blur_px",
+        "previous_value": 2.5,
+        "candidate_value": 3.5,
+        "previous_fidelity": 0.5041890728671142,
+        "candidate_fidelity": 0.5044535155150928,
+        "accepted": false
+      },
+      {
+        "evaluation": 14,
+        "parameter": "display_surface.layers[0].opacity",
+        "previous_value": 1.0,
+        "candidate_value": 0.85,
+        "previous_fidelity": 0.5041890728671142,
+        "candidate_fidelity": 0.4923534157626055,
+        "accepted": false
+      },
+      {
+        "evaluation": 15,
+        "parameter": "display_surface.layers[0].opacity",
+        "previous_value": 1.0,
+        "candidate_value": 0.95,
+        "previous_fidelity": 0.5041890728671142,
+        "candidate_fidelity": 0.5003615867467609,
+        "accepted": false
+      },
+      {
+        "evaluation": 16,
+        "parameter": "display_surface.layers[1].opacity",
+        "previous_value": 0.3499999940395355,
+        "candidate_value": 0.19999999403953553,
+        "previous_fidelity": 0.5041890728671142,
+        "candidate_fidelity": 0.5004583311628525,
+        "accepted": false
+      }
+    ]
+  },
+  {
+    "component_id": "dropdown",
+    "initial_fidelity": 0.5446475153557491,
+    "final_fidelity": 0.5672582305741253,
+    "improvement": 0.02261071521837621,
+    "evaluations": 15,
+    "accepted_steps": 4,
+    "initial_discrepancies": [
+      {
+        "cause": "texture_frequency_mismatch",
+        "severity": 0.455623384180477,
+        "metric_name": "texture_frequency_fidelity",
+        "actual_score": 0.24437661581952297,
+        "target_score": 0.7,
+        "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+        "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.45,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.0,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.20072954395726528,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.4992704560427347,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.13459999999999916,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.6154000000000008,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      }
+    ],
+    "final_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.447876213592233,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.00212378640776699,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "texture_frequency_mismatch",
+        "severity": 0.3624191894044342,
+        "metric_name": "texture_frequency_fidelity",
+        "actual_score": 0.3375808105955658,
+        "target_score": 0.7,
+        "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+        "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.20323826425516855,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.4967617357448314,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.13459999999999916,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.6154000000000008,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      }
+    ],
+    "history": [
+      {
+        "evaluation": 2,
+        "parameter": "dropdown.layers[0].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 3.0,
+        "previous_fidelity": 0.5446475153557491,
+        "candidate_fidelity": 0.547786078982427,
+        "accepted": true
+      },
+      {
+        "evaluation": 3,
+        "parameter": "dropdown.layers[0].corner_radius_px",
+        "previous_value": 3.0,
+        "candidate_value": 2.0,
+        "previous_fidelity": 0.547786078982427,
+        "candidate_fidelity": 0.5479624284669964,
+        "accepted": false
+      },
+      {
+        "evaluation": 4,
+        "parameter": "dropdown.layers[0].corner_radius_px",
+        "previous_value": 3.0,
+        "candidate_value": 4.0,
+        "previous_fidelity": 0.547786078982427,
+        "candidate_fidelity": 0.5473798626310459,
+        "accepted": false
+      },
+      {
+        "evaluation": 5,
+        "parameter": "dropdown.layers[0].stroke.width_px",
+        "previous_value": 1.399999976158142,
+        "candidate_value": 0.6499999761581421,
+        "previous_fidelity": 0.547786078982427,
+        "candidate_fidelity": 0.5623350092729759,
+        "accepted": true
+      },
+      {
+        "evaluation": 6,
+        "parameter": "dropdown.layers[0].stroke.width_px",
+        "previous_value": 0.6499999761581421,
+        "candidate_value": 1.399999976158142,
+        "previous_fidelity": 0.5623350092729759,
+        "candidate_fidelity": 0.547786078982427,
+        "accepted": false
+      },
+      {
+        "evaluation": 7,
+        "parameter": "dropdown.layers[0].stroke.width_px",
+        "previous_value": 0.6499999761581421,
+        "candidate_value": 0.5,
+        "previous_fidelity": 0.5623350092729759,
+        "candidate_fidelity": 0.5649313249087872,
+        "accepted": true
+      },
+      {
+        "evaluation": 8,
+        "parameter": "dropdown.layers[0].stroke.width_px",
+        "previous_value": 0.5,
+        "candidate_value": 0.75,
+        "previous_fidelity": 0.5649313249087872,
+        "candidate_fidelity": 0.5598635362056491,
+        "accepted": false
+      },
+      {
+        "evaluation": 9,
+        "parameter": "mat.ceramic.pill.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 150.0,
+        "previous_fidelity": 0.5649313249087872,
+        "candidate_fidelity": 0.565262277062958,
+        "accepted": false
+      },
+      {
+        "evaluation": 10,
+        "parameter": "mat.ceramic.pill.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 210.0,
+        "previous_fidelity": 0.5649313249087872,
+        "candidate_fidelity": 0.565591355190732,
+        "accepted": false
+      },
+      {
+        "evaluation": 11,
+        "parameter": "mat.ceramic.pill.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 165.0,
+        "previous_fidelity": 0.5649313249087872,
+        "candidate_fidelity": 0.565301227137579,
+        "accepted": false
+      },
+      {
+        "evaluation": 12,
+        "parameter": "mat.ceramic.pill.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 195.0,
+        "previous_fidelity": 0.5649313249087872,
+        "candidate_fidelity": 0.5654912299533466,
+        "accepted": false
+      },
+      {
+        "evaluation": 13,
+        "parameter": "dropdown.layers[0].opacity",
+        "previous_value": 1.0,
+        "candidate_value": 0.85,
+        "previous_fidelity": 0.5649313249087872,
+        "candidate_fidelity": 0.558776051563849,
+        "accepted": false
+      },
+      {
+        "evaluation": 14,
+        "parameter": "dropdown.layers[0].opacity",
+        "previous_value": 1.0,
+        "candidate_value": 0.95,
+        "previous_fidelity": 0.5649313249087872,
+        "candidate_fidelity": 0.5672582305741253,
+        "accepted": true
+      },
+      {
+        "evaluation": 15,
+        "parameter": "dropdown.layers[0].opacity",
+        "previous_value": 0.95,
+        "candidate_value": 1.0,
+        "previous_fidelity": 0.5672582305741253,
+        "candidate_fidelity": 0.5649313249087872,
+        "accepted": false
+      }
+    ]
+  },
+  {
+    "component_id": "panel",
+    "initial_fidelity": 0.500005691316175,
+    "final_fidelity": 0.5223471944992195,
+    "improvement": 0.02234150318304451,
+    "evaluations": 16,
+    "accepted_steps": 5,
+    "initial_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.4477424088497573,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.002257591150242691,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.3106978844169239,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.4393021155830761,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.20497659441950433,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.4950234055804956,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      },
+      {
+        "cause": "texture_frequency_mismatch",
+        "severity": 0.014446216807026957,
+        "metric_name": "texture_frequency_fidelity",
+        "actual_score": 0.685553783192973,
+        "target_score": 0.7,
+        "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+        "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+      }
+    ],
+    "final_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.45,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.0,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.3043988648090834,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.4456011351909166,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.20195769985549983,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.4980423001445001,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      }
+    ],
+    "history": [
+      {
+        "evaluation": 2,
+        "parameter": "panel.layers[0].stroke.width_px",
+        "previous_value": 1.5,
+        "candidate_value": 0.75,
+        "previous_fidelity": 0.500005691316175,
+        "candidate_fidelity": 0.5076157770878931,
+        "accepted": true
+      },
+      {
+        "evaluation": 3,
+        "parameter": "panel.layers[0].stroke.width_px",
+        "previous_value": 0.75,
+        "candidate_value": 1.5,
+        "previous_fidelity": 0.5076157770878931,
+        "candidate_fidelity": 0.500005691316175,
+        "accepted": false
+      },
+      {
+        "evaluation": 4,
+        "parameter": "panel.layers[0].stroke.width_px",
+        "previous_value": 0.75,
+        "candidate_value": 0.5,
+        "previous_fidelity": 0.5076157770878931,
+        "candidate_fidelity": 0.5130707495563113,
+        "accepted": true
+      },
+      {
+        "evaluation": 5,
+        "parameter": "panel.layers[0].stroke.width_px",
+        "previous_value": 0.5,
+        "candidate_value": 0.75,
+        "previous_fidelity": 0.5130707495563113,
+        "candidate_fidelity": 0.5076157770878931,
+        "accepted": false
+      },
+      {
+        "evaluation": 6,
+        "parameter": "panel.layers[0].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 3.0,
+        "previous_fidelity": 0.5130707495563113,
+        "candidate_fidelity": 0.5153778950572373,
+        "accepted": true
+      },
+      {
+        "evaluation": 7,
+        "parameter": "panel.layers[0].corner_radius_px",
+        "previous_value": 3.0,
+        "candidate_value": 2.0,
+        "previous_fidelity": 0.5153778950572373,
+        "candidate_fidelity": 0.5155125848121181,
+        "accepted": false
+      },
+      {
+        "evaluation": 8,
+        "parameter": "panel.layers[0].corner_radius_px",
+        "previous_value": 3.0,
+        "candidate_value": 4.0,
+        "previous_fidelity": 0.5153778950572373,
+        "candidate_fidelity": 0.515158253384619,
+        "accepted": false
+      },
+      {
+        "evaluation": 9,
+        "parameter": "panel.layers[1].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 3.0,
+        "previous_fidelity": 0.5153778950572373,
+        "candidate_fidelity": 0.5152612002416765,
+        "accepted": false
+      },
+      {
+        "evaluation": 10,
+        "parameter": "panel.layers[1].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 1.0,
+        "previous_fidelity": 0.5153778950572373,
+        "candidate_fidelity": 0.5152447736450564,
+        "accepted": false
+      },
+      {
+        "evaluation": 11,
+        "parameter": "panel.layers[0].shadows[0].blur_px",
+        "previous_value": 4.0,
+        "candidate_value": 1.5,
+        "previous_fidelity": 0.5153778950572373,
+        "candidate_fidelity": 0.5137563858166182,
+        "accepted": false
+      },
+      {
+        "evaluation": 12,
+        "parameter": "panel.layers[0].shadows[0].blur_px",
+        "previous_value": 4.0,
+        "candidate_value": 6.5,
+        "previous_fidelity": 0.5153778950572373,
+        "candidate_fidelity": 0.5188000067222879,
+        "accepted": true
+      },
+      {
+        "evaluation": 13,
+        "parameter": "panel.layers[0].shadows[0].blur_px",
+        "previous_value": 6.5,
+        "candidate_value": 5.5,
+        "previous_fidelity": 0.5188000067222879,
+        "candidate_fidelity": 0.5181043321911357,
+        "accepted": false
+      },
+      {
+        "evaluation": 14,
+        "parameter": "panel.layers[0].shadows[0].blur_px",
+        "previous_value": 6.5,
+        "candidate_value": 7.5,
+        "previous_fidelity": 0.5188000067222879,
+        "candidate_fidelity": 0.5223471944992195,
+        "accepted": true
+      },
+      {
+        "evaluation": 15,
+        "parameter": "panel.layers[0].opacity",
+        "previous_value": 1.0,
+        "candidate_value": 0.85,
+        "previous_fidelity": 0.5223471944992195,
+        "candidate_fidelity": 0.5097958563564748,
+        "accepted": false
+      },
+      {
+        "evaluation": 16,
+        "parameter": "panel.layers[0].opacity",
+        "previous_value": 1.0,
+        "candidate_value": 0.95,
+        "previous_fidelity": 0.5223471944992195,
+        "candidate_fidelity": 0.5171111580570933,
+        "accepted": false
+      }
+    ]
+  },
+  {
+    "component_id": "radio",
+    "initial_fidelity": 0.5297678709480438,
+    "final_fidelity": 0.5328928526707826,
+    "improvement": 0.0031249817227387844,
+    "evaluations": 11,
+    "accepted_steps": 1,
+    "initial_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.3599616858237548,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.09003831417624521,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.260910467128026,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.489089532871974,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.2137300917435367,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.48626990825646327,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      },
+      {
+        "cause": "silhouette_shape_mismatch",
+        "severity": 0.16920152091254748,
+        "metric_name": "silhouette_fidelity",
+        "actual_score": 0.5807984790874525,
+        "target_score": 0.75,
+        "suggested_parameter": "chamfer_px / corner_radius_px",
+        "detail": "Component foreground silhouette deviates from reference crop shape."
+      }
+    ],
+    "final_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.35875232774674115,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.09124767225325885,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.260910467128026,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.489089532871974,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.21486379047912546,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.4851362095208745,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      },
+      {
+        "cause": "silhouette_shape_mismatch",
+        "severity": 0.16920152091254748,
+        "metric_name": "silhouette_fidelity",
+        "actual_score": 0.5807984790874525,
+        "target_score": 0.75,
+        "suggested_parameter": "chamfer_px / corner_radius_px",
+        "detail": "Component foreground silhouette deviates from reference crop shape."
+      }
+    ],
+    "history": [
+      {
+        "evaluation": 2,
+        "parameter": "radio.layers[0].stroke.width_px",
+        "previous_value": 1.399999976158142,
+        "candidate_value": 0.6499999761581421,
+        "previous_fidelity": 0.5297678709480438,
+        "candidate_fidelity": 0.49898321130080175,
+        "accepted": false
+      },
+      {
+        "evaluation": 3,
+        "parameter": "radio.layers[0].stroke.width_px",
+        "previous_value": 1.399999976158142,
+        "candidate_value": 2.149999976158142,
+        "previous_fidelity": 0.5297678709480438,
+        "candidate_fidelity": 0.5300429735464078,
+        "accepted": false
+      },
+      {
+        "evaluation": 4,
+        "parameter": "radio.layers[0].stroke.width_px",
+        "previous_value": 1.399999976158142,
+        "candidate_value": 1.149999976158142,
+        "previous_fidelity": 0.5297678709480438,
+        "candidate_fidelity": 0.5199377593922205,
+        "accepted": false
+      },
+      {
+        "evaluation": 5,
+        "parameter": "radio.layers[0].stroke.width_px",
+        "previous_value": 1.399999976158142,
+        "candidate_value": 1.649999976158142,
+        "previous_fidelity": 0.5297678709480438,
+        "candidate_fidelity": 0.5328928526707826,
+        "accepted": true
+      },
+      {
+        "evaluation": 6,
+        "parameter": "mat.ceramic.stone.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 150.0,
+        "previous_fidelity": 0.5328928526707826,
+        "candidate_fidelity": 0.53345279179598,
+        "accepted": false
+      },
+      {
+        "evaluation": 7,
+        "parameter": "mat.ceramic.stone.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 210.0,
+        "previous_fidelity": 0.5328928526707826,
+        "candidate_fidelity": 0.533425096625955,
+        "accepted": false
+      },
+      {
+        "evaluation": 8,
+        "parameter": "mat.ceramic.stone.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 165.0,
+        "previous_fidelity": 0.5328928526707826,
+        "candidate_fidelity": 0.5333031302211562,
+        "accepted": false
+      },
+      {
+        "evaluation": 9,
+        "parameter": "mat.ceramic.stone.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 195.0,
+        "previous_fidelity": 0.5328928526707826,
+        "candidate_fidelity": 0.5332675340008345,
+        "accepted": false
+      },
+      {
+        "evaluation": 10,
+        "parameter": "radio.layers[0].opacity",
+        "previous_value": 1.0,
+        "candidate_value": 0.85,
+        "previous_fidelity": 0.5328928526707826,
+        "candidate_fidelity": 0.5014669145815062,
+        "accepted": false
+      },
+      {
+        "evaluation": 11,
+        "parameter": "radio.layers[0].opacity",
+        "previous_value": 1.0,
+        "candidate_value": 0.95,
+        "previous_fidelity": 0.5328928526707826,
+        "candidate_fidelity": 0.5305613126356903,
+        "accepted": false
+      }
+    ]
+  },
+  {
+    "component_id": "rotary_dial",
+    "initial_fidelity": 0.4384151368391403,
+    "final_fidelity": 0.4412123502851984,
+    "improvement": 0.0027972134460581,
+    "evaluations": 16,
+    "accepted_steps": 2,
+    "initial_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.3765039727582293,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.07349602724177072,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.37472890671419934,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.37527109328580066,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.20567686002917163,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.49432313997082833,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      },
+      {
+        "cause": "texture_frequency_mismatch",
+        "severity": 0.19541305667286069,
+        "metric_name": "texture_frequency_fidelity",
+        "actual_score": 0.5045869433271393,
+        "target_score": 0.7,
+        "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+        "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+      },
+      {
+        "cause": "palette_or_contrast_drift",
+        "severity": 0.07375196012911744,
+        "metric_name": "palette_fidelity",
+        "actual_score": 0.7262480398708826,
+        "target_score": 0.8,
+        "suggested_parameter": "layer_opacity / glow_blur_px",
+        "detail": "Mean RGB brightness or color balance drifts from reference crop."
+      },
+      {
+        "cause": "silhouette_shape_mismatch",
+        "severity": 0.019874014587784594,
+        "metric_name": "silhouette_fidelity",
+        "actual_score": 0.7301259854122154,
+        "target_score": 0.75,
+        "suggested_parameter": "chamfer_px / corner_radius_px",
+        "detail": "Component foreground silhouette deviates from reference crop shape."
+      }
+    ],
+    "final_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.37472890671419934,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.37527109328580066,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.36512008733624457,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.08487991266375546,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.2040144572708325,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.49598554272916745,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      },
+      {
+        "cause": "texture_frequency_mismatch",
+        "severity": 0.17381760065915974,
+        "metric_name": "texture_frequency_fidelity",
+        "actual_score": 0.5261823993408402,
+        "target_score": 0.7,
+        "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+        "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+      },
+      {
+        "cause": "palette_or_contrast_drift",
+        "severity": 0.07220889989618784,
+        "metric_name": "palette_fidelity",
+        "actual_score": 0.7277911001038122,
+        "target_score": 0.8,
+        "suggested_parameter": "layer_opacity / glow_blur_px",
+        "detail": "Mean RGB brightness or color balance drifts from reference crop."
+      },
+      {
+        "cause": "silhouette_shape_mismatch",
+        "severity": 0.021394552760827468,
+        "metric_name": "silhouette_fidelity",
+        "actual_score": 0.7286054472391725,
+        "target_score": 0.75,
+        "suggested_parameter": "chamfer_px / corner_radius_px",
+        "detail": "Component foreground silhouette deviates from reference crop shape."
+      }
+    ],
+    "history": [
+      {
+        "evaluation": 2,
+        "parameter": "rotary_dial.layers[0].stroke.width_px",
+        "previous_value": 1.399999976158142,
+        "candidate_value": 0.6499999761581421,
+        "previous_fidelity": 0.4384151368391403,
+        "candidate_fidelity": 0.43770003207117203,
+        "accepted": false
+      },
+      {
+        "evaluation": 3,
+        "parameter": "rotary_dial.layers[0].stroke.width_px",
+        "previous_value": 1.399999976158142,
+        "candidate_value": 2.149999976158142,
+        "previous_fidelity": 0.4384151368391403,
+        "candidate_fidelity": 0.4391400211362669,
+        "accepted": false
+      },
+      {
+        "evaluation": 4,
+        "parameter": "rotary_dial.layers[0].stroke.width_px",
+        "previous_value": 1.399999976158142,
+        "candidate_value": 1.149999976158142,
+        "previous_fidelity": 0.4384151368391403,
+        "candidate_fidelity": 0.43767765432901223,
+        "accepted": false
+      },
+      {
+        "evaluation": 5,
+        "parameter": "rotary_dial.layers[0].stroke.width_px",
+        "previous_value": 1.399999976158142,
+        "candidate_value": 1.649999976158142,
+        "previous_fidelity": 0.4384151368391403,
+        "candidate_fidelity": 0.43896912915468705,
+        "accepted": false
+      },
+      {
+        "evaluation": 6,
+        "parameter": "rotary_dial.layers[1].stroke.width_px",
+        "previous_value": 1.0,
+        "candidate_value": 0.5,
+        "previous_fidelity": 0.4384151368391403,
+        "candidate_fidelity": 0.4303407509562548,
+        "accepted": false
+      },
+      {
+        "evaluation": 7,
+        "parameter": "rotary_dial.layers[1].stroke.width_px",
+        "previous_value": 1.0,
+        "candidate_value": 1.75,
+        "previous_fidelity": 0.4384151368391403,
+        "candidate_fidelity": 0.43998569694453066,
+        "accepted": true
+      },
+      {
+        "evaluation": 8,
+        "parameter": "rotary_dial.layers[1].stroke.width_px",
+        "previous_value": 1.75,
+        "candidate_value": 1.5,
+        "previous_fidelity": 0.43998569694453066,
+        "candidate_fidelity": 0.4405606960291227,
+        "accepted": false
+      },
+      {
+        "evaluation": 9,
+        "parameter": "rotary_dial.layers[1].stroke.width_px",
+        "previous_value": 1.75,
+        "candidate_value": 2.0,
+        "previous_fidelity": 0.43998569694453066,
+        "candidate_fidelity": 0.439993589402112,
+        "accepted": false
+      },
+      {
+        "evaluation": 10,
+        "parameter": "rotary_dial.layers[2].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 3.0,
+        "previous_fidelity": 0.43998569694453066,
+        "candidate_fidelity": 0.4396330522861796,
+        "accepted": false
+      },
+      {
+        "evaluation": 11,
+        "parameter": "rotary_dial.layers[2].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 1.0,
+        "previous_fidelity": 0.43998569694453066,
+        "candidate_fidelity": 0.4400504663812352,
+        "accepted": false
+      },
+      {
+        "evaluation": 12,
+        "parameter": "rotary_dial.layers[0].shadows[0].blur_px",
+        "previous_value": 4.0,
+        "candidate_value": 1.5,
+        "previous_fidelity": 0.43998569694453066,
+        "candidate_fidelity": 0.4412123502851984,
+        "accepted": true
+      },
+      {
+        "evaluation": 13,
+        "parameter": "rotary_dial.layers[0].shadows[0].blur_px",
+        "previous_value": 1.5,
+        "candidate_value": 4.0,
+        "previous_fidelity": 0.4412123502851984,
+        "candidate_fidelity": 0.4401980513743617,
+        "accepted": false
+      },
+      {
+        "evaluation": 14,
+        "parameter": "rotary_dial.layers[0].shadows[0].blur_px",
+        "previous_value": 1.5,
+        "candidate_value": 0.5,
+        "previous_fidelity": 0.4412123502851984,
+        "candidate_fidelity": 0.441468431353244,
+        "accepted": false
+      },
+      {
+        "evaluation": 15,
+        "parameter": "rotary_dial.layers[0].shadows[0].blur_px",
+        "previous_value": 1.5,
+        "candidate_value": 2.5,
+        "previous_fidelity": 0.4412123502851984,
+        "candidate_fidelity": 0.4405960886911897,
+        "accepted": false
+      },
+      {
+        "evaluation": 16,
+        "parameter": "rotary_dial.layers[0].opacity",
+        "previous_value": 1.0,
+        "candidate_value": 0.85,
+        "previous_fidelity": 0.4412123502851984,
+        "candidate_fidelity": 0.43986583760002346,
+        "accepted": false
+      }
+    ]
+  },
+  {
+    "component_id": "statusbar",
+    "initial_fidelity": 0.4983580608093602,
+    "final_fidelity": 0.4983580608093602,
+    "improvement": 0.0,
+    "evaluations": 9,
+    "accepted_steps": 0,
+    "initial_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.44618866126727014,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.003811338732729871,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.2826996884024955,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.4673003115975045,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.1885005085438325,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.5114994914561675,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      }
+    ],
+    "final_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.44618866126727014,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.003811338732729871,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.2826996884024955,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.4673003115975045,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.1885005085438325,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.5114994914561675,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      }
+    ],
+    "history": [
+      {
+        "evaluation": 2,
+        "parameter": "statusbar.layers[0].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 3.0,
+        "previous_fidelity": 0.4983580608093602,
+        "candidate_fidelity": 0.4980114835148538,
+        "accepted": false
+      },
+      {
+        "evaluation": 3,
+        "parameter": "statusbar.layers[0].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 1.0,
+        "previous_fidelity": 0.4983580608093602,
+        "candidate_fidelity": 0.4986977699035471,
+        "accepted": false
+      },
+      {
+        "evaluation": 4,
+        "parameter": "mat.ceramic.stone.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 150.0,
+        "previous_fidelity": 0.4983580608093602,
+        "candidate_fidelity": 0.49786115548968257,
+        "accepted": false
+      },
+      {
+        "evaluation": 5,
+        "parameter": "mat.ceramic.stone.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 210.0,
+        "previous_fidelity": 0.4983580608093602,
+        "candidate_fidelity": 0.49892550090861065,
+        "accepted": false
+      },
+      {
+        "evaluation": 6,
+        "parameter": "mat.ceramic.stone.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 165.0,
+        "previous_fidelity": 0.4983580608093602,
+        "candidate_fidelity": 0.49808147451983226,
+        "accepted": false
+      },
+      {
+        "evaluation": 7,
+        "parameter": "mat.ceramic.stone.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 195.0,
+        "previous_fidelity": 0.4983580608093602,
+        "candidate_fidelity": 0.4987007778280439,
+        "accepted": false
+      },
+      {
+        "evaluation": 8,
+        "parameter": "statusbar.layers[0].opacity",
+        "previous_value": 1.0,
+        "candidate_value": 0.85,
+        "previous_fidelity": 0.4983580608093602,
+        "candidate_fidelity": 0.48890065554879963,
+        "accepted": false
+      },
+      {
+        "evaluation": 9,
+        "parameter": "statusbar.layers[0].opacity",
+        "previous_value": 1.0,
+        "candidate_value": 0.95,
+        "previous_fidelity": 0.4983580608093602,
+        "candidate_fidelity": 0.49522943098285455,
+        "accepted": false
+      }
+    ]
+  },
+  {
+    "component_id": "tab",
+    "initial_fidelity": 0.5448066339193033,
+    "final_fidelity": 0.5832396737381838,
+    "improvement": 0.038433039818880466,
+    "evaluations": 16,
+    "accepted_steps": 2,
+    "initial_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.417525195968645,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.032474804031354984,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.21163185148750413,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.4883681485124958,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      },
+      {
+        "cause": "palette_or_contrast_drift",
+        "severity": 0.21145603631523535,
+        "metric_name": "palette_fidelity",
+        "actual_score": 0.5885439636847647,
+        "target_score": 0.8,
+        "suggested_parameter": "layer_opacity / glow_blur_px",
+        "detail": "Mean RGB brightness or color balance drifts from reference crop."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.006291870915032471,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.7437081290849675,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      }
+    ],
+    "final_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.4315059445178336,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.018494055482166448,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.20985662691827928,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.4901433730817207,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      },
+      {
+        "cause": "palette_or_contrast_drift",
+        "severity": 0.12352717682817804,
+        "metric_name": "palette_fidelity",
+        "actual_score": 0.676472823171822,
+        "target_score": 0.8,
+        "suggested_parameter": "layer_opacity / glow_blur_px",
+        "detail": "Mean RGB brightness or color balance drifts from reference crop."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.006291870915032471,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.7437081290849675,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      }
+    ],
+    "history": [
+      {
+        "evaluation": 2,
+        "parameter": "tab.layers[0].stroke.width_px",
+        "previous_value": 1.2000000476837158,
+        "candidate_value": 0.5,
+        "previous_fidelity": 0.5448066339193033,
+        "candidate_fidelity": 0.5385160556187011,
+        "accepted": false
+      },
+      {
+        "evaluation": 3,
+        "parameter": "tab.layers[0].stroke.width_px",
+        "previous_value": 1.2000000476837158,
+        "candidate_value": 1.9500000476837158,
+        "previous_fidelity": 0.5448066339193033,
+        "candidate_fidelity": 0.5414584335605535,
+        "accepted": false
+      },
+      {
+        "evaluation": 4,
+        "parameter": "tab.layers[0].stroke.width_px",
+        "previous_value": 1.2000000476837158,
+        "candidate_value": 0.9500000476837158,
+        "previous_fidelity": 0.5448066339193033,
+        "candidate_fidelity": 0.5373838757104398,
+        "accepted": false
+      },
+      {
+        "evaluation": 5,
+        "parameter": "tab.layers[0].stroke.width_px",
+        "previous_value": 1.2000000476837158,
+        "candidate_value": 1.4500000476837158,
+        "previous_fidelity": 0.5448066339193033,
+        "candidate_fidelity": 0.543205554101167,
+        "accepted": false
+      },
+      {
+        "evaluation": 6,
+        "parameter": "tab.layers[0].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 3.0,
+        "previous_fidelity": 0.5448066339193033,
+        "candidate_fidelity": 0.5550030747901677,
+        "accepted": true
+      },
+      {
+        "evaluation": 7,
+        "parameter": "tab.layers[0].corner_radius_px",
+        "previous_value": 3.0,
+        "candidate_value": 2.0,
+        "previous_fidelity": 0.5550030747901677,
+        "candidate_fidelity": 0.5549278894659122,
+        "accepted": false
+      },
+      {
+        "evaluation": 8,
+        "parameter": "tab.layers[0].corner_radius_px",
+        "previous_value": 3.0,
+        "candidate_value": 4.0,
+        "previous_fidelity": 0.5550030747901677,
+        "candidate_fidelity": 0.5552197369810683,
+        "accepted": false
+      },
+      {
+        "evaluation": 9,
+        "parameter": "mat.ceramic.pill.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 150.0,
+        "previous_fidelity": 0.5550030747901677,
+        "candidate_fidelity": 0.5549115488516723,
+        "accepted": false
+      },
+      {
+        "evaluation": 10,
+        "parameter": "mat.ceramic.pill.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 210.0,
+        "previous_fidelity": 0.5550030747901677,
+        "candidate_fidelity": 0.5547625420659388,
+        "accepted": false
+      },
+      {
+        "evaluation": 11,
+        "parameter": "mat.ceramic.pill.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 165.0,
+        "previous_fidelity": 0.5550030747901677,
+        "candidate_fidelity": 0.5551080859586971,
+        "accepted": false
+      },
+      {
+        "evaluation": 12,
+        "parameter": "mat.ceramic.pill.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 195.0,
+        "previous_fidelity": 0.5550030747901677,
+        "candidate_fidelity": 0.5549502611021112,
+        "accepted": false
+      },
+      {
+        "evaluation": 13,
+        "parameter": "tab.layers[0].opacity",
+        "previous_value": 1.0,
+        "candidate_value": 0.85,
+        "previous_fidelity": 0.5550030747901677,
+        "candidate_fidelity": 0.5832396737381838,
+        "accepted": true
+      },
+      {
+        "evaluation": 14,
+        "parameter": "tab.layers[0].opacity",
+        "previous_value": 0.85,
+        "candidate_value": 1.0,
+        "previous_fidelity": 0.5832396737381838,
+        "candidate_fidelity": 0.5550030747901677,
+        "accepted": false
+      },
+      {
+        "evaluation": 15,
+        "parameter": "tab.layers[0].opacity",
+        "previous_value": 0.85,
+        "candidate_value": 0.7999999999999999,
+        "previous_fidelity": 0.5832396737381838,
+        "candidate_fidelity": 0.5783809342282349,
+        "accepted": false
+      },
+      {
+        "evaluation": 16,
+        "parameter": "tab.layers[0].opacity",
+        "previous_value": 0.85,
+        "candidate_value": 0.9,
+        "previous_fidelity": 0.5832396737381838,
+        "candidate_fidelity": 0.5758703229672786,
+        "accepted": false
+      }
+    ]
+  },
+  {
+    "component_id": "text_input",
+    "initial_fidelity": 0.5480397828851811,
+    "final_fidelity": 0.5648444872109016,
+    "improvement": 0.016804704325720565,
+    "evaluations": 16,
+    "accepted_steps": 5,
+    "initial_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.4457236842105263,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.0042763157894736845,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.27918675666987125,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.47081324333012875,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.19314726101067925,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.5068527389893207,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      },
+      {
+        "cause": "texture_frequency_mismatch",
+        "severity": 0.1657248682861857,
+        "metric_name": "texture_frequency_fidelity",
+        "actual_score": 0.5342751317138142,
+        "target_score": 0.7,
+        "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+        "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+      }
+    ],
+    "final_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.4427200529450695,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.00727994705493051,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.27918675666987125,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.47081324333012875,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.19459393245072354,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.5054060675492764,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      },
+      {
+        "cause": "texture_frequency_mismatch",
+        "severity": 0.012337232321154024,
+        "metric_name": "texture_frequency_fidelity",
+        "actual_score": 0.6876627676788459,
+        "target_score": 0.7,
+        "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+        "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+      }
+    ],
+    "history": [
+      {
+        "evaluation": 2,
+        "parameter": "text_input.layers[0].stroke.width_px",
+        "previous_value": 1.2000000476837158,
+        "candidate_value": 0.5,
+        "previous_fidelity": 0.5480397828851811,
+        "candidate_fidelity": 0.5456557432959903,
+        "accepted": false
+      },
+      {
+        "evaluation": 3,
+        "parameter": "text_input.layers[0].stroke.width_px",
+        "previous_value": 1.2000000476837158,
+        "candidate_value": 1.9500000476837158,
+        "previous_fidelity": 0.5480397828851811,
+        "candidate_fidelity": 0.5504142035681481,
+        "accepted": true
+      },
+      {
+        "evaluation": 4,
+        "parameter": "text_input.layers[0].stroke.width_px",
+        "previous_value": 1.9500000476837158,
+        "candidate_value": 1.7000000476837158,
+        "previous_fidelity": 0.5504142035681481,
+        "candidate_fidelity": 0.5528348487908947,
+        "accepted": true
+      },
+      {
+        "evaluation": 5,
+        "parameter": "text_input.layers[0].stroke.width_px",
+        "previous_value": 1.7000000476837158,
+        "candidate_value": 1.9500000476837158,
+        "previous_fidelity": 0.5528348487908947,
+        "candidate_fidelity": 0.5504142035681481,
+        "accepted": false
+      },
+      {
+        "evaluation": 6,
+        "parameter": "text_input.layers[0].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 3.0,
+        "previous_fidelity": 0.5528348487908947,
+        "candidate_fidelity": 0.5610998206395602,
+        "accepted": true
+      },
+      {
+        "evaluation": 7,
+        "parameter": "text_input.layers[0].corner_radius_px",
+        "previous_value": 3.0,
+        "candidate_value": 2.0,
+        "previous_fidelity": 0.5610998206395602,
+        "candidate_fidelity": 0.5613382504541685,
+        "accepted": false
+      },
+      {
+        "evaluation": 8,
+        "parameter": "text_input.layers[0].corner_radius_px",
+        "previous_value": 3.0,
+        "candidate_value": 4.0,
+        "previous_fidelity": 0.5610998206395602,
+        "candidate_fidelity": 0.5614497130088562,
+        "accepted": false
+      },
+      {
+        "evaluation": 9,
+        "parameter": "mat.ceramic.input.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 150.0,
+        "previous_fidelity": 0.5610998206395602,
+        "candidate_fidelity": 0.5629338750274928,
+        "accepted": true
+      },
+      {
+        "evaluation": 10,
+        "parameter": "mat.ceramic.input.angle_deg",
+        "previous_value": 150.0,
+        "candidate_value": 180.0,
+        "previous_fidelity": 0.5629338750274928,
+        "candidate_fidelity": 0.5610998206395602,
+        "accepted": false
+      },
+      {
+        "evaluation": 11,
+        "parameter": "mat.ceramic.input.angle_deg",
+        "previous_value": 150.0,
+        "candidate_value": 135.0,
+        "previous_fidelity": 0.5629338750274928,
+        "candidate_fidelity": 0.5632241970199419,
+        "accepted": false
+      },
+      {
+        "evaluation": 12,
+        "parameter": "mat.ceramic.input.angle_deg",
+        "previous_value": 150.0,
+        "candidate_value": 165.0,
+        "previous_fidelity": 0.5629338750274928,
+        "candidate_fidelity": 0.5622909051829752,
+        "accepted": false
+      },
+      {
+        "evaluation": 13,
+        "parameter": "text_input.layers[0].shadows[0].blur_px",
+        "previous_value": 2.5,
+        "candidate_value": 0.0,
+        "previous_fidelity": 0.5629338750274928,
+        "candidate_fidelity": 0.5648444872109016,
+        "accepted": true
+      },
+      {
+        "evaluation": 14,
+        "parameter": "text_input.layers[0].shadows[0].blur_px",
+        "previous_value": 0.0,
+        "candidate_value": 2.5,
+        "previous_fidelity": 0.5648444872109016,
+        "candidate_fidelity": 0.5629338750274928,
+        "accepted": false
+      },
+      {
+        "evaluation": 15,
+        "parameter": "text_input.layers[0].shadows[0].blur_px",
+        "previous_value": 0.0,
+        "candidate_value": 1.0,
+        "previous_fidelity": 0.5648444872109016,
+        "candidate_fidelity": 0.5648444872109016,
+        "accepted": false
+      },
+      {
+        "evaluation": 16,
+        "parameter": "text_input.layers[0].opacity",
+        "previous_value": 1.0,
+        "candidate_value": 0.85,
+        "previous_fidelity": 0.5648444872109016,
+        "candidate_fidelity": 0.518872256375998,
+        "accepted": false
+      }
+    ]
+  },
+  {
+    "component_id": "titlebar",
+    "initial_fidelity": 0.5336558867452639,
+    "final_fidelity": 0.5349839978333591,
+    "improvement": 0.001328111088095274,
+    "evaluations": 11,
+    "accepted_steps": 1,
+    "initial_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.4417888563049853,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.008211143695014663,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.31688267033432893,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.43311732966567107,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.21562254510210177,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.4843774548978982,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      },
+      {
+        "cause": "texture_frequency_mismatch",
+        "severity": 0.12106564258921493,
+        "metric_name": "texture_frequency_fidelity",
+        "actual_score": 0.578934357410785,
+        "target_score": 0.7,
+        "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+        "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+      }
+    ],
+    "final_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.4390440975075322,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.010955902492467817,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.31688267033432893,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.43311732966567107,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.21532142339828414,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.4846785766017158,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      },
+      {
+        "cause": "texture_frequency_mismatch",
+        "severity": 0.1274496677543624,
+        "metric_name": "texture_frequency_fidelity",
+        "actual_score": 0.5725503322456376,
+        "target_score": 0.7,
+        "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+        "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+      }
+    ],
+    "history": [
+      {
+        "evaluation": 2,
+        "parameter": "titlebar.layers[0].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 3.0,
+        "previous_fidelity": 0.5336558867452639,
+        "candidate_fidelity": 0.5329480469561566,
+        "accepted": false
+      },
+      {
+        "evaluation": 3,
+        "parameter": "titlebar.layers[0].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 1.0,
+        "previous_fidelity": 0.5336558867452639,
+        "candidate_fidelity": 0.5331597823085635,
+        "accepted": false
+      },
+      {
+        "evaluation": 4,
+        "parameter": "mat.ceramic.stone.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 150.0,
+        "previous_fidelity": 0.5336558867452639,
+        "candidate_fidelity": 0.5338560035467711,
+        "accepted": false
+      },
+      {
+        "evaluation": 5,
+        "parameter": "mat.ceramic.stone.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 210.0,
+        "previous_fidelity": 0.5336558867452639,
+        "candidate_fidelity": 0.5334291096318006,
+        "accepted": false
+      },
+      {
+        "evaluation": 6,
+        "parameter": "mat.ceramic.stone.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 165.0,
+        "previous_fidelity": 0.5336558867452639,
+        "candidate_fidelity": 0.5337703254775977,
+        "accepted": false
+      },
+      {
+        "evaluation": 7,
+        "parameter": "mat.ceramic.stone.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 195.0,
+        "previous_fidelity": 0.5336558867452639,
+        "candidate_fidelity": 0.5335407124205926,
+        "accepted": false
+      },
+      {
+        "evaluation": 8,
+        "parameter": "titlebar.layers[0].opacity",
+        "previous_value": 1.0,
+        "candidate_value": 0.85,
+        "previous_fidelity": 0.5336558867452639,
+        "candidate_fidelity": 0.5349839978333591,
+        "accepted": true
+      },
+      {
+        "evaluation": 9,
+        "parameter": "titlebar.layers[0].opacity",
+        "previous_value": 0.85,
+        "candidate_value": 1.0,
+        "previous_fidelity": 0.5349839978333591,
+        "candidate_fidelity": 0.5336558867452639,
+        "accepted": false
+      },
+      {
+        "evaluation": 10,
+        "parameter": "titlebar.layers[0].opacity",
+        "previous_value": 0.85,
+        "candidate_value": 0.7999999999999999,
+        "previous_fidelity": 0.5349839978333591,
+        "candidate_fidelity": 0.5293526180070703,
+        "accepted": false
+      },
+      {
+        "evaluation": 11,
+        "parameter": "titlebar.layers[0].opacity",
+        "previous_value": 0.85,
+        "candidate_value": 0.9,
+        "previous_fidelity": 0.5349839978333591,
+        "candidate_fidelity": 0.533899335232941,
+        "accepted": false
+      }
+    ]
+  },
+  {
+    "component_id": "toolbar",
+    "initial_fidelity": 0.48346492426343196,
+    "final_fidelity": 0.48346492426343196,
+    "improvement": 0.0,
+    "evaluations": 9,
+    "accepted_steps": 0,
+    "initial_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.34390700160342064,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.10609299839657937,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.3246586134453573,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.4253413865546427,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.25410672413157315,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.4458932758684268,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      },
+      {
+        "cause": "texture_frequency_mismatch",
+        "severity": 0.1488966243455332,
+        "metric_name": "texture_frequency_fidelity",
+        "actual_score": 0.5511033756544668,
+        "target_score": 0.7,
+        "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+        "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+      }
+    ],
+    "final_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.34390700160342064,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.10609299839657937,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.3246586134453573,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.4253413865546427,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.25410672413157315,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.4458932758684268,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      },
+      {
+        "cause": "texture_frequency_mismatch",
+        "severity": 0.1488966243455332,
+        "metric_name": "texture_frequency_fidelity",
+        "actual_score": 0.5511033756544668,
+        "target_score": 0.7,
+        "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+        "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+      }
+    ],
+    "history": [
+      {
+        "evaluation": 2,
+        "parameter": "toolbar.layers[0].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 3.0,
+        "previous_fidelity": 0.48346492426343196,
+        "candidate_fidelity": 0.48346492426343196,
+        "accepted": false
+      },
+      {
+        "evaluation": 3,
+        "parameter": "toolbar.layers[0].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 1.0,
+        "previous_fidelity": 0.48346492426343196,
+        "candidate_fidelity": 0.48346492426343196,
+        "accepted": false
+      },
+      {
+        "evaluation": 4,
+        "parameter": "mat.ceramic.stone.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 150.0,
+        "previous_fidelity": 0.48346492426343196,
+        "candidate_fidelity": 0.4829342328223621,
+        "accepted": false
+      },
+      {
+        "evaluation": 5,
+        "parameter": "mat.ceramic.stone.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 210.0,
+        "previous_fidelity": 0.48346492426343196,
+        "candidate_fidelity": 0.48361160966382066,
+        "accepted": false
+      },
+      {
+        "evaluation": 6,
+        "parameter": "mat.ceramic.stone.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 165.0,
+        "previous_fidelity": 0.48346492426343196,
+        "candidate_fidelity": 0.4831850130464208,
+        "accepted": false
+      },
+      {
+        "evaluation": 7,
+        "parameter": "mat.ceramic.stone.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 195.0,
+        "previous_fidelity": 0.48346492426343196,
+        "candidate_fidelity": 0.48357602624411955,
+        "accepted": false
+      },
+      {
+        "evaluation": 8,
+        "parameter": "toolbar.layers[0].opacity",
+        "previous_value": 1.0,
+        "candidate_value": 0.85,
+        "previous_fidelity": 0.48346492426343196,
+        "candidate_fidelity": 0.48400489457302703,
+        "accepted": false
+      },
+      {
+        "evaluation": 9,
+        "parameter": "toolbar.layers[0].opacity",
+        "previous_value": 1.0,
+        "candidate_value": 0.95,
+        "previous_fidelity": 0.48346492426343196,
+        "candidate_fidelity": 0.47871138468490926,
+        "accepted": false
+      }
+    ]
+  },
+  {
+    "component_id": "window",
+    "initial_fidelity": 0.5152979608213754,
+    "final_fidelity": 0.531737831925829,
+    "improvement": 0.016439871104453663,
+    "evaluations": 12,
+    "accepted_steps": 4,
+    "initial_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.4008276062336657,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.04917239376633433,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.33205043859649774,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.41794956140350226,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "texture_frequency_mismatch",
+        "severity": 0.32955395778984675,
+        "metric_name": "texture_frequency_fidelity",
+        "actual_score": 0.3704460422101532,
+        "target_score": 0.7,
+        "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+        "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.1672923187924531,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.5327076812075469,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      }
+    ],
+    "final_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.4123009424764381,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.03769905752356191,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "texture_frequency_mismatch",
+        "severity": 0.335101524497079,
+        "metric_name": "texture_frequency_fidelity",
+        "actual_score": 0.364898475502921,
+        "target_score": 0.7,
+        "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+        "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.33205043859649774,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.41794956140350226,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.1671021068931664,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.5328978931068336,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      }
+    ],
+    "history": [
+      {
+        "evaluation": 2,
+        "parameter": "window.layers[0].stroke.width_px",
+        "previous_value": 1.5,
+        "candidate_value": 0.75,
+        "previous_fidelity": 0.5152979608213754,
+        "candidate_fidelity": 0.518155570813052,
+        "accepted": true
+      },
+      {
+        "evaluation": 3,
+        "parameter": "window.layers[0].stroke.width_px",
+        "previous_value": 0.75,
+        "candidate_value": 1.5,
+        "previous_fidelity": 0.518155570813052,
+        "candidate_fidelity": 0.5152979608213754,
+        "accepted": false
+      },
+      {
+        "evaluation": 4,
+        "parameter": "window.layers[0].stroke.width_px",
+        "previous_value": 0.75,
+        "candidate_value": 0.5,
+        "previous_fidelity": 0.518155570813052,
+        "candidate_fidelity": 0.5188826824547479,
+        "accepted": false
+      },
+      {
+        "evaluation": 5,
+        "parameter": "window.layers[0].stroke.width_px",
+        "previous_value": 0.75,
+        "candidate_value": 1.0,
+        "previous_fidelity": 0.518155570813052,
+        "candidate_fidelity": 0.5140397534449476,
+        "accepted": false
+      },
+      {
+        "evaluation": 6,
+        "parameter": "window.layers[0].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 3.0,
+        "previous_fidelity": 0.518155570813052,
+        "candidate_fidelity": 0.5201811805295978,
+        "accepted": true
+      },
+      {
+        "evaluation": 7,
+        "parameter": "window.layers[0].corner_radius_px",
+        "previous_value": 3.0,
+        "candidate_value": 2.0,
+        "previous_fidelity": 0.5201811805295978,
+        "candidate_fidelity": 0.5202830150083778,
+        "accepted": false
+      },
+      {
+        "evaluation": 8,
+        "parameter": "window.layers[0].corner_radius_px",
+        "previous_value": 3.0,
+        "candidate_value": 4.0,
+        "previous_fidelity": 0.5201811805295978,
+        "candidate_fidelity": 0.5200249354443173,
+        "accepted": false
+      },
+      {
+        "evaluation": 9,
+        "parameter": "window.layers[0].opacity",
+        "previous_value": 1.0,
+        "candidate_value": 0.85,
+        "previous_fidelity": 0.5201811805295978,
+        "candidate_fidelity": 0.529460366244893,
+        "accepted": true
+      },
+      {
+        "evaluation": 10,
+        "parameter": "window.layers[0].opacity",
+        "previous_value": 0.85,
+        "candidate_value": 1.0,
+        "previous_fidelity": 0.529460366244893,
+        "candidate_fidelity": 0.5201811805295978,
+        "accepted": false
+      },
+      {
+        "evaluation": 11,
+        "parameter": "window.layers[0].opacity",
+        "previous_value": 0.85,
+        "candidate_value": 0.7999999999999999,
+        "previous_fidelity": 0.529460366244893,
+        "candidate_fidelity": 0.5159187354860576,
+        "accepted": false
+      },
+      {
+        "evaluation": 12,
+        "parameter": "window.layers[0].opacity",
+        "previous_value": 0.85,
+        "candidate_value": 0.9,
+        "previous_fidelity": 0.529460366244893,
+        "candidate_fidelity": 0.531737831925829,
+        "accepted": true
+      }
+    ]
+  },
+  {
+    "component_id": "window_control",
+    "initial_fidelity": 0.5704686012243723,
+    "final_fidelity": 0.5803257968206987,
+    "improvement": 0.009857195596326473,
+    "evaluations": 14,
+    "accepted_steps": 2,
+    "initial_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.3446135831381733,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.1053864168618267,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "silhouette_shape_mismatch",
+        "severity": 0.23697947917916717,
+        "metric_name": "silhouette_fidelity",
+        "actual_score": 0.5130205208208328,
+        "target_score": 0.75,
+        "suggested_parameter": "chamfer_px / corner_radius_px",
+        "detail": "Component foreground silhouette deviates from reference crop shape."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.17930002883506324,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.5706999711649368,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.1545183013748317,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.5454816986251683,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      },
+      {
+        "cause": "texture_frequency_mismatch",
+        "severity": 0.01572320303217789,
+        "metric_name": "texture_frequency_fidelity",
+        "actual_score": 0.6842767969678221,
+        "target_score": 0.7,
+        "suggested_parameter": "shader_uniform.intensity / pattern_intensity",
+        "detail": "Micro-texture or brushed-metal grain amplitude differs from reference."
+      }
+    ],
+    "final_discrepancies": [
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.35272690272690277,
+        "metric_name": "edge_alignment_fidelity",
+        "actual_score": 0.09727309727309727,
+        "target_score": 0.45,
+        "suggested_parameter": "chamfer_px / stroke_width_px",
+        "detail": "Structural edges do not align with reference contours."
+      },
+      {
+        "cause": "silhouette_shape_mismatch",
+        "severity": 0.23300622307324081,
+        "metric_name": "silhouette_fidelity",
+        "actual_score": 0.5169937769267592,
+        "target_score": 0.75,
+        "suggested_parameter": "chamfer_px / corner_radius_px",
+        "detail": "Component foreground silhouette deviates from reference crop shape."
+      },
+      {
+        "cause": "border_or_edge_alignment_mismatch",
+        "severity": 0.17930002883506324,
+        "metric_name": "border_fidelity",
+        "actual_score": 0.5706999711649368,
+        "target_score": 0.75,
+        "suggested_parameter": "stroke_width_px / bevel_depth_px",
+        "detail": "Boundary stroke, metallic rim, or bevel contrast differs from reference."
+      },
+      {
+        "cause": "material_or_gradient_mismatch",
+        "severity": 0.16239030426472645,
+        "metric_name": "gradient_orientation_cosine",
+        "actual_score": 0.5376096957352735,
+        "target_score": 0.7,
+        "suggested_parameter": "gradient_angle_deg",
+        "detail": "Directional lighting / gradient sweep angle diverges from reference."
+      }
+    ],
+    "history": [
+      {
+        "evaluation": 2,
+        "parameter": "window_control.layers[0].stroke.width_px",
+        "previous_value": 1.399999976158142,
+        "candidate_value": 0.6499999761581421,
+        "previous_fidelity": 0.5704686012243723,
+        "candidate_fidelity": 0.5451853261854954,
+        "accepted": false
+      },
+      {
+        "evaluation": 3,
+        "parameter": "window_control.layers[0].stroke.width_px",
+        "previous_value": 1.399999976158142,
+        "candidate_value": 2.149999976158142,
+        "previous_fidelity": 0.5704686012243723,
+        "candidate_fidelity": 0.5626032823358289,
+        "accepted": false
+      },
+      {
+        "evaluation": 4,
+        "parameter": "window_control.layers[0].stroke.width_px",
+        "previous_value": 1.399999976158142,
+        "candidate_value": 1.149999976158142,
+        "previous_fidelity": 0.5704686012243723,
+        "candidate_fidelity": 0.5562489699130608,
+        "accepted": false
+      },
+      {
+        "evaluation": 5,
+        "parameter": "window_control.layers[0].stroke.width_px",
+        "previous_value": 1.399999976158142,
+        "candidate_value": 1.649999976158142,
+        "previous_fidelity": 0.5704686012243723,
+        "candidate_fidelity": 0.5789213871598017,
+        "accepted": true
+      },
+      {
+        "evaluation": 6,
+        "parameter": "window_control.layers[0].corner_radius_px",
+        "previous_value": 0.0,
+        "candidate_value": 3.0,
+        "previous_fidelity": 0.5789213871598017,
+        "candidate_fidelity": 0.5803257968206987,
+        "accepted": true
+      },
+      {
+        "evaluation": 7,
+        "parameter": "window_control.layers[0].corner_radius_px",
+        "previous_value": 3.0,
+        "candidate_value": 2.0,
+        "previous_fidelity": 0.5803257968206987,
+        "candidate_fidelity": 0.5805323597662304,
+        "accepted": false
+      },
+      {
+        "evaluation": 8,
+        "parameter": "window_control.layers[0].corner_radius_px",
+        "previous_value": 3.0,
+        "candidate_value": 4.0,
+        "previous_fidelity": 0.5803257968206987,
+        "candidate_fidelity": 0.5802485020000212,
+        "accepted": false
+      },
+      {
+        "evaluation": 9,
+        "parameter": "mat.ceramic.pill.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 150.0,
+        "previous_fidelity": 0.5803257968206987,
+        "candidate_fidelity": 0.5797865530882298,
+        "accepted": false
+      },
+      {
+        "evaluation": 10,
+        "parameter": "mat.ceramic.pill.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 210.0,
+        "previous_fidelity": 0.5803257968206987,
+        "candidate_fidelity": 0.5799882250605984,
+        "accepted": false
+      },
+      {
+        "evaluation": 11,
+        "parameter": "mat.ceramic.pill.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 165.0,
+        "previous_fidelity": 0.5803257968206987,
+        "candidate_fidelity": 0.5800745263326238,
+        "accepted": false
+      },
+      {
+        "evaluation": 12,
+        "parameter": "mat.ceramic.pill.angle_deg",
+        "previous_value": 180.0,
+        "candidate_value": 195.0,
+        "previous_fidelity": 0.5803257968206987,
+        "candidate_fidelity": 0.5801798754300949,
+        "accepted": false
+      },
+      {
+        "evaluation": 13,
+        "parameter": "window_control.layers[0].opacity",
+        "previous_value": 1.0,
+        "candidate_value": 0.85,
+        "previous_fidelity": 0.5803257968206987,
+        "candidate_fidelity": 0.5307897059150266,
+        "accepted": false
+      },
+      {
+        "evaluation": 14,
+        "parameter": "window_control.layers[0].opacity",
+        "previous_value": 1.0,
+        "candidate_value": 0.95,
+        "previous_fidelity": 0.5803257968206987,
+        "candidate_fidelity": 0.5638046232328816,
+        "accepted": false
+      }
+    ]
+  }
+]

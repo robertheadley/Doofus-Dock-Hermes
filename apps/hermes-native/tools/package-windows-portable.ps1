@@ -52,6 +52,7 @@ $pdfiumNotice = Join-Path $noticeRoot 'PDFium-chromium-8125'
 $firaNotice = Join-Path $noticeRoot 'FiraCode'
 $jetBrainsNotice = Join-Path $noticeRoot 'JetBrainsMono'
 $doofusDockNotice = Join-Path $noticeRoot 'DoofusDock'
+$ucmNotice = Join-Path $doofusDockNotice 'ucm-LICENSE'
 $commonmarkNotice = Join-Path $noticeRoot 'egui-commonmark-backend'
 $agentDirectory = Join-Path $stagingPath 'agent'
 New-Item -ItemType Directory -Path $pdfiumNotice, $firaNotice, $jetBrainsNotice, $doofusDockNotice, $commonmarkNotice, $agentDirectory | Out-Null
@@ -68,6 +69,7 @@ Copy-Item -LiteralPath (Join-Path $repoRoot 'apps\hermes-native\assets\fonts\Jet
 Copy-Item -LiteralPath (Join-Path $repoRoot 'apps\hermes-native\vendor\doofusdock-core\LICENSE') -Destination (Join-Path $doofusDockNotice 'core-LICENSE')
 Copy-Item -LiteralPath (Join-Path $repoRoot 'apps\hermes-native\vendor\doofusdock-presentation\LICENSE') -Destination (Join-Path $doofusDockNotice 'presentation-LICENSE')
 Copy-Item -LiteralPath (Join-Path $repoRoot 'apps\hermes-native\vendor\doofusdock-render-egui\LICENSE') -Destination (Join-Path $doofusDockNotice 'render-egui-LICENSE')
+Copy-Item -LiteralPath (Join-Path $repoRoot 'apps\hermes-native\vendor\doofus-ucm\LICENSE') -Destination $ucmNotice
 Copy-Item -LiteralPath (Join-Path $repoRoot 'apps\hermes-native\vendor\egui_commonmark_backend\LICENSE-MIT') -Destination $commonmarkNotice
 Copy-Item -LiteralPath (Join-Path $repoRoot 'apps\hermes-native\vendor\egui_commonmark_backend\LICENSE-APACHE') -Destination $commonmarkNotice
 $nativeLicenseNote = 'Cargo metadata declares Hermes Native license = MIT; this checkout has no standalone Hermes Native license text file. This note is not a substitute for that license.'
@@ -142,6 +144,7 @@ $noticePaths = @(
     (Join-Path $doofusDockNotice 'core-LICENSE'),
     (Join-Path $doofusDockNotice 'presentation-LICENSE'),
     (Join-Path $doofusDockNotice 'render-egui-LICENSE'),
+    (Join-Path $doofusDockNotice 'ucm-LICENSE'),
     (Join-Path $commonmarkNotice 'LICENSE-MIT'),
     (Join-Path $commonmarkNotice 'LICENSE-APACHE'),
     (Join-Path $noticeRoot 'Hermes-Native-license-status.txt')

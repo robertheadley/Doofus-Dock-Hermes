@@ -1,0 +1,18 @@
+[package]
+name = "doofus-ucm"
+version = "0.2.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.88"
+description = "Universal Capability Map, generalized evidence ledger, and provenance schemas"
+repository = "https://github.com/robertheadley/doofusdock"
+
+[package.metadata.doofusdock-vendor]
+source_revision = "4fa1f747fa35a09a7a47718b227e41816161b9ef"
+local_changes = "None"
+
+[dependencies]
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
+
+[workspace]

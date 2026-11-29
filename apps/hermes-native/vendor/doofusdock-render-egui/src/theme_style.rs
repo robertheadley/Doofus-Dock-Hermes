@@ -64,6 +64,25 @@ pub fn apply_theme_style(
                     parse_color(value).ok_or(ThemeStyleApplyError::TypeMismatch(*property))?;
                 for_each_widget_visual(&mut candidate, |visual| visual.bg_stroke.color = color);
             }
+            (
+                ThemeStyleProperty::BorderTopColor
+                | ThemeStyleProperty::BorderRightColor
+                | ThemeStyleProperty::BorderBottomColor
+                | ThemeStyleProperty::BorderLeftColor,
+                ThemeValue::Color(value),
+            ) => {
+                // Validated here; independent directional edge painting is
+                // executed by `compiled_theme::paint_compiled_component`.
+                let _ = parse_color(value).ok_or(ThemeStyleApplyError::TypeMismatch(*property))?;
+            }
+            (ThemeStyleProperty::BevelStyle, ThemeValue::Text(value)) => {
+                if !matches!(
+                    value.as_str(),
+                    "flat" | "raised" | "recessed" | "double-raised" | "double-recessed"
+                ) {
+                    return Err(ThemeStyleApplyError::TypeMismatch(*property));
+                }
+            }
             (ThemeStyleProperty::Padding, ThemeValue::Metric(metric)) => {
                 let amount = metric.amount as f32;
                 validate_metric(*property, metric.amount, amount)?;

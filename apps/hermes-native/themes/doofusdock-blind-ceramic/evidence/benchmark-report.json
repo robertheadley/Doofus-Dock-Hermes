@@ -1,0 +1,17 @@
+{
+  "theme_id": "doofusdock-blind-ceramic",
+  "component_count": 18,
+  "cold_first_frame_us": 860980,
+  "warm_iterations": 50,
+  "warm_mean_us": 75283.02,
+  "warm_p50_us": 75005,
+  "warm_p95_us": 76814,
+  "warm_p99_us": 77342,
+  "cold_texture_cache_misses": 20,
+  "warm_texture_cache_hits": 1000,
+  "warm_texture_cache_misses": 0,
+  "cold_shader_module_misses": 2,
+  "warm_shader_module_hits": 0,
+  "warm_shader_module_misses": 0,
+  "shader_backend_used": "cpu_naga_fallback"
+}

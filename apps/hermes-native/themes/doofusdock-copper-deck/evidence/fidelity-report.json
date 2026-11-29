@@ -1,0 +1,354 @@
+{
+  "theme_id": "doofusdock-copper-deck",
+  "consumed_materials": [
+    "mat.button.amber",
+    "mat.button.cyan",
+    "mat.button.hover",
+    "mat.button.metal",
+    "mat.copper.frame",
+    "mat.dial.cap",
+    "mat.dial.needle",
+    "mat.dial.ring",
+    "mat.display.grid",
+    "mat.input.well",
+    "mat.list.selected_wash",
+    "mat.panel.brushed",
+    "mat.panel.flat",
+    "mat.scrollbar.copper",
+    "mat.shader.brushed-gunmetal",
+    "mat.shader.copper-metallic-frame",
+    "mat.shader.spectrum-glass-glow",
+    "mat.slider.thumb",
+    "mat.slider.track",
+    "mat.tab.hover",
+    "mat.tab.normal",
+    "mat.tab.selected"
+  ],
+  "consumed_assets": [
+    "brushed-charcoal-tile",
+    "copper-bevel-tile",
+    "glyph-check",
+    "glyph-close",
+    "glyph-play",
+    "screw-head"
+  ],
+  "consumed_shaders": [
+    "brushed-gunmetal",
+    "copper-metallic-frame",
+    "spectrum-glass-glow"
+  ],
+  "total_shader_fallbacks": 0,
+  "panel_vs_flat_structural_rejection": {
+    "component_id": "panel_vs_flat",
+    "masked_rmse": 0.08222722386173763,
+    "mae": 0.03964577801605024,
+    "palette_fidelity": 0.9807934197984749,
+    "border_fidelity": 0.9490196078431363,
+    "edge_alignment_fidelity": 0.0,
+    "silhouette_fidelity": 0.0,
+    "material_variance_fidelity": 0.0,
+    "weighted_fidelity": 0.5251908635343053
+  },
+  "components": [
+    {
+      "component": "window",
+      "layers_painted": 4,
+      "non_rect_contours": 2,
+      "shaders_executed": 2,
+      "shader_fallbacks": 0,
+      "svg_layers": 2,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "titlebar",
+      "layers_painted": 3,
+      "non_rect_contours": 1,
+      "shaders_executed": 1,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "panel",
+      "layers_painted": 6,
+      "non_rect_contours": 2,
+      "shaders_executed": 1,
+      "shader_fallbacks": 0,
+      "svg_layers": 4,
+      "texture_layers": 1,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "tab",
+      "layers_painted": 1,
+      "non_rect_contours": 1,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "tab:hover",
+      "layers_painted": 1,
+      "non_rect_contours": 1,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "tab:selected",
+      "layers_painted": 1,
+      "non_rect_contours": 1,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "button",
+      "layers_painted": 1,
+      "non_rect_contours": 1,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "button:hover",
+      "layers_painted": 1,
+      "non_rect_contours": 1,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "button:pressed",
+      "layers_painted": 1,
+      "non_rect_contours": 1,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "button:selected",
+      "layers_painted": 1,
+      "non_rect_contours": 1,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "slider_track",
+      "layers_painted": 1,
+      "non_rect_contours": 0,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "slider_thumb",
+      "layers_painted": 1,
+      "non_rect_contours": 1,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "rotary_dial",
+      "layers_painted": 3,
+      "non_rect_contours": 3,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "display_surface",
+      "layers_painted": 2,
+      "non_rect_contours": 2,
+      "shaders_executed": 1,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "list_surface",
+      "layers_painted": 1,
+      "non_rect_contours": 1,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 1,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "list_surface:selected",
+      "layers_painted": 1,
+      "non_rect_contours": 1,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "scrollbar_track",
+      "layers_painted": 1,
+      "non_rect_contours": 0,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 1,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "checkbox",
+      "layers_painted": 1,
+      "non_rect_contours": 1,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "checkbox:selected",
+      "layers_painted": 2,
+      "non_rect_contours": 1,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 1,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "close_button",
+      "layers_painted": 2,
+      "non_rect_contours": 1,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 1,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "text_input",
+      "layers_painted": 1,
+      "non_rect_contours": 1,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "toolbar",
+      "layers_painted": 2,
+      "non_rect_contours": 1,
+      "shaders_executed": 1,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "statusbar",
+      "layers_painted": 2,
+      "non_rect_contours": 1,
+      "shaders_executed": 1,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "dropdown",
+      "layers_painted": 1,
+      "non_rect_contours": 1,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "radio:selected",
+      "layers_painted": 2,
+      "non_rect_contours": 2,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "window_control",
+      "layers_painted": 1,
+      "non_rect_contours": 1,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "splitter",
+      "layers_painted": 1,
+      "non_rect_contours": 0,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "slider",
+      "layers_painted": 1,
+      "non_rect_contours": 0,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "meter",
+      "layers_painted": 1,
+      "non_rect_contours": 0,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 0,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    },
+    {
+      "component": "transport_play",
+      "layers_painted": 2,
+      "non_rect_contours": 1,
+      "shaders_executed": 0,
+      "shader_fallbacks": 0,
+      "svg_layers": 1,
+      "texture_layers": 0,
+      "self_check_weighted_fidelity": 1.0
+    }
+  ]
+}

@@ -12,6 +12,7 @@ const MAX_DECLARATIONS_PER_RULE: usize = 32;
 const MAX_DECLARATIONS_TOTAL: usize = 4096;
 const MAX_SELECTOR_LENGTH: usize = 128;
 const MAX_STYLE_VALUE_LENGTH: usize = 256;
+const MAX_STATES_PER_SELECTOR: usize = 4;
 const MAX_TRANSITION_TRACKS: usize = 10;
 const MAX_TRANSITION_SECONDS: f64 = 10.0;
 
@@ -20,6 +21,11 @@ pub enum ThemeStyleProperty {
     Color,
     BackgroundColor,
     BorderColor,
+    BorderTopColor,
+    BorderRightColor,
+    BorderBottomColor,
+    BorderLeftColor,
+    BevelStyle,
     Padding,
     Margin,
     BorderWidth,
@@ -61,6 +67,18 @@ impl ThemeStyleTransitionSpec {
     }
 }
 
+/// Orthogonal state dimension for component styling (P4).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum ThemeStyleDimension {
+    Interaction,
+    Semantic,
+    Focus,
+    Application,
+    Structural,
+    Availability,
+    Notification,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ThemeStyleState {
     Hover,
@@ -82,6 +100,22 @@ pub enum ThemeStyleState {
 }
 
 impl ThemeStyleState {
+    pub fn dimension(self) -> ThemeStyleDimension {
+        match self {
+            Self::Hover | Self::Pressed | Self::Dragging | Self::DropTarget => {
+                ThemeStyleDimension::Interaction
+            }
+            Self::Selected | Self::Active => ThemeStyleDimension::Semantic,
+            Self::Focus => ThemeStyleDimension::Focus,
+            Self::Loading | Self::Unsaved | Self::Error => ThemeStyleDimension::Application,
+            Self::Pinned | Self::AutoHidden | Self::Floating | Self::Maximized => {
+                ThemeStyleDimension::Structural
+            }
+            Self::Disabled => ThemeStyleDimension::Availability,
+            Self::Attention => ThemeStyleDimension::Notification,
+        }
+    }
+
     fn parse(name: &str) -> Option<Self> {
         Some(match name {
             "hover" => Self::Hover,
@@ -175,14 +209,14 @@ struct StyleSelector {
     role: Option<String>,
     id: Option<String>,
     class: Option<String>,
-    state: Option<ThemeStyleState>,
+    states: BTreeSet<ThemeStyleState>,
 }
 
 impl StyleSelector {
     fn specificity(&self) -> u8 {
         u8::from(self.id.is_some()) * 100
             + u8::from(self.class.is_some()) * 10
-            + u8::from(self.state.is_some()) * 10
+            + (self.states.len().min(MAX_STATES_PER_SELECTOR) as u8) * 10
             + u8::from(self.role.is_some())
     }
 
@@ -199,8 +233,9 @@ impl StyleSelector {
                 .as_ref()
                 .is_none_or(|class| context.classes.contains(class))
             && self
-                .state
-                .is_none_or(|state| context.states.contains(&state))
+                .states
+                .iter()
+                .all(|state| context.states.contains(state))
     }
 }
 
@@ -604,21 +639,32 @@ fn parse_selector(source: &str) -> Result<StyleSelector, ThemeError> {
     let mut selector = StyleSelector::default();
     let mut main = source;
     if let Some(colon) = source.find(':') {
-        let state = &source[colon + 1..];
-        if state.contains(':') {
-            return Err(style_error(
-                ThemeErrorCode::InvalidParameter,
-                "Theme selectors may contain one state suffix.",
-                source,
-            ));
+        let states_text = &source[colon + 1..];
+        let mut count = 0usize;
+        for state_name in states_text.split(':') {
+            count += 1;
+            if state_name.is_empty() || count > MAX_STATES_PER_SELECTOR {
+                return Err(style_error(
+                    ThemeErrorCode::InvalidParameter,
+                    "Theme selector has an empty state suffix or exceeds four orthogonal states.",
+                    source,
+                ));
+            }
+            let parsed = ThemeStyleState::parse(state_name).ok_or_else(|| {
+                style_error(
+                    ThemeErrorCode::InvalidParameter,
+                    "Theme selector uses an unsupported component state.",
+                    state_name,
+                )
+            })?;
+            if !selector.states.insert(parsed) {
+                return Err(style_error(
+                    ThemeErrorCode::InvalidParameter,
+                    "Theme selector repeats the same component state.",
+                    state_name,
+                ));
+            }
         }
-        selector.state = Some(ThemeStyleState::parse(state).ok_or_else(|| {
-            style_error(
-                ThemeErrorCode::InvalidParameter,
-                "Theme selector uses an unsupported component state.",
-                state,
-            )
-        })?);
         main = &source[..colon];
     }
     if main.is_empty() {
@@ -709,10 +755,13 @@ fn parse_transition_specs(source: &str) -> Result<Vec<ThemeStyleTransitionSpec>,
         let mut fields = item.split_ascii_whitespace();
         let property_name = fields.next().unwrap_or_default();
         let property = ThemeStyleProperty::parse(property_name)?;
-        if property == ThemeStyleProperty::FontFamily {
+        if matches!(
+            property,
+            ThemeStyleProperty::FontFamily | ThemeStyleProperty::BevelStyle
+        ) {
             return Err(style_error(
                 ThemeErrorCode::InvalidParameter,
-                "Discrete font-family values cannot be interpolated by theme transitions.",
+                "Discrete font-family or bevel-style values cannot be interpolated by theme transitions.",
                 property_name,
             ));
         }
@@ -797,6 +846,11 @@ impl ThemeStyleProperty {
             "color" => Self::Color,
             "background-color" => Self::BackgroundColor,
             "border-color" => Self::BorderColor,
+            "border-top-color" => Self::BorderTopColor,
+            "border-right-color" => Self::BorderRightColor,
+            "border-bottom-color" => Self::BorderBottomColor,
+            "border-left-color" => Self::BorderLeftColor,
+            "bevel-style" => Self::BevelStyle,
             "padding" => Self::Padding,
             "margin" => Self::Margin,
             "border-width" => Self::BorderWidth,
@@ -819,6 +873,11 @@ impl ThemeStyleProperty {
             Self::Color => "color",
             Self::BackgroundColor => "background-color",
             Self::BorderColor => "border-color",
+            Self::BorderTopColor => "border-top-color",
+            Self::BorderRightColor => "border-right-color",
+            Self::BorderBottomColor => "border-bottom-color",
+            Self::BorderLeftColor => "border-left-color",
+            Self::BevelStyle => "bevel-style",
             Self::Padding => "padding",
             Self::Margin => "margin",
             Self::BorderWidth => "border-width",
@@ -836,6 +895,10 @@ fn parse_literal(property: ThemeStyleProperty, source: &str) -> Result<ThemeValu
         ThemeStyleProperty::Color
             | ThemeStyleProperty::BackgroundColor
             | ThemeStyleProperty::BorderColor
+            | ThemeStyleProperty::BorderTopColor
+            | ThemeStyleProperty::BorderRightColor
+            | ThemeStyleProperty::BorderBottomColor
+            | ThemeStyleProperty::BorderLeftColor
     ) {
         return if valid_color(source) {
             Ok(ThemeValue::Color(source.to_ascii_lowercase()))
@@ -845,6 +908,18 @@ fn parse_literal(property: ThemeStyleProperty, source: &str) -> Result<ThemeValu
                 "Theme color must use #RRGGBB or #RRGGBBAA notation.",
                 source,
             ))
+        };
+    }
+    if property == ThemeStyleProperty::BevelStyle {
+        return match source {
+            "flat" | "raised" | "recessed" | "double-raised" | "double-recessed" => {
+                Ok(ThemeValue::Text(source.to_owned()))
+            }
+            _ => Err(style_error(
+                ThemeErrorCode::InvalidParameter,
+                "Bevel style must be flat, raised, recessed, double-raised, or double-recessed.",
+                source,
+            )),
         };
     }
     if property == ThemeStyleProperty::FontFamily {
@@ -900,9 +975,17 @@ fn validate_property_value(
         (
             ThemeStyleProperty::Color
             | ThemeStyleProperty::BackgroundColor
-            | ThemeStyleProperty::BorderColor,
+            | ThemeStyleProperty::BorderColor
+            | ThemeStyleProperty::BorderTopColor
+            | ThemeStyleProperty::BorderRightColor
+            | ThemeStyleProperty::BorderBottomColor
+            | ThemeStyleProperty::BorderLeftColor,
             ThemeValue::Color(color),
         ) => valid_color(color),
+        (ThemeStyleProperty::BevelStyle, ThemeValue::Text(text)) => matches!(
+            text.as_str(),
+            "flat" | "raised" | "recessed" | "double-raised" | "double-recessed"
+        ),
         (ThemeStyleProperty::Opacity, ThemeValue::Number(number)) => {
             number.is_finite() && (0.0..=1.0).contains(number)
         }
@@ -1190,7 +1273,23 @@ mod tests {
     #[test]
     fn stylesheet_enforces_rule_declaration_and_identifier_bounds() {
         assert!(ThemeStyleSheet::parse("#Upper { opacity: 1; }").is_err());
-        assert!(ThemeStyleSheet::parse("button:hover:active { opacity: 1; }").is_err());
+        assert!(ThemeStyleSheet::parse("button:hover:hover { opacity: 1; }").is_err());
+        assert!(
+            ThemeStyleSheet::parse("tab:selected:hover:unsaved:pinned:focused { opacity: 1; }")
+                .is_err()
+        );
+        let compound = ThemeStyleSheet::parse("tab:selected:hover:unsaved { opacity: 0.75; }")
+            .expect("up to four orthogonal states parse");
+        let ctx = ThemeStyleContext::new("tab")
+            .unwrap()
+            .with_state(ThemeStyleState::Selected)
+            .with_state(ThemeStyleState::Hover)
+            .with_state(ThemeStyleState::Unsaved);
+        let resolved = compound.resolve(&ctx, &BTreeMap::new()).unwrap();
+        assert_eq!(
+            resolved.get(&ThemeStyleProperty::Opacity),
+            Some(&ThemeValue::Number(0.75))
+        );
         let oversized = format!("button {{ font-family: \"{}\"; }}", "x".repeat(129));
         assert!(ThemeStyleSheet::parse(&oversized).is_err());
         let oversized_sheet = " ".repeat(MAX_STYLESHEET_BYTES + 1);

@@ -20415,7 +20415,9 @@ fn validate_session_mutation_input(session_id: &str, request_id: &str) -> Result
 }
 
 fn session_profile_suffix(profile_id: &str) -> String {
-    if profile_id.is_empty() || profile_id == "default" || is_local_profile_home_identity(profile_id)
+    if profile_id.is_empty()
+        || profile_id == "default"
+        || is_local_profile_home_identity(profile_id)
     {
         String::new()
     } else {
