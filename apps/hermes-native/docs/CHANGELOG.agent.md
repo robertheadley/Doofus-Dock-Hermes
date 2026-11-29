@@ -4245,3 +4245,15 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - performance: No runtime performance benchmark or code-performance change.
 - risks: Package UI evidence is offline/headless; live provider retry got HTTP 401 before model processing, and cold launch, packaged Gateway/model/tool turn, session recovery and CI private-upstream authentication remain open.
 - follow_up: Publish candidate commits and verified delivery updates to main; proceed with cold launch/resume and remaining model, approval, Skills/plugin/MCP acceptance.
+
+
+- id: hermes-accessible-approval-clarification-20261129
+- timestamp: 2026-11-29T19:09:50Z
+- what: Changed approval and batch-clarification acceptance tests to click accessible controls in the rendered native UI, then assert the owner-scoped approval response and ordered clarification lock receipts; corrected stale duplicate-session blocker text.
+- why: Verify the actual user/agent-accessible path for two core agent interactions rather than only calling their action handlers directly, and keep current recovery status accurate.
+- components: apps/hermes-native/src/app.rs; apps/hermes-native/docs/PLAN.md; apps/hermes-native/docs/BACKLOG.md; apps/hermes-native/docs/DELIVERY_OBJECTIVE.md; apps/hermes-native/docs/CHANGELOG.agent.md; apps/hermes-native/docs/EXECUTION_LOGS.md.
+- type: Native agent interaction acceptance and status correction.
+- validation: Both focused locked Rust tests pass; each UI test dispatches through the in-process Gateway fixture. Existing live evidence records 9 distinct session rows and a matching local-home identity after alias canonicalization.
+- performance: No runtime performance change or benchmark.
+- risks: Approval/clarification were not re-tested against an authenticated live Gateway or packaged Windows binary; cold Gateway restart and concurrent session recovery remain open.
+- follow_up: Run the workflow against a disposable Gateway, then test cold restart/resume and existing-session model switching.

@@ -68993,15 +68993,18 @@ mod tests {
             "unsupported choices never reach Hermes"
         );
 
-        app.execute_registered_action(RegisteredUiAction::RespondApproval {
-            prompt_id: once_key.clone(),
-            choice: "once".into(),
-        })
-        .expect("submit allowed allow-once choice");
+        let mut approval_harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1440.0, 4000.0))
+            .build_ui(|ui| app.draw(ui));
+        approval_harness
+            .get_by_label("Allow once approval approval-once")
+            .click();
+        approval_harness.run();
+        drop(approval_harness);
         assert_eq!(
             commands
                 .recv_timeout(std::time::Duration::from_secs(1))
-                .expect("approval response reaches the Gateway actor"),
+                .expect("accessible approval control sends response to the Gateway actor"),
             TestGatewayCommand::RespondServerRequest {
                 id: "approval-wire-once".into(),
                 profile: Some("work".into()),
@@ -70552,11 +70555,23 @@ mod tests {
             serde_json::json!({"answers":{"q1":"Desktop","q2":"[\"Unit\",\"UI\"]"}})
         );
 
-        app.execute_registered_action(RegisteredUiAction::RespondClarify {
-            prompt_id: prompt_key.clone(),
+        assert_eq!(
             answer,
-        })
-        .expect("confirm answer card");
+            batch_clarify_answer(
+                app.batch_clarify_prompts
+                    .get(&prompt_key)
+                    .expect("batch clarify prompt"),
+            )
+            .expect("stable answer payload")
+        );
+        let mut clarify_harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1440.0, 4000.0))
+            .build_ui(|ui| app.draw(ui));
+        clarify_harness
+            .get_by_label("Confirm and continue clarify answers clarify-wire-ordered")
+            .click();
+        clarify_harness.run();
+        drop(clarify_harness);
         let first_lock = commands
             .recv_timeout(std::time::Duration::from_secs(1))
             .expect("first answer reaches the Gateway actor");
