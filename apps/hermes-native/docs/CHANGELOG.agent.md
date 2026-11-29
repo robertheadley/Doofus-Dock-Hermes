@@ -4221,3 +4221,27 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - performance: Bounded stream is reparsed only when transcript stream content changes; no benchmark run.
 - risks: Surface adapter state remains derived from transcript; interactive persistence, authorization, Dock detachment and live Gateway streaming acceptance remain open.
 - follow_up: Persist validated post-interaction snapshots with session/message ownership, then wire UI events through Hermes authorization before enabling controls.
+
+
+- id: hermes-package-and-bounded-acceptance-20261129
+- timestamp: 2026-11-29T16:52:00Z
+- what: Built and verified a source-qualified Windows x64 portable folder and its offline HermesPage Settings interaction; fixed live coding runner classification for generic Hermes turn failure and bounded idle-unknown timeout.
+- why: Produce a runnable release artifact, avoid identical default-screen-only package evidence, and prevent failed provider submissions from hanging the acceptance harness.
+- components: apps/hermes-native/agent/acceptance/live-coding-assignment.mjs; apps/hermes-native/agent/acceptance/live-coding-assignment.test.mjs; apps/hermes-native/docs/PACKAGING_WINDOWS.md; artifacts/agent-ui/portable-package-smoke-8a68636.json; artifacts/agent-ui/portable-settings-8a686365cb7c.png.
+- type: Release packaging and acceptance harness reliability.
+- validation: Package manifest length/SHA-256 checks pass for four files; packaged helper protocol and Settings view smoke pass with Gateway disabled; live-coding harness syntax/unit checks pass. Package-backed model turn failed before provider processing with OpenRouter HTTP 401; fixture unchanged.
+- performance: No runtime performance change or benchmark.
+- risks: Offline helper smoke is not a visible cold launch, live Gateway/model turn, or recovery proof. Current environment value is not an OpenRouter key.
+- follow_up: Use an accepted OpenRouter credential for the package-backed coding gate; verify cold launch, Gateway attach, tool turn, and session resume.
+
+
+- id: hermes-dock-refresh-package-and-audit-20261129
+- timestamp: 2026-11-29T18:19:16Z
+- what: Promoted the validated DoofusDock 197d1ff source refresh, provenance-checked clean-worktree PDFium staging fix, and distinct portable Home/Settings smoke evidence in the isolated candidate; updated the authoritative sync report and delivery records. Confirmed both GitHub GoCardless secret-scanning alerts are resolved as false positives and no open alerts remain.
+- why: Keep Hermes on the actual latest upstream source, make clean portable builds deterministic, provide state-distinct package UI evidence, and reconcile the security notice against GitHub state.
+- components: Cargo pins and lockfiles; apps/hermes-native/vendor/doofusdock-core, doofusdock-presentation, doofusdock-render-egui, doofus-ucm; apps/hermes-native/tools/package-windows-portable.ps1; apps/hermes-native/agent/acceptance/live-coding-assignment.mjs; artifacts/agent-ui/portable-package-smoke-73ff2c2.json and screenshots; integration and delivery docs.
+- type: Framework integration, packaging reliability, acceptance evidence, security-alert reconciliation.
+- validation: `git ls-remote` confirms upstream main 197d1ff; `doofusdock_sync.py --fail-on-update` passes with all pins/lockfiles/vendor sources matching; candidate locked workspace 856 tests and core/render-egui/presentation/UCM suites pass, rev1 locked check and rustfmt pass; portable manifest hashes and distinct Home/Settings images verified; runner `node --check` and focused test pass; GitHub API reports alerts 1 and 2 resolved `false_positive`.
+- performance: No runtime performance benchmark or code-performance change.
+- risks: Package UI evidence is offline/headless; live provider retry got HTTP 401 before model processing, and cold launch, packaged Gateway/model/tool turn, session recovery and CI private-upstream authentication remain open.
+- follow_up: Publish candidate commits and verified delivery updates to main; proceed with cold launch/resume and remaining model, approval, Skills/plugin/MCP acceptance.

@@ -25,6 +25,16 @@ export function hasPendingWork(state) {
     || sendingStatus(state);
 }
 
+function hasExplicitTurnError(state) {
+  const details = [
+    state?.status,
+    state?.load_error,
+    state?.chat?.transcript_page_error,
+  ].filter(Boolean).join(" ");
+  return /billing or credits exhausted|HTTP 402|insufficient balance|payment.*failed|http status:\s*4\d{2}|could not refresh.*transcript/i.test(details)
+    || /\b(?:Hermes\s+)?turn\s+(?:failed|error)\b/i.test(String(state?.status ?? ""));
+}
+
 export function classifyTurnCompletion({ state, priorTranscriptCount, liveTranscriptCount, priorRuntimeSessionId, liveRuntimeSessionId, explicitError = false }) {
   const chat = state?.chat ?? {};
   if (hasPendingWork(state)) return { kind: "wait", reason: "pending_work" };
@@ -76,6 +86,10 @@ function selfCheck() {
     }, "approval_required"],
     ["explicit error with no pending work", {
       state: base, priorTranscriptCount, liveTranscriptCount: 2, explicitError: true,
+    }, "error"],
+    ["generic Hermes turn failure is explicit", {
+      state: { ...base, status: "Hermes turn failed" }, priorTranscriptCount, liveTranscriptCount: 0,
+      explicitError: hasExplicitTurnError({ ...base, status: "Hermes turn failed" }),
     }, "error"],
     ["transcript API authorization failure", {
       state: { ...base, status: "Could not refresh the active transcript: Hermes API read request failed: http status: 403" },
@@ -203,19 +217,13 @@ try {
     const liveTranscriptCount = finalState.chat?.transcript_total_message_count
       ?? finalState.chat?.transcript_visible_message_count
       ?? finalState.transcript_message_count;
-    const liveError = /billing or credits exhausted|HTTP 402|insufficient balance|payment.*failed|http status:\s*4\d{2}|could not refresh.*transcript/i
-      .test([
-        finalState.status,
-        finalState.load_error,
-        finalState.chat?.transcript_page_error,
-      ].filter(Boolean).join(" "));
     const completion = classifyTurnCompletion({
       state: finalState,
       priorTranscriptCount,
       liveTranscriptCount,
       priorRuntimeSessionId: beforeSubmit.chat?.active_runtime_session_id ?? null,
       liveRuntimeSessionId: finalState.chat?.active_runtime_session_id ?? null,
-      explicitError: liveError,
+      explicitError: hasExplicitTurnError(finalState),
     });
     if (completion.kind !== "wait") {
       outcome = ({
@@ -239,9 +247,15 @@ try {
       })}\n`);
       nextStateNoticeAt = Date.now() + 30_000;
     }
-    if (Date.now() >= deadline && !warnedPendingTimeout) {
-      warnedPendingTimeout = true;
-      process.stderr.write("No terminal assistant/approval/error state after five minutes; keeping Hermes Native attached until pending work settles.\n");
+    if (Date.now() >= deadline) {
+      if (!hasPendingWork(finalState)) {
+        outcome = "submission_outcome_unknown";
+        break;
+      }
+      if (!warnedPendingTimeout) {
+        warnedPendingTimeout = true;
+        process.stderr.write("No terminal assistant/approval/error state after five minutes; keeping Hermes Native attached while work is still pending.\n");
+      }
     }
     await sleep(1_000);
   }
