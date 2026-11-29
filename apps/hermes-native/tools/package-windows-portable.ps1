@@ -38,13 +38,32 @@ try {
 $mainExe = Join-Path $releaseDirectory 'hermes-native.exe'
 $automationExe = Join-Path $releaseDirectory 'hermes-automation.exe'
 $pdfiumDll = Join-Path $releaseDirectory 'pdfium-8125.dll'
-$pdfiumSource = Join-Path $repoRoot 'apps\hermes-native\assets\pdfium\chromium-8125\bin\pdfium.dll'
-foreach ($required in @($mainExe, $automationExe, $pdfiumDll, $pdfiumSource)) {
+$pdfiumAssets = Join-Path $repoRoot 'apps\hermes-native\assets\pdfium\chromium-8125'
+$pdfiumSource = Join-Path $pdfiumAssets 'bin\pdfium.dll'
+$pdfiumProvenance = Join-Path $pdfiumAssets 'PROVENANCE.json'
+foreach ($required in @($mainExe, $automationExe, $pdfiumSource, $pdfiumProvenance)) {
     if (-not (Test-Path -LiteralPath $required -PathType Leaf)) { throw "Required release file is missing: $required" }
 }
-$sourcePdfiumHash = (Get-FileHash -LiteralPath $pdfiumSource -Algorithm SHA256).Hash
-$builtPdfiumHash = (Get-FileHash -LiteralPath $pdfiumDll -Algorithm SHA256).Hash
-if ($sourcePdfiumHash -ne $builtPdfiumHash) { throw "Built PDFium hash differs from pinned source asset: $builtPdfiumHash != $sourcePdfiumHash" }
+$provenance = Get-Content -LiteralPath $pdfiumProvenance -Raw | ConvertFrom-Json
+$sourcePdfiumHash = (Get-FileHash -LiteralPath $pdfiumSource -Algorithm SHA256).Hash.ToLowerInvariant()
+$expectedPdfiumHash = [string]$provenance.dll_sha256
+if ($expectedPdfiumHash -notmatch '^[0-9a-fA-F]{64}$' -or $sourcePdfiumHash -ne $expectedPdfiumHash.ToLowerInvariant()) {
+    throw "PDFium source asset does not match its pinned provenance hash: $sourcePdfiumHash"
+}
+if (-not (Test-Path -LiteralPath $pdfiumDll -PathType Leaf)) {
+    $pdfiumStage = Join-Path $releaseDirectory "pdfium-8125.dll.staging-$PID"
+    if (Test-Path -LiteralPath $pdfiumStage) { throw "Refusing to reuse existing PDFium staging file: $pdfiumStage" }
+    try {
+        Copy-Item -LiteralPath $pdfiumSource -Destination $pdfiumStage
+        $stagedPdfiumHash = (Get-FileHash -LiteralPath $pdfiumStage -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($stagedPdfiumHash -ne $expectedPdfiumHash.ToLowerInvariant()) { throw "Staged PDFium hash differs from pinned provenance: $stagedPdfiumHash" }
+        Move-Item -LiteralPath $pdfiumStage -Destination $pdfiumDll
+    } finally {
+        if (Test-Path -LiteralPath $pdfiumStage) { Remove-Item -LiteralPath $pdfiumStage }
+    }
+}
+$builtPdfiumHash = (Get-FileHash -LiteralPath $pdfiumDll -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($expectedPdfiumHash -ne $builtPdfiumHash) { throw "Release PDFium hash differs from pinned source asset: $builtPdfiumHash != $expectedPdfiumHash" }
 
 New-Item -ItemType Directory -Path $stagingPath | Out-Null
 $noticeRoot = Join-Path $stagingPath 'THIRD_PARTY_NOTICES'
