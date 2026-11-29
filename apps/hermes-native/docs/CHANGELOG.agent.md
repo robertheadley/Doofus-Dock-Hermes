@@ -4188,3 +4188,14 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - performance: No performance benchmark was run.
 - risks: The GitHub-hosted workflow and PR-creation permissions have not yet been exercised; A2UI conversation integration and live acceptance remain open.
 - follow_up: Publish the verified state and run the scheduled/manual workflow against a real upstream advance.
+
+- id: doofusdock-private-upstream-gate-20261129
+- timestamp: 2026-11-29T10:34:44Z
+- what: Added an explicit `DOOFUSDOCK_READ_KEY` preflight and private-key checkout for the scheduled DoofusDock integration workflow; documented the least-privilege secret requirement. Reconciled the prior source-refresh publish from main/origin evidence.
+- why: The first GitHub run failed at checkout because Hermes Actions cannot read the private DoofusDock repository using its default token.
+- components: .github/workflows/doofusdock-integration.yml; apps/hermes-native/README.md; apps/hermes-native/docs/PLAN.md; apps/hermes-native/docs/BACKLOG.md.
+- type: CI authentication and delivery-state reconciliation.
+- validation: Workflow YAML parse and diff checks; GitHub run 46250084654 failed before source audit due private repository access. Alerts 1 and 2 are resolved false positives; zero open secret-scanning alerts.
+- performance: No runtime performance change or benchmark.
+- risks: Scheduled integration remains unavailable until the read-only deploy key and matching Hermes repository secret are configured. Automatic approval review blocked creating these credentials; no side effects were observed.
+- follow_up: Publish the fix, configure the key through an approved path, then rerun CI. Continue A2UI message streaming, persistence, authorization and Dock integration independently.

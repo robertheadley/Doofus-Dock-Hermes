@@ -23,6 +23,15 @@ jobs:
           ref: main
           fetch-depth: 0
 
+      - name: Require read-only access to private DoofusDock
+        shell: pwsh
+        env:
+          DOOFUSDOCK_READ_KEY: ${{ secrets.DOOFUSDOCK_READ_KEY }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:DOOFUSDOCK_READ_KEY)) {
+            throw "Configure the DOOFUSDOCK_READ_KEY repository secret with a read-only deploy key for robertheadley/doofusdock."
+          }
+
       - name: Check out current DoofusDock main
         uses: actions/checkout@v4
         with:
@@ -30,6 +39,7 @@ jobs:
           ref: main
           path: .doofusdock-upstream
           fetch-depth: 0
+          ssh-key: ${{ secrets.DOOFUSDOCK_READ_KEY }}
 
       - name: Set up Python
         uses: actions/setup-python@v5

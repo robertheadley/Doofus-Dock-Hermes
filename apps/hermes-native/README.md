@@ -310,3 +310,5 @@ python apps/hermes-native/tools/doofusdock_sync.py --repo . --upstream-repo ..\D
 ```
 
 `--prepare-update` is intended for an isolated integration checkout only; it fails closed on undeclared vendor edits and conflicts. The scheduled/manual `.github/workflows/doofusdock-integration.yml` runs the audit, prepares an upstream advance, validates it, and opens a PR only after the candidate passes. The current pinned A2UI sources are present and source-tested, but assistant-message streaming, conversation persistence, permission-bound events, and detachable/promotion flows are still deferred; see `docs/integration/doofusdock-capabilities.json`.
+
+DoofusDock is a private upstream repository. The workflow requires the Hermes repository secret `DOOFUSDOCK_READ_KEY`, containing a read-only deploy key registered on `robertheadley/doofusdock`. It checks for the secret before checkout and never requests write access to the framework repository.

@@ -2592,3 +2592,13 @@ Extended the integration report to inspect the root, preserved rev1, and every s
 The previously reported rustfmt issue was corrected in the active app/gateway files. `cargo fmt --all -- --check`, `git diff --check`, locked Clippy, and the integration workflow YAML parse now pass. The sync unit suite passes 7/7. Hermes workspace tests remain 849/849 from the current 4fa pin. The GitHub schedule/dispatch, runner permission and actual PR creation are still unverified; the A2UI conversation runtime remains deferred.
 
 Next: publish the scoped pin refresh and integration tooling, observe the first GitHub workflow run, and proceed with the assistant-message A2UI vertical slice.
+
+### Working revision 414 — reconcile private upstream workflow setup (2026-11-29)
+
+The first manual GitHub Actions run (46250084654) failed before audit or tests because the DoofusDock upstream repository is private and the Hermes workflow token cannot read it. Updated the workflow to check for the dedicated read-only `DOOFUSDOCK_READ_KEY` secret before checkout and documented how to configure it. GitHub confirms the secret-scanning alerts pasted by the operator were already resolved as false positives; the flagged event rows contain evidence paths, not credentials.
+
+The attempted repo-scoped deploy-key/Actions-secret setup was rejected by automatic approval review and produced no external changes. The workflow follow-up is locally validated; scheduled integration remains unavailable until the secret is configured.
+
+Validation: Doofus task state validates at revision 1298; publish operation reconciled from `main`/`origin/main` at `c9d7607b2dec709da47261fc2072b46a3b08cc87`; YAML parse, sync tests, Hermes 849-test suite, locked checks, Clippy and formatting passed in revision 413. Current GitHub run failed at checkout, so its audit/test/PR stages are explicitly unverified.
+
+Next: publish the explicit-secret workflow fix to main, then implement the assistant-message A2UI stream path with conversation-owned surface state. Keep event rendering data-only until connected to Hermes authorization.

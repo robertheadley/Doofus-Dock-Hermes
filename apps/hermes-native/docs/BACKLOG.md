@@ -579,3 +579,8 @@ Existing native code and headless regressions already cover profile routing, ret
 - [ ] Integrate A2UI v1 surfaces into Hermes assistant message streaming with structural validation, session/message/surface ownership, restoration, and Dock detachment.
 - [ ] Route interactive surface events through Hermes authorization, expose state in URNE/Debug Bridge, and implement explicit promotion into reusable applications.
 - [ ] Validate charts, tables, calculators, forms, configuration editors, task trees, dashboards, accessibility, reduced motion, and persisted/restored surfaces with native UI plus live agent acceptance.
+
+
+### Continuous DoofusDock integration — private upstream access (2026-11-29)
+
+The workflow and source-sync audit are committed on `main`. First dispatch `46250084654` failed at upstream checkout because `robertheadley/doofusdock` is private. The workflow now reports the missing `DOOFUSDOCK_READ_KEY` secret before attempting checkout, and README instructions specify a repository-scoped read-only deploy key. Credential provisioning was blocked by automatic approval review; no key or secret was created. Workflow execution, candidate validation, and automatic PR creation remain unverified until that secret is configured.
