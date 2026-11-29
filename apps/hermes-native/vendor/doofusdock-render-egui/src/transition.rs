@@ -1,6 +1,8 @@
 //! egui rendering adapter for toolkit-neutral, transient presentation snapshots.
-use doofusdock_presentation::{Box2, Snapshot, Visual};
+use doofusdock_core::PanelId;
+use doofusdock_presentation::{Box2, MotionBlurSample, Snapshot, Visual};
 use egui::{Rect, Ui, UiBuilder, pos2, vec2};
+use std::collections::BTreeMap;
 
 /// Counts how a visual snapshot was consumed by the egui host.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -8,6 +10,14 @@ pub struct VisualSnapshotRenderReport {
     pub rendered: usize,
     pub skipped_invisible: usize,
     pub skipped_invalid: usize,
+}
+
+/// Counts how a velocity-motion-blurred visual snapshot was rendered.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct MotionBlurRenderReport {
+    pub base: VisualSnapshotRenderReport,
+    pub motion_blurred_panels: usize,
+    pub ghost_passes: usize,
 }
 
 /// Render a transient visual snapshot in stable back-to-front order.
@@ -76,6 +86,93 @@ pub fn render_visual_snapshot_with_scratch<'a>(
         );
         report.rendered += 1;
     }
+    report
+}
+
+/// Render a transient visual snapshot with optional velocity-aware trailing ghost passes.
+/// Ghost trails render non-interactively before the final live panel pass so pointer/focus
+/// hit-testing always targets only the canonical current panel bounds.
+pub fn render_visual_snapshot_with_motion_blur(
+    ui: &mut Ui,
+    snapshot: &Snapshot,
+    viewport_clip: Rect,
+    motion_blur: &BTreeMap<PanelId, MotionBlurSample>,
+    mut render_panel: impl FnMut(&mut Ui, &str, &Visual),
+) -> MotionBlurRenderReport {
+    let mut ordered: Vec<(&str, &Visual)> = snapshot
+        .panels
+        .iter()
+        .map(|(id, visual)| (id.0.as_str(), visual))
+        .collect();
+    ordered.sort_by(|(left_id, left), (right_id, right)| {
+        left.z.cmp(&right.z).then_with(|| left_id.cmp(right_id))
+    });
+
+    let viewport_clip = viewport_clip.intersect(ui.clip_rect());
+    let mut report = MotionBlurRenderReport::default();
+
+    for (id, visual) in ordered {
+        if !visual.bounds.valid() || !visual.clip.valid() || !visual.opacity.is_finite() {
+            report.base.skipped_invalid += 1;
+            continue;
+        }
+        if visual.opacity <= 0.0 || visual.bounds.w == 0.0 || visual.bounds.h == 0.0 {
+            report.base.skipped_invisible += 1;
+            continue;
+        }
+
+        let bounds = to_egui_rect(visual.bounds);
+        let clip = to_egui_rect(visual.clip).intersect(viewport_clip);
+        if clip.width() <= 0.0 || clip.height() <= 0.0 {
+            report.base.skipped_invisible += 1;
+            continue;
+        }
+
+        if let Some(sample) = motion_blur.get(&PanelId::from(id))
+            && sample.active
+            && sample.taps.len() > 1
+        {
+            report.motion_blurred_panels += 1;
+            let trail_count = sample.taps.len() - 1;
+            for (tap_idx, tap) in sample.taps.iter().take(trail_count).enumerate() {
+                let offset = vec2(tap.offset_x as f32, tap.offset_y as f32);
+                let tap_bounds = bounds.translate(offset);
+                let tap_clip = clip.translate(offset).intersect(viewport_clip);
+                if tap_clip.width() <= 0.0 || tap_clip.height() <= 0.0 {
+                    continue;
+                }
+                let tap_opacity = (visual.opacity * tap.weight).clamp(0.0, 1.0) as f32;
+                if tap_opacity <= 0.0 {
+                    continue;
+                }
+                ui.scope_builder(
+                    UiBuilder::new()
+                        .id_salt(("visual-snapshot-blur-tap", id, tap_idx))
+                        .max_rect(tap_bounds),
+                    |ui| {
+                        ui.disable();
+                        ui.set_clip_rect(tap_clip);
+                        ui.set_opacity(tap_opacity);
+                        render_panel(ui, id, visual);
+                    },
+                );
+                report.ghost_passes += 1;
+            }
+        }
+
+        ui.scope_builder(
+            UiBuilder::new()
+                .id_salt(("visual-snapshot-panel", id))
+                .max_rect(bounds),
+            |ui| {
+                ui.set_clip_rect(clip);
+                ui.set_opacity(visual.opacity.clamp(0.0, 1.0) as f32);
+                render_panel(ui, id, visual);
+            },
+        );
+        report.base.rendered += 1;
+    }
+
     report
 }
 
@@ -345,5 +442,81 @@ mod tests {
 
         assert_eq!(scratch.capacity(), capacity);
         assert!(scratch.is_empty());
+    }
+
+    #[test]
+    fn motion_blur_renderer_emits_bounded_non_interactive_ghost_passes_when_active() {
+        use doofusdock_presentation::{MotionBlurConfig, sample_velocity_blur};
+
+        let p_fast = PanelId::from("fast");
+        let prev = Box2 {
+            x: 0.0,
+            y: 0.0,
+            w: 120.0,
+            h: 80.0,
+        };
+        let curr = Box2 {
+            x: 100.0,
+            y: 0.0,
+            w: 120.0,
+            h: 80.0,
+        };
+        let mut snapshot = Snapshot::default();
+        snapshot.panels.insert(
+            p_fast.clone(),
+            visual(100.0, 0.0, 120.0, 80.0, curr, 1.0, 0),
+        );
+
+        let active_cfg = MotionBlurConfig {
+            enabled: true,
+            max_samples: 4,
+            ..MotionBlurConfig::default()
+        };
+        let active_sample = sample_velocity_blur(prev, curr, 0.016, &active_cfg).unwrap();
+        assert!(active_sample.active);
+
+        let viewport = Rect::from_min_size(pos2(0.0, 0.0), vec2(400.0, 200.0));
+        let context = Context::default();
+        let mut blur_map = BTreeMap::from([(p_fast.clone(), active_sample)]);
+        let mut calls = 0usize;
+        let mut report = MotionBlurRenderReport::default();
+        let mut output = context.run_ui(RawInput::default(), &mut |ui: &mut Ui| {
+            report = render_visual_snapshot_with_motion_blur(
+                ui,
+                &snapshot,
+                viewport,
+                &blur_map,
+                |_, _, _| {
+                    calls += 1;
+                },
+            );
+        });
+        output.textures_delta.clear();
+
+        assert_eq!(report.base.rendered, 1);
+        assert_eq!(report.motion_blurred_panels, 1);
+        assert_eq!(report.ghost_passes, 3);
+        assert_eq!(calls, 4);
+
+        // Disabled config suppresses all ghost passes cleanly.
+        let disabled_sample =
+            sample_velocity_blur(prev, curr, 0.016, &MotionBlurConfig::default()).unwrap();
+        blur_map.insert(p_fast, disabled_sample);
+        let mut quiet_calls = 0usize;
+        let mut quiet_report = MotionBlurRenderReport::default();
+        let mut out2 = context.run_ui(RawInput::default(), &mut |ui: &mut Ui| {
+            quiet_report = render_visual_snapshot_with_motion_blur(
+                ui,
+                &snapshot,
+                viewport,
+                &blur_map,
+                |_, _, _| {
+                    quiet_calls += 1;
+                },
+            );
+        });
+        out2.textures_delta.clear();
+        assert_eq!(quiet_report.ghost_passes, 0);
+        assert_eq!(quiet_calls, 1);
     }
 }

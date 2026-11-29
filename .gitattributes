@@ -1,2 +1,6 @@
 apps/hermes-native/assets/fonts/JetBrainsMono/AUTHORS.txt whitespace=-blank-at-eol
 apps/hermes-native/assets/fonts/JetBrainsMono/OFL.txt whitespace=-blank-at-eol
+apps/hermes-native/applications/**/*.json text eol=lf
+apps/hermes-native/assets/kinetic-chaos/** text eol=lf
+apps/hermes-native/docs/ecosystem/**/*.json text eol=lf
+apps/hermes-native/docs/ecosystem/**/*.md text eol=lf

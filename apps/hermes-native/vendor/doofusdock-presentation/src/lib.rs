@@ -5,6 +5,8 @@ mod camera;
 mod cube;
 pub use camera::*;
 pub use cube::*;
+mod motion_blur;
+pub use motion_blur::*;
 mod scene;
 mod shape;
 mod spatial;

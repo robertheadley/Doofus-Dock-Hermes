@@ -8,8 +8,8 @@
 //! of the trusted computing base.
 
 use crate::{
-    AuditStream, CommandId, DockError, DockResult, DockingService, ErrorCode, LayoutDocument,
-    Operation,
+    A2uiSurfaceAdapter, A2uiSurfaceMode, AuditStream, CommandId, DockError, DockResult,
+    DockingService, ErrorCode, LayoutDocument, Operation,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -101,6 +101,7 @@ pub enum DebugBridgeCommand {
     InspectHost {
         query: DebugHostQuery,
     },
+    InspectA2uiSurfaces,
     PreviewThemePackage,
     PreviewTransition,
     ApplyHostOperation,
@@ -119,6 +120,29 @@ pub struct DebugBridgeResponse {
 pub enum DebugBridgePayload {
     Layout(DebugLayoutSnapshot),
     Mutation(DebugMutationReceipt),
+    A2uiSurfaces(DebugA2uiSnapshot),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DebugA2uiSurfaceSummary {
+    pub surface_id: String,
+    pub title: String,
+    pub mode: A2uiSurfaceMode,
+    pub revision: u64,
+    pub panel_id: String,
+    pub floating_window_id: Option<String>,
+    pub component_count: usize,
+    pub root_id: Option<String>,
+    pub catalog_ids: Vec<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DebugA2uiSnapshot {
+    pub protocol_version: String,
+    pub catalog_sha256: String,
+    pub surfaces: Vec<DebugA2uiSurfaceSummary>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -169,11 +193,21 @@ impl DebugBridgeFault {
 pub struct DebugBridge<'a> {
     service: &'a mut DockingService,
     audit: &'a mut AuditStream,
+    a2ui: Option<&'a A2uiSurfaceAdapter>,
 }
 
 impl<'a> DebugBridge<'a> {
     pub fn new(service: &'a mut DockingService, audit: &'a mut AuditStream) -> Self {
-        Self { service, audit }
+        Self {
+            service,
+            audit,
+            a2ui: None,
+        }
+    }
+
+    pub fn with_a2ui(mut self, adapter: &'a A2uiSurfaceAdapter) -> Self {
+        self.a2ui = Some(adapter);
+        self
     }
 
     /// Parse and dispatch one bounded JSON request, always returning a
@@ -258,6 +292,45 @@ impl<'a> DebugBridge<'a> {
                 Some(request_id),
                 unsupported_host_query(query),
             )),
+            DebugBridgeCommand::InspectA2uiSurfaces => {
+                if !principal.has_permission(DebugBridgePermission::InspectLayout) {
+                    return self.encode_response(response_error(
+                        Some(request_id),
+                        permission_error("inspect_a2ui_surfaces"),
+                    ));
+                }
+                let Some(adapter) = self.a2ui else {
+                    return self.encode_response(response_error(
+                        Some(request_id),
+                        unsupported_host_action("inspect_a2ui_surfaces"),
+                    ));
+                };
+                let surfaces = adapter
+                    .surfaces()
+                    .values()
+                    .map(|s| DebugA2uiSurfaceSummary {
+                        surface_id: s.surface_id.clone(),
+                        title: s.title.clone(),
+                        mode: s.placement.mode(),
+                        revision: s.revision,
+                        panel_id: s.panel_id.0.clone(),
+                        floating_window_id: s.floating_window_id.as_ref().map(|w| w.0.clone()),
+                        component_count: s.components.len(),
+                        root_id: s.root_id.clone(),
+                        catalog_ids: s.catalog_ids.clone(),
+                    })
+                    .collect();
+                let catalog = adapter.catalog();
+                self.encode_response(DebugBridgeResponse {
+                    protocol_version: DEBUG_BRIDGE_PROTOCOL_VERSION,
+                    request_id: Some(request_id),
+                    result: Ok(DebugBridgePayload::A2uiSurfaces(DebugA2uiSnapshot {
+                        protocol_version: catalog.protocol_version.clone(),
+                        catalog_sha256: catalog.catalog_sha256.clone(),
+                        surfaces,
+                    })),
+                })
+            }
             DebugBridgeCommand::PreviewThemePackage => self.encode_response(response_error(
                 Some(request_id),
                 unsupported_host_action("preview_theme_package"),
@@ -459,6 +532,7 @@ fn parse_debug_request(bytes: &[u8]) -> DockResult<DebugBridgeRequest> {
         })?;
     let allowed: &[&str] = match kind {
         "inspect_layout"
+        | "inspect_a2ui_surfaces"
         | "preview_theme_package"
         | "preview_transition"
         | "apply_host_operation" => &["type"],

@@ -12,8 +12,8 @@ use crate::themed_widgets::{
     themed_text_input, themed_toolbar,
 };
 use doofusdock_core::{
-    A2uiBoundValue, A2uiComponentNode, A2uiSurfaceState, MAX_A2UI_TREE_DEPTH, VisualEmphasis,
-    evaluate_bound_value,
+    A2uiBoundValue, A2uiCallTarget, A2uiComponentNode, A2uiHostWidgetInput, A2uiPlacement,
+    A2uiSurfaceState, MAX_A2UI_TREE_DEPTH, VisualEmphasis, evaluate_bound_value,
 };
 use egui::{Align, Color32, Id, Layout, Rect, Stroke, StrokeKind, Ui, vec2};
 use serde_json::{Value, json};
@@ -87,6 +87,92 @@ struct RenderTraversalCtx<'a> {
     visiting: BTreeSet<String>,
     events: Vec<A2uiWidgetEvent>,
     rendered_nodes: usize,
+}
+
+/// Convert renderer `A2uiWidgetEvent`s into host-agnostic `A2uiHostWidgetInput` actions.
+pub fn a2ui_events_to_host_inputs(events: Vec<A2uiWidgetEvent>) -> Vec<A2uiHostWidgetInput> {
+    events
+        .into_iter()
+        .map(|ev| match ev {
+            A2uiWidgetEvent::DataPatch { path, value } => {
+                A2uiHostWidgetInput::DataPatch { path, value }
+            }
+            A2uiWidgetEvent::InvokeCall {
+                call_id,
+                function,
+                args,
+            } => A2uiHostWidgetInput::InvokeCall {
+                call_id,
+                function,
+                args,
+                target: A2uiCallTarget::Auto,
+            },
+        })
+        .collect()
+}
+
+/// Render an active `A2uiSurfaceState` inside a conversational/inline host turn container,
+/// inheriting active `CompiledThemeResources` styling and delegating widget trees to `render_a2ui_surface`.
+pub fn render_a2ui_surface_inline(
+    ui: &mut Ui,
+    surface: &A2uiSurfaceState,
+    mut compiled_theme: Option<&mut CompiledThemeResources>,
+    streams: Option<&A2uiStreamData>,
+    max_height_px: Option<f32>,
+) -> A2uiRenderReport {
+    let height_cap = max_height_px
+        .or(match surface.placement {
+            A2uiPlacement::Inline {
+                max_height_px: Some(h),
+                ..
+            } => Some(h as f32),
+            _ => None,
+        })
+        .unwrap_or(360.0)
+        .clamp(80.0, 2048.0);
+
+    let fallback_fill = ui.visuals().widgets.noninteractive.bg_fill;
+    let fallback_stroke = ui.visuals().widgets.noninteractive.bg_stroke.color;
+    let mut report = A2uiRenderReport {
+        rendered_nodes: 0,
+        theme_id: compiled_theme.as_ref().map(|r| r.ir.theme_id.clone()),
+        events: Vec::new(),
+    };
+
+    egui::Frame::new()
+        .inner_margin(egui::Margin::same(8))
+        .corner_radius(6.0)
+        .stroke(Stroke::new(1.0, fallback_stroke))
+        .show(ui, |ui| {
+            let header_rect = Rect::from_min_size(
+                ui.available_rect_before_wrap().min,
+                vec2(ui.available_width().max(80.0), 22.0),
+            );
+            let _ = themed_surface_background(
+                ui.painter(),
+                header_rect,
+                compiled_theme.as_deref_mut(),
+                "panel",
+                &["panel"],
+                fallback_fill,
+                fallback_stroke,
+            );
+            ui.horizontal(|ui| {
+                let hdr = ui.label(egui::RichText::new(&surface.title).strong());
+                hdr.widget_info(|| {
+                    egui::WidgetInfo::labeled(egui::Role::Heading, true, surface.title.as_str())
+                });
+            });
+            ui.separator();
+            egui::ScrollArea::vertical()
+                .id_salt(("a2ui-inline-scroll", surface.surface_id.as_str()))
+                .max_height(height_cap)
+                .show(ui, |ui| {
+                    report = render_a2ui_surface(ui, surface, compiled_theme, streams);
+                });
+        });
+
+    report
 }
 
 /// Render an active `A2uiSurfaceState` inside `ui` using active compiled theme widgets.
@@ -283,6 +369,20 @@ fn emit_action_if_present(
     }
 }
 
+fn apply_accessible_label(
+    ui: &Ui,
+    ctx: &RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+    resp: &egui::Response,
+) {
+    let custom = prop_str(ctx, node, "accessible_label");
+    if !custom.trim().is_empty() {
+        ui.ctx().accesskit_node_builder(resp.id, |n| {
+            n.set_label(custom);
+        });
+    }
+}
+
 fn render_button(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiComponentNode) {
     let label = {
         let l = prop_str(ctx, node, "label");
@@ -303,6 +403,7 @@ fn render_button(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiCompo
         !disabled,
         emphasis,
     );
+    apply_accessible_label(ui, ctx, node, &resp);
     if resp.clicked() {
         emit_action_if_present(ctx, node, "action");
     }
@@ -318,6 +419,7 @@ fn render_window_control_button(
         if l.is_empty() { "x".into() } else { l }
     };
     let resp = themed_button(ui, ctx.compiled_theme.as_deref_mut(), &label, false, true);
+    apply_accessible_label(ui, ctx, node, &resp);
     if resp.clicked() {
         emit_action_if_present(ctx, node, "action");
     }
@@ -339,6 +441,7 @@ fn render_text_field(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiC
         hint,
         ui.available_width().clamp(120.0, 260.0),
     );
+    apply_accessible_label(ui, ctx, node, &resp);
     if (resp.changed() || text != before)
         && let Some(path) = prop_path(node, "value")
     {
@@ -375,6 +478,7 @@ fn render_slider(
             &label,
             vec2(150.0, 22.0),
         );
+        apply_accessible_label(ui, ctx, node, &resp);
         if (resp.changed() || (norm - before).abs() > 1e-5)
             && let Some(path) = prop_path(node, "value")
         {
@@ -412,6 +516,7 @@ fn render_rotary_dial(
             &label,
             34.0,
         );
+        apply_accessible_label(ui, ctx, node, &resp);
         ui.label(egui::RichText::new(format!("{label}: {current:.1}")).small());
         if (resp.changed() || (norm - before).abs() > 1e-5)
             && let Some(path) = prop_path(node, "value")
@@ -433,6 +538,7 @@ fn render_checkbox(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiCom
         if l.is_empty() { node.id.clone() } else { l }
     };
     let resp = themed_checkbox(ui, ctx.compiled_theme.as_deref_mut(), &mut checked, &label);
+    apply_accessible_label(ui, ctx, node, &resp);
     if (resp.changed() || checked != before)
         && let Some(path) = prop_path(node, "checked")
     {
@@ -491,7 +597,7 @@ fn render_dropdown(
     };
     let path = prop_path(node, "value");
     let mut chosen = None;
-    themed_dropdown(
+    let dd_resp = themed_dropdown(
         ui,
         ctx.compiled_theme.as_deref_mut(),
         widget_id.with("dropdown"),
@@ -505,6 +611,7 @@ fn render_dropdown(
             }
         },
     );
+    apply_accessible_label(ui, ctx, node, &dd_resp);
     if let (Some(opt), Some(p)) = (chosen, path) {
         ctx.events.push(A2uiWidgetEvent::DataPatch {
             path: p,
@@ -1112,6 +1219,115 @@ mod tests {
             )),
             "Expected InvokeCall for audio.dsp.biquad_eq, got {:?}",
             rep.events
+        );
+    }
+
+    #[test]
+    fn inline_surface_renders_with_compiled_theme_and_propagates_accessible_labels() {
+        let copper_dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("..")
+            .join("themes")
+            .join("doofusdock-copper-deck");
+        let mut copper = CompiledThemeResources::from_package_dir(&copper_dir).unwrap();
+        let egui_ctx = egui::Context::default();
+        egui_ctx.enable_accesskit();
+
+        let catalog = export_doofusdock_a2ui_catalog().unwrap();
+        let mut adapter = A2uiSurfaceAdapter::new(catalog, vec![]).unwrap();
+        let inline_stream = [
+            json!({
+                "type": "createSurface",
+                "version": "1.0",
+                "surface_id": "inline_turn_1",
+                "title": "Inline Tool Card",
+                "catalog_ids": ["basic_catalog"],
+                "placement": {
+                    "mode": "inline",
+                    "conversation_id": "conv-alpha",
+                    "turn_id": "turn-7",
+                    "max_height_px": 240.0
+                }
+            })
+            .to_string(),
+            json!({
+                "type": "updateComponents",
+                "surface_id": "inline_turn_1",
+                "root_id": "root",
+                "components": [
+                    {
+                        "id": "root",
+                        "catalog_id": "basic_catalog",
+                        "component_type": "Column",
+                        "children": ["heading", "approve"]
+                    },
+                    {
+                        "id": "heading",
+                        "catalog_id": "basic_catalog",
+                        "component_type": "Text",
+                        "props": { "text": "Deploy artifact?", "variant": "title" }
+                    },
+                    {
+                        "id": "approve",
+                        "catalog_id": "basic_catalog",
+                        "component_type": "Button",
+                        "props": {
+                            "label": "Approve",
+                            "accessible_label": "Approve deployment target",
+                            "action": { "@call": "agent.approve_deploy", "args": { "target": "win64" } }
+                        }
+                    }
+                ]
+            })
+            .to_string(),
+        ]
+        .join("\n");
+
+        let outcome = adapter.apply_jsonl_stream(&inline_stream, None).unwrap();
+        assert!(outcome.operations.is_empty());
+        let surface = adapter.surface("inline_turn_1").unwrap().clone();
+
+        let mut report = A2uiRenderReport::default();
+        let mut found_a11y_label = false;
+        let mut first = egui_ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(
+                    egui::pos2(0.0, 0.0),
+                    vec2(520.0, 320.0),
+                )),
+                ..Default::default()
+            },
+            |ui| {
+                report = render_a2ui_surface_inline(ui, &surface, Some(&mut copper), None, None);
+            },
+        );
+        first.textures_delta.clear();
+        let mut output = egui_ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(
+                    egui::pos2(0.0, 0.0),
+                    vec2(520.0, 320.0),
+                )),
+                ..Default::default()
+            },
+            |ui| {
+                report = render_a2ui_surface_inline(ui, &surface, Some(&mut copper), None, None);
+            },
+        );
+        output.textures_delta.clear();
+        if let Some(update) = output.platform_output.accesskit_update {
+            for (_id, node) in update.nodes {
+                if node.label() == Some("Approve deployment target") {
+                    found_a11y_label = true;
+                }
+            }
+        }
+        assert_eq!(report.rendered_nodes, 3);
+        assert_eq!(report.theme_id.as_deref(), Some("doofusdock-copper-deck"));
+        assert!(copper.coverage.snapshot().unthemed_components.is_empty());
+        assert!(
+            found_a11y_label,
+            "Expected custom accessible_label in AccessKit update"
         );
     }
 }

@@ -6,13 +6,17 @@
 //!   mutating `LayoutDocument` directly.
 //! - Renderer function calls enforce `PermissionManifestEntry` fail-closed.
 
+pub mod host;
 pub mod pointer;
 pub mod protocol;
 pub mod surface;
+mod urne;
 
+pub use host::*;
 pub use pointer::*;
 pub use protocol::*;
 pub use surface::*;
+pub use urne::*;
 
 use crate::{
     DockError, ErrorCode, canonical_themeable_components, discover_doofusdock_capabilities,

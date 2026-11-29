@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "framework_revision": "dfc52feffb1648062cc5a5cbcdcfddc3a577374e",
+  "framework_version": "0.2.0",
+  "timestamp_utc": "2026-11-29T11:23:38Z",
+  "manifest_sha256": "c80acfac2cc071913a605b8d2a5a56ad8b48fcf3eb4eb78c989419957750be4c",
+  "a2ui_catalog_sha256": "e160df84ac1a855d8f4b7a79e7266994a23fda3480f16a6b2136a59d2271394b",
+  "gates": [
+    {
+      "name": "formatting",
+      "passed": true,
+      "detail": "ok",
+      "command": "cargo fmt --all -- --check"
+    },
+    {
+      "name": "clippy_strict",
+      "passed": true,
+      "detail": "ok",
+      "command": "cargo clippy --workspace --all-targets --locked -- -D warnings"
+    },
+    {
+      "name": "workspace_locked_tests",
+      "passed": true,
+      "detail": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "command": "cargo test --workspace --locked -- --test-threads=4"
+    },
+    {
+      "name": "ucm_urne_parity",
+      "passed": true,
+      "detail": "{\"parity\":\"ok\",\"capabilities\":78}",
+      "command": "cargo run --locked -p doofus-explorer -- verify"
+    },
+    {
+      "name": "migration_contracts",
+      "passed": true,
+      "detail": "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s",
+      "command": "cargo test --locked -p doofusdock-core --test upgrade_cli_contract"
+    },
+    {
+      "name": "demo_self_check",
+      "passed": true,
+      "detail": "self-check passed: split, tab, float, auto-hide, pin, maximize, restore, select, all 71 workspace profiles, all 27 bundled theme variants with egui visuals, individual tab drag/reorder/edge-split, dynamic add panel/group, group & layout loc",
+      "command": "cargo run --locked -p doofusdock-demo -- --self-check"
+    },
+    {
+      "name": "request_queue_validation",
+      "passed": true,
+      "detail": "}",
+      "command": "cargo run --locked -p doofus-explorer -- validate-requests D:\\AI\\AIProjects\\DoofusDock\\docs\\ecosystem\\requests\\queue.json"
+    },
+    {
+      "name": "consumer_contract_doofus-dock-hermes",
+      "passed": true,
+      "detail": "}",
+      "command": "cargo run --locked -p doofus-explorer -- validate-consumer-contract D:\\AI\\AIProjects\\DoofusDock\\docs\\ecosystem\\consumers\\doofus-dock-hermes.json"
+    },
+    {
+      "name": "consumer_contract_doofusimage",
+      "passed": true,
+      "detail": "}",
+      "command": "cargo run --locked -p doofus-explorer -- validate-consumer-contract D:\\AI\\AIProjects\\DoofusDock\\docs\\ecosystem\\consumers\\doofusimage.json"
+    }
+  ],
+  "performance_summary": {
+    "dsp_9band_eq_release_us": "25.8 (0 steady-state allocations)",
+    "dsp_ring_fft_release_us": "16.4",
+    "ui_frame_p50_ms": "1.84"
+  },
+  "security_and_permission_implications": [
+    "Sensitive UCM/A2UI/ApplicationIR operations (HardwareCapture, Destructive) enforce PermissionPolicy::PromptRequired/Denied fail-closed.",
+    "DebugBridge operations require explicit principal authentication and host authorization."
+  ],
+  "breaking_changes": [],
+  "migration_guidance": [
+    "Layout JSON v0/v1 -> v2 automatic in-memory migration preserved.",
+    "Pin exact framework rev and verify isolated consumer tests with tools/framework_ecosystem.py validate-consumer before updating lockfiles."
+  ],
+  "downstream_receipts": [
+    {
+      "verified_at_utc": "2026-11-29T08:27:13Z",
+      "framework_revision": "4fa1f747fa35a09a7a47718b227e41816161b9ef",
+      "consumer_revision": "554cbb51fef26eca13365ac65f4900b975f0fac2",
+      "isolated_validation": true,
+      "lockfile_preserved_unchanged": true,
+      "status": "passed_with_lock_refresh",
+      "tests_passed": 849,
+      "tests_failed": 0,
+      "diagnostics": [
+        "Locked build rejected due to upstream path/rev lock delta; isolated copy passed after lock refresh (--all-features --test-threads=1; default-features workspace test requires hermes-native's agent-automation feature for egui_kittest).",
+        "Original Doofus-Dock-Hermes checkout and Cargo.lock verified byte-identical after isolated validation."
+      ],
+      "evidence_path": "docs/ecosystem/release-compatibility-receipt.json"
+    },
+    {
+      "verified_at_utc": "2026-11-29T08:02:38Z",
+      "framework_revision": "4fa1f747fa35a09a7a47718b227e41816161b9ef",
+      "consumer_revision": "dd9fe798e20e0cfabd7c377644e41f3028779515",
+      "isolated_validation": true,
+      "lockfile_preserved_unchanged": true,
+      "status": "passed_with_lock_refresh",
+      "tests_passed": 18,
+      "tests_failed": 0,
+      "diagnostics": [
+        "Locked build rejected due to upstream path/rev lock delta; isolated copy passed after lock refresh.",
+        "Original DoofusImage checkout and Cargo.lock verified byte-identical after isolated validation."
+      ],
+      "evidence_path": "docs/ecosystem/release-compatibility-receipt.json"
+    }
+  ],
+  "integration_ready": true,
+  "receipt_sha256": "432d1e14d94b6bb060d7d694af350845a5da1a689b21ab3c7cd2376b9c1c15aa"
+}

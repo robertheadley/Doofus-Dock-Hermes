@@ -5928,3 +5928,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: Not measured.
 - risks: PAR-0263 remains partial; see PLAN Working revision 396 for remaining acceptance.
 - follow_up: Continue native UI credential entry and remaining OAuth, recovery, packaging, and source-pair checks.
+
+
+## Revision 397 — captured DoofusDock 905f refresh
+- id: doofusdock-refresh-905f-20261129
+- timestamp: 2026-11-29T13:28:07Z
+- what: Refreshed the isolated Hermes candidate to DoofusDock `905f9a64b5c909753e9c4798a2fe6831bbe6fa84`, updated pins/locks and vendor sources, declared the motion-blur GroupRail fixture extension, added exact upstream presentation test assets, refreshed source/capability status, and added Windows LF handling for compiled application JSON.
+- why: Apply the user's continuous controlled integration supplement without changing the fixed Hermes behavior snapshot or touching the installed application.
+- components: DoofusDock sync auditor/status, Cargo manifests and locks, vendored UCM/core/presentation/egui, A2UI transcript rendering, app test fixtures and integration docs.
+- type: framework refresh and compatibility fix
+- validation: All four vendored package all-target suites passed; Hermes workspace passed 853 tests; locked active and rev1 checks, rustfmt, sync audit and 7 sync-tool tests passed. Fresh default-autocrlf checkout proof and main promotion are pending.
+- performance: Not measured.
+- risks: GitHub integration workflow needs `DOOFUSDOCK_READ_KEY`; no live GitHub Actions run verified. Existing Windows package not rebuilt. A2UI controls remain disabled and capability execution is deferred.
+- follow_up: Verify clean Windows checkout, fast-forward/push main, record promotion evidence and continue agent-focused runtime work.

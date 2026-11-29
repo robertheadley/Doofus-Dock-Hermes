@@ -7,6 +7,7 @@
 pub mod a2ui_catalog;
 pub mod capability_planner;
 pub mod compiler;
+pub mod ecosystem;
 pub mod evidence;
 pub mod provenance;
 pub mod recognition;
@@ -15,6 +16,7 @@ pub mod semantics;
 pub use a2ui_catalog::*;
 pub use capability_planner::*;
 pub use compiler::*;
+pub use ecosystem::*;
 pub use evidence::*;
 pub use provenance::*;
 pub use recognition::*;

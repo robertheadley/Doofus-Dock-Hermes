@@ -19,9 +19,9 @@ Session-scoped MCP and connector setup appears on the originating tool row from 
 ## Source pins
 
 - Hermes Agent parity snapshot: `8783054ef6cbafd86f10892241436862c1171a66` (downloaded and fixed on 2026-11-14)
-- DoofusDock: `4fa1f747fa35a09a7a47718b227e41816161b9ef`
+- DoofusDock: `905f9a64b5c909753e9c4798a2fe6831bbe6fa84`
 
-DoofusDock is pinned per build for reproducibility; the active pin is refreshed from the latest fetched main when Hermes work resumes. Capture metadata is derived from the Cargo dependency revision to prevent stale source labels.
+DoofusDock is pinned per build for reproducibility. Scheduled/manual integration CI and the read-only sync audit check upstream main at safe development checkpoints and before releases; only a tested isolated candidate changes the consumed pin. Capture metadata is derived from the Cargo dependency revision to prevent stale source labels.
 
 The Hermes source pin and source tree evidence are recorded in docs/SOURCE_AUDIT.md. Hermes remains fixed to its downloaded snapshot. DoofusDock is checked against current main at the start of a resumed work chunk and then pinned for repeatable builds. The prior Doofus/Hermes prototype remains in the parent workspace and is not part of this crate.
 

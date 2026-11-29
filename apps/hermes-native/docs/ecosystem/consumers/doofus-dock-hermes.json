@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "consumer_id": "doofus-dock-hermes",
+  "repository_url": "https://github.com/robertheadley/Doofus-Dock-Hermes",
+  "owner_agent": "Codex",
+  "last_integrated_framework_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+  "consumed_crates": [
+    "doofusdock-core",
+    "doofusdock-presentation",
+    "doofusdock-render-egui",
+    "doofusdock-host-egui"
+  ],
+  "required_capabilities": [
+    "ui.docking.container",
+    "ui.docking.panel",
+    "ui.docking.splitter",
+    "ui.docking.tab",
+    "ui.theme.compile",
+    "ui.theme.universal_widgets",
+    "render.theme.context_aware_composition",
+    "ui.button",
+    "ui.text_input",
+    "ui.scroll_bar",
+    "ui.menu_bar",
+    "ui.statusbar",
+    "ui.toolbar",
+    "ui.window_control"
+  ],
+  "optional_capabilities": [
+    "a2ui.catalog.export",
+    "a2ui.surface.adapter",
+    "ecosystem.manifest.export",
+    "ecosystem.change.diff",
+    "theme.runtime.switcher"
+  ],
+  "consumer_extensions": [
+    "hermes-native terminal & chat workspace panels",
+    "pdfium-render PDF inspector integration",
+    "HERMES_NATIVE_PROFILE_DIR isolated state store",
+    "ui-preferences.json & dismissed-auto-projects.json app stores"
+  ],
+  "feature_flags": [
+    "agent-automation"
+  ],
+  "compatibility_tests": [
+    "python tools/framework_ecosystem.py validate-consumer doofus-dock-hermes --checkout \"d:\\AI\\AIProjects\\Doofus Dock Doofus Hermes\" --all-features --test-threads 1"
+  ],
+  "data_migration_requirements": [
+    "Preserve consumer-owned layouts/ directory, ui-preferences.json, and dismissed-auto-projects.json across DoofusDock layout_document v2 upgrades.",
+    "Never modify consumer Cargo.toml or Cargo.lock automatically during upstream framework verification."
+  ],
+  "known_blockers": [],
+  "last_verified_compatibility": {
+    "verified_at_utc": "2026-11-29T08:27:13Z",
+    "framework_revision": "4fa1f747fa35a09a7a47718b227e41816161b9ef",
+    "consumer_revision": "554cbb51fef26eca13365ac65f4900b975f0fac2",
+    "isolated_validation": true,
+    "lockfile_preserved_unchanged": true,
+    "status": "passed_with_lock_refresh",
+    "tests_passed": 849,
+    "tests_failed": 0,
+    "diagnostics": [
+      "Locked build rejected due to upstream path/rev lock delta; isolated copy passed after lock refresh (--all-features --test-threads=1; default-features workspace test requires hermes-native's agent-automation feature for egui_kittest).",
+      "Original Doofus-Dock-Hermes checkout and Cargo.lock verified byte-identical after isolated validation."
+    ],
+    "evidence_path": "docs/ecosystem/release-compatibility-receipt.json"
+  }
+}

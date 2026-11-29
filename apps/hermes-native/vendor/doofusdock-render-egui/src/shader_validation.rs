@@ -300,6 +300,48 @@ fn from_naga_stage(stage: ShaderStage) -> WgslStage {
     }
 }
 
+/// Generate a bounded directional velocity-motion-blur WGSL fragment shader
+/// and validate it deterministically with `naga`.
+pub fn directional_motion_blur_wgsl(
+    dx_px: f32,
+    dy_px: f32,
+    samples: u32,
+) -> Result<String, String> {
+    if !dx_px.is_finite() || !dy_px.is_finite() {
+        return Err("Motion blur displacement must be finite.".into());
+    }
+    if !(1..=9).contains(&samples) {
+        return Err("Motion blur WGSL samples must be within 1..=9.".into());
+    }
+    let clamped_dx = dx_px.clamp(-64.0, 64.0);
+    let clamped_dy = dy_px.clamp(-64.0, 64.0);
+    let source = format!(
+        r#"
+@group(0) @binding(0) var src_tex: texture_2d<f32>;
+@group(0) @binding(1) var src_samp: sampler;
+
+@fragment
+fn fs_main(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {{
+    let dim = vec2<f32>(textureDimensions(src_tex));
+    let delta_uv = vec2<f32>({clamped_dx:.4}, {clamped_dy:.4}) / max(dim, vec2<f32>(1.0));
+    var acc = vec4<f32>(0.0);
+    let n: u32 = {samples}u;
+    var wsum: f32 = 0.0;
+    for (var i: u32 = 0u; i < n; i = i + 1u) {{
+        let denom = max(n - 1u, 1u);
+        let frac = f32(n - 1u - i) / f32(denom);
+        let w = f32(i + 1u);
+        acc = acc + textureSample(src_tex, src_samp, uv - delta_uv * frac) * w;
+        wsum = wsum + w;
+    }}
+    return acc / max(wsum, 1.0);
+}}
+"#
+    );
+    validate_wgsl(&source).map_err(|e| e.to_string())?;
+    Ok(source)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -420,5 +462,15 @@ mod tests {
             compile_wgsl_entry_point_to_spirv(VALID, "missing"),
             Err(WgslValidationError::EntryPointNotFound("missing".into()))
         );
+    }
+
+    #[test]
+    fn directional_motion_blur_wgsl_validates_and_enforces_sample_bounds() {
+        let wgsl = directional_motion_blur_wgsl(18.0, -6.0, 5).unwrap();
+        let validated = validate_wgsl(&wgsl).unwrap();
+        assert_eq!(validated.entry_points[0].name, "fs_main");
+        assert!(directional_motion_blur_wgsl(4.0, 0.0, 0).is_err());
+        assert!(directional_motion_blur_wgsl(4.0, 0.0, 10).is_err());
+        assert!(directional_motion_blur_wgsl(f32::NAN, 0.0, 3).is_err());
     }
 }

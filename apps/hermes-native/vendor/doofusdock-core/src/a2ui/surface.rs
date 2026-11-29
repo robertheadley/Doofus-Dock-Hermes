@@ -6,7 +6,7 @@ use crate::a2ui::pointer::{
     parse_json_pointer,
 };
 use crate::a2ui::protocol::{
-    A2uiComponentNode, A2uiDataPatchOp, A2uiError, A2uiMessage, A2uiPlacement,
+    A2uiComponentNode, A2uiDataPatchOp, A2uiError, A2uiMessage, A2uiPlacement, A2uiSurfaceMode,
     MAX_A2UI_COMPONENTS_PER_SURFACE, MAX_A2UI_DATA_BYTES, MAX_A2UI_SURFACES, MAX_A2UI_TREE_DEPTH,
     parse_a2ui_jsonl_stream,
 };
@@ -116,6 +116,9 @@ pub struct A2uiSurfaceState {
     pub surface_id: String,
     pub panel_id: PanelId,
     pub floating_window_id: Option<WindowId>,
+    pub placement: A2uiPlacement,
+    pub revision: u64,
+    pub docked_panel_created: bool,
     pub title: String,
     pub role: Option<String>,
     pub catalog_ids: Vec<String>,
@@ -227,6 +230,125 @@ impl A2uiSurfaceAdapter {
 
     pub fn surface(&self, surface_id: &str) -> Option<&A2uiSurfaceState> {
         self.surfaces.get(surface_id)
+    }
+
+    pub fn inline_surfaces_for_conversation(
+        &self,
+        conversation_id: &str,
+    ) -> Vec<&A2uiSurfaceState> {
+        self.surfaces
+            .values()
+            .filter(|s| match &s.placement {
+                A2uiPlacement::Inline {
+                    conversation_id: cid,
+                    ..
+                } => cid == conversation_id,
+                _ => false,
+            })
+            .collect()
+    }
+
+    pub fn surface_for_panel(&self, panel_id: &PanelId) -> Option<&A2uiSurfaceState> {
+        self.surfaces.values().find(|s| &s.panel_id == panel_id)
+    }
+
+    /// Restore a persistent `A2uiSurfaceSnapshot` under `placement`, preserving least-privilege permissions.
+    pub fn restore_surface_snapshot(
+        &mut self,
+        snapshot: A2uiSurfaceSnapshot,
+        placement: A2uiPlacement,
+    ) -> Result<A2uiApplyOutcome, A2uiError> {
+        snapshot.validate(&self.catalog)?;
+        validate_placement(&placement)?;
+        if self.surfaces.len() >= MAX_A2UI_SURFACES {
+            return Err(A2uiError::LimitExceeded {
+                limit_name: "MAX_A2UI_SURFACES".into(),
+                detail: format!("already at {MAX_A2UI_SURFACES} active surfaces"),
+            });
+        }
+        if self.surfaces.contains_key(&snapshot.surface_id) {
+            return Err(A2uiError::DuplicateSurface {
+                surface_id: snapshot.surface_id,
+            });
+        }
+
+        let mut comp_map = BTreeMap::new();
+        for node in snapshot.components {
+            comp_map.insert(node.id.clone(), node);
+        }
+
+        let outcome = self.handle_create_surface(
+            snapshot.protocol_version,
+            snapshot.surface_id.clone(),
+            snapshot.title,
+            snapshot.catalog_ids,
+            placement,
+            snapshot.role,
+        )?;
+
+        for entry in snapshot.permissions {
+            self.permissions
+                .entry(entry.permission_id.clone())
+                .or_insert(entry);
+        }
+
+        let surface_mut = self
+            .surfaces
+            .get_mut(&snapshot.surface_id)
+            .expect("surface inserted by handle_create_surface");
+        surface_mut.root_id = Some(snapshot.root_id);
+        surface_mut.components = comp_map;
+        surface_mut.data_model = snapshot.data_model;
+        surface_mut.revision = surface_mut.revision.saturating_add(1);
+
+        Ok(outcome)
+    }
+
+    /// Rehost an active A2UI surface across Inline, Docked, Floating, and Scratchpad modes,
+    /// preserving its component tree, data model, and identity.
+    pub fn rehost_surface(
+        &mut self,
+        surface_id: &str,
+        new_placement: A2uiPlacement,
+    ) -> Result<A2uiApplyOutcome, A2uiError> {
+        self.rehost_surface_with_fallback_target(surface_id, new_placement, None)
+    }
+
+    pub(crate) fn rehost_surface_with_fallback_target(
+        &mut self,
+        surface_id: &str,
+        new_placement: A2uiPlacement,
+        fallback_target: Option<NodeId>,
+    ) -> Result<A2uiApplyOutcome, A2uiError> {
+        validate_placement(&new_placement)?;
+        let Some(existing) = self.surfaces.get(surface_id) else {
+            return Err(A2uiError::UnknownSurface {
+                surface_id: surface_id.to_owned(),
+            });
+        };
+
+        let descriptor = make_surface_descriptor(
+            &existing.panel_id,
+            &existing.title,
+            existing.role.as_deref(),
+            &existing.surface_id,
+        );
+        let (ops, new_window, now_created) =
+            build_rehost_ops(existing, descriptor, &new_placement, fallback_target)?;
+
+        let surface_mut = self
+            .surfaces
+            .get_mut(surface_id)
+            .expect("surface checked present");
+        surface_mut.placement = new_placement;
+        surface_mut.floating_window_id = new_window;
+        surface_mut.docked_panel_created = now_created;
+        surface_mut.revision = surface_mut.revision.saturating_add(1);
+
+        Ok(A2uiApplyOutcome {
+            operations: ops,
+            ..Default::default()
+        })
     }
 
     pub fn grant_permission(&mut self, permission_id: &str) -> Result<(), A2uiError> {
@@ -410,85 +532,11 @@ impl A2uiSurfaceAdapter {
             }
         }
 
+        validate_placement(&placement)?;
         let panel_id = PanelId::from(format!("a2ui.panel.{surface_id}"));
-        let mut descriptor = PanelDescriptor::new(panel_id.clone(), title.clone());
-        descriptor.minimum = Size::new(160, 100);
-        descriptor.role = role.clone().unwrap_or_else(|| "a2ui_surface".into());
-        descriptor
-            .metadata
-            .insert("a2ui.surface_id".into(), surface_id.clone());
-
-        let mut ops = Vec::new();
-        let mut floating_window_id = None;
-        match placement {
-            A2uiPlacement::Docked { target_node } => {
-                ops.push(Operation::AddPanel {
-                    descriptor,
-                    target: target_node.map(NodeId::from),
-                });
-            }
-            A2uiPlacement::Floating {
-                x,
-                y,
-                width,
-                height,
-                monitor,
-            } => {
-                let rect = validated_rect(x, y, width, height)?;
-                let win_id = WindowId::from(format!("a2ui.win.{surface_id}"));
-                floating_window_id = Some(win_id.clone());
-                ops.push(Operation::AddPanel {
-                    descriptor,
-                    target: None,
-                });
-                ops.push(Operation::FloatPanel {
-                    panel: panel_id.clone(),
-                    window: win_id,
-                    geometry: rect,
-                    monitor: monitor.unwrap_or_else(|| "primary".into()),
-                    scale: 1.0,
-                });
-            }
-            A2uiPlacement::Scratchpad {
-                name,
-                x,
-                y,
-                width,
-                height,
-                auto_hide_on_deactivate,
-                pinned_across_workspaces,
-            } => {
-                if !is_valid_ascii_id(&name, 64) {
-                    return Err(A2uiError::DockingOperation {
-                        reason: format!("Invalid scratchpad name '{name}'."),
-                    });
-                }
-                let rect = validated_rect(x.unwrap_or(120.0), y.unwrap_or(120.0), width, height)?;
-                let win_id = WindowId::from(format!("a2ui.win.{surface_id}"));
-                floating_window_id = Some(win_id.clone());
-                ops.push(Operation::AddPanel {
-                    descriptor,
-                    target: None,
-                });
-                ops.push(Operation::FloatPanel {
-                    panel: panel_id.clone(),
-                    window: win_id.clone(),
-                    geometry: rect,
-                    monitor: "primary".into(),
-                    scale: 1.0,
-                });
-                ops.push(Operation::SetScratchpad {
-                    window: win_id,
-                    config: Some(ScratchpadConfig {
-                        name,
-                        visible: true,
-                        summon_position: None,
-                        auto_hide_on_deactivate,
-                        pinned_across_workspaces,
-                    }),
-                });
-            }
-        }
+        let descriptor = make_surface_descriptor(&panel_id, &title, role.as_deref(), &surface_id);
+        let (ops, floating_window_id, docked_panel_created) =
+            build_create_ops(&surface_id, &panel_id, descriptor, &placement)?;
 
         self.surfaces.insert(
             surface_id.clone(),
@@ -496,6 +544,9 @@ impl A2uiSurfaceAdapter {
                 surface_id,
                 panel_id,
                 floating_window_id,
+                placement,
+                revision: 1,
+                docked_panel_created,
                 title,
                 role,
                 catalog_ids,
@@ -528,6 +579,7 @@ impl A2uiSurfaceAdapter {
             .expect("surface checked present");
         surface_mut.root_id = Some(root_id);
         surface_mut.components = map;
+        surface_mut.revision = surface_mut.revision.saturating_add(1);
         Ok(A2uiApplyOutcome::default())
     }
 
@@ -593,6 +645,7 @@ impl A2uiSurfaceAdapter {
             .get_mut(&surface_id)
             .expect("surface checked present");
         surface_mut.data_model = candidate_model;
+        surface_mut.revision = surface_mut.revision.saturating_add(1);
         Ok(A2uiApplyOutcome {
             updated_runtime_fields,
             ..Default::default()
@@ -603,10 +656,16 @@ impl A2uiSurfaceAdapter {
         let Some(removed) = self.surfaces.remove(&surface_id) else {
             return Err(A2uiError::UnknownSurface { surface_id });
         };
+        let operations = match removed.placement.mode() {
+            A2uiSurfaceMode::Inline => Vec::new(),
+            A2uiSurfaceMode::Docked | A2uiSurfaceMode::Floating | A2uiSurfaceMode::Scratchpad => {
+                vec![Operation::ClosePanel {
+                    panel: removed.panel_id,
+                }]
+            }
+        };
         Ok(A2uiApplyOutcome {
-            operations: vec![Operation::ClosePanel {
-                panel: removed.panel_id,
-            }],
+            operations,
             ..Default::default()
         })
     }
@@ -711,6 +770,324 @@ impl A2uiSurfaceAdapter {
     }
 }
 
+fn make_surface_descriptor(
+    panel_id: &PanelId,
+    title: &str,
+    role: Option<&str>,
+    surface_id: &str,
+) -> PanelDescriptor {
+    let mut descriptor = PanelDescriptor::new(panel_id.clone(), title.to_owned());
+    descriptor.minimum = Size::new(160, 100);
+    descriptor.role = role.unwrap_or("a2ui_surface").to_owned();
+    descriptor
+        .metadata
+        .insert("a2ui.surface_id".into(), surface_id.to_owned());
+    descriptor
+}
+
+fn validate_placement(placement: &A2uiPlacement) -> Result<(), A2uiError> {
+    match placement {
+        A2uiPlacement::Inline {
+            conversation_id,
+            turn_id,
+            max_height_px,
+        } => {
+            if !is_valid_ascii_id(conversation_id, 64) {
+                return Err(A2uiError::DockingOperation {
+                    reason: format!("Invalid inline conversation_id '{conversation_id}'."),
+                });
+            }
+            if let Some(tid) = turn_id
+                && !is_valid_ascii_id(tid, 64)
+            {
+                return Err(A2uiError::DockingOperation {
+                    reason: format!("Invalid inline turn_id '{tid}'."),
+                });
+            }
+            if let Some(h) = max_height_px
+                && (!h.is_finite() || *h <= 0.0 || *h > 8192.0)
+            {
+                return Err(A2uiError::DockingOperation {
+                    reason: format!("Invalid inline max_height_px {h}."),
+                });
+            }
+        }
+        A2uiPlacement::Docked { .. } => {}
+        A2uiPlacement::Floating {
+            x,
+            y,
+            width,
+            height,
+            ..
+        } => {
+            validated_rect(*x, *y, *width, *height)?;
+        }
+        A2uiPlacement::Scratchpad {
+            name,
+            x,
+            y,
+            width,
+            height,
+            ..
+        } => {
+            if !is_valid_ascii_id(name, 64) {
+                return Err(A2uiError::DockingOperation {
+                    reason: format!("Invalid scratchpad name '{name}'."),
+                });
+            }
+            validated_rect(x.unwrap_or(120.0), y.unwrap_or(120.0), *width, *height)?;
+        }
+    }
+    Ok(())
+}
+
+fn push_float_or_scratchpad_ops(
+    ops: &mut Vec<Operation>,
+    surface_id: &str,
+    panel_id: &PanelId,
+    placement: &A2uiPlacement,
+) -> Result<Option<WindowId>, A2uiError> {
+    match placement {
+        A2uiPlacement::Floating {
+            x,
+            y,
+            width,
+            height,
+            monitor,
+        } => {
+            let rect = validated_rect(*x, *y, *width, *height)?;
+            let win_id = WindowId::from(format!("a2ui.win.{surface_id}"));
+            ops.push(Operation::FloatPanel {
+                panel: panel_id.clone(),
+                window: win_id.clone(),
+                geometry: rect,
+                monitor: monitor.clone().unwrap_or_else(|| "primary".into()),
+                scale: 1.0,
+            });
+            Ok(Some(win_id))
+        }
+        A2uiPlacement::Scratchpad {
+            name,
+            x,
+            y,
+            width,
+            height,
+            auto_hide_on_deactivate,
+            pinned_across_workspaces,
+        } => {
+            let rect = validated_rect(x.unwrap_or(120.0), y.unwrap_or(120.0), *width, *height)?;
+            let win_id = WindowId::from(format!("a2ui.win.{surface_id}"));
+            ops.push(Operation::FloatPanel {
+                panel: panel_id.clone(),
+                window: win_id.clone(),
+                geometry: rect,
+                monitor: "primary".into(),
+                scale: 1.0,
+            });
+            ops.push(Operation::SetScratchpad {
+                window: win_id.clone(),
+                config: Some(ScratchpadConfig {
+                    name: name.clone(),
+                    visible: true,
+                    summon_position: None,
+                    auto_hide_on_deactivate: *auto_hide_on_deactivate,
+                    pinned_across_workspaces: *pinned_across_workspaces,
+                }),
+            });
+            Ok(Some(win_id))
+        }
+        A2uiPlacement::Inline { .. } | A2uiPlacement::Docked { .. } => Ok(None),
+    }
+}
+
+fn build_create_ops(
+    surface_id: &str,
+    panel_id: &PanelId,
+    descriptor: PanelDescriptor,
+    placement: &A2uiPlacement,
+) -> Result<(Vec<Operation>, Option<WindowId>, bool), A2uiError> {
+    let mut ops = Vec::new();
+    match placement {
+        A2uiPlacement::Inline { .. } => Ok((ops, None, false)),
+        A2uiPlacement::Docked { target_node } => {
+            ops.push(Operation::AddPanel {
+                descriptor,
+                target: target_node.clone().map(NodeId::from),
+            });
+            Ok((ops, None, true))
+        }
+        A2uiPlacement::Floating { .. } | A2uiPlacement::Scratchpad { .. } => {
+            ops.push(Operation::AddPanel {
+                descriptor,
+                target: None,
+            });
+            let win_id = push_float_or_scratchpad_ops(&mut ops, surface_id, panel_id, placement)?;
+            Ok((ops, win_id, true))
+        }
+    }
+}
+
+fn build_rehost_ops(
+    existing: &A2uiSurfaceState,
+    descriptor: PanelDescriptor,
+    new_placement: &A2uiPlacement,
+    fallback_target: Option<NodeId>,
+) -> Result<(Vec<Operation>, Option<WindowId>, bool), A2uiError> {
+    let from_mode = existing.placement.mode();
+    let to_mode = new_placement.mode();
+    let mut ops = Vec::new();
+    let mut next_win = existing.floating_window_id.clone();
+    let mut created = existing.docked_panel_created;
+
+    if from_mode == to_mode
+        && !matches!(
+            to_mode,
+            A2uiSurfaceMode::Floating | A2uiSurfaceMode::Scratchpad
+        )
+    {
+        return Ok((ops, next_win, created));
+    }
+
+    match (from_mode, to_mode) {
+        (A2uiSurfaceMode::Inline, A2uiSurfaceMode::Inline)
+        | (A2uiSurfaceMode::Docked, A2uiSurfaceMode::Docked) => {}
+        (A2uiSurfaceMode::Inline, A2uiSurfaceMode::Docked) => {
+            let target_id = match new_placement {
+                A2uiPlacement::Docked { target_node } => target_node.clone().map(NodeId::from),
+                _ => None,
+            }
+            .or(fallback_target);
+            if created {
+                let target_tabs = target_id.ok_or_else(|| {
+                    A2uiError::DockingOperation {
+                        reason: "Reopening a previously docked A2UI surface from Inline requires target_node (or use A2uiHostSession::rehost_surface_in_docking).".into(),
+                    }
+                })?;
+                ops.push(Operation::ReopenPanel {
+                    panel: existing.panel_id.clone(),
+                    target_tabs,
+                    index: 0,
+                });
+            } else {
+                ops.push(Operation::AddPanel {
+                    descriptor,
+                    target: target_id,
+                });
+                created = true;
+            }
+            next_win = None;
+        }
+        (A2uiSurfaceMode::Inline, A2uiSurfaceMode::Floating | A2uiSurfaceMode::Scratchpad) => {
+            if created {
+                let target_tabs = fallback_target.ok_or_else(|| {
+                    A2uiError::DockingOperation {
+                        reason: "Reopening a previously docked A2UI surface to Floating requires A2uiHostSession::rehost_surface_in_docking.".into(),
+                    }
+                })?;
+                ops.push(Operation::ReopenPanel {
+                    panel: existing.panel_id.clone(),
+                    target_tabs,
+                    index: 0,
+                });
+            } else {
+                ops.push(Operation::AddPanel {
+                    descriptor,
+                    target: None,
+                });
+                created = true;
+            }
+            next_win = push_float_or_scratchpad_ops(
+                &mut ops,
+                &existing.surface_id,
+                &existing.panel_id,
+                new_placement,
+            )?;
+        }
+        (A2uiSurfaceMode::Docked, A2uiSurfaceMode::Inline) => {
+            ops.push(Operation::ClosePanel {
+                panel: existing.panel_id.clone(),
+            });
+            next_win = None;
+        }
+        (A2uiSurfaceMode::Docked, A2uiSurfaceMode::Floating | A2uiSurfaceMode::Scratchpad) => {
+            next_win = push_float_or_scratchpad_ops(
+                &mut ops,
+                &existing.surface_id,
+                &existing.panel_id,
+                new_placement,
+            )?;
+        }
+        (A2uiSurfaceMode::Floating | A2uiSurfaceMode::Scratchpad, A2uiSurfaceMode::Docked) => {
+            let target_panel = match new_placement {
+                A2uiPlacement::Docked { target_node } => target_node.clone().map(PanelId::from),
+                _ => None,
+            };
+            if let Some(win) = &existing.floating_window_id {
+                ops.push(Operation::DockFloatingWindow {
+                    window: win.clone(),
+                    target_panel,
+                });
+            }
+            next_win = None;
+        }
+        (A2uiSurfaceMode::Floating | A2uiSurfaceMode::Scratchpad, A2uiSurfaceMode::Inline) => {
+            if let Some(win) = &existing.floating_window_id {
+                ops.push(Operation::CloseFloatingWindow {
+                    window: win.clone(),
+                });
+            } else {
+                ops.push(Operation::ClosePanel {
+                    panel: existing.panel_id.clone(),
+                });
+            }
+            next_win = None;
+        }
+        (
+            A2uiSurfaceMode::Floating | A2uiSurfaceMode::Scratchpad,
+            A2uiSurfaceMode::Floating | A2uiSurfaceMode::Scratchpad,
+        ) => {
+            if let Some(win) = &existing.floating_window_id {
+                match new_placement {
+                    A2uiPlacement::Scratchpad {
+                        name,
+                        auto_hide_on_deactivate,
+                        pinned_across_workspaces,
+                        ..
+                    } => {
+                        ops.push(Operation::SetScratchpad {
+                            window: win.clone(),
+                            config: Some(ScratchpadConfig {
+                                name: name.clone(),
+                                visible: true,
+                                summon_position: None,
+                                auto_hide_on_deactivate: *auto_hide_on_deactivate,
+                                pinned_across_workspaces: *pinned_across_workspaces,
+                            }),
+                        });
+                    }
+                    A2uiPlacement::Floating { .. } if from_mode == A2uiSurfaceMode::Scratchpad => {
+                        ops.push(Operation::SetScratchpad {
+                            window: win.clone(),
+                            config: None,
+                        });
+                    }
+                    _ => {}
+                }
+                next_win = Some(win.clone());
+            } else {
+                next_win = push_float_or_scratchpad_ops(
+                    &mut ops,
+                    &existing.surface_id,
+                    &existing.panel_id,
+                    new_placement,
+                )?;
+            }
+        }
+    }
+
+    Ok((ops, next_win, created))
+}
+
 fn validate_permission_manifest(
     permissions: &[PermissionManifestEntry],
 ) -> Result<BTreeMap<String, PermissionManifestEntry>, A2uiError> {
@@ -805,7 +1182,9 @@ fn validate_bound_value(
             Ok(())
         }
         crate::a2ui::protocol::A2uiBoundValue::Call { function, args } => {
-            if catalog.lookup_function(function).is_none() {
+            let is_valid_agent_cb =
+                function.starts_with("agent.") && is_valid_ascii_id(function, 128);
+            if !is_valid_agent_cb && catalog.lookup_function(function).is_none() {
                 return Err(A2uiError::UnknownFunction {
                     function_id: function.clone(),
                 });

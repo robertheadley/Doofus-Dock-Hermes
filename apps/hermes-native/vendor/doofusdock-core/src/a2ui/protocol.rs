@@ -196,10 +196,27 @@ impl<'de> Deserialize<'de> for A2uiBoundValue {
     }
 }
 
-/// Canonical docking placement requested when an A2UI surface is created.
+/// Hosting presentation mode of an A2UI surface.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum A2uiSurfaceMode {
+    Inline,
+    Docked,
+    Floating,
+    Scratchpad,
+}
+
+/// Canonical placement requested when an A2UI surface is created or rehosted.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "mode", rename_all = "snake_case", deny_unknown_fields)]
 pub enum A2uiPlacement {
+    Inline {
+        conversation_id: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        turn_id: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        max_height_px: Option<f64>,
+    },
     Docked {
         #[serde(default)]
         target_node: Option<String>,
@@ -225,6 +242,17 @@ pub enum A2uiPlacement {
         #[serde(default)]
         pinned_across_workspaces: bool,
     },
+}
+
+impl A2uiPlacement {
+    pub fn mode(&self) -> A2uiSurfaceMode {
+        match self {
+            Self::Inline { .. } => A2uiSurfaceMode::Inline,
+            Self::Docked { .. } => A2uiSurfaceMode::Docked,
+            Self::Floating { .. } => A2uiSurfaceMode::Floating,
+            Self::Scratchpad { .. } => A2uiSurfaceMode::Scratchpad,
+        }
+    }
 }
 
 fn default_basic_catalog() -> String {

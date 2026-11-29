@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "request_id": "REQ-YYYY-NNN",
+  "originating_repository": "https://github.com/robertheadley/Doofus-Dock-Hermes",
+  "consumer_revision": "<git-commit-sha>",
+  "framework_revision": "<doofusdock-git-commit-sha>",
+  "affected_capability": "a2ui.surface.adapter",
+  "problem_description": "Concise description of the general-purpose framework gap or compatibility issue.",
+  "reproduction_steps": [
+    "Step 1: Describe deterministic reproduction against DoofusDock public crate APIs."
+  ],
+  "proposed_acceptance_criteria": [
+    "Criterion 1: Verifiable contract test or CLI check proving resolution."
+  ],
+  "priority": "P1",
+  "scope": "general_framework",
+  "dependencies": [],
+  "status": "submitted",
+  "evidence": []
+}

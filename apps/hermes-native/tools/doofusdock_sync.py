@@ -35,7 +35,7 @@ OVERLAYS = {
 }
 THREE_WAY_OVERLAYS = {
     "doofusdock-core": [],
-    "doofusdock-presentation": ["src/lib.rs"],
+    "doofusdock-presentation": ["src/lib.rs", "src/motion_blur.rs"],
     "doofusdock-render-egui": [],
     "doofus-ucm": [],
 }

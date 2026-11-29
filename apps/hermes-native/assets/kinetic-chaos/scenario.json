@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "title": "Doofus Dock: Kinetic Chaos",
+  "bpm": 127,
+  "beats_per_bar": 4,
+  "music": {
+    "master": "AUDIO/Digital Awakening.mp3",
+    "stems_archive": "AUDIO/Digital Horizon Stems (127BPM).zip",
+    "status": "verify master and stem alignment before using as one cue source",
+    "midi_archive": "AUDIO/Digital Horizon MIDI.zip",
+    "tempo_map": "DATA/midi_tempo_map.csv",
+    "midi_note_events": "DATA/midi_note_events.csv",
+    "timing_note": "Use variable tempo MIDI tick map after audio alignment, not nominal fixed 127 BPM"
+  },
+  "timeline_origin_seconds": 0,
+  "seed": 1272026,
+  "mode": "cinematic",
+  "loop": false,
+  "reduced_motion_policy": "respect_system",
+  "renderer": {
+    "preferred": "auto",
+    "fallback": [
+      "gpu_skin",
+      "software_skin",
+      "software_vector"
+    ],
+    "gpu_required": false
+  },
+  "scenes": [
+    {
+      "id": "awakening",
+      "bar_start": 0,
+      "bar_end": 4,
+      "profile": "single",
+      "effects": [
+        "materialize"
+      ]
+    },
+    {
+      "id": "wall_of_windows",
+      "bar_start": 4,
+      "bar_end": 12,
+      "profile": "wall",
+      "effects": [
+        "virtualized_wall",
+        "extract"
+      ]
+    },
+    {
+      "id": "magnetic_assembly",
+      "bar_start": 12,
+      "bar_end": 17,
+      "profile": "workbench",
+      "effects": [
+        "magnetic_dock"
+      ]
+    },
+    {
+      "id": "great_morph",
+      "bar_start": 17,
+      "bar_end": 25,
+      "profile": "chat",
+      "effects": [
+        "layout_morph"
+      ]
+    },
+    {
+      "id": "solitaire_victory",
+      "bar_start": 25,
+      "bar_end": 33,
+      "profile": "cascade",
+      "effects": [
+        "ballistic_launch",
+        "ghost_trail"
+      ]
+    },
+    {
+      "id": "kinetic_storm",
+      "bar_start": 33,
+      "bar_end": 41,
+      "profile": "storm",
+      "effects": [
+        "spline_swarm",
+        "fission",
+        "fusion"
+      ]
+    },
+    {
+      "id": "infinite_regeneration",
+      "bar_start": 41,
+      "bar_end": 49,
+      "profile": "dashboard",
+      "effects": [
+        "materialize",
+        "dematerialize",
+        "reflow"
+      ]
+    },
+    {
+      "id": "impossible_recovery",
+      "bar_start": 49,
+      "bar_end": 54,
+      "profile": "workbench",
+      "effects": [
+        "converge",
+        "final_morph"
+      ]
+    }
+  ],
+  "stress_panel_counts": [
+    10,
+    50,
+    100,
+    250,
+    500
+  ],
+  "notes": "Bar-grid scenario is provisional; adjust scene offsets after listening. Profiles like wall and cascade may need to be virtual scene recipes instead of built-in profiles.",
+  "timing_status": "provisional until MIDI-to-audio alignment and bar boundary rebase"
+}

@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "requests": [
+    {
+      "schema_version": 1,
+      "request_id": "REQ-2026-001",
+      "originating_repository": "https://github.com/robertheadley/Doofus-Dock-Hermes",
+      "consumer_revision": "554cbb51fef26eca13365ac65f4900b975f0fac2",
+      "framework_revision": "4fa1f747fa35a09a7a47718b227e41816161b9ef",
+      "affected_capability": "a2ui.surface.adapter",
+      "problem_description": "Expose reusable inline, dockable, floating, and persistent A2UI host surface modes with permission-checked action dispatch and high-frequency data binding.",
+      "reproduction_steps": [
+        "Inspect docs/BACKLOG.md Phase B Section 5 Generative UI expansion requirements.",
+        "Attempt to host an agent-emitted A2UI surface across inline chat, docked panel, and floating viewport modes using a single framework host API."
+      ],
+      "proposed_acceptance_criteria": [
+        "Inline conversational, dockable, floating, and persistent interactive A2UI surfaces share one doofusdock-render-egui + doofusdock-core pipeline.",
+        "Permission-controlled capability invocation and DebugBridge/URNE inspection pass deterministic contract tests."
+      ],
+      "priority": "P1",
+      "scope": "general_framework",
+      "dependencies": [
+        "a2ui.catalog.export"
+      ],
+      "status": "verified",
+      "evidence": [
+        "docs/A2UI_HOST_INTEGRATION.md",
+        "crates/doofusdock-core/tests/a2ui_host_contract.rs",
+        "crates/doofusdock-core/examples/a2ui_host_consumer.rs"
+      ]
+    },
+    {
+      "schema_version": 1,
+      "request_id": "REQ-2026-002",
+      "originating_repository": "https://github.com/robertheadley/doofusdock",
+      "consumer_revision": "4fa1f747fa35a09a7a47718b227e41816161b9ef",
+      "framework_revision": "4fa1f747fa35a09a7a47718b227e41816161b9ef",
+      "affected_capability": "app.compile.ir",
+      "problem_description": "Add portable single-executable compilation (--single-exe) in doofus-theme-compiler embedding required themes, manifests, and assets while keeping user data external.",
+      "reproduction_steps": [
+        "Run doofus-theme-compiler compile-app --single-exe on a reference application directory.",
+        "Execute the produced binary inside a clean directory without workspace source checkout."
+      ],
+      "proposed_acceptance_criteria": [
+        "compile-app --single-exe builds and verifies a portable Windows executable with embedded manifest/theme provenance.",
+        "Clean-environment execution smoke test succeeds without modifying workspace state."
+      ],
+      "priority": "P1",
+      "scope": "general_framework",
+      "dependencies": [],
+      "status": "verified",
+      "evidence": [
+        "APPLICATION_COMPILATION_REQUIREMENTS.csv",
+        "docs/PORTABLE_SINGLE_EXE.md",
+        "crates/doofus-theme-compiler/tests/portable_single_exe.rs"
+      ]
+    }
+  ]
+}

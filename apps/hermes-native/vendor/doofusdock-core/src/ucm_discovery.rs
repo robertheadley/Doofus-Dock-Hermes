@@ -293,6 +293,22 @@ fn register_theme_compilation_capabilities(
             "doofusdock-core",
         ),
         (
+            "ecosystem.manifest.export",
+            CapabilityDomain::Agent,
+            CapabilityKind::Provider,
+            "Deterministic UCM -> FrameworkCapabilityManifest Exporter",
+            vec!["ecosystem.manifest.v1"],
+            "doofusdock-core",
+        ),
+        (
+            "ecosystem.change.diff",
+            CapabilityDomain::Agent,
+            CapabilityKind::Provider,
+            "Deterministic Revision-to-Revision Change Feed & Consumer Impact Differ",
+            vec!["ecosystem.change_feed.v1", "ecosystem.requests.dedupe"],
+            "doofus-ucm",
+        ),
+        (
             "validation.visual",
             CapabilityDomain::Validation,
             CapabilityKind::Validator,

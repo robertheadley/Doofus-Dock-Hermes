@@ -2612,3 +2612,14 @@ Validation: `cargo test --locked -p hermes-native --lib --features agent-automat
 Current gap: incremental partial-block parsing, app-render headless screenshot coverage, interactive data patches, permissioned function routing, compiled theme inheritance, Dock detachment, URNE diagnostics, and application promotion remain open. Authenticated GitHub API now reports DoofusDock main at `dfc52feffb1648062cc5a5cbcdcfddc3a577374e`, ahead of consumed pin `4fa1f747`; refresh must run in an isolated integration checkout because the framework worktree is operator-owned and dirty.
 
 Next: refresh from the verified upstream revision in an isolated checkout, run locked contracts and Hermes tests, then continue A2UI rendering/permission/restoration and native live acceptance.
+
+
+### Working revision 416 — integrate captured DoofusDock 905f source (2026-11-29)
+
+Refreshed the isolated Hermes candidate from the exact DoofusDock main commit `905f9a64b5c909753e9c4798a2fe6831bbe6fa84`. The source advanced while it was being cloned; the final API/checkout check confirmed 905f, and this work does not chase later commits. Updated root/native/rev1 Cargo pins and locks, vendored core/UCM/presentation/egui sources, generated the deterministic capability/source crosswalk, and kept Hermes GroupRail overlays declared. Copied the pinned presentation test assets into the app-root location expected by upstream `include_str!` contracts and recorded the Hermes Snapshot test-fixture extension. Added an LF rule for compiled application JSON so the manifest digests remain stable on Windows checkouts.
+
+Validation: the four vendored package `--all-targets --locked` suites pass; `cargo test --workspace --all-targets --features agent-automation --locked` passes 853 tests (833 library, 17 automation, 3 launcher); locked all-target workspace check, preserved rev1 check, rustfmt, sync audit, and 7 sync helper tests pass. The sync report shows all 3 Cargo pins and all lockfiles match 905f, no undeclared vendor mismatches, and no newer revision in the captured source checkout. Fresh-checkout `core.autocrlf=true` validation remains required before promotion.
+
+External integration limitation: the GitHub workflow has not been verified because the private DoofusDock checkout is blocked until repository secret `DOOFUSDOCK_READ_KEY` is configured through GitHub. No credential or access-policy change was made. The existing packaged Hermes app is untouched and has not been rebuilt for 905f.
+
+Next: verify application JSON line endings and A2UI contracts in a clean Windows checkout with default autocrlf, promote the validated candidate to main, record its upstream receipt, then continue the A2UI interaction/permission and agent-workflow acceptance slices.

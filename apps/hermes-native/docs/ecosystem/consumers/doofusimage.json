@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "consumer_id": "doofusimage",
+  "repository_url": "https://github.com/robertheadley/doofusimage",
+  "owner_agent": "Antigravity / Maintainer",
+  "last_integrated_framework_revision": "4fa1f747fa35a09a7a47718b227e41816161b9ef",
+  "consumed_crates": [
+    "doofusdock-core",
+    "doofusdock-presentation",
+    "doofusdock-render-egui",
+    "doofusdock-host-egui"
+  ],
+  "required_capabilities": [
+    "ui.docking.container",
+    "ui.docking.panel",
+    "ui.docking.splitter",
+    "ui.docking.tab",
+    "ui.theme.compile",
+    "ui.theme.universal_widgets",
+    "render.theme.context_aware_composition",
+    "ui.button",
+    "ui.slider",
+    "ui.scroll_bar",
+    "ui.toolbar",
+    "ui.statusbar",
+    "ui.window_control"
+  ],
+  "optional_capabilities": [
+    "render.shader.wgpu_surface",
+    "render.pattern.procedural",
+    "a2ui.surface.adapter",
+    "theme.runtime.switcher"
+  ],
+  "consumer_extensions": [
+    "image.canvas.viewer",
+    "gallery-options.json consumer preferences",
+    "layout.json consumer docking state"
+  ],
+  "feature_flags": [],
+  "compatibility_tests": [
+    "python tools/framework_ecosystem.py validate-consumer doofusimage --checkout \"d:\\AI\\AIProjects\\DoofusImage\""
+  ],
+  "data_migration_requirements": [
+    "Preserve consumer layout.json and gallery-options.json schema expectations during DoofusDock layout_document v2 updates."
+  ],
+  "known_blockers": [],
+  "last_verified_compatibility": {
+    "verified_at_utc": "2026-11-29T08:02:38Z",
+    "framework_revision": "4fa1f747fa35a09a7a47718b227e41816161b9ef",
+    "consumer_revision": "dd9fe798e20e0cfabd7c377644e41f3028779515",
+    "isolated_validation": true,
+    "lockfile_preserved_unchanged": true,
+    "status": "passed_with_lock_refresh",
+    "tests_passed": 18,
+    "tests_failed": 0,
+    "diagnostics": [
+      "Locked build rejected due to upstream path/rev lock delta; isolated copy passed after lock refresh.",
+      "Original DoofusImage checkout and Cargo.lock verified byte-identical after isolated validation."
+    ],
+    "evidence_path": "docs/ecosystem/release-compatibility-receipt.json"
+  }
+}

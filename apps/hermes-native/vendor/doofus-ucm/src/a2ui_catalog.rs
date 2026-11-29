@@ -526,7 +526,7 @@ fn props_map_from_spec(spec: &CapabilitySpec) -> BTreeMap<String, A2uiPropertyDe
     map
 }
 
-fn classify_capability_sensitivity(spec: &CapabilitySpec) -> SensitivityClass {
+pub(crate) fn classify_capability_sensitivity(spec: &CapabilitySpec) -> SensitivityClass {
     let id = spec.id.to_ascii_lowercase();
     let name = spec.name.to_ascii_lowercase();
     if id.contains("capture") || id.contains("mic") || id.contains("record") {

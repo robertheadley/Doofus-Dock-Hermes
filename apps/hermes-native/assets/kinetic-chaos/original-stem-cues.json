@@ -1,0 +1,1628 @@
+{
+  "title": "Doofus Dock Kinetic Chaos / Digital Horizon",
+  "audio": "Digital Horizon Stems (127BPM).zip",
+  "bpm": 127,
+  "beats_per_bar": 4,
+  "beat_duration_s": 0.472440945,
+  "bar_duration_s": 1.88976378,
+  "audio_decoded_duration_s": 103.18,
+  "performance_end_s": 102.047,
+  "sync_policy": "Audio clock controls time; cue grid is 127 BPM from t=0; visually align exact events with final mix and audition before locking.",
+  "segments": [
+    {
+      "index": 1,
+      "name": "The Awakening",
+      "system": "spawn",
+      "start_bar": 1,
+      "start_s": 0.0,
+      "end_s": 7.559,
+      "duration_s": 7.559,
+      "instructions": "Animate first 1-8 windows to keyboard/synth pulses, no drum-dependent cues before drums begin"
+    },
+    {
+      "index": 2,
+      "name": "Wall of Windows",
+      "system": "virtualized_wall",
+      "start_bar": 5,
+      "start_s": 7.559,
+      "end_s": 22.677,
+      "duration_s": 15.118,
+      "instructions": "Scroll endless rack; extract selected panels on snare/kick accents; snapshot distant items"
+    },
+    {
+      "index": 3,
+      "name": "Magnetic Assembly",
+      "system": "dock_assembly",
+      "start_bar": 13,
+      "start_s": 22.677,
+      "end_s": 32.126,
+      "duration_s": 9.449,
+      "instructions": "Send panels to docking targets; commit validated target layout at section end"
+    },
+    {
+      "index": 4,
+      "name": "The Great Morph",
+      "system": "layout_morph",
+      "start_bar": 18,
+      "start_s": 32.126,
+      "end_s": 47.244,
+      "duration_s": 15.118,
+      "instructions": "Interpolate IDE -> focus -> IRC -> monitor via persistent panel IDs and interruption-safe retargeting"
+    },
+    {
+      "index": 5,
+      "name": "Solitaire Victory",
+      "system": "solitaire_cascade",
+      "start_bar": 26,
+      "start_s": 47.244,
+      "end_s": 62.362,
+      "duration_s": 15.118,
+      "instructions": "Launch panel card visuals on subdivided grid; enable trails; independent snapshots only"
+    },
+    {
+      "index": 6,
+      "name": "Kinetic Storm",
+      "system": "spline_storm",
+      "start_bar": 34,
+      "start_s": 62.362,
+      "end_s": 77.48,
+      "duration_s": 15.118,
+      "instructions": "Use dense percussive triggers for spline launches and physics changes; prioritize frame budget"
+    },
+    {
+      "index": 7,
+      "name": "Infinite Regeneration",
+      "system": "continuous_regeneration",
+      "start_bar": 42,
+      "start_s": 77.48,
+      "end_s": 92.598,
+      "duration_s": 15.118,
+      "instructions": "Spawn/despawn on beat subdivisions; cap concurrent live instances and substitute lightweight visual clones"
+    },
+    {
+      "index": 8,
+      "name": "The Impossible Recovery",
+      "system": "recovery",
+      "start_bar": 50,
+      "start_s": 92.598,
+      "end_s": 102.047,
+      "duration_s": 9.449,
+      "instructions": "Converge all panels toward stable layout; hold final chord, clear visual residue and hand over input"
+    }
+  ],
+  "rhythm_transients": [
+    {
+      "time_s": 4.939,
+      "source": "percussion",
+      "strength": 0.0699,
+      "beat": 10.454,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 5.059,
+      "source": "drums",
+      "strength": 0.194,
+      "beat": 10.708,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 5.059,
+      "source": "percussion",
+      "strength": 0.142,
+      "beat": 10.708,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 5.288,
+      "source": "percussion",
+      "strength": 0.0703,
+      "beat": 11.193,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 5.527,
+      "source": "percussion",
+      "strength": 0.0464,
+      "beat": 11.699,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 5.767,
+      "source": "percussion",
+      "strength": 0.0312,
+      "beat": 12.207,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 5.996,
+      "source": "percussion",
+      "strength": 0.0923,
+      "beat": 12.692,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 6.116,
+      "source": "percussion",
+      "strength": 0.065,
+      "beat": 12.946,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 6.236,
+      "source": "percussion",
+      "strength": 0.078,
+      "beat": 13.2,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 6.356,
+      "source": "percussion",
+      "strength": 0.0798,
+      "beat": 13.454,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 6.475,
+      "source": "percussion",
+      "strength": 0.069,
+      "beat": 13.705,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 6.595,
+      "source": "percussion",
+      "strength": 0.086,
+      "beat": 13.959,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 6.715,
+      "source": "percussion",
+      "strength": 0.0704,
+      "beat": 14.213,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 6.944,
+      "source": "percussion",
+      "strength": 0.0399,
+      "beat": 14.698,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 7.413,
+      "source": "percussion",
+      "strength": 0.0411,
+      "beat": 15.691,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 11.903,
+      "source": "drums",
+      "strength": 0.2777,
+      "beat": 25.195,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 11.953,
+      "source": "percussion",
+      "strength": 0.0688,
+      "beat": 25.301,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 12.262,
+      "source": "percussion",
+      "strength": 0.0317,
+      "beat": 25.955,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 12.611,
+      "source": "percussion",
+      "strength": 0.0431,
+      "beat": 26.693,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 12.731,
+      "source": "percussion",
+      "strength": 0.1478,
+      "beat": 26.947,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 17.929,
+      "source": "drums",
+      "strength": 0.2454,
+      "beat": 37.95,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 19.585,
+      "source": "drums",
+      "strength": 0.194,
+      "beat": 41.455,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 20.294,
+      "source": "percussion",
+      "strength": 0.0941,
+      "beat": 42.956,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 20.314,
+      "source": "drums",
+      "strength": 0.1953,
+      "beat": 42.998,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 20.773,
+      "source": "drums",
+      "strength": 0.2462,
+      "beat": 43.97,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 21.481,
+      "source": "drums",
+      "strength": 0.3873,
+      "beat": 45.468,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 21.711,
+      "source": "drums",
+      "strength": 0.2975,
+      "beat": 45.955,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 22.19,
+      "source": "drums",
+      "strength": 0.3482,
+      "beat": 46.969,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 22.659,
+      "source": "drums",
+      "strength": 0.373,
+      "beat": 47.962,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 23.008,
+      "source": "drums",
+      "strength": 0.3086,
+      "beat": 48.7,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 23.367,
+      "source": "drums",
+      "strength": 0.3741,
+      "beat": 49.46,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 23.606,
+      "source": "drums",
+      "strength": 0.3228,
+      "beat": 49.966,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 24.065,
+      "source": "percussion",
+      "strength": 0.0594,
+      "beat": 50.938,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 24.075,
+      "source": "drums",
+      "strength": 0.3738,
+      "beat": 50.959,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 24.544,
+      "source": "drums",
+      "strength": 0.3553,
+      "beat": 51.951,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 25.253,
+      "source": "drums",
+      "strength": 0.3906,
+      "beat": 53.452,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 25.492,
+      "source": "drums",
+      "strength": 0.335,
+      "beat": 53.958,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 25.732,
+      "source": "percussion",
+      "strength": 0.0371,
+      "beat": 54.466,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 25.961,
+      "source": "drums",
+      "strength": 0.4072,
+      "beat": 54.951,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 26.44,
+      "source": "drums",
+      "strength": 0.3753,
+      "beat": 55.965,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 26.789,
+      "source": "drums",
+      "strength": 0.324,
+      "beat": 56.703,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 27.148,
+      "source": "drums",
+      "strength": 0.3729,
+      "beat": 57.463,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 27.378,
+      "source": "drums",
+      "strength": 0.3121,
+      "beat": 57.95,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 27.857,
+      "source": "drums",
+      "strength": 0.3671,
+      "beat": 58.964,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 28.326,
+      "source": "drums",
+      "strength": 0.3802,
+      "beat": 59.957,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 29.034,
+      "source": "drums",
+      "strength": 0.3884,
+      "beat": 61.455,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 29.273,
+      "source": "drums",
+      "strength": 0.337,
+      "beat": 61.961,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 29.742,
+      "source": "drums",
+      "strength": 0.4183,
+      "beat": 62.954,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 30.211,
+      "source": "drums",
+      "strength": 0.3806,
+      "beat": 63.947,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 30.571,
+      "source": "drums",
+      "strength": 0.4075,
+      "beat": 64.709,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 30.92,
+      "source": "drums",
+      "strength": 0.3836,
+      "beat": 65.447,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 31.159,
+      "source": "drums",
+      "strength": 0.349,
+      "beat": 65.953,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 31.628,
+      "source": "drums",
+      "strength": 0.3194,
+      "beat": 66.946,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 32.097,
+      "source": "drums",
+      "strength": 0.3593,
+      "beat": 67.939,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 32.815,
+      "source": "drums",
+      "strength": 0.4364,
+      "beat": 69.458,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 33.045,
+      "source": "drums",
+      "strength": 0.3469,
+      "beat": 69.945,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 33.524,
+      "source": "drums",
+      "strength": 0.4361,
+      "beat": 70.959,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 33.993,
+      "source": "drums",
+      "strength": 0.3528,
+      "beat": 71.952,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 34.352,
+      "source": "drums",
+      "strength": 0.3128,
+      "beat": 72.712,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 34.701,
+      "source": "drums",
+      "strength": 0.3064,
+      "beat": 73.45,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 35.07,
+      "source": "drums",
+      "strength": 0.2461,
+      "beat": 74.231,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 35.429,
+      "source": "drums",
+      "strength": 0.2398,
+      "beat": 74.991,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 35.878,
+      "source": "drums",
+      "strength": 0.2983,
+      "beat": 75.942,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 36.597,
+      "source": "drums",
+      "strength": 0.3482,
+      "beat": 77.464,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 36.826,
+      "source": "drums",
+      "strength": 0.338,
+      "beat": 77.948,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 37.076,
+      "source": "drums",
+      "strength": 0.2483,
+      "beat": 78.478,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 37.435,
+      "source": "drums",
+      "strength": 0.2421,
+      "beat": 79.237,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 37.794,
+      "source": "drums",
+      "strength": 0.2406,
+      "beat": 79.997,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 38.133,
+      "source": "drums",
+      "strength": 0.2079,
+      "beat": 80.715,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 38.502,
+      "source": "drums",
+      "strength": 0.2448,
+      "beat": 81.496,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 39.191,
+      "source": "percussion",
+      "strength": 0.1952,
+      "beat": 82.954,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 39.211,
+      "source": "drums",
+      "strength": 0.2164,
+      "beat": 82.997,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 39.311,
+      "source": "percussion",
+      "strength": 0.0343,
+      "beat": 83.208,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 39.66,
+      "source": "drums",
+      "strength": 0.2592,
+      "beat": 83.947,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 40.139,
+      "source": "percussion",
+      "strength": 0.0454,
+      "beat": 84.961,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 40.368,
+      "source": "drums",
+      "strength": 0.347,
+      "beat": 85.446,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 40.608,
+      "source": "drums",
+      "strength": 0.3188,
+      "beat": 85.954,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 40.608,
+      "source": "percussion",
+      "strength": 0.0482,
+      "beat": 85.954,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 40.847,
+      "source": "percussion",
+      "strength": 0.0387,
+      "beat": 86.459,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 41.087,
+      "source": "drums",
+      "strength": 0.3682,
+      "beat": 86.967,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 41.087,
+      "source": "percussion",
+      "strength": 0.0712,
+      "beat": 86.967,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 41.556,
+      "source": "drums",
+      "strength": 0.4283,
+      "beat": 87.96,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 41.556,
+      "source": "percussion",
+      "strength": 0.0466,
+      "beat": 87.96,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 41.905,
+      "source": "drums",
+      "strength": 0.3609,
+      "beat": 88.699,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 42.024,
+      "source": "percussion",
+      "strength": 0.0358,
+      "beat": 88.951,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 42.264,
+      "source": "drums",
+      "strength": 0.3979,
+      "beat": 89.459,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 42.503,
+      "source": "drums",
+      "strength": 0.3113,
+      "beat": 89.965,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 42.503,
+      "source": "percussion",
+      "strength": 0.06,
+      "beat": 89.965,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 42.972,
+      "source": "drums",
+      "strength": 0.3812,
+      "beat": 90.957,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 42.982,
+      "source": "percussion",
+      "strength": 0.0755,
+      "beat": 90.979,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 43.441,
+      "source": "drums",
+      "strength": 0.3992,
+      "beat": 91.95,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 43.451,
+      "source": "percussion",
+      "strength": 0.0531,
+      "beat": 91.971,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 44.15,
+      "source": "drums",
+      "strength": 0.4091,
+      "beat": 93.451,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 44.389,
+      "source": "drums",
+      "strength": 0.3548,
+      "beat": 93.957,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 44.858,
+      "source": "drums",
+      "strength": 0.3575,
+      "beat": 94.949,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 45.337,
+      "source": "drums",
+      "strength": 0.3295,
+      "beat": 95.963,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 45.686,
+      "source": "drums",
+      "strength": 0.3394,
+      "beat": 96.702,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 46.045,
+      "source": "drums",
+      "strength": 0.4406,
+      "beat": 97.462,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 46.275,
+      "source": "drums",
+      "strength": 0.332,
+      "beat": 97.949,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 46.514,
+      "source": "drums",
+      "strength": 0.2982,
+      "beat": 98.455,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 46.754,
+      "source": "drums",
+      "strength": 0.3828,
+      "beat": 98.963,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 47.223,
+      "source": "drums",
+      "strength": 0.3939,
+      "beat": 99.955,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 47.931,
+      "source": "drums",
+      "strength": 0.3879,
+      "beat": 101.454,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 48.171,
+      "source": "drums",
+      "strength": 0.3391,
+      "beat": 101.962,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 48.639,
+      "source": "drums",
+      "strength": 0.3912,
+      "beat": 102.953,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 48.999,
+      "source": "drums",
+      "strength": 0.4115,
+      "beat": 103.715,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 49.348,
+      "source": "drums",
+      "strength": 0.261,
+      "beat": 104.453,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 49.827,
+      "source": "drums",
+      "strength": 0.3315,
+      "beat": 105.467,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 50.196,
+      "source": "drums",
+      "strength": 0.2326,
+      "beat": 106.248,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 50.535,
+      "source": "drums",
+      "strength": 0.238,
+      "beat": 106.966,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 51.004,
+      "source": "drums",
+      "strength": 0.3841,
+      "beat": 107.958,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 51.712,
+      "source": "drums",
+      "strength": 0.4582,
+      "beat": 109.457,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 51.952,
+      "source": "drums",
+      "strength": 0.3561,
+      "beat": 109.965,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 52.421,
+      "source": "drums",
+      "strength": 0.4513,
+      "beat": 110.958,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 52.89,
+      "source": "drums",
+      "strength": 0.3699,
+      "beat": 111.951,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 53.249,
+      "source": "drums",
+      "strength": 0.3878,
+      "beat": 112.71,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 53.598,
+      "source": "drums",
+      "strength": 0.3515,
+      "beat": 113.449,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 53.838,
+      "source": "drums",
+      "strength": 0.3565,
+      "beat": 113.957,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 53.977,
+      "source": "drums",
+      "strength": 0.2132,
+      "beat": 114.251,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 54.307,
+      "source": "drums",
+      "strength": 0.342,
+      "beat": 114.95,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 54.785,
+      "source": "drums",
+      "strength": 0.3434,
+      "beat": 115.962,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 55.494,
+      "source": "drums",
+      "strength": 0.4498,
+      "beat": 117.462,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 55.723,
+      "source": "drums",
+      "strength": 0.3502,
+      "beat": 117.947,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 56.202,
+      "source": "drums",
+      "strength": 0.4203,
+      "beat": 118.961,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 56.561,
+      "source": "drums",
+      "strength": 0.3248,
+      "beat": 119.721,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 56.911,
+      "source": "drums",
+      "strength": 0.3517,
+      "beat": 120.462,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 57.14,
+      "source": "drums",
+      "strength": 0.2793,
+      "beat": 120.946,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 57.499,
+      "source": "drums",
+      "strength": 0.2589,
+      "beat": 121.706,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 58.088,
+      "source": "percussion",
+      "strength": 0.1184,
+      "beat": 122.953,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 58.557,
+      "source": "percussion",
+      "strength": 0.1325,
+      "beat": 123.946,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 58.806,
+      "source": "percussion",
+      "strength": 0.0393,
+      "beat": 124.473,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 59.036,
+      "source": "percussion",
+      "strength": 0.0718,
+      "beat": 124.96,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 59.505,
+      "source": "drums",
+      "strength": 0.2445,
+      "beat": 125.952,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 59.505,
+      "source": "percussion",
+      "strength": 0.1858,
+      "beat": 125.952,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 59.974,
+      "source": "drums",
+      "strength": 0.2539,
+      "beat": 126.945,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 59.984,
+      "source": "percussion",
+      "strength": 0.0983,
+      "beat": 126.966,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 60.213,
+      "source": "percussion",
+      "strength": 0.0357,
+      "beat": 127.451,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 60.453,
+      "source": "percussion",
+      "strength": 0.1062,
+      "beat": 127.959,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 60.692,
+      "source": "percussion",
+      "strength": 0.0315,
+      "beat": 128.465,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 60.932,
+      "source": "percussion",
+      "strength": 0.0595,
+      "beat": 128.973,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 61.161,
+      "source": "percussion",
+      "strength": 0.0376,
+      "beat": 129.457,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 61.4,
+      "source": "drums",
+      "strength": 0.182,
+      "beat": 129.963,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 61.4,
+      "source": "percussion",
+      "strength": 0.12,
+      "beat": 129.963,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 61.869,
+      "source": "drums",
+      "strength": 0.2452,
+      "beat": 130.956,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 61.869,
+      "source": "percussion",
+      "strength": 0.0646,
+      "beat": 130.956,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 62.338,
+      "source": "percussion",
+      "strength": 0.1044,
+      "beat": 131.949,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 62.578,
+      "source": "percussion",
+      "strength": 0.032,
+      "beat": 132.457,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 62.817,
+      "source": "percussion",
+      "strength": 0.0496,
+      "beat": 132.963,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 63.286,
+      "source": "percussion",
+      "strength": 0.1027,
+      "beat": 133.955,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 64.224,
+      "source": "percussion",
+      "strength": 0.0792,
+      "beat": 135.941,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 65.172,
+      "source": "percussion",
+      "strength": 0.0355,
+      "beat": 137.947,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 65.651,
+      "source": "percussion",
+      "strength": 0.0646,
+      "beat": 138.961,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 66.12,
+      "source": "drums",
+      "strength": 0.3311,
+      "beat": 139.954,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 66.828,
+      "source": "drums",
+      "strength": 0.3067,
+      "beat": 141.453,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 67.068,
+      "source": "drums",
+      "strength": 0.3684,
+      "beat": 141.961,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 67.537,
+      "source": "drums",
+      "strength": 0.3834,
+      "beat": 142.953,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 68.005,
+      "source": "drums",
+      "strength": 0.38,
+      "beat": 143.944,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 68.724,
+      "source": "drums",
+      "strength": 0.3868,
+      "beat": 145.466,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 68.953,
+      "source": "drums",
+      "strength": 0.3467,
+      "beat": 145.951,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 69.432,
+      "source": "drums",
+      "strength": 0.3686,
+      "beat": 146.964,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 69.432,
+      "source": "percussion",
+      "strength": 0.0848,
+      "beat": 146.964,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 69.901,
+      "source": "drums",
+      "strength": 0.3684,
+      "beat": 147.957,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 70.61,
+      "source": "drums",
+      "strength": 0.2621,
+      "beat": 149.458,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 70.849,
+      "source": "drums",
+      "strength": 0.3939,
+      "beat": 149.964,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 71.318,
+      "source": "drums",
+      "strength": 0.288,
+      "beat": 150.956,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 71.797,
+      "source": "drums",
+      "strength": 0.4299,
+      "beat": 151.97,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 72.146,
+      "source": "drums",
+      "strength": 0.2734,
+      "beat": 152.709,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 72.505,
+      "source": "drums",
+      "strength": 0.3663,
+      "beat": 153.469,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 72.505,
+      "source": "percussion",
+      "strength": 0.036,
+      "beat": 153.469,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 72.735,
+      "source": "drums",
+      "strength": 0.3253,
+      "beat": 153.956,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 73.214,
+      "source": "drums",
+      "strength": 0.3711,
+      "beat": 154.97,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 73.683,
+      "source": "drums",
+      "strength": 0.3435,
+      "beat": 155.962,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 74.391,
+      "source": "drums",
+      "strength": 0.322,
+      "beat": 157.461,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 74.63,
+      "source": "drums",
+      "strength": 0.3732,
+      "beat": 157.967,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 75.099,
+      "source": "drums",
+      "strength": 0.369,
+      "beat": 158.96,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 75.459,
+      "source": "drums",
+      "strength": 0.2723,
+      "beat": 159.722,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 75.927,
+      "source": "drums",
+      "strength": 0.2753,
+      "beat": 160.712,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 76.157,
+      "source": "drums",
+      "strength": 0.2842,
+      "beat": 161.199,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 76.287,
+      "source": "drums",
+      "strength": 0.2169,
+      "beat": 161.474,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 76.636,
+      "source": "drums",
+      "strength": 0.226,
+      "beat": 162.213,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 76.756,
+      "source": "drums",
+      "strength": 0.214,
+      "beat": 162.467,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 76.875,
+      "source": "drums",
+      "strength": 0.2011,
+      "beat": 162.719,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 76.985,
+      "source": "percussion",
+      "strength": 0.1747,
+      "beat": 162.952,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 77.005,
+      "source": "drums",
+      "strength": 0.2209,
+      "beat": 162.994,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 80.766,
+      "source": "drums",
+      "strength": 0.1832,
+      "beat": 170.955,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 80.766,
+      "source": "percussion",
+      "strength": 0.1211,
+      "beat": 170.955,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 83.839,
+      "source": "drums",
+      "strength": 0.3106,
+      "beat": 177.459,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 84.209,
+      "source": "drums",
+      "strength": 0.1975,
+      "beat": 178.242,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 84.538,
+      "source": "percussion",
+      "strength": 0.0856,
+      "beat": 178.939,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 88.09,
+      "source": "drums",
+      "strength": 0.2411,
+      "beat": 186.457,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 88.319,
+      "source": "percussion",
+      "strength": 0.0464,
+      "beat": 186.942,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 89.287,
+      "source": "drums",
+      "strength": 0.2041,
+      "beat": 188.991,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 89.407,
+      "source": "drums",
+      "strength": 0.1846,
+      "beat": 189.245,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 89.626,
+      "source": "drums",
+      "strength": 0.2527,
+      "beat": 189.708,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 91.163,
+      "source": "drums",
+      "strength": 0.2139,
+      "beat": 192.962,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 91.512,
+      "source": "drums",
+      "strength": 0.2294,
+      "beat": 193.7,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 92.101,
+      "source": "percussion",
+      "strength": 0.179,
+      "beat": 194.947,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 92.111,
+      "source": "drums",
+      "strength": 0.2006,
+      "beat": 194.968,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 92.58,
+      "source": "drums",
+      "strength": 0.2322,
+      "beat": 195.961,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 93.288,
+      "source": "drums",
+      "strength": 0.3388,
+      "beat": 197.46,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 93.517,
+      "source": "drums",
+      "strength": 0.2097,
+      "beat": 197.944,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 93.517,
+      "source": "percussion",
+      "strength": 0.0678,
+      "beat": 197.944,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 93.986,
+      "source": "percussion",
+      "strength": 0.0384,
+      "beat": 198.937,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 93.996,
+      "source": "drums",
+      "strength": 0.3261,
+      "beat": 198.958,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 94.106,
+      "source": "percussion",
+      "strength": 0.0379,
+      "beat": 199.191,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 94.465,
+      "source": "drums",
+      "strength": 0.2951,
+      "beat": 199.951,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 94.465,
+      "source": "percussion",
+      "strength": 0.0344,
+      "beat": 199.951,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 94.815,
+      "source": "percussion",
+      "strength": 0.0452,
+      "beat": 200.692,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 94.824,
+      "source": "drums",
+      "strength": 0.3065,
+      "beat": 200.711,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 95.174,
+      "source": "drums",
+      "strength": 0.2621,
+      "beat": 201.452,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 95.174,
+      "source": "percussion",
+      "strength": 0.071,
+      "beat": 201.452,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 95.413,
+      "source": "drums",
+      "strength": 0.2129,
+      "beat": 201.958,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 95.413,
+      "source": "percussion",
+      "strength": 0.0633,
+      "beat": 201.958,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 95.533,
+      "source": "drums",
+      "strength": 0.2001,
+      "beat": 202.212,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 95.882,
+      "source": "drums",
+      "strength": 0.2977,
+      "beat": 202.95,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 95.882,
+      "source": "percussion",
+      "strength": 0.0639,
+      "beat": 202.95,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 98.955,
+      "source": "drums",
+      "strength": 0.3245,
+      "beat": 209.455,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 99.663,
+      "source": "percussion",
+      "strength": 0.1099,
+      "beat": 210.953,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 100.122,
+      "source": "percussion",
+      "strength": 0.0442,
+      "beat": 211.925,
+      "segment": "The Impossible Recovery"
+    }
+  ]
+}

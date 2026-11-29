@@ -1,0 +1,3917 @@
+{
+  "title": "Kinetic Chaos / Digital Awakening master onset candidates",
+  "audio": "AUDIO/Digital Awakening.mp3",
+  "bpm": 127,
+  "beats_per_bar": 4,
+  "beat_duration_s": 0.472440945,
+  "bar_duration_s": 1.88976378,
+  "audio_decoded_duration_s": 102.361,
+  "performance_end_s": 102.047,
+  "sync_policy": "Selected master only. 10ms RMS novelty peaks, 120ms refractory interval, 80th percentile threshold. Candidates are not verified beat labels; nominal 127 BPM grid requires listening review.",
+  "segments": [
+    {
+      "index": 1,
+      "name": "The Awakening",
+      "system": "spawn",
+      "start_bar": 1,
+      "start_s": 0.0,
+      "end_s": 7.559,
+      "duration_s": 7.559,
+      "instructions": "Animate first 1-8 windows to keyboard/synth pulses, no drum-dependent cues before drums begin"
+    },
+    {
+      "index": 2,
+      "name": "Wall of Windows",
+      "system": "virtualized_wall",
+      "start_bar": 5,
+      "start_s": 7.559,
+      "end_s": 22.677,
+      "duration_s": 15.118,
+      "instructions": "Scroll endless rack; extract selected panels on snare/kick accents; snapshot distant items"
+    },
+    {
+      "index": 3,
+      "name": "Magnetic Assembly",
+      "system": "dock_assembly",
+      "start_bar": 13,
+      "start_s": 22.677,
+      "end_s": 32.126,
+      "duration_s": 9.449,
+      "instructions": "Send panels to docking targets; commit validated target layout at section end"
+    },
+    {
+      "index": 4,
+      "name": "The Great Morph",
+      "system": "layout_morph",
+      "start_bar": 18,
+      "start_s": 32.126,
+      "end_s": 47.244,
+      "duration_s": 15.118,
+      "instructions": "Interpolate IDE -> focus -> IRC -> monitor via persistent panel IDs and interruption-safe retargeting"
+    },
+    {
+      "index": 5,
+      "name": "Solitaire Victory",
+      "system": "solitaire_cascade",
+      "start_bar": 26,
+      "start_s": 47.244,
+      "end_s": 62.362,
+      "duration_s": 15.118,
+      "instructions": "Launch panel card visuals on subdivided grid; enable trails; independent snapshots only"
+    },
+    {
+      "index": 6,
+      "name": "Kinetic Storm",
+      "system": "spline_storm",
+      "start_bar": 34,
+      "start_s": 62.362,
+      "end_s": 77.48,
+      "duration_s": 15.118,
+      "instructions": "Use dense percussive triggers for spline launches and physics changes; prioritize frame budget"
+    },
+    {
+      "index": 7,
+      "name": "Infinite Regeneration",
+      "system": "continuous_regeneration",
+      "start_bar": 42,
+      "start_s": 77.48,
+      "end_s": 92.598,
+      "duration_s": 15.118,
+      "instructions": "Spawn/despawn on beat subdivisions; cap concurrent live instances and substitute lightweight visual clones"
+    },
+    {
+      "index": 8,
+      "name": "The Impossible Recovery",
+      "system": "recovery",
+      "start_bar": 50,
+      "start_s": 92.598,
+      "end_s": 102.047,
+      "duration_s": 9.449,
+      "instructions": "Converge all panels toward stable layout; hold final chord, clear visual residue and hand over input"
+    }
+  ],
+  "rhythm_transients": [
+    {
+      "time_s": 1.69,
+      "source": "master_onset_candidate",
+      "strength": 0.249243,
+      "beat": 3.577167,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 1.92,
+      "source": "master_onset_candidate",
+      "strength": 0.354373,
+      "beat": 4.064,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 2.04,
+      "source": "master_onset_candidate",
+      "strength": 0.432749,
+      "beat": 4.318,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 2.16,
+      "source": "master_onset_candidate",
+      "strength": 0.82504,
+      "beat": 4.572,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 2.28,
+      "source": "master_onset_candidate",
+      "strength": 0.445088,
+      "beat": 4.826,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 2.4,
+      "source": "master_onset_candidate",
+      "strength": 0.453779,
+      "beat": 5.08,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 2.52,
+      "source": "master_onset_candidate",
+      "strength": 0.569756,
+      "beat": 5.334,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 2.64,
+      "source": "master_onset_candidate",
+      "strength": 1,
+      "beat": 5.588,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 2.89,
+      "source": "master_onset_candidate",
+      "strength": 0.61588,
+      "beat": 6.117167,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 3.01,
+      "source": "master_onset_candidate",
+      "strength": 0.540886,
+      "beat": 6.371167,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 3.13,
+      "source": "master_onset_candidate",
+      "strength": 0.352868,
+      "beat": 6.625167,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 3.37,
+      "source": "master_onset_candidate",
+      "strength": 0.208418,
+      "beat": 7.133167,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 3.61,
+      "source": "master_onset_candidate",
+      "strength": 0.429929,
+      "beat": 7.641167,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 3.74,
+      "source": "master_onset_candidate",
+      "strength": 0.323971,
+      "beat": 7.916333,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 3.86,
+      "source": "master_onset_candidate",
+      "strength": 0.305375,
+      "beat": 8.170333,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 3.99,
+      "source": "master_onset_candidate",
+      "strength": 0.30924,
+      "beat": 8.4455,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 4.21,
+      "source": "master_onset_candidate",
+      "strength": 0.241465,
+      "beat": 8.911167,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 4.33,
+      "source": "master_onset_candidate",
+      "strength": 0.331498,
+      "beat": 9.165167,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 4.45,
+      "source": "master_onset_candidate",
+      "strength": 0.22166,
+      "beat": 9.419167,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 4.57,
+      "source": "master_onset_candidate",
+      "strength": 0.126589,
+      "beat": 9.673167,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 4.69,
+      "source": "master_onset_candidate",
+      "strength": 0.238973,
+      "beat": 9.927167,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 4.81,
+      "source": "master_onset_candidate",
+      "strength": 0.211294,
+      "beat": 10.181167,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 5.06,
+      "source": "master_onset_candidate",
+      "strength": 0.329562,
+      "beat": 10.710333,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 5.26,
+      "source": "master_onset_candidate",
+      "strength": 0.143963,
+      "beat": 11.133667,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 5.43,
+      "source": "master_onset_candidate",
+      "strength": 0.289744,
+      "beat": 11.4935,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 5.56,
+      "source": "master_onset_candidate",
+      "strength": 0.159054,
+      "beat": 11.768667,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 5.77,
+      "source": "master_onset_candidate",
+      "strength": 0.315533,
+      "beat": 12.213167,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 6.01,
+      "source": "master_onset_candidate",
+      "strength": 0.164459,
+      "beat": 12.721167,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 6.14,
+      "source": "master_onset_candidate",
+      "strength": 0.229076,
+      "beat": 12.996333,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 6.39,
+      "source": "master_onset_candidate",
+      "strength": 0.291165,
+      "beat": 13.5255,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 6.53,
+      "source": "master_onset_candidate",
+      "strength": 0.216832,
+      "beat": 13.821833,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 6.74,
+      "source": "master_onset_candidate",
+      "strength": 0.179544,
+      "beat": 14.266333,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 6.86,
+      "source": "master_onset_candidate",
+      "strength": 0.218937,
+      "beat": 14.520333,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 7.0,
+      "source": "master_onset_candidate",
+      "strength": 0.154899,
+      "beat": 14.816667,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 7.24,
+      "source": "master_onset_candidate",
+      "strength": 0.227019,
+      "beat": 15.324667,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 7.47,
+      "source": "master_onset_candidate",
+      "strength": 0.275571,
+      "beat": 15.8115,
+      "segment": "The Awakening"
+    },
+    {
+      "time_s": 7.59,
+      "source": "master_onset_candidate",
+      "strength": 0.15197,
+      "beat": 16.0655,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 7.83,
+      "source": "master_onset_candidate",
+      "strength": 0.216696,
+      "beat": 16.5735,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 8.2,
+      "source": "master_onset_candidate",
+      "strength": 0.127822,
+      "beat": 17.356667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 8.63,
+      "source": "master_onset_candidate",
+      "strength": 0.157598,
+      "beat": 18.266833,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 9.51,
+      "source": "master_onset_candidate",
+      "strength": 0.143062,
+      "beat": 20.1295,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 9.63,
+      "source": "master_onset_candidate",
+      "strength": 0.187065,
+      "beat": 20.3835,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 9.76,
+      "source": "master_onset_candidate",
+      "strength": 0.130913,
+      "beat": 20.658667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 9.88,
+      "source": "master_onset_candidate",
+      "strength": 0.141063,
+      "beat": 20.912667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 10.01,
+      "source": "master_onset_candidate",
+      "strength": 0.208566,
+      "beat": 21.187833,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 10.13,
+      "source": "master_onset_candidate",
+      "strength": 0.159271,
+      "beat": 21.441833,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 10.25,
+      "source": "master_onset_candidate",
+      "strength": 0.208543,
+      "beat": 21.695833,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 10.38,
+      "source": "master_onset_candidate",
+      "strength": 0.17057,
+      "beat": 21.971,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 10.61,
+      "source": "master_onset_candidate",
+      "strength": 0.262396,
+      "beat": 22.457833,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 10.96,
+      "source": "master_onset_candidate",
+      "strength": 0.127484,
+      "beat": 23.198667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 11.08,
+      "source": "master_onset_candidate",
+      "strength": 0.128411,
+      "beat": 23.452667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 11.32,
+      "source": "master_onset_candidate",
+      "strength": 0.410592,
+      "beat": 23.960667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 11.44,
+      "source": "master_onset_candidate",
+      "strength": 0.423278,
+      "beat": 24.214667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 11.56,
+      "source": "master_onset_candidate",
+      "strength": 0.184107,
+      "beat": 24.468667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 11.68,
+      "source": "master_onset_candidate",
+      "strength": 0.175843,
+      "beat": 24.722667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 11.8,
+      "source": "master_onset_candidate",
+      "strength": 0.356202,
+      "beat": 24.976667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 11.92,
+      "source": "master_onset_candidate",
+      "strength": 0.17489,
+      "beat": 25.230667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 12.04,
+      "source": "master_onset_candidate",
+      "strength": 0.166077,
+      "beat": 25.484667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 12.29,
+      "source": "master_onset_candidate",
+      "strength": 0.213989,
+      "beat": 26.013833,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 12.63,
+      "source": "master_onset_candidate",
+      "strength": 0.125831,
+      "beat": 26.7335,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 13.24,
+      "source": "master_onset_candidate",
+      "strength": 0.449857,
+      "beat": 28.024667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 13.36,
+      "source": "master_onset_candidate",
+      "strength": 0.347191,
+      "beat": 28.278667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 13.48,
+      "source": "master_onset_candidate",
+      "strength": 0.242679,
+      "beat": 28.532667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 13.6,
+      "source": "master_onset_candidate",
+      "strength": 0.371612,
+      "beat": 28.786667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 13.72,
+      "source": "master_onset_candidate",
+      "strength": 0.344845,
+      "beat": 29.040667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 13.84,
+      "source": "master_onset_candidate",
+      "strength": 0.268944,
+      "beat": 29.294667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 13.96,
+      "source": "master_onset_candidate",
+      "strength": 0.306252,
+      "beat": 29.548667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 14.08,
+      "source": "master_onset_candidate",
+      "strength": 0.358393,
+      "beat": 29.802667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 14.2,
+      "source": "master_onset_candidate",
+      "strength": 0.31509,
+      "beat": 30.056667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 14.32,
+      "source": "master_onset_candidate",
+      "strength": 0.373347,
+      "beat": 30.310667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 14.44,
+      "source": "master_onset_candidate",
+      "strength": 0.390042,
+      "beat": 30.564667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 14.56,
+      "source": "master_onset_candidate",
+      "strength": 0.342493,
+      "beat": 30.818667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 14.68,
+      "source": "master_onset_candidate",
+      "strength": 0.718939,
+      "beat": 31.072667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 14.8,
+      "source": "master_onset_candidate",
+      "strength": 0.227548,
+      "beat": 31.326667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 14.92,
+      "source": "master_onset_candidate",
+      "strength": 0.570101,
+      "beat": 31.580667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 15.04,
+      "source": "master_onset_candidate",
+      "strength": 0.195707,
+      "beat": 31.834667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 15.16,
+      "source": "master_onset_candidate",
+      "strength": 0.413795,
+      "beat": 32.088667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 15.29,
+      "source": "master_onset_candidate",
+      "strength": 0.370614,
+      "beat": 32.363833,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 15.52,
+      "source": "master_onset_candidate",
+      "strength": 0.459809,
+      "beat": 32.850667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 15.64,
+      "source": "master_onset_candidate",
+      "strength": 0.504769,
+      "beat": 33.104667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 15.76,
+      "source": "master_onset_candidate",
+      "strength": 0.35171,
+      "beat": 33.358667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 15.89,
+      "source": "master_onset_candidate",
+      "strength": 0.4365,
+      "beat": 33.633833,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 16.12,
+      "source": "master_onset_candidate",
+      "strength": 0.425871,
+      "beat": 34.120667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 16.24,
+      "source": "master_onset_candidate",
+      "strength": 0.824227,
+      "beat": 34.374667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 16.49,
+      "source": "master_onset_candidate",
+      "strength": 0.287808,
+      "beat": 34.903833,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 16.84,
+      "source": "master_onset_candidate",
+      "strength": 0.448854,
+      "beat": 35.644667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 16.96,
+      "source": "master_onset_candidate",
+      "strength": 0.457188,
+      "beat": 35.898667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 17.08,
+      "source": "master_onset_candidate",
+      "strength": 0.42324,
+      "beat": 36.152667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 17.2,
+      "source": "master_onset_candidate",
+      "strength": 0.261349,
+      "beat": 36.406667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 17.32,
+      "source": "master_onset_candidate",
+      "strength": 0.366733,
+      "beat": 36.660667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 17.46,
+      "source": "master_onset_candidate",
+      "strength": 0.185625,
+      "beat": 36.957,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 17.6,
+      "source": "master_onset_candidate",
+      "strength": 0.238596,
+      "beat": 37.253333,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 17.72,
+      "source": "master_onset_candidate",
+      "strength": 0.15294,
+      "beat": 37.507333,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 17.85,
+      "source": "master_onset_candidate",
+      "strength": 0.127189,
+      "beat": 37.7825,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 18.04,
+      "source": "master_onset_candidate",
+      "strength": 0.211789,
+      "beat": 38.184667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 18.18,
+      "source": "master_onset_candidate",
+      "strength": 0.212773,
+      "beat": 38.481,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 18.42,
+      "source": "master_onset_candidate",
+      "strength": 0.149735,
+      "beat": 38.989,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 18.63,
+      "source": "master_onset_candidate",
+      "strength": 0.173812,
+      "beat": 39.4335,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 18.75,
+      "source": "master_onset_candidate",
+      "strength": 0.262027,
+      "beat": 39.6875,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 18.89,
+      "source": "master_onset_candidate",
+      "strength": 0.175919,
+      "beat": 39.983833,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 19.25,
+      "source": "master_onset_candidate",
+      "strength": 0.144666,
+      "beat": 40.745833,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 19.47,
+      "source": "master_onset_candidate",
+      "strength": 0.226429,
+      "beat": 41.2115,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 19.71,
+      "source": "master_onset_candidate",
+      "strength": 0.164482,
+      "beat": 41.7195,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 20.07,
+      "source": "master_onset_candidate",
+      "strength": 0.143113,
+      "beat": 42.4815,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 20.42,
+      "source": "master_onset_candidate",
+      "strength": 0.453027,
+      "beat": 43.222333,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 20.66,
+      "source": "master_onset_candidate",
+      "strength": 0.198219,
+      "beat": 43.730333,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 20.82,
+      "source": "master_onset_candidate",
+      "strength": 0.151838,
+      "beat": 44.069,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 20.94,
+      "source": "master_onset_candidate",
+      "strength": 0.219246,
+      "beat": 44.323,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 21.14,
+      "source": "master_onset_candidate",
+      "strength": 0.245756,
+      "beat": 44.746333,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 21.26,
+      "source": "master_onset_candidate",
+      "strength": 0.246506,
+      "beat": 45.000333,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 21.38,
+      "source": "master_onset_candidate",
+      "strength": 0.344669,
+      "beat": 45.254333,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 21.52,
+      "source": "master_onset_candidate",
+      "strength": 0.217958,
+      "beat": 45.550667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 21.64,
+      "source": "master_onset_candidate",
+      "strength": 0.182819,
+      "beat": 45.804667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 21.77,
+      "source": "master_onset_candidate",
+      "strength": 0.215453,
+      "beat": 46.079833,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 21.89,
+      "source": "master_onset_candidate",
+      "strength": 0.213329,
+      "beat": 46.333833,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 22.03,
+      "source": "master_onset_candidate",
+      "strength": 0.141554,
+      "beat": 46.630167,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 22.28,
+      "source": "master_onset_candidate",
+      "strength": 0.131749,
+      "beat": 47.159333,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 22.48,
+      "source": "master_onset_candidate",
+      "strength": 0.169302,
+      "beat": 47.582667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 22.6,
+      "source": "master_onset_candidate",
+      "strength": 0.144432,
+      "beat": 47.836667,
+      "segment": "Wall of Windows"
+    },
+    {
+      "time_s": 22.83,
+      "source": "master_onset_candidate",
+      "strength": 0.391453,
+      "beat": 48.3235,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 23.17,
+      "source": "master_onset_candidate",
+      "strength": 0.279093,
+      "beat": 49.043167,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 23.29,
+      "source": "master_onset_candidate",
+      "strength": 0.171213,
+      "beat": 49.297167,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 23.41,
+      "source": "master_onset_candidate",
+      "strength": 0.14208,
+      "beat": 49.551167,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 23.54,
+      "source": "master_onset_candidate",
+      "strength": 0.241166,
+      "beat": 49.826333,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 23.67,
+      "source": "master_onset_candidate",
+      "strength": 0.382084,
+      "beat": 50.1015,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 23.89,
+      "source": "master_onset_candidate",
+      "strength": 0.251927,
+      "beat": 50.567167,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 24.01,
+      "source": "master_onset_candidate",
+      "strength": 0.385238,
+      "beat": 50.821167,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 24.25,
+      "source": "master_onset_candidate",
+      "strength": 0.535827,
+      "beat": 51.329167,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 24.37,
+      "source": "master_onset_candidate",
+      "strength": 0.127474,
+      "beat": 51.583167,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 24.75,
+      "source": "master_onset_candidate",
+      "strength": 0.321157,
+      "beat": 52.3875,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 25.0,
+      "source": "master_onset_candidate",
+      "strength": 0.129664,
+      "beat": 52.916667,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 25.14,
+      "source": "master_onset_candidate",
+      "strength": 0.148717,
+      "beat": 53.213,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 25.35,
+      "source": "master_onset_candidate",
+      "strength": 0.159936,
+      "beat": 53.6575,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 25.6,
+      "source": "master_onset_candidate",
+      "strength": 0.164638,
+      "beat": 54.186667,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 25.82,
+      "source": "master_onset_candidate",
+      "strength": 0.151092,
+      "beat": 54.652333,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 25.95,
+      "source": "master_onset_candidate",
+      "strength": 0.398757,
+      "beat": 54.9275,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 26.17,
+      "source": "master_onset_candidate",
+      "strength": 0.33056,
+      "beat": 55.393167,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 26.38,
+      "source": "master_onset_candidate",
+      "strength": 0.189655,
+      "beat": 55.837667,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 26.55,
+      "source": "master_onset_candidate",
+      "strength": 0.134023,
+      "beat": 56.1975,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 26.67,
+      "source": "master_onset_candidate",
+      "strength": 0.39745,
+      "beat": 56.4515,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 26.88,
+      "source": "master_onset_candidate",
+      "strength": 0.199727,
+      "beat": 56.896,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 27.01,
+      "source": "master_onset_candidate",
+      "strength": 0.210647,
+      "beat": 57.171167,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 27.24,
+      "source": "master_onset_candidate",
+      "strength": 0.14084,
+      "beat": 57.658,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 27.5,
+      "source": "master_onset_candidate",
+      "strength": 0.484939,
+      "beat": 58.208333,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 27.66,
+      "source": "master_onset_candidate",
+      "strength": 0.128542,
+      "beat": 58.547,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 27.85,
+      "source": "master_onset_candidate",
+      "strength": 0.36011,
+      "beat": 58.949167,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 28.12,
+      "source": "master_onset_candidate",
+      "strength": 0.141591,
+      "beat": 59.520667,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 28.34,
+      "source": "master_onset_candidate",
+      "strength": 0.195342,
+      "beat": 59.986333,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 28.52,
+      "source": "master_onset_candidate",
+      "strength": 0.15924,
+      "beat": 60.367333,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 28.67,
+      "source": "master_onset_candidate",
+      "strength": 0.127294,
+      "beat": 60.684833,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 28.83,
+      "source": "master_onset_candidate",
+      "strength": 0.228192,
+      "beat": 61.0235,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 29.04,
+      "source": "master_onset_candidate",
+      "strength": 0.228947,
+      "beat": 61.468,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 29.17,
+      "source": "master_onset_candidate",
+      "strength": 0.276873,
+      "beat": 61.743167,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 29.29,
+      "source": "master_onset_candidate",
+      "strength": 0.15568,
+      "beat": 61.997167,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 29.42,
+      "source": "master_onset_candidate",
+      "strength": 0.22648,
+      "beat": 62.272333,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 29.64,
+      "source": "master_onset_candidate",
+      "strength": 0.25525,
+      "beat": 62.738,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 29.78,
+      "source": "master_onset_candidate",
+      "strength": 0.437357,
+      "beat": 63.034333,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 30.0,
+      "source": "master_onset_candidate",
+      "strength": 0.327458,
+      "beat": 63.5,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 30.13,
+      "source": "master_onset_candidate",
+      "strength": 0.17494,
+      "beat": 63.775167,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 30.26,
+      "source": "master_onset_candidate",
+      "strength": 0.199266,
+      "beat": 64.050333,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 30.39,
+      "source": "master_onset_candidate",
+      "strength": 0.139222,
+      "beat": 64.3255,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 30.52,
+      "source": "master_onset_candidate",
+      "strength": 0.29355,
+      "beat": 64.600667,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 30.72,
+      "source": "master_onset_candidate",
+      "strength": 0.216628,
+      "beat": 65.024,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 30.85,
+      "source": "master_onset_candidate",
+      "strength": 0.20327,
+      "beat": 65.299167,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 31.08,
+      "source": "master_onset_candidate",
+      "strength": 0.175425,
+      "beat": 65.786,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 31.2,
+      "source": "master_onset_candidate",
+      "strength": 0.214442,
+      "beat": 66.04,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 31.33,
+      "source": "master_onset_candidate",
+      "strength": 0.457607,
+      "beat": 66.315167,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 31.56,
+      "source": "master_onset_candidate",
+      "strength": 0.149868,
+      "beat": 66.802,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 31.69,
+      "source": "master_onset_candidate",
+      "strength": 0.395938,
+      "beat": 67.077167,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 31.91,
+      "source": "master_onset_candidate",
+      "strength": 0.206185,
+      "beat": 67.542833,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 32.03,
+      "source": "master_onset_candidate",
+      "strength": 0.131182,
+      "beat": 67.796833,
+      "segment": "Magnetic Assembly"
+    },
+    {
+      "time_s": 32.19,
+      "source": "master_onset_candidate",
+      "strength": 0.131317,
+      "beat": 68.1355,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 32.41,
+      "source": "master_onset_candidate",
+      "strength": 0.341447,
+      "beat": 68.601167,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 32.76,
+      "source": "master_onset_candidate",
+      "strength": 0.203232,
+      "beat": 69.342,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 32.99,
+      "source": "master_onset_candidate",
+      "strength": 0.185476,
+      "beat": 69.828833,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 33.11,
+      "source": "master_onset_candidate",
+      "strength": 0.156882,
+      "beat": 70.082833,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 33.24,
+      "source": "master_onset_candidate",
+      "strength": 0.145752,
+      "beat": 70.358,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 33.47,
+      "source": "master_onset_candidate",
+      "strength": 0.21331,
+      "beat": 70.844833,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 33.6,
+      "source": "master_onset_candidate",
+      "strength": 0.286393,
+      "beat": 71.12,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 33.82,
+      "source": "master_onset_candidate",
+      "strength": 0.318455,
+      "beat": 71.585667,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 33.96,
+      "source": "master_onset_candidate",
+      "strength": 0.239481,
+      "beat": 71.882,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 34.11,
+      "source": "master_onset_candidate",
+      "strength": 0.132904,
+      "beat": 72.1995,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 34.23,
+      "source": "master_onset_candidate",
+      "strength": 0.138781,
+      "beat": 72.4535,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 34.35,
+      "source": "master_onset_candidate",
+      "strength": 0.314472,
+      "beat": 72.7075,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 34.54,
+      "source": "master_onset_candidate",
+      "strength": 0.143616,
+      "beat": 73.109667,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 34.66,
+      "source": "master_onset_candidate",
+      "strength": 0.136136,
+      "beat": 73.363667,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 34.79,
+      "source": "master_onset_candidate",
+      "strength": 0.138413,
+      "beat": 73.638833,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 35.02,
+      "source": "master_onset_candidate",
+      "strength": 0.180513,
+      "beat": 74.125667,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 35.17,
+      "source": "master_onset_candidate",
+      "strength": 0.246245,
+      "beat": 74.443167,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 35.37,
+      "source": "master_onset_candidate",
+      "strength": 0.124482,
+      "beat": 74.8665,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 35.51,
+      "source": "master_onset_candidate",
+      "strength": 0.188265,
+      "beat": 75.162833,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 35.73,
+      "source": "master_onset_candidate",
+      "strength": 0.326625,
+      "beat": 75.6285,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 35.97,
+      "source": "master_onset_candidate",
+      "strength": 0.178386,
+      "beat": 76.1365,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 36.22,
+      "source": "master_onset_candidate",
+      "strength": 0.169882,
+      "beat": 76.665667,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 36.58,
+      "source": "master_onset_candidate",
+      "strength": 0.187267,
+      "beat": 77.427667,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 36.81,
+      "source": "master_onset_candidate",
+      "strength": 0.143498,
+      "beat": 77.9145,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 36.93,
+      "source": "master_onset_candidate",
+      "strength": 0.135369,
+      "beat": 78.1685,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 37.05,
+      "source": "master_onset_candidate",
+      "strength": 0.215788,
+      "beat": 78.4225,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 37.3,
+      "source": "master_onset_candidate",
+      "strength": 0.208248,
+      "beat": 78.951667,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 37.44,
+      "source": "master_onset_candidate",
+      "strength": 0.42454,
+      "beat": 79.248,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 37.64,
+      "source": "master_onset_candidate",
+      "strength": 0.225133,
+      "beat": 79.671333,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 37.77,
+      "source": "master_onset_candidate",
+      "strength": 0.259201,
+      "beat": 79.9465,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 37.93,
+      "source": "master_onset_candidate",
+      "strength": 0.181989,
+      "beat": 80.285167,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 38.13,
+      "source": "master_onset_candidate",
+      "strength": 0.520172,
+      "beat": 80.7085,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 38.36,
+      "source": "master_onset_candidate",
+      "strength": 0.170514,
+      "beat": 81.195333,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 38.48,
+      "source": "master_onset_candidate",
+      "strength": 0.221741,
+      "beat": 81.449333,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 38.6,
+      "source": "master_onset_candidate",
+      "strength": 0.43379,
+      "beat": 81.703333,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 38.73,
+      "source": "master_onset_candidate",
+      "strength": 0.261138,
+      "beat": 81.9785,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 38.97,
+      "source": "master_onset_candidate",
+      "strength": 0.519396,
+      "beat": 82.4865,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 39.21,
+      "source": "master_onset_candidate",
+      "strength": 0.193509,
+      "beat": 82.9945,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 39.33,
+      "source": "master_onset_candidate",
+      "strength": 0.337527,
+      "beat": 83.2485,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 39.56,
+      "source": "master_onset_candidate",
+      "strength": 0.255728,
+      "beat": 83.735333,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 39.68,
+      "source": "master_onset_candidate",
+      "strength": 0.217137,
+      "beat": 83.989333,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 39.8,
+      "source": "master_onset_candidate",
+      "strength": 0.279758,
+      "beat": 84.243333,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 39.93,
+      "source": "master_onset_candidate",
+      "strength": 0.200386,
+      "beat": 84.5185,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 40.06,
+      "source": "master_onset_candidate",
+      "strength": 0.417521,
+      "beat": 84.793667,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 40.32,
+      "source": "master_onset_candidate",
+      "strength": 0.194104,
+      "beat": 85.344,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 40.51,
+      "source": "master_onset_candidate",
+      "strength": 0.31632,
+      "beat": 85.746167,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 40.63,
+      "source": "master_onset_candidate",
+      "strength": 0.22092,
+      "beat": 86.000167,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 40.76,
+      "source": "master_onset_candidate",
+      "strength": 0.296541,
+      "beat": 86.275333,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 40.88,
+      "source": "master_onset_candidate",
+      "strength": 0.26885,
+      "beat": 86.529333,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 41.03,
+      "source": "master_onset_candidate",
+      "strength": 0.174449,
+      "beat": 86.846833,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 41.17,
+      "source": "master_onset_candidate",
+      "strength": 0.143399,
+      "beat": 87.143167,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 41.34,
+      "source": "master_onset_candidate",
+      "strength": 0.348812,
+      "beat": 87.503,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 41.47,
+      "source": "master_onset_candidate",
+      "strength": 0.368648,
+      "beat": 87.778167,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 41.59,
+      "source": "master_onset_candidate",
+      "strength": 0.232225,
+      "beat": 88.032167,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 41.72,
+      "source": "master_onset_candidate",
+      "strength": 0.264125,
+      "beat": 88.307333,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 41.95,
+      "source": "master_onset_candidate",
+      "strength": 0.455405,
+      "beat": 88.794167,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 42.21,
+      "source": "master_onset_candidate",
+      "strength": 0.144797,
+      "beat": 89.3445,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 42.33,
+      "source": "master_onset_candidate",
+      "strength": 0.125921,
+      "beat": 89.5985,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 42.55,
+      "source": "master_onset_candidate",
+      "strength": 0.291246,
+      "beat": 90.064167,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 42.67,
+      "source": "master_onset_candidate",
+      "strength": 0.234028,
+      "beat": 90.318167,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 42.8,
+      "source": "master_onset_candidate",
+      "strength": 0.326318,
+      "beat": 90.593333,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 43.05,
+      "source": "master_onset_candidate",
+      "strength": 0.189226,
+      "beat": 91.1225,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 43.19,
+      "source": "master_onset_candidate",
+      "strength": 0.451476,
+      "beat": 91.418833,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 43.38,
+      "source": "master_onset_candidate",
+      "strength": 0.394652,
+      "beat": 91.821,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 43.51,
+      "source": "master_onset_candidate",
+      "strength": 0.184625,
+      "beat": 92.096167,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 43.63,
+      "source": "master_onset_candidate",
+      "strength": 0.185278,
+      "beat": 92.350167,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 43.8,
+      "source": "master_onset_candidate",
+      "strength": 0.180146,
+      "beat": 92.71,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 43.96,
+      "source": "master_onset_candidate",
+      "strength": 0.126123,
+      "beat": 93.048667,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 44.13,
+      "source": "master_onset_candidate",
+      "strength": 0.207847,
+      "beat": 93.4085,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 44.25,
+      "source": "master_onset_candidate",
+      "strength": 0.195848,
+      "beat": 93.6625,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 44.49,
+      "source": "master_onset_candidate",
+      "strength": 0.170793,
+      "beat": 94.1705,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 44.61,
+      "source": "master_onset_candidate",
+      "strength": 0.173818,
+      "beat": 94.4245,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 44.95,
+      "source": "master_onset_candidate",
+      "strength": 0.172216,
+      "beat": 95.144167,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 45.09,
+      "source": "master_onset_candidate",
+      "strength": 0.378207,
+      "beat": 95.4405,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 45.29,
+      "source": "master_onset_candidate",
+      "strength": 0.451258,
+      "beat": 95.863833,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 45.44,
+      "source": "master_onset_candidate",
+      "strength": 0.12791,
+      "beat": 96.181333,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 45.67,
+      "source": "master_onset_candidate",
+      "strength": 0.160941,
+      "beat": 96.668167,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 45.81,
+      "source": "master_onset_candidate",
+      "strength": 0.333446,
+      "beat": 96.9645,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 46.13,
+      "source": "master_onset_candidate",
+      "strength": 0.200571,
+      "beat": 97.641833,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 46.25,
+      "source": "master_onset_candidate",
+      "strength": 0.386839,
+      "beat": 97.895833,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 46.37,
+      "source": "master_onset_candidate",
+      "strength": 0.208701,
+      "beat": 98.149833,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 46.49,
+      "source": "master_onset_candidate",
+      "strength": 0.149612,
+      "beat": 98.403833,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 46.61,
+      "source": "master_onset_candidate",
+      "strength": 0.235746,
+      "beat": 98.657833,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 46.87,
+      "source": "master_onset_candidate",
+      "strength": 0.217998,
+      "beat": 99.208167,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 47.01,
+      "source": "master_onset_candidate",
+      "strength": 0.377499,
+      "beat": 99.5045,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 47.2,
+      "source": "master_onset_candidate",
+      "strength": 0.455052,
+      "beat": 99.906667,
+      "segment": "The Great Morph"
+    },
+    {
+      "time_s": 47.48,
+      "source": "master_onset_candidate",
+      "strength": 0.195301,
+      "beat": 100.499333,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 47.7,
+      "source": "master_onset_candidate",
+      "strength": 0.389933,
+      "beat": 100.965,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 48.16,
+      "source": "master_onset_candidate",
+      "strength": 0.354555,
+      "beat": 101.938667,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 48.52,
+      "source": "master_onset_candidate",
+      "strength": 0.135195,
+      "beat": 102.700667,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 48.66,
+      "source": "master_onset_candidate",
+      "strength": 0.133198,
+      "beat": 102.997,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 48.88,
+      "source": "master_onset_candidate",
+      "strength": 0.327798,
+      "beat": 103.462667,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 49.11,
+      "source": "master_onset_candidate",
+      "strength": 0.354506,
+      "beat": 103.9495,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 49.36,
+      "source": "master_onset_candidate",
+      "strength": 0.143543,
+      "beat": 104.478667,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 49.6,
+      "source": "master_onset_candidate",
+      "strength": 0.282951,
+      "beat": 104.986667,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 49.96,
+      "source": "master_onset_candidate",
+      "strength": 0.124609,
+      "beat": 105.748667,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 50.2,
+      "source": "master_onset_candidate",
+      "strength": 0.17247,
+      "beat": 106.256667,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 50.44,
+      "source": "master_onset_candidate",
+      "strength": 0.194994,
+      "beat": 106.764667,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 50.79,
+      "source": "master_onset_candidate",
+      "strength": 0.218183,
+      "beat": 107.5055,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 51.02,
+      "source": "master_onset_candidate",
+      "strength": 0.170808,
+      "beat": 107.992333,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 51.14,
+      "source": "master_onset_candidate",
+      "strength": 0.184259,
+      "beat": 108.246333,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 51.51,
+      "source": "master_onset_candidate",
+      "strength": 0.36173,
+      "beat": 109.0295,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 51.89,
+      "source": "master_onset_candidate",
+      "strength": 0.133458,
+      "beat": 109.833833,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 52.26,
+      "source": "master_onset_candidate",
+      "strength": 0.229441,
+      "beat": 110.617,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 52.39,
+      "source": "master_onset_candidate",
+      "strength": 0.276086,
+      "beat": 110.892167,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 52.58,
+      "source": "master_onset_candidate",
+      "strength": 0.141387,
+      "beat": 111.294333,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 52.7,
+      "source": "master_onset_candidate",
+      "strength": 0.323292,
+      "beat": 111.548333,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 52.93,
+      "source": "master_onset_candidate",
+      "strength": 0.313704,
+      "beat": 112.035167,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 53.09,
+      "source": "master_onset_candidate",
+      "strength": 0.23359,
+      "beat": 112.373833,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 53.22,
+      "source": "master_onset_candidate",
+      "strength": 0.213031,
+      "beat": 112.649,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 53.42,
+      "source": "master_onset_candidate",
+      "strength": 0.439176,
+      "beat": 113.072333,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 53.77,
+      "source": "master_onset_candidate",
+      "strength": 0.149606,
+      "beat": 113.813167,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 53.89,
+      "source": "master_onset_candidate",
+      "strength": 0.345283,
+      "beat": 114.067167,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 54.02,
+      "source": "master_onset_candidate",
+      "strength": 0.237805,
+      "beat": 114.342333,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 54.15,
+      "source": "master_onset_candidate",
+      "strength": 0.140825,
+      "beat": 114.6175,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 54.29,
+      "source": "master_onset_candidate",
+      "strength": 0.383471,
+      "beat": 114.913833,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 54.51,
+      "source": "master_onset_candidate",
+      "strength": 0.215561,
+      "beat": 115.3795,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 54.64,
+      "source": "master_onset_candidate",
+      "strength": 0.328353,
+      "beat": 115.654667,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 54.85,
+      "source": "master_onset_candidate",
+      "strength": 0.322249,
+      "beat": 116.099167,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 55.01,
+      "source": "master_onset_candidate",
+      "strength": 0.159214,
+      "beat": 116.437833,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 55.25,
+      "source": "master_onset_candidate",
+      "strength": 0.125593,
+      "beat": 116.945833,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 55.37,
+      "source": "master_onset_candidate",
+      "strength": 0.303304,
+      "beat": 117.199833,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 55.69,
+      "source": "master_onset_candidate",
+      "strength": 0.20214,
+      "beat": 117.877167,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 56.2,
+      "source": "master_onset_candidate",
+      "strength": 0.144324,
+      "beat": 118.956667,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 56.52,
+      "source": "master_onset_candidate",
+      "strength": 0.398806,
+      "beat": 119.634,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 56.76,
+      "source": "master_onset_candidate",
+      "strength": 0.164903,
+      "beat": 120.142,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 56.9,
+      "source": "master_onset_candidate",
+      "strength": 0.143445,
+      "beat": 120.438333,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 57.25,
+      "source": "master_onset_candidate",
+      "strength": 0.319333,
+      "beat": 121.179167,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 57.6,
+      "source": "master_onset_candidate",
+      "strength": 0.338673,
+      "beat": 121.92,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 57.84,
+      "source": "master_onset_candidate",
+      "strength": 0.180199,
+      "beat": 122.428,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 57.96,
+      "source": "master_onset_candidate",
+      "strength": 0.256857,
+      "beat": 122.682,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 58.18,
+      "source": "master_onset_candidate",
+      "strength": 0.233174,
+      "beat": 123.147667,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 58.32,
+      "source": "master_onset_candidate",
+      "strength": 0.342208,
+      "beat": 123.444,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 58.56,
+      "source": "master_onset_candidate",
+      "strength": 0.251505,
+      "beat": 123.952,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 58.79,
+      "source": "master_onset_candidate",
+      "strength": 0.242837,
+      "beat": 124.438833,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 58.94,
+      "source": "master_onset_candidate",
+      "strength": 0.160085,
+      "beat": 124.756333,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 59.06,
+      "source": "master_onset_candidate",
+      "strength": 0.174382,
+      "beat": 125.010333,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 59.18,
+      "source": "master_onset_candidate",
+      "strength": 0.292168,
+      "beat": 125.264333,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 59.38,
+      "source": "master_onset_candidate",
+      "strength": 0.265419,
+      "beat": 125.687667,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 59.52,
+      "source": "master_onset_candidate",
+      "strength": 0.284987,
+      "beat": 125.984,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 59.65,
+      "source": "master_onset_candidate",
+      "strength": 0.15352,
+      "beat": 126.259167,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 59.77,
+      "source": "master_onset_candidate",
+      "strength": 0.154101,
+      "beat": 126.513167,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 59.89,
+      "source": "master_onset_candidate",
+      "strength": 0.321574,
+      "beat": 126.767167,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 60.1,
+      "source": "master_onset_candidate",
+      "strength": 0.23527,
+      "beat": 127.211667,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 60.22,
+      "source": "master_onset_candidate",
+      "strength": 0.228177,
+      "beat": 127.465667,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 60.35,
+      "source": "master_onset_candidate",
+      "strength": 0.262817,
+      "beat": 127.740833,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 60.47,
+      "source": "master_onset_candidate",
+      "strength": 0.208681,
+      "beat": 127.994833,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 60.59,
+      "source": "master_onset_candidate",
+      "strength": 0.258798,
+      "beat": 128.248833,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 60.73,
+      "source": "master_onset_candidate",
+      "strength": 0.205534,
+      "beat": 128.545167,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 60.93,
+      "source": "master_onset_candidate",
+      "strength": 0.231162,
+      "beat": 128.9685,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 61.05,
+      "source": "master_onset_candidate",
+      "strength": 0.326504,
+      "beat": 129.2225,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 61.17,
+      "source": "master_onset_candidate",
+      "strength": 0.323499,
+      "beat": 129.4765,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 61.29,
+      "source": "master_onset_candidate",
+      "strength": 0.208228,
+      "beat": 129.7305,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 61.41,
+      "source": "master_onset_candidate",
+      "strength": 0.356085,
+      "beat": 129.9845,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 61.53,
+      "source": "master_onset_candidate",
+      "strength": 0.31002,
+      "beat": 130.2385,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 61.66,
+      "source": "master_onset_candidate",
+      "strength": 0.143106,
+      "beat": 130.513667,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 61.79,
+      "source": "master_onset_candidate",
+      "strength": 0.269459,
+      "beat": 130.788833,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 61.91,
+      "source": "master_onset_candidate",
+      "strength": 0.187773,
+      "beat": 131.042833,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 62.04,
+      "source": "master_onset_candidate",
+      "strength": 0.124503,
+      "beat": 131.318,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 62.25,
+      "source": "master_onset_candidate",
+      "strength": 0.171527,
+      "beat": 131.7625,
+      "segment": "Solitaire Victory"
+    },
+    {
+      "time_s": 62.38,
+      "source": "master_onset_candidate",
+      "strength": 0.153629,
+      "beat": 132.037667,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 62.5,
+      "source": "master_onset_candidate",
+      "strength": 0.295939,
+      "beat": 132.291667,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 62.62,
+      "source": "master_onset_candidate",
+      "strength": 0.175875,
+      "beat": 132.545667,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 62.85,
+      "source": "master_onset_candidate",
+      "strength": 0.233361,
+      "beat": 133.0325,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 63.08,
+      "source": "master_onset_candidate",
+      "strength": 0.135877,
+      "beat": 133.519333,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 63.21,
+      "source": "master_onset_candidate",
+      "strength": 0.164872,
+      "beat": 133.7945,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 63.34,
+      "source": "master_onset_candidate",
+      "strength": 0.194653,
+      "beat": 134.069667,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 63.56,
+      "source": "master_onset_candidate",
+      "strength": 0.197007,
+      "beat": 134.535333,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 63.69,
+      "source": "master_onset_candidate",
+      "strength": 0.205731,
+      "beat": 134.8105,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 63.82,
+      "source": "master_onset_candidate",
+      "strength": 0.183847,
+      "beat": 135.085667,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 64.04,
+      "source": "master_onset_candidate",
+      "strength": 0.178333,
+      "beat": 135.551333,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 64.19,
+      "source": "master_onset_candidate",
+      "strength": 0.255269,
+      "beat": 135.868833,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 64.41,
+      "source": "master_onset_candidate",
+      "strength": 0.367995,
+      "beat": 136.3345,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 64.54,
+      "source": "master_onset_candidate",
+      "strength": 0.14156,
+      "beat": 136.609667,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 64.66,
+      "source": "master_onset_candidate",
+      "strength": 0.325583,
+      "beat": 136.863667,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 64.79,
+      "source": "master_onset_candidate",
+      "strength": 0.13957,
+      "beat": 137.138833,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 64.91,
+      "source": "master_onset_candidate",
+      "strength": 0.343701,
+      "beat": 137.392833,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 65.03,
+      "source": "master_onset_candidate",
+      "strength": 0.145166,
+      "beat": 137.646833,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 65.26,
+      "source": "master_onset_candidate",
+      "strength": 0.229907,
+      "beat": 138.133667,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 65.58,
+      "source": "master_onset_candidate",
+      "strength": 0.263037,
+      "beat": 138.811,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 65.73,
+      "source": "master_onset_candidate",
+      "strength": 0.444805,
+      "beat": 139.1285,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 65.85,
+      "source": "master_onset_candidate",
+      "strength": 0.318844,
+      "beat": 139.3825,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 65.97,
+      "source": "master_onset_candidate",
+      "strength": 0.357011,
+      "beat": 139.6365,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 66.09,
+      "source": "master_onset_candidate",
+      "strength": 0.362719,
+      "beat": 139.8905,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 66.21,
+      "source": "master_onset_candidate",
+      "strength": 0.454378,
+      "beat": 140.1445,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 66.34,
+      "source": "master_onset_candidate",
+      "strength": 0.390356,
+      "beat": 140.419667,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 66.46,
+      "source": "master_onset_candidate",
+      "strength": 0.2363,
+      "beat": 140.673667,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 66.66,
+      "source": "master_onset_candidate",
+      "strength": 0.174959,
+      "beat": 141.097,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 66.8,
+      "source": "master_onset_candidate",
+      "strength": 0.665504,
+      "beat": 141.393333,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 67.06,
+      "source": "master_onset_candidate",
+      "strength": 0.131872,
+      "beat": 141.943667,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 67.25,
+      "source": "master_onset_candidate",
+      "strength": 0.31285,
+      "beat": 142.345833,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 67.38,
+      "source": "master_onset_candidate",
+      "strength": 0.147218,
+      "beat": 142.621,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 67.61,
+      "source": "master_onset_candidate",
+      "strength": 0.1391,
+      "beat": 143.107833,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 67.85,
+      "source": "master_onset_candidate",
+      "strength": 0.307781,
+      "beat": 143.615833,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 68.01,
+      "source": "master_onset_candidate",
+      "strength": 0.548077,
+      "beat": 143.9545,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 68.22,
+      "source": "master_onset_candidate",
+      "strength": 0.223968,
+      "beat": 144.399,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 68.34,
+      "source": "master_onset_candidate",
+      "strength": 0.236758,
+      "beat": 144.653,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 68.47,
+      "source": "master_onset_candidate",
+      "strength": 0.201418,
+      "beat": 144.928167,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 68.71,
+      "source": "master_onset_candidate",
+      "strength": 0.396839,
+      "beat": 145.436167,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 69.05,
+      "source": "master_onset_candidate",
+      "strength": 0.322831,
+      "beat": 146.155833,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 69.17,
+      "source": "master_onset_candidate",
+      "strength": 0.234472,
+      "beat": 146.409833,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 69.29,
+      "source": "master_onset_candidate",
+      "strength": 0.203925,
+      "beat": 146.663833,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 69.42,
+      "source": "master_onset_candidate",
+      "strength": 0.330345,
+      "beat": 146.939,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 69.54,
+      "source": "master_onset_candidate",
+      "strength": 0.272216,
+      "beat": 147.193,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 69.78,
+      "source": "master_onset_candidate",
+      "strength": 0.25332,
+      "beat": 147.701,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 69.9,
+      "source": "master_onset_candidate",
+      "strength": 0.616844,
+      "beat": 147.955,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 70.1,
+      "source": "master_onset_candidate",
+      "strength": 0.439616,
+      "beat": 148.378333,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 70.23,
+      "source": "master_onset_candidate",
+      "strength": 0.127713,
+      "beat": 148.6535,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 70.37,
+      "source": "master_onset_candidate",
+      "strength": 0.137792,
+      "beat": 148.949833,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 70.49,
+      "source": "master_onset_candidate",
+      "strength": 0.207721,
+      "beat": 149.203833,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 70.62,
+      "source": "master_onset_candidate",
+      "strength": 0.681265,
+      "beat": 149.479,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 70.77,
+      "source": "master_onset_candidate",
+      "strength": 0.186364,
+      "beat": 149.7965,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 70.94,
+      "source": "master_onset_candidate",
+      "strength": 0.346919,
+      "beat": 150.156333,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 71.07,
+      "source": "master_onset_candidate",
+      "strength": 0.138623,
+      "beat": 150.4315,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 71.19,
+      "source": "master_onset_candidate",
+      "strength": 0.326893,
+      "beat": 150.6855,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 71.42,
+      "source": "master_onset_candidate",
+      "strength": 0.241706,
+      "beat": 151.172333,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 71.67,
+      "source": "master_onset_candidate",
+      "strength": 0.323463,
+      "beat": 151.7015,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 71.8,
+      "source": "master_onset_candidate",
+      "strength": 0.420029,
+      "beat": 151.976667,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 72.0,
+      "source": "master_onset_candidate",
+      "strength": 0.464465,
+      "beat": 152.4,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 72.14,
+      "source": "master_onset_candidate",
+      "strength": 0.282533,
+      "beat": 152.696333,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 72.26,
+      "source": "master_onset_candidate",
+      "strength": 0.205964,
+      "beat": 152.950333,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 72.49,
+      "source": "master_onset_candidate",
+      "strength": 0.27755,
+      "beat": 153.437167,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 72.73,
+      "source": "master_onset_candidate",
+      "strength": 0.231212,
+      "beat": 153.945167,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 72.97,
+      "source": "master_onset_candidate",
+      "strength": 0.281367,
+      "beat": 154.453167,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 73.09,
+      "source": "master_onset_candidate",
+      "strength": 0.226648,
+      "beat": 154.707167,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 73.22,
+      "source": "master_onset_candidate",
+      "strength": 0.16164,
+      "beat": 154.982333,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 73.35,
+      "source": "master_onset_candidate",
+      "strength": 0.346603,
+      "beat": 155.2575,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 73.56,
+      "source": "master_onset_candidate",
+      "strength": 0.220588,
+      "beat": 155.702,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 73.71,
+      "source": "master_onset_candidate",
+      "strength": 0.49038,
+      "beat": 156.0195,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 73.9,
+      "source": "master_onset_candidate",
+      "strength": 0.412743,
+      "beat": 156.421667,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 74.02,
+      "source": "master_onset_candidate",
+      "strength": 0.261537,
+      "beat": 156.675667,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 74.15,
+      "source": "master_onset_candidate",
+      "strength": 0.216114,
+      "beat": 156.950833,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 74.28,
+      "source": "master_onset_candidate",
+      "strength": 0.167753,
+      "beat": 157.226,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 74.41,
+      "source": "master_onset_candidate",
+      "strength": 0.313456,
+      "beat": 157.501167,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 74.65,
+      "source": "master_onset_candidate",
+      "strength": 0.200014,
+      "beat": 158.009167,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 74.78,
+      "source": "master_onset_candidate",
+      "strength": 0.23337,
+      "beat": 158.284333,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 74.98,
+      "source": "master_onset_candidate",
+      "strength": 0.174708,
+      "beat": 158.707667,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 75.12,
+      "source": "master_onset_candidate",
+      "strength": 0.20062,
+      "beat": 159.004,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 75.24,
+      "source": "master_onset_candidate",
+      "strength": 0.316181,
+      "beat": 159.258,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 75.37,
+      "source": "master_onset_candidate",
+      "strength": 0.189252,
+      "beat": 159.533167,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 75.49,
+      "source": "master_onset_candidate",
+      "strength": 0.264365,
+      "beat": 159.787167,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 75.62,
+      "source": "master_onset_candidate",
+      "strength": 0.373924,
+      "beat": 160.062333,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 75.81,
+      "source": "master_onset_candidate",
+      "strength": 0.409398,
+      "beat": 160.4645,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 75.94,
+      "source": "master_onset_candidate",
+      "strength": 0.378238,
+      "beat": 160.739667,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 76.06,
+      "source": "master_onset_candidate",
+      "strength": 0.186809,
+      "beat": 160.993667,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 76.18,
+      "source": "master_onset_candidate",
+      "strength": 0.238845,
+      "beat": 161.247667,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 76.3,
+      "source": "master_onset_candidate",
+      "strength": 0.352547,
+      "beat": 161.501667,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 76.56,
+      "source": "master_onset_candidate",
+      "strength": 0.155851,
+      "beat": 162.052,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 76.68,
+      "source": "master_onset_candidate",
+      "strength": 0.189899,
+      "beat": 162.306,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 76.8,
+      "source": "master_onset_candidate",
+      "strength": 0.191385,
+      "beat": 162.56,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 77.02,
+      "source": "master_onset_candidate",
+      "strength": 0.352689,
+      "beat": 163.025667,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 77.15,
+      "source": "master_onset_candidate",
+      "strength": 0.361108,
+      "beat": 163.300833,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 77.27,
+      "source": "master_onset_candidate",
+      "strength": 0.18139,
+      "beat": 163.554833,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 77.4,
+      "source": "master_onset_candidate",
+      "strength": 0.197683,
+      "beat": 163.83,
+      "segment": "Kinetic Storm"
+    },
+    {
+      "time_s": 77.6,
+      "source": "master_onset_candidate",
+      "strength": 0.270575,
+      "beat": 164.253333,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 77.73,
+      "source": "master_onset_candidate",
+      "strength": 0.251554,
+      "beat": 164.5285,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 77.86,
+      "source": "master_onset_candidate",
+      "strength": 0.332972,
+      "beat": 164.803667,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 78.06,
+      "source": "master_onset_candidate",
+      "strength": 0.376192,
+      "beat": 165.227,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 78.2,
+      "source": "master_onset_candidate",
+      "strength": 0.263078,
+      "beat": 165.523333,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 78.44,
+      "source": "master_onset_candidate",
+      "strength": 0.213826,
+      "beat": 166.031333,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 78.9,
+      "source": "master_onset_candidate",
+      "strength": 0.263749,
+      "beat": 167.005,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 79.14,
+      "source": "master_onset_candidate",
+      "strength": 0.151055,
+      "beat": 167.513,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 79.61,
+      "source": "master_onset_candidate",
+      "strength": 0.161222,
+      "beat": 168.507833,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 80.6,
+      "source": "master_onset_candidate",
+      "strength": 0.127232,
+      "beat": 170.603333,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 80.92,
+      "source": "master_onset_candidate",
+      "strength": 0.157387,
+      "beat": 171.280667,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 81.87,
+      "source": "master_onset_candidate",
+      "strength": 0.13624,
+      "beat": 173.2915,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 81.99,
+      "source": "master_onset_candidate",
+      "strength": 0.20507,
+      "beat": 173.5455,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 82.12,
+      "source": "master_onset_candidate",
+      "strength": 0.181281,
+      "beat": 173.820667,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 82.26,
+      "source": "master_onset_candidate",
+      "strength": 0.200552,
+      "beat": 174.117,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 82.38,
+      "source": "master_onset_candidate",
+      "strength": 0.15373,
+      "beat": 174.371,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 82.59,
+      "source": "master_onset_candidate",
+      "strength": 0.250673,
+      "beat": 174.8155,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 82.71,
+      "source": "master_onset_candidate",
+      "strength": 0.246347,
+      "beat": 175.0695,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 82.84,
+      "source": "master_onset_candidate",
+      "strength": 0.219269,
+      "beat": 175.344667,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 83.07,
+      "source": "master_onset_candidate",
+      "strength": 0.189221,
+      "beat": 175.8315,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 83.21,
+      "source": "master_onset_candidate",
+      "strength": 0.215274,
+      "beat": 176.127833,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 83.42,
+      "source": "master_onset_candidate",
+      "strength": 0.279374,
+      "beat": 176.572333,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 83.65,
+      "source": "master_onset_candidate",
+      "strength": 0.18989,
+      "beat": 177.059167,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 83.77,
+      "source": "master_onset_candidate",
+      "strength": 0.219018,
+      "beat": 177.313167,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 83.9,
+      "source": "master_onset_candidate",
+      "strength": 0.17368,
+      "beat": 177.588333,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 84.14,
+      "source": "master_onset_candidate",
+      "strength": 0.161082,
+      "beat": 178.096333,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 84.48,
+      "source": "master_onset_candidate",
+      "strength": 0.173351,
+      "beat": 178.816,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 84.62,
+      "source": "master_onset_candidate",
+      "strength": 0.155292,
+      "beat": 179.112333,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 84.84,
+      "source": "master_onset_candidate",
+      "strength": 0.155176,
+      "beat": 179.578,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 85.08,
+      "source": "master_onset_candidate",
+      "strength": 0.175963,
+      "beat": 180.086,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 85.24,
+      "source": "master_onset_candidate",
+      "strength": 0.16807,
+      "beat": 180.424667,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 85.56,
+      "source": "master_onset_candidate",
+      "strength": 0.306295,
+      "beat": 181.102,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 85.74,
+      "source": "master_onset_candidate",
+      "strength": 0.193554,
+      "beat": 181.483,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 85.87,
+      "source": "master_onset_candidate",
+      "strength": 0.283938,
+      "beat": 181.758167,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 86.03,
+      "source": "master_onset_candidate",
+      "strength": 0.245706,
+      "beat": 182.096833,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 86.16,
+      "source": "master_onset_candidate",
+      "strength": 0.138468,
+      "beat": 182.372,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 86.42,
+      "source": "master_onset_candidate",
+      "strength": 0.137596,
+      "beat": 182.922333,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 86.54,
+      "source": "master_onset_candidate",
+      "strength": 0.313737,
+      "beat": 183.176333,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 86.66,
+      "source": "master_onset_candidate",
+      "strength": 0.166527,
+      "beat": 183.430333,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 86.89,
+      "source": "master_onset_candidate",
+      "strength": 0.325705,
+      "beat": 183.917167,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 87.1,
+      "source": "master_onset_candidate",
+      "strength": 0.138456,
+      "beat": 184.361667,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 87.24,
+      "source": "master_onset_candidate",
+      "strength": 0.525556,
+      "beat": 184.658,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 87.47,
+      "source": "master_onset_candidate",
+      "strength": 0.219661,
+      "beat": 185.144833,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 87.59,
+      "source": "master_onset_candidate",
+      "strength": 0.179406,
+      "beat": 185.398833,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 87.71,
+      "source": "master_onset_candidate",
+      "strength": 0.366876,
+      "beat": 185.652833,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 87.97,
+      "source": "master_onset_candidate",
+      "strength": 0.339472,
+      "beat": 186.203167,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 88.09,
+      "source": "master_onset_candidate",
+      "strength": 0.291802,
+      "beat": 186.457167,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 88.32,
+      "source": "master_onset_candidate",
+      "strength": 0.229229,
+      "beat": 186.944,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 88.44,
+      "source": "master_onset_candidate",
+      "strength": 0.329478,
+      "beat": 187.198,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 88.56,
+      "source": "master_onset_candidate",
+      "strength": 0.140711,
+      "beat": 187.452,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 88.78,
+      "source": "master_onset_candidate",
+      "strength": 0.415345,
+      "beat": 187.917667,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 89.02,
+      "source": "master_onset_candidate",
+      "strength": 0.219996,
+      "beat": 188.425667,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 89.15,
+      "source": "master_onset_candidate",
+      "strength": 0.328202,
+      "beat": 188.700833,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 89.38,
+      "source": "master_onset_candidate",
+      "strength": 0.213952,
+      "beat": 189.187667,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 89.5,
+      "source": "master_onset_candidate",
+      "strength": 0.193129,
+      "beat": 189.441667,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 89.64,
+      "source": "master_onset_candidate",
+      "strength": 0.229744,
+      "beat": 189.738,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 89.86,
+      "source": "master_onset_candidate",
+      "strength": 0.318467,
+      "beat": 190.203667,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 89.98,
+      "source": "master_onset_candidate",
+      "strength": 0.339882,
+      "beat": 190.457667,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 90.1,
+      "source": "master_onset_candidate",
+      "strength": 0.298687,
+      "beat": 190.711667,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 90.33,
+      "source": "master_onset_candidate",
+      "strength": 0.302415,
+      "beat": 191.1985,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 90.45,
+      "source": "master_onset_candidate",
+      "strength": 0.312472,
+      "beat": 191.4525,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 90.59,
+      "source": "master_onset_candidate",
+      "strength": 0.276896,
+      "beat": 191.748833,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 90.8,
+      "source": "master_onset_candidate",
+      "strength": 0.222844,
+      "beat": 192.193333,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 90.93,
+      "source": "master_onset_candidate",
+      "strength": 0.163237,
+      "beat": 192.4685,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 91.17,
+      "source": "master_onset_candidate",
+      "strength": 0.229235,
+      "beat": 192.9765,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 91.29,
+      "source": "master_onset_candidate",
+      "strength": 0.195142,
+      "beat": 193.2305,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 91.52,
+      "source": "master_onset_candidate",
+      "strength": 0.615413,
+      "beat": 193.717333,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 91.65,
+      "source": "master_onset_candidate",
+      "strength": 0.482505,
+      "beat": 193.9925,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 91.78,
+      "source": "master_onset_candidate",
+      "strength": 0.371534,
+      "beat": 194.267667,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 91.91,
+      "source": "master_onset_candidate",
+      "strength": 0.394561,
+      "beat": 194.542833,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 92.11,
+      "source": "master_onset_candidate",
+      "strength": 0.225534,
+      "beat": 194.966167,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 92.25,
+      "source": "master_onset_candidate",
+      "strength": 0.35056,
+      "beat": 195.2625,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 92.46,
+      "source": "master_onset_candidate",
+      "strength": 0.271375,
+      "beat": 195.707,
+      "segment": "Infinite Regeneration"
+    },
+    {
+      "time_s": 92.6,
+      "source": "master_onset_candidate",
+      "strength": 0.249386,
+      "beat": 196.003333,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 92.72,
+      "source": "master_onset_candidate",
+      "strength": 0.140401,
+      "beat": 196.257333,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 92.84,
+      "source": "master_onset_candidate",
+      "strength": 0.171356,
+      "beat": 196.511333,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 92.98,
+      "source": "master_onset_candidate",
+      "strength": 0.251746,
+      "beat": 196.807667,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 93.1,
+      "source": "master_onset_candidate",
+      "strength": 0.361609,
+      "beat": 197.061667,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 93.31,
+      "source": "master_onset_candidate",
+      "strength": 0.331751,
+      "beat": 197.506167,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 93.44,
+      "source": "master_onset_candidate",
+      "strength": 0.56455,
+      "beat": 197.781333,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 93.76,
+      "source": "master_onset_candidate",
+      "strength": 0.190259,
+      "beat": 198.458667,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 93.9,
+      "source": "master_onset_candidate",
+      "strength": 0.185569,
+      "beat": 198.755,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 94.02,
+      "source": "master_onset_candidate",
+      "strength": 0.274212,
+      "beat": 199.009,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 94.15,
+      "source": "master_onset_candidate",
+      "strength": 0.191471,
+      "beat": 199.284167,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 94.39,
+      "source": "master_onset_candidate",
+      "strength": 0.20707,
+      "beat": 199.792167,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 94.6,
+      "source": "master_onset_candidate",
+      "strength": 0.263232,
+      "beat": 200.236667,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 94.84,
+      "source": "master_onset_candidate",
+      "strength": 0.14387,
+      "beat": 200.744667,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 95.02,
+      "source": "master_onset_candidate",
+      "strength": 0.166097,
+      "beat": 201.125667,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 95.15,
+      "source": "master_onset_candidate",
+      "strength": 0.261898,
+      "beat": 201.400833,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 95.28,
+      "source": "master_onset_candidate",
+      "strength": 0.245399,
+      "beat": 201.676,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 95.57,
+      "source": "master_onset_candidate",
+      "strength": 0.215123,
+      "beat": 202.289833,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 95.71,
+      "source": "master_onset_candidate",
+      "strength": 0.233546,
+      "beat": 202.586167,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 95.96,
+      "source": "master_onset_candidate",
+      "strength": 0.151638,
+      "beat": 203.115333,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 96.09,
+      "source": "master_onset_candidate",
+      "strength": 0.256011,
+      "beat": 203.3905,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 96.24,
+      "source": "master_onset_candidate",
+      "strength": 0.162835,
+      "beat": 203.708,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 96.37,
+      "source": "master_onset_candidate",
+      "strength": 0.320742,
+      "beat": 203.983167,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 96.52,
+      "source": "master_onset_candidate",
+      "strength": 0.414378,
+      "beat": 204.300667,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 96.73,
+      "source": "master_onset_candidate",
+      "strength": 0.263524,
+      "beat": 204.745167,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 96.86,
+      "source": "master_onset_candidate",
+      "strength": 0.426122,
+      "beat": 205.020333,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 97.23,
+      "source": "master_onset_candidate",
+      "strength": 0.720302,
+      "beat": 205.8035,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 97.42,
+      "source": "master_onset_candidate",
+      "strength": 0.193135,
+      "beat": 206.205667,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 97.57,
+      "source": "master_onset_candidate",
+      "strength": 0.193984,
+      "beat": 206.523167,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 97.7,
+      "source": "master_onset_candidate",
+      "strength": 0.271239,
+      "beat": 206.798333,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 97.83,
+      "source": "master_onset_candidate",
+      "strength": 0.144427,
+      "beat": 207.0735,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 98.06,
+      "source": "master_onset_candidate",
+      "strength": 0.136724,
+      "beat": 207.560333,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 98.52,
+      "source": "master_onset_candidate",
+      "strength": 0.214098,
+      "beat": 208.534,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 98.64,
+      "source": "master_onset_candidate",
+      "strength": 0.342197,
+      "beat": 208.788,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 98.76,
+      "source": "master_onset_candidate",
+      "strength": 0.125626,
+      "beat": 209.042,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 99.01,
+      "source": "master_onset_candidate",
+      "strength": 0.16639,
+      "beat": 209.571167,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 99.13,
+      "source": "master_onset_candidate",
+      "strength": 0.149319,
+      "beat": 209.825167,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 99.36,
+      "source": "master_onset_candidate",
+      "strength": 0.220397,
+      "beat": 210.312,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 99.48,
+      "source": "master_onset_candidate",
+      "strength": 0.171758,
+      "beat": 210.566,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 99.72,
+      "source": "master_onset_candidate",
+      "strength": 0.231845,
+      "beat": 211.074,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 99.86,
+      "source": "master_onset_candidate",
+      "strength": 0.166486,
+      "beat": 211.370333,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 100.07,
+      "source": "master_onset_candidate",
+      "strength": 0.24207,
+      "beat": 211.814833,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 100.19,
+      "source": "master_onset_candidate",
+      "strength": 0.224886,
+      "beat": 212.068833,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 100.32,
+      "source": "master_onset_candidate",
+      "strength": 0.180114,
+      "beat": 212.344,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 100.55,
+      "source": "master_onset_candidate",
+      "strength": 0.128978,
+      "beat": 212.830833,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 100.68,
+      "source": "master_onset_candidate",
+      "strength": 0.201832,
+      "beat": 213.106,
+      "segment": "The Impossible Recovery"
+    },
+    {
+      "time_s": 100.9,
+      "source": "master_onset_candidate",
+      "strength": 0.223875,
+      "beat": 213.571667,
+      "segment": "The Impossible Recovery"
+    }
+  ]
+}

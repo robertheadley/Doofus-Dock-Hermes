@@ -1,0 +1,4427 @@
+{
+  "schema_version": 1,
+  "framework_name": "DoofusDock",
+  "framework_version": "0.2.0",
+  "git_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+  "msrv": "1.88",
+  "rust_edition": "2024",
+  "a2ui_catalog_sha256": "e160df84ac1a855d8f4b7a79e7266994a23fda3480f16a6b2136a59d2271394b",
+  "public_crates": [
+    {
+      "name": "doofus-ucm",
+      "version": "0.2.0",
+      "role": "Universal Capability Map, semantics, planner, A2UI catalog & ecosystem manifests",
+      "gui_independent": true
+    },
+    {
+      "name": "doofusdock-core",
+      "version": "0.2.0",
+      "role": "Canonical LayoutDocument, DockingService, persistence, URNE, DebugBridge, ApplicationIR & A2UI surface adapter",
+      "gui_independent": true
+    },
+    {
+      "name": "doofusdock-presentation",
+      "version": "0.2.0",
+      "role": "Deterministic scene effects, Morph transitions, pointer/focus routing, vector paths",
+      "gui_independent": true
+    },
+    {
+      "name": "doofusdock-audio",
+      "version": "0.2.0",
+      "role": "Bounded real-time audio decode, 9-band biquad EQ & Hann FFT analysis",
+      "gui_independent": true
+    },
+    {
+      "name": "doofus-assets",
+      "version": "0.2.0",
+      "role": "Palette extraction, layout PNG segmentation & independent visual comparison metrics",
+      "gui_independent": true
+    },
+    {
+      "name": "doofus-theme-compiler",
+      "version": "0.2.0",
+      "role": "Theme/Layout/Application/A2UI-promotion compiler & verifier CLI",
+      "gui_independent": false
+    },
+    {
+      "name": "doofusdock-host-egui",
+      "version": "0.2.0",
+      "role": "Native floating viewport, monitor recovery & desktop host integration for egui",
+      "gui_independent": false
+    },
+    {
+      "name": "doofusdock-render-egui",
+      "version": "0.2.0",
+      "role": "CompiledThemeResources, universal themed_widgets, A2UI native surface renderer, SVG & optional WGPU shaders",
+      "gui_independent": false
+    },
+    {
+      "name": "doofus-explorer",
+      "version": "0.2.0",
+      "role": "CLI inspector exporting URNE v2, A2UI catalog, framework manifest & revision diffs",
+      "gui_independent": true
+    },
+    {
+      "name": "doofusdock-demo",
+      "version": "0.2.0",
+      "role": "Reference desktop workbench, Generic CompiledApplicationHost, live A2UI host & --self-check",
+      "gui_independent": false
+    }
+  ],
+  "persisted_schemas": {
+    "a2ui_protocol": "1.0",
+    "a2ui_surface_snapshot": "v1",
+    "application_ir": "v1",
+    "application_package_manifest": "v1",
+    "debug_bridge_protocol": "v1",
+    "layout_document": "v2",
+    "profile_catalog": "v1",
+    "theme_ir": "v2",
+    "theme_manifest": "v3",
+    "urne_projection": "v2",
+    "window_rules_set": "v1",
+    "workspace_catalog": "v1",
+    "workspace_preferences_envelope": "v1"
+  },
+  "capabilities": {
+    "a2ui.catalog.export": {
+      "capability_id": "a2ui.catalog.export",
+      "semantic_purpose": "Deterministic UCM -> A2UI v1.0 Catalog Exporter",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "a2ui.catalog.export_v1",
+        "doofusdock-core"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [
+        "permission:a2ui.catalog.export (LocalWrite)"
+      ],
+      "sensitivity": "local_write",
+      "schema_versions": {
+        "a2ui": "1.0",
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Consume exported catalog via doofus-explorer export-a2ui-catalog and execute streams via A2uiSurfaceAdapter -> DockingService::transact."
+    },
+    "a2ui.surface.adapter": {
+      "capability_id": "a2ui.surface.adapter",
+      "semantic_purpose": "GUI-Independent A2UI v1.0 JSONL Surface Protocol Adapter",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "a2ui.data.json_pointer",
+        "a2ui.surface.lifecycle",
+        "doofusdock-core"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "a2ui": "1.0",
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Consume exported catalog via doofus-explorer export-a2ui-catalog and execute streams via A2uiSurfaceAdapter -> DockingService::transact."
+    },
+    "app.compile.ir": {
+      "capability_id": "app.compile.ir",
+      "semantic_purpose": "Authoritative ApplicationIR State, FSM, Data-Flow & Binding Compiler",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "app.compile.dataflow",
+        "app.compile.state",
+        "doofus-theme-compiler"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "audio.analysis.windowed_fft": {
+      "capability_id": "audio.analysis.windowed_fft",
+      "semantic_purpose": "Hann-Windowed Radix-2 FFT Spectrum & RMS Meter (role: spectrum)",
+      "version": "1.0.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "audio.fft",
+        "doofusdock-audio::audio::WindowedSpectrumAnalyzer",
+        "fft.radix2_hann_window"
+      ],
+      "dependencies": [
+        "audio.playback.engine"
+      ],
+      "supported_backends": [
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Verified 0 steady-state DSP allocations under release benchmarks.",
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "audio.dsp.biquad_eq": {
+      "capability_id": "audio.dsp.biquad_eq",
+      "semantic_purpose": "Multi-Band Parametric Biquad EQ & Gain Processor (role: equalizer)",
+      "version": "1.0.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "audio.dsp",
+        "doofusdock-audio::audio::BiquadEqualizer",
+        "dsp.biquad_iir_cascade"
+      ],
+      "dependencies": [
+        "audio.playback.engine"
+      ],
+      "supported_backends": [
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Verified 0 steady-state DSP allocations under release benchmarks.",
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "audio.input.capture": {
+      "capability_id": "audio.input.capture",
+      "semantic_purpose": "Live Microphone Hardware Capture (Permission Restricted) (role: record)",
+      "version": "1.0.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "audio.capture",
+        "restricted"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [
+        "permission:audio.input.capture (HardwareCapture)"
+      ],
+      "sensitivity": "hardware_capture",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Host-scheduled execution bounded by explicit IR/adapter limits.",
+      "downstream_integration_guidance": "Least-privilege required: declare explicit PermissionManifestEntry (PromptRequired/Denied); never auto-grant."
+    },
+    "audio.playback.engine": {
+      "capability_id": "audio.playback.engine",
+      "semantic_purpose": "Deterministic Multi-Format Audio Playback & Transport Clock (role: transport)",
+      "version": "1.0.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "audio.clock",
+        "audio.decode",
+        "audio.playback",
+        "doofusdock-audio::audio::Player"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "audio.playlist.manager": {
+      "capability_id": "audio.playlist.manager",
+      "semantic_purpose": "Ordered Audio Playlist Selection & Queue Manager (role: playlist)",
+      "version": "1.0.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "app.control",
+        "audio.playlist",
+        "doofusdock-demo::host::PlaylistService"
+      ],
+      "dependencies": [
+        "audio.playback.engine"
+      ],
+      "supported_backends": [
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "dashboard.metrics.feed": {
+      "capability_id": "dashboard.metrics.feed",
+      "semantic_purpose": "Live Time-Series KPI & Gauge Aggregator (role: dashboard)",
+      "version": "1.0.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "dashboard.metrics",
+        "doofusdock-demo::host::KpiFeed",
+        "view.display"
+      ],
+      "dependencies": [
+        "telemetry.host.metrics"
+      ],
+      "supported_backends": [
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "document.text.buffer": {
+      "capability_id": "document.text.buffer",
+      "semantic_purpose": "Structured Code/JSON Text Buffer & Read-Only Inspector (role: editor)",
+      "version": "1.0.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "data.input",
+        "document.editor",
+        "doofusdock-demo::host::DocumentBuffer"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.activate_document_group": {
+      "capability_id": "doofusdock.op.activate_document_group",
+      "semantic_purpose": "activate_document_group (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::activate_document_group",
+        "operation.activate_document_group"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "activate_document_group"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "well": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "well",
+              "index"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.activate_document_group",
+        "digest": {
+          "sha256": "147b7366b90a5ac69aac1fc7b3d0c08c86637195d6c60791769f54b800237f33",
+          "fnv1a64": "ad398afec350d9ce"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.activate_floating_window": {
+      "capability_id": "doofusdock.op.activate_floating_window",
+      "semantic_purpose": "activate_floating_window (role: floating_window_control)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::activate_floating_window",
+        "operation.activate_floating_window"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "activate_floating_window"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "window": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "window"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.activate_floating_window",
+        "digest": {
+          "sha256": "5572e2eb61c7d26b1b9e349586b8f3a6938b5d24d5ec1398193c71b8635e96da",
+          "fnv1a64": "4fe15c418bdc62a6"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.add_group": {
+      "capability_id": "doofusdock.op.add_group",
+      "semantic_purpose": "add_group (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::add_group",
+        "operation.add_group"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "add_group"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "descriptor": {
+                "$ref": "#/$defs/PanelDescriptor"
+              },
+              "target": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              },
+              "orientation": {
+                "$ref": "#/$defs/Orientation"
+              },
+              "before": {
+                "type": "boolean"
+              },
+              "ratio": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "exclusiveMaximum": 1
+              }
+            },
+            "required": [
+              "descriptor",
+              "orientation",
+              "before",
+              "ratio"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.add_group",
+        "digest": {
+          "sha256": "2608e1de3564e9780f026545808cc9c31a8b44f08faa079265c5e93bcbd9953a",
+          "fnv1a64": "561ffb23b38f325c"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.add_panel": {
+      "capability_id": "doofusdock.op.add_panel",
+      "semantic_purpose": "add_panel (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::add_panel",
+        "operation.add_panel"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "add_panel"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "descriptor": {
+                "$ref": "#/$defs/PanelDescriptor"
+              },
+              "target": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              }
+            },
+            "required": [
+              "descriptor"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.add_panel",
+        "digest": {
+          "sha256": "c45342b73cc34c7335048fc89b43452c793f9770979589ec36a75c1b04c98c7b",
+          "fnv1a64": "4e753a49cd57df59"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.auto_hide": {
+      "capability_id": "doofusdock.op.auto_hide",
+      "semantic_purpose": "auto_hide (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::auto_hide",
+        "operation.auto_hide"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "auto_hide"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "panel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "edge": {
+                "$ref": "#/$defs/DockEdge"
+              }
+            },
+            "required": [
+              "panel",
+              "edge"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.auto_hide",
+        "digest": {
+          "sha256": "ace72d4a5e687f3b9080757da6299f8324343c623994f28dbc5c816fe3e628a7",
+          "fnv1a64": "96e7a357d7c0eee1"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.center_panel": {
+      "capability_id": "doofusdock.op.center_panel",
+      "semantic_purpose": "center_panel (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::center_panel",
+        "operation.center_panel"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "center_panel"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "panel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "target_panel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "panel",
+              "target_panel"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.center_panel",
+        "digest": {
+          "sha256": "d177d2b072ecc8f0d786f0e7b9382e3a772656f8a5924c812ab0d47d9095364b",
+          "fnv1a64": "17d205f1b2d7c23c"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.center_panel_group": {
+      "capability_id": "doofusdock.op.center_panel_group",
+      "semantic_purpose": "center_panel_group (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::center_panel_group",
+        "operation.center_panel_group"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "center_panel_group"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "panels": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1023,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                }
+              },
+              "target_panel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "panels",
+              "target_panel"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.center_panel_group",
+        "digest": {
+          "sha256": "d6acfda8db5e49e3a08d7776f868e421238b8cf590d84f0857e63b7133d69e9f",
+          "fnv1a64": "fae0fc10dd943200"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.clear_layout": {
+      "capability_id": "doofusdock.op.clear_layout",
+      "semantic_purpose": "clear_layout (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::clear_layout",
+        "operation.clear_layout"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "clear_layout"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [
+        "permission:doofusdock.op.clear_layout (Destructive)"
+      ],
+      "sensitivity": "destructive",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.clear_layout",
+        "digest": {
+          "sha256": "355476072d0ae84b8890c3275424b8cbde67958f868b7f90b17c74dacbfb3063",
+          "fnv1a64": "de65f0a722dc1684"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Least-privilege required: declare explicit PermissionManifestEntry (PromptRequired/Denied); never auto-grant."
+    },
+    "doofusdock.op.close_floating_window": {
+      "capability_id": "doofusdock.op.close_floating_window",
+      "semantic_purpose": "close_floating_window (role: floating_window_control)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::close_floating_window",
+        "operation.close_floating_window"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "close_floating_window"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "window": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "window"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.close_floating_window",
+        "digest": {
+          "sha256": "7e0d51a33da0e29985e93f8ec2b42fd1f5308badadca7aa8364aac2f8f72fdf9",
+          "fnv1a64": "3aae4dea1227cabf"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.close_panel": {
+      "capability_id": "doofusdock.op.close_panel",
+      "semantic_purpose": "close_panel (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::close_panel",
+        "operation.close_panel"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "close_panel"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "panel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "panel"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.close_panel",
+        "digest": {
+          "sha256": "aa322cc78ed439c87f96a4389fed7f7c072d98dc7090a102d902a5240b7ea574",
+          "fnv1a64": "f183366c0483545e"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.close_panel_group": {
+      "capability_id": "doofusdock.op.close_panel_group",
+      "semantic_purpose": "close_panel_group (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::close_panel_group",
+        "operation.close_panel_group"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "close_panel_group"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "panels": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1024,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                }
+              }
+            },
+            "required": [
+              "panels"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [
+        "permission:doofusdock.op.close_panel_group (Destructive)"
+      ],
+      "sensitivity": "destructive",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.close_panel_group",
+        "digest": {
+          "sha256": "334ce0c7d91000ce6f98911c07d62f9acbf30ed22a9d97f2ea8e8cec4f2955ec",
+          "fnv1a64": "1a8c2ab4d371c4d3"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Least-privilege required: declare explicit PermissionManifestEntry (PromptRequired/Denied); never auto-grant."
+    },
+    "doofusdock.op.convert_container": {
+      "capability_id": "doofusdock.op.convert_container",
+      "semantic_purpose": "convert_container (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::convert_container",
+        "operation.convert_container"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "convert_container"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "container": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "target": {
+                "$ref": "#/$defs/ContainerModality"
+              }
+            },
+            "required": [
+              "container",
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.convert_container",
+        "digest": {
+          "sha256": "e02d3fba27254a08c8da9b5d2001de1c31c852cc1e77bd5e204f3545f72fc502",
+          "fnv1a64": "41d611240c3f123a"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.dock_floating_window": {
+      "capability_id": "doofusdock.op.dock_floating_window",
+      "semantic_purpose": "dock_floating_window (role: floating_window_control)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::dock_floating_window",
+        "operation.dock_floating_window"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "dock_floating_window"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "window": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "target_panel": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              }
+            },
+            "required": [
+              "window"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.dock_floating_window",
+        "digest": {
+          "sha256": "4d3f39ee47e386266e6a60a364a5bf92b5ebd599844abbb912d011797336b2ee",
+          "fnv1a64": "53e952b2be50e5c5"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.float_group": {
+      "capability_id": "doofusdock.op.float_group",
+      "semantic_purpose": "float_group (role: floating_window_control)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::float_group",
+        "operation.float_group"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "float_group"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "group": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "window": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "geometry": {
+                "$ref": "#/$defs/Rect"
+              },
+              "monitor": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "scale": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "group",
+              "window",
+              "geometry",
+              "monitor",
+              "scale"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.float_group",
+        "digest": {
+          "sha256": "66e651c970ae0b40c677711e13e4c6e1f5ceb26d0228780dc8a30274b340b2d2",
+          "fnv1a64": "d15117cae526e046"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.float_panel": {
+      "capability_id": "doofusdock.op.float_panel",
+      "semantic_purpose": "float_panel (role: floating_window_control)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::float_panel",
+        "operation.float_panel"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "float_panel"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "panel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "window": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "geometry": {
+                "$ref": "#/$defs/Rect"
+              },
+              "monitor": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "scale": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "panel",
+              "window",
+              "geometry",
+              "monitor",
+              "scale"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.float_panel",
+        "digest": {
+          "sha256": "64a846a5adedaf78adff5efffb0be0eba02fa598506892bcc8e6eba09c4d17c6",
+          "fnv1a64": "0d9861ddc819fd0b"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.lower_layer": {
+      "capability_id": "doofusdock.op.lower_layer",
+      "semantic_purpose": "lower_layer (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::lower_layer",
+        "operation.lower_layer"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "lower_layer"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "container": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "child": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "container",
+              "child"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.lower_layer",
+        "digest": {
+          "sha256": "d3d5f67d052a827299959daafbbeae9c157d43fa1e8591b2447103b844c689ae",
+          "fnv1a64": "1fb435af7114f893"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.maximize": {
+      "capability_id": "doofusdock.op.maximize",
+      "semantic_purpose": "maximize (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::maximize",
+        "operation.maximize"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "maximize"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "panel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "panel"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.maximize",
+        "digest": {
+          "sha256": "3ecafad099488f811f25072c456dc7e4a07e177b3cfd8edad640d1619969b2c3",
+          "fnv1a64": "177098c75e2651fd"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.pin_panel": {
+      "capability_id": "doofusdock.op.pin_panel",
+      "semantic_purpose": "pin_panel (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::pin_panel",
+        "operation.pin_panel"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "pin_panel"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "panel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "target_tabs": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "panel",
+              "target_tabs",
+              "index"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.pin_panel",
+        "digest": {
+          "sha256": "99950483d0a0274b27689493dbac6a21ddfd695f57d75c9394a4a5a33db9d615",
+          "fnv1a64": "d2001a517924783c"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.raise_layer": {
+      "capability_id": "doofusdock.op.raise_layer",
+      "semantic_purpose": "raise_layer (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::raise_layer",
+        "operation.raise_layer"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "raise_layer"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "container": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "child": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "container",
+              "child"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.raise_layer",
+        "digest": {
+          "sha256": "d547cd35a94bd3e88435f8e00a22916b9461e7aed3d3b4901465f47bc6c0b360",
+          "fnv1a64": "e037d96200b8c44c"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.recover_floating_window": {
+      "capability_id": "doofusdock.op.recover_floating_window",
+      "semantic_purpose": "recover_floating_window (role: floating_window_recovery)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::recover_floating_window",
+        "operation.recover_floating_window"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "recover_floating_window"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "window": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "geometry": {
+                "$ref": "#/$defs/Rect"
+              },
+              "monitor_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "scale": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "window",
+              "geometry",
+              "monitor_id",
+              "scale"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [
+        "host.native_viewport",
+        "host.monitor_dpi_query"
+      ],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.recover_floating_window",
+        "digest": {
+          "sha256": "8f0b33a7443b1e28ca2114e0a0aa15aaa3f829cc649bdfb78732960a343c1275",
+          "fnv1a64": "d44ab07ac1d88a1b"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.reopen_panel": {
+      "capability_id": "doofusdock.op.reopen_panel",
+      "semantic_purpose": "reopen_panel (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::reopen_panel",
+        "operation.reopen_panel"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "reopen_panel"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "panel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "target_tabs": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "panel",
+              "target_tabs",
+              "index"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.reopen_panel",
+        "digest": {
+          "sha256": "5789d68303020021eb60026a4d068aff21c2801e3bca0c10a0412a02a187ed2a",
+          "fnv1a64": "0cf74ddf4b3fb8e6"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.reorder_panel": {
+      "capability_id": "doofusdock.op.reorder_panel",
+      "semantic_purpose": "reorder_panel (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::reorder_panel",
+        "operation.reorder_panel"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "reorder_panel"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "panel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "container": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "panel",
+              "container",
+              "index"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.reorder_panel",
+        "digest": {
+          "sha256": "e50f0e938e212bc1c2532aae0fe785791f13b06b169a1c7efc87eda8d6febbb6",
+          "fnv1a64": "5e47409dc26ccd76"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.resize_split": {
+      "capability_id": "doofusdock.op.resize_split",
+      "semantic_purpose": "resize_split (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::resize_split",
+        "operation.resize_split"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "resize_split"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "split": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "weights": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 256,
+                "items": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              }
+            },
+            "required": [
+              "split",
+              "weights"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.resize_split",
+        "digest": {
+          "sha256": "9ef3f19e7c4b206d4ca887abadc5754ebf1b8294d890b87f9331a969f26fa86b",
+          "fnv1a64": "45b3753911e0b235"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.restore_maximized": {
+      "capability_id": "doofusdock.op.restore_maximized",
+      "semantic_purpose": "restore_maximized (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::restore_maximized",
+        "operation.restore_maximized"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "restore_maximized"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.restore_maximized",
+        "digest": {
+          "sha256": "b7c86c54a6adbfc6d3fb8a07ba43e63bd1b93eb03a753041f52a91e004e10f01",
+          "fnv1a64": "5fc40280ab93c017"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.root_panel": {
+      "capability_id": "doofusdock.op.root_panel",
+      "semantic_purpose": "root_panel (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::root_panel",
+        "operation.root_panel"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "root_panel"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "panel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "panel"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.root_panel",
+        "digest": {
+          "sha256": "d3e878a86406e3565aa98591fcf6505aea428532784c77823d69b0125c83dec8",
+          "fnv1a64": "f422b4250e5721de"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.select_layer": {
+      "capability_id": "doofusdock.op.select_layer",
+      "semantic_purpose": "select_layer (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::select_layer",
+        "operation.select_layer"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "select_layer"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "container": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "child": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "container",
+              "child"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.select_layer",
+        "digest": {
+          "sha256": "9eaa3c23c7e88e8050d3405696b58350fdf8f815ac967df76a81da63c6032a1e",
+          "fnv1a64": "32e62626318db880"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.select_tab": {
+      "capability_id": "doofusdock.op.select_tab",
+      "semantic_purpose": "select_tab (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::select_tab",
+        "operation.select_tab"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "select_tab"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "tabs": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "tabs",
+              "index"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.select_tab",
+        "digest": {
+          "sha256": "39d8166682d2a39fc1b012d4bcf27c44dfe6b18f719243672c3b17e57e5db0fd",
+          "fnv1a64": "1b9e8bbeb9766443"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.set_group_minimized": {
+      "capability_id": "doofusdock.op.set_group_minimized",
+      "semantic_purpose": "set_group_minimized (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::set_group_minimized",
+        "operation.set_group_minimized"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "set_group_minimized"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "group": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "minimized": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "group",
+              "minimized"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.set_group_minimized",
+        "digest": {
+          "sha256": "554bd497e60d3173368c967494395a3fd6cceff1b93128336440adf6a6a7bf9e",
+          "fnv1a64": "aa23e01195357ea4"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.set_panel_workspace_memberships": {
+      "capability_id": "doofusdock.op.set_panel_workspace_memberships",
+      "semantic_purpose": "set_panel_workspace_memberships (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::set_panel_workspace_memberships",
+        "operation.set_panel_workspace_memberships"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "set_panel_workspace_memberships"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "panel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "tags": {
+                "type": "array",
+                "maxItems": 64,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9_.:-]+$"
+                }
+              }
+            },
+            "required": [
+              "panel",
+              "tags"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [
+        "Acquire UpgradeWriterLease and apply checksummed migration preview before store writes."
+      ],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.set_panel_workspace_memberships",
+        "digest": {
+          "sha256": "627d40b2eb86fc2be8879a1ea2bad6f3c61c2ddcbae86c47375112f7ac089db0",
+          "fnv1a64": "ce9f560b18ff6f41"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.set_picture_in_picture": {
+      "capability_id": "doofusdock.op.set_picture_in_picture",
+      "semantic_purpose": "set_picture_in_picture (role: floating_window_picture_in_picture)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::set_picture_in_picture",
+        "operation.set_picture_in_picture"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "set_picture_in_picture"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "window": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "enabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "window",
+              "enabled"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [
+        "host.picture_in_picture"
+      ],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.set_picture_in_picture",
+        "digest": {
+          "sha256": "830d760b0f9a5006bb9a5878efad4e1e9120f36391bf36873f1d5fb4aadfbeb8",
+          "fnv1a64": "03e184174cff27d9"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.set_scratchpad": {
+      "capability_id": "doofusdock.op.set_scratchpad",
+      "semantic_purpose": "set_scratchpad (role: floating_window_control)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::set_scratchpad",
+        "operation.set_scratchpad"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "set_scratchpad"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "window": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "config": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ScratchpadConfig"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "window",
+              "config"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.set_scratchpad",
+        "digest": {
+          "sha256": "d5b85ee1d2858df12edf69a6a308938853fb26027b8443d90a2668a0e13a36da",
+          "fnv1a64": "db349604be540050"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.set_stack_expanded": {
+      "capability_id": "doofusdock.op.set_stack_expanded",
+      "semantic_purpose": "set_stack_expanded (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::set_stack_expanded",
+        "operation.set_stack_expanded"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "set_stack_expanded"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "container": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "child": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "expanded": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "container",
+              "child",
+              "expanded"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.set_stack_expanded",
+        "digest": {
+          "sha256": "755fcc1a6fc9a77f1a82ecac6989490c319182d470ba89365c6b638488a03c9f",
+          "fnv1a64": "eaa3306fada1b841"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.set_tab_pinned": {
+      "capability_id": "doofusdock.op.set_tab_pinned",
+      "semantic_purpose": "set_tab_pinned (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::set_tab_pinned",
+        "operation.set_tab_pinned"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "set_tab_pinned"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "panel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "pinned": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "panel",
+              "pinned"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.set_tab_pinned",
+        "digest": {
+          "sha256": "b9b88ac05e50011c71d4f6e6ba2857fae2d9183b518ca39bbeda5fcf3a481b5d",
+          "fnv1a64": "57ea8522405952e8"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.split_panel": {
+      "capability_id": "doofusdock.op.split_panel",
+      "semantic_purpose": "split_panel (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::split_panel",
+        "operation.split_panel"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "split_panel"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "panel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "target": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "orientation": {
+                "$ref": "#/$defs/Orientation"
+              },
+              "before": {
+                "type": "boolean"
+              },
+              "ratio": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "exclusiveMaximum": 1
+              }
+            },
+            "required": [
+              "panel",
+              "target",
+              "orientation",
+              "before",
+              "ratio"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.split_panel",
+        "digest": {
+          "sha256": "32e8ae5e061310a1d5431863fefc0952cacc9cdf676684d7d2e9b480d5b9604b",
+          "fnv1a64": "5f82e284d406b0fd"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.swap_panels": {
+      "capability_id": "doofusdock.op.swap_panels",
+      "semantic_purpose": "swap_panels (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::swap_panels",
+        "operation.swap_panels"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "swap_panels"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "first": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "second": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "first",
+              "second"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.swap_panels",
+        "digest": {
+          "sha256": "39f3895794990ea3212c89439984e87a8fcb8bc13caf087e3c3d26f4db01c05c",
+          "fnv1a64": "f9b550b29b69d8ad"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.tab_panel": {
+      "capability_id": "doofusdock.op.tab_panel",
+      "semantic_purpose": "tab_panel (role: layout_edit)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::tab_panel",
+        "operation.tab_panel"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "tab_panel"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "panel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "target_tabs": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "panel",
+              "target_tabs",
+              "index"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.tab_panel",
+        "digest": {
+          "sha256": "5230f3798b03c5ec3c08e27e4f856509cb421ae4d06f9bcf51ed7978b9212cb0",
+          "fnv1a64": "9cd0f8078b6b94a4"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.update_extension_payload": {
+      "capability_id": "doofusdock.op.update_extension_payload",
+      "semantic_purpose": "update_extension_payload (role: extension_payload_update)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::update_extension_payload",
+        "operation.update_extension_payload"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "update_extension_payload"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "container": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "payload": {
+                "type": "string",
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "container",
+              "payload"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.update_extension_payload",
+        "digest": {
+          "sha256": "c246a94468a93361b7d6859258b723bef1ffd840445901a8d05db4210da579c3",
+          "fnv1a64": "7d1b803c046f3ce9"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "doofusdock.op.update_floating_window": {
+      "capability_id": "doofusdock.op.update_floating_window",
+      "semantic_purpose": "update_floating_window (role: floating_window_control)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core::Operation::update_floating_window",
+        "operation.update_floating_window"
+      ],
+      "input_contract": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "update_floating_window"
+          },
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "window": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "geometry": {
+                "$ref": "#/$defs/Rect"
+              }
+            },
+            "required": [
+              "window",
+              "geometry"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "operation",
+          "arguments"
+        ],
+        "additionalProperties": false
+      },
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "provenance": {
+        "artifact": "doofusdock.op.update_floating_window",
+        "digest": {
+          "sha256": "9ee3fb73d4e243ebbfe19992da4c587f9a643b5e61224f2088fcb2888506898c",
+          "fnv1a64": "d88a3b27dfe881cc"
+        },
+        "origin_kind": "derived",
+        "source_uri": "crates/doofusdock-core/src/operations.rs",
+        "license": "MIT",
+        "generator": "doofusdock-core::ucm_discovery",
+        "external_provenance": {}
+      },
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "ecosystem.change.diff": {
+      "capability_id": "ecosystem.change.diff",
+      "semantic_purpose": "Deterministic Revision-to-Revision Change Feed & Consumer Impact Differ",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofus-ucm",
+        "ecosystem.change_feed.v1",
+        "ecosystem.requests.dedupe"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Query via doofus-explorer export-manifest/diff-manifests or tools/framework_ecosystem.py without duplicating UCM definitions."
+    },
+    "ecosystem.manifest.export": {
+      "capability_id": "ecosystem.manifest.export",
+      "semantic_purpose": "Deterministic UCM -> FrameworkCapabilityManifest Exporter",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-core",
+        "ecosystem.manifest.v1"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [
+        "permission:ecosystem.manifest.export (LocalWrite)"
+      ],
+      "sensitivity": "local_write",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Query via doofus-explorer export-manifest/diff-manifests or tools/framework_ecosystem.py without duplicating UCM definitions."
+    },
+    "files.workspace.explorer": {
+      "capability_id": "files.workspace.explorer",
+      "semantic_purpose": "Bounded Read-Only Workspace Directory Explorer (role: explorer)",
+      "version": "1.0.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "app.control",
+        "doofusdock-demo::host::WorkspaceExplorer",
+        "files.explorer"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [
+        "Acquire UpgradeWriterLease and apply checksummed migration preview before store writes."
+      ],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "image.canvas.viewer": {
+      "capability_id": "image.canvas.viewer",
+      "semantic_purpose": "RGBA Image Inspector, Zoom & Histogram Viewport (role: image_viewer)",
+      "version": "1.0.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofus-assets::image::InspectorCanvas",
+        "image.viewer",
+        "view.display"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "layout.compile.ir": {
+      "capability_id": "layout.compile.ir",
+      "semantic_purpose": "Deterministic LayoutIR Segmentation & Lowering",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofus-theme-compiler",
+        "layout.lower.document",
+        "layout.segment.png"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "render.bevel": {
+      "capability_id": "render.bevel",
+      "semantic_purpose": "Procedural Multilayer Bevel Renderer",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui",
+        "render.bevel.raised",
+        "render.bevel.recessed"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "core",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [
+        "LayoutDocument remains sole spatial owner"
+      ],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "render.contour": {
+      "capability_id": "render.contour",
+      "semantic_purpose": "Arbitrary Vector & Chamfered Contour Renderer",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui",
+        "render.contour.chamfer",
+        "render.contour.ellipse",
+        "render.contour.polygon",
+        "render.contour.vector_path"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "core",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [
+        "LayoutDocument remains sole spatial owner"
+      ],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "render.gradient.multistop": {
+      "capability_id": "render.gradient.multistop",
+      "semantic_purpose": "Arbitrary-Angle Multistop Linear Gradient Renderer",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui",
+        "render.gradient.linear"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "core",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [
+        "LayoutDocument remains sole spatial owner"
+      ],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "render.gradient.radial": {
+      "capability_id": "render.gradient.radial",
+      "semantic_purpose": "Multistop Radial Gradient Renderer",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui",
+        "render.gradient.radial"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "core",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [
+        "LayoutDocument remains sole spatial owner"
+      ],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "render.layer": {
+      "capability_id": "render.layer",
+      "semantic_purpose": "Hybrid Graphical Layer Compositor",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui",
+        "render.layer.compose",
+        "render.material.pattern"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "core",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [
+        "LayoutDocument remains sole spatial owner"
+      ],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "render.pattern.procedural": {
+      "capability_id": "render.pattern.procedural",
+      "semantic_purpose": "Procedural Surface Pattern Renderer (Brushed Metal, Scanlines, Dither)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui",
+        "render.pattern.brushed_metal",
+        "render.pattern.dither"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "core",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [
+        "LayoutDocument remains sole spatial owner"
+      ],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "render.shader.naga_eval": {
+      "capability_id": "render.shader.naga_eval",
+      "semantic_purpose": "Deterministic Naga WGSL Fragment Evaluator",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui",
+        "render.shader.wgsl"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "core",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [
+        "LayoutDocument remains sole spatial owner"
+      ],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "render.shader.wgpu_surface": {
+      "capability_id": "render.shader.wgpu_surface",
+      "semantic_purpose": "Offscreen WGPU Procedural Shader Surface Evaluator",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui",
+        "render.shader.procedural",
+        "render.shader.wgpu"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "core",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [
+        "LayoutDocument remains sole spatial owner"
+      ],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "render.svg.layer": {
+      "capability_id": "render.svg.layer",
+      "semantic_purpose": "SVG Style-Bound Vector Layer Rasterizer",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui",
+        "render.svg.glyph"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "core",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [
+        "LayoutDocument remains sole spatial owner"
+      ],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "render.texture.layer": {
+      "capability_id": "render.texture.layer",
+      "semantic_purpose": "Tiled and Nine-Slice Texture Layer Renderer",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui",
+        "render.texture.nine_slice",
+        "render.texture.tiled"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "core",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [
+        "LayoutDocument remains sole spatial owner"
+      ],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "render.theme.context_aware_composition": {
+      "capability_id": "render.theme.context_aware_composition",
+      "semantic_purpose": "Context-Aware Theme Composition Renderer",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui",
+        "render.composition.clipped_glow",
+        "render.composition.directional_lighting",
+        "render.composition.emphasis_hierarchy",
+        "render.composition.shared_edges"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "core",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [
+        "LayoutDocument remains sole spatial owner"
+      ],
+      "migration_requirements": [
+        "Acquire UpgradeWriterLease and apply checksummed migration preview before store writes."
+      ],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "semantic.infer.spec": {
+      "capability_id": "semantic.infer.spec",
+      "semantic_purpose": "Domain, Region, Control, Action & Workflow Semantic Inference",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "capability.plan.dependencies",
+        "doofus-ucm",
+        "semantic.infer.hints"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "telemetry.host.metrics": {
+      "capability_id": "telemetry.host.metrics",
+      "semantic_purpose": "Process & System CPU / Memory Telemetry (role: telemetry)",
+      "version": "1.0.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "dashboard.metrics",
+        "doofusdock-demo::telemetry::HostSampler",
+        "telemetry.host"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [
+        "permission:telemetry.host.metrics (LocalRead)"
+      ],
+      "sensitivity": "local_read",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "theme.runtime.switcher": {
+      "capability_id": "theme.runtime.switcher",
+      "semantic_purpose": "Atomic Compiled Theme Package & Accent Switcher (role: appearance)",
+      "version": "1.0.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "app.control",
+        "doofusdock-demo::Demo::activate_theme",
+        "theme.runtime"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [
+        "Acquire UpgradeWriterLease and apply checksummed migration preview before store writes."
+      ],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "ui.button": {
+      "capability_id": "ui.button",
+      "semantic_purpose": "Push / Toggle Button (role: button)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui::themed_widgets::themed_button",
+        "ui.button.click",
+        "ui.button.toggle"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "ui.checkbox": {
+      "capability_id": "ui.checkbox",
+      "semantic_purpose": "Checkbox Toggle (role: checkbox)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui::themed_widgets::themed_checkbox",
+        "ui.checkbox.toggle"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "ui.docking.container": {
+      "capability_id": "ui.docking.container",
+      "semantic_purpose": "Docking Container (role: tablist)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui::tabs::tab_strip",
+        "ui.container.reorder",
+        "ui.container.select"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "ui.docking.panel": {
+      "capability_id": "ui.docking.panel",
+      "semantic_purpose": "Docking Panel Shell (role: group)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui::chrome::panel_shell",
+        "ui.panel.close",
+        "ui.panel.drag",
+        "ui.panel.float",
+        "ui.panel.maximize"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [
+        "required_operations: float_panel, maximize, close_panel"
+      ],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "ui.docking.splitter": {
+      "capability_id": "ui.docking.splitter",
+      "semantic_purpose": "Split Resize Handle (role: splitter)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui::chrome::resize_handle",
+        "ui.split.resize"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [
+        "min_hit_target_px: 4x4",
+        "required_operations: resize_split"
+      ],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "ui.docking.tab": {
+      "capability_id": "ui.docking.tab",
+      "semantic_purpose": "Docking Tab (role: tab)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui::tabs::tab_strip_with_context_menu",
+        "ui.tab.activate",
+        "ui.tab.close",
+        "ui.tab.detach",
+        "ui.tab.pin",
+        "ui.tab.reorder"
+      ],
+      "dependencies": [
+        "ui.docking.container"
+      ],
+      "supported_backends": [
+        "a2ui_v1",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [
+        "min_hit_target_px: 24x24",
+        "required_operations: select_tab, close_panel"
+      ],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "ui.dropdown": {
+      "capability_id": "ui.dropdown",
+      "semantic_purpose": "Dropdown Selector (role: combobox)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui::themed_widgets::themed_dropdown",
+        "ui.dropdown.select"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "ui.menu_bar": {
+      "capability_id": "ui.menu_bar",
+      "semantic_purpose": "Menu Bar Chrome (role: menubar)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui::themed_widgets::themed_surface",
+        "ui.menu_bar.host"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "ui.meter": {
+      "capability_id": "ui.meter",
+      "semantic_purpose": "Segmented Telemetry Meter (role: meter)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui::themed_widgets::themed_surface",
+        "ui.meter.display"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "ui.radio": {
+      "capability_id": "ui.radio",
+      "semantic_purpose": "Radio Option Control (role: radio)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui::themed_widgets::themed_checkbox",
+        "ui.radio.select"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "ui.rotary_dial": {
+      "capability_id": "ui.rotary_dial",
+      "semantic_purpose": "Rotary Control Dial (role: slider)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui::themed_widgets::themed_rotary_dial",
+        "ui.dial.adjust"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "ui.scroll_bar": {
+      "capability_id": "ui.scroll_bar",
+      "semantic_purpose": "Scrollbar Track and Thumb (role: scrollbar)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui::themed_widgets::themed_slider",
+        "ui.scroll.adjust"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "ui.slider": {
+      "capability_id": "ui.slider",
+      "semantic_purpose": "Linear Track Slider (role: slider)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui::themed_widgets::themed_slider",
+        "ui.slider.adjust"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "ui.statusbar": {
+      "capability_id": "ui.statusbar",
+      "semantic_purpose": "Application Status Bar (role: status)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui::themed_widgets::themed_surface",
+        "ui.statusbar.host"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "ui.text_input": {
+      "capability_id": "ui.text_input",
+      "semantic_purpose": "Text Input Field (role: textbox)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui::themed_widgets::themed_text_input",
+        "ui.text_input.edit"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "ui.theme.compile": {
+      "capability_id": "ui.theme.compile",
+      "semantic_purpose": "Theme Compilation",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofus-theme-compiler",
+        "ui.theme.decompose",
+        "ui.theme.export",
+        "ui.theme.validate"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [
+        "Acquire UpgradeWriterLease and apply checksummed migration preview before store writes."
+      ],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "ui.theme.compile.spec": {
+      "capability_id": "ui.theme.compile.spec",
+      "semantic_purpose": "Declarative VisualDesignSpec Compiler",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofus-theme-compiler",
+        "ui.theme.compile.from_spec"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [
+        "Acquire UpgradeWriterLease and apply checksummed migration preview before store writes."
+      ],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "ui.theme.optimize": {
+      "capability_id": "ui.theme.optimize",
+      "semantic_purpose": "Closed-Loop Visual Fidelity Parameter Optimizer",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofus-theme-compiler",
+        "ui.theme.optimize.component",
+        "ui.theme.optimize.theme"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [
+        "Acquire UpgradeWriterLease and apply checksummed migration preview before store writes."
+      ],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    },
+    "ui.theme.universal_widgets": {
+      "capability_id": "ui.theme.universal_widgets",
+      "semantic_purpose": "Universal Themeable Widget Adapters and Coverage Tracker",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui",
+        "ui.theme.coverage",
+        "ui.theme.widgets"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "core",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [
+        "LayoutDocument remains sole spatial owner"
+      ],
+      "migration_requirements": [
+        "Acquire UpgradeWriterLease and apply checksummed migration preview before store writes."
+      ],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "ui.toolbar": {
+      "capability_id": "ui.toolbar",
+      "semantic_purpose": "Application Toolbar Chrome (role: toolbar)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui::themed_widgets::themed_surface",
+        "ui.toolbar.host"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "ui.window_control": {
+      "capability_id": "ui.window_control",
+      "semantic_purpose": "Window Chrome Control (role: button)",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofusdock-render-egui::themed_widgets::themed_window_control",
+        "ui.window.close",
+        "ui.window.maximize",
+        "ui.window.minimize"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
+    "validation.visual": {
+      "capability_id": "validation.visual",
+      "semantic_purpose": "Component-Level Visual Fidelity Validator",
+      "version": "0.2.0",
+      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "public_interface": [
+        "doofus-assets",
+        "validation.visual.border",
+        "validation.visual.edge_alignment",
+        "validation.visual.reference_crop",
+        "validation.visual.theme_coverage"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "core"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [],
+      "migration_requirements": [],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
+    }
+  },
+  "manifest_sha256": "469ae1ec4f2f8b9c83c2675c53940b75b8277dd3a5d8c426d3979afd25bdb24b"
+}
