@@ -4122,3 +4122,14 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No runtime impact.
 - **risks:** None identified in the flagged commit lines; alerts refer to the current published commit only.
 - **follow_up:** Keep credentials out of task evidence and inspect future secret-scanning alerts before resolution.
+
+- **id:** hermes-native-local-default-session-owner-20261129T020918Z
+- **timestamp:** 2026-11-29T02:09:18Z
+- **what:** Normalize a local Gateway's logical `default` session profile alias to its canonical home identity before merging live and stored sessions.
+- **why:** A single stored session could appear twice and fail resume ownership validation because `default` and the attached local home path were treated as different owners.
+- **components:** Hermes Native session list merge and ownership identity.
+- **type:** Correctness fix.
+- **validation:** Focused `attached_` Rust tests passed 7/7; regression proves local alias deduplication and preservation of named sibling profiles; `git diff --check` passed. `cargo fmt --all -- --check` remains non-clean due to pre-existing formatting differences elsewhere in `app.rs` and an unrelated existing expression in `gateway.rs`; unrelated files were left untouched.
+- **performance:** O(n) normalization over the existing bounded live/stored session lists; no additional Gateway requests.
+- **risks:** Live UI confirmation remains outstanding; alias normalization is deliberately limited to absolute local-home endpoint identities.
+- **follow_up:** Verify the previous duplicate in a disposable live Gateway and continue coding, approval, recovery, connector/plugin, cold restart, and package acceptance.

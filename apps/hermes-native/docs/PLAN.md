@@ -2542,3 +2542,11 @@ The same session is still rendered twice under `profile default` and an unscoped
 Validation: focused diagnostics regression passed 1/1; `cargo build -p hermes-native --features agent-automation --bin hermes-automation` passed. The live headless model turn returned the exact expected text; the live Skill turn settled with four transcript messages, no pending or uncertain state, and a visible Skill result.
 
 Next: trace duplicate session provenance and profile/home identity mapping; make agent-control state reads and UI-tree limits robust on larger session lists; then complete a real tool-backed coding assignment, approval/recovery, MCP/plugin workflows, cold Gateway restart, and packaged acceptance.
+
+## Working revision 405 — canonicalize local default session ownership (2026-11-29)
+
+The live/stored session merge now maps Hermes' logical `default` profile alias to the canonical endpoint home identity only when the endpoint identity is a local absolute home path. This makes same-session rows from both scopes deduplicate and keeps resume ownership checks aligned. The regression asserts that the live row wins, the duplicate local default row collapses, and a named sibling profile remains separate. Missing profile identities continue to inherit the attached endpoint identity; remote and non-home identities are unchanged.
+
+Validation: `cargo test -p hermes-native --features agent-automation attached_` passed 7 tests; `git diff --check` passed. The existing `RuntimeDescription::supports` dead-code warning remains. Live UI confirmation and source-paired acceptance are still pending.
+
+Next: reproduce the prior duplicate-row session against a disposable live local Gateway and confirm only one row opens without an identity mismatch; then continue tool-backed coding, approval/recovery, OAuth, connector/plugin, cold restart, packaged Windows, and pinned-source acceptance.

@@ -8416,6 +8416,9 @@ fn merge_attached_session_scopes(
     stored_sessions: Vec<SessionSummary>,
     endpoint_profile_id: &str,
 ) {
+    for session in live_sessions.iter_mut() {
+        normalize_attached_session_profile(session, endpoint_profile_id);
+    }
     let mut seen = live_sessions
         .iter()
         .map(|session| {
@@ -8429,11 +8432,25 @@ fn merge_attached_session_scopes(
             )
         })
         .collect::<HashSet<_>>();
-    for session in stored_sessions {
+    for mut session in stored_sessions {
+        normalize_attached_session_profile(&mut session, endpoint_profile_id);
         let owner = session.profile.as_deref().unwrap_or(endpoint_profile_id);
         if seen.insert((owner.to_owned(), session.id.clone())) {
             live_sessions.push(session);
         }
+    }
+}
+
+fn normalize_attached_session_profile(session: &mut SessionSummary, endpoint_profile_id: &str) {
+    // A local Gateway ticket is scoped to its canonical home path. Hermes may
+    // still label that same owner's default-profile rows with the logical alias
+    // "default". Canonicalize only this alias for local home identities so the
+    // live/stored merge and later resume checks use one owner key.
+    if session.profile.is_none()
+        || (session.profile.as_deref() == Some("default")
+            && is_local_profile_home_identity(endpoint_profile_id))
+    {
+        session.profile = Some(endpoint_profile_id.to_owned());
     }
 }
 
@@ -28244,6 +28261,34 @@ mod tests {
         assert_eq!(by_id["shared-session"].title, "Live wins");
         socket.close(None).expect("close fixture client");
         server.join().expect("fixture gateway exits");
+    }
+
+    #[test]
+    fn attached_local_default_alias_merges_with_canonical_home_owner() {
+        let endpoint_home = r"C:\Users\tester\.hermes";
+        let mut live_sessions: Vec<SessionSummary> = serde_json::from_value(json!([
+            {"id":"same-session","title":"Live row","profile":endpoint_home}
+        ]))
+        .expect("decode live session");
+        let stored_sessions: Vec<SessionSummary> = serde_json::from_value(json!([
+            {"id":"same-session","title":"Stored alias row","profile":"default"},
+            {"id":"same-session","title":"Named profile row","profile":"work"}
+        ]))
+        .expect("decode stored session");
+
+        merge_attached_session_scopes(&mut live_sessions, stored_sessions, endpoint_home);
+
+        assert_eq!(
+            live_sessions.len(),
+            2,
+            "local default alias merges but named profile ownership stays distinct"
+        );
+        assert!(live_sessions.iter().any(|session| {
+            session.title == "Live row" && session.profile.as_deref() == Some(endpoint_home)
+        }));
+        assert!(live_sessions.iter().any(|session| {
+            session.title == "Named profile row" && session.profile.as_deref() == Some("work")
+        }));
     }
 
     #[test]
