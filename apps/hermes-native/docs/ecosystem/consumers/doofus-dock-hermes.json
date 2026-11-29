@@ -51,18 +51,20 @@
   ],
   "known_blockers": [],
   "last_verified_compatibility": {
-    "verified_at_utc": "2026-11-29T08:27:13Z",
-    "framework_revision": "4fa1f747fa35a09a7a47718b227e41816161b9ef",
-    "consumer_revision": "554cbb51fef26eca13365ac65f4900b975f0fac2",
+    "verified_at_utc": "2026-11-29T13:48:14Z",
+    "framework_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+    "consumer_revision": "b72dcbc048b2b9f946c22d0c6de5edc849b3aa00",
     "isolated_validation": true,
-    "lockfile_preserved_unchanged": true,
+    "lockfile_preserved_unchanged": false,
     "status": "passed_with_lock_refresh",
-    "tests_passed": 849,
+    "tests_passed": 853,
     "tests_failed": 0,
     "diagnostics": [
-      "Locked build rejected due to upstream path/rev lock delta; isolated copy passed after lock refresh (--all-features --test-threads=1; default-features workspace test requires hermes-native's agent-automation feature for egui_kittest).",
-      "Original Doofus-Dock-Hermes checkout and Cargo.lock verified byte-identical after isolated validation."
+      "cargo test --workspace --all-targets --features agent-automation --locked passed 853 tests at the tested implementation commit.",
+      "All four vendored DoofusDock package all-target contract suites passed at captured revision 905f.",
+      "Locked active and preserved rev1 checks plus rustfmt passed.",
+      "A clean Windows checkout with core.autocrlf=true passed A2UI and ecosystem contracts; compiled application JSON remained LF."
     ],
-    "evidence_path": "docs/ecosystem/release-compatibility-receipt.json"
+    "evidence_path": "apps/hermes-native/docs/integration/doofusdock-status.json"
   }
 }
