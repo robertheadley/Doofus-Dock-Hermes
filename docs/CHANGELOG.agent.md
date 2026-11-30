@@ -6014,3 +6014,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: Final runner completed in approximately 13 seconds; no performance benchmark was performed.
 - risks: This verifies concurrent UI clients only. It does not prove simultaneous model turns, multiple Gateway profile overlap, or in-flight approval/clarification restoration.
 - follow_up: Build a headless UI-to-mock-Gateway test for approval/clarification across reconnect; test parallel agent turns when provider credentials are available.
+
+## Native approval UI-to-Gateway fixture — 2026-11-30T02:22:09Z
+
+- id: hermes-native-approval-ui-gateway-roundtrip-20261130
+- timestamp: 2026-11-30T02:22:09Z
+- what: Added a headless integration test that sends a server-initiated approval through the live Gateway actor into the native UI, clicks its accessible Allow once button, and verifies the response on the same mock Gateway socket.
+- why: Bridge the prior separate UI-control and Gateway-actor tests with one app-to-transport proof.
+- components: apps/hermes-native/src/app.rs; apps/hermes-native/src/gateway.rs; native acceptance docs.
+- type: integrated UI/Gateway regression evidence.
+- validation: Focused locked Rust test 1/1; rustfmt check; git diff check.
+- performance: No runtime performance change or benchmark.
+- risks: Mock loopback fixture only; no provider call, authenticated live Gateway, packaged app, or in-flight reconnect restoration.
+- follow_up: Test pending approval/clarification restoration through reconnect.

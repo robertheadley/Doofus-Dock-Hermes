@@ -588,3 +588,5 @@ Existing native code and headless regressions already cover profile routing, ret
 ### Continuous DoofusDock integration — private upstream access (2026-11-29)
 
 The workflow and source-sync audit are committed on `main`. First dispatch `46250084654` failed at upstream checkout because `robertheadley/doofusdock` is private. The workflow now reports the missing `DOOFUSDOCK_READ_KEY` secret before attempting checkout, and README instructions specify a repository-scoped read-only deploy key. Credential provisioning was blocked by automatic approval review; no key or secret was created. Workflow execution, candidate validation, and automatic PR creation remain unverified until that secret is configured.
+
+**Approval workflow evidence (2026-11-30):** accessible approval UI and Gateway actor now pass together in an in-process loopback test; see inbound_approval_ui_response_reaches_the_same_mock_gateway_socket. This remains fixture evidence. Authenticated live approval, packaged behavior, and approval/clarification restoration across reconnect remain release gates.

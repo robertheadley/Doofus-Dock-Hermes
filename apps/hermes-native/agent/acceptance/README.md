@@ -97,3 +97,7 @@ Remove-Item Env:HERMES_PACKAGE_DIR
 ```
 
 Build the package first with `apps/hermes-native/tools/package-windows-portable.ps1 -OutputDirectory $env:HERMES_PACKAGE_DIR`. This verifies packaged offline UI navigation only. It does not verify Gateway attachment, provider calls, prompt approval/recovery, or physical display behavior.
+
+### Native approval round-trip fixture
+
+cargo test --locked -p hermes-native --lib --features agent-automation inbound_approval_ui_response_reaches_the_same_mock_gateway_socket drives a server-initiated approval from a local mock Gateway through the native egui UI. The test clicks the accessible Allow once control and confirms that the supported choice and original JSON-RPC request ID return on the same WebSocket. It also answers the app's model-options setup request. This uses no provider/model call and is not live Gateway, packaged-app, or reconnect-restoration acceptance.

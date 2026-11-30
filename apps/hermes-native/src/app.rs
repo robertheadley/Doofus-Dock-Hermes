@@ -69048,6 +69048,121 @@ mod tests {
     }
 
     #[test]
+    fn inbound_approval_ui_response_reaches_the_same_mock_gateway_socket() {
+        use std::net::TcpListener;
+        use std::sync::mpsc;
+
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind mock Gateway");
+        let address = listener.local_addr().expect("mock Gateway address");
+        let (response_sender, response_receiver) = mpsc::channel();
+        let server = std::thread::spawn(move || {
+            let (stream, _) = listener.accept().expect("accept UI Gateway actor");
+            stream
+                .set_read_timeout(Some(Duration::from_secs(5)))
+                .expect("set bounded mock Gateway read");
+            let mut socket = tungstenite::accept(stream).expect("WebSocket handshake");
+            socket
+                .send(tungstenite::Message::Text(
+                    serde_json::json!({
+                        "jsonrpc":"2.0",
+                        "id":"approval-live-wire",
+                        "method":"approval",
+                        "params":{
+                            "session_id":"runtime-session",
+                            "profile":"work",
+                            "request_id":"approval-live",
+                            "choices":["once","deny"],
+                            "allow_permanent":false
+                        }
+                    })
+                    .to_string()
+                    .into(),
+                ))
+                .expect("send server-initiated approval request");
+            let response = loop {
+                let request: serde_json::Value = match socket.read().expect("read UI RPC") {
+                    tungstenite::Message::Text(text) => {
+                        serde_json::from_str(&text).expect("parse UI JSON-RPC message")
+                    }
+                    other => panic!("expected JSON-RPC message, got {other:?}"),
+                };
+                if request["id"] == "approval-live-wire" && request.get("method").is_none() {
+                    break request;
+                }
+                let wire_id = request["id"].as_u64().expect("UI RPC request id");
+                let result = match request["method"].as_str() {
+                    Some("model.options") => serde_json::json!({
+                        "providers":[{"slug":"openai","name":"OpenAI","authenticated":true,"models":["gpt-fixture"]}],
+                        "provider":"openai",
+                        "model":"gpt-fixture"
+                    }),
+                    other => panic!("unexpected UI RPC while awaiting approval reply: {other:?}"),
+                };
+                socket
+                    .send(tungstenite::Message::Text(
+                        serde_json::json!({"jsonrpc":"2.0","id":wire_id,"result":result})
+                            .to_string()
+                            .into(),
+                    ))
+                    .expect("reply to UI setup RPC");
+            };
+            response_sender
+                .send(response.clone())
+                .expect("deliver mock Gateway response to test");
+            assert_eq!(response["jsonrpc"], "2.0");
+            assert_eq!(response["id"], "approval-live-wire");
+            assert_eq!(response["result"], serde_json::json!({"choice":"once"}));
+            socket.close(None).expect("close mock Gateway socket");
+        });
+
+        let (mut app, profile_dir) = isolated_app();
+        app.gateway_connected = true;
+        app.route = AppRoute::Session("stored-session".into());
+        app.active_runtime_session_id = Some("runtime-session".into());
+        app.active_session_profile = Some("work".into());
+        let (discovery, actor) = GatewayDiscovery::for_test_live_gateway(address);
+        app.gateway_discovery = Some(discovery);
+
+        let ctx = egui::Context::default();
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        while !app
+            .approval_prompts
+            .values()
+            .any(|prompt| prompt.prompt_id == "approval-live")
+            && std::time::Instant::now() < deadline
+        {
+            app.update_gateway_discovery(&ctx);
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        let _prompt_key = app
+            .approval_prompts
+            .iter()
+            .find_map(|(key, prompt)| (prompt.prompt_id == "approval-live").then(|| key.clone()))
+            .expect("mock Gateway request reached the active session UI");
+
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1440.0, 4000.0))
+            .build_ui(|ui| app.draw(ui));
+        harness
+            .get_by_label("Allow once approval approval-live")
+            .click();
+        harness.run();
+        drop(harness);
+
+        let response = response_receiver
+            .recv_timeout(Duration::from_secs(5))
+            .expect("the accessible UI action reaches the mock Gateway");
+        assert_eq!(response["jsonrpc"], "2.0");
+        assert_eq!(response["id"], "approval-live-wire");
+        server.join().expect("mock Gateway server exits");
+        actor
+            .join()
+            .expect("Gateway actor exits after socket close");
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
     fn sudo_cancel_requires_exact_connection_and_profile_owner() {
         let (mut app, profile_dir) = isolated_app();
         let first_key = gateway_prompt_key(Some("gateway-a"), Some("work"), "reused-id");

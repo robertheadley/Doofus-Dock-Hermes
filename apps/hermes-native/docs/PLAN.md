@@ -2709,3 +2709,13 @@ Validation: runner syntax check and live two-client acceptance passed. The initi
 This verifies parallel UI-client ownership inside one profile, not parallel agent generation, overlapping profiles, or pending approval/clarification recovery.
 
 Next: add a headless UI-to-mock-Gateway acceptance for an incoming approval or clarification across reconnect; test overlapping model turns only after a usable provider credential is available.
+
+### Working revision 425 — app-to-mock-Gateway approval round trip (2026-11-30)
+
+Added one integrated native UI and Gateway actor regression. A loopback mock Gateway sends a server-initiated approval with a string JSON-RPC ID; the real Gateway actor routes it into the active session UI, and egui_kittest clicks the accessible “Allow once” control. The mock server confirms the resulting {"choice":"once"} response reuses the original server request ID on the same WebSocket. The fixture also answers the startup model-options read. No provider credential or prompt is used.
+
+Validation: cargo fmt --manifest-path apps/hermes-native/Cargo.toml -- --check and cargo test --locked -p hermes-native --lib --features agent-automation inbound_approval_ui_response_reaches_the_same_mock_gateway_socket pass (1/1). git diff --check passes.
+
+The fixture initially exposed two incorrect assumptions in the test harness: app approval uses the server-request response path, and the app makes a model-options read during setup. The fixture now models both protocol behaviors. This is local integrated UI/Gateway evidence, not authenticated live-Gateway, provider, packaged Windows, or approval-restoration-across-reconnect proof.
+
+Next: exercise pending approval/clarification restoration across reconnect, then return to live packaged agent workflow gates when the configured provider credential is usable.

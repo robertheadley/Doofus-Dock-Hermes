@@ -130,3 +130,5 @@ The stdio Add form now separates profile environment passthrough names from expl
 ## Live MCP agent-turn evidence (2026-11-27)
 
 One fresh Hermes Native chat used OpenRouter `deepseek/deepseek-v4.1-flash-1017`, called the local synthetic MCP tool once, and displayed the actual `MCP_PROBE_OK` result. The app reported a connected isolated Gateway, selected model, completed transcript, and no pending approval. This verifies one working model-to-MCP loop. It does not verify the native credential-save flow, OAuth, broad provider reliability, packaged Windows behavior, recovery, or source-paired acceptance. See `artifacts/agent-ui/mcp-agent-turn-20261127.json`.
+
+Approval workflow evidence update (2026-11-30): accessible approval choice now has an integrated app-to-mock-Gateway WebSocket regression. It proves the original server-request ID and supported choice are returned on the same socket. Authenticated live approval, packaged interaction, and pending approval/clarification restoration across reconnect remain unverified.
