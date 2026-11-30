@@ -5569,6 +5569,8 @@ capabilities:
       description: Parse supported MCP inputs locally, preview them safely, reject settings that the form cannot preserve, and require explicit save.
     - id: native-ui-live-mcp-stdio-add-and-connection-test
       description: Add an MCP stdio server through the native UI against an isolated live Hermes Gateway and verify connected status plus discovered tool metadata.
+    - id: same-native-ui-added-mcp-server-runtime-reload-and-tool-discovery
+      description: Reload the same UI-added server through the pinned Gateway and verify its tool appears in tools.list.
   depends_on:
   - hermes-gateway
   - dock-layout-transactions
@@ -5579,6 +5581,7 @@ capabilities:
   evidence:
   - EV-0185
   - EV-0186
+  - EV-0187
   sources:
   - type: user_requirement
     locator: Hermes DoofusDock one-to-one UI migration request (2026-11-12)

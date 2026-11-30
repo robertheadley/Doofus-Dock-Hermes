@@ -2781,3 +2781,11 @@ Used the `HermesPage` locator interface against the actual headless egui app con
 The profile-scoped Gateway was stopped, `gateway status` reported not running, and process inspection found no Gateway or fixture process for the test root. Recursive deletion of the dedicated temp root was rejected by automatic approval review, so only stopped synthetic test profile/files remain under TEMP. The evidence does not claim a same-server `mcp.reload` plus `tools.list` call after the UI save; OAuth, packaged Windows, cold restart/recovery and source-paired acceptance remain open.
 
 Validation: live native UI Save and Test actions succeeded against the actual local Gateway; MCP connection test reported one discovered tool; Gateway shutdown and process check passed; the generated 176-row scoped status view was regenerated from the source progress matrix. PAR-0263 remains partial.
+
+### Working revision 433 — Same UI-added MCP server reload and tool discovery (2026-11-30)
+
+Continued the live PAR-0263 flow against the exact disposable profile used for the HermesPage UI Add and Test receipt. The pinned local Gateway accepted the attach handshake, `reload.mcp` returned `reloaded` with no unavailable servers, and `tools.list` exposed `mcp__par0263_native_ui_live__probe_ping`. Profile ID matched the runtime description. No provider call or installed Hermes profile was involved. The Gateway was stopped afterward with zero active work and no matching Gateway/fixture process. Evidence: `apps/hermes-native/artifacts/agent-ui/mcp-live-ui-reload-tools-20261130.json` and UCM `EV-0187`.
+
+The initial harness assumed the attach receipt state would be `attached`; the valid pinned CLI state was `ready`. It failed closed before issuing RPCs, the receipt shape was inspected without displaying its ticket, and the corrected harness completed. The leftover disposable profile remains stopped under TEMP because recursive deletion had been rejected previously. OAuth, packaged Windows behavior and source-paired acceptance remain open, so PAR-0263 stays partial.
+
+Validation: same-profile runtime attach, MCP reload and tool listing passed; post-stop process/state check passed; artifact/evidence JSON and progress CSV validation plus task-state validation recorded in the execution log.

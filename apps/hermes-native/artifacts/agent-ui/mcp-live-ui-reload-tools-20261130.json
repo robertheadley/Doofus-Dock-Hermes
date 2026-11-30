@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "test_id": "PAR-0263",
+  "timestamp_utc": "2026-11-30T18:41:02Z",
+  "source_commit": "f72dfdc1a8e37e115a7778067c77946e12907b84",
+  "hermes_source": "8783054ef6cbafd86f10892241436862c1171a66",
+  "doofusdock_source": "7db517938841b55216a5f4fab669d21667cf7c48",
+  "scenario": "Issue runtime MCP reload and tool discovery after the native UI added the stdio probe server",
+  "profile_scope": "same stopped disposable TEMP Hermes profile used for the preceding native UI Add and Test receipt",
+  "rpc": {
+    "attach": "hermes gateway attach --json",
+    "handshake": [
+      "client.capabilities",
+      "runtime.describe"
+    ],
+    "reload_method": "reload.mcp",
+    "reload_status": "reloaded",
+    "reload_session_scope": "profile-level; no session_id supplied",
+    "reload_unavailable_servers": [],
+    "tools_method": "tools.list",
+    "toolsets_seen": 61,
+    "server_name": "par0263-native-ui-live",
+    "discovered_tool": "mcp__par0263_native_ui_live__probe_ping",
+    "tool_discovered": true,
+    "provider_calls": false
+  },
+  "isolation": {
+    "profile_identity_matched": true,
+    "installed_hermes_profile_touched": false,
+    "provider_api_keys_forwarded": false,
+    "gateway_stopped_after_test": true,
+    "gateway_state_after_stop": "stopped",
+    "active_agents_after_stop": 0,
+    "active_work_after_stop": null,
+    "matching_gateway_or_fixture_processes_after_stop": 0,
+    "temporary_profile_directory_removed": false
+  },
+  "result": "PASS for same-profile reload.mcp and tools.list after the native UI Add; PAR-0263 remains partial pending packaged Windows, OAuth and source-paired acceptance.",
+  "limitations": [
+    "No model/provider turn was used.",
+    "Packaged Windows behavior, OAuth, and source-paired acceptance remain open.",
+    "The inactive synthetic profile remains under TEMP; recursive deletion was previously rejected by automatic approval review."
+  ],
+  "attempt_notes": [
+    "The first attach harness treated the valid CLI state \"ready\" as unexpected and stopped before sending RPCs; inspection of the redacted receipt shape corrected the guard. The Gateway was then shut down after the successful retry."
+  ]
+}

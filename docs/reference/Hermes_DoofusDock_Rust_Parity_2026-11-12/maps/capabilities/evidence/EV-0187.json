@@ -1,0 +1,15 @@
+{
+  "uid": "EV-0187",
+  "capability_id": "ui-add-mcp-server-via-http-or-stdio",
+  "kind": "verification",
+  "outcome": "pass",
+  "date": "2026-11-30",
+  "branch": "main",
+  "commit": "f72dfdc1a8e37e115a7778067c77946e12907b84",
+  "version": "pinned-hermes-source-8783054ef6cbafd86f10892241436862c1171a66",
+  "platform": "Windows 11 x86_64",
+  "environment": "Headless local WebSocket RPC client; same disposable Hermes Gateway profile used by EV-0186; no provider/model calls.",
+  "scenario": "same-ui-added-mcp-server-runtime-reload-and-tools-list",
+  "locator": "../../../../apps/hermes-native/artifacts/agent-ui/mcp-live-ui-reload-tools-20261130.json#rpc; ../../../../apps/hermes-native/artifacts/agent-ui/mcp-live-ui-add-20261130.json#native_ui",
+  "notes": "After the native UI added par0263-native-ui-live, the profile-scoped Gateway was started headlessly and authenticated with a single-use local attach ticket. The pinned Gateway accepted client.capabilities and runtime.describe; reload.mcp returned reloaded with no unavailable servers; tools.list exposed mcp__par0263_native_ui_live__probe_ping. The attach receipt profile ID matched runtime.describe and the profile home was the exact disposable TEMP profile. No model/provider call or installed Hermes profile was used. The Gateway stopped with zero active agents/work and process inspection found no matching Gateway or fixture process. The inactive synthetic profile remains under TEMP. OAuth, packaged Windows behavior and source-paired acceptance remain open; capability status stays partial."
+}

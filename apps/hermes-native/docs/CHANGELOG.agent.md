@@ -4294,3 +4294,14 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - performance: No steady-state performance change measured; reconnect replay adds parsing for session-scoped pending requests.
 - risks: Mock Gateway contract only. Live Gateway and packaged Windows reconnect acceptance remain open.
 - follow_up: Run against a disposable pinned Hermes Gateway; then continue packaged live coding/recovery and provider acceptance.
+
+- id: hermes-par0263-live-ui-mcp-reload-tools-20261130
+- timestamp: 2026-11-30T18:41:02Z
+- what: Verified `reload.mcp` and `tools.list` against the same MCP server created through the native UI.
+- why: Close the remaining same-profile runtime check for PAR-0263 while preserving package/OAuth/source-pair gaps.
+- components: isolated Hermes Gateway, MCP profile config, UCM EV-0187, scoped progress records.
+- type: live runtime acceptance evidence.
+- validation: Gateway reload returned `reloaded`; `tools.list` returned `mcp__par0263_native_ui_live__probe_ping`; profile matched; shutdown and process scan passed.
+- performance: One reload and one read-only listing; no model/provider calls.
+- risks: Synthetic profile remains stopped under TEMP; packaged Windows and source-paired acceptance remain pending.
+- follow_up: Continue PAR-0263 packaged Windows acceptance, then OAuth and source-paired review.
