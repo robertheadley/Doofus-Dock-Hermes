@@ -1,0 +1,52 @@
+{
+  "schema": "hermes-native-portable-cold-gateway-resume/1",
+  "phase": "before_gateway_restart",
+  "outcome": "pass",
+  "observed_at": "2026-11-30T09:00:43.741Z",
+  "package": {
+    "directory_name": "HermesNative-Package-Acceptance-8005fab-20261130-022956",
+    "source_commit": "8005fab99683b628355be4c06a7319f8df3c3e85",
+    "hermes_source": "8783054ef6cbafd86f10892241436862c1171a66",
+    "doofusdock_source": "7db517938841b55216a5f4fab669d21667cf7c48",
+    "files": [
+      {
+        "path": "hermes-native.exe",
+        "length": 34604544,
+        "sha256": "519bf9287f3fe4c427e79fb457985819b8485083e30edc1f137a0fae92b1166d"
+      },
+      {
+        "path": "hermes-automation.exe",
+        "length": 43551744,
+        "sha256": "5f8b0e297e0e4df34bc2797de48244b5b227129aeb66ff2c3b60c8dfe6d3d0f9"
+      },
+      {
+        "path": "pdfium-8125.dll",
+        "length": 7586816,
+        "sha256": "4b0dec92555d69437bef0df37be630181ab3e83a6823ca264ede355a4f2ef994"
+      },
+      {
+        "path": "agent/hermes-page.mjs",
+        "length": 21233,
+        "sha256": "593430e3ddf20584dfd5cd34474792ac9e51e52f58bfd365e9177ebaf31c5618"
+      }
+    ]
+  },
+  "gateway_pid": 13912,
+  "session_id": "local-d384bc2390971bd66897867e64fe516b7ab58559a2fb6194e669c123c9fda19d",
+  "session_count": 13,
+  "transcript_message_count": 9,
+  "visible_session_rows": 13,
+  "duplicate_session_ids": [],
+  "checks": {
+    "gateway_connected": true,
+    "profile_identity_matches": true,
+    "target_session_active": true,
+    "transcript_restored": true,
+    "no_pending_submission": true,
+    "no_uncertain_submission": true,
+    "no_pending_approval": true,
+    "no_pending_clarification": true,
+    "session_rows_unique": true,
+    "prompt_not_submitted": true
+  }
+}

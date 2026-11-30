@@ -27,6 +27,14 @@ try {
 
 Node.js is validated for the client; Bun compatibility has not been release-validated. The offline UI helper is not evidence of live Gateway behavior. Full release acceptance still requires cold-launching the package and completing a provider-backed coding task.
 
+## Package-backed cold Gateway resume acceptance
+
+The agent acceptance procedure in `agent/acceptance/README.md` includes `package-cold-gateway-resume.mjs`. It launches the packaged helper with `--stdio-live-gateway` against an already-running idle Gateway in a disposable TEMP profile, verifies `PACKAGE.json` source pins and every payload hash, then selects one completed session and checks transcript restoration, profile identity, unique rows, and pending-work state. It requires `HERMES_TEST_PACKAGE`, `HERMES_TEST_PROFILE`, `HERMES_TEST_SCRIPTS`, `HERMES_TEST_SESSION_ID`, and `HERMES_TEST_PHASE`. It never starts/stops the Gateway, submits a prompt, or calls a model. The runner atomically records a receipt under `artifacts/agent-ui/`; its bounded path/provenance self-check is `node --test apps/hermes-native/agent/acceptance/package-cold-gateway-resume.test.mjs`.
+
+### 2026-11-30 candidate package acceptance
+
+Package source commit `8005fab99683b628355be4c06a7319f8df3c3e85` uses Hermes snapshot `8783054ef6cbafd86f10892241436862c1171a66` and DoofusDock `7db517938841b55216a5f4fab669d21667cf7c48`. Its offline package smoke navigated all 11 supported routes/tabs. The new package-backed cold-resume runner then passed both phases for the same 9-message session: 13 visible rows with unique IDs, correct profile identity, no pending or uncertain submission, and no approval or clarification in flight. The Gateway restart was limited to the dedicated TEMP test profile and was stopped after the checks. No prompt or model call was made. See `artifacts/agent-ui/portable-package-ui-smoke-8005fab9-2026-11-30T08-39-05-134Z.json` and the before/after `portable-cold-gateway-resume-*.json` receipts.
+
 
 ## Verification record
 

@@ -6074,3 +6074,29 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **Performance:** Hosted run completed in 1m37s; no runtime performance benchmark.
 - **Risks:** This proves current pin consistency, not a refresh run or live Hermes Gateway/provider acceptance on the candidate.
 - **Follow-up:** Continue the primary Hermes agent-workflow acceptance gaps and monitor for an upstream DoofusDock revision change.
+
+## Portable package cold Gateway resume runner — 2026-11-30
+
+- **id:** portable-package-cold-resume-runner-20261130
+- **timestamp:** 2026-11-30T08:51:16Z
+- **what:** Added a headless runner that opens a completed local session through the packaged Hermes automation binary after a Gateway cold restart. Added package/profile validation helpers, three bounded self-checks, and exact invocation guidance.
+- **why:** Make package-backed session restoration repeatable without prompt submission or model calls.
+- **components:** `apps/hermes-native/agent/acceptance/package-cold-gateway-resume.mjs`, `package-cold-gateway-resume-core.mjs`, `package-cold-gateway-resume.test.mjs`, acceptance README, Windows packaging docs.
+- **type:** acceptance harness and documentation
+- **validation:** Node syntax checks passed; `node --test apps/hermes-native/agent/acceptance/package-cold-gateway-resume.test.mjs` passed all 3 checks for package hashes/path, profile ownership/path, and rejection cases.
+- **performance:** bounded file hashing and UI waits (60s connect, 30s session restore); no benchmark requested or run.
+- **risks:** Live package/Gateway resume remains unverified; execution requires a prepared TEMP profile with an already-running, idle Gateway.
+- **follow_up:** Run before/after phases only when the disposable Gateway is already available under the explicit operator-controlled cold-restart procedure.
+
+## Current-package cold Gateway resume verified — 2026-11-30
+
+- **id:** portable-package-cold-resume-evidence-and-capability-status-20261130
+- **timestamp:** 2026-11-30T09:25:00Z
+- **what:** Ran the portable cold-resume harness against the 8005fab Windows package before and after restarting only the disposable TEMP Gateway. Regenerated the DoofusDock status snapshot from pinned source 7db to include all 14 mapped capabilities and updated the Capabilities view to list partial as well as deferred Hermes runtime support. Reconciled stale integration documentation.
+- **why:** Validate session restoration in the exact portable package and make integration state align with the complete capability crosswalk.
+- **components:** package acceptance runner and receipts; Capabilities UI and test; DoofusDock status snapshot and README; package documentation; Hermes backlog; execution/change journals.
+- **type:** package acceptance and integration visibility
+- **validation:** Both package cold-resume phases passed for the same 9-message session: 13 unique rows, matching profile identity, transcript restored, no pending/uncertain submission or pending approval/clarification. The offline package smoke covered 11 routes/tabs. Package pin/hash checks passed in each phase. DoofusDock status generation confirmed 14 capabilities, pin 7db, and zero vendor mismatches.
+- **performance:** No benchmark run; cold-resume interactions completed in under six seconds per phase.
+- **risks:** This does not verify a visible desktop launch or provider-backed tool turn in the package. The one failed attempt used a completed session ID from a different fixture profile and is retained as a failed receipt; no prompt or model call occurred. Task-ledger update attempts with reused request IDs/evidence syntax failed without changing state and were then reconciled with unique request IDs.
+- **follow_up:** Continue current agent-workflow acceptance gaps: provider-backed package tool execution, live approval/clarification recovery, and Skills/plugin/MCP live flows. Keep DoofusDock upgrades pinned and isolated.

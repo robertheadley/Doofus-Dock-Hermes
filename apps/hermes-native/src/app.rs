@@ -407,6 +407,33 @@ fn doofusdock_integration_content(ui: &mut Ui) {
                 }
             });
     }
+
+    let partial = snapshot
+        .capabilities
+        .iter()
+        .filter(|capability| capability.hermes_runtime_state == "partial")
+        .collect::<Vec<_>>();
+    ui.add_space(8.0);
+    ui.heading(format!("Partial in Hermes · {}", partial.len()));
+    if partial.is_empty() {
+        ui.label("No partial capabilities in the committed crosswalk.");
+    } else {
+        egui::ScrollArea::vertical()
+            .max_height(260.0)
+            .show(ui, |ui| {
+                for capability in partial {
+                    ui.push_id(&capability.id, |ui| {
+                        ui.label(RichText::new(&capability.name).strong().color(TEXT));
+                        ui.label(
+                            RichText::new(&capability.id)
+                                .monospace()
+                                .size(MICRO_TEXT_SIZE)
+                                .color(MUTED),
+                        );
+                    });
+                }
+            });
+    }
 }
 
 fn format_capability_state_counts(counts: &BTreeMap<&str, usize>) -> String {
@@ -53045,7 +53072,7 @@ mod tests {
     }
 
     #[test]
-    fn doofusdock_integration_tab_renders_committed_snapshot_and_deferred_capabilities() {
+    fn doofusdock_integration_tab_renders_committed_snapshot_and_capability_states() {
         let (mut app, profile) = isolated_app();
         app.navigate_path("/capabilities?tab=doofusdock")
             .expect("query restores the integration tab");
@@ -53065,6 +53092,8 @@ mod tests {
             "Validation file · apps/hermes-native/docs/integration/doofusdock-validation.json",
             "Deferred in Hermes · 6",
             "UCM-derived generative UI component catalog",
+            "Partial in Hermes · 8",
+            "A2UI v1 protocol parsing and validated surface state",
         ] {
             assert!(
                 harness.query_by_label(label).is_some(),

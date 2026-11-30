@@ -98,6 +98,29 @@ Remove-Item Env:HERMES_PACKAGE_DIR
 
 Build the package first with `apps/hermes-native/tools/package-windows-portable.ps1 -OutputDirectory $env:HERMES_PACKAGE_DIR`. This verifies packaged offline UI navigation only. It does not verify Gateway attachment, provider calls, prompt approval/recovery, or physical display behavior.
 
+## Portable package cold Gateway resume
+
+`package-cold-gateway-resume.mjs` launches the package's own `hermes-automation.exe` with `--stdio-live-gateway` and resumes one already completed local session. It verifies that the package is a direct child of `%TEMP%` named `HermesNative-Package-Acceptance-*`, its manifest matches the checked-out Hermes commit and DoofusDock Cargo pin, and every declared payload matches its length and SHA-256. It also requires an idle Gateway already running under the exact disposable `%TEMP%\HermesNative-Delivery-Test-*\gateway-profile` profile, with the sibling `project` directory present. The script checks duplicate row IDs, the exact active session, restored transcript, profile identity, and pending/uncertain work. It never submits a prompt or calls a model, and it does not start or stop the Gateway.
+
+First build the package into a fresh temp directory. Prepare the disposable profile/session separately and ensure its Gateway is already running and idle before invoking the runner. For each phase, set the required environment variables and run from the repository root:
+
+```powershell
+$env:HERMES_TEST_PACKAGE = "$env:TEMP\HermesNative-Package-Acceptance-<source-commit>-<timestamp>"
+$env:HERMES_TEST_PROFILE = "$env:TEMP\HermesNative-Delivery-Test-<date>\gateway-profile"
+$env:HERMES_TEST_SCRIPTS = "$env:TEMP\hermes-native-pinned-test-venv\Scripts"
+$env:HERMES_TEST_SESSION_ID = "local-<64-hex-completed-session-id>"
+$env:HERMES_TEST_PHASE = "before_gateway_restart"
+node apps/hermes-native/agent/acceptance/package-cold-gateway-resume.mjs
+```
+
+After an operator-controlled cold restart of only that disposable profile's Gateway, run the same command with `$env:HERMES_TEST_PHASE = "after_gateway_restart"`. Before either invocation, the profile's `gateway_state.json` must report `running`, the matching `hermes_home`, a live recorded process, and `active_agents = 0`. The runner writes a unique atomic JSON receipt under `apps/hermes-native/artifacts/agent-ui/`, including package source refs and verified payload hashes; errors in receipts are redacted. The bounded validator self-checks run with:
+
+```powershell
+node --test apps/hermes-native/agent/acceptance/package-cold-gateway-resume.test.mjs
+```
+
+This verifies package-backed session restoration across the supplied before/after phases. It does not perform the Gateway restart, call a provider, or establish visible-display behavior.
+
 ### Native approval round-trip fixture
 
 cargo test --locked -p hermes-native --lib --features agent-automation inbound_approval_ui_response_reaches_the_same_mock_gateway_socket drives a server-initiated approval from a local mock Gateway through the native egui UI. The test clicks the accessible Allow once control and confirms that the supported choice and original JSON-RPC request ID return on the same WebSocket. It also answers the app's model-options setup request. This uses no provider/model call and is not live Gateway, packaged-app, or reconnect-restoration acceptance.

@@ -202,16 +202,33 @@
       "framework_state": "integrated_and_contract_tested",
       "hermes_evidence": [
         "apps/hermes-native/vendor/doofusdock-core/src/a2ui/stream.rs",
-        "apps/hermes-native/src/a2ui.rs"
+        "apps/hermes-native/src/app.rs"
       ],
-      "hermes_evidence_exists": false,
-      "hermes_runtime_state": "deferred",
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "partial",
       "id": "a2ui-incremental-stream-parser",
       "name": "Bounded incremental A2UI stream parser",
-      "notes": "The pinned framework now provides a bounded incremental A2UI JSONL parser. Hermes currently renders validated newline-terminated events through its existing adapter; direct adoption and comparative stream acceptance remain deferred.",
+      "notes": "Hermes now uses the pinned DoofusDock incremental parser directly for complete JSONL records, finalizes at fence close, preserves its 256 KiB transcript limit and read-only adapter boundary, and resets on transcript rewrites. Focused tests pass 11/11; live Gateway, packaged and interactive surface acceptance remain open.",
       "upstream_available": true,
       "upstream_sources": [
         "crates/doofusdock-core/src/a2ui/stream.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated_and_contract_tested",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-core/src/ucm_discovery.rs",
+        "apps/hermes-native/vendor/doofusdock-render-egui/src/compiled_theme/resources.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "deferred",
+      "id": "animated-material-slot-reuse",
+      "name": "In-place animated material texture slot reuse",
+      "notes": "Introduced in DoofusDock 7db5179 as render.theme.animated_slot_reuse. The capability is present in vendored UCM discovery and renderer source and passed framework package/workspace checks; Hermes has not connected animated material slot updates to its theme or conversation surfaces.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-core/src/ucm_discovery.rs",
+        "crates/doofusdock-render-egui/src/compiled_theme/resources.rs"
       ]
     }
   ],
