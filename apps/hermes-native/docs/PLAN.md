@@ -2743,3 +2743,11 @@ The package-level native UI acceptance now passes against package commit `2dd10f
 Validation: remote pin check passes against current upstream; DoofusDock sync unit tests and acceptance harness syntax/compile checks pass; package approval/clarification round-trip passes; hosted manual sync workflow passes. Release-tag event execution, physical native window behavior, authenticated live Gateway and provider-backed model/tool turn remain open.
 
 Next: publish to `main`, inspect the triggered push workflow receipt, then continue the package-backed agent workflow and keep new DoofusDock runtime capabilities gated behind Hermes-specific behavior and authorization work.
+
+### Working revision 428 — hosted main-push checkpoint verified (2026-11-30)
+
+Published revision `aaae187c8c69a4b808d3efeba757e8622925f172` directly to `main`. The push triggered hosted workflow run `46449991202`, which completed successfully in 2m2s. The private DoofusDock checkout, pin/vendor/lock audit, no-update status refresh, UCM/public-API comparison, URNE projection comparison, and DoofusDock sync tests all passed. The receipt reports `result=no_update` with both available and consumed DoofusDock revision `7db517938841b55216a5f4fab669d21667cf7c48`. Update-only formatting, Clippy, workspace/vendor contract suites, and promotion correctly skipped because no upstream update was available. The workflow trigger and hosted execution validate its YAML/action syntax and main-push path. The new `v*` release-tag path remains unobserved.
+
+The package acceptance receipt remains `apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-11-30T14-48-44.449Z.json`; it proves a disposable packaged UI session resume, approval choice and clarification lock round-trip through a mock Gateway, with no installed profile or provider call.
+
+Next: retain main as current, observe a release-tag workflow only when a real version tag is created, and continue the active agent-feature acceptance work.

@@ -577,7 +577,8 @@ Existing native code and headless regressions already cover profile routing, ret
 - [x] Add deterministic status/capability crosswalk and unit-tested revision/vendor audit plus fail-closed three-way update preparation.
 - [x] Add headless scheduled/manual CI that validates an isolated candidate and promotes it to `main` only after every check passes.
 - [x] Execute a hosted manual CI run: run `46377848744` passed its upstream pin, vendor, lockfile, UCM/API, and URNE checks with `result=no_update`.
-- [ ] Verify the newly added every-main-push and `v*` release-tag triggers in GitHub; release-tag validation must not promote changes.
+- [x] Verify the first every-main-push run: hosted run `46449991202` completed successfully, passed pin/vendor/lock audit, UCM/public API comparison, URNE comparison, and sync tests; update-only build/test steps skipped because the upstream pin was current.
+- [ ] Verify the `v*` release-tag trigger in GitHub; confirm release validation cannot promote changes.
 - [ ] Integrate A2UI v1 surfaces into Hermes assistant message streaming with structural validation, session/message/surface ownership, restoration, and Dock detachment.
   - [x] Initial transcript slice: complete assistant `a2ui` / `a2ui-jsonl` fences are bounded to 256 KiB, validated by the pinned DoofusDock catalog/adapter, hidden from prose rendering, rendered inline, and cached by profile/session plus message index. Transcript content remains the restoration source; incomplete fences stay visible. Focused tests pass 4/4.
   - [x] Stream valid, newline-terminated A2UI events into the inline surface before the assistant closes its fence; keep the open protocol text visible, defer incomplete JSON fragments, and preserve the disabled-control boundary. Focused tests pass 7/7.

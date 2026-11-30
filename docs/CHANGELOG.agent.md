@@ -6168,3 +6168,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: No runtime performance change or benchmark.
 - risks: No local YAML parser was available; the post-push GitHub Actions run must validate workflow syntax and main-push behavior. Release-tag event, live authenticated Gateway, provider-backed model/tool turn and full product acceptance remain open.
 - follow_up: Publish to main, verify the push-triggered workflow receipt, then continue package-backed agent workflow and A2UI/runtime acceptance.
+## Hosted DoofusDock main-push checkpoint — 2026-11-30T15:32:16Z
+
+- id: continuous-doofusdock-main-push-20261130
+- timestamp: 2026-11-30T15:32:16Z
+- what: Published the startup pin check and continuous integration policy to main and verified the new main-push workflow trigger using its hosted artifact.
+- why: Confirm the framework integration runs at a safe development checkpoint and exposes an auditable result.
+- components: .github/workflows/doofusdock-integration.yml; apps/hermes-native/tools/doofusdock_sync.py; integration docs and capability snapshot; package approval/clarification receipt.
+- type: Hosted integration workflow validation and publication.
+- validation: Commit aaae187c8c69a4b808d3efeba757e8622925f172 is present on origin/main. GitHub run 46449991202 completed success; pin/vendor/lock, UCM/public API, URNE and sync tests passed. Its receipt says no_update at pin 7db517938841b55216a5f4fab669d21667cf7c48. Full update-only Rust and vendor suites were skipped as configured.
+- performance: Workflow completed in 2m2s; no application runtime performance change.
+- risks: Release-tag path has not had its first hosted run; this run was not an upstream framework update, so it does not validate candidate promotion.
+- follow_up: Verify v* tag workflow on an actual release tag; continue app workflow acceptance.
