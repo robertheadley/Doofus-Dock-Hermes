@@ -2719,3 +2719,15 @@ Validation: cargo fmt --manifest-path apps/hermes-native/Cargo.toml -- --check a
 The fixture initially exposed two incorrect assumptions in the test harness: app approval uses the server-request response path, and the app makes a model-options read during setup. The fixture now models both protocol behaviors. This is local integrated UI/Gateway evidence, not authenticated live-Gateway, provider, packaged Windows, or approval-restoration-across-reconnect proof.
 
 Next: exercise pending approval/clarification restoration across reconnect, then return to live packaged agent workflow gates when the configured provider credential is usable.
+
+### Working revision 426 — pending approval and clarification replay (2026-11-30)
+
+Hermes Native now consumes the pinned Gateway's per-session open_requests returned by an accepted session.events.since replay. It checks the replay epoch/snapshot result first, scopes each request to the cursor's session, fills a missing profile with the captured owner, and marks the event as replayed. Ordinary live server requests remain explicitly non-replayed.
+
+The app uses that replay marker to refresh a matching approval or batch-clarification card after reconnect. It binds the current server request ID, clears the prior outcome-unknown/pending state only after Hermes re-delivers the still-open request, preserves clarification selections/drafts, and sends no answer automatically. The user must take a fresh accessible UI action; approval uses the reissued server-request ID and clarification starts explicit ordered clarify.lock calls.
+
+Validation: the existing Gateway reconnect integration now verifies both approval and clarification appear in open_requests after the test drops and re-establishes its mock WebSocket. App regressions verify unknown approval and clarification become actionable only after replay, no command is sent by replay itself, and a fresh user action targets the current request/profile. Focused tests pass 3/3; cargo test --workspace --all-targets --features agent-automation --locked passes 859 tests (839 library, 17 automation, 3 launcher); rustfmt, diff check and task-state validation pass.
+
+This matches the pinned Desktop JSON-RPC replay contract and is still local mock-Gateway evidence. Authenticated live Gateway, packaged Windows approval recovery, in-flight model turn recovery, and broader provider acceptance remain open.
+
+Next: run the pending-prompt replay acceptance against the disposable pinned Hermes Gateway if the environment exposes the required replay API; otherwise continue the package-backed live coding/recovery gate with a valid provider credential.

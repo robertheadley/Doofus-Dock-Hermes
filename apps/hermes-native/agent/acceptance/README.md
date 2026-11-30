@@ -101,3 +101,15 @@ Build the package first with `apps/hermes-native/tools/package-windows-portable.
 ### Native approval round-trip fixture
 
 cargo test --locked -p hermes-native --lib --features agent-automation inbound_approval_ui_response_reaches_the_same_mock_gateway_socket drives a server-initiated approval from a local mock Gateway through the native egui UI. The test clicks the accessible Allow once control and confirms that the supported choice and original JSON-RPC request ID return on the same WebSocket. It also answers the app's model-options setup request. This uses no provider/model call and is not live Gateway, packaged-app, or reconnect-restoration acceptance.
+
+### Pending approval and clarification replay
+
+The Gateway reconnect test replays a session.events.since response containing both approval and clarification open_requests and checks that the reconnect actor emits both with the replay marker, captured profile, and correct session scope. The app tests verify these prompts become actionable after replay without resending the old response; a fresh accessible action targets the current request. Run these individually:
+
+```powershell
+cargo test --locked -p hermes-native --lib --features agent-automation reconnect_replays_only_read_events_and_never_resubmits_an_unknown_prompt
+cargo test --locked -p hermes-native --lib --features agent-automation replayed_approval_reconciles_unknown_and_uses_only_the_replayed_request
+cargo test --locked -p hermes-native --lib --features agent-automation replayed_clarify_restores_answers_without_replaying_the_old_response
+```
+
+This is mock Gateway evidence; live and packaged recovery remain unverified.

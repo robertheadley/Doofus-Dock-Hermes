@@ -6027,3 +6027,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: No runtime performance change or benchmark.
 - risks: Mock loopback fixture only; no provider call, authenticated live Gateway, packaged app, or in-flight reconnect restoration.
 - follow_up: Test pending approval/clarification restoration through reconnect.
+
+## Native pending approval and clarification replay — 2026-11-30T03:26:15Z
+
+- id: hermes-native-pending-prompt-replay-20261130
+- timestamp: 2026-11-30T03:26:15Z
+- what: Deliver per-session open_requests from validated Gateway event replay and restore owner-scoped approval/clarification UI prompts without resending the old answer.
+- why: Preserve useful agent work across reconnect while keeping uncertain writes fail-closed until Hermes confirms that the request remains open.
+- components: apps/hermes-native/src/gateway.rs; apps/hermes-native/src/app.rs; native workflow docs.
+- type: reconnect recovery implementation and regression evidence.
+- validation: Gateway reconnect fixture + approval recovery UI test + clarification recovery UI test pass 3/3; locked workspace 859/859; rustfmt, diff and task validation pass.
+- performance: No steady-state performance change measured; reconnect replay adds parsing for session-scoped pending requests.
+- risks: Mock Gateway contract only. Live Gateway and packaged Windows reconnect acceptance remain open.
+- follow_up: Run against a disposable pinned Hermes Gateway; then continue packaged live coding/recovery and provider acceptance.

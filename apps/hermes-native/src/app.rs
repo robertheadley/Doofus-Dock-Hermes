@@ -24667,6 +24667,39 @@ fn render_message() -> &'static str {
         params: serde_json::Value,
         connection_id: Option<String>,
     ) {
+        self.handle_server_request_with_replay(
+            server_request_id,
+            method,
+            params,
+            connection_id,
+            false,
+        );
+    }
+
+    fn handle_replayed_server_request_from_connection(
+        &mut self,
+        server_request_id: String,
+        method: String,
+        params: serde_json::Value,
+        connection_id: Option<String>,
+    ) {
+        self.handle_server_request_with_replay(
+            server_request_id,
+            method,
+            params,
+            connection_id,
+            true,
+        );
+    }
+
+    fn handle_server_request_with_replay(
+        &mut self,
+        server_request_id: String,
+        method: String,
+        params: serde_json::Value,
+        connection_id: Option<String>,
+        replayed: bool,
+    ) {
         if connection_id
             .as_deref()
             .is_some_and(|owner| self.gateway_connection_id.as_deref() != Some(owner))
@@ -24682,7 +24715,7 @@ fn render_message() -> &'static str {
                     .map(|endpoint| endpoint.profile_id.as_str())
             });
         if method == "clarify" {
-            self.handle_batch_clarify_request(server_request_id, params, connection_id);
+            self.handle_batch_clarify_request(server_request_id, params, connection_id, replayed);
             return;
         }
         if method == "sudo" {
@@ -24766,7 +24799,30 @@ fn render_message() -> &'static str {
             return;
         }
         let prompt_key = gateway_prompt_key(connection_id.as_deref(), request_profile, &prompt_id);
-        if self.approval_prompts.contains_key(&prompt_key) {
+        if let Some(prompt) = self.approval_prompts.get_mut(&prompt_key) {
+            if replayed {
+                prompt.session_id = session_id.to_owned();
+                prompt.profile = request_profile.map(str::to_owned);
+                prompt.connection_id = connection_id;
+                prompt.execution_generation = 0;
+                prompt.prompt_id = prompt_id;
+                prompt.server_request_id = Some(server_request_id);
+                prompt.command = params
+                    .get("command")
+                    .and_then(|value| value.as_str())
+                    .unwrap_or_default()
+                    .to_owned();
+                prompt.description = params
+                    .get("description")
+                    .and_then(|value| value.as_str())
+                    .unwrap_or("dangerous command")
+                    .to_owned();
+                prompt.choices = choices;
+                prompt.response_pending = None;
+                prompt.response_unknown = false;
+                self.status = "A pending tool approval was restored after reconnect".into();
+                return;
+            }
             self.reject_server_request(
                 server_request_id,
                 request_profile.map(str::to_owned),
@@ -25319,6 +25375,7 @@ fn render_message() -> &'static str {
         server_request_id: String,
         params: serde_json::Value,
         connection_id: Option<String>,
+        replayed: bool,
     ) {
         let request_profile = params
             .get("profile")
@@ -25472,7 +25529,30 @@ fn render_message() -> &'static str {
             request_profile,
             &server_request_id,
         );
-        if self.batch_clarify_prompts.contains_key(&prompt_key) {
+        if let Some(prompt) = self.batch_clarify_prompts.get_mut(&prompt_key) {
+            if replayed {
+                for question in &mut questions {
+                    if let Some(previous) = prompt
+                        .questions
+                        .iter()
+                        .find(|previous| previous.qid == question.qid)
+                    {
+                        question.selected = previous.selected.clone();
+                        question.draft = previous.draft.clone();
+                    }
+                }
+                prompt.session_id = session_id.to_owned();
+                prompt.profile = request_profile.map(str::to_owned);
+                prompt.connection_id = connection_id;
+                prompt.server_request_id = server_request_id;
+                prompt.questions = questions;
+                prompt.response_pending = false;
+                prompt.response_unknown = false;
+                prompt.pending_locks.clear();
+                prompt.lock_in_flight = None;
+                self.status = "Pending Hermes questions were restored after reconnect".into();
+                return;
+            }
             self.reject_server_request(
                 server_request_id,
                 request_profile.map(str::to_owned),
@@ -37959,8 +38039,25 @@ fn render_message() -> &'static str {
                     id,
                     method,
                     params,
+                    replayed,
                     connection_id,
-                } => self.handle_server_request_from_connection(id, method, params, connection_id),
+                } => {
+                    if replayed {
+                        self.handle_replayed_server_request_from_connection(
+                            id,
+                            method,
+                            params,
+                            connection_id,
+                        )
+                    } else {
+                        self.handle_server_request_from_connection(
+                            id,
+                            method,
+                            params,
+                            connection_id,
+                        )
+                    }
+                }
                 GatewayEvent::ServerRequestAnswered {
                     id,
                     result,
@@ -68838,6 +68935,167 @@ mod tests {
             );
         }
         drop(harness);
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn replayed_approval_reconciles_unknown_and_uses_only_the_replayed_request() {
+        let (mut app, profile_dir) = isolated_app();
+        app.gateway_connected = true;
+        app.route = AppRoute::Session("stored-session".into());
+        app.active_runtime_session_id = Some("runtime-session".into());
+        app.active_session_profile = Some("work".into());
+        app.gateway_connection_id = Some("gateway-a".into());
+        let params = json!({
+            "session_id":"runtime-session",
+            "profile":"work",
+            "request_id":"approval-stable",
+            "command":"run tests",
+            "choices":["once","deny"]
+        });
+        app.handle_server_request_from_connection(
+            "approval-wire-before-drop".into(),
+            "approval".into(),
+            params.clone(),
+            Some("gateway-a".into()),
+        );
+        let prompt = app
+            .approval_prompts
+            .get_mut(&gateway_prompt_key(
+                Some("gateway-a"),
+                Some("work"),
+                "approval-stable",
+            ))
+            .expect("initial approval prompt");
+        prompt.response_pending = Some(("approval-wire-before-drop".into(), "once".into()));
+        app.handle_server_request_answered_from_connection(
+            "approval-wire-before-drop".into(),
+            Err("Gateway socket closed before the response was confirmed".into()),
+            Some("work".into()),
+            Some("gateway-a".into()),
+        );
+        assert!(
+            app.approval_prompts
+                [&gateway_prompt_key(Some("gateway-a"), Some("work"), "approval-stable")]
+                .response_unknown
+        );
+
+        let (gateway, commands, _events) = GatewayDiscovery::for_test_session_create_and_submit();
+        app.gateway_discovery = Some(gateway);
+        app.handle_replayed_server_request_from_connection(
+            "approval-wire-after-reconnect".into(),
+            "approval".into(),
+            params,
+            Some("gateway-a".into()),
+        );
+        let prompt = &app.approval_prompts
+            [&gateway_prompt_key(Some("gateway-a"), Some("work"), "approval-stable")];
+        assert_eq!(
+            prompt.server_request_id.as_deref(),
+            Some("approval-wire-after-reconnect")
+        );
+        assert!(!prompt.response_unknown);
+        assert!(prompt.response_pending.is_none());
+        assert!(
+            commands.try_recv().is_err(),
+            "replay itself sends no decision"
+        );
+
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1440.0, 4000.0))
+            .build_ui(|ui| app.draw(ui));
+        harness
+            .get_by_label("Allow once approval approval-stable")
+            .click();
+        harness.run();
+        drop(harness);
+        assert_eq!(
+            commands
+                .recv_timeout(Duration::from_secs(1))
+                .expect("the explicit post-replay click sends one decision"),
+            TestGatewayCommand::RespondServerRequest {
+                id: "approval-wire-after-reconnect".into(),
+                profile: Some("work".into()),
+                response: Ok(json!({"choice":"once"})),
+            }
+        );
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn replayed_clarify_restores_answers_without_replaying_the_old_response() {
+        let (mut app, profile_dir) = isolated_app();
+        app.gateway_connected = true;
+        app.route = AppRoute::Session("stored-session".into());
+        app.active_runtime_session_id = Some("runtime-session".into());
+        app.active_session_profile = Some("work".into());
+        app.gateway_connection_id = Some("gateway-a".into());
+        let prompt_key =
+            gateway_prompt_key(Some("gateway-a"), Some("work"), "clarify-wire-pending");
+        let params = json!({
+            "session_id":"runtime-session",
+            "profile":"work",
+            "questions":[{"qid":"q1","question":"Continue?","choices":["yes","no"]}]
+        });
+        app.handle_server_request_from_connection(
+            "clarify-wire-pending".into(),
+            "clarify".into(),
+            params.clone(),
+            Some("gateway-a".into()),
+        );
+        let prompt = app
+            .batch_clarify_prompts
+            .get_mut(&prompt_key)
+            .expect("clarification prompt");
+        prompt.questions[0].selected = vec!["yes".into()];
+        prompt.response_pending = true;
+        app.handle_server_request_answered_from_connection(
+            "clarify-wire-pending".into(),
+            Err("Gateway socket closed before the response was confirmed".into()),
+            Some("work".into()),
+            Some("gateway-a".into()),
+        );
+        assert!(app.batch_clarify_prompts[&prompt_key].response_unknown);
+
+        let (gateway, commands, _events) = GatewayDiscovery::for_test_session_create_and_submit();
+        app.gateway_discovery = Some(gateway);
+        app.handle_replayed_server_request_from_connection(
+            "clarify-wire-pending".into(),
+            "clarify".into(),
+            params,
+            Some("gateway-a".into()),
+        );
+        let prompt = &app.batch_clarify_prompts[&prompt_key];
+        assert!(!prompt.response_unknown);
+        assert!(!prompt.response_pending);
+        assert_eq!(prompt.questions[0].selected, ["yes"]);
+        assert!(commands.try_recv().is_err(), "replay sends no old response");
+
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1440.0, 4000.0))
+            .build_ui(|ui| app.draw(ui));
+        harness
+            .get_by_label("Confirm and continue clarify answers clarify-wire-pending")
+            .click();
+        harness.run();
+        drop(harness);
+        assert!(matches!(
+            commands
+                .recv_timeout(Duration::from_secs(1))
+                .expect("the explicit post-replay click queues the first answer"),
+            TestGatewayCommand::LockClarify {
+                clarify_request_id,
+                question_id,
+                profile: Some(profile),
+                answer: Some(answer),
+                ..
+            } if clarify_request_id == "clarify-wire-pending"
+                && question_id == "q1"
+                && profile == "work"
+                && answer == "yes"
+        ));
         drop(app);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
     }

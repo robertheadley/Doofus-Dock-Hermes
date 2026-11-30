@@ -2350,6 +2350,7 @@ pub enum GatewayEvent {
         id: String,
         method: String,
         params: serde_json::Value,
+        replayed: bool,
         connection_id: Option<String>,
     },
     ServerRequestAnswered {
@@ -8161,6 +8162,40 @@ fn replay_gateway_events(
         {
             continue;
         }
+
+        if let Some(open_requests) = reply
+            .get("open_requests")
+            .and_then(serde_json::Value::as_array)
+        {
+            for request in open_requests {
+                let Some((id, method, mut params)) = server_request_parts(request) else {
+                    continue;
+                };
+                if params.get("session_id").and_then(serde_json::Value::as_str)
+                    != Some(session_id.as_str())
+                {
+                    continue;
+                }
+                if let Some(object) = params.as_object_mut() {
+                    object
+                        .entry("profile")
+                        .or_insert_with(|| serde_json::json!(cursor_profile));
+                }
+                if events
+                    .send(GatewayEvent::ServerRequestReceived {
+                        id,
+                        method,
+                        params,
+                        replayed: true,
+                        connection_id: None,
+                    })
+                    .is_err()
+                {
+                    return;
+                }
+            }
+        }
+
         let Some(replayed) = reply.get("events").and_then(serde_json::Value::as_array) else {
             continue;
         };
@@ -10998,6 +11033,7 @@ fn gateway_actor_with_replay(
                                 id,
                                 method,
                                 params,
+                                replayed: false,
                                 connection_id: None,
                             });
                         } else if let Some(response) = unhandled_server_request_response(&frame) {
@@ -22099,7 +22135,7 @@ mod tests {
             request_sender
                 .send(replay.clone())
                 .expect("capture replay request");
-            socket.send(Message::Text(serde_json::json!({"jsonrpc":"2.0","id":replay["id"],"result":{"events":[{"type":"tool.start","session_id":"runtime-1","seq":3,"replay_epoch":"epoch-1","payload":{"tool_name":"read_file"}},{"type":"message.delta","session_id":"wrong-session","seq":4,"replay_epoch":"epoch-1","payload":{"text":"must be rejected"}}],"latest_seq":4,"replay_epoch":"epoch-1","snapshot_required":false}}).to_string().into())).expect("send replay response");
+            socket.send(Message::Text(serde_json::json!({"jsonrpc":"2.0","id":replay["id"],"result":{"events":[{"type":"tool.start","session_id":"runtime-1","seq":3,"replay_epoch":"epoch-1","payload":{"tool_name":"read_file"}},{"type":"message.delta","session_id":"wrong-session","seq":4,"replay_epoch":"epoch-1","payload":{"text":"must be rejected"}}],"open_requests":[{"id":"approval-replay-wire","method":"approval","params":{"session_id":"runtime-1","request_id":"approval-replay","choices":["once","deny"]}},{"id":"clarify-replay-wire","method":"clarify","params":{"session_id":"runtime-1","questions":[{"qid":"q1","question":"Choose","choices":["yes","no"]}]}}],"latest_seq":4,"replay_epoch":"epoch-1","snapshot_required":false}}).to_string().into())).expect("send replay response");
             socket.send(Message::Text(serde_json::json!({"jsonrpc":"2.0","method":"event","params":{"type":"tool.complete","session_id":"runtime-1","profile":"profile-a","seq":5,"replay_epoch":"epoch-1","payload":{"tool_name":"read_file","result":"done"}}}).to_string().into())).expect("send post-reconnect event");
             let deadline = Instant::now() + Duration::from_secs(2);
             while Instant::now() < deadline {
@@ -22215,21 +22251,53 @@ mod tests {
         assert!(saw_disconnect, "dropped WebSocket should reach the app");
 
         let deadline = Instant::now() + Duration::from_secs(5);
+        let mut replayed_requests = Vec::new();
         while Instant::now() < deadline && !sequences.contains(&5) {
-            if let Some(GatewayEvent::ServerEvent { event, .. }) = discovery.poll_event() {
-                if let Some(seq) = event.get("seq").and_then(serde_json::Value::as_u64) {
-                    if seq == 3 {
-                        replayed_profile = event
-                            .get("profile")
-                            .and_then(serde_json::Value::as_str)
-                            .map(str::to_owned);
+            if let Some(event) = discovery.poll_event() {
+                match event {
+                    GatewayEvent::ServerEvent { event, .. } => {
+                        if let Some(seq) = event.get("seq").and_then(serde_json::Value::as_u64) {
+                            if seq == 3 {
+                                replayed_profile = event
+                                    .get("profile")
+                                    .and_then(serde_json::Value::as_str)
+                                    .map(str::to_owned);
+                            }
+                            sequences.push(seq);
+                        }
                     }
-                    sequences.push(seq);
+                    GatewayEvent::ServerRequestReceived {
+                        id,
+                        method,
+                        params,
+                        replayed,
+                        connection_id,
+                    } => {
+                        replayed_requests.push((id, method, params, replayed, connection_id));
+                    }
+                    _ => {}
                 }
             }
             thread::sleep(Duration::from_millis(2));
         }
         assert_eq!(replayed_profile.as_deref(), Some("profile-a"));
+        assert_eq!(replayed_requests.len(), 2);
+        assert!(replayed_requests.iter().all(|request| request.3));
+        assert!(replayed_requests.iter().all(|request| {
+            request.2["session_id"] == "runtime-1"
+                && request.2["profile"] == "profile-a"
+                && request.4.as_deref() == Some("connection-a")
+        }));
+        assert!(replayed_requests.iter().any(|(id, method, params, _, _)| {
+            id == "approval-replay-wire"
+                && method == "approval"
+                && params["request_id"] == "approval-replay"
+        }));
+        assert!(replayed_requests.iter().any(|(id, method, params, _, _)| {
+            id == "clarify-replay-wire"
+                && method == "clarify"
+                && params["questions"][0]["qid"] == "q1"
+        }));
         assert_eq!(
             sequences,
             vec![2, 3, 5],
@@ -22844,6 +22912,7 @@ mod tests {
                 id: "approval-request".into(),
                 method: "approval".into(),
                 params: serde_json::json!({"session_id":"runtime","profile":"work"}),
+                replayed: false,
                 connection_id: None,
             })
             .expect("queue server request");
