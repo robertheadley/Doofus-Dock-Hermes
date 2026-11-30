@@ -1,0 +1,15 @@
+{
+  "uid": "EV-0186",
+  "capability_id": "ui-add-mcp-server-via-http-or-stdio",
+  "kind": "verification",
+  "outcome": "pass",
+  "date": "2026-11-30",
+  "branch": "main",
+  "commit": "b13c67b0b1344ef5d83d73dacb20423a9f522e26",
+  "version": "pinned-hermes-source-8783054ef6cbafd86f10892241436862c1171a66",
+  "platform": "Windows 11 x86_64",
+  "environment": "Headless Hermes Native egui app through HermesPage; fresh disposable Hermes Gateway profile; local loopback Gateway; pinned MCP SDK 2.3.0 installed only in that profile's python-deps; no provider call.",
+  "scenario": "native-ui-live-mcp-stdio-add-and-connection-test",
+  "locator": "../../../../apps/hermes-native/artifacts/agent-ui/mcp-live-ui-add-20261130.json#result; ../../../../apps/hermes-native/agent/hermes-page.mjs#HermesPage; ../../../../apps/hermes-native/src/app.rs#mcp_server_add_ui_roundtrip_reaches_the_same_mock_gateway_socket",
+  "notes": "Through Capabilities > Connectors > MCP server management, the native UI saved one stdio MCP server to the exact disposable local Gateway profile. Its Test MCP server UI action returned connected and discovered one probe_ping tool. No installed Hermes profile, provider credential, or model call was used. Gateway shutdown passed and no matching processes remained. This verifies UI-driven save and live connection test/tool discovery; this run did not separately call mcp.reload followed by tools.list for this same UI-added server. OAuth, packaged Windows, cold restart/recovery and source-paired acceptance remain open, so capability status remains partial. The stopped disposable profile directory remains under TEMP because automatic approval review rejected recursive cleanup."
+}

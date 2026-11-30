@@ -5567,6 +5567,8 @@ capabilities:
     scenarios:
     - id: bounded-mcp-configuration-import-review-before-save-and-lossless-transport-validation
       description: Parse supported MCP inputs locally, preview them safely, reject settings that the form cannot preserve, and require explicit save.
+    - id: native-ui-live-mcp-stdio-add-and-connection-test
+      description: Add an MCP stdio server through the native UI against an isolated live Hermes Gateway and verify connected status plus discovered tool metadata.
   depends_on:
   - hermes-gateway
   - dock-layout-transactions
@@ -5576,6 +5578,7 @@ capabilities:
   - p2
   evidence:
   - EV-0185
+  - EV-0186
   sources:
   - type: user_requirement
     locator: Hermes DoofusDock one-to-one UI migration request (2026-11-12)

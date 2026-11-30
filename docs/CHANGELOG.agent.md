@@ -6192,6 +6192,18 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: No runtime performance change or benchmark.
 - risks: Loopback mock only; MCP worker start/reload, authenticated live Gateway, provider turn, packaged Windows, OAuth, cold restart, and formal source pairing remain unverified.
 - follow_up: Test the same user-facing add path against a disposable pinned Hermes Gateway, then verify runtime connection and package behavior.
+## Live MCP Add from native UI — 2026-11-30T17:38:54Z
+
+- id: hermes-native-mcp-live-ui-add-20261130
+- timestamp: 2026-11-30T17:38:54Z
+- what: Exercised the native MCP stdio Add form against a fresh isolated Hermes Gateway and used its Test connection action to discover a tool.
+- why: Establish actual profile-scoped Gateway evidence after adding the loopback-only UI/actor regression.
+- components: Hermes Native Connectors UI; Hermes Gateway MCP server API; apps/hermes-native/artifacts/agent-ui/mcp-live-ui-add-20261130.json; UCM evidence EV-0186 and capability crosswalk; implementation progress ledgers; backlog; plan.
+- type: Live isolated-profile acceptance and evidence update.
+- validation: Headless `HermesPage` navigated Capabilities → Connectors → MCP server management, saved one stdio server, then the UI's Test action returned connected with one `probe_ping` tool. Gateway stop passed and status reported not running; process inspection found no matching Gateway or fixture process. No provider call or installed profile use.
+- performance: No application performance change; no benchmark requested by this acceptance task.
+- risks: Same-server runtime `mcp.reload`/`tools.list`, OAuth, packaged Windows, cold restart/recovery and source-paired acceptance remain open. Automatic approval review rejected recursive deletion of the temporary profile directory, which is stopped but remains under TEMP.
+- follow_up: Verify same UI-added server through runtime reload and tools.list, then packaged and restart acceptance; preserve the isolated profile until cleanup can be safely completed.
 ## Stabilize MCP Add UI/Gateway test harness — 2026-11-30T16:51:55Z
 
 - id: hermes-native-mcp-add-ui-gateway-harness-stability-20261130

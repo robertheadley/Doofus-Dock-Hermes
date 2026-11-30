@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "test_id": "PAR-0263",
+  "timestamp_utc": "2026-11-30T17:38:54Z",
+  "source_commit": "b13c67b0b1344ef5d83d73dacb20423a9f522e26",
+  "hermes_source": "8783054ef6cbafd86f10892241436862c1171a66",
+  "doofusdock_source": "7db517938841b55216a5f4fab669d21667cf7c48",
+  "scenario": "Add an MCP stdio server through the headless native UI and probe it through the selected isolated Hermes Gateway",
+  "profile_scope": "fresh disposable TEMP Hermes profile; exact profile identity matched by the native UI and Gateway",
+  "native_ui": {
+    "runner": "hermes-automation --stdio-live-gateway",
+    "client": "HermesPage semantic role/name locators",
+    "route": "/capabilities?tab=connectors",
+    "server_add_action": "Save server",
+    "add_receipt": "Added MCP server par0263-native-ui-live"
+  },
+  "gateway": {
+    "transport": "local loopback",
+    "connected": true,
+    "profile_match": true,
+    "mcp_servers_count": 1
+  },
+  "mcp": {
+    "transport": "stdio",
+    "server_name": "par0263-native-ui-live",
+    "connection_test_action": "Test MCP server par0263-native-ui-live",
+    "test_result": "connected",
+    "discovered_tool_count": 1,
+    "discovered_tool": "probe_ping",
+    "provider_calls": false,
+    "credential_values_recorded": false
+  },
+  "isolation": {
+    "installed_hermes_profile_touched": false,
+    "provider_api_keys_forwarded": false,
+    "gateway_stop": "passed",
+    "gateway_status_after_stop": "not running",
+    "matching_gateway_or_fixture_processes_after_stop": 0,
+    "temporary_profile_directory_removed": false,
+    "cleanup_note": "The automatic approval review rejected recursive removal of the newly created disposable TEMP test root. Gateway and fixture processes are stopped; only the synthetic test profile/files remain in TEMP."
+  },
+  "result": "PASS for native-UI-driven MCP server save and live Gateway connection test/tool discovery; partial for same-server runtime reload/tools.list proof and package/source-paired acceptance.",
+  "limitations": [
+    "The native UI mcp.servers.test result proves process handshake and one tool discovery, but this run did not separately issue mcp.reload and tools.list for the same newly UI-added server.",
+    "Packaged Windows, OAuth, cold restart/recovery and source-paired acceptance remain open.",
+    "The disposable profile directory remains stopped in TEMP because automatic approval review rejected recursive cleanup."
+  ]
+}
