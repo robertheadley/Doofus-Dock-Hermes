@@ -6250,3 +6250,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: Hosted audit completed in 1m53s.
 - risks: Update-only Rust suites did not run because the pin was current; the release-tag route still awaits an actual release tag.
 - follow_up: Continue PAR-0263 packaged Windows, OAuth and source-paired acceptance.
+## DoofusDock supplement audit — 2026-11-30
+
+- **id:** doofusdock-supplement-audit-20261130
+- **timestamp:** 2026-11-30T20:03:57Z
+- **what:** Audited the supplied continuous-integration and conversational-A2UI requirements against the existing scheduled source-sync workflow, pinned capability status tab, framework capability crosswalk, and A2UI backlog.
+- **why:** Carry the user's supplement into the current Hermes agent-workflow milestone without duplicating existing work or changing the pinned source unnecessarily.
+- **components:** `.github/workflows/doofusdock-integration.yml`; `apps/hermes-native/tools/doofusdock_sync.py`; `apps/hermes-native/docs/integration`; `apps/hermes-native/src/app.rs`; `apps/hermes-native/docs/BACKLOG.md`; `docs/EXECUTION_LOGS.md`.
+- **type:** Integration audit and acceptance-state reconciliation.
+- **validation:** Remote pin check reports consumed and available revision `7db517938841b55216a5f4fab669d21667cf7c48`, with no update; task ledger validates at revision 1272 before checkpoint and checkpoint records revision 1273. Confirmed current status tab and A2UI deferred/partial capability entries in source.
+- **performance:** No product runtime change or benchmark.
+- **risks:** A2UI permissioned interaction, persisted surfaces, Dock detachment, live/package validation, URNE/Debug Bridge projection, and release-tag event receipt remain open. Packaged MCP management acceptance is still failing due to inconsistent controls/catalog rendering.
+- **follow_up:** Continue PAR-0263 packaged MCP diagnosis; preserve the scheduled integration workflow; complete agent workflow acceptance before expanding A2UI interactions.
