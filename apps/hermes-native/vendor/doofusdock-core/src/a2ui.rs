@@ -10,6 +10,8 @@ pub mod adapters;
 pub mod host;
 pub mod pointer;
 pub mod protocol;
+pub mod reference_surfaces;
+pub mod stream;
 pub mod surface;
 mod urne;
 
@@ -17,6 +19,8 @@ pub use adapters::*;
 pub use host::*;
 pub use pointer::*;
 pub use protocol::*;
+pub use reference_surfaces::*;
+pub use stream::*;
 pub use surface::*;
 pub use urne::*;
 

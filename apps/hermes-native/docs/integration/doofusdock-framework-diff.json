@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "from_revision": "54f424579d14bb8c9e16f9e025bf9054f49a7ec3",
+  "to_revision": "0fc448a3d84bbf52a0f772edeb8a4a0ad78100da",
+  "from_manifest_sha256": "fd3318de6ade422e81f5d9273e8a91d3923e3425a3b44cdd7453cc760fe57e11",
+  "to_manifest_sha256": "4eafb7613d65f62b8666efb257c7440ac9100c11db4593d81a2694130a6b527f",
+  "added_capabilities": [
+    "render.theme.animated_slot_reuse"
+  ],
+  "modified_capabilities": [],
+  "removed_or_deprecated_capabilities": [],
+  "public_api_changes": [
+    "7db5179 feat(compiler,demo): add native ScreenshotCompilerIr two-pass compiler, DoofusDock IR renderer, and DoofusMP3 compiled app",
+    "0fc448a feat(ucm): add verified_tree_sha and working_tree_dirty fields to ReleaseCompatibilityReceipt",
+    "117132d feat(a2ui): add incremental stream parser, bounded local formulas, and reference surfaces",
+    "38ed6a6 feat(core,demo,acceptance): register animated slot UCM capability, add native PiP acceptance check, and harden release-gate provenance",
+    "1c4b968 feat(native-gpu): wire active-theme WGPU shaders, native telemetry, and live Windows acceptance suite"
+  ],
+  "behavioral_changes": [
+    "3f25352 chore(scripts): add Windows .bat launchers for all DoofusDock demos and compiled apps",
+    "aed7cf1 chore(release): record clean-tree release compatibility receipt and current state",
+    "7345e27 docs(ecosystem): validate downstream consumers and update backlog, logs, and skill"
+  ],
+  "bug_fixes": [
+    "7ac93a6 perf(render-egui,demo): eliminate per-frame compiled-theme clones, Debug-format hashing, and shell allocations"
+  ],
+  "performance_improvements": [],
+  "schema_changes": [
+    "A2UI v1.0 catalog changed: e160df84ac1a -> 713af4919738"
+  ],
+  "new_migration_requirements": [
+    "Acquire UpgradeWriterLease and apply checksummed migration preview before store writes."
+  ],
+  "new_dependencies": [],
+  "affected_consumers": [
+    {
+      "consumer_id": "doofus-dock-hermes",
+      "repository_url": "https://github.com/robertheadley/Doofus-Dock-Hermes",
+      "affected_required": [],
+      "affected_optional": [],
+      "breaking_impact": false,
+      "recommended_actions": [
+        "Optional new capabilities available; review manifest before adopting."
+      ]
+    },
+    {
+      "consumer_id": "doofusimage",
+      "repository_url": "https://github.com/robertheadley/doofusimage",
+      "affected_required": [],
+      "affected_optional": [],
+      "breaking_impact": false,
+      "recommended_actions": [
+        "Optional new capabilities available; review manifest before adopting."
+      ]
+    }
+  ],
+  "recommended_integration_actions": [
+    "Review 1 newly exposed framework capabilities in docs/ecosystem/framework-capability-manifest.json.",
+    "Verify downstream persisted stores and lockfiles against schema changes."
+  ],
+  "has_breaking_changes": false,
+  "change_manifest_sha256": "dbdb04ca88db208e6104075d937ac76a44570b668dd0c1eb177d6833e216ff92"
+}

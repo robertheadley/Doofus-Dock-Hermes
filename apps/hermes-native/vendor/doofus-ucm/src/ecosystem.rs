@@ -894,6 +894,10 @@ pub struct GateOutcome {
 pub struct ReleaseCompatibilityReceipt {
     pub schema_version: u32,
     pub framework_revision: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub verified_tree_sha: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub working_tree_dirty: Option<bool>,
     pub framework_version: String,
     pub timestamp_utc: String,
     pub manifest_sha256: String,

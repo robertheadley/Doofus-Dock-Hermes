@@ -52,8 +52,8 @@ use crate::skill_catalog::{
     SkillCatalogEntry, SkillCatalogWorker, SkillHubScanResult, parse_skill_hub_install_block,
 };
 use doofusdock_core::{
-    A2uiSurfaceAdapter, CommandId, DragSession, Node, NodeId, NodeKind, Operation, Orientation,
-    PanelId,
+    A2uiIncrementalStreamParser, A2uiSurfaceAdapter, CommandId, DragSession, Node, NodeId,
+    NodeKind, Operation, Orientation, PanelId,
 };
 use doofusdock_presentation::{Box2, project};
 use doofusdock_render_egui::{
@@ -183,6 +183,241 @@ pub enum CapabilitiesTab {
     Plugins,
     Connectors,
     Toolsets,
+    DoofusDock,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+struct DoofusDockIntegrationCapability {
+    id: String,
+    name: String,
+    framework_state: String,
+    hermes_runtime_state: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+struct DoofusDockValidationEvidence {
+    #[serde(default)]
+    validation_source: Option<String>,
+    #[serde(default)]
+    generated_at_utc: Option<String>,
+    #[serde(default)]
+    workflow_run_id: Option<String>,
+    #[serde(alias = "hermes_revision")]
+    hermes_base_revision: String,
+    upstream_revision: String,
+    result: String,
+    update_available: bool,
+    validation_steps: BTreeMap<String, String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+struct DoofusDockUpstreamRevision {
+    available_revision: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+struct DoofusDockIntegrationStatus {
+    consumed_revision: String,
+    update_available: bool,
+    upstream: DoofusDockUpstreamRevision,
+}
+
+#[derive(Clone, Debug)]
+struct DoofusDockIntegrationSnapshot {
+    consumed_revision: String,
+    available_revision: String,
+    update_available: bool,
+    capabilities: Vec<DoofusDockIntegrationCapability>,
+    validation: DoofusDockValidationEvidence,
+}
+
+fn doofusdock_integration_snapshot() -> Result<&'static DoofusDockIntegrationSnapshot, String> {
+    static SNAPSHOT: OnceLock<Result<DoofusDockIntegrationSnapshot, String>> = OnceLock::new();
+    SNAPSHOT
+        .get_or_init(|| {
+            let status: DoofusDockIntegrationStatus =
+                serde_json::from_str(include_str!("../docs/integration/doofusdock-status.json"))
+                    .map_err(|error| {
+                        format!("Could not read the committed DoofusDock status snapshot: {error}")
+                    })?;
+            if status.consumed_revision.len() != 40 {
+                return Err(
+                    "The committed DoofusDock status has no valid consumed revision".into(),
+                );
+            }
+            let capabilities: Vec<DoofusDockIntegrationCapability> = serde_json::from_str(
+                include_str!("../docs/integration/doofusdock-capabilities.json"),
+            )
+            .map_err(|error| {
+                format!("Could not read the committed DoofusDock capability map: {error}")
+            })?;
+            let validation: DoofusDockValidationEvidence = serde_json::from_str(include_str!(
+                "../docs/integration/doofusdock-validation.json"
+            ))
+            .map_err(|error| {
+                format!("Could not read the committed DoofusDock validation evidence: {error}")
+            })?;
+            Ok(DoofusDockIntegrationSnapshot {
+                consumed_revision: status.consumed_revision,
+                available_revision: status.upstream.available_revision,
+                update_available: status.update_available,
+                capabilities,
+                validation,
+            })
+        })
+        .as_ref()
+        .map_err(Clone::clone)
+}
+
+fn doofusdock_integration_content(ui: &mut Ui) {
+    let snapshot = match doofusdock_integration_snapshot() {
+        Ok(snapshot) => snapshot,
+        Err(error) => {
+            ui.label(RichText::new(error).color(Color32::LIGHT_RED));
+            return;
+        }
+    };
+    ui.heading("DoofusDock integration");
+    ui.label(
+        RichText::new("Committed repository snapshot · not a live upstream probe")
+            .size(CAPTION_TEXT_SIZE)
+            .color(MUTED),
+    );
+    ui.add_space(8.0);
+    ui.group(|ui| {
+        ui.label(format!(
+            "Consumed revision · {}",
+            snapshot.consumed_revision
+        ));
+        ui.label(format!(
+            "Available revision recorded · {}",
+            snapshot.available_revision
+        ));
+        ui.label(format!(
+            "Update availability recorded · {}",
+            if snapshot.update_available {
+                "Update available"
+            } else {
+                "No update recorded"
+            }
+        ));
+    });
+
+    let mut framework_counts = BTreeMap::<&str, usize>::new();
+    let mut runtime_counts = BTreeMap::<&str, usize>::new();
+    for capability in &snapshot.capabilities {
+        *framework_counts
+            .entry(&capability.framework_state)
+            .or_default() += 1;
+        *runtime_counts
+            .entry(&capability.hermes_runtime_state)
+            .or_default() += 1;
+    }
+    ui.add_space(8.0);
+    ui.heading("Capability state counts");
+    ui.label(format!(
+        "Framework: {}",
+        format_capability_state_counts(&framework_counts)
+    ));
+    ui.label(format!(
+        "Hermes runtime: {}",
+        format_capability_state_counts(&runtime_counts)
+    ));
+
+    ui.add_space(8.0);
+    ui.heading("Last committed validation evidence");
+    ui.label(format!(
+        "Validation source · {}",
+        snapshot
+            .validation
+            .validation_source
+            .as_deref()
+            .unwrap_or("workflow-generated committed receipt")
+    ));
+    ui.label("Validation file · apps/hermes-native/docs/integration/doofusdock-validation.json");
+    ui.label(format!(
+        "Validation result · {}",
+        snapshot.validation.result
+    ));
+    ui.label(format!(
+        "Update available at audit start · {}",
+        snapshot.validation.update_available
+    ));
+    ui.label(format!(
+        "Hermes base revision · {}",
+        snapshot.validation.hermes_base_revision
+    ));
+    ui.label(format!(
+        "Upstream revision · {}",
+        snapshot.validation.upstream_revision
+    ));
+    ui.label(format!(
+        "Workflow run · {}",
+        snapshot
+            .validation
+            .workflow_run_id
+            .as_deref()
+            .unwrap_or("not recorded")
+    ));
+    ui.label(format!(
+        "Generated at UTC · {}",
+        snapshot
+            .validation
+            .generated_at_utc
+            .as_deref()
+            .unwrap_or("not recorded")
+    ));
+    ui.label("Validation steps · exact workflow outcomes");
+    for (step, outcome) in &snapshot.validation.validation_steps {
+        ui.label(format!("{} · {outcome}", step.replace('_', " ")));
+    }
+    for (step, outcome) in &snapshot.validation.validation_steps {
+        if outcome != "success" && outcome != "skipped" {
+            ui.label(
+                RichText::new(format!("Unexpected outcome · {step} · {outcome}"))
+                    .size(CAPTION_TEXT_SIZE)
+                    .color(Color32::LIGHT_RED),
+            );
+        }
+    }
+
+    let deferred = snapshot
+        .capabilities
+        .iter()
+        .filter(|capability| capability.hermes_runtime_state == "deferred")
+        .collect::<Vec<_>>();
+    ui.add_space(8.0);
+    ui.heading(format!("Deferred in Hermes · {}", deferred.len()));
+    if deferred.is_empty() {
+        ui.label("No deferred capabilities in the committed crosswalk.");
+    } else {
+        egui::ScrollArea::vertical()
+            .max_height(260.0)
+            .show(ui, |ui| {
+                for capability in deferred {
+                    ui.push_id(&capability.id, |ui| {
+                        ui.label(RichText::new(&capability.name).strong().color(TEXT));
+                        ui.label(
+                            RichText::new(&capability.id)
+                                .monospace()
+                                .size(MICRO_TEXT_SIZE)
+                                .color(MUTED),
+                        );
+                    });
+                }
+            });
+    }
+}
+
+fn format_capability_state_counts(counts: &BTreeMap<&str, usize>) -> String {
+    if counts.is_empty() {
+        return "none recorded".into();
+    }
+    counts
+        .iter()
+        .map(|(state, count)| format!("{state} · {count}"))
+        .collect::<Vec<_>>()
+        .join("  |  ")
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -547,6 +782,7 @@ impl CapabilitiesTab {
             Self::Plugins => "plugins",
             Self::Connectors => "connectors",
             Self::Toolsets => "toolsets",
+            Self::DoofusDock => "doofusdock",
         }
     }
 
@@ -562,6 +798,7 @@ impl CapabilitiesTab {
                 "plugins" => Some(Self::Plugins),
                 "connectors" => Some(Self::Connectors),
                 "toolsets" => Some(Self::Toolsets),
+                "doofusdock" => Some(Self::DoofusDock),
                 _ => None,
             })
             .unwrap_or_default()
@@ -579,7 +816,7 @@ pub fn registered_ui_action_catalog() -> serde_json::Value {
             {"type":"toggle_pane","permission":"ui_interaction","mutates":true,"schema":{"panel":[SESSIONS,BOTS,REVIEW,FILES,TERMINAL,"chat-sidebar","file-browser","bots"]}},
             {"type":"set_interface_mode","permission":"ui_interaction","mutates":true,"schema":{"mode":["advanced","simple"]}},
             {"type":"select_layout_profile","permission":"ui_interaction","mutates":true,"schema":{"profile_id":"one of the profiles available in the selected interface mode"}}
-            ,{"type":"select_capabilities_tab","permission":"ui_interaction","mutates":true,"schema":{"tab":["skills","plugins","connectors","toolsets"]}}
+            ,{"type":"select_capabilities_tab","permission":"ui_interaction","mutates":true,"schema":{"tab":["skills","plugins","connectors","toolsets","doofusdock"]}}
             ,{"type":"refresh_capabilities","permission":"ui_interaction","mutates":false,"schema":{}}
             ,{"type":"refresh_plugin_catalog","permission":"ui_interaction","mutates":false,"schema":{}}
             ,{"type":"set_toolset_enabled","permission":"ui_interaction","mutates":true,"schema":{"name":"one of the loaded toolsets, max 128 bytes","enabled":"boolean"}}
@@ -2507,9 +2744,14 @@ struct ToolImageLightbox {
 }
 
 struct CachedTranscriptA2ui {
+    /// Bytes already delivered to the incremental parser. While a fence streams,
+    /// this ends in a synthetic newline so each extracted complete JSONL line is
+    /// framed immediately. Closing the fence removes that newline and calls finish.
     stream: String,
+    parser: A2uiIncrementalStreamParser,
     adapter: Option<A2uiSurfaceAdapter>,
     error: Option<String>,
+    finished: bool,
 }
 
 pub struct HermesNativeApp {
@@ -9220,28 +9462,12 @@ fn render_message() -> &'static str {
                         let mut a2ui_adapter = None;
                         if is_assistant && let Some(stream) = a2ui_stream {
                             active_a2ui_cache_keys.insert(a2ui_cache_key.clone());
-                            let refresh = a2ui_render_cache
-                                .get(&a2ui_cache_key)
-                                .is_none_or(|cached| cached.stream != stream);
-                            if refresh {
-                                let parsed = build_transcript_a2ui_adapter(&stream);
-                                let (adapter, error) = match parsed {
-                                    Ok(adapter) => (Some(adapter), None),
-                                    Err(error) => (None, Some(error)),
-                                };
-                                a2ui_render_cache.insert(
-                                    a2ui_cache_key.clone(),
-                                    CachedTranscriptA2ui {
-                                        stream,
-                                        adapter,
-                                        error,
-                                    },
-                                );
-                            }
-                            if let Some(cached) = a2ui_render_cache.get(&a2ui_cache_key) {
-                                a2ui_parse_error = cached.error.clone();
-                                a2ui_adapter = cached.adapter.as_ref();
-                            }
+                            let cached = a2ui_render_cache
+                                .entry(a2ui_cache_key.clone())
+                                .or_insert_with(new_cached_transcript_a2ui);
+                            update_cached_transcript_a2ui(cached, &stream, a2ui_streaming);
+                            a2ui_parse_error = cached.error.clone();
+                            a2ui_adapter = cached.adapter.as_ref();
                         }
                         let structured_error = structured_turn_error_presentation(&message);
                         let error_detail = message
@@ -14518,6 +14744,7 @@ fn render_message() -> &'static str {
                 (CapabilitiesTab::Plugins, "Plugins"),
                 (CapabilitiesTab::Connectors, "Connectors"),
                 (CapabilitiesTab::Toolsets, "Toolsets"),
+                (CapabilitiesTab::DoofusDock, "DoofusDock"),
             ] {
                 if ui
                     .selectable_label(self.capabilities_tab == tab, label)
@@ -14532,6 +14759,7 @@ fn render_message() -> &'static str {
                         CapabilitiesTab::Skills | CapabilitiesTab::Toolsets => {
                             self.capabilities_error = Some(error)
                         }
+                        CapabilitiesTab::DoofusDock => self.status = error,
                     });
                 }
             }
@@ -14578,29 +14806,35 @@ fn render_message() -> &'static str {
                         .clicked();
                 }
             }
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let refresh = ui.add_enabled(
-                    self.gateway_connected
-                        && match self.capabilities_tab {
-                            CapabilitiesTab::Connectors => !self.connectors_pending,
-                            CapabilitiesTab::Plugins => {
-                                !self.agent_plugins_pending && !self.plugin_catalog_pending
-                            }
-                            CapabilitiesTab::Skills | CapabilitiesTab::Toolsets => {
-                                !self.capabilities_pending
-                            }
-                        },
-                    egui::Button::new("Refresh"),
-                );
-                if refresh.clicked() {
-                    self.execute_registered_action(RegisteredUiAction::RefreshCapabilities)
-                        .unwrap_or_else(|error| match self.capabilities_tab {
-                            CapabilitiesTab::Connectors => self.connectors_error = Some(error),
-                            CapabilitiesTab::Plugins => self.agent_plugins_error = Some(error),
-                            _ => self.capabilities_error = Some(error),
-                        });
-                }
-            });
+            if self.capabilities_tab != CapabilitiesTab::DoofusDock {
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    let refresh = ui.add_enabled(
+                        self.gateway_connected
+                            && match self.capabilities_tab {
+                                CapabilitiesTab::Connectors => !self.connectors_pending,
+                                CapabilitiesTab::Plugins => {
+                                    !self.agent_plugins_pending && !self.plugin_catalog_pending
+                                }
+                                CapabilitiesTab::Skills | CapabilitiesTab::Toolsets => {
+                                    !self.capabilities_pending
+                                }
+                                CapabilitiesTab::DoofusDock => false,
+                            },
+                        egui::Button::new("Refresh"),
+                    );
+                    if refresh.clicked() {
+                        self.execute_registered_action(RegisteredUiAction::RefreshCapabilities)
+                            .unwrap_or_else(|error| match self.capabilities_tab {
+                                CapabilitiesTab::Connectors => self.connectors_error = Some(error),
+                                CapabilitiesTab::Plugins => self.agent_plugins_error = Some(error),
+                                CapabilitiesTab::Skills | CapabilitiesTab::Toolsets => {
+                                    self.capabilities_error = Some(error)
+                                }
+                                CapabilitiesTab::DoofusDock => self.status = error,
+                            });
+                    }
+                });
+            }
         });
         if open_skill_hub {
             self.skill_hub_open = true;
@@ -14682,7 +14916,11 @@ fn render_message() -> &'static str {
                 }
             }
         }
-        if self.capabilities_tab != CapabilitiesTab::Connectors && self.capabilities_pending {
+        if matches!(
+            self.capabilities_tab,
+            CapabilitiesTab::Skills | CapabilitiesTab::Toolsets
+        ) && self.capabilities_pending
+        {
             ui.label(
                 RichText::new("Loading capabilities…")
                     .size(CAPTION_TEXT_SIZE)
@@ -14690,8 +14928,10 @@ fn render_message() -> &'static str {
             );
             return;
         }
-        if self.capabilities_tab != CapabilitiesTab::Connectors
-            && let Some(error) = &self.capabilities_error
+        if matches!(
+            self.capabilities_tab,
+            CapabilitiesTab::Skills | CapabilitiesTab::Toolsets
+        ) && let Some(error) = &self.capabilities_error
         {
             ui.label(
                 RichText::new(format!("Capabilities could not be loaded: {error}"))
@@ -14701,6 +14941,7 @@ fn render_message() -> &'static str {
             return;
         }
         match self.capabilities_tab {
+            CapabilitiesTab::DoofusDock => doofusdock_integration_content(ui),
             CapabilitiesTab::Skills => {
                 if self.skill_hub_open {
                     self.draw_skill_hub_catalog(ui);
@@ -28722,6 +28963,9 @@ fn render_message() -> &'static str {
                     }
                 }
                 CapabilitiesTab::Skills | CapabilitiesTab::Toolsets => self.load_capabilities()?,
+                CapabilitiesTab::DoofusDock => {
+                    return Err("DoofusDock status is a committed repository snapshot and cannot be refreshed from this page".into());
+                }
             },
             RegisteredUiAction::RefreshPluginCatalog => self.load_plugin_catalog()?,
             RegisteredUiAction::SetToolsetEnabled { name, enabled } => {
@@ -45427,6 +45671,147 @@ fn split_transcript_a2ui(markdown: &str) -> (String, Option<String>, bool) {
     (visible, stream, streaming)
 }
 
+fn new_cached_transcript_a2ui() -> CachedTranscriptA2ui {
+    let (adapter, error) = match doofusdock_core::export_doofusdock_a2ui_catalog()
+        .map_err(|error| format!("Could not load the DoofusDock A2UI catalog: {error}"))
+        .and_then(|catalog| {
+            A2uiSurfaceAdapter::new(catalog, Vec::new())
+                .map_err(|error| format!("Could not initialize the A2UI surface adapter: {error}"))
+        }) {
+        Ok(adapter) => (Some(adapter), None),
+        Err(error) => (None, Some(error)),
+    };
+    CachedTranscriptA2ui {
+        stream: String::new(),
+        parser: A2uiIncrementalStreamParser::new(),
+        adapter,
+        error,
+        finished: false,
+    }
+}
+
+/// Apply only newly completed JSONL records from the transcript snapshot.
+/// The transcript body is cumulative, so a rewrite/non-prefix update rebuilds
+/// parser and adapter state from the new authoritative body.
+fn update_cached_transcript_a2ui(
+    cached: &mut CachedTranscriptA2ui,
+    stream: &str,
+    is_streaming: bool,
+) {
+    if stream.len() > MAX_TRANSCRIPT_A2UI_BYTES {
+        cached.stream = stream.to_owned();
+        cached.adapter = None;
+        cached.error = Some(format!(
+            "A2UI stream exceeds the {} byte transcript limit.",
+            MAX_TRANSCRIPT_A2UI_BYTES
+        ));
+        cached.finished = false;
+        return;
+    }
+
+    // split_transcript_a2ui excludes the final terminator when joining lines.
+    // Restore it while streaming so every newline-complete record is delivered
+    // immediately. On fence close, omit it and flush the parser with finish().
+    let mut parser_source = stream.to_owned();
+    if is_streaming && !parser_source.is_empty() && !parser_source.ends_with('\n') {
+        parser_source.push('\n');
+    }
+
+    if cached.stream == parser_source {
+        if cached.error.is_some() || is_streaming || cached.finished {
+            return;
+        }
+        // A closed, unchanged source still needs finish() if it was initialized
+        // without any prior streaming frame.
+    }
+
+    let mut reset = cached.error.is_some() || (cached.finished && cached.stream != parser_source);
+    let mut delta = None;
+    if !reset {
+        if let Some(suffix) = parser_source.strip_prefix(&cached.stream) {
+            delta = Some(suffix.to_owned());
+        } else if !is_streaming && cached.stream.strip_suffix('\n') == Some(parser_source.as_str())
+        {
+            // The fence closed after an already-processed newline-terminated
+            // event; remove only the synthetic trailing newline and flush below.
+            delta = Some(String::new());
+        } else {
+            reset = true;
+        }
+    }
+
+    if reset {
+        *cached = new_cached_transcript_a2ui();
+        delta = Some(parser_source.clone());
+    }
+
+    let delta = delta.unwrap_or_default();
+    cached.stream = parser_source;
+    let parsed = match cached.parser.push_chunk(&delta) {
+        Ok(messages) => messages,
+        Err(error) => {
+            cached.adapter = None;
+            cached.error = Some(format!("Invalid A2UI surface stream: {error}"));
+            cached.finished = false;
+            return;
+        }
+    };
+    if let Err(error) = apply_cached_a2ui_messages(cached, parsed) {
+        cached.adapter = None;
+        cached.error = Some(error);
+        cached.finished = false;
+        return;
+    }
+
+    if !is_streaming {
+        let final_messages = match cached.parser.finish() {
+            Ok(messages) => messages,
+            Err(error) => {
+                cached.adapter = None;
+                cached.error = Some(format!("Invalid A2UI surface stream: {error}"));
+                cached.finished = false;
+                return;
+            }
+        };
+        if let Err(error) = apply_cached_a2ui_messages(cached, final_messages) {
+            cached.adapter = None;
+            cached.error = Some(error);
+            cached.finished = false;
+            return;
+        }
+        if cached
+            .adapter
+            .as_ref()
+            .is_none_or(|adapter| adapter.surfaces().is_empty())
+        {
+            cached.adapter = None;
+            cached.error = Some("The A2UI stream did not create a surface.".into());
+            cached.finished = false;
+            return;
+        }
+        cached.finished = true;
+    }
+    cached.error = None;
+}
+
+fn apply_cached_a2ui_messages(
+    cached: &mut CachedTranscriptA2ui,
+    messages: Vec<doofusdock_core::A2uiMessage>,
+) -> Result<(), String> {
+    let Some(adapter) = cached.adapter.as_mut() else {
+        return Err("The DoofusDock A2UI surface adapter is unavailable.".into());
+    };
+    for message in messages {
+        // Transcript surfaces are read-only. Discard all intents/calls returned
+        // by the adapter; no Dock mutation or agent action is authorized here.
+        adapter
+            .apply_message(message, None)
+            .map_err(|error| format!("Invalid A2UI surface stream: {error}"))?;
+    }
+    Ok(())
+}
+
+#[cfg(test)]
 fn build_transcript_a2ui_adapter(stream: &str) -> Result<A2uiSurfaceAdapter, String> {
     if stream.len() > MAX_TRANSCRIPT_A2UI_BYTES {
         return Err(format!(
@@ -45434,22 +45819,20 @@ fn build_transcript_a2ui_adapter(stream: &str) -> Result<A2uiSurfaceAdapter, Str
             MAX_TRANSCRIPT_A2UI_BYTES
         ));
     }
-    let catalog = doofusdock_core::export_doofusdock_a2ui_catalog()
-        .map_err(|error| format!("Could not load the DoofusDock A2UI catalog: {error}"))?;
-    let mut adapter = A2uiSurfaceAdapter::new(catalog, Vec::new())
-        .map_err(|error| format!("Could not initialize the A2UI surface adapter: {error}"))?;
-    adapter
-        .apply_jsonl_stream(stream, None)
-        .map_err(|error| format!("Invalid A2UI surface stream: {error}"))?;
-    if adapter.surfaces().is_empty() {
-        return Err("The A2UI stream did not create a surface.".into());
+    let mut cached = new_cached_transcript_a2ui();
+    update_cached_transcript_a2ui(&mut cached, stream, false);
+    if let Some(error) = cached.error {
+        return Err(error);
     }
-    Ok(adapter)
+    cached
+        .adapter
+        .ok_or_else(|| "The A2UI surface adapter is unavailable.".into())
 }
 
 #[cfg(test)]
 mod transcript_a2ui_tests {
     use super::*;
+    use doofusdock_core::MAX_A2UI_LINE_BYTES;
 
     #[test]
     fn complete_a2ui_fence_is_hidden_and_available_as_ordered_jsonl() {
@@ -45529,6 +45912,124 @@ mod transcript_a2ui_tests {
         let (_, stream, streaming) = split_transcript_a2ui(&markdown);
         assert!(streaming);
         assert!(stream.is_none());
+    }
+
+    #[test]
+    fn incremental_cache_applies_only_new_complete_jsonl_records() {
+        let create_surface = concat!(
+            "{\"type\":\"createSurface\",\"version\":\"1.0\",",
+            "\"surface_id\":\"live\",\"title\":\"Live\",",
+            "\"catalog_ids\":[\"basic_catalog\"],",
+            "\"placement\":{\"mode\":\"docked\"}}"
+        );
+        let mut cached = new_cached_transcript_a2ui();
+        let first = format!("{create_surface}\n");
+        update_cached_transcript_a2ui(&mut cached, first.trim_end_matches('\n'), true);
+        assert_eq!(cached.parser.messages_parsed(), 1);
+        assert!(cached.adapter.as_ref().unwrap().surface("live").is_some());
+
+        // An incomplete trailing line is held by Hermes fence extraction and is
+        // not fed to the parser or applied to the adapter.
+        let partial = format!("{create_surface}\n{{\"type\":");
+        let (_, extracted, streaming) = split_transcript_a2ui(&format!("```a2ui-jsonl\n{partial}"));
+        assert!(streaming);
+        update_cached_transcript_a2ui(&mut cached, extracted.as_deref().unwrap(), streaming);
+        assert_eq!(cached.parser.messages_parsed(), 1);
+
+        let second = concat!(
+            "{\"type\":\"updateDataModel\",\"surface_id\":\"live\",",
+            "\"ops\":[{\"op\":\"set\",\"path\":\"/count\",\"value\":1}]}"
+        );
+        let completed = format!("```a2ui-jsonl\n{create_surface}\n{second}\n{{\"type\":");
+        let (_, extracted, streaming) = split_transcript_a2ui(&completed);
+        update_cached_transcript_a2ui(&mut cached, extracted.as_deref().unwrap(), streaming);
+        assert_eq!(cached.parser.messages_parsed(), 2);
+        assert_eq!(
+            cached
+                .adapter
+                .as_ref()
+                .unwrap()
+                .surface("live")
+                .unwrap()
+                .data_model["count"],
+            1
+        );
+    }
+
+    #[test]
+    fn closed_fence_finalizes_trailing_event_without_replaying_prefix() {
+        let create_surface = concat!(
+            "{\"type\":\"createSurface\",\"version\":\"1.0\",",
+            "\"surface_id\":\"closed\",\"title\":\"Closed\",",
+            "\"catalog_ids\":[\"basic_catalog\"],",
+            "\"placement\":{\"mode\":\"docked\"}}"
+        );
+        let open = format!("```a2ui\n{create_surface}\n");
+        let (_, extracted, streaming) = split_transcript_a2ui(&open);
+        let mut cached = new_cached_transcript_a2ui();
+        update_cached_transcript_a2ui(&mut cached, extracted.as_deref().unwrap(), streaming);
+        assert_eq!(cached.parser.messages_parsed(), 1);
+        assert!(!cached.finished);
+
+        let closed = format!("```a2ui\n{create_surface}\n```");
+        let (_, extracted, streaming) = split_transcript_a2ui(&closed);
+        update_cached_transcript_a2ui(&mut cached, extracted.as_deref().unwrap(), streaming);
+        assert!(cached.finished);
+        assert_eq!(cached.parser.messages_parsed(), 1);
+        assert!(cached.adapter.as_ref().unwrap().surface("closed").is_some());
+    }
+
+    #[test]
+    fn malformed_and_oversized_lines_fail_closed() {
+        let mut malformed = new_cached_transcript_a2ui();
+        update_cached_transcript_a2ui(&mut malformed, "{not json}", false);
+        assert!(malformed.error.is_some());
+        assert!(malformed.adapter.is_none());
+
+        let mut oversized = new_cached_transcript_a2ui();
+        let line = "x".repeat(MAX_A2UI_LINE_BYTES + 1);
+        update_cached_transcript_a2ui(&mut oversized, &line, true);
+        assert!(
+            oversized
+                .error
+                .as_deref()
+                .unwrap()
+                .contains("MAX_A2UI_LINE_BYTES")
+        );
+        assert!(oversized.adapter.is_none());
+
+        let mut too_large = new_cached_transcript_a2ui();
+        update_cached_transcript_a2ui(
+            &mut too_large,
+            &"x".repeat(MAX_TRANSCRIPT_A2UI_BYTES + 1),
+            true,
+        );
+        assert!(
+            too_large
+                .error
+                .as_deref()
+                .unwrap()
+                .contains("transcript limit")
+        );
+        assert!(too_large.adapter.is_none());
+    }
+
+    #[test]
+    fn rewritten_transcript_rebuilds_parser_and_adapter() {
+        let create = |surface_id: &str| {
+            format!(
+                "{{\"type\":\"createSurface\",\"version\":\"1.0\",\"surface_id\":\"{surface_id}\",\"title\":\"Demo\",\"catalog_ids\":[\"basic_catalog\"],\"placement\":{{\"mode\":\"docked\"}}}}"
+            )
+        };
+        let mut cached = new_cached_transcript_a2ui();
+        update_cached_transcript_a2ui(&mut cached, &create("old"), false);
+        assert!(cached.adapter.as_ref().unwrap().surface("old").is_some());
+
+        update_cached_transcript_a2ui(&mut cached, &create("new"), false);
+        assert_eq!(cached.parser.messages_parsed(), 1);
+        let adapter = cached.adapter.as_ref().unwrap();
+        assert!(adapter.surface("old").is_none());
+        assert!(adapter.surface("new").is_some());
     }
 
     #[test]
@@ -52541,6 +53042,135 @@ mod tests {
         );
         drop(app);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn doofusdock_integration_tab_renders_committed_snapshot_and_deferred_capabilities() {
+        let (mut app, profile) = isolated_app();
+        app.navigate_path("/capabilities?tab=doofusdock")
+            .expect("query restores the integration tab");
+        assert_eq!(app.capabilities_tab, CapabilitiesTab::DoofusDock);
+        let frame_app = Rc::new(RefCell::new(app));
+        let render_app = frame_app.clone();
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1200.0, 1200.0))
+            .build_ui(move |ui| render_app.borrow_mut().draw(ui));
+        harness.run_steps(2);
+        for label in [
+            "Committed repository snapshot · not a live upstream probe",
+            "Consumed revision · 7db517938841b55216a5f4fab669d21667cf7c48",
+            "Available revision recorded · 7db517938841b55216a5f4fab669d21667cf7c48",
+            "Update availability recorded · No update recorded",
+            "Last committed validation evidence",
+            "Validation file · apps/hermes-native/docs/integration/doofusdock-validation.json",
+            "Deferred in Hermes · 6",
+            "UCM-derived generative UI component catalog",
+        ] {
+            assert!(
+                harness.query_by_label(label).is_some(),
+                "missing snapshot field: {label}"
+            );
+        }
+        let validation = &doofusdock_integration_snapshot()
+            .expect("the committed validation envelope is valid")
+            .validation;
+        assert!(!validation.validation_steps.is_empty());
+        assert!(
+            validation
+                .validation_steps
+                .values()
+                .all(|outcome| { outcome == "success" || outcome == "skipped" })
+        );
+        for label in [
+            format!(
+                "Validation source · {}",
+                validation
+                    .validation_source
+                    .as_deref()
+                    .unwrap_or("workflow-generated committed receipt")
+            ),
+            format!("Validation result · {}", validation.result),
+            format!(
+                "Update available at audit start · {}",
+                validation.update_available
+            ),
+            format!("Hermes base revision · {}", validation.hermes_base_revision),
+            format!("Upstream revision · {}", validation.upstream_revision),
+            format!(
+                "Workflow run · {}",
+                validation
+                    .workflow_run_id
+                    .as_deref()
+                    .unwrap_or("not recorded")
+            ),
+            format!(
+                "Generated at UTC · {}",
+                validation
+                    .generated_at_utc
+                    .as_deref()
+                    .unwrap_or("not recorded")
+            ),
+        ] {
+            assert!(
+                harness.query_by_label(&label).is_some(),
+                "missing validation identity: {label}"
+            );
+        }
+        for (step, outcome) in &validation.validation_steps {
+            let label = format!("{} · {outcome}", step.replace('_', " "));
+            assert!(
+                harness.query_by_label(&label).is_some(),
+                "missing exact workflow outcome: {label}"
+            );
+        }
+        assert!(
+            harness.query_by_label("Refresh").is_none(),
+            "repository metadata is not live-refreshable"
+        );
+        drop(harness);
+        drop(frame_app);
+        std::fs::remove_dir_all(profile).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn doofusdock_capabilities_tab_action_and_query_restore_share_handler() {
+        let (mut app, profile) = isolated_app();
+        app.navigate_path("/capabilities")
+            .expect("open Capabilities");
+        let frame_app = Rc::new(RefCell::new(app));
+        let render_app = frame_app.clone();
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1200.0, 900.0))
+            .build_ui(move |ui| render_app.borrow_mut().draw(ui));
+        harness.get_by_label("DoofusDock").click();
+        harness.run_steps(2);
+        assert_eq!(
+            frame_app.borrow().capabilities_tab,
+            CapabilitiesTab::DoofusDock
+        );
+        let action_schema = registered_ui_action_catalog();
+        assert!(
+            action_schema["actions"].as_array().is_some_and(|actions| {
+                actions.iter().any(|action| {
+                    action["type"] == "select_capabilities_tab"
+                        && action["schema"]["tab"]
+                            .as_array()
+                            .is_some_and(|tabs| tabs.iter().any(|tab| tab == "doofusdock"))
+                })
+            }),
+            "the typed Capabilities tab action advertises DoofusDock"
+        );
+        drop(harness);
+        frame_app
+            .borrow_mut()
+            .navigate_path("/capabilities?tab=doofusdock")
+            .expect("deep link restores the same tab");
+        assert_eq!(
+            frame_app.borrow().capabilities_tab,
+            CapabilitiesTab::DoofusDock
+        );
+        drop(frame_app);
+        std::fs::remove_dir_all(profile).expect("remove isolated test profile");
     }
 
     #[test]

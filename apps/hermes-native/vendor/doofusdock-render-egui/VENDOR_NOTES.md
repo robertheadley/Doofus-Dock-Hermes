@@ -1,5 +1,5 @@
 Source: https://github.com/robertheadley/doofusdock
-Source revision: 197d1ffdcc18b8667aafbf64718fdc1b94276253
+Source revision: 7db517938841b55216a5f4fab669d21667cf7c48
 Local Hermes changes: none.
 License: LICENSE (MIT).
 The standalone vendor manifest retains the upstream accesskit_consumer and base64 dev-dependencies so native A2UI renderer and accessibility contract tests compile outside the full DoofusDock workspace.

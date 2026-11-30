@@ -782,7 +782,7 @@ fn classify_hint(
             None,
         );
     }
-    if has_tok("gain") || has_tok("volume") {
+    if has_tok("gain") || has_tok("volume") || has_tok("vol") {
         return (
             SemanticComponentRole::GainControl,
             "f64",
@@ -798,6 +798,7 @@ fn classify_hint(
         || lower.contains("60hz")
         || lower.contains("1khz")
         || lower.contains("16k")
+        || (widget_kind == "slider" && unit_hint == SemanticUnit::Decibel)
     {
         return (
             SemanticComponentRole::EqBandSlider,

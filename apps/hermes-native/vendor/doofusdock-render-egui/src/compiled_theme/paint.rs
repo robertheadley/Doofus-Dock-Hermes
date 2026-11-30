@@ -1,11 +1,13 @@
 //! Layer painting passes for compiled theme materials, assets, shadows, strokes, bevels, and text.
 
+use super::LazyLayerPath;
 use super::contour::{
     apply_blend_mode, build_svg_stylesheet, lerp_color, map_nine_slice_coord, min_edge_distance,
     parse_hex_color, parse_stops, sample_contour_coverage, sample_gradient_stops,
 };
 use super::resources::{
     CompiledThemeResources, MAX_SURFACE_DIM, RenderExecutionReport, ShaderExecutionBackend,
+    hash_shadow_spec,
 };
 use crate::naga_eval::CompiledWgslFragment;
 use crate::svg::{SvgRenderOptions, rasterize_svg};
@@ -27,15 +29,17 @@ pub(super) fn paint_material_in_contour(
     state_key: &str,
     layer_id: &str,
     rect: Rect,
-    path: &FlattenedPath2D,
+    lazy_path: &mut LazyLayerPath<'_>,
     contour: &ContourSpec,
+    contour_hash: u64,
     material: &MaterialKind,
+    material_hash: u64,
     update_policy: MaterialUpdatePolicy,
     corner_radius: f32,
     opacity: f32,
     blend_mode: BlendMode,
     simple_rect_eligible: bool,
-    report: &mut RenderExecutionReport,
+    mut report: Option<&mut RenderExecutionReport>,
 ) -> Result<(), String> {
     // Fast path for flat color fills (uses rect_filled for uniform-radius unclipped rects,
     // or exact tessellated polygon mesh for chamfers/polygons/ellipses/bezier paths!).
@@ -51,7 +55,7 @@ pub(super) fn paint_material_in_contour(
                     _ => corner_radius,
                 };
                 painter.rect_filled(rect, r, c);
-            } else {
+            } else if let Some(path) = lazy_path.get_or_build()? {
                 let _ = vector_path::paint_path_fill(painter, path, c);
             }
         }
@@ -72,8 +76,8 @@ pub(super) fn paint_material_in_contour(
     target_w.hash(&mut hasher);
     target_h.hash(&mut hasher);
     (opacity.to_bits(), blend_mode as u8).hash(&mut hasher);
-    format!("{contour:?}").hash(&mut hasher);
-    format!("{material:?}").hash(&mut hasher);
+    contour_hash.hash(&mut hasher);
+    material_hash.hash(&mut hasher);
     resources.shaders_enabled.hash(&mut hasher);
     let cache_key = hasher.finish();
 
@@ -92,43 +96,49 @@ pub(super) fn paint_material_in_contour(
         MaterialUpdatePolicy::Continuous => None,
     };
 
-    // Always record honest backend execution telemetry even when texture upload hits cache.
-    match material {
-        MaterialKind::Flat { .. } => {}
-        MaterialKind::LinearGradient { .. } => report.linear_gradients_painted += 1,
-        MaterialKind::RadialGradient { .. } => report.radial_gradients_painted += 1,
-        MaterialKind::ProceduralPattern { .. } => report.procedural_patterns_painted += 1,
-        MaterialKind::Texture {
-            asset_id,
-            nine_slice,
-            ..
-        } => {
-            report.consumed_assets.insert(asset_id.clone());
-            report.texture_layers_painted += 1;
-            if nine_slice.is_some() {
-                report.nine_slice_layers_painted += 1;
+    // Always record honest backend execution telemetry when report collection is enabled.
+    if let Some(rep) = report.as_deref_mut() {
+        match material {
+            MaterialKind::Flat { .. } => {}
+            MaterialKind::LinearGradient { .. } => rep.linear_gradients_painted += 1,
+            MaterialKind::RadialGradient { .. } => rep.radial_gradients_painted += 1,
+            MaterialKind::ProceduralPattern { .. } => rep.procedural_patterns_painted += 1,
+            MaterialKind::Texture {
+                asset_id,
+                nine_slice,
+                ..
+            } => {
+                rep.consumed_assets.insert(asset_id.clone());
+                rep.texture_layers_painted += 1;
+                if nine_slice.is_some() {
+                    rep.nine_slice_layers_painted += 1;
+                }
             }
-        }
-        MaterialKind::Shader {
-            shader_id,
-            wgsl_source,
-            ..
-        } => {
-            let has_src = wgsl_source.is_some() || resources.shaders.contains_key(shader_id);
-            if resources.shaders_enabled && has_src {
-                report.consumed_shaders.insert(shader_id.clone());
-                report.shader_layers_executed += 1;
-            } else {
-                report.shader_fallbacks += 1;
+            MaterialKind::Shader {
+                shader_id,
+                wgsl_source,
+                ..
+            } => {
+                let has_src = wgsl_source.is_some() || resources.shaders.contains_key(shader_id);
+                if resources.shaders_enabled && has_src {
+                    rep.consumed_shaders.insert(shader_id.clone());
+                    rep.shader_layers_executed += 1;
+                } else {
+                    rep.shader_fallbacks += 1;
+                }
             }
         }
     }
 
     let handle = if let Some(existing) = cached_handle {
-        report.texture_cache_hits += 1;
+        if let Some(rep) = report.as_deref_mut() {
+            rep.texture_cache_hits += 1;
+        }
         existing
     } else {
-        report.texture_cache_misses += 1;
+        if let Some(rep) = report.as_deref_mut() {
+            rep.texture_cache_misses += 1;
+        }
         let mut pixels = vec![Color32::TRANSPARENT; (target_w * target_h) as usize];
 
         match material {
@@ -298,7 +308,9 @@ pub(super) fn paint_material_in_contour(
                         && let Ok(raw_px) =
                             backend.render_procedural_surface(&src, target_w, target_h)
                     {
-                        report.shader_backend_used = ShaderExecutionBackend::WgpuOffscreen;
+                        if let Some(rep) = report.as_deref_mut() {
+                            rep.shader_backend_used = ShaderExecutionBackend::WgpuOffscreen;
+                        }
                         evaluated = Some(
                             raw_px
                                 .into_iter()
@@ -313,10 +325,14 @@ pub(super) fn paint_material_in_contour(
                         let sh_key = sh_hasher.finish();
                         let compiled_res = if let Some(cached) = resources.shader_cache.get(&sh_key)
                         {
-                            report.shader_module_cache_hits += 1;
+                            if let Some(rep) = report.as_deref_mut() {
+                                rep.shader_module_cache_hits += 1;
+                            }
                             Ok(cached.clone())
                         } else {
-                            report.shader_module_cache_misses += 1;
+                            if let Some(rep) = report.as_deref_mut() {
+                                rep.shader_module_cache_misses += 1;
+                            }
                             let compiled = CompiledWgslFragment::compile(&src);
                             if let Ok(ref mod_ok) = compiled {
                                 resources.shader_cache.insert(sh_key, mod_ok.clone());
@@ -327,9 +343,10 @@ pub(super) fn paint_material_in_contour(
                             && let Ok(shader_pixels) =
                                 compiled.evaluate(target_w, target_h, uniforms)
                         {
-                            if report.shader_backend_used == ShaderExecutionBackend::Unavailable {
-                                report.shader_backend_used =
-                                    ShaderExecutionBackend::CpuNagaFallback;
+                            if let Some(rep) = report.as_deref_mut()
+                                && rep.shader_backend_used == ShaderExecutionBackend::Unavailable
+                            {
+                                rep.shader_backend_used = ShaderExecutionBackend::CpuNagaFallback;
                             }
                             evaluated = Some(shader_pixels);
                         }
@@ -342,10 +359,11 @@ pub(super) fn paint_material_in_contour(
                         pixels.fill(c);
                     }
                     // If enabled shader execution failed at runtime, update fallback counter truthfully.
-                    if resources.shaders_enabled {
-                        report.shader_layers_executed =
-                            report.shader_layers_executed.saturating_sub(1);
-                        report.shader_fallbacks += 1;
+                    if resources.shaders_enabled
+                        && let Some(rep) = report.as_deref_mut()
+                    {
+                        rep.shader_layers_executed = rep.shader_layers_executed.saturating_sub(1);
+                        rep.shader_fallbacks += 1;
                     }
                 }
             }
@@ -355,13 +373,21 @@ pub(super) fn paint_material_in_contour(
         // Clip every surface pixel cleanly to the exact arbitrary contour (with 2x2 supersampling).
         let is_plain_rect = simple_rect_eligible
             && matches!(contour, ContourSpec::Rect { corner_radii_px } if corner_radii_px.iter().all(|&r| r <= 0.05));
+        let path_ref = if is_plain_rect {
+            None
+        } else {
+            Some(
+                lazy_path
+                    .get_or_build()?
+                    .ok_or_else(|| "Empty contour path during rasterization.".to_owned())?,
+            )
+        };
 
         for y in 0..target_h {
             for x in 0..target_w {
-                let cov = if is_plain_rect {
-                    1.0
-                } else {
-                    sample_contour_coverage(path, rect, scale_x, scale_y, x, y)
+                let cov = match path_ref {
+                    None => 1.0,
+                    Some(path) => sample_contour_coverage(path, rect, scale_x, scale_y, x, y),
                 };
                 let idx = (y * target_w + x) as usize;
                 let base = pixels[idx];
@@ -391,8 +417,8 @@ pub(super) fn paint_material_in_contour(
                     img,
                     nearest_tex,
                 );
-                if updated_in_place {
-                    report.animated_slot_in_place_updates += 1;
+                if updated_in_place && let Some(rep) = report {
+                    rep.animated_slot_in_place_updates += 1;
                 }
                 handle
             }
@@ -414,13 +440,15 @@ pub(super) fn paint_direct_asset_layer(
     rect: Rect,
     layer: &GraphicalLayer,
     asset_id: &str,
-    path: &FlattenedPath2D,
-    report: &mut RenderExecutionReport,
+    lazy_path: &mut LazyLayerPath<'_>,
+    mut report: Option<&mut RenderExecutionReport>,
 ) -> Result<(), String> {
     let Some(raw) = resources.assets.get(asset_id).cloned() else {
         return Ok(());
     };
-    report.consumed_assets.insert(asset_id.to_owned());
+    if let Some(rep) = report.as_deref_mut() {
+        rep.consumed_assets.insert(asset_id.to_owned());
+    }
 
     let is_svg = layer.method == RenderingMethod::Svg || raw.iter().take(64).any(|&b| b == b'<');
 
@@ -435,7 +463,9 @@ pub(super) fn paint_direct_asset_layer(
     let key = hasher.finish();
 
     let handle = if is_svg {
-        report.svg_layers_painted += 1;
+        if let Some(rep) = report.as_deref_mut() {
+            rep.svg_layers_painted += 1;
+        }
         if let Some(existing) = resources.texture_cache.get(&key) {
             existing.clone()
         } else {
@@ -465,10 +495,15 @@ pub(super) fn paint_direct_asset_layer(
             )
         }
     } else {
-        report.texture_layers_painted += 1;
+        if let Some(rep) = report {
+            rep.texture_layers_painted += 1;
+        }
         if let Some(existing) = resources.texture_cache.get(&key) {
             existing.clone()
         } else {
+            let Some(path) = lazy_path.get_or_build()? else {
+                return Ok(());
+            };
             let img = resources.decode_png_asset(asset_id)?;
             let (sw, sh) = img.dimensions();
             let scale_x = f64::from(target_w) / f64::from(rect.width()).max(1.0);
@@ -519,17 +554,20 @@ pub(super) fn paint_direct_asset_layer(
 pub(super) fn paint_shadow_or_glow(
     painter: &egui::Painter,
     resources: &mut CompiledThemeResources,
-    path: &FlattenedPath2D,
+    lazy_path: &mut LazyLayerPath<'_>,
+    contour_hash: u64,
     rect: Rect,
     shadow: &ShadowSpec,
     blend_mode: BlendMode,
     opacity: f32,
-    report: &mut RenderExecutionReport,
-) {
+    report: Option<&mut RenderExecutionReport>,
+) -> Result<(), String> {
     let Some(base_col) = parse_hex_color(&shadow.color, opacity) else {
-        return;
+        return Ok(());
     };
-    report.shadow_layers_painted += 1;
+    if let Some(rep) = report {
+        rep.shadow_layers_painted += 1;
+    }
     let expand = (shadow.blur_px.max(0.0) + shadow.spread_px.max(0.0)).ceil();
     let dest_rect = if shadow.inset {
         rect
@@ -538,7 +576,7 @@ pub(super) fn paint_shadow_or_glow(
             .translate(egui::vec2(shadow.offset_px[0], shadow.offset_px[1]))
     };
     if !dest_rect.is_positive() {
-        return;
+        return Ok(());
     }
 
     let target_w = (dest_rect.width().ceil() as u32).clamp(1, 128);
@@ -547,14 +585,17 @@ pub(super) fn paint_shadow_or_glow(
     let sy = f64::from(target_h) / f64::from(dest_rect.height()).max(1.0);
 
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
-    format!("{shadow:?}").hash(&mut hasher);
+    hash_shadow_spec(shadow, &mut hasher);
     (target_w, target_h, blend_mode as u8, opacity.to_bits()).hash(&mut hasher);
-    format!("{:?}", path.contours()).hash(&mut hasher);
+    contour_hash.hash(&mut hasher);
     let key = hasher.finish();
 
     let handle = if let Some(existing) = resources.texture_cache.get(&key) {
         existing.clone()
     } else {
+        let Some(path) = lazy_path.get_or_build()? else {
+            return Ok(());
+        };
         let mut pixels = vec![Color32::TRANSPARENT; (target_w * target_h) as usize];
         let blur = f64::from(shadow.blur_px.max(1.0));
         let [r, g, b, a] = base_col.to_srgba_unmultiplied();
@@ -603,6 +644,7 @@ pub(super) fn paint_shadow_or_glow(
         Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)),
         Color32::WHITE,
     );
+    Ok(())
 }
 
 #[allow(clippy::too_many_arguments)]

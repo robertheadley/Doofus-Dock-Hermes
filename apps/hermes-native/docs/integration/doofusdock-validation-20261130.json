@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "verified_at_utc": "2026-11-30T06:44:00Z",
+  "result": "passed_in_isolated_candidate",
+  "repository": "https://github.com/robertheadley/Doofus-Dock-Hermes",
+  "hermes_base_revision": "6024f99aeb1eae96c7431a9f6e3fc24ad28a953d",
+  "doofusdock_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
+  "isolated_managed_worktree": true,
+  "promoted": false,
+  "cargo_checks": [
+    "cargo check --workspace --all-targets --features agent-automation",
+    "cargo check --manifest-path apps/hermes-native-rev1/Cargo.toml",
+    "cargo check for all four vendored DoofusDock packages"
+  ],
+  "format_and_lint": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --workspace --all-targets --features agent-automation --locked"
+  ],
+  "hermes_tests": {
+    "command": "cargo test --workspace --all-targets --features agent-automation --locked -- --test-threads=1",
+    "passed": 863,
+    "failed": 0
+  },
+  "vendored_contract_tests": [
+    "cargo test --manifest-path apps/hermes-native/vendor/doofusdock-core/Cargo.toml --locked --all-targets",
+    "cargo test --manifest-path apps/hermes-native/vendor/doofusdock-presentation/Cargo.toml --locked --all-targets",
+    "cargo test --manifest-path apps/hermes-native/vendor/doofusdock-render-egui/Cargo.toml --locked --lib",
+    "cargo test --manifest-path apps/hermes-native/vendor/doofus-ucm/Cargo.toml --locked --all-targets"
+  ],
+  "sync_audit": "python apps/hermes-native/tools/doofusdock_sync.py --fail-on-update",
+  "limitations": [
+    "No live provider or Gateway flow was repeated against this framework candidate.",
+    "The candidate was validated in an isolated worktree; origin/main was not modified by these checks."
+  ],
+  "warnings": [
+    "Existing dead-code and Clippy warnings; no warnings were treated as errors."
+  ],
+  "a2ui_stream_parser": {
+    "focused_tests_passed": 11,
+    "workspace_test_run_passed": true,
+    "live_gateway": "not_verified",
+    "packaged_runtime": "not_verified",
+    "interaction_dispatch": "deferred"
+  }
+}

@@ -744,3 +744,119 @@ fn animated_materials_reuse_slot_textures_in_place_without_evicting_static_cache
     assert_eq!(static_after.animated_slot_in_place_updates, 0);
     assert!(static_after_ids.is_empty());
 }
+
+#[cfg(feature = "wgpu-shaders")]
+#[test]
+fn wgpu_offscreen_shader_material_renders_and_reuses_animated_slot() {
+    let wgsl = r#"
+@fragment
+fn fs_main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
+    let r = clamp(pos.x / 32.0, 0.0, 1.0);
+    let g = clamp(pos.y / 32.0, 0.0, 1.0);
+    return vec4<f32>(r, g, 0.75, 1.0);
+}
+"#;
+    let mut materials = BTreeMap::new();
+    materials.insert(
+        "mat.wgpu".into(),
+        MaterialSpec {
+            id: "mat.wgpu".into(),
+            material: MaterialKind::Shader {
+                shader_id: "shader.wgpu".into(),
+                uniforms: BTreeMap::new(),
+                fallback_color: "#224466".into(),
+                wgsl_source: Some(wgsl.into()),
+            },
+            update_policy: MaterialUpdatePolicy::OnAnimationTick,
+            ..Default::default()
+        },
+    );
+    let mut components = BTreeMap::new();
+    components.insert(
+        "wgpu_panel".into(),
+        CompiledComponentSpec {
+            component_id: "wgpu_panel".into(),
+            ucm_id: "ui.wgpu_panel".into(),
+            role: "panel".into(),
+            min_size_px: [24.0, 20.0],
+            padding_px: [2.0; 4],
+            layers: vec![GraphicalLayer {
+                id: "bg".into(),
+                anatomy_slot: "background".into(),
+                method: RenderingMethod::ProceduralGeometry,
+                z_order: 0,
+                material_id: Some("mat.wgpu".into()),
+                ..Default::default()
+            }],
+            ..Default::default()
+        },
+    );
+    let ir = ThemeIr {
+        schema_version: THEME_IR_SCHEMA_VERSION,
+        theme_id: "wgpu-slot-test".into(),
+        name: "WGPU Slot Test".into(),
+        mode: ThemeCompilationMode::Hybrid,
+        source_sha256: "0".repeat(64),
+        reference_dimensions: [32, 32],
+        materials,
+        components,
+        ..Default::default()
+    };
+
+    let ctx = egui::Context::default();
+    let rect = Rect::from_min_size(Pos2::ZERO, egui::vec2(32.0, 32.0));
+    let mut init_output = ctx.run_ui(
+        egui::RawInput {
+            screen_rect: Some(rect),
+            ..Default::default()
+        },
+        &mut |_: &mut egui::Ui| {},
+    );
+    init_output.textures_delta.clear();
+
+    let mut resources =
+        CompiledThemeResources::from_in_memory(ir, BTreeMap::new(), BTreeMap::new());
+    let adapter = resources
+        .try_enable_wgpu_backend()
+        .expect("WGPU hardware/fallback adapter initializes cleanly");
+    assert!(!adapter.is_empty());
+    assert!(resources.has_wgpu_backend());
+
+    let mut slot_tex_id = None;
+    for tick in 1..=5_u64 {
+        resources.animation_tick = tick;
+        let mut report = RenderExecutionReport::default();
+        let mut output = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(rect),
+                ..Default::default()
+            },
+            &mut |ui: &mut egui::Ui| {
+                let (_, r) = paint_compiled_component_with_resources(
+                    ui.painter(),
+                    rect,
+                    &mut resources,
+                    "wgpu_panel",
+                    None,
+                )
+                .expect("WGPU offscreen shader paints cleanly");
+                report = r;
+            },
+        );
+        assert!(output.textures_delta.free.is_empty());
+        assert_eq!(
+            report.shader_backend_used,
+            ShaderExecutionBackend::WgpuOffscreen
+        );
+        assert_eq!(report.shader_layers_executed, 1);
+        assert_eq!(report.animated_slot_in_place_updates, usize::from(tick > 1));
+        let uploaded: Vec<egui::TextureId> = output.textures_delta.set.keys().copied().collect();
+        output.textures_delta.clear();
+        assert_eq!(uploaded.len(), 1);
+        match slot_tex_id {
+            None => slot_tex_id = Some(uploaded[0]),
+            Some(expected) => assert_eq!(uploaded[0], expected),
+        }
+    }
+    assert_eq!(resources.animated_texture_slot_count(), 1);
+}

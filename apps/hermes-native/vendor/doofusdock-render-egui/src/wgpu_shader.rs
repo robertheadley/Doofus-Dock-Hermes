@@ -8,6 +8,35 @@
 use crate::{Capabilities, shader_validation};
 use shader_validation::{GlslStage, WgslStage};
 use std::borrow::Cow;
+use std::future::Future;
+use std::pin::pin;
+use std::sync::Arc;
+use std::task::{Context, Poll, Wake, Waker};
+use std::thread::{self, Thread};
+
+struct ThreadWaker {
+    thread: Thread,
+}
+
+impl Wake for ThreadWaker {
+    fn wake(self: Arc<Self>) {
+        self.thread.unpark();
+    }
+}
+
+fn block_on_single_future<F: Future>(future: F) -> F::Output {
+    let mut pinned = pin!(future);
+    let waker = Waker::from(Arc::new(ThreadWaker {
+        thread: thread::current(),
+    }));
+    let mut cx = Context::from_waker(&waker);
+    loop {
+        match pinned.as_mut().poll(&mut cx) {
+            Poll::Ready(out) => return out,
+            Poll::Pending => thread::park(),
+        }
+    }
+}
 
 const BUILTIN_FULLSCREEN_VERTEX_WGSL: &str = r#"
 struct VertexOut {
@@ -203,6 +232,14 @@ impl WgpuShaderBackend {
             device,
             queue,
         })
+    }
+
+    /// Synchronously initialize a headless WGPU device using a single-thread waker
+    /// without adding async runtime dependencies.
+    pub fn request_headless_blocking(
+        force_fallback_adapter: bool,
+    ) -> Result<Self, WgpuShaderError> {
+        block_on_single_future(Self::request_headless(force_fallback_adapter))
     }
 
     pub fn adapter_info(&self) -> &wgpu::AdapterInfo {

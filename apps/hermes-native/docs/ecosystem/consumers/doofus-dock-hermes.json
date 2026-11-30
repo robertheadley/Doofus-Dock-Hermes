@@ -3,7 +3,7 @@
   "consumer_id": "doofus-dock-hermes",
   "repository_url": "https://github.com/robertheadley/Doofus-Dock-Hermes",
   "owner_agent": "Codex",
-  "last_integrated_framework_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+  "last_integrated_framework_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
   "consumed_crates": [
     "doofusdock-core",
     "doofusdock-presentation",
@@ -51,20 +51,21 @@
   ],
   "known_blockers": [],
   "last_verified_compatibility": {
-    "verified_at_utc": "2026-11-29T13:48:14Z",
-    "framework_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
-    "consumer_revision": "b72dcbc048b2b9f946c22d0c6de5edc849b3aa00",
+    "verified_at_utc": "2026-11-30T04:55:46Z",
+    "framework_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
+    "consumer_revision": "6024f99aeb1eae96c7431a9f6e3fc24ad28a953d",
     "isolated_validation": true,
-    "lockfile_preserved_unchanged": false,
-    "status": "passed_with_lock_refresh",
-    "tests_passed": 853,
+    "lockfile_preserved_unchanged": true,
+    "status": "passed",
+    "tests_passed": 859,
     "tests_failed": 0,
     "diagnostics": [
-      "cargo test --workspace --all-targets --features agent-automation --locked passed 853 tests at the tested implementation commit.",
-      "All four vendored DoofusDock package all-target contract suites passed at captured revision 905f.",
-      "Locked active and preserved rev1 checks plus rustfmt passed.",
-      "A clean Windows checkout with core.autocrlf=true passed A2UI and ecosystem contracts; compiled application JSON remained LF."
+      "Hermes candidate workspace/all-targets suite passed 859 tests with agent-automation enabled and the refreshed DoofusDock pin locked.",
+      "Locked checks passed for the Hermes workspace, preserved rev1 app, and all four vendored framework packages.",
+      "Rust formatting and Clippy passed; existing warning-only diagnostics remain.",
+      "DoofusDock core, presentation, render-egui and UCM vendored contract suites passed after regenerating the UCM manifest from the exact candidate source.",
+      "Packaged UI, authenticated provider behavior, and live A2UI interaction were not re-run against this candidate."
     ],
-    "evidence_path": "apps/hermes-native/docs/integration/doofusdock-status.json"
+    "evidence_path": "apps/hermes-native/docs/integration/doofusdock-validation-20261130.json"
   }
 }

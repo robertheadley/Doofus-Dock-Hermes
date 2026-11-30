@@ -637,6 +637,7 @@ mod tests {
             events: vec![],
             permissions: vec![],
             provenance: vec![],
+            screenshot_ir: None,
         };
         let mut manifest = ApplicationPackageManifest::default_paths(
             "portable-test-app",

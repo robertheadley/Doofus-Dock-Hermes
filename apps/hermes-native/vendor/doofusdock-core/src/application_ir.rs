@@ -328,6 +328,8 @@ pub struct ApplicationIr {
     pub permissions: Vec<PermissionManifestEntry>,
     #[serde(default)]
     pub provenance: Vec<ProvenanceRecord>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub screenshot_ir: Option<crate::ScreenshotCompilerIr>,
 }
 
 impl ApplicationIr {
@@ -467,6 +469,9 @@ impl ApplicationIr {
 
         for prov in &self.provenance {
             prov.validate()?;
+        }
+        if let Some(ref sir) = self.screenshot_ir {
+            sir.validate()?;
         }
         Ok(())
     }
@@ -737,6 +742,7 @@ mod tests {
             }],
             permissions: vec![],
             provenance: vec![],
+            screenshot_ir: None,
         }
     }
 

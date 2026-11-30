@@ -2,10 +2,10 @@
   "schema_version": 1,
   "framework_name": "DoofusDock",
   "framework_version": "0.2.0",
-  "git_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+  "git_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
   "msrv": "1.88",
   "rust_edition": "2024",
-  "a2ui_catalog_sha256": "e160df84ac1a855d8f4b7a79e7266994a23fda3480f16a6b2136a59d2271394b",
+  "a2ui_catalog_sha256": "713af4919738103fec70ce84dd2c23acc47e0a6c840e78b663d3b679ff458c49",
   "public_crates": [
     {
       "name": "doofus-ucm",
@@ -88,7 +88,7 @@
       "capability_id": "a2ui.catalog.export",
       "semantic_purpose": "Deterministic UCM -> A2UI v1.0 Catalog Exporter",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "a2ui.catalog.export_v1",
         "doofusdock-core"
@@ -118,7 +118,7 @@
       "capability_id": "a2ui.surface.adapter",
       "semantic_purpose": "GUI-Independent A2UI v1.0 JSONL Surface Protocol Adapter",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "a2ui.data.json_pointer",
         "a2ui.surface.lifecycle",
@@ -147,7 +147,7 @@
       "capability_id": "app.compile.ir",
       "semantic_purpose": "Authoritative ApplicationIR State, FSM, Data-Flow & Binding Compiler",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "app.compile.dataflow",
         "app.compile.state",
@@ -175,7 +175,7 @@
       "capability_id": "audio.analysis.windowed_fft",
       "semantic_purpose": "Hann-Windowed Radix-2 FFT Spectrum & RMS Meter (role: spectrum)",
       "version": "1.0.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "audio.fft",
         "doofusdock-audio::audio::WindowedSpectrumAnalyzer",
@@ -206,7 +206,7 @@
       "capability_id": "audio.dsp.biquad_eq",
       "semantic_purpose": "Multi-Band Parametric Biquad EQ & Gain Processor (role: equalizer)",
       "version": "1.0.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "audio.dsp",
         "doofusdock-audio::audio::BiquadEqualizer",
@@ -237,7 +237,7 @@
       "capability_id": "audio.input.capture",
       "semantic_purpose": "Live Microphone Hardware Capture (Permission Restricted) (role: record)",
       "version": "1.0.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "audio.capture",
         "restricted"
@@ -267,7 +267,7 @@
       "capability_id": "audio.playback.engine",
       "semantic_purpose": "Deterministic Multi-Format Audio Playback & Transport Clock (role: transport)",
       "version": "1.0.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "audio.clock",
         "audio.decode",
@@ -297,7 +297,7 @@
       "capability_id": "audio.playlist.manager",
       "semantic_purpose": "Ordered Audio Playlist Selection & Queue Manager (role: playlist)",
       "version": "1.0.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "app.control",
         "audio.playlist",
@@ -328,7 +328,7 @@
       "capability_id": "dashboard.metrics.feed",
       "semantic_purpose": "Live Time-Series KPI & Gauge Aggregator (role: dashboard)",
       "version": "1.0.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "dashboard.metrics",
         "doofusdock-demo::host::KpiFeed",
@@ -359,7 +359,7 @@
       "capability_id": "document.text.buffer",
       "semantic_purpose": "Structured Code/JSON Text Buffer & Read-Only Inspector (role: editor)",
       "version": "1.0.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "data.input",
         "document.editor",
@@ -388,7 +388,7 @@
       "capability_id": "doofusdock.op.activate_document_group",
       "semantic_purpose": "activate_document_group (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::activate_document_group",
         "operation.activate_document_group"
@@ -459,7 +459,7 @@
       "capability_id": "doofusdock.op.activate_floating_window",
       "semantic_purpose": "activate_floating_window (role: floating_window_control)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::activate_floating_window",
         "operation.activate_floating_window"
@@ -525,7 +525,7 @@
       "capability_id": "doofusdock.op.add_group",
       "semantic_purpose": "add_group (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::add_group",
         "operation.add_group"
@@ -610,7 +610,7 @@
       "capability_id": "doofusdock.op.add_panel",
       "semantic_purpose": "add_panel (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::add_panel",
         "operation.add_panel"
@@ -681,7 +681,7 @@
       "capability_id": "doofusdock.op.auto_hide",
       "semantic_purpose": "auto_hide (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::auto_hide",
         "operation.auto_hide"
@@ -751,7 +751,7 @@
       "capability_id": "doofusdock.op.center_panel",
       "semantic_purpose": "center_panel (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::center_panel",
         "operation.center_panel"
@@ -823,7 +823,7 @@
       "capability_id": "doofusdock.op.center_panel_group",
       "semantic_purpose": "center_panel_group (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::center_panel_group",
         "operation.center_panel_group"
@@ -900,7 +900,7 @@
       "capability_id": "doofusdock.op.clear_layout",
       "semantic_purpose": "clear_layout (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::clear_layout",
         "operation.clear_layout"
@@ -953,7 +953,7 @@
       "capability_id": "doofusdock.op.close_floating_window",
       "semantic_purpose": "close_floating_window (role: floating_window_control)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::close_floating_window",
         "operation.close_floating_window"
@@ -1019,7 +1019,7 @@
       "capability_id": "doofusdock.op.close_panel",
       "semantic_purpose": "close_panel (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::close_panel",
         "operation.close_panel"
@@ -1085,7 +1085,7 @@
       "capability_id": "doofusdock.op.close_panel_group",
       "semantic_purpose": "close_panel_group (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::close_panel_group",
         "operation.close_panel_group"
@@ -1158,7 +1158,7 @@
       "capability_id": "doofusdock.op.convert_container",
       "semantic_purpose": "convert_container (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::convert_container",
         "operation.convert_container"
@@ -1228,7 +1228,7 @@
       "capability_id": "doofusdock.op.dock_floating_window",
       "semantic_purpose": "dock_floating_window (role: floating_window_control)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::dock_floating_window",
         "operation.dock_floating_window"
@@ -1301,7 +1301,7 @@
       "capability_id": "doofusdock.op.float_group",
       "semantic_purpose": "float_group (role: floating_window_control)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::float_group",
         "operation.float_group"
@@ -1388,7 +1388,7 @@
       "capability_id": "doofusdock.op.float_panel",
       "semantic_purpose": "float_panel (role: floating_window_control)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::float_panel",
         "operation.float_panel"
@@ -1475,7 +1475,7 @@
       "capability_id": "doofusdock.op.lower_layer",
       "semantic_purpose": "lower_layer (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::lower_layer",
         "operation.lower_layer"
@@ -1547,7 +1547,7 @@
       "capability_id": "doofusdock.op.maximize",
       "semantic_purpose": "maximize (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::maximize",
         "operation.maximize"
@@ -1613,7 +1613,7 @@
       "capability_id": "doofusdock.op.pin_panel",
       "semantic_purpose": "pin_panel (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::pin_panel",
         "operation.pin_panel"
@@ -1690,7 +1690,7 @@
       "capability_id": "doofusdock.op.raise_layer",
       "semantic_purpose": "raise_layer (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::raise_layer",
         "operation.raise_layer"
@@ -1762,7 +1762,7 @@
       "capability_id": "doofusdock.op.recover_floating_window",
       "semantic_purpose": "recover_floating_window (role: floating_window_recovery)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::recover_floating_window",
         "operation.recover_floating_window"
@@ -1846,7 +1846,7 @@
       "capability_id": "doofusdock.op.reopen_panel",
       "semantic_purpose": "reopen_panel (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::reopen_panel",
         "operation.reopen_panel"
@@ -1923,7 +1923,7 @@
       "capability_id": "doofusdock.op.reorder_panel",
       "semantic_purpose": "reorder_panel (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::reorder_panel",
         "operation.reorder_panel"
@@ -2000,7 +2000,7 @@
       "capability_id": "doofusdock.op.resize_split",
       "semantic_purpose": "resize_split (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::resize_split",
         "operation.resize_split"
@@ -2076,7 +2076,7 @@
       "capability_id": "doofusdock.op.restore_maximized",
       "semantic_purpose": "restore_maximized (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::restore_maximized",
         "operation.restore_maximized"
@@ -2127,7 +2127,7 @@
       "capability_id": "doofusdock.op.root_panel",
       "semantic_purpose": "root_panel (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::root_panel",
         "operation.root_panel"
@@ -2193,7 +2193,7 @@
       "capability_id": "doofusdock.op.select_layer",
       "semantic_purpose": "select_layer (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::select_layer",
         "operation.select_layer"
@@ -2265,7 +2265,7 @@
       "capability_id": "doofusdock.op.select_tab",
       "semantic_purpose": "select_tab (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::select_tab",
         "operation.select_tab"
@@ -2336,7 +2336,7 @@
       "capability_id": "doofusdock.op.set_group_minimized",
       "semantic_purpose": "set_group_minimized (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::set_group_minimized",
         "operation.set_group_minimized"
@@ -2406,7 +2406,7 @@
       "capability_id": "doofusdock.op.set_panel_workspace_memberships",
       "semantic_purpose": "set_panel_workspace_memberships (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::set_panel_workspace_memberships",
         "operation.set_panel_workspace_memberships"
@@ -2486,7 +2486,7 @@
       "capability_id": "doofusdock.op.set_picture_in_picture",
       "semantic_purpose": "set_picture_in_picture (role: floating_window_picture_in_picture)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::set_picture_in_picture",
         "operation.set_picture_in_picture"
@@ -2558,7 +2558,7 @@
       "capability_id": "doofusdock.op.set_scratchpad",
       "semantic_purpose": "set_scratchpad (role: floating_window_control)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::set_scratchpad",
         "operation.set_scratchpad"
@@ -2635,7 +2635,7 @@
       "capability_id": "doofusdock.op.set_stack_expanded",
       "semantic_purpose": "set_stack_expanded (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::set_stack_expanded",
         "operation.set_stack_expanded"
@@ -2711,7 +2711,7 @@
       "capability_id": "doofusdock.op.set_tab_pinned",
       "semantic_purpose": "set_tab_pinned (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::set_tab_pinned",
         "operation.set_tab_pinned"
@@ -2781,7 +2781,7 @@
       "capability_id": "doofusdock.op.split_panel",
       "semantic_purpose": "split_panel (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::split_panel",
         "operation.split_panel"
@@ -2867,7 +2867,7 @@
       "capability_id": "doofusdock.op.swap_panels",
       "semantic_purpose": "swap_panels (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::swap_panels",
         "operation.swap_panels"
@@ -2939,7 +2939,7 @@
       "capability_id": "doofusdock.op.tab_panel",
       "semantic_purpose": "tab_panel (role: layout_edit)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::tab_panel",
         "operation.tab_panel"
@@ -3016,7 +3016,7 @@
       "capability_id": "doofusdock.op.update_extension_payload",
       "semantic_purpose": "update_extension_payload (role: extension_payload_update)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::update_extension_payload",
         "operation.update_extension_payload"
@@ -3087,7 +3087,7 @@
       "capability_id": "doofusdock.op.update_floating_window",
       "semantic_purpose": "update_floating_window (role: floating_window_control)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core::Operation::update_floating_window",
         "operation.update_floating_window"
@@ -3157,7 +3157,7 @@
       "capability_id": "ecosystem.change.diff",
       "semantic_purpose": "Deterministic Revision-to-Revision Change Feed & Consumer Impact Differ",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofus-ucm",
         "ecosystem.change_feed.v1",
@@ -3185,7 +3185,7 @@
       "capability_id": "ecosystem.manifest.export",
       "semantic_purpose": "Deterministic UCM -> FrameworkCapabilityManifest Exporter",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-core",
         "ecosystem.manifest.v1"
@@ -3214,7 +3214,7 @@
       "capability_id": "files.workspace.explorer",
       "semantic_purpose": "Bounded Read-Only Workspace Directory Explorer (role: explorer)",
       "version": "1.0.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "app.control",
         "doofusdock-demo::host::WorkspaceExplorer",
@@ -3245,7 +3245,7 @@
       "capability_id": "image.canvas.viewer",
       "semantic_purpose": "RGBA Image Inspector, Zoom & Histogram Viewport (role: image_viewer)",
       "version": "1.0.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofus-assets::image::InspectorCanvas",
         "image.viewer",
@@ -3274,7 +3274,7 @@
       "capability_id": "layout.compile.ir",
       "semantic_purpose": "Deterministic LayoutIR Segmentation & Lowering",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofus-theme-compiler",
         "layout.lower.document",
@@ -3302,7 +3302,7 @@
       "capability_id": "render.bevel",
       "semantic_purpose": "Procedural Multilayer Bevel Renderer",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui",
         "render.bevel.raised",
@@ -3335,7 +3335,7 @@
       "capability_id": "render.contour",
       "semantic_purpose": "Arbitrary Vector & Chamfered Contour Renderer",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui",
         "render.contour.chamfer",
@@ -3370,7 +3370,7 @@
       "capability_id": "render.gradient.multistop",
       "semantic_purpose": "Arbitrary-Angle Multistop Linear Gradient Renderer",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui",
         "render.gradient.linear"
@@ -3402,7 +3402,7 @@
       "capability_id": "render.gradient.radial",
       "semantic_purpose": "Multistop Radial Gradient Renderer",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui",
         "render.gradient.radial"
@@ -3434,7 +3434,7 @@
       "capability_id": "render.layer",
       "semantic_purpose": "Hybrid Graphical Layer Compositor",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui",
         "render.layer.compose",
@@ -3467,7 +3467,7 @@
       "capability_id": "render.pattern.procedural",
       "semantic_purpose": "Procedural Surface Pattern Renderer (Brushed Metal, Scanlines, Dither)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui",
         "render.pattern.brushed_metal",
@@ -3500,7 +3500,7 @@
       "capability_id": "render.shader.naga_eval",
       "semantic_purpose": "Deterministic Naga WGSL Fragment Evaluator",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui",
         "render.shader.wgsl"
@@ -3532,7 +3532,7 @@
       "capability_id": "render.shader.wgpu_surface",
       "semantic_purpose": "Offscreen WGPU Procedural Shader Surface Evaluator",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui",
         "render.shader.procedural",
@@ -3565,7 +3565,7 @@
       "capability_id": "render.svg.layer",
       "semantic_purpose": "SVG Style-Bound Vector Layer Rasterizer",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui",
         "render.svg.glyph"
@@ -3597,7 +3597,7 @@
       "capability_id": "render.texture.layer",
       "semantic_purpose": "Tiled and Nine-Slice Texture Layer Renderer",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui",
         "render.texture.nine_slice",
@@ -3626,11 +3626,46 @@
       "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
       "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
     },
+    "render.theme.animated_slot_reuse": {
+      "capability_id": "render.theme.animated_slot_reuse",
+      "semantic_purpose": "In-Place Animated Material Texture Slot Reuse",
+      "version": "0.2.0",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
+      "public_interface": [
+        "doofusdock-render-egui",
+        "render.material.animated_update",
+        "render.theme.animated_slot_reuse"
+      ],
+      "dependencies": [],
+      "supported_backends": [
+        "a2ui_v1",
+        "core",
+        "egui"
+      ],
+      "runtime_requirements": [
+        "rust >= 1.88 (edition 2024)",
+        "egui / eframe host context (optional headless RawInput supported)"
+      ],
+      "permission_requirements": [],
+      "sensitivity": "benign",
+      "schema_versions": {
+        "ucm": "v1"
+      },
+      "compatibility_constraints": [
+        "LayoutDocument remains sole spatial owner"
+      ],
+      "migration_requirements": [
+        "Acquire UpgradeWriterLease and apply checksummed migration preview before store writes."
+      ],
+      "verification_status": "declared",
+      "performance_characteristics": "Deterministic CPU execution without unbounded allocation.",
+      "downstream_integration_guidance": "Render through compiled themes/themed_widgets or A2UI catalog rather than direct toolkit bypasses."
+    },
     "render.theme.context_aware_composition": {
       "capability_id": "render.theme.context_aware_composition",
       "semantic_purpose": "Context-Aware Theme Composition Renderer",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui",
         "render.composition.clipped_glow",
@@ -3667,7 +3702,7 @@
       "capability_id": "semantic.infer.spec",
       "semantic_purpose": "Domain, Region, Control, Action & Workflow Semantic Inference",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "capability.plan.dependencies",
         "doofus-ucm",
@@ -3695,7 +3730,7 @@
       "capability_id": "telemetry.host.metrics",
       "semantic_purpose": "Process & System CPU / Memory Telemetry (role: telemetry)",
       "version": "1.0.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "dashboard.metrics",
         "doofusdock-demo::telemetry::HostSampler",
@@ -3726,7 +3761,7 @@
       "capability_id": "theme.runtime.switcher",
       "semantic_purpose": "Atomic Compiled Theme Package & Accent Switcher (role: appearance)",
       "version": "1.0.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "app.control",
         "doofusdock-demo::Demo::activate_theme",
@@ -3757,7 +3792,7 @@
       "capability_id": "ui.button",
       "semantic_purpose": "Push / Toggle Button (role: button)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui::themed_widgets::themed_button",
         "ui.button.click",
@@ -3787,7 +3822,7 @@
       "capability_id": "ui.checkbox",
       "semantic_purpose": "Checkbox Toggle (role: checkbox)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui::themed_widgets::themed_checkbox",
         "ui.checkbox.toggle"
@@ -3816,7 +3851,7 @@
       "capability_id": "ui.docking.container",
       "semantic_purpose": "Docking Container (role: tablist)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui::tabs::tab_strip",
         "ui.container.reorder",
@@ -3846,7 +3881,7 @@
       "capability_id": "ui.docking.panel",
       "semantic_purpose": "Docking Panel Shell (role: group)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui::chrome::panel_shell",
         "ui.panel.close",
@@ -3880,7 +3915,7 @@
       "capability_id": "ui.docking.splitter",
       "semantic_purpose": "Split Resize Handle (role: splitter)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui::chrome::resize_handle",
         "ui.split.resize"
@@ -3912,7 +3947,7 @@
       "capability_id": "ui.docking.tab",
       "semantic_purpose": "Docking Tab (role: tab)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui::tabs::tab_strip_with_context_menu",
         "ui.tab.activate",
@@ -3950,7 +3985,7 @@
       "capability_id": "ui.dropdown",
       "semantic_purpose": "Dropdown Selector (role: combobox)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui::themed_widgets::themed_dropdown",
         "ui.dropdown.select"
@@ -3979,7 +4014,7 @@
       "capability_id": "ui.menu_bar",
       "semantic_purpose": "Menu Bar Chrome (role: menubar)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui::themed_widgets::themed_surface",
         "ui.menu_bar.host"
@@ -4008,7 +4043,7 @@
       "capability_id": "ui.meter",
       "semantic_purpose": "Segmented Telemetry Meter (role: meter)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui::themed_widgets::themed_surface",
         "ui.meter.display"
@@ -4037,7 +4072,7 @@
       "capability_id": "ui.radio",
       "semantic_purpose": "Radio Option Control (role: radio)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui::themed_widgets::themed_checkbox",
         "ui.radio.select"
@@ -4066,7 +4101,7 @@
       "capability_id": "ui.rotary_dial",
       "semantic_purpose": "Rotary Control Dial (role: slider)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui::themed_widgets::themed_rotary_dial",
         "ui.dial.adjust"
@@ -4095,7 +4130,7 @@
       "capability_id": "ui.scroll_bar",
       "semantic_purpose": "Scrollbar Track and Thumb (role: scrollbar)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui::themed_widgets::themed_slider",
         "ui.scroll.adjust"
@@ -4124,7 +4159,7 @@
       "capability_id": "ui.slider",
       "semantic_purpose": "Linear Track Slider (role: slider)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui::themed_widgets::themed_slider",
         "ui.slider.adjust"
@@ -4153,7 +4188,7 @@
       "capability_id": "ui.statusbar",
       "semantic_purpose": "Application Status Bar (role: status)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui::themed_widgets::themed_surface",
         "ui.statusbar.host"
@@ -4182,7 +4217,7 @@
       "capability_id": "ui.text_input",
       "semantic_purpose": "Text Input Field (role: textbox)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui::themed_widgets::themed_text_input",
         "ui.text_input.edit"
@@ -4211,7 +4246,7 @@
       "capability_id": "ui.theme.compile",
       "semantic_purpose": "Theme Compilation",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofus-theme-compiler",
         "ui.theme.decompose",
@@ -4242,7 +4277,7 @@
       "capability_id": "ui.theme.compile.spec",
       "semantic_purpose": "Declarative VisualDesignSpec Compiler",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofus-theme-compiler",
         "ui.theme.compile.from_spec"
@@ -4271,7 +4306,7 @@
       "capability_id": "ui.theme.optimize",
       "semantic_purpose": "Closed-Loop Visual Fidelity Parameter Optimizer",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofus-theme-compiler",
         "ui.theme.optimize.component",
@@ -4301,7 +4336,7 @@
       "capability_id": "ui.theme.universal_widgets",
       "semantic_purpose": "Universal Themeable Widget Adapters and Coverage Tracker",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui",
         "ui.theme.coverage",
@@ -4336,7 +4371,7 @@
       "capability_id": "ui.toolbar",
       "semantic_purpose": "Application Toolbar Chrome (role: toolbar)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui::themed_widgets::themed_surface",
         "ui.toolbar.host"
@@ -4365,7 +4400,7 @@
       "capability_id": "ui.window_control",
       "semantic_purpose": "Window Chrome Control (role: button)",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofusdock-render-egui::themed_widgets::themed_window_control",
         "ui.window.close",
@@ -4396,7 +4431,7 @@
       "capability_id": "validation.visual",
       "semantic_purpose": "Component-Level Visual Fidelity Validator",
       "version": "0.2.0",
-      "introduced_revision": "905f9a64b5c909753e9c4798a2fe6831bbe6fa84",
+      "introduced_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
       "public_interface": [
         "doofus-assets",
         "validation.visual.border",
@@ -4423,5 +4458,5 @@
       "downstream_integration_guidance": "Invoke through authoritative doofusdock-core service/transaction APIs; never mutate canonical layout outside DockingService."
     }
   },
-  "manifest_sha256": "469ae1ec4f2f8b9c83c2675c53940b75b8277dd3a5d8c426d3979afd25bdb24b"
+  "manifest_sha256": "c97eaaf0cecf2450dd81bfdd2016c52236042ddce92850af83f491c88ddf5106"
 }

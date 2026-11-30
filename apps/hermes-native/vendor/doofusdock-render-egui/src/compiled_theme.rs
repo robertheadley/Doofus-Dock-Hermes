@@ -18,13 +18,75 @@ use contour::{build_contour_path, corner_ornament_allowed, resolve_layer_base_re
 use doofusdock_core::{
     BlendMode, ContourSpec, GraphicalLayer, SurfaceElevation, ThemeIr, VisualEmphasis,
 };
-use doofusdock_presentation::PathBooleanOp2D;
+use doofusdock_presentation::{FlattenedPath2D, PathBooleanOp2D};
 use egui::{Rect, pos2};
 use paint::{
     paint_bevel, paint_contour_stroke_lit, paint_direct_asset_layer, paint_edge_border_lit,
     paint_material_in_contour, paint_shadow_or_glow, paint_text_slot,
 };
 use std::collections::BTreeMap;
+use std::sync::Arc;
+
+pub(super) struct LazyLayerPath<'a> {
+    effective_contour: &'a ContourSpec,
+    layer_rect: Rect,
+    layer: &'a GraphicalLayer,
+    cached: Option<FlattenedPath2D>,
+    empty_checked: bool,
+    empty: bool,
+}
+
+impl<'a> LazyLayerPath<'a> {
+    fn new(
+        effective_contour: &'a ContourSpec,
+        layer_rect: Rect,
+        layer: &'a GraphicalLayer,
+    ) -> Self {
+        Self {
+            effective_contour,
+            layer_rect,
+            layer,
+            cached: None,
+            empty_checked: false,
+            empty: false,
+        }
+    }
+
+    pub(super) fn get_or_build(&mut self) -> Result<Option<&FlattenedPath2D>, String> {
+        if self.empty_checked {
+            return Ok(if self.empty {
+                None
+            } else {
+                self.cached.as_ref()
+            });
+        }
+        let mut path = build_contour_path(
+            self.effective_contour,
+            self.layer_rect,
+            self.layer.transform.as_ref(),
+        )?;
+        if let Some(clip) = &self.layer.clip_contour {
+            let clip_path = build_contour_path(clip, self.layer_rect, None)?;
+            path = path
+                .boolean(&clip_path, PathBooleanOp2D::Intersection)
+                .map_err(|e| format!("Clip boolean failed: {e}"))?;
+        }
+        if let Some(mask) = &self.layer.mask_contour {
+            let mask_path = build_contour_path(mask, self.layer_rect, None)?;
+            path = path
+                .boolean(&mask_path, PathBooleanOp2D::Intersection)
+                .map_err(|e| format!("Mask boolean failed: {e}"))?;
+        }
+        self.empty_checked = true;
+        self.empty = path.contours().is_empty();
+        if self.empty {
+            Ok(None)
+        } else {
+            self.cached = Some(path);
+            Ok(self.cached.as_ref())
+        }
+    }
+}
 
 /// Runtime compositional context describing how a component relates to its parent,
 /// sibling seams, elevation tier, visual emphasis hierarchy, and clipping bounds.
@@ -165,31 +227,54 @@ pub fn paint_compiled_component_in_context(
     state: Option<&str>,
     comp_ctx: &ComponentCompositionContext,
 ) -> Result<([f32; 2], RenderExecutionReport), String> {
-    let comp = resources
-        .ir
-        .components
-        .get(component_id)
-        .ok_or_else(|| format!("Component '{component_id}' not found in ThemeIr."))?
-        .clone();
-    let lighting = resources.ir.lighting.clone();
-    let comp_rules = resources.ir.composition.clone();
+    let mut report = RenderExecutionReport::default();
+    let offset = paint_compiled_component_inner(
+        painter,
+        rect,
+        resources,
+        component_id,
+        state,
+        comp_ctx,
+        Some(&mut report),
+    )?;
+    Ok((offset, report))
+}
 
-    let mut active_layers: Vec<GraphicalLayer> = comp.layers.clone();
-    if let Some(st) = state
-        && let Some(overrides) = comp.state_layers.get(st)
-    {
-        for ov in overrides {
-            if let Some(pos) = active_layers.iter().position(|l| {
-                l.id == ov.id
-                    || (l.anatomy_slot == ov.anatomy_slot && ov.anatomy_slot != "decorative")
-            }) {
-                active_layers[pos] = ov.clone();
-            } else {
-                active_layers.push(ov.clone());
-            }
-        }
-    }
-    active_layers.sort_by_key(|l| l.z_order);
+/// High-frequency zero-report variant of `paint_compiled_component_in_context`
+/// skipping `RenderExecutionReport` telemetry sets when callers only need visual output.
+pub fn paint_compiled_component_in_context_fast(
+    painter: &egui::Painter,
+    rect: Rect,
+    resources: &mut CompiledThemeResources,
+    component_id: &str,
+    state: Option<&str>,
+    comp_ctx: &ComponentCompositionContext,
+) -> Result<[f32; 2], String> {
+    paint_compiled_component_inner(
+        painter,
+        rect,
+        resources,
+        component_id,
+        state,
+        comp_ctx,
+        None,
+    )
+}
+
+fn paint_compiled_component_inner(
+    painter: &egui::Painter,
+    rect: Rect,
+    resources: &mut CompiledThemeResources,
+    component_id: &str,
+    state: Option<&str>,
+    comp_ctx: &ComponentCompositionContext,
+    mut report: Option<&mut RenderExecutionReport>,
+) -> Result<[f32; 2], String> {
+    let layers = resources
+        .precomputed_layers(component_id, state)
+        .ok_or_else(|| format!("Component '{component_id}' not found in ThemeIr."))?;
+    let lighting = Arc::clone(&resources.lighting_arc);
+    let comp_rules = Arc::clone(&resources.composition_arc);
 
     let scoped_painter;
     let active_painter = if comp_ctx.clip_to_bounds {
@@ -200,11 +285,12 @@ pub fn paint_compiled_component_in_context(
     };
 
     let mut content_offset = [0.0_f32, 0.0_f32];
-    let mut report = RenderExecutionReport::default();
     let is_interactive_highlight =
         matches!(state, Some("hover" | "pressed" | "selected" | "focused"));
+    let state_key = state.unwrap_or("normal");
 
-    for layer in &active_layers {
+    for pre in layers.iter() {
+        let layer = &pre.layer;
         let is_border_slot = layer.anatomy_slot == "border" || layer.anatomy_slot == "frame";
         if comp_ctx.parent_owns_frame && comp_rules.nested_border_suppression && is_border_slot {
             continue;
@@ -235,37 +321,14 @@ pub fn paint_compiled_component_in_context(
         if !layer_rect.is_positive() {
             continue;
         }
-        report.layers_painted += 1;
-
-        let effective_contour = layer.contour.clone().unwrap_or(ContourSpec::Rect {
-            corner_radii_px: [layer.corner_radius_px; 4],
-        });
-        let is_non_rect = !matches!(effective_contour, ContourSpec::Rect { .. })
-            || layer.clip_contour.is_some()
-            || layer.mask_contour.is_some()
-            || layer.transform.is_some();
-        if is_non_rect {
-            report.non_rect_contours_painted += 1;
+        if let Some(rep) = report.as_deref_mut() {
+            rep.layers_painted += 1;
+            if pre.is_non_rect {
+                rep.non_rect_contours_painted += 1;
+            }
         }
 
-        let mut path =
-            build_contour_path(&effective_contour, layer_rect, layer.transform.as_ref())?;
-        if let Some(clip) = &layer.clip_contour {
-            let clip_path = build_contour_path(clip, layer_rect, None)?;
-            path = path
-                .boolean(&clip_path, PathBooleanOp2D::Intersection)
-                .map_err(|e| format!("Clip boolean failed: {e}"))?;
-        }
-        if let Some(mask) = &layer.mask_contour {
-            let mask_path = build_contour_path(mask, layer_rect, None)?;
-            path = path
-                .boolean(&mask_path, PathBooleanOp2D::Intersection)
-                .map_err(|e| format!("Mask boolean failed: {e}"))?;
-        }
-        if path.contours().is_empty() {
-            continue;
-        }
-
+        let mut lazy_path = LazyLayerPath::new(&pre.effective_contour, layer_rect, layer);
         let is_quiet = comp_ctx.emphasis == VisualEmphasis::Quiet && !is_interactive_highlight;
 
         // 1. Outer shadows / outer luminous glows (drawn before layer surface fill).
@@ -274,7 +337,8 @@ pub fn paint_compiled_component_in_context(
                 paint_shadow_or_glow(
                     active_painter,
                     resources,
-                    &path,
+                    &mut lazy_path,
+                    pre.contour_hash,
                     layer_rect,
                     shadow,
                     layer.blend_mode,
@@ -283,34 +347,34 @@ pub fn paint_compiled_component_in_context(
                     } else {
                         layer.opacity
                     },
-                    &mut report,
-                );
+                    report.as_deref_mut(),
+                )?;
             }
         }
 
         // 2. Material surface fill (Flat, LinearGradient, RadialGradient, ProceduralPattern, Texture, Shader).
-        if let Some(mat_id) = &layer.material_id
-            && let Some(mat) = resources.ir.materials.get(mat_id).cloned()
-        {
-            report.consumed_materials.insert(mat_id.clone());
+        if let Some(ref mat) = pre.material {
+            if let Some(rep) = report.as_deref_mut() {
+                rep.consumed_materials.insert(mat.id.clone());
+            }
             paint_material_in_contour(
                 active_painter,
                 resources,
                 component_id,
-                state.unwrap_or("normal"),
+                state_key,
                 &layer.id,
                 layer_rect,
-                &path,
-                &effective_contour,
+                &mut lazy_path,
+                &pre.effective_contour,
+                pre.contour_hash,
                 &mat.material,
+                pre.material_hash,
                 mat.update_policy,
                 layer.corner_radius_px,
                 layer.opacity,
                 layer.blend_mode,
-                layer.transform.is_none()
-                    && layer.clip_contour.is_none()
-                    && layer.mask_contour.is_none(),
-                &mut report,
+                pre.simple_rect_eligible,
+                report.as_deref_mut(),
             )?;
         }
 
@@ -322,8 +386,8 @@ pub fn paint_compiled_component_in_context(
                 layer_rect,
                 layer,
                 asset_id,
-                &path,
-                &mut report,
+                &mut lazy_path,
+                report.as_deref_mut(),
             )?;
         }
 
@@ -333,7 +397,8 @@ pub fn paint_compiled_component_in_context(
                 paint_shadow_or_glow(
                     active_painter,
                     resources,
-                    &path,
+                    &mut lazy_path,
+                    pre.contour_hash,
                     layer_rect,
                     shadow,
                     layer.blend_mode,
@@ -342,8 +407,8 @@ pub fn paint_compiled_component_in_context(
                     } else {
                         layer.opacity
                     },
-                    &mut report,
-                );
+                    report.as_deref_mut(),
+                )?;
             }
         }
 
@@ -351,10 +416,12 @@ pub fn paint_compiled_component_in_context(
         let suppress_outer_stroke =
             comp_ctx.parent_owns_frame && comp_rules.nested_border_suppression;
         if !suppress_outer_stroke {
-            if let Some(stroke) = &layer.stroke {
+            if let Some(stroke) = &layer.stroke
+                && let Some(path) = lazy_path.get_or_build()?
+            {
                 paint_contour_stroke_lit(
                     active_painter,
-                    &path,
+                    path,
                     layer_rect,
                     stroke,
                     layer.opacity,
@@ -393,16 +460,20 @@ pub fn paint_compiled_component_in_context(
                 };
                 paint_bevel(active_painter, layer_rect, bevel, bevel_op);
                 content_offset = bevel.content_offset_px;
-                report.bevel_layers_painted += 1;
+                if let Some(rep) = report.as_deref_mut() {
+                    rep.bevel_layers_painted += 1;
+                }
             }
         }
 
         // 6. Embedded text slot.
         if let Some(slot) = &layer.text_slot {
             paint_text_slot(active_painter, layer_rect, slot, layer.opacity);
-            report.text_slots_painted += 1;
+            if let Some(rep) = report.as_deref_mut() {
+                rep.text_slots_painted += 1;
+            }
         }
     }
 
-    Ok((content_offset, report))
+    Ok(content_offset)
 }

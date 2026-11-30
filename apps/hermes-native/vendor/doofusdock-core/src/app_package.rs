@@ -505,6 +505,7 @@ mod tests {
                 justification: "Microphone hardware capture requires explicit user consent.".into(),
             }],
             provenance: vec![],
+            screenshot_ir: None,
         }
     }
 

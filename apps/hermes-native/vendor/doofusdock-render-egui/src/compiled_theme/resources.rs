@@ -3,15 +3,18 @@
 use crate::naga_eval::CompiledWgslFragment;
 use crate::themed_widgets::{ThemeCoverageReport, ThemeCoverageTracker};
 use doofusdock_core::{
-    MAX_THEME_RESOURCE_BYTES, ThemeIr, ThemeManifest, TypographyRoleSpec,
-    validate_safe_relative_path,
+    CompositionRules, ContourPathCommand, ContourSpec, GraphicalLayer, LightingContext,
+    MAX_THEME_RESOURCE_BYTES, MaterialKind, MaterialSpec, ShadowSpec, ThemeIr, ThemeManifest,
+    TypographyRoleSpec, validate_safe_relative_path,
 };
 use egui::{ColorImage, TextureHandle, TextureOptions};
 use image::RgbaImage;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
+use std::hash::{Hash, Hasher};
 use std::path::Path;
+use std::sync::Arc;
 
 pub(super) const MAX_SURFACE_DIM: u32 = 256;
 const MAX_TEXTURE_CACHE_ENTRIES: usize = 256;
@@ -56,6 +59,259 @@ pub struct RenderExecutionReport {
     pub consumed_shaders: BTreeSet<String>,
 }
 
+pub(super) struct PrecomputedLayer {
+    pub(super) layer: GraphicalLayer,
+    pub(super) effective_contour: ContourSpec,
+    pub(super) contour_hash: u64,
+    pub(super) is_non_rect: bool,
+    pub(super) simple_rect_eligible: bool,
+    pub(super) material: Option<Arc<MaterialSpec>>,
+    pub(super) material_hash: u64,
+}
+
+struct PrecomputedComponentEntry {
+    normal: Arc<[PrecomputedLayer]>,
+    states: HashMap<String, Arc<[PrecomputedLayer]>>,
+}
+
+pub(super) fn hash_contour_spec<H: Hasher>(contour: &ContourSpec, hasher: &mut H) {
+    match contour {
+        ContourSpec::Rect { corner_radii_px } => {
+            0_u8.hash(hasher);
+            for r in corner_radii_px {
+                r.to_bits().hash(hasher);
+            }
+        }
+        ContourSpec::ChamferedRect { chamfers_px } => {
+            1_u8.hash(hasher);
+            for c in chamfers_px {
+                c.to_bits().hash(hasher);
+            }
+        }
+        ContourSpec::Polygon { space, points } => {
+            2_u8.hash(hasher);
+            (*space as u8).hash(hasher);
+            points.len().hash(hasher);
+            for [x, y] in points {
+                x.to_bits().hash(hasher);
+                y.to_bits().hash(hasher);
+            }
+        }
+        ContourSpec::Ellipse => {
+            3_u8.hash(hasher);
+        }
+        ContourSpec::VectorPath { space, commands } => {
+            4_u8.hash(hasher);
+            (*space as u8).hash(hasher);
+            commands.len().hash(hasher);
+            for cmd in commands {
+                match cmd {
+                    ContourPathCommand::MoveTo { point } => {
+                        0_u8.hash(hasher);
+                        point[0].to_bits().hash(hasher);
+                        point[1].to_bits().hash(hasher);
+                    }
+                    ContourPathCommand::LineTo { point } => {
+                        1_u8.hash(hasher);
+                        point[0].to_bits().hash(hasher);
+                        point[1].to_bits().hash(hasher);
+                    }
+                    ContourPathCommand::QuadTo { control, point } => {
+                        2_u8.hash(hasher);
+                        control[0].to_bits().hash(hasher);
+                        control[1].to_bits().hash(hasher);
+                        point[0].to_bits().hash(hasher);
+                        point[1].to_bits().hash(hasher);
+                    }
+                    ContourPathCommand::CubicTo {
+                        control1,
+                        control2,
+                        point,
+                    } => {
+                        3_u8.hash(hasher);
+                        control1[0].to_bits().hash(hasher);
+                        control1[1].to_bits().hash(hasher);
+                        control2[0].to_bits().hash(hasher);
+                        control2[1].to_bits().hash(hasher);
+                        point[0].to_bits().hash(hasher);
+                        point[1].to_bits().hash(hasher);
+                    }
+                    ContourPathCommand::Close => 4_u8.hash(hasher),
+                }
+            }
+        }
+    }
+}
+
+pub(super) fn hash_material_kind<H: Hasher>(material: &MaterialKind, hasher: &mut H) {
+    match material {
+        MaterialKind::Flat { color } => {
+            0_u8.hash(hasher);
+            color.hash(hasher);
+        }
+        MaterialKind::LinearGradient { angle_deg, stops } => {
+            1_u8.hash(hasher);
+            angle_deg.to_bits().hash(hasher);
+            stops.len().hash(hasher);
+            for (pos, col) in stops {
+                pos.to_bits().hash(hasher);
+                col.hash(hasher);
+            }
+        }
+        MaterialKind::RadialGradient {
+            center,
+            radius,
+            stops,
+        } => {
+            2_u8.hash(hasher);
+            center[0].to_bits().hash(hasher);
+            center[1].to_bits().hash(hasher);
+            radius.to_bits().hash(hasher);
+            stops.len().hash(hasher);
+            for (pos, col) in stops {
+                pos.to_bits().hash(hasher);
+                col.hash(hasher);
+            }
+        }
+        MaterialKind::ProceduralPattern {
+            pattern,
+            primary_color,
+            secondary_color,
+            cell_size_px,
+            angle_deg,
+            intensity,
+        } => {
+            3_u8.hash(hasher);
+            pattern.hash(hasher);
+            primary_color.hash(hasher);
+            secondary_color.hash(hasher);
+            cell_size_px.hash(hasher);
+            angle_deg.to_bits().hash(hasher);
+            intensity.to_bits().hash(hasher);
+        }
+        MaterialKind::Texture {
+            asset_id,
+            nearest_neighbor,
+            tiled,
+            nine_slice,
+        } => {
+            4_u8.hash(hasher);
+            asset_id.hash(hasher);
+            nearest_neighbor.hash(hasher);
+            tiled.hash(hasher);
+            nine_slice.hash(hasher);
+        }
+        MaterialKind::Shader {
+            shader_id,
+            uniforms,
+            fallback_color,
+            wgsl_source,
+        } => {
+            5_u8.hash(hasher);
+            shader_id.hash(hasher);
+            uniforms.len().hash(hasher);
+            for (k, v) in uniforms {
+                k.hash(hasher);
+                v.to_bits().hash(hasher);
+            }
+            fallback_color.hash(hasher);
+            wgsl_source.hash(hasher);
+        }
+    }
+}
+
+pub(super) fn hash_shadow_spec<H: Hasher>(shadow: &ShadowSpec, hasher: &mut H) {
+    shadow.inset.hash(hasher);
+    shadow.offset_px[0].to_bits().hash(hasher);
+    shadow.offset_px[1].to_bits().hash(hasher);
+    shadow.blur_px.to_bits().hash(hasher);
+    shadow.spread_px.to_bits().hash(hasher);
+    shadow.color.hash(hasher);
+}
+
+fn precompute_layer_stack(
+    layers: Vec<GraphicalLayer>,
+    materials: &HashMap<String, Arc<MaterialSpec>>,
+) -> Arc<[PrecomputedLayer]> {
+    let mut sorted = layers;
+    sorted.sort_by_key(|l| l.z_order);
+    let built: Vec<PrecomputedLayer> = sorted
+        .into_iter()
+        .map(|layer| {
+            let effective_contour = layer.contour.clone().unwrap_or(ContourSpec::Rect {
+                corner_radii_px: [layer.corner_radius_px; 4],
+            });
+            let mut ch = std::collections::hash_map::DefaultHasher::new();
+            hash_contour_spec(&effective_contour, &mut ch);
+            let contour_hash = ch.finish();
+            let is_non_rect = !matches!(effective_contour, ContourSpec::Rect { .. })
+                || layer.clip_contour.is_some()
+                || layer.mask_contour.is_some()
+                || layer.transform.is_some();
+            let simple_rect_eligible = layer.transform.is_none()
+                && layer.clip_contour.is_none()
+                && layer.mask_contour.is_none();
+            let material = layer
+                .material_id
+                .as_deref()
+                .and_then(|id| materials.get(id).cloned());
+            let material_hash = match &material {
+                Some(mat) => {
+                    let mut mh = std::collections::hash_map::DefaultHasher::new();
+                    hash_material_kind(&mat.material, &mut mh);
+                    mh.finish()
+                }
+                None => 0,
+            };
+            PrecomputedLayer {
+                layer,
+                effective_contour,
+                contour_hash,
+                is_non_rect,
+                simple_rect_eligible,
+                material,
+                material_hash,
+            }
+        })
+        .collect();
+    Arc::from(built)
+}
+
+fn build_precomputed_components(ir: &ThemeIr) -> HashMap<String, PrecomputedComponentEntry> {
+    let shared_materials: HashMap<String, Arc<MaterialSpec>> = ir
+        .materials
+        .iter()
+        .map(|(k, v)| (k.clone(), Arc::new(v.clone())))
+        .collect();
+    let mut out = HashMap::with_capacity(ir.components.len());
+    for (comp_id, comp) in &ir.components {
+        let normal = precompute_layer_stack(comp.layers.clone(), &shared_materials);
+        let mut states = HashMap::with_capacity(comp.state_layers.len());
+        for (state_key, overrides) in &comp.state_layers {
+            let mut merged = comp.layers.clone();
+            for ov in overrides {
+                if let Some(pos) = merged.iter().position(|l| {
+                    l.id == ov.id
+                        || (l.anatomy_slot == ov.anatomy_slot && ov.anatomy_slot != "decorative")
+                }) {
+                    merged[pos] = ov.clone();
+                } else {
+                    merged.push(ov.clone());
+                }
+            }
+            states.insert(
+                state_key.clone(),
+                precompute_layer_stack(merged, &shared_materials),
+            );
+        }
+        out.insert(
+            comp_id.clone(),
+            PrecomputedComponentEntry { normal, states },
+        );
+    }
+    out
+}
+
 /// Loaded compiled theme resources (IR, raw PNG/SVG assets, WGSL shaders, and GPU/CPU texture cache).
 pub struct CompiledThemeResources {
     pub ir: ThemeIr,
@@ -68,6 +324,9 @@ pub struct CompiledThemeResources {
     pub(super) texture_cache: HashMap<u64, TextureHandle>,
     pub(super) animated_texture_slots: HashMap<u64, (u64, TextureHandle)>,
     pub(super) shader_cache: HashMap<u64, CompiledWgslFragment>,
+    pub(super) lighting_arc: Arc<LightingContext>,
+    pub(super) composition_arc: Arc<CompositionRules>,
+    precomputed_components: HashMap<String, PrecomputedComponentEntry>,
     #[cfg(feature = "wgpu-shaders")]
     pub(super) wgpu_backend: Option<crate::wgpu_shader::WgpuShaderBackend>,
 }
@@ -79,6 +338,9 @@ impl CompiledThemeResources {
         shaders: BTreeMap<String, String>,
     ) -> Self {
         let theme_id = ir.theme_id.clone();
+        let lighting_arc = Arc::new(ir.lighting.clone());
+        let composition_arc = Arc::new(ir.composition.clone());
+        let precomputed_components = build_precomputed_components(&ir);
         Self {
             ir,
             assets,
@@ -90,9 +352,26 @@ impl CompiledThemeResources {
             texture_cache: HashMap::new(),
             animated_texture_slots: HashMap::new(),
             shader_cache: HashMap::new(),
+            lighting_arc,
+            composition_arc,
+            precomputed_components,
             #[cfg(feature = "wgpu-shaders")]
             wgpu_backend: None,
         }
+    }
+
+    pub(super) fn precomputed_layers(
+        &self,
+        component_id: &str,
+        state: Option<&str>,
+    ) -> Option<Arc<[PrecomputedLayer]>> {
+        let entry = self.precomputed_components.get(component_id)?;
+        if let Some(st) = state
+            && let Some(state_layers) = entry.states.get(st)
+        {
+            return Some(Arc::clone(state_layers));
+        }
+        Some(Arc::clone(&entry.normal))
     }
 
     #[cfg(feature = "wgpu-shaders")]
@@ -109,6 +388,43 @@ impl CompiledThemeResources {
         #[cfg(not(feature = "wgpu-shaders"))]
         {
             false
+        }
+    }
+
+    /// Return a concise summary of the attached WGPU adapter if enabled.
+    pub fn wgpu_adapter_summary(&self) -> Option<String> {
+        #[cfg(feature = "wgpu-shaders")]
+        {
+            self.wgpu_backend.as_ref().map(|backend| {
+                let info = backend.adapter_info();
+                format!("{} ({:?}, {:?})", info.name, info.backend, info.device_type)
+            })
+        }
+        #[cfg(not(feature = "wgpu-shaders"))]
+        {
+            None
+        }
+    }
+
+    /// Attach a headless WGPU offscreen device when built with the `wgpu-shaders` feature.
+    /// Returns `Some(adapter_summary)` when an adapter is attached, or `None` when the
+    /// feature is disabled or no adapter could be initialized.
+    pub fn try_enable_wgpu_backend(&mut self) -> Option<String> {
+        #[cfg(feature = "wgpu-shaders")]
+        {
+            if self.wgpu_backend.is_none()
+                && let Ok(backend) =
+                    crate::wgpu_shader::WgpuShaderBackend::request_headless_blocking(false).or_else(
+                        |_| crate::wgpu_shader::WgpuShaderBackend::request_headless_blocking(true),
+                    )
+            {
+                self.wgpu_backend = Some(backend);
+            }
+            self.wgpu_adapter_summary()
+        }
+        #[cfg(not(feature = "wgpu-shaders"))]
+        {
+            None
         }
     }
 

@@ -120,6 +120,7 @@ fn make_sample_runtime() -> ApplicationRuntimeCore {
             justification: "Explicit user grant required for live audio capture.".into(),
         }],
         provenance: vec![],
+        screenshot_ir: None,
     };
     ApplicationRuntimeCore::from_ir(ir).unwrap()
 }

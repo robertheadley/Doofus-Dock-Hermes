@@ -4,7 +4,7 @@
 //! so silent toolkit-default fallbacks are immediately observable.
 
 use crate::compiled_theme::{
-    CompiledThemeResources, ComponentCompositionContext, paint_compiled_component_in_context,
+    CompiledThemeResources, ComponentCompositionContext, paint_compiled_component_in_context_fast,
 };
 use doofusdock_core::{TypographyRoleSpec, VisualEmphasis, canonical_themeable_components};
 use egui::{
@@ -71,59 +71,74 @@ impl ThemeCoverageTracker {
     }
 
     pub fn begin_frame(&mut self) {
-        self.themed_counts.clear();
-        self.fallback_counts.clear();
-        self.unthemed_counts.clear();
+        for count in self.themed_counts.values_mut() {
+            *count = 0;
+        }
+        for count in self.fallback_counts.values_mut() {
+            *count = 0;
+        }
+        for count in self.unthemed_counts.values_mut() {
+            *count = 0;
+        }
+    }
+
+    fn record_count(map: &mut BTreeMap<String, usize>, component_id: &str) {
+        if let Some(count) = map.get_mut(component_id) {
+            *count += 1;
+        } else {
+            map.insert(component_id.to_owned(), 1);
+        }
     }
 
     pub fn record_themed(&mut self, component_id: &str) {
-        *self
-            .themed_counts
-            .entry(component_id.to_owned())
-            .or_insert(0) += 1;
+        Self::record_count(&mut self.themed_counts, component_id);
     }
 
     pub fn record_fallback(&mut self, component_id: &str) {
-        *self
-            .fallback_counts
-            .entry(component_id.to_owned())
-            .or_insert(0) += 1;
+        Self::record_count(&mut self.fallback_counts, component_id);
     }
 
     pub fn record_unthemed(&mut self, component_id: &str) {
-        *self
-            .unthemed_counts
-            .entry(component_id.to_owned())
-            .or_insert(0) += 1;
+        Self::record_count(&mut self.unthemed_counts, component_id);
     }
 
     pub fn snapshot(&self) -> ThemeCoverageReport {
         let mut rendered_counts = BTreeMap::new();
-        for (k, v) in &self.themed_counts {
-            *rendered_counts.entry(k.clone()).or_insert(0) += *v;
+        let mut themed_counts = BTreeMap::new();
+        let mut fallback_counts = BTreeMap::new();
+        let mut unthemed_counts = BTreeMap::new();
+
+        for (k, &v) in &self.themed_counts {
+            if v > 0 {
+                themed_counts.insert(k.clone(), v);
+                *rendered_counts.entry(k.clone()).or_insert(0) += v;
+            }
         }
-        for (k, v) in &self.fallback_counts {
-            *rendered_counts.entry(k.clone()).or_insert(0) += *v;
+        for (k, &v) in &self.fallback_counts {
+            if v > 0 {
+                fallback_counts.insert(k.clone(), v);
+                *rendered_counts.entry(k.clone()).or_insert(0) += v;
+            }
         }
-        for (k, v) in &self.unthemed_counts {
-            *rendered_counts.entry(k.clone()).or_insert(0) += *v;
+        for (k, &v) in &self.unthemed_counts {
+            if v > 0 {
+                unthemed_counts.insert(k.clone(), v);
+                *rendered_counts.entry(k.clone()).or_insert(0) += v;
+            }
         }
 
         let rendered_components: Vec<String> = rendered_counts.keys().cloned().collect();
-        let themed_components: Vec<String> = self
-            .themed_counts
+        let themed_components: Vec<String> = themed_counts
             .keys()
-            .filter(|k| {
-                !self.unthemed_counts.contains_key(*k) && !self.fallback_counts.contains_key(*k)
-            })
+            .filter(|k| !unthemed_counts.contains_key(*k) && !fallback_counts.contains_key(*k))
             .cloned()
             .collect();
-        let fallback_components: Vec<String> = self.fallback_counts.keys().cloned().collect();
-        let unthemed_components: Vec<String> = self.unthemed_counts.keys().cloned().collect();
+        let fallback_components: Vec<String> = fallback_counts.keys().cloned().collect();
+        let unthemed_components: Vec<String> = unthemed_counts.keys().cloned().collect();
 
-        let themed_inst: usize = self.themed_counts.values().sum();
-        let fallback_inst: usize = self.fallback_counts.values().sum();
-        let unthemed_inst: usize = self.unthemed_counts.values().sum();
+        let themed_inst: usize = themed_counts.values().sum();
+        let fallback_inst: usize = fallback_counts.values().sum();
+        let unthemed_inst: usize = unthemed_counts.values().sum();
         let total_inst = themed_inst + fallback_inst + unthemed_inst;
 
         let component_coverage_ratio = if rendered_components.is_empty() {
@@ -146,9 +161,9 @@ impl ThemeCoverageTracker {
             fallback_components,
             unthemed_components,
             rendered_counts,
-            themed_counts: self.themed_counts.clone(),
-            fallback_counts: self.fallback_counts.clone(),
-            unthemed_counts: self.unthemed_counts.clone(),
+            themed_counts,
+            fallback_counts,
+            unthemed_counts,
             component_coverage_ratio,
             instance_coverage_ratio,
         }
@@ -194,8 +209,9 @@ fn paint_target_or_record(
     let res = res?;
     match target {
         ResolvedTarget::Exact(id) => {
-            match paint_compiled_component_in_context(painter, rect, res, id, state, comp_ctx) {
-                Ok((offset, _)) => {
+            match paint_compiled_component_in_context_fast(painter, rect, res, id, state, comp_ctx)
+            {
+                Ok(offset) => {
                     res.coverage.record_themed(canonical_id);
                     Some(offset)
                 }
@@ -206,9 +222,10 @@ fn paint_target_or_record(
             }
         }
         ResolvedTarget::Alias(alias_id) => {
-            match paint_compiled_component_in_context(painter, rect, res, alias_id, state, comp_ctx)
-            {
-                Ok((offset, _)) => {
+            match paint_compiled_component_in_context_fast(
+                painter, rect, res, alias_id, state, comp_ctx,
+            ) {
+                Ok(offset) => {
                     res.coverage.record_fallback(canonical_id);
                     Some(offset)
                 }

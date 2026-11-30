@@ -1,0 +1,3357 @@
+{
+  "schema_version": 1,
+  "framework_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
+  "projection_sha256": "7aae3b8b6e5145efc8b105222c278588ed1b28cad2f3bb4556b12b8c06bc9a56",
+  "projection": {
+    "version": 2,
+    "nodes": [
+      {
+        "id": "ucm_capability:613275692e636174616c6f672e6578706f7274",
+        "type": "ucm_capability",
+        "label": "Deterministic UCM -> A2UI v1.0 Catalog Exporter",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "a2ui.catalog.export",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "a2ui.catalog.export",
+          "version": "0.2.0",
+          "domain": "agent",
+          "kind": "provider",
+          "provides": [
+            "a2ui.catalog.export_v1"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "50bfd6793b95388e58dcd9420452f63b3a153f6835b1acfea584bb168d27f849"
+        }
+      },
+      {
+        "id": "ucm_capability:613275692e737572666163652e61646170746572",
+        "type": "ucm_capability",
+        "label": "GUI-Independent A2UI v1.0 JSONL Surface Protocol Adapter",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "a2ui.surface.adapter",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "a2ui.surface.adapter",
+          "version": "0.2.0",
+          "domain": "agent",
+          "kind": "provider",
+          "provides": [
+            "a2ui.surface.lifecycle",
+            "a2ui.data.json_pointer"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "a8ffedc1cec9804267507ba5c8767481914651ce853b18be77adb104ffe698de"
+        }
+      },
+      {
+        "id": "ucm_capability:6170702e636f6d70696c652e6972",
+        "type": "ucm_capability",
+        "label": "Authoritative ApplicationIR State, FSM, Data-Flow & Binding Compiler",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "app.compile.ir",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "app.compile.ir",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "workflow",
+          "provides": [
+            "app.compile.state",
+            "app.compile.dataflow"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofus-theme-compiler",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "a9c9e049c15fb1be864f10b6eba457bfeca6d61c2fc5d9b19a8ffeee3ecb7a82"
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e61637469766174655f646f63756d656e745f67726f7570",
+        "type": "ucm_capability",
+        "label": "activate_document_group",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.activate_document_group",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.activate_document_group",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.activate_document_group"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::activate_document_group",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "ba8c6545264f42a99677b22d4c9c586d945ea2e6764ef4fc14e1b587c658e83c"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.activate_document_group",
+          "digest": {
+            "sha256": "147b7366b90a5ac69aac1fc7b3d0c08c86637195d6c60791769f54b800237f33",
+            "fnv1a64": "ad398afec350d9ce"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e61637469766174655f666c6f6174696e675f77696e646f77",
+        "type": "ucm_capability",
+        "label": "activate_floating_window",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.activate_floating_window",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.activate_floating_window",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.activate_floating_window"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::activate_floating_window",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "a32429a1a1f07c43a4f22ca75d94bb9ae08b01a8a18960fff4ba29fd007cad3e"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.activate_floating_window",
+          "digest": {
+            "sha256": "5572e2eb61c7d26b1b9e349586b8f3a6938b5d24d5ec1398193c71b8635e96da",
+            "fnv1a64": "4fe15c418bdc62a6"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e6164645f67726f7570",
+        "type": "ucm_capability",
+        "label": "add_group",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.add_group",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.add_group",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.add_group"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::add_group",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "e1bdeb564f3b229bd5bc5bbf9bd1525b59b55eb79e2a0c303e08afd0da597853"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.add_group",
+          "digest": {
+            "sha256": "2608e1de3564e9780f026545808cc9c31a8b44f08faa079265c5e93bcbd9953a",
+            "fnv1a64": "561ffb23b38f325c"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e6164645f70616e656c",
+        "type": "ucm_capability",
+        "label": "add_panel",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.add_panel",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.add_panel",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.add_panel"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::add_panel",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "343e1ac0634a1976fdc259b5a7de62cf6309867301ba18eea1fb1939fa2e1b68"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.add_panel",
+          "digest": {
+            "sha256": "c45342b73cc34c7335048fc89b43452c793f9770979589ec36a75c1b04c98c7b",
+            "fnv1a64": "4e753a49cd57df59"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e6175746f5f68696465",
+        "type": "ucm_capability",
+        "label": "auto_hide",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.auto_hide",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.auto_hide",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.auto_hide"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::auto_hide",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "bdd6dca5721d40fe25c83e7f665ef52c5efae27fcf0dfc2d4ff0b1a64d4ff27e"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.auto_hide",
+          "digest": {
+            "sha256": "ace72d4a5e687f3b9080757da6299f8324343c623994f28dbc5c816fe3e628a7",
+            "fnv1a64": "96e7a357d7c0eee1"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e63656e7465725f70616e656c",
+        "type": "ucm_capability",
+        "label": "center_panel",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.center_panel",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.center_panel",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.center_panel"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::center_panel",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "429148b2b10a269cb92d063001661d92f5deeddbd6623fbbf0befe63fe04d23d"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.center_panel",
+          "digest": {
+            "sha256": "d177d2b072ecc8f0d786f0e7b9382e3a772656f8a5924c812ab0d47d9095364b",
+            "fnv1a64": "17d205f1b2d7c23c"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e63656e7465725f70616e656c5f67726f7570",
+        "type": "ucm_capability",
+        "label": "center_panel_group",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.center_panel_group",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.center_panel_group",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.center_panel_group"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::center_panel_group",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "14b911abd6df0725586b784008f83d33606220bd709af0365a155e2561e6f846"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.center_panel_group",
+          "digest": {
+            "sha256": "d6acfda8db5e49e3a08d7776f868e421238b8cf590d84f0857e63b7133d69e9f",
+            "fnv1a64": "fae0fc10dd943200"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e636c6561725f6c61796f7574",
+        "type": "ucm_capability",
+        "label": "clear_layout",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.clear_layout",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.clear_layout",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.clear_layout"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::clear_layout",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "760439396a06554b372e7c7dd7654811ce52b8dad4aff7448fb0c9219174683a"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.clear_layout",
+          "digest": {
+            "sha256": "355476072d0ae84b8890c3275424b8cbde67958f868b7f90b17c74dacbfb3063",
+            "fnv1a64": "de65f0a722dc1684"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e636c6f73655f666c6f6174696e675f77696e646f77",
+        "type": "ucm_capability",
+        "label": "close_floating_window",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.close_floating_window",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.close_floating_window",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.close_floating_window"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::close_floating_window",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "fa666e32f724822274415799eb886cd504458b4401fb5961e57834e491e3f2fb"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.close_floating_window",
+          "digest": {
+            "sha256": "7e0d51a33da0e29985e93f8ec2b42fd1f5308badadca7aa8364aac2f8f72fdf9",
+            "fnv1a64": "3aae4dea1227cabf"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e636c6f73655f70616e656c",
+        "type": "ucm_capability",
+        "label": "close_panel",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.close_panel",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.close_panel",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.close_panel"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::close_panel",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "9ca4999361fdd73a958020ad926f9f8612b2412407777c41e01241e954490ec9"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.close_panel",
+          "digest": {
+            "sha256": "aa322cc78ed439c87f96a4389fed7f7c072d98dc7090a102d902a5240b7ea574",
+            "fnv1a64": "f183366c0483545e"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e636c6f73655f70616e656c5f67726f7570",
+        "type": "ucm_capability",
+        "label": "close_panel_group",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.close_panel_group",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.close_panel_group",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.close_panel_group"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::close_panel_group",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "ba554f2642b4b2bb5ac3bb5cdf1f2ec5c34d9eba04b4fcdec18d879ffaadef48"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.close_panel_group",
+          "digest": {
+            "sha256": "334ce0c7d91000ce6f98911c07d62f9acbf30ed22a9d97f2ea8e8cec4f2955ec",
+            "fnv1a64": "1a8c2ab4d371c4d3"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e636f6e766572745f636f6e7461696e6572",
+        "type": "ucm_capability",
+        "label": "convert_container",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.convert_container",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.convert_container",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.convert_container"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::convert_container",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "e19ef76eb1823120c794629cd586b45f19c2e1e2825072e774d123fa7024de00"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.convert_container",
+          "digest": {
+            "sha256": "e02d3fba27254a08c8da9b5d2001de1c31c852cc1e77bd5e204f3545f72fc502",
+            "fnv1a64": "41d611240c3f123a"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e646f636b5f666c6f6174696e675f77696e646f77",
+        "type": "ucm_capability",
+        "label": "dock_floating_window",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.dock_floating_window",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.dock_floating_window",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.dock_floating_window"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::dock_floating_window",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "711db618a2db2f2925f62a4bb13945bd77a9adf15b669eda3e934ffc35625c66"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.dock_floating_window",
+          "digest": {
+            "sha256": "4d3f39ee47e386266e6a60a364a5bf92b5ebd599844abbb912d011797336b2ee",
+            "fnv1a64": "53e952b2be50e5c5"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e666c6f61745f67726f7570",
+        "type": "ucm_capability",
+        "label": "float_group",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.float_group",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.float_group",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.float_group"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::float_group",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "eabbfe94dd1766b456cea1481bc6a5c4c0eca44f250a6840b0208a87ecd4d5e9"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.float_group",
+          "digest": {
+            "sha256": "66e651c970ae0b40c677711e13e4c6e1f5ceb26d0228780dc8a30274b340b2d2",
+            "fnv1a64": "d15117cae526e046"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e666c6f61745f70616e656c",
+        "type": "ucm_capability",
+        "label": "float_panel",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.float_panel",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.float_panel",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.float_panel"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::float_panel",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "b871d02fefd0dd61cedbc4c460d8c73cc9041d4e5c2f12aebd9505cffa97d576"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.float_panel",
+          "digest": {
+            "sha256": "64a846a5adedaf78adff5efffb0be0eba02fa598506892bcc8e6eba09c4d17c6",
+            "fnv1a64": "0d9861ddc819fd0b"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e6c6f7765725f6c61796572",
+        "type": "ucm_capability",
+        "label": "lower_layer",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.lower_layer",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.lower_layer",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.lower_layer"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::lower_layer",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "410360804918bae2591254d59bf5b0c2812ba80cf7034769d84acd346b340b54"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.lower_layer",
+          "digest": {
+            "sha256": "d3d5f67d052a827299959daafbbeae9c157d43fa1e8591b2447103b844c689ae",
+            "fnv1a64": "1fb435af7114f893"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e6d6178696d697a65",
+        "type": "ucm_capability",
+        "label": "maximize",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.maximize",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.maximize",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.maximize"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::maximize",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "dad3dd04a98737d731bb4dd9fab0cdc68dbb31d392c076ac826b4dd20318dd8d"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.maximize",
+          "digest": {
+            "sha256": "3ecafad099488f811f25072c456dc7e4a07e177b3cfd8edad640d1619969b2c3",
+            "fnv1a64": "177098c75e2651fd"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e70696e5f70616e656c",
+        "type": "ucm_capability",
+        "label": "pin_panel",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.pin_panel",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.pin_panel",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.pin_panel"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::pin_panel",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "00a0e000a0a182d67769034236be88b4db5b69cd38503d5803c8199ecfd72251"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.pin_panel",
+          "digest": {
+            "sha256": "99950483d0a0274b27689493dbac6a21ddfd695f57d75c9394a4a5a33db9d615",
+            "fnv1a64": "d2001a517924783c"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e72616973655f6c61796572",
+        "type": "ucm_capability",
+        "label": "raise_layer",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.raise_layer",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.raise_layer",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.raise_layer"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::raise_layer",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "2011084391bc35b9686f48a5652fa2bd81201a6ee287181a769859c791bfa6f1"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.raise_layer",
+          "digest": {
+            "sha256": "d547cd35a94bd3e88435f8e00a22916b9461e7aed3d3b4901465f47bc6c0b360",
+            "fnv1a64": "e037d96200b8c44c"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e7265636f7665725f666c6f6174696e675f77696e646f77",
+        "type": "ucm_capability",
+        "label": "recover_floating_window",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.recover_floating_window",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.recover_floating_window",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.recover_floating_window"
+          ],
+          "requires": [
+            "host.native_viewport",
+            "host.monitor_dpi_query"
+          ],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::recover_floating_window",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "4b16726e5446b17ec1add6dfd8d8f1465245c7ba7a4dd0f75dc2ccafb604a4b0"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.recover_floating_window",
+          "digest": {
+            "sha256": "8f0b33a7443b1e28ca2114e0a0aa15aaa3f829cc649bdfb78732960a343c1275",
+            "fnv1a64": "d44ab07ac1d88a1b"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e72656f70656e5f70616e656c",
+        "type": "ucm_capability",
+        "label": "reopen_panel",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.reopen_panel",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.reopen_panel",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.reopen_panel"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::reopen_panel",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "87fac12542c3159863b6abbfd39900b356c5994ac27f6643666f921e727d4a79"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.reopen_panel",
+          "digest": {
+            "sha256": "5789d68303020021eb60026a4d068aff21c2801e3bca0c10a0412a02a187ed2a",
+            "fnv1a64": "0cf74ddf4b3fb8e6"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e72656f726465725f70616e656c",
+        "type": "ucm_capability",
+        "label": "reorder_panel",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.reorder_panel",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.reorder_panel",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.reorder_panel"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::reorder_panel",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "1b3597f8421a98d1261faa9a64a5241a8d93bd5ab0b3705c8be87aa2f747702d"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.reorder_panel",
+          "digest": {
+            "sha256": "e50f0e938e212bc1c2532aae0fe785791f13b06b169a1c7efc87eda8d6febbb6",
+            "fnv1a64": "5e47409dc26ccd76"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e726573697a655f73706c6974",
+        "type": "ucm_capability",
+        "label": "resize_split",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.resize_split",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.resize_split",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.resize_split"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::resize_split",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "6adf8fb7c51c8f2bcade63f81a7c445545d39f69b521a6f26e5d383c9fca9ea9"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.resize_split",
+          "digest": {
+            "sha256": "9ef3f19e7c4b206d4ca887abadc5754ebf1b8294d890b87f9331a969f26fa86b",
+            "fnv1a64": "45b3753911e0b235"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e726573746f72655f6d6178696d697a6564",
+        "type": "ucm_capability",
+        "label": "restore_maximized",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.restore_maximized",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.restore_maximized",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.restore_maximized"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::restore_maximized",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "eccdcab26f4442d636c4d8deede28686472ff671702b18cb66771cb3a6347d5a"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.restore_maximized",
+          "digest": {
+            "sha256": "b7c86c54a6adbfc6d3fb8a07ba43e63bd1b93eb03a753041f52a91e004e10f01",
+            "fnv1a64": "5fc40280ab93c017"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e726f6f745f70616e656c",
+        "type": "ucm_capability",
+        "label": "root_panel",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.root_panel",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.root_panel",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.root_panel"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::root_panel",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "0a673cd9c33ea16196b9ec3747697655cd6ff73bcb7194bc74f117d542ed698a"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.root_panel",
+          "digest": {
+            "sha256": "d3e878a86406e3565aa98591fcf6505aea428532784c77823d69b0125c83dec8",
+            "fnv1a64": "f422b4250e5721de"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e73656c6563745f6c61796572",
+        "type": "ucm_capability",
+        "label": "select_layer",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.select_layer",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.select_layer",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.select_layer"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::select_layer",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "eca255929c0feb27c2706688bd6de27010fbe5f79418bf25960f3a767cbd6141"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.select_layer",
+          "digest": {
+            "sha256": "9eaa3c23c7e88e8050d3405696b58350fdf8f815ac967df76a81da63c6032a1e",
+            "fnv1a64": "32e62626318db880"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e73656c6563745f746162",
+        "type": "ucm_capability",
+        "label": "select_tab",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.select_tab",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.select_tab",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.select_tab"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::select_tab",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "295c0a2930809608d24dbac921bd233fd75aee03a7b94c30786010dba91c9101"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.select_tab",
+          "digest": {
+            "sha256": "39d8166682d2a39fc1b012d4bcf27c44dfe6b18f719243672c3b17e57e5db0fd",
+            "fnv1a64": "1b9e8bbeb9766443"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e7365745f67726f75705f6d696e696d697a6564",
+        "type": "ucm_capability",
+        "label": "set_group_minimized",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.set_group_minimized",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.set_group_minimized",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.set_group_minimized"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::set_group_minimized",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "9cc4e1d2215160e3228ef41b91dd5126faabb17af3b2dfc4d89b78ac008528ba"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.set_group_minimized",
+          "digest": {
+            "sha256": "554bd497e60d3173368c967494395a3fd6cceff1b93128336440adf6a6a7bf9e",
+            "fnv1a64": "aa23e01195357ea4"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e7365745f70616e656c5f776f726b73706163655f6d656d6265727368697073",
+        "type": "ucm_capability",
+        "label": "set_panel_workspace_memberships",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.set_panel_workspace_memberships",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.set_panel_workspace_memberships",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.set_panel_workspace_memberships"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::set_panel_workspace_memberships",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "e6075c6bd592991d18fdf73f0ce50b6ef0f3f223f530c223150d2fdb4f679f81"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.set_panel_workspace_memberships",
+          "digest": {
+            "sha256": "627d40b2eb86fc2be8879a1ea2bad6f3c61c2ddcbae86c47375112f7ac089db0",
+            "fnv1a64": "ce9f560b18ff6f41"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e7365745f706963747572655f696e5f70696374757265",
+        "type": "ucm_capability",
+        "label": "set_picture_in_picture",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.set_picture_in_picture",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.set_picture_in_picture",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.set_picture_in_picture"
+          ],
+          "requires": [
+            "host.picture_in_picture"
+          ],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::set_picture_in_picture",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "a6c4a285e3d0e7b1b72a7c2ebcdb78b76f9ca14db902881c4103e804e63727a6"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.set_picture_in_picture",
+          "digest": {
+            "sha256": "830d760b0f9a5006bb9a5878efad4e1e9120f36391bf36873f1d5fb4aadfbeb8",
+            "fnv1a64": "03e184174cff27d9"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e7365745f73637261746368706164",
+        "type": "ucm_capability",
+        "label": "set_scratchpad",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.set_scratchpad",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.set_scratchpad",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.set_scratchpad"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::set_scratchpad",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "624b63800e81e33953da1e4958d29ff39a0b4109ce0eda74935a4952a203356b"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.set_scratchpad",
+          "digest": {
+            "sha256": "d5b85ee1d2858df12edf69a6a308938853fb26027b8443d90a2668a0e13a36da",
+            "fnv1a64": "db349604be540050"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e7365745f737461636b5f657870616e646564",
+        "type": "ucm_capability",
+        "label": "set_stack_expanded",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.set_stack_expanded",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.set_stack_expanded",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.set_stack_expanded"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::set_stack_expanded",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "bce9ea7d5b8c027a37585b920b6f1056da7d59ca92952ab174fe523e6f1d0fdc"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.set_stack_expanded",
+          "digest": {
+            "sha256": "755fcc1a6fc9a77f1a82ecac6989490c319182d470ba89365c6b638488a03c9f",
+            "fnv1a64": "eaa3306fada1b841"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e7365745f7461625f70696e6e6564",
+        "type": "ucm_capability",
+        "label": "set_tab_pinned",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.set_tab_pinned",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.set_tab_pinned",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.set_tab_pinned"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::set_tab_pinned",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "65d95799ffe630558e91e3f36b490f16e89ecab3657ddd4ff0c00350ba313214"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.set_tab_pinned",
+          "digest": {
+            "sha256": "b9b88ac05e50011c71d4f6e6ba2857fae2d9183b518ca39bbeda5fcf3a481b5d",
+            "fnv1a64": "57ea8522405952e8"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e73706c69745f70616e656c",
+        "type": "ucm_capability",
+        "label": "split_panel",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.split_panel",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.split_panel",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.split_panel"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::split_panel",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "e27b765feacd50bcb6dd111dfd00162f8ddaff0f7703eb7d0e91b94dfa1f56b5"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.split_panel",
+          "digest": {
+            "sha256": "32e8ae5e061310a1d5431863fefc0952cacc9cdf676684d7d2e9b480d5b9604b",
+            "fnv1a64": "5f82e284d406b0fd"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e737761705f70616e656c73",
+        "type": "ucm_capability",
+        "label": "swap_panels",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.swap_panels",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.swap_panels",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.swap_panels"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::swap_panels",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "f34673f5061024c3825a5e860f9f5eb801f262838c3b4bafbcf05637ab62e0e9"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.swap_panels",
+          "digest": {
+            "sha256": "39f3895794990ea3212c89439984e87a8fcb8bc13caf087e3c3d26f4db01c05c",
+            "fnv1a64": "f9b550b29b69d8ad"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e7461625f70616e656c",
+        "type": "ucm_capability",
+        "label": "tab_panel",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.tab_panel",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.tab_panel",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.tab_panel"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::tab_panel",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "fe60c636d4e548bfa5d4b8db07ee49c8ceeb77db4e1abfa31a56ffc5de4d0b05"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.tab_panel",
+          "digest": {
+            "sha256": "5230f3798b03c5ec3c08e27e4f856509cb421ae4d06f9bcf51ed7978b9212cb0",
+            "fnv1a64": "9cd0f8078b6b94a4"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e7570646174655f657874656e73696f6e5f7061796c6f6164",
+        "type": "ucm_capability",
+        "label": "update_extension_payload",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.update_extension_payload",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.update_extension_payload",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.update_extension_payload"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::update_extension_payload",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "118dfe8fbbdc9b30d9a1e55866d93187393e1bb249c5cc7eb3e93ba2eaa62d1f"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.update_extension_payload",
+          "digest": {
+            "sha256": "c246a94468a93361b7d6859258b723bef1ffd840445901a8d05db4210da579c3",
+            "fnv1a64": "7d1b803c046f3ce9"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:646f6f667573646f636b2e6f702e7570646174655f666c6f6174696e675f77696e646f77",
+        "type": "ucm_capability",
+        "label": "update_floating_window",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "doofusdock.op.update_floating_window",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "doofusdock.op.update_floating_window",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "operation",
+          "provides": [
+            "operation.update_floating_window"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "Operation::update_floating_window",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "987ccc721d9a40bdc7a84a3cc615b944e1e96e11b956ca4b25aaabb530f485c5"
+        },
+        "provenance": {
+          "artifact": "doofusdock.op.update_floating_window",
+          "digest": {
+            "sha256": "9ee3fb73d4e243ebbfe19992da4c587f9a643b5e61224f2088fcb2888506898c",
+            "fnv1a64": "d88a3b27dfe881cc"
+          },
+          "origin_kind": "derived",
+          "source_uri": "crates/doofusdock-core/src/operations.rs",
+          "license": "MIT",
+          "generator": "doofusdock-core::ucm_discovery",
+          "external_provenance": {}
+        }
+      },
+      {
+        "id": "ucm_capability:65636f73797374656d2e6368616e67652e64696666",
+        "type": "ucm_capability",
+        "label": "Deterministic Revision-to-Revision Change Feed & Consumer Impact Differ",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ecosystem.change.diff",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ecosystem.change.diff",
+          "version": "0.2.0",
+          "domain": "agent",
+          "kind": "provider",
+          "provides": [
+            "ecosystem.change_feed.v1",
+            "ecosystem.requests.dedupe"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofus-ucm",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "d8d947fa097a87e06b0a030f25f224edc537cbf3084a7adc5a9ebb3a1c10bf7f"
+        }
+      },
+      {
+        "id": "ucm_capability:65636f73797374656d2e6d616e69666573742e6578706f7274",
+        "type": "ucm_capability",
+        "label": "Deterministic UCM -> FrameworkCapabilityManifest Exporter",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ecosystem.manifest.export",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ecosystem.manifest.export",
+          "version": "0.2.0",
+          "domain": "agent",
+          "kind": "provider",
+          "provides": [
+            "ecosystem.manifest.v1"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "0a5431ce28aecdbf00b3e36cad1a55c7a23d4bb85eeef000f2ab532d28cbb980"
+        }
+      },
+      {
+        "id": "ucm_capability:6c61796f75742e636f6d70696c652e6972",
+        "type": "ucm_capability",
+        "label": "Deterministic LayoutIR Segmentation & Lowering",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "layout.compile.ir",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "layout.compile.ir",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "workflow",
+          "provides": [
+            "layout.segment.png",
+            "layout.lower.document"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofus-theme-compiler",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "55dd3a54d2058968e191c12508b45270a663a12d44f7d647f21137ff3301bdc5"
+        }
+      },
+      {
+        "id": "ucm_capability:72656e6465722e626576656c",
+        "type": "ucm_capability",
+        "label": "Procedural Multilayer Bevel Renderer",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "render.bevel",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "render.bevel",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "provider",
+          "provides": [
+            "render.bevel.raised",
+            "render.bevel.recessed"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-render-egui",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "38a1e1a64ccc428184e676dd6d5dddb110594720bbe12ae8a37f4833ba5273e6"
+        }
+      },
+      {
+        "id": "ucm_capability:72656e6465722e636f6e746f7572",
+        "type": "ucm_capability",
+        "label": "Arbitrary Vector & Chamfered Contour Renderer",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "render.contour",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "render.contour",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "provider",
+          "provides": [
+            "render.contour.chamfer",
+            "render.contour.polygon",
+            "render.contour.ellipse",
+            "render.contour.vector_path"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-render-egui",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "b001f7c1a6857564e0510ce653b0fd599bca785f1461fa9a27975006dec3c6b0"
+        }
+      },
+      {
+        "id": "ucm_capability:72656e6465722e6772616469656e742e6d756c746973746f70",
+        "type": "ucm_capability",
+        "label": "Arbitrary-Angle Multistop Linear Gradient Renderer",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "render.gradient.multistop",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "render.gradient.multistop",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "provider",
+          "provides": [
+            "render.gradient.linear"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-render-egui",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "7f03d328b9cd31aeb02f502412996422daad59f725869b0f83fecd0da33acf02"
+        }
+      },
+      {
+        "id": "ucm_capability:72656e6465722e6772616469656e742e72616469616c",
+        "type": "ucm_capability",
+        "label": "Multistop Radial Gradient Renderer",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "render.gradient.radial",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "render.gradient.radial",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "provider",
+          "provides": [
+            "render.gradient.radial"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-render-egui",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "b47cc33e76bbb963a278271407f3ae06fd4d29e141f1c30e8c84e87bf4add52c"
+        }
+      },
+      {
+        "id": "ucm_capability:72656e6465722e6c61796572",
+        "type": "ucm_capability",
+        "label": "Hybrid Graphical Layer Compositor",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "render.layer",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "render.layer",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "provider",
+          "provides": [
+            "render.layer.compose",
+            "render.material.pattern"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-render-egui",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "349d988010560bb60006c359341a4cf11e49903340c17d8a6b86ca11b04d23a0"
+        }
+      },
+      {
+        "id": "ucm_capability:72656e6465722e7061747465726e2e70726f6365647572616c",
+        "type": "ucm_capability",
+        "label": "Procedural Surface Pattern Renderer (Brushed Metal, Scanlines, Dither)",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "render.pattern.procedural",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "render.pattern.procedural",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "provider",
+          "provides": [
+            "render.pattern.brushed_metal",
+            "render.pattern.dither"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-render-egui",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "d241169a55b3998d3614bc54693d1cab416c58c1f399f007819778c846b7a8d9"
+        }
+      },
+      {
+        "id": "ucm_capability:72656e6465722e7368616465722e6e6167615f6576616c",
+        "type": "ucm_capability",
+        "label": "Deterministic Naga WGSL Fragment Evaluator",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "render.shader.naga_eval",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "render.shader.naga_eval",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "provider",
+          "provides": [
+            "render.shader.wgsl"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-render-egui",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "3265541b6a9736166c65a53de7b698d6146df6a510944ca8c6e0309ef62b1027"
+        }
+      },
+      {
+        "id": "ucm_capability:72656e6465722e7368616465722e776770755f73757266616365",
+        "type": "ucm_capability",
+        "label": "Offscreen WGPU Procedural Shader Surface Evaluator",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "render.shader.wgpu_surface",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "render.shader.wgpu_surface",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "provider",
+          "provides": [
+            "render.shader.wgpu",
+            "render.shader.procedural"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-render-egui",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "cdc9faee48c805e014183679b8178921dfa1923ae627dd5b99943bcad6dcc9cd"
+        }
+      },
+      {
+        "id": "ucm_capability:72656e6465722e7376672e6c61796572",
+        "type": "ucm_capability",
+        "label": "SVG Style-Bound Vector Layer Rasterizer",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "render.svg.layer",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "render.svg.layer",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "provider",
+          "provides": [
+            "render.svg.glyph"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-render-egui",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "7a0fb84035e2ba35c2b24464eae07dfc3e42012334f913744c100c9181ea89e7"
+        }
+      },
+      {
+        "id": "ucm_capability:72656e6465722e746578747572652e6c61796572",
+        "type": "ucm_capability",
+        "label": "Tiled and Nine-Slice Texture Layer Renderer",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "render.texture.layer",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "render.texture.layer",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "provider",
+          "provides": [
+            "render.texture.tiled",
+            "render.texture.nine_slice"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-render-egui",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "1c6128345cf66a2a0b30089d8fdd2cdd73ec1185e2a9ccf70b85b57368759169"
+        }
+      },
+      {
+        "id": "ucm_capability:72656e6465722e7468656d652e616e696d617465645f736c6f745f7265757365",
+        "type": "ucm_capability",
+        "label": "In-Place Animated Material Texture Slot Reuse",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "render.theme.animated_slot_reuse",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "render.theme.animated_slot_reuse",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "provider",
+          "provides": [
+            "render.theme.animated_slot_reuse",
+            "render.material.animated_update"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-render-egui",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "4cb0bdcb60642c09c7a81f9c55f1f0cc06029e2cfa2230ff6e66ce47891d3016"
+        }
+      },
+      {
+        "id": "ucm_capability:72656e6465722e7468656d652e636f6e746578745f61776172655f636f6d706f736974696f6e",
+        "type": "ucm_capability",
+        "label": "Context-Aware Theme Composition Renderer",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "render.theme.context_aware_composition",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "render.theme.context_aware_composition",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "provider",
+          "provides": [
+            "render.composition.shared_edges",
+            "render.composition.directional_lighting",
+            "render.composition.emphasis_hierarchy",
+            "render.composition.clipped_glow"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-render-egui",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "4d81675d19dc929b91421b9a9c51a7235986358793b19db2c8b8867a2f2e9d4c"
+        }
+      },
+      {
+        "id": "ucm_capability:73656d616e7469632e696e6665722e73706563",
+        "type": "ucm_capability",
+        "label": "Domain, Region, Control, Action & Workflow Semantic Inference",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "semantic.infer.spec",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "semantic.infer.spec",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "workflow",
+          "provides": [
+            "semantic.infer.hints",
+            "capability.plan.dependencies"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofus-ucm",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "b2b8056d7f85ffb95685c9643ca17f36e22062812a970783345c5860e7f26701"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e627574746f6e",
+        "type": "ucm_capability",
+        "label": "Push / Toggle Button",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.button",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.button",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.button.click",
+            "ui.button.toggle"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "themed_widgets::themed_button",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "f4d079f7b2a48ca6b30e98a85839b2ace7ddb57d472d6e46c9b861e16fabcdce"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e636865636b626f78",
+        "type": "ucm_capability",
+        "label": "Checkbox Toggle",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.checkbox",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.checkbox",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.checkbox.toggle"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "themed_widgets::themed_checkbox",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "30197e4379ae672a6c75dffbe973dd297d5fc07c685a9a2e98555bef013fb116"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e646f636b696e672e636f6e7461696e6572",
+        "type": "ucm_capability",
+        "label": "Docking Container",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.docking.container",
+        "parent_ids": [
+          "ucm_capability:75692e646f636b696e672e746162",
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.docking.container",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.container.select",
+            "ui.container.reorder"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "tabs::tab_strip",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "d8a6195ec0534207b3ad15846b2f9ec57395b6a0e2e6d5b2cec1f86cf9a6d1e9"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e646f636b696e672e70616e656c",
+        "type": "ucm_capability",
+        "label": "Docking Panel Shell",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.docking.panel",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.docking.panel",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.panel.drag",
+            "ui.panel.float",
+            "ui.panel.maximize",
+            "ui.panel.close"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "chrome::panel_shell",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "e863cecd3dbbe10e098f0df05d6f8ca91f67d0a266d70e98d581e3fec8d58bc9"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e646f636b696e672e73706c6974746572",
+        "type": "ucm_capability",
+        "label": "Split Resize Handle",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.docking.splitter",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.docking.splitter",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.split.resize"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "chrome::resize_handle",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "87f2573a6124131dfc072f4afee5f91e3c27f23494986995f48001eba1c39a8f"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e646f636b696e672e746162",
+        "type": "ucm_capability",
+        "label": "Docking Tab",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.docking.tab",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "child_ids": [
+          "ucm_capability:75692e646f636b696e672e636f6e7461696e6572"
+        ],
+        "metadata": {
+          "capability_id": "ui.docking.tab",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.tab.activate",
+            "ui.tab.close",
+            "ui.tab.pin",
+            "ui.tab.reorder",
+            "ui.tab.detach"
+          ],
+          "requires": [
+            "ui.docking.container"
+          ],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "tabs::tab_strip_with_context_menu",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "1fc7911d8cf69aed59c8dcb422288b536975c7697bdd1d21de59f41fc51d8012"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e64726f70646f776e",
+        "type": "ucm_capability",
+        "label": "Dropdown Selector",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.dropdown",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.dropdown",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.dropdown.select"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "themed_widgets::themed_dropdown",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "ae578266487feca85a6ef8f01a5d5172023cb0f41830036e0b0d54c0bbf477ab"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e6d656e755f626172",
+        "type": "ucm_capability",
+        "label": "Menu Bar Chrome",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.menu_bar",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.menu_bar",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.menu_bar.host"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "themed_widgets::themed_surface",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "b3adeeabfea57941bffb960c1761977fe08ad45743e0a935002fc92c58e8eed1"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e6d65746572",
+        "type": "ucm_capability",
+        "label": "Segmented Telemetry Meter",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.meter",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.meter",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.meter.display"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "themed_widgets::themed_surface",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "e3d06882988e08dddf559886daea174a9fd2f4eabf95cd5f991f60ec54129daa"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e726164696f",
+        "type": "ucm_capability",
+        "label": "Radio Option Control",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.radio",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.radio",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.radio.select"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "themed_widgets::themed_checkbox",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "194636e9b643257342c80b9b6bc75068a023ec42ee9cc934bd6b8c8786250fa1"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e726f746172795f6469616c",
+        "type": "ucm_capability",
+        "label": "Rotary Control Dial",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.rotary_dial",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.rotary_dial",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.dial.adjust"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "themed_widgets::themed_rotary_dial",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "be43942b600c71c30c5df1b3192b12a613ffb693d7ffcf7f78a00b8b28d34bf5"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e7363726f6c6c5f626172",
+        "type": "ucm_capability",
+        "label": "Scrollbar Track and Thumb",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.scroll_bar",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.scroll_bar",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.scroll.adjust"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "themed_widgets::themed_slider",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "f1b90e4c498622ba5d3f02472d61554a728646599e57f0f99aa3729f3a857c83"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e736c69646572",
+        "type": "ucm_capability",
+        "label": "Linear Track Slider",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.slider",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.slider",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.slider.adjust"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "themed_widgets::themed_slider",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "f7b6b284e56091c8fc7c87934026a495036bbb2ca27226b62fe4b785f2a5e3f9"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e737461747573626172",
+        "type": "ucm_capability",
+        "label": "Application Status Bar",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.statusbar",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.statusbar",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.statusbar.host"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "themed_widgets::themed_surface",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "c51bc8ad736d582c993193317115eae245ce1e631354e8e116f40ff3d2ed29e9"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e746578745f696e707574",
+        "type": "ucm_capability",
+        "label": "Text Input Field",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.text_input",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.text_input",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.text_input.edit"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "themed_widgets::themed_text_input",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "f4eea8b641cc2650d2a18cf995802427dc726ffc750463505c0e388d6904b520"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e7468656d652e636f6d70696c65",
+        "type": "ucm_capability",
+        "label": "Theme Compilation",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.theme.compile",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.theme.compile",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "workflow",
+          "provides": [
+            "ui.theme.decompose",
+            "ui.theme.validate",
+            "ui.theme.export"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofus-theme-compiler",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "03209c61c0d3561c47523c90dc8adb6650fba01e7f3ee0218d23e56df6fd33af"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e7468656d652e636f6d70696c652e73706563",
+        "type": "ucm_capability",
+        "label": "Declarative VisualDesignSpec Compiler",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.theme.compile.spec",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.theme.compile.spec",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "workflow",
+          "provides": [
+            "ui.theme.compile.from_spec"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofus-theme-compiler",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "27afd03801c22ecde276092bb1af3e20302e7dff71a6ada148e4da597927e065"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e7468656d652e6f7074696d697a65",
+        "type": "ucm_capability",
+        "label": "Closed-Loop Visual Fidelity Parameter Optimizer",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.theme.optimize",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.theme.optimize",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "workflow",
+          "provides": [
+            "ui.theme.optimize.component",
+            "ui.theme.optimize.theme"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofus-theme-compiler",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "1c3a401c8cc1e64e71e42ee2b1bbfd409ed7aa1d8e9f0de7f1fe1aac03947028"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e7468656d652e756e6976657273616c5f77696467657473",
+        "type": "ucm_capability",
+        "label": "Universal Themeable Widget Adapters and Coverage Tracker",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.theme.universal_widgets",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.theme.universal_widgets",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "provider",
+          "provides": [
+            "ui.theme.coverage",
+            "ui.theme.widgets"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-render-egui",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "1937a2ae1ed30555975c8698fbd1aaa2f77086f02b1e6d17b723126bfafb47b8"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e746f6f6c626172",
+        "type": "ucm_capability",
+        "label": "Application Toolbar Chrome",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.toolbar",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.toolbar",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.toolbar.host"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "themed_widgets::themed_surface",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "8082ac628f581d5470b0cccf9cef64eaaf87d0825b6557b54dd98a1c86501495"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e77696e646f775f636f6e74726f6c",
+        "type": "ucm_capability",
+        "label": "Window Chrome Control",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.window_control",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.window_control",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.window.minimize",
+            "ui.window.maximize",
+            "ui.window.close"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "themed_widgets::themed_window_control",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "946cac45223d94e6cdcbd180f96e33674bd54d016d136a1374e45f959a844040"
+        }
+      },
+      {
+        "id": "ucm_capability:76616c69646174696f6e2e76697375616c",
+        "type": "ucm_capability",
+        "label": "Component-Level Visual Fidelity Validator",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "validation.visual",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "validation.visual",
+          "version": "0.2.0",
+          "domain": "validation",
+          "kind": "validator",
+          "provides": [
+            "validation.visual.border",
+            "validation.visual.edge_alignment",
+            "validation.visual.reference_crop",
+            "validation.visual.theme_coverage"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofus-assets",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "a787e6917365a5e9c2091053d8cf8c5661f4d410beb8042c519eb5be03c72277"
+        }
+      },
+      {
+        "id": "ucm_library:v1",
+        "type": "ucm_library",
+        "label": "Universal Capability Library",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "v1",
+        "child_ids": [
+          "ucm_capability:613275692e636174616c6f672e6578706f7274",
+          "ucm_capability:613275692e737572666163652e61646170746572",
+          "ucm_capability:6170702e636f6d70696c652e6972",
+          "ucm_capability:646f6f667573646f636b2e6f702e61637469766174655f646f63756d656e745f67726f7570",
+          "ucm_capability:646f6f667573646f636b2e6f702e61637469766174655f666c6f6174696e675f77696e646f77",
+          "ucm_capability:646f6f667573646f636b2e6f702e6164645f67726f7570",
+          "ucm_capability:646f6f667573646f636b2e6f702e6164645f70616e656c",
+          "ucm_capability:646f6f667573646f636b2e6f702e6175746f5f68696465",
+          "ucm_capability:646f6f667573646f636b2e6f702e63656e7465725f70616e656c",
+          "ucm_capability:646f6f667573646f636b2e6f702e63656e7465725f70616e656c5f67726f7570",
+          "ucm_capability:646f6f667573646f636b2e6f702e636c6561725f6c61796f7574",
+          "ucm_capability:646f6f667573646f636b2e6f702e636c6f73655f666c6f6174696e675f77696e646f77",
+          "ucm_capability:646f6f667573646f636b2e6f702e636c6f73655f70616e656c",
+          "ucm_capability:646f6f667573646f636b2e6f702e636c6f73655f70616e656c5f67726f7570",
+          "ucm_capability:646f6f667573646f636b2e6f702e636f6e766572745f636f6e7461696e6572",
+          "ucm_capability:646f6f667573646f636b2e6f702e646f636b5f666c6f6174696e675f77696e646f77",
+          "ucm_capability:646f6f667573646f636b2e6f702e666c6f61745f67726f7570",
+          "ucm_capability:646f6f667573646f636b2e6f702e666c6f61745f70616e656c",
+          "ucm_capability:646f6f667573646f636b2e6f702e6c6f7765725f6c61796572",
+          "ucm_capability:646f6f667573646f636b2e6f702e6d6178696d697a65",
+          "ucm_capability:646f6f667573646f636b2e6f702e70696e5f70616e656c",
+          "ucm_capability:646f6f667573646f636b2e6f702e72616973655f6c61796572",
+          "ucm_capability:646f6f667573646f636b2e6f702e7265636f7665725f666c6f6174696e675f77696e646f77",
+          "ucm_capability:646f6f667573646f636b2e6f702e72656f70656e5f70616e656c",
+          "ucm_capability:646f6f667573646f636b2e6f702e72656f726465725f70616e656c",
+          "ucm_capability:646f6f667573646f636b2e6f702e726573697a655f73706c6974",
+          "ucm_capability:646f6f667573646f636b2e6f702e726573746f72655f6d6178696d697a6564",
+          "ucm_capability:646f6f667573646f636b2e6f702e726f6f745f70616e656c",
+          "ucm_capability:646f6f667573646f636b2e6f702e73656c6563745f6c61796572",
+          "ucm_capability:646f6f667573646f636b2e6f702e73656c6563745f746162",
+          "ucm_capability:646f6f667573646f636b2e6f702e7365745f67726f75705f6d696e696d697a6564",
+          "ucm_capability:646f6f667573646f636b2e6f702e7365745f70616e656c5f776f726b73706163655f6d656d6265727368697073",
+          "ucm_capability:646f6f667573646f636b2e6f702e7365745f706963747572655f696e5f70696374757265",
+          "ucm_capability:646f6f667573646f636b2e6f702e7365745f73637261746368706164",
+          "ucm_capability:646f6f667573646f636b2e6f702e7365745f737461636b5f657870616e646564",
+          "ucm_capability:646f6f667573646f636b2e6f702e7365745f7461625f70696e6e6564",
+          "ucm_capability:646f6f667573646f636b2e6f702e73706c69745f70616e656c",
+          "ucm_capability:646f6f667573646f636b2e6f702e737761705f70616e656c73",
+          "ucm_capability:646f6f667573646f636b2e6f702e7461625f70616e656c",
+          "ucm_capability:646f6f667573646f636b2e6f702e7570646174655f657874656e73696f6e5f7061796c6f6164",
+          "ucm_capability:646f6f667573646f636b2e6f702e7570646174655f666c6f6174696e675f77696e646f77",
+          "ucm_capability:65636f73797374656d2e6368616e67652e64696666",
+          "ucm_capability:65636f73797374656d2e6d616e69666573742e6578706f7274",
+          "ucm_capability:6c61796f75742e636f6d70696c652e6972",
+          "ucm_capability:72656e6465722e626576656c",
+          "ucm_capability:72656e6465722e636f6e746f7572",
+          "ucm_capability:72656e6465722e6772616469656e742e6d756c746973746f70",
+          "ucm_capability:72656e6465722e6772616469656e742e72616469616c",
+          "ucm_capability:72656e6465722e6c61796572",
+          "ucm_capability:72656e6465722e7061747465726e2e70726f6365647572616c",
+          "ucm_capability:72656e6465722e7368616465722e6e6167615f6576616c",
+          "ucm_capability:72656e6465722e7368616465722e776770755f73757266616365",
+          "ucm_capability:72656e6465722e7376672e6c61796572",
+          "ucm_capability:72656e6465722e746578747572652e6c61796572",
+          "ucm_capability:72656e6465722e7468656d652e616e696d617465645f736c6f745f7265757365",
+          "ucm_capability:72656e6465722e7468656d652e636f6e746578745f61776172655f636f6d706f736974696f6e",
+          "ucm_capability:73656d616e7469632e696e6665722e73706563",
+          "ucm_capability:75692e627574746f6e",
+          "ucm_capability:75692e636865636b626f78",
+          "ucm_capability:75692e646f636b696e672e636f6e7461696e6572",
+          "ucm_capability:75692e646f636b696e672e70616e656c",
+          "ucm_capability:75692e646f636b696e672e73706c6974746572",
+          "ucm_capability:75692e646f636b696e672e746162",
+          "ucm_capability:75692e64726f70646f776e",
+          "ucm_capability:75692e6d656e755f626172",
+          "ucm_capability:75692e6d65746572",
+          "ucm_capability:75692e726164696f",
+          "ucm_capability:75692e726f746172795f6469616c",
+          "ucm_capability:75692e7363726f6c6c5f626172",
+          "ucm_capability:75692e736c69646572",
+          "ucm_capability:75692e737461747573626172",
+          "ucm_capability:75692e746578745f696e707574",
+          "ucm_capability:75692e7468656d652e636f6d70696c65",
+          "ucm_capability:75692e7468656d652e636f6d70696c652e73706563",
+          "ucm_capability:75692e7468656d652e6f7074696d697a65",
+          "ucm_capability:75692e7468656d652e756e6976657273616c5f77696467657473",
+          "ucm_capability:75692e746f6f6c626172",
+          "ucm_capability:75692e77696e646f775f636f6e74726f6c",
+          "ucm_capability:76616c69646174696f6e2e76697375616c"
+        ],
+        "metadata": {
+          "schema_version": 1,
+          "capability_count": 79
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:613275692e636174616c6f672e6578706f7274",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:613275692e737572666163652e61646170746572",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:6170702e636f6d70696c652e6972",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e61637469766174655f646f63756d656e745f67726f7570",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e61637469766174655f666c6f6174696e675f77696e646f77",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e6164645f67726f7570",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e6164645f70616e656c",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e6175746f5f68696465",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e63656e7465725f70616e656c",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e63656e7465725f70616e656c5f67726f7570",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e636c6561725f6c61796f7574",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e636c6f73655f666c6f6174696e675f77696e646f77",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e636c6f73655f70616e656c",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e636c6f73655f70616e656c5f67726f7570",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e636f6e766572745f636f6e7461696e6572",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e646f636b5f666c6f6174696e675f77696e646f77",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e666c6f61745f67726f7570",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e666c6f61745f70616e656c",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e6c6f7765725f6c61796572",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e6d6178696d697a65",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e70696e5f70616e656c",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e72616973655f6c61796572",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e7265636f7665725f666c6f6174696e675f77696e646f77",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e72656f70656e5f70616e656c",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e72656f726465725f70616e656c",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e726573697a655f73706c6974",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e726573746f72655f6d6178696d697a6564",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e726f6f745f70616e656c",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e73656c6563745f6c61796572",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e73656c6563745f746162",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e7365745f67726f75705f6d696e696d697a6564",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e7365745f70616e656c5f776f726b73706163655f6d656d6265727368697073",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e7365745f706963747572655f696e5f70696374757265",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e7365745f73637261746368706164",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e7365745f737461636b5f657870616e646564",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e7365745f7461625f70696e6e6564",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e73706c69745f70616e656c",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e737761705f70616e656c73",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e7461625f70616e656c",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e7570646174655f657874656e73696f6e5f7061796c6f6164",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:646f6f667573646f636b2e6f702e7570646174655f666c6f6174696e675f77696e646f77",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:65636f73797374656d2e6368616e67652e64696666",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:65636f73797374656d2e6d616e69666573742e6578706f7274",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:6c61796f75742e636f6d70696c652e6972",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:72656e6465722e626576656c",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:72656e6465722e636f6e746f7572",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:72656e6465722e6772616469656e742e6d756c746973746f70",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:72656e6465722e6772616469656e742e72616469616c",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:72656e6465722e6c61796572",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:72656e6465722e7061747465726e2e70726f6365647572616c",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:72656e6465722e7368616465722e6e6167615f6576616c",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:72656e6465722e7368616465722e776770755f73757266616365",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:72656e6465722e7376672e6c61796572",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:72656e6465722e746578747572652e6c61796572",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:72656e6465722e7468656d652e616e696d617465645f736c6f745f7265757365",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:72656e6465722e7468656d652e636f6e746578745f61776172655f636f6d706f736974696f6e",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:73656d616e7469632e696e6665722e73706563",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e627574746f6e",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e636865636b626f78",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e646f636b696e672e636f6e7461696e6572",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e646f636b696e672e70616e656c",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e646f636b696e672e73706c6974746572",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e646f636b696e672e746162",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e64726f70646f776e",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e6d656e755f626172",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e6d65746572",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e726164696f",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e726f746172795f6469616c",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e7363726f6c6c5f626172",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e736c69646572",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e737461747573626172",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e746578745f696e707574",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e7468656d652e636f6d70696c65",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e7468656d652e636f6d70696c652e73706563",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e7468656d652e6f7074696d697a65",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e7468656d652e756e6976657273616c5f77696467657473",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e746f6f6c626172",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e77696e646f775f636f6e74726f6c",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:76616c69646174696f6e2e76697375616c",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_capability:75692e646f636b696e672e746162",
+        "target": "ucm_capability:75692e646f636b696e672e636f6e7461696e6572",
+        "type": "requires_capability"
+      }
+    ],
+    "diagnostics": [],
+    "sources": {
+      "doofus.ucm": "Universal Capability Library (read-only projection)"
+    }
+  }
+}

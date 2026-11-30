@@ -6040,3 +6040,25 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: No steady-state performance change measured; reconnect replay adds parsing for session-scoped pending requests.
 - risks: Mock Gateway contract only. Live Gateway and packaged Windows reconnect acceptance remain open.
 - follow_up: Run against a disposable pinned Hermes Gateway; then continue packaged live coding/recovery and provider acceptance.
+## DDH-DOCK-SYNC-20261130 — 2026-11-30T04:57:53Z
+
+- **What:** Published controlled DoofusDock sync workflow improvements, exact-revision UCM manifest regeneration, and evidence-backed integration reports.
+- **Why:** The first isolated refresh exposed that ecosystem contract tests failed on a stale UCM manifest, and the workflow overwrote its pre-refresh delta with the post-refresh status.
+- **Components:** .github/workflows/doofusdock-integration.yml, apps/hermes-native/tools/doofusdock_sync.py, apps/hermes-native/docs/integration, apps/hermes-native/docs/ecosystem
+- **Type:** integration_workflow
+- **Validation:** Candidate DoofusDock 7db517 passed Hermes suite 859/859, checks for workspace/rev1/four vendors, fmt, Clippy, four vendored contract suites, exact pin/vendor audit, sync tool tests 7/7; workflow YAML and docs validated after edit.
+- **Performance:** No runtime benchmark performed; scheduled checks use hosted Windows Actions and cache behavior was not measured.
+- **Risks:** GitHub Actions run/secret availability not verified in this session. Hermes does not yet consume the new A2UI stream parser directly. Packaged live provider workflow was not repeated on the candidate.
+- **Follow-up:** Verify Actions secret and actual workflow run; promote only after PR review; add direct Hermes A2UI parser adoption and live package acceptance as separate work.
+
+
+## DDH-DOOFUSDOCK-7DB-REFRESH-R2 - 2026-11-30T07:42:21Z
+
+- **What:** Refreshed Hermes vendor pins, four DoofusDock/UCM crates, the exact-revision capability manifest, and native A2UI stream-parser integration to DoofusDock 7db5179. Added a read-only integration status surface and corrected validation provenance labels.
+- **Why:** Keep Hermes on the latest observed DoofusDock main revision while distinguishing candidate test evidence from the Hermes base revision and eventual promotion state.
+- **Components:** .github/workflows/doofusdock-integration.yml; Cargo manifests/locks; apps/hermes-native/src/app.rs; apps/hermes-native/vendor; apps/hermes-native/docs/ecosystem; apps/hermes-native/docs/integration.
+- **Type:** Dependency refresh, UI integration, workflow and evidence update.
+- **Validation:** Hermes workspace 865/865; DoofusDock sync/URNE tests 14/14; Rust formatting pass; Clippy pass with existing warnings; workspace, rev1 and four vendor compile checks pass; four vendor contract suites pass; 13 workflow PowerShell blocks parse; source audit confirms consumed/upstream 7db5179 and zero vendor mismatches; JSON and task schema validation pass.
+- **Performance:** No runtime benchmark run; no performance claim.
+- **Risks:** No hosted Actions run, live provider/Gateway run, or packaged Windows acceptance on this candidate. The DoofusDock working tree has unrelated local modifications; its main commit itself is unchanged and was compared through Git objects.
+- **Follow-up:** Publish the reviewed candidate to main, run the hosted workflow, and continue live agent-workflow recovery/packaging acceptance.

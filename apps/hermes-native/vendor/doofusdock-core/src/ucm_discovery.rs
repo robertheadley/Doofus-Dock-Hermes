@@ -253,6 +253,17 @@ fn register_theme_compilation_capabilities(
             "doofusdock-render-egui",
         ),
         (
+            "render.theme.animated_slot_reuse",
+            CapabilityDomain::Ui,
+            CapabilityKind::Provider,
+            "In-Place Animated Material Texture Slot Reuse",
+            vec![
+                "render.theme.animated_slot_reuse",
+                "render.material.animated_update",
+            ],
+            "doofusdock-render-egui",
+        ),
+        (
             "layout.compile.ir",
             CapabilityDomain::Software,
             CapabilityKind::Workflow,

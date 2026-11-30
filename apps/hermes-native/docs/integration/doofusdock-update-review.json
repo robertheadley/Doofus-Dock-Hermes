@@ -1,0 +1,1073 @@
+{
+  "capabilities": [
+    {
+      "framework_state": "integrated_and_contract_tested",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-core/src/a2ui/protocol.rs",
+        "apps/hermes-native/vendor/doofusdock-core/tests/a2ui_contract.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "partial",
+      "id": "a2ui-v1-protocol",
+      "name": "A2UI v1 protocol parsing and validated surface state",
+      "notes": "Assistant a2ui/a2ui-jsonl streams are bounded and parsed by the pinned adapter. Complete newline-terminated events render incrementally before the fence closes; an unterminated JSON fragment is never applied. Adapters are cached by profile/session and transcript message index, then rebuilt from persisted transcript content. Direct persisted interactive surface snapshots remain open.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-core/src/a2ui/protocol.rs",
+        "crates/doofusdock-core/src/a2ui/surface.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated_and_contract_tested",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofus-ucm/src/a2ui_catalog.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "deferred",
+      "id": "ucm-a2ui-catalog",
+      "name": "UCM-derived generative UI component catalog",
+      "notes": "The catalog is present in the pinned crate; no Hermes conversation catalog or permission UX consumes it yet.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofus-ucm/src/a2ui_catalog.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated_and_contract_tested",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-render-egui/src/a2ui_renderer.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "partial",
+      "id": "themed-interactive-surfaces",
+      "name": "Native themed A2UI rendering",
+      "notes": "Validated transcript surfaces render inline through the pinned egui renderer. Controls are disabled and no compiled Hermes theme resources are passed to the renderer yet.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-render-egui/src/a2ui_renderer.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated_and_contract_tested",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-core/src/a2ui/pointer.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "partial",
+      "id": "reactive-data-binding",
+      "name": "Reactive A2UI data binding and local calculations",
+      "notes": "The adapter applies message data-model updates and the renderer resolves bound values for display. User interaction events are not yet applied or persisted by Hermes.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-core/src/a2ui/pointer.rs",
+        "crates/doofusdock-core/src/a2ui/surface.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated_and_contract_tested",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-core/src/a2ui/surface.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "deferred",
+      "id": "permission-checked-function-dispatch",
+      "name": "Permission-checked A2UI function dispatch",
+      "notes": "Renderer events must remain data-only until Hermes binds them to its existing authorization and capability execution path.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-core/src/a2ui/surface.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-core/src/application_ir.rs",
+        "apps/hermes-native/vendor/doofusdock-core/src/app_runtime.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "deferred",
+      "id": "application-ir-runtime",
+      "name": "Application IR and compiled application runtime",
+      "notes": "Framework code is vendored; Hermes does not yet promote conversation surfaces to reusable application packages.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-core/src/application_ir.rs",
+        "crates/doofusdock-core/src/app_runtime.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated_and_upstream_contract_tested",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-core/src/app_package.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "deferred",
+      "id": "a2ui-surface-promotion",
+      "name": "Promotion of validated A2UI surfaces to application packages",
+      "notes": "Promotion remains gated on conversation ownership, validation, explicit user intent, and package tests.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-core/src/a2ui/surface.rs",
+        "crates/doofusdock-core/src/app_package.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated_and_contract_tested",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-core/src/theme_compile.rs",
+        "apps/hermes-native/vendor/doofusdock-render-egui/src/compiled_theme.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "partial",
+      "id": "theme-compiler",
+      "name": "Theme compiler and compiled renderer resources",
+      "notes": "Theme packages compile in the vendored framework; per-surface conversation theme inheritance is not connected.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-core/src/theme_compile.rs",
+        "crates/doofusdock-render-egui/src/compiled_theme.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-core/src/theme.rs",
+        "apps/hermes-native/vendor/doofusdock-render-egui/src/themed_widgets.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "partial",
+      "id": "theme-switching",
+      "name": "Theme switching and accessibility-aware styling",
+      "notes": "Hermes-level theme selection exists; accessibility and dynamic theme updates for generated surfaces still need runtime acceptance.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-core/src/theme.rs",
+        "crates/doofusdock-render-egui/src/themed_widgets.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-core/src/debug_bridge.rs",
+        "apps/hermes-native/vendor/doofusdock-core/src/urne.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "deferred",
+      "id": "debug-bridge-urne",
+      "name": "DoofusDock Debug Bridge and URNE introspection",
+      "notes": "Framework inspection APIs are present; generated conversation surface state is not yet exposed through Hermes diagnostics.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-core/src/debug_bridge.rs",
+        "crates/doofusdock-core/src/urne.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-presentation/src/animation.rs",
+        "apps/hermes-native/vendor/doofusdock-render-egui/src/transition.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "partial",
+      "id": "animation-presentation",
+      "name": "Presentation animation and reduced-motion behavior",
+      "notes": "The pinned presentation and renderer sources are available; generated UI animation has no Hermes-level acceptance evidence.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-presentation/src/animation.rs",
+        "crates/doofusdock-render-egui/src/transition.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated_and_contract_tested",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-core/src/persistence.rs",
+        "apps/hermes-native/vendor/doofusdock-core/src/migration.rs",
+        "apps/hermes-native/vendor/doofusdock-core/src/upgrade.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "partial",
+      "id": "persistence-migration-rollback",
+      "name": "Dock persistence, migration, and rollback support",
+      "notes": "Existing Hermes layouts are preserved; migrations for persistent conversational surfaces are not implemented.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-core/src/persistence.rs",
+        "crates/doofusdock-core/src/migration.rs",
+        "crates/doofusdock-core/src/upgrade.rs"
+      ]
+    }
+  ],
+  "consumed_revision": "197d1ffdcc18b8667aafbf64718fdc1b94276253",
+  "lockfiles": {
+    "Cargo.lock": {
+      "has_git_source": true,
+      "matches_pin": true,
+      "source_revisions": [
+        "197d1ffdcc18b8667aafbf64718fdc1b94276253"
+      ]
+    },
+    "apps/hermes-native-rev1/Cargo.lock": {
+      "has_git_source": true,
+      "matches_pin": true,
+      "source_revisions": [
+        "197d1ffdcc18b8667aafbf64718fdc1b94276253"
+      ]
+    },
+    "apps/hermes-native/vendor/doofus-ucm/Cargo.lock": {
+      "has_git_source": false,
+      "matches_pin": true,
+      "source_revisions": []
+    },
+    "apps/hermes-native/vendor/doofusdock-core/Cargo.lock": {
+      "has_git_source": false,
+      "matches_pin": true,
+      "source_revisions": []
+    },
+    "apps/hermes-native/vendor/doofusdock-presentation/Cargo.lock": {
+      "has_git_source": false,
+      "matches_pin": true,
+      "source_revisions": []
+    },
+    "apps/hermes-native/vendor/doofusdock-render-egui/Cargo.lock": {
+      "has_git_source": false,
+      "matches_pin": true,
+      "source_revisions": []
+    }
+  },
+  "manifest_pins": {
+    "Cargo.toml": "197d1ffdcc18b8667aafbf64718fdc1b94276253",
+    "apps/hermes-native-rev1/Cargo.toml": "197d1ffdcc18b8667aafbf64718fdc1b94276253",
+    "apps/hermes-native/Cargo.toml": "197d1ffdcc18b8667aafbf64718fdc1b94276253"
+  },
+  "schema_version": 1,
+  "source_changes": {
+    "changed_paths": [
+      {
+        "path": ".agents/skills/doofusdock/SKILL.md",
+        "status": "M"
+      },
+      {
+        "path": "applications/doofus-mp3/app-manifest.json",
+        "status": "A"
+      },
+      {
+        "path": "applications/doofus-mp3/compilation/app-urne.json",
+        "status": "A"
+      },
+      {
+        "path": "applications/doofus-mp3/compilation/application-ir.json",
+        "status": "A"
+      },
+      {
+        "path": "applications/doofus-mp3/compilation/capability-plan.json",
+        "status": "A"
+      },
+      {
+        "path": "applications/doofus-mp3/compilation/layout-ir.json",
+        "status": "A"
+      },
+      {
+        "path": "applications/doofus-mp3/compilation/semantic-spec.json",
+        "status": "A"
+      },
+      {
+        "path": "applications/doofus-mp3/evidence/provenance.json",
+        "status": "A"
+      },
+      {
+        "path": "applications/doofus-mp3/evidence/runtime-doofus-mp3.png",
+        "status": "A"
+      },
+      {
+        "path": "applications/doofus-mp3/launch/native_entrypoint.rs",
+        "status": "A"
+      },
+      {
+        "path": "applications/doofus-mp3/launch/run-app.ps1",
+        "status": "A"
+      },
+      {
+        "path": "applications/doofus-mp3/spec/compiler-ir.json",
+        "status": "A"
+      },
+      {
+        "path": "applications/doofus-mp3/state/default-snapshot.json",
+        "status": "A"
+      },
+      {
+        "path": "applications/doofus-mp3/state/runtime-snapshot.json",
+        "status": "A"
+      },
+      {
+        "path": "crates/doofus-theme-compiler/src/a2ui_promote.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofus-theme-compiler/src/app_compiler.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofus-theme-compiler/src/lib.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofus-theme-compiler/src/main.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofus-theme-compiler/src/screenshot_compiler.rs",
+        "status": "A"
+      },
+      {
+        "path": "crates/doofus-theme-compiler/tests/screenshot_ir_compiler.rs",
+        "status": "A"
+      },
+      {
+        "path": "crates/doofus-ucm/src/ecosystem.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofus-ucm/src/semantics.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-audio/src/dsp.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-bench/src/main.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-core/src/a2ui.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-core/src/a2ui/reference_surfaces.rs",
+        "status": "A"
+      },
+      {
+        "path": "crates/doofusdock-core/src/a2ui/stream.rs",
+        "status": "A"
+      },
+      {
+        "path": "crates/doofusdock-core/src/app_package.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-core/src/application_ir.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-core/src/lib.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-core/src/portable_exe.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs",
+        "status": "A"
+      },
+      {
+        "path": "crates/doofusdock-core/src/ucm_discovery.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-core/tests/a2ui_contract.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-core/tests/a2ui_maturation_contract.rs",
+        "status": "A"
+      },
+      {
+        "path": "crates/doofusdock-demo/src/app_host.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-demo/src/app_host/ir_renderer.rs",
+        "status": "A"
+      },
+      {
+        "path": "crates/doofusdock-demo/src/app_host/providers.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-demo/src/app_host/renderer.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-demo/src/dock_view/tree.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-demo/src/lib.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-demo/src/main.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-demo/src/theme_adapter.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-render-egui/src/compiled_theme.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-render-egui/src/compiled_theme/paint.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-render-egui/src/compiled_theme/resources.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-render-egui/src/compiled_theme/tests.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-render-egui/src/themed_widgets.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-render-egui/src/wgpu_shader.rs",
+        "status": "M"
+      },
+      {
+        "path": "docs/A2UI_HOST_INTEGRATION.md",
+        "status": "M"
+      },
+      {
+        "path": "docs/AGENT_NOTES.md",
+        "status": "M"
+      },
+      {
+        "path": "docs/BACKLOG.md",
+        "status": "M"
+      },
+      {
+        "path": "docs/BENCHMARKS.md",
+        "status": "M"
+      },
+      {
+        "path": "docs/CURRENT_STATE.md",
+        "status": "M"
+      },
+      {
+        "path": "docs/EXECUTION_LOGS.md",
+        "status": "M"
+      },
+      {
+        "path": "docs/FRAMEWORK_REQUIREMENTS.csv",
+        "status": "M"
+      },
+      {
+        "path": "docs/SHADERS.md",
+        "status": "M"
+      },
+      {
+        "path": "docs/ecosystem/consumers/doofus-dock-hermes.json",
+        "status": "M"
+      },
+      {
+        "path": "docs/ecosystem/consumers/doofusimage.json",
+        "status": "M"
+      },
+      {
+        "path": "docs/ecosystem/framework-capability-manifest.json",
+        "status": "M"
+      },
+      {
+        "path": "docs/ecosystem/release-compatibility-receipt.json",
+        "status": "M"
+      },
+      {
+        "path": "docs/framework-evidence/README.md",
+        "status": "M"
+      },
+      {
+        "path": "docs/framework-evidence/native-windows-acceptance-2026-11-29.json",
+        "status": "A"
+      },
+      {
+        "path": "docs/framework-evidence/native-windows-acceptance-2026-11-29.md",
+        "status": "A"
+      },
+      {
+        "path": "docs/framework-evidence/perf-optimization-2026-11-29.json",
+        "status": "A"
+      },
+      {
+        "path": "docs/framework-evidence/perf-optimization-2026-11-29.md",
+        "status": "A"
+      },
+      {
+        "path": "docs/ucm/APPLICATION_COMPILATION_REQUIREMENTS.csv",
+        "status": "M"
+      },
+      {
+        "path": "run_app_blind_image_inspector.bat",
+        "status": "A"
+      },
+      {
+        "path": "run_app_blind_telemetry_dashboard.bat",
+        "status": "A"
+      },
+      {
+        "path": "run_app_copper_deck.bat",
+        "status": "A"
+      },
+      {
+        "path": "run_app_doofus_mp3.bat",
+        "status": "A"
+      },
+      {
+        "path": "run_app_winamp_player.bat",
+        "status": "A"
+      },
+      {
+        "path": "run_demos.bat",
+        "status": "A"
+      },
+      {
+        "path": "run_doofusdock_demo.bat",
+        "status": "A"
+      },
+      {
+        "path": "run_doofusdock_demo_gpu_shaders.bat",
+        "status": "A"
+      },
+      {
+        "path": "run_doofusdock_demo_software.bat",
+        "status": "A"
+      },
+      {
+        "path": "run_morph_lab.bat",
+        "status": "A"
+      },
+      {
+        "path": "run_native_consumer.bat",
+        "status": "A"
+      },
+      {
+        "path": "run_shader_showcase.bat",
+        "status": "A"
+      },
+      {
+        "path": "run_timeline_lab.bat",
+        "status": "A"
+      },
+      {
+        "path": "themes/doofusdock-doofus-mp3/compilation/strategy-decisions.json",
+        "status": "A"
+      },
+      {
+        "path": "themes/doofusdock-doofus-mp3/compilation/theme-ir.json",
+        "status": "A"
+      },
+      {
+        "path": "themes/doofusdock-doofus-mp3/evidence/provenance.json",
+        "status": "A"
+      },
+      {
+        "path": "themes/doofusdock-doofus-mp3/theme.json",
+        "status": "A"
+      },
+      {
+        "path": "themes/doofusdock-doofus-mp3/theme.style.css",
+        "status": "A"
+      },
+      {
+        "path": "tools/framework_ecosystem.py",
+        "status": "M"
+      },
+      {
+        "path": "tools/native_windows_acceptance.py",
+        "status": "A"
+      }
+    ],
+    "public_declarations": [
+      {
+        "change": "added",
+        "declaration": "pub mod screenshot_compiler;",
+        "path": "crates/doofus-theme-compiler/src/lib.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub use screenshot_compiler::*;",
+        "path": "crates/doofus-theme-compiler/src/lib.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn compile_design_tokens_to_visual_spec(ir: &ScreenshotCompilerIr) -> VisualDesignSpec {",
+        "path": "crates/doofus-theme-compiler/src/screenshot_compiler.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn compile_application_from_screenshot_ir(",
+        "path": "crates/doofus-theme-compiler/src/screenshot_compiler.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn with_frequencies(sample_rate: u32, freqs_hz: &[f32]) -> Self {",
+        "path": "crates/doofusdock-audio/src/dsp.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn configure_eq_frequencies(&mut self, freqs_hz: &[f32]) {",
+        "path": "crates/doofusdock-audio/src/dsp.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub mod reference_surfaces;",
+        "path": "crates/doofusdock-core/src/a2ui.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub mod stream;",
+        "path": "crates/doofusdock-core/src/a2ui.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub use reference_surfaces::*;",
+        "path": "crates/doofusdock-core/src/a2ui.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub use stream::*;",
+        "path": "crates/doofusdock-core/src/a2ui.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn reference_telemetry_dashboard_jsonl(surface_id: &str) -> Result<String, A2uiError> {",
+        "path": "crates/doofusdock-core/src/a2ui/reference_surfaces.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn reference_interactive_form_jsonl(surface_id: &str) -> Result<String, A2uiError> {",
+        "path": "crates/doofusdock-core/src/a2ui/reference_surfaces.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn reference_audio_spectrum_deck_jsonl(surface_id: &str) -> Result<String, A2uiError> {",
+        "path": "crates/doofusdock-core/src/a2ui/reference_surfaces.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn reference_agent_chat_transcript_jsonl(",
+        "path": "crates/doofusdock-core/src/a2ui/reference_surfaces.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_FORMULA_LEN: usize = 2048;",
+        "path": "crates/doofusdock-core/src/a2ui/stream.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_FORMULA_DEPTH: usize = 16;",
+        "path": "crates/doofusdock-core/src/a2ui/stream.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct A2uiIncrementalStreamParser {",
+        "path": "crates/doofusdock-core/src/a2ui/stream.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn new() -> Self {",
+        "path": "crates/doofusdock-core/src/a2ui/stream.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn messages_parsed(&self) -> usize {",
+        "path": "crates/doofusdock-core/src/a2ui/stream.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn buffered_bytes(&self) -> usize {",
+        "path": "crates/doofusdock-core/src/a2ui/stream.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn push_chunk(&mut self, chunk: &str) -> Result<Vec<A2uiMessage>, A2uiError> {",
+        "path": "crates/doofusdock-core/src/a2ui/stream.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn finish(&mut self) -> Result<Vec<A2uiMessage>, A2uiError> {",
+        "path": "crates/doofusdock-core/src/a2ui/stream.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn evaluate_local_formula(expr: &str, data_model: &Value) -> Result<Value, A2uiError> {",
+        "path": "crates/doofusdock-core/src/a2ui/stream.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub mod screenshot_ir;",
+        "path": "crates/doofusdock-core/src/lib.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub use screenshot_ir::*;",
+        "path": "crates/doofusdock-core/src/lib.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_IR_DEPTH: usize = 32;",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum DomainEngineType {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum AppArchetype {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct CompilerMeta {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct ColorPalette {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum SurfaceTopology {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct MaterialShader {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct TypographyStyle {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct MicroTextures {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct DesignTokens {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct SelectOption {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum WidgetControl {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn id(&self) -> &str {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn label(&self) -> &str {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn binding_key(&self) -> &str {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct CompilerTabDescriptor {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum CompilerLayoutNode {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct SignalNode {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct FileIngestionSpec {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct DomainEngineSpec {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct ScreenshotCompilerIr {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn from_json(raw: &str) -> Result<Self, String> {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn validate(&self) -> Result<(), String> {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn collect_widgets(&self) -> Vec<&WidgetControl> {",
+        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub(super) fn parse_eq_freq_from_widget(id: &str, label: &str, binding_key: &str) -> Option<f32> {",
+        "path": "crates/doofusdock-demo/src/app_host.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub(super) fn eq_band_index_from_id_count(control_id: &str, band_count: usize) -> usize {",
+        "path": "crates/doofusdock-demo/src/app_host.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn render_screenshot_ir(&mut self, ui: &mut Ui) {",
+        "path": "crates/doofusdock-demo/src/app_host/ir_renderer.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn load_from_screenshot_ir(ir: &ScreenshotCompilerIr) -> Option<Self> {",
+        "path": "crates/doofusdock-demo/src/app_host/providers.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub(crate) struct CachedPresentationState {",
+        "path": "crates/doofusdock-demo/src/lib.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub(super) struct LazyLayerPath<'a> {",
+        "path": "crates/doofusdock-render-egui/src/compiled_theme.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub(super) fn get_or_build(&mut self) -> Result<Option<&FlattenedPath2D>, String> {",
+        "path": "crates/doofusdock-render-egui/src/compiled_theme.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn paint_compiled_component_in_context_fast(",
+        "path": "crates/doofusdock-render-egui/src/compiled_theme.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub(super) struct PrecomputedLayer {",
+        "path": "crates/doofusdock-render-egui/src/compiled_theme/resources.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub(super) fn hash_contour_spec<H: Hasher>(contour: &ContourSpec, hasher: &mut H) {",
+        "path": "crates/doofusdock-render-egui/src/compiled_theme/resources.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub(super) fn hash_material_kind<H: Hasher>(material: &MaterialKind, hasher: &mut H) {",
+        "path": "crates/doofusdock-render-egui/src/compiled_theme/resources.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub(super) fn hash_shadow_spec<H: Hasher>(shadow: &ShadowSpec, hasher: &mut H) {",
+        "path": "crates/doofusdock-render-egui/src/compiled_theme/resources.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub(super) fn precomputed_layers(",
+        "path": "crates/doofusdock-render-egui/src/compiled_theme/resources.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn wgpu_adapter_summary(&self) -> Option<String> {",
+        "path": "crates/doofusdock-render-egui/src/compiled_theme/resources.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn try_enable_wgpu_backend(&mut self) -> Option<String> {",
+        "path": "crates/doofusdock-render-egui/src/compiled_theme/resources.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn request_headless_blocking(",
+        "path": "crates/doofusdock-render-egui/src/wgpu_shader.rs"
+      }
+    ],
+    "review_categories": {
+      "other": [
+        ".agents/skills/doofusdock/SKILL.md",
+        "applications/doofus-mp3/app-manifest.json",
+        "applications/doofus-mp3/compilation/application-ir.json",
+        "applications/doofus-mp3/compilation/layout-ir.json",
+        "applications/doofus-mp3/compilation/semantic-spec.json",
+        "applications/doofus-mp3/evidence/provenance.json",
+        "applications/doofus-mp3/evidence/runtime-doofus-mp3.png",
+        "applications/doofus-mp3/launch/native_entrypoint.rs",
+        "applications/doofus-mp3/launch/run-app.ps1",
+        "applications/doofus-mp3/spec/compiler-ir.json",
+        "applications/doofus-mp3/state/default-snapshot.json",
+        "applications/doofus-mp3/state/runtime-snapshot.json",
+        "crates/doofusdock-core/tests/a2ui_contract.rs",
+        "crates/doofusdock-core/tests/a2ui_maturation_contract.rs",
+        "docs/A2UI_HOST_INTEGRATION.md",
+        "docs/AGENT_NOTES.md",
+        "docs/BACKLOG.md",
+        "docs/BENCHMARKS.md",
+        "docs/CURRENT_STATE.md",
+        "docs/EXECUTION_LOGS.md",
+        "docs/FRAMEWORK_REQUIREMENTS.csv",
+        "docs/SHADERS.md",
+        "docs/ecosystem/consumers/doofus-dock-hermes.json",
+        "docs/ecosystem/consumers/doofusimage.json",
+        "docs/ecosystem/release-compatibility-receipt.json",
+        "docs/framework-evidence/README.md",
+        "docs/framework-evidence/native-windows-acceptance-2026-11-29.json",
+        "docs/framework-evidence/native-windows-acceptance-2026-11-29.md",
+        "docs/framework-evidence/perf-optimization-2026-11-29.json",
+        "docs/framework-evidence/perf-optimization-2026-11-29.md",
+        "run_app_blind_image_inspector.bat",
+        "run_app_blind_telemetry_dashboard.bat",
+        "run_app_copper_deck.bat",
+        "run_app_doofus_mp3.bat",
+        "run_app_winamp_player.bat",
+        "run_demos.bat",
+        "run_doofusdock_demo.bat",
+        "run_doofusdock_demo_gpu_shaders.bat",
+        "run_doofusdock_demo_software.bat",
+        "run_morph_lab.bat",
+        "run_native_consumer.bat",
+        "run_shader_showcase.bat",
+        "run_timeline_lab.bat",
+        "tools/framework_ecosystem.py",
+        "tools/native_windows_acceptance.py"
+      ],
+      "persistence_and_migrations": [],
+      "public_interfaces": [
+        "crates/doofus-theme-compiler/src/a2ui_promote.rs",
+        "crates/doofus-theme-compiler/src/app_compiler.rs",
+        "crates/doofus-theme-compiler/src/lib.rs",
+        "crates/doofus-theme-compiler/src/main.rs",
+        "crates/doofus-theme-compiler/src/screenshot_compiler.rs",
+        "crates/doofus-ucm/src/ecosystem.rs",
+        "crates/doofus-ucm/src/semantics.rs",
+        "crates/doofusdock-audio/src/dsp.rs",
+        "crates/doofusdock-bench/src/main.rs",
+        "crates/doofusdock-core/src/a2ui.rs",
+        "crates/doofusdock-core/src/a2ui/reference_surfaces.rs",
+        "crates/doofusdock-core/src/a2ui/stream.rs",
+        "crates/doofusdock-core/src/app_package.rs",
+        "crates/doofusdock-core/src/application_ir.rs",
+        "crates/doofusdock-core/src/lib.rs",
+        "crates/doofusdock-core/src/portable_exe.rs",
+        "crates/doofusdock-core/src/screenshot_ir.rs",
+        "crates/doofusdock-core/src/ucm_discovery.rs",
+        "crates/doofusdock-demo/src/app_host.rs",
+        "crates/doofusdock-demo/src/app_host/ir_renderer.rs",
+        "crates/doofusdock-demo/src/app_host/providers.rs",
+        "crates/doofusdock-demo/src/app_host/renderer.rs",
+        "crates/doofusdock-demo/src/dock_view/tree.rs",
+        "crates/doofusdock-demo/src/lib.rs",
+        "crates/doofusdock-demo/src/main.rs",
+        "crates/doofusdock-demo/src/theme_adapter.rs",
+        "crates/doofusdock-render-egui/src/compiled_theme.rs",
+        "crates/doofusdock-render-egui/src/compiled_theme/paint.rs",
+        "crates/doofusdock-render-egui/src/compiled_theme/resources.rs",
+        "crates/doofusdock-render-egui/src/compiled_theme/tests.rs",
+        "crates/doofusdock-render-egui/src/themed_widgets.rs",
+        "crates/doofusdock-render-egui/src/wgpu_shader.rs"
+      ],
+      "themes_and_rendering": [
+        "crates/doofus-theme-compiler/tests/screenshot_ir_compiler.rs",
+        "themes/doofusdock-doofus-mp3/compilation/strategy-decisions.json",
+        "themes/doofusdock-doofus-mp3/compilation/theme-ir.json",
+        "themes/doofusdock-doofus-mp3/evidence/provenance.json",
+        "themes/doofusdock-doofus-mp3/theme.json",
+        "themes/doofusdock-doofus-mp3/theme.style.css"
+      ],
+      "ucm_catalogs_and_capabilities": [
+        "applications/doofus-mp3/compilation/capability-plan.json",
+        "docs/ecosystem/framework-capability-manifest.json",
+        "docs/ucm/APPLICATION_COMPILATION_REQUIREMENTS.csv"
+      ],
+      "urne_and_debug_bridge": [
+        "applications/doofus-mp3/compilation/app-urne.json"
+      ]
+    }
+  },
+  "update_available": true,
+  "upstream": {
+    "available_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
+    "repository": "https://github.com/robertheadley/doofusdock.git"
+  },
+  "vendor": {
+    "doofus-ucm": {
+      "matches_pin": true,
+      "mismatches": [],
+      "preserved_hermes_overlays": [],
+      "source_revision": "197d1ffdcc18b8667aafbf64718fdc1b94276253",
+      "upstream_comparison": "matched_with_declared_overlays",
+      "upstream_file_count": 9,
+      "vendored_file_count": 9
+    },
+    "doofusdock-core": {
+      "matches_pin": true,
+      "mismatches": [],
+      "preserved_hermes_overlays": [
+        "tests/group_minimize_contract.rs"
+      ],
+      "source_revision": "197d1ffdcc18b8667aafbf64718fdc1b94276253",
+      "upstream_comparison": "matched_with_declared_overlays",
+      "upstream_file_count": 82,
+      "vendored_file_count": 83
+    },
+    "doofusdock-presentation": {
+      "matches_pin": true,
+      "mismatches": [],
+      "preserved_hermes_overlays": [
+        "src/lib.rs",
+        "src/motion_blur.rs",
+        "tests/group_minimize_projection.rs"
+      ],
+      "source_revision": "197d1ffdcc18b8667aafbf64718fdc1b94276253",
+      "upstream_comparison": "matched_with_declared_overlays",
+      "upstream_file_count": 23,
+      "vendored_file_count": 24
+    },
+    "doofusdock-render-egui": {
+      "matches_pin": true,
+      "mismatches": [],
+      "preserved_hermes_overlays": [],
+      "source_revision": "197d1ffdcc18b8667aafbf64718fdc1b94276253",
+      "upstream_comparison": "matched_with_declared_overlays",
+      "upstream_file_count": 39,
+      "vendored_file_count": 39
+    }
+  }
+}

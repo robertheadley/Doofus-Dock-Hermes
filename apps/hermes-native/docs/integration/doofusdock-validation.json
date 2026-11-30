@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-11-30T07:36:33Z",
+  "workflow_run_id": null,
+  "validation_source": "isolated_candidate",
+  "receipt_stage": "pre_promotion",
+  "hermes_base_revision": "6024f99aeb1eae96c7431a9f6e3fc24ad28a953d",
+  "upstream_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
+  "update_available": true,
+  "result": "passed_in_isolated_candidate",
+  "validation_steps": {
+    "audit": "success",
+    "framework_diff": "success",
+    "urne_diff": "success",
+    "vendor_refresh": "success",
+    "lockfiles": "success",
+    "sync_tests": "success",
+    "ucm_manifest": "success",
+    "format": "success",
+    "clippy": "success",
+    "hermes_tests": "success",
+    "pin_audit": "success",
+    "framework_contracts": "success",
+    "urne_baseline_update": "success"
+  },
+  "candidate_evidence": {
+    "hermes_workspace_tests_passed": 865,
+    "a2ui_focused_tests_passed": 11,
+    "urnE_comparison": "changed as expected from 197d1ff; baseline now 7db5179",
+    "latest_upstream_checked": "7db517938841b55216a5f4fab669d21667cf7c48",
+    "test_breakdown": {
+      "hermes_native_library": 845,
+      "automation_protocol": 17,
+      "launcher": 3
+    },
+    "status_ui_tests_passed": 2,
+    "validated_at_utc": "2026-11-30T07:36:33Z"
+  },
+  "limitations": [
+    "No GitHub Actions run or repository secret/write permission verified.",
+    "No live provider/Gateway or packaged runtime acceptance on this revision."
+  ]
+}

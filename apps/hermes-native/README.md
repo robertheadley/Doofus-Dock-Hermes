@@ -19,7 +19,7 @@ Session-scoped MCP and connector setup appears on the originating tool row from 
 ## Source pins
 
 - Hermes Agent parity snapshot: `8783054ef6cbafd86f10892241436862c1171a66` (downloaded and fixed on 2026-11-14)
-- DoofusDock: `905f9a64b5c909753e9c4798a2fe6831bbe6fa84`
+- DoofusDock: `7db517938841b55216a5f4fab669d21667cf7c48`
 
 DoofusDock is pinned per build for reproducibility. Scheduled/manual integration CI and the read-only sync audit check upstream main at safe development checkpoints and before releases; only a tested isolated candidate changes the consumed pin. Capture metadata is derived from the Cargo dependency revision to prevent stale source labels.
 
@@ -309,7 +309,7 @@ Hermes pins DoofusDock by commit and mirrors the crates that need Hermes-local o
 python apps/hermes-native/tools/doofusdock_sync.py --repo . --upstream-repo ..\DoofusDock --upstream-ref origin/main --output apps/hermes-native/docs/integration/doofusdock-status.json
 ```
 
-`--prepare-update` is intended for an isolated integration checkout only; it fails closed on undeclared vendor edits and conflicts. The scheduled/manual `.github/workflows/doofusdock-integration.yml` runs the audit, prepares an upstream advance, validates it, and opens a PR only after the candidate passes. Assistant messages can include `a2ui` or `a2ui-jsonl` fenced blocks. Hermes validates bounded streams against the pinned DoofusDock catalog and incrementally renders each complete newline-terminated event inline, even while the assistant is still streaming. Incomplete JSON fragments are deferred, and the open protocol block remains visible. Generated controls stay read-only until their events are routed through Hermes permissions; persistent interactive snapshots, detachable Dock surfaces, permissioned actions, URNE diagnostics, and application-package promotion remain open. See `docs/integration/doofusdock-capabilities.json`.
+`--prepare-update` is intended for an isolated integration checkout only; it fails closed on undeclared vendor edits and conflicts. The scheduled/manual `.github/workflows/doofusdock-integration.yml` runs from `main`, prepares an isolated upstream advance, records UCM/public-API and URNE deltas, validates it, and promotes only with a normal fast-forward push after every gate passes. Assistant messages can include `a2ui` or `a2ui-jsonl` fenced blocks. Hermes uses the pinned DoofusDock incremental parser to validate bounded streams against the A2UI catalog and render each complete newline-terminated event inline, even while the assistant is still streaming. Incomplete JSON fragments are deferred, and the open protocol block remains visible. Generated controls stay read-only until their events are routed through Hermes permissions; persistent interactive snapshots, detachable Dock surfaces, permissioned actions, URNE diagnostics, and application-package promotion remain open. The Capabilities → DoofusDock tab renders these committed status/capability/validation snapshots; it is not a live upstream probe. See `docs/integration/doofusdock-capabilities.json`.
 
 DoofusDock is a private upstream repository. The workflow requires the Hermes repository secret `DOOFUSDOCK_READ_KEY`, containing a read-only deploy key registered on `robertheadley/doofusdock`. It checks for the secret before checkout and never requests write access to the framework repository.
 

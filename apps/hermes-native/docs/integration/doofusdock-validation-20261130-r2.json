@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "verified_at_utc": "2026-11-30T07:36:33Z",
+  "result": "passed_in_isolated_candidate",
+  "repository": "https://github.com/robertheadley/Doofus-Dock-Hermes",
+  "hermes_base_revision": "6024f99aeb1eae96c7431a9f6e3fc24ad28a953d",
+  "doofusdock_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
+  "isolated_managed_worktree": true,
+  "promoted": false,
+  "hermes_workspace_tests": {
+    "command": "cargo test --workspace --all-targets --features agent-automation --locked -- --test-threads=1",
+    "hermes_native_library": 845,
+    "automation_protocol": 17,
+    "launcher": 3,
+    "passed": 865,
+    "failed": 0
+  },
+  "focused_tests": {
+    "status_ui": 2,
+    "a2ui_stream_parser": 11,
+    "doofusdock_sync_and_urne": 14
+  },
+  "format_and_lint": {
+    "format": "pass",
+    "clippy": "pass_with_existing_warnings",
+    "workflow_powershell_blocks": 13
+  },
+  "compile_checks": {
+    "workspace": "pass",
+    "rev1": "pass",
+    "doofusdock_core": "pass",
+    "doofusdock_presentation": "pass",
+    "doofusdock_render_egui": "pass",
+    "doofus_ucm": "pass"
+  },
+  "vendored_contract_tests": {
+    "doofusdock_core": "pass",
+    "doofusdock_presentation": "pass",
+    "doofusdock_render_egui": "pass",
+    "doofus_ucm": "pass"
+  },
+  "sync_audit": {
+    "consumed_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
+    "available_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
+    "update_available": false,
+    "vendor_mismatches": 0
+  },
+  "limitations": [
+    "No GitHub Actions run or repository secret/write permission verified.",
+    "No live provider/Gateway or packaged runtime acceptance was repeated against this framework candidate."
+  ],
+  "warnings": [
+    "Clippy completed with existing warnings; no warnings were treated as errors."
+  ]
+}
