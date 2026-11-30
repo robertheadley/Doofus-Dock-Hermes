@@ -912,3 +912,16 @@ Append-only records for this workspace.
 - error: None.
 - duration_ms: 25600
 - affected_files: `apps/hermes-native/src/gateway.rs`; `apps/hermes-native/src/app.rs`; `apps/hermes-native/docs/DELIVERY_OBJECTIVE.md`; `apps/hermes-native/docs/PLAN.md`; `docs/EXECUTION_LOGS.md`; `docs/CHANGELOG.agent.md`
+## publish-approval-reconnect-8a173d5
+
+- timestamp: 2026-11-30T00:15:46Z
+- request_id: `publish-approval-reconnect-8a173d5`
+- intent: Publish the focused reconnect/approval/clarification evidence and updated release status.
+- tool/action: Fetched origin/main; verified it matched local main; staged only `apps/hermes-native/docs/DELIVERY_OBJECTIVE.md`, `apps/hermes-native/docs/PLAN.md`, `docs/EXECUTION_LOGS.md`, and `docs/CHANGELOG.agent.md`; committed; pushed; fetched and compared HEAD/main/origin.
+- inputs: Prior main `77dc5b3880b90cc57e64517150e23f2f99c4c96f`; publication commit `8a173d5881d7995571265fc4341ed0c13993e265`.
+- preconditions: Focused local-fixture test operation passed 5/5; index clean; authenticated origin; task records and untracked operator evidence were excluded from the commit.
+- postconditions: Push succeeded; HEAD, main, and origin/main equal `8a173d5881d7995571265fc4341ed0c13993e265`; Doofus task schema validation passed.
+- result: Published successfully to `main`.
+- error: None.
+- duration_ms: 4500
+- affected_files: `docs/EXECUTION_LOGS.md`; the publication commit includes four release-status and project-log files.
