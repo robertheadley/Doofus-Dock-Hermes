@@ -73422,6 +73422,207 @@ mod tests {
     }
 
     #[test]
+    fn mcp_server_add_ui_roundtrip_reaches_the_same_mock_gateway_socket() {
+        use std::net::TcpListener;
+        use std::sync::mpsc;
+
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind mock Gateway");
+        let address = listener.local_addr().expect("mock Gateway address");
+        let (observed_sender, observed_receiver) = mpsc::channel();
+        let (finish_sender, finish_receiver) = mpsc::channel();
+        let server = std::thread::spawn(move || {
+            let (stream, _) = listener.accept().expect("accept UI Gateway actor");
+            stream
+                .set_read_timeout(Some(Duration::from_secs(5)))
+                .expect("set bounded mock Gateway read");
+            let mut socket = tungstenite::accept(stream).expect("WebSocket handshake");
+            let add_request = loop {
+                let request: serde_json::Value = match socket.read().expect("read UI RPC") {
+                    tungstenite::Message::Text(text) => {
+                        serde_json::from_str(&text).expect("parse UI JSON-RPC message")
+                    }
+                    other => panic!("expected JSON-RPC message, got {other:?}"),
+                };
+                if request["method"] == "mcp.servers.add" {
+                    break request;
+                }
+                let id = request["id"].as_u64().expect("UI RPC request id");
+                socket
+                    .send(tungstenite::Message::Text(
+                        serde_json::json!({"jsonrpc":"2.0","id":id,"result":{}})
+                            .to_string()
+                            .into(),
+                    ))
+                    .expect("reply to setup RPC");
+            };
+
+            assert_eq!(add_request["jsonrpc"], "2.0");
+            assert_eq!(add_request["params"]["profile"], "home-bot");
+            assert_eq!(add_request["params"]["name"], "agent-docs");
+            assert_eq!(
+                add_request["params"]["config"]["url"],
+                "https://mcp.example/mcp"
+            );
+            assert!(
+                add_request["params"]["config"].get("auth").is_none(),
+                "bearer authentication is represented by Hermes secret storage, not config"
+            );
+            assert_eq!(add_request["params"]["bearer_token"], "synthetic-mcp-token");
+            assert!(
+                !add_request["params"]["config"]
+                    .to_string()
+                    .contains("synthetic-mcp-token"),
+                "the bearer value must not be serialized into the visible server configuration"
+            );
+            observed_sender
+                .send(add_request.clone())
+                .expect("deliver request evidence");
+
+            let id = add_request["id"].as_u64().expect("MCP add RPC id");
+            socket
+                .send(tungstenite::Message::Text(
+                    serde_json::json!({
+                        "jsonrpc":"2.0",
+                        "id":id,
+                        "result":{
+                            "ok":true,
+                            "name":"agent-docs",
+                            "server":{
+                                "name":"agent-docs",
+                                "transport":"http",
+                                "url":"https://mcp.example/mcp",
+                                "args":[],
+                                "env":[],
+                                "enabled":true,
+                                "tools":["search"]
+                            }
+                        }
+                    })
+                    .to_string()
+                    .into(),
+                ))
+                .expect("return MCP add receipt");
+            finish_receiver
+                .recv_timeout(Duration::from_secs(5))
+                .expect("test observes the successful receipt before closing the socket");
+            socket.close(None).expect("close mock Gateway socket");
+        });
+
+        let (mut app, profile_dir) = isolated_app();
+        app.load_connectors_fixture_for_automation();
+        app.route = AppRoute::Capabilities;
+        app.capabilities_tab = CapabilitiesTab::Connectors;
+        app.mcp_management_selected = true;
+        app.gateway_connected = true;
+        app.gateway_endpoint = Some(GatewayEndpoint {
+            profile_id: "home-bot".into(),
+            instance_id: "gateway-home-bot".into(),
+            authority_epoch: 12,
+            runtime_protocol: 1,
+            api_origin: format!("http://{address}"),
+            capabilities: Vec::new(),
+            control_home: None,
+            remote_auth: None,
+        });
+        app.mcp_servers = Some(McpServersSnapshot {
+            servers: Vec::new(),
+        });
+        let (discovery, actor) = GatewayDiscovery::for_test_live_gateway(address);
+        app.gateway_discovery = Some(discovery);
+
+        let mut open_form = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1440.0, 1800.0))
+            .build_ui(|ui| app.draw(ui));
+        open_form.get_by_label("Add MCP server").click();
+        open_form.run();
+        drop(open_form);
+        assert!(app.mcp_server_add_open);
+
+        app.mcp_server_add_draft.transport = "http".into();
+        app.mcp_server_add_draft.auth = "bearer".into();
+        let mut form = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1440.0, 1800.0))
+            .build_ui(|ui| app.draw(ui));
+        form.get_by_label("MCP server name").click();
+        form.run();
+        form.get_by_label("MCP server name").type_text("agent-docs");
+        form.run();
+        form.get_by_label("MCP server URL").click();
+        form.run();
+        form.get_by_label("MCP server URL")
+            .type_text("https://mcp.example/mcp");
+        form.run();
+        form.get_by_label("MCP server bearer token").click();
+        form.run();
+        form.get_by_label("MCP server bearer token")
+            .type_text("synthetic-mcp-token");
+        form.run();
+        drop(form);
+        assert_eq!(app.mcp_server_add_draft.name, "agent-docs");
+        assert_eq!(
+            app.mcp_server_add_draft.url.as_str(),
+            "https://mcp.example/mcp"
+        );
+        assert_eq!(
+            app.mcp_server_add_draft.bearer_token.as_str(),
+            "synthetic-mcp-token"
+        );
+        let mut form = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1440.0, 1800.0))
+            .build_ui(|ui| app.draw(ui));
+        form.get_by_label("Save server").click();
+        // Starting the Gateway RPC schedules several UI repaints; step through
+        // them explicitly so this integration test does not depend on the
+        // Harness default settle limit.
+        form.run_steps(8);
+        drop(form);
+        let add_request = observed_receiver
+            .recv_timeout(Duration::from_secs(5))
+            .expect("accessible Add action reaches the mock Gateway");
+        assert_eq!(add_request["params"]["profile"], "home-bot");
+
+        let ctx = egui::Context::default();
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        while (app.pending_mcp_server_add.is_some() || app.status != "Added MCP server agent-docs")
+            && std::time::Instant::now() < deadline
+        {
+            app.update_gateway_discovery(&ctx);
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        app.update_gateway_discovery(&ctx);
+        assert!(
+            app.pending_mcp_server_add.is_none(),
+            "accessible save did not settle: status={:?}, error={:?}",
+            app.status,
+            app.mcp_server_add_error
+        );
+        assert_eq!(app.status, "Added MCP server agent-docs");
+        assert!(!app.status.contains("synthetic-mcp-token"));
+        let summary = app
+            .mcp_servers
+            .as_ref()
+            .and_then(|snapshot| snapshot.servers.first())
+            .expect("successful receipt updates the server inventory");
+        assert_eq!(summary.name, "agent-docs");
+        assert_eq!(summary.transport, "http");
+        assert_eq!(
+            summary.tools.as_deref(),
+            Some(["search".to_owned()].as_slice())
+        );
+        assert!(app.mcp_server_add_draft.bearer_token.is_empty());
+
+        finish_sender
+            .send(())
+            .expect("release mock Gateway after assertions");
+        server.join().expect("mock Gateway server exits");
+        actor
+            .join()
+            .expect("Gateway actor exits after socket close");
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
     fn mcp_catalog_cache_expires_after_five_minutes() {
         let now = std::time::Instant::now();
         assert!(mcp_catalog_cache_is_stale(None));

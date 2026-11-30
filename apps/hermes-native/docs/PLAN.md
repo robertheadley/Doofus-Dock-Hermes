@@ -2751,3 +2751,19 @@ Published revision `aaae187c8c69a4b808d3efeba757e8622925f172` directly to `main`
 The package acceptance receipt remains `apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-11-30T14-48-44.449Z.json`; it proves a disposable packaged UI session resume, approval choice and clarification lock round-trip through a mock Gateway, with no installed profile or provider call.
 
 Next: retain main as current, observe a release-tag workflow only when a real version tag is created, and continue the active agent-feature acceptance work.
+
+### Working revision 429 — MCP Add UI-to-Gateway socket round-trip (2026-11-30)
+
+Added `mcp_server_add_ui_roundtrip_reaches_the_same_mock_gateway_socket`: the headless egui test opens the Connectors Add form, types into its accessible name/URL/bearer controls, clicks Save server, and checks that the real Gateway actor sends one `mcp.servers.add` request over the same loopback WebSocket. The request carries the selected profile and URL, keeps the bearer token in Hermes's dedicated secret field rather than the server config, and returns a bounded server summary. The app accepts the correlated receipt, updates the inventory, clears the pending form/secret, and does not display the token.
+
+Validation: all five `mcp_server_add` focused tests pass (form payload, accessible controls, actor RPC secret separation, app receipt fencing, and the integrated UI/socket round-trip); `cargo fmt --check` and `git diff --check` pass. The first exact-name invocation matched zero tests and was replaced with the correct substring filter. Iteration then corrected focus-driven typing, the source contract's dedicated bearer field, a receipt/socket-close race in the test fixture, and a Rust borrow-check issue.
+
+This is integrated mock-Gateway evidence. It does not establish a running Hermes MCP worker, authenticated live Gateway or provider turn, packaged Windows behavior, OAuth, cold restart/recovery, or formal source-paired acceptance; PAR-0263 remains partial.
+
+Next: continue the pinned MCP connector lifecycle, then exercise the Add flow against a disposable real Hermes Gateway and package.
+
+### Working revision 430 — Stabilize MCP Add UI/Gateway harness (2026-11-30)
+
+A clean rerun exposed a race in the integrated UI test harness: submitting Save triggered enough egui repaints to exceed the harness's four-step default before the Gateway receipt settled. The test now explicitly advances eight frames after the click, removing reliance on the default settle limit. The MCP Add focused suite passes 5/5 after the correction. Regenerating the scoped chat/tool ledger also brought its PAR-0033 row back in line with the source implementation matrix; the source matrix remains authoritative.
+
+Validation: `cargo test --locked -p hermes-native --lib --features agent-automation mcp_server_add -- --nocapture` passes 5/5; task state validation passes at revision 1261; `git diff --check` and formatting check are required before publication. Evidence remains a loopback mock Gateway only, and PAR-0263 remains partial.

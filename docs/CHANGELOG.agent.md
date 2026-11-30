@@ -6180,3 +6180,27 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: Workflow completed in 2m2s; no application runtime performance change.
 - risks: Release-tag path has not had its first hosted run; this run was not an upstream framework update, so it does not validate candidate promotion.
 - follow_up: Verify v* tag workflow on an actual release tag; continue app workflow acceptance.
+## MCP Add UI-to-Gateway round-trip — 2026-11-30T16:43:44Z
+
+- id: hermes-native-mcp-add-ui-gateway-roundtrip-20261130
+- timestamp: 2026-11-30T16:43:44Z
+- what: Added one headless integration test spanning the native MCP Add form, app receipt handling, Gateway actor, and the same mock WebSocket connection.
+- why: Close the evidence gap between separately tested accessible form/payload logic and the profile-scoped Gateway RPC used for agent integrations.
+- components: apps/hermes-native/src/app.rs; apps/hermes-native/docs/status/IMPLEMENTATION_PROGRESS.csv; apps/hermes-native/docs/status/CHAT_TOOL_PROGRESS.csv; apps/hermes-native/docs/BACKLOG.md; apps/hermes-native/docs/PLAN.md; docs/CHANGELOG.agent.md; docs/EXECUTION_LOGS.md.
+- type: Integrated UI/Gateway test and evidence-ledger update.
+- validation: `cargo test --locked -p hermes-native --lib --features agent-automation mcp_server_add -- --nocapture` passes 5/5; Rust formatting check and diff check pass. Request evidence confirms selected profile, URL, and bearer token in Hermes secret storage only; success result updates UI inventory and clears the draft.
+- performance: No runtime performance change or benchmark.
+- risks: Loopback mock only; MCP worker start/reload, authenticated live Gateway, provider turn, packaged Windows, OAuth, cold restart, and formal source pairing remain unverified.
+- follow_up: Test the same user-facing add path against a disposable pinned Hermes Gateway, then verify runtime connection and package behavior.
+## Stabilize MCP Add UI/Gateway test harness — 2026-11-30T16:51:55Z
+
+- id: hermes-native-mcp-add-ui-gateway-harness-stability-20261130
+- timestamp: 2026-11-30T16:51:55Z
+- what: Changed the integrated MCP Add harness to explicitly advance eight UI frames after Save.
+- why: A clean rerun showed the Gateway-start repaint sequence exceeded the harness default settle limit, making a valid test flaky.
+- components: apps/hermes-native/src/app.rs; apps/hermes-native/docs/PLAN.md; apps/hermes-native/docs/status/CHAT_TOOL_PROGRESS.csv.
+- type: Test reliability and generated progress reconciliation.
+- validation: The previously failing clean rerun passes after the bounded frame advance; all five `mcp_server_add` focused tests pass. Doofus task validation passes at state revision 1261. The generated CHAT_TOOL_PROGRESS.csv now reflects the source ledger's PAR-0033 status.
+- performance: No application runtime performance change.
+- risks: The integration fixture still uses a mock loopback Gateway; it is not live-worker or package evidence.
+- follow_up: Publish the validated slice, verify main-push CI, continue PAR-0263 live runtime and package acceptance.
