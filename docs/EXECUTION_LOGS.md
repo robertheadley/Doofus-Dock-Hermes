@@ -938,3 +938,16 @@ Append-only records for this workspace.
 - error: Two earlier attempts clicked a session row while client B remained on `/settings`; both failed before any prompt. Receipts: `apps/hermes-native/artifacts/agent-ui/parallel-session-clients-2026-11-30T00-32-27-852Z.json` and `apps/hermes-native/artifacts/agent-ui/parallel-session-clients-2026-11-30T00-46-15-736Z.json`. The runner now routes each client before row interaction; the third attempt passed.
 - duration_ms: 61000
 - affected_files: `apps/hermes-native/agent/acceptance/parallel-session-clients.mjs`; `apps/hermes-native/artifacts/agent-ui/parallel-session-clients-2026-11-30T00-57-29-046Z.json`; `apps/hermes-native/agent/acceptance/README.md`; `apps/hermes-native/docs/DELIVERY_OBJECTIVE.md`; `apps/hermes-native/docs/PLAN.md`; `docs/EXECUTION_LOGS.md`; `docs/CHANGELOG.agent.md`
+## publish-parallel-session-ownership-11edced
+
+- timestamp: 2026-11-30T01:19:14Z
+- request_id: `publish-parallel-session-ownership-11edced`
+- intent: Publish the headless two-client session ownership acceptance and its success/failure evidence.
+- tool/action: Fetched origin/main and confirmed local equality; staged exactly the runner, three receipts, README, delivery objective, plan, changelog, and execution log; committed; pushed; fetched and compared HEAD/main/origin.
+- inputs: Prior main `004b4e2b2ff0ad0dc89a430e8581f9fe9c4fc0bb`; publication commit `11edced68f6019e8e22801fb5fec3b4dd95093f1`.
+- preconditions: Final two-client live acceptance passed; two setup failures were retained as receipts; index was clean; operator-owned `.doofus` and unrelated untracked artifacts excluded.
+- postconditions: Push succeeded; HEAD, main, and origin/main all equal `11edced68f6019e8e22801fb5fec3b4dd95093f1`; task schema validation passed.
+- result: Published successfully to `main`.
+- error: None.
+- duration_ms: 4500
+- affected_files: `docs/EXECUTION_LOGS.md`; publication commit contains the nine-file two-client acceptance slice.
