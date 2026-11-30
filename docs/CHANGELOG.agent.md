@@ -6114,3 +6114,4 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Release package build completed in 7m04s; each packaged session-resume phase completed in under 6s. One existing unused-method compiler warning; no build errors.
 - **risks:** Headless route and resume checks do not prove a visible display launch or provider-backed tool turn.
 - **follow_up:** Use the package in a visible operator review when desired; continue provider-backed tool execution, live approvals/clarification, and Skills/plugins/MCP acceptance.
+- **publication:** Package verification receipts and updated release docs were pushed to `main` in `dac000de3e4030b6612d2eef4af4125afb29afbb`; fresh fetch confirmed `origin/main` equality.
