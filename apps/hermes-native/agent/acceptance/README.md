@@ -146,3 +146,18 @@ cargo test --locked -p hermes-native --lib --features agent-automation inbound_a
 cargo test --locked -p hermes-native --lib --features agent-automation inbound_approval_ui_response_reaches_the_same_mock_gateway_socket
 cargo test --locked -p hermes-native --lib --features agent-automation clarify_lock_rpc_preserves_question_order_and_accepts_the_receipt
 ```
+
+
+### Packaged approval and clarification round trip
+
+`package-approval-clarification.mjs` launches the package's own `hermes-automation.exe` with `--stdio-live-gateway` and a newly created `%TEMP%\HermesNative-Approval-Acceptance-*` profile. A temporary compiled `hermes.exe` shim returns a synthetic attach receipt, and `mock-approval-gateway.py` serves a WebSocket fixture bound only to `127.0.0.1`. The runner uses accessible controls to open a synthetic session, allow a one-time tool approval, select and confirm a batch clarification answer, and verifies the original approval request ID, `clarify.lock` question/answer, receipt, and cleared UI card. Credential-like environment variables are removed from both child environments; no installed Hermes executable, profile, provider, or actual Gateway is used.
+
+Build a fresh portable package into `%TEMP%\HermesNative-Package-Acceptance-*`, then run:
+
+```powershell
+$env:HERMES_PACKAGE_DIR = "$env:TEMP\HermesNative-Package-Acceptance-<source-commit>-<timestamp>"
+$env:HERMES_TEST_SCRIPTS = "$env:TEMP\hermes-native-pinned-test-venv\Scripts"
+node apps/hermes-native/agent/acceptance/package-approval-clarification.mjs
+```
+
+The runner verifies the exact source commit, pinned Hermes and DoofusDock revisions, and every declared package payload before launching. It writes a redacted receipt to `apps/hermes-native/artifacts/agent-ui/` and always removes its dedicated temporary profile and attach shim. This is packaged headless UI evidence against a mock Gateway; authenticated Gateway and provider-backed workflow acceptance remain separate gates.

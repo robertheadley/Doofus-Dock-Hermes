@@ -6142,3 +6142,17 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Test completes in under one second after compilation; no runtime performance change.
 - **risks:** Mock Gateway evidence only; packaged app, live Hermes Gateway, and in-flight reconnect recovery remain unverified.
 - **follow_up:** Add package-backed acceptance after establishing a disposable Gateway fixture; run a real provider-backed tool workflow only after non-inference key readiness succeeds.
+
+
+## hermes-package-approval-clarification-harness-20261130
+
+- **id:** hermes-package-approval-clarification-harness-20261130
+- **timestamp:** 2026-11-30T13:13:51Z
+- **what:** Added a disposable package-level approval/clarification runner, a loopback-only Python WebSocket fixture, a temporary compiled Hermes CLI attach shim, and usage instructions.
+- **why:** Verify approval and clarification controls against the actual packaged automation binary without a provider key or installed profile.
+- **components:** `apps/hermes-native/agent/acceptance/package-approval-clarification.mjs`; `mock-approval-gateway.py`; acceptance README; backlog.
+- **type:** acceptance harness and documentation.
+- **validation:** Node syntax check and Python source compilation passed; full package execution remains pending a fresh exact-commit package.
+- **performance:** Harness-only; no app runtime performance change.
+- **risks:** A passing run proves only packaged headless UI against the loopback fixture; it does not establish authenticated live Gateway behavior or provider-backed tool use.
+- **follow_up:** Build the exact current source into TEMP, run the harness, repair any contract mismatch, and publish the redacted receipt.
