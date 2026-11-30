@@ -6262,3 +6262,28 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No product runtime change or benchmark.
 - **risks:** A2UI permissioned interaction, persisted surfaces, Dock detachment, live/package validation, URNE/Debug Bridge projection, and release-tag event receipt remain open. Packaged MCP management acceptance is still failing due to inconsistent controls/catalog rendering.
 - **follow_up:** Continue PAR-0263 packaged MCP diagnosis; preserve the scheduled integration workflow; complete agent workflow acceptance before expanding A2UI interactions.
+## Packaged MCP acceptance — 2026-11-30
+
+- **id:** hermes-par0263-packaged-mcp-add-test-20261130
+- **timestamp:** 2026-11-30T21:11:19Z
+- **what:** Verified packaged Windows MCP stdio server save, profile reload, and connection test through the semantic UI; the test returned one `probe_ping` tool.
+- **why:** Close the packaged MCP portion of PAR-0263 while distinguishing it from provider-backed package use and source-paired completion.
+- **components:** Hermes Native portable package; isolated TEMP Gateway; MCP UI; UCM EV-0188; PAR-0263 docs and artifact.
+- **type:** Packaged live acceptance and capability evidence.
+- **validation:** Package commit `1bb70309050011f0cab14a103be539426da51f73`; pinned Hermes and DoofusDock revisions match; profile identity matched; UI Test reported one tool; Gateway stopped with zero active agents and no matching processes; artifact/UCM link validation pending in the same execution.
+- **performance:** No performance change or benchmark.
+- **risks:** OAuth, MCP removal/cold restart, visible desktop operation, provider-backed coding workflow, and source-paired acceptance remain open. PAR-0263 and the overall milestone remain partial.
+- **follow_up:** Continue remaining agent-workflow acceptance; retain the isolated profile stopped in TEMP and preserve the failed-attempt history.
+
+## PAR-0263 UCM evidence validation follow-up — 2026-11-30
+
+- **id:** hermes-par0263-ucm-evidence-validation-followup-20261130
+- **timestamp:** 2026-11-30T21:22:00Z
+- **what:** Corrected EV-0188 locator and declared its portable-package scenario; the focused capability report now records that scenario as covered.
+- **why:** Ensure the package acceptance receipt is linked and machine-discoverable.
+- **components:** UCM EV-0188, package acceptance artifact, MCP capability entry.
+- **type:** Evidence metadata correction.
+- **validation:** Target scenario coverage passes with no EV-0188 validation error/warning. Global checker remains nonzero for 190 existing map-wide errors and eight unrelated reconciliation items.
+- **performance:** No application performance change.
+- **risks:** Legacy map findings remain and are not resolved by this package acceptance.
+- **follow_up:** Continue agent-workflow acceptance and address map-wide legacy evidence validation separately.

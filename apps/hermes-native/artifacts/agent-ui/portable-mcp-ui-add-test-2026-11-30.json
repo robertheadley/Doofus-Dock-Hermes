@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "test_id": "PAR-0263",
+  "kind": "portable_package_live_mcp_ui_acceptance",
+  "observed_at_utc": "2026-11-30T21:00:11Z",
+  "source_commit": "1bb70309050011f0cab14a103be539426da51f73",
+  "hermes_source": "8783054ef6cbafd86f10892241436862c1171a66",
+  "doofusdock_source": "7db517938841b55216a5f4fab669d21667cf7c48",
+  "package_directory_name": "HermesNative-Package-Acceptance-1bb70309-20261130-131517",
+  "runner": "packaged hermes-automation.exe with HermesPage semantic UI protocol",
+  "scenario": "Save a stdio MCP server through the packaged native UI, reopen the saved server in MCP management, and run its connection test against a disposable Hermes Gateway.",
+  "gateway": {
+    "connected": true,
+    "profile_identity_matched": true,
+    "provider_calls": false,
+    "model_calls": false,
+    "state_after_test": "stopped",
+    "active_agents_after_stop": 0,
+    "matching_gateway_or_fixture_processes_after_stop": 0
+  },
+  "mcp": {
+    "added_through_native_ui": true,
+    "saved_server_reloaded_into_ui": true,
+    "transport": "stdio",
+    "test_action": "Test MCP server",
+    "result": "connected",
+    "discovered_tool_count": 1,
+    "discovered_tool": "probe_ping"
+  },
+  "isolation": {
+    "disposable_temp_profile": true,
+    "installed_hermes_profile_touched": false,
+    "provider_credentials_forwarded": false,
+    "synthetic_profile_retained_stopped_in_temp": true
+  },
+  "result": "pass",
+  "limitations": [
+    "Headless packaged acceptance; no visible desktop window was opened.",
+    "This covers UI-driven stdio server save and connection test only; MCP OAuth, cold restart, UI removal, source-paired acceptance, and the full agent coding workflow remain open.",
+    "The package was built from app commit 1bb70309050011f0cab14a103be539426da51f73, an ancestor of the current main documentation-only commit."
+  ]
+}

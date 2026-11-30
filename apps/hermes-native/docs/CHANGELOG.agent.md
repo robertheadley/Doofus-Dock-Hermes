@@ -4316,3 +4316,28 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - performance: Hosted audit completed in 1m53s.
 - risks: Update-only Rust suites did not run because the pin was current; the release-tag route still awaits an actual release tag.
 - follow_up: Continue PAR-0263 packaged Windows, OAuth and source-paired acceptance.
+## PAR-0263 — Packaged MCP Add/Test acceptance — 2026-11-30
+
+- **id:** hermes-par0263-packaged-mcp-add-test-20261130
+- **timestamp:** 2026-11-30T21:11:19Z
+- **what:** Verified a stdio MCP server can be saved, reloaded into server management, and tested from the packaged Hermes Native UI; the test discovered one `probe_ping` tool.
+- **why:** Complete the package-specific MCP gate without implying full agent workflow or formal source acceptance.
+- **components:** `agent-ui` portable package; disposable TEMP Hermes profile/Gateway; MCP UI; `EV-0188`; `PAR-0263`.
+- **type:** Packaged Windows acceptance evidence.
+- **validation:** UI reports connected with one tool; profile identity matches; Gateway stop and process scan pass; no provider/model calls; UCM evidence and artifact record the run.
+- **performance:** No app performance change.
+- **risks:** OAuth, removal, cold restart, visible desktop launch, provider-backed package execution and source-paired acceptance remain open.
+- **follow_up:** Continue live agent workflow acceptance and keep PAR-0263 partial until remaining gates have evidence.
+
+## PAR-0263 UCM evidence validation follow-up — 2026-11-30
+
+- **id:** hermes-par0263-ucm-evidence-validation-followup-20261130
+- **timestamp:** 2026-11-30T21:22:00Z
+- **what:** Corrected EV-0188 locator and declared the portable-package acceptance scenario; the capability-specific report now marks that scenario covered with no EV-0188 errors or local-locator warnings.
+- **why:** Keep package evidence discoverable and attributable to a declared acceptance scenario.
+- **components:** UCM capability ui-add-mcp-server-via-http-or-stdio; EV-0188; packaged MCP artifact.
+- **type:** Evidence metadata correction and validation.
+- **validation:** JSON syntax, task ledger, and git diff --check pass. Focused UCM target passes; full-map checker remains nonzero for 190 existing errors and eight unrelated reconciliation records.
+- **performance:** No product runtime change.
+- **risks:** Existing map-wide UCM errors prevent treating the full checker as green.
+- **follow_up:** Repair legacy UCM schema/evidence references in a separate scoped task; continue agent workflow acceptance.

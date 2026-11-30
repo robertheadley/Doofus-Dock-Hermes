@@ -1,0 +1,15 @@
+{
+  "uid": "EV-0188",
+  "capability_id": "ui-add-mcp-server-via-http-or-stdio",
+  "kind": "e2e_test",
+  "outcome": "pass",
+  "date": "2026-11-30",
+  "branch": "main",
+  "commit": "1bb70309050011f0cab14a103be539426da51f73",
+  "version": "pinned-hermes-source-8783054ef6cbafd86f10892241436862c1171a66",
+  "platform": "Windows 11 x86_64",
+  "environment": "Portable Hermes Native package, HermesPage semantic UI, isolated TEMP Gateway profile; no model/provider call.",
+  "scenario": "portable-package-native-ui-add-and-test-stdio-mcp-server",
+  "locator": "../../../../apps/hermes-native/artifacts/agent-ui/portable-mcp-ui-add-test-2026-11-30.json",
+  "notes": "A stdio MCP server saved through the packaged native UI persisted in the disposable profile, reappeared in MCP management after refresh, and its UI Test action reported connected with one probe_ping tool. The Gateway profile identity matched. The Gateway was stopped with zero active agents and no matching Gateway/fixture processes. The installed Hermes profile and provider credentials were not used. OAuth, server removal, cold restart and source-paired acceptance remain open; capability status stays partial."
+}
