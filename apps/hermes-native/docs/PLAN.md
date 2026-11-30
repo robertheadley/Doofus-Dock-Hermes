@@ -2683,3 +2683,18 @@ Validation: `node --check apps/hermes-native/agent/acceptance/concurrent-session
 This only verifies sequential session switching in one profile. Parallel model turns, overlapping profiles, transcript-content comparison, and in-flight approval/clarification recovery remain open. The earlier two-profile PAR-0086 evidence remains scoped separately.
 
 Next: validate concurrent session ownership during overlapping work and pending approval/clarification recovery; repeat packaged live coding when a usable OpenRouter credential is available.
+### Working revision 423 — reconnect, approval, and clarification regression evidence (2026-11-30)
+
+Ran five focused existing Rust regressions with the locked Hermes Native library and `agent-automation` feature:
+
+- Unknown prompt reconnect replay reads state without resubmitting the prompt.
+- Gateway server-initiated approval request is answered on the originating socket.
+- Gateway batch clarification request receives answers on the originating socket.
+- Accessible approval UI sends only the supported choice to its owning Gateway request.
+- Accessible batch clarification locks answers in question order for the owning profile.
+
+All five passed. They use local fixtures and egui harnesses; no live Gateway, model provider, or prompt was used. This complements the completed-session cold restart and saved-session switching receipts, but does not verify a single live UI-to-mock-Gateway flow or restoration of a pending approval/clarification after reconnect.
+
+Validation commands: `cargo test --locked -p hermes-native --lib --features agent-automation reconnect_replays_only_read_events_and_never_resubmits_an_unknown_prompt`; `cargo test --locked -p hermes-native --lib --features agent-automation idle_actor_routes_approval_server_request_and_returns_result_on_same_socket`; `cargo test --locked -p hermes-native --lib --features agent-automation idle_actor_routes_batch_clarify_server_request_and_returns_answers`; `cargo test --locked -p hermes-native --lib --features agent-automation approval_card_sends_only_supported_choices_to_its_gateway_request`; `cargo test --locked -p hermes-native --lib --features agent-automation batch_clarify_answer_action_locks_profile_owned_answers_in_question_order`.
+
+Next: build a headless UI-to-mock-Gateway acceptance that exercises an incoming approval or clarification and verifies its response through reconnect; continue parallel-session ownership and package-backed live coding when a valid OpenRouter credential is available.

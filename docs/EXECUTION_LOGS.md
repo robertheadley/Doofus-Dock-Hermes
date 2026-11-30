@@ -899,3 +899,16 @@ Append-only records for this workspace.
 - error: None.
 - duration_ms: 4900
 - affected_files: `docs/EXECUTION_LOGS.md`; publication commit includes the seven-file saved-session acceptance slice.
+## approval-reconnect-regressions-20261129
+
+- timestamp: 2026-11-30T00:07:25Z
+- request_id: `approval-reconnect-regressions-20261129`
+- intent: Verify prompt replay safety, Gateway approval/clarification routing, and accessible native UI controls using deterministic local fixtures.
+- tool/action: Ran five focused Rust test cases with `cargo test --locked -p hermes-native --lib --features agent-automation <test-name>`.
+- inputs: Pinned Hermes `8783054ef6cbafd86f10892241436862c1171a66`; DoofusDock `197d1ffdcc18b8667aafbf64718fdc1b94276253`; existing gateway/app unit and egui harness tests.
+- preconditions: Active Codex task lease; task state validated; no active test Gateway or provider call; command targeted existing test functions only.
+- postconditions: Unknown prompt reconnect path replayed read events without resubmission; approval and batch-clarification requests received responses on the originating socket; UI approval sent an allowed choice; UI clarify answer order and profile ownership were verified.
+- result: 5/5 focused tests passed; one test compiled the target in 15.83 seconds, all cases passed.
+- error: None.
+- duration_ms: 25600
+- affected_files: `apps/hermes-native/src/gateway.rs`; `apps/hermes-native/src/app.rs`; `apps/hermes-native/docs/DELIVERY_OBJECTIVE.md`; `apps/hermes-native/docs/PLAN.md`; `docs/EXECUTION_LOGS.md`; `docs/CHANGELOG.agent.md`

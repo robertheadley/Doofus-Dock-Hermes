@@ -5990,3 +5990,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: Final live runner completed in approximately 7 seconds; no performance benchmark was performed.
 - risks: Sequential navigation within one profile is not proof of parallel model turns, overlapping profile operations, transcript-content isolation, or in-flight approval/clarification recovery.
 - follow_up: Test overlapping session work and approval/clarification recovery; retry package-backed coding with a usable OpenRouter credential.
+## Approval and reconnect regression evidence — 2026-11-30T00:07:25Z
+
+- id: hermes-native-approval-reconnect-regressions-20261130
+- timestamp: 2026-11-30T00:07:25Z
+- what: Ran focused regressions for unknown-prompt reconnect replay, server-initiated approval and clarification responses, accessible approval controls, and profile-owned clarification answers.
+- why: The first usable release needs safe prompt lifecycle and tool-approval behavior while requests are pending or reconnecting.
+- components: Native Gateway actor, prompt replay handling, approval and clarification UI controls, delivery acceptance status.
+- type: verification evidence
+- validation: Five locked Hermes Native library tests passed with the `agent-automation` feature; local fixtures only; no live Gateway or model provider.
+- performance: The focused run completed in approximately 26 seconds including initial compilation; no performance benchmark was performed.
+- risks: Unit/egui-fixture coverage does not prove a live UI-to-Gateway approval flow or pending approval restoration across reconnect/restart.
+- follow_up: Add a headless UI-to-mock-Gateway approval/clarification acceptance and verify response replay safety; test parallel session activity.
