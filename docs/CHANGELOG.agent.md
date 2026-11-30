@@ -6128,3 +6128,17 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Self-checks complete in under one second; fixture scan is bounded to 500 files and 10 MiB per file.
 - **risks:** The stricter gate depends on accessible transcript rows retaining tool names, status, arguments, and order; a future packaged model run must verify this against a live provider before the coding assignment can pass.
 - **follow_up:** Perform non-secret provider readiness validation before the next model call; then run the strengthened gate through the current package. Keep the goal active until core agent workflows pass.
+
+
+## hermes-approval-clarification-wire-roundtrip-20261130
+
+- **id:** hermes-approval-clarification-wire-roundtrip-20261130
+- **timestamp:** 2026-11-30T12:02:15Z
+- **what:** Added a native egui plus mock-WebSocket test that receives an approval and batch clarification on one Gateway connection, answers through accessible controls, and verifies request correlation and the clarification lock receipt.
+- **why:** Strengthen evidence for the core agent approval and clarification workflow without a provider call.
+- **components:** `apps/hermes-native/src/app.rs`; acceptance README; Hermes backlog.
+- **type:** test and acceptance documentation.
+- **validation:** Rust formatting check; focused approval+clarification round trip; approval-only socket regression; clarification lock RPC contract; all passed.
+- **performance:** Test completes in under one second after compilation; no runtime performance change.
+- **risks:** Mock Gateway evidence only; packaged app, live Hermes Gateway, and in-flight reconnect recovery remain unverified.
+- **follow_up:** Add package-backed acceptance after establishing a disposable Gateway fixture; run a real provider-backed tool workflow only after non-inference key readiness succeeds.

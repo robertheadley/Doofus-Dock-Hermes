@@ -123,7 +123,7 @@ This verifies package-backed session restoration across the supplied before/afte
 
 ### Native approval round-trip fixture
 
-cargo test --locked -p hermes-native --lib --features agent-automation inbound_approval_ui_response_reaches_the_same_mock_gateway_socket drives a server-initiated approval from a local mock Gateway through the native egui UI. The test clicks the accessible Allow once control and confirms that the supported choice and original JSON-RPC request ID return on the same WebSocket. It also answers the app's model-options setup request. This uses no provider/model call and is not live Gateway, packaged-app, or reconnect-restoration acceptance.
+`cargo test --locked -p hermes-native --lib --features agent-automation inbound_approval_and_clarification_ui_responses_reach_the_same_mock_gateway_socket` drives both a server-initiated approval and batch clarification from one local mock Gateway socket through the native egui UI. It chooses Allow once, selects a clarification option, confirms the `clarify.lock` payload, and checks the original approval JSON-RPC request ID plus the settled clarification card. The original approval-only test remains as a regression check. These tests use no provider/model call and are not live Gateway, packaged-app, or reconnect-restoration acceptance.
 
 ### Pending approval and clarification replay
 
@@ -136,3 +136,13 @@ cargo test --locked -p hermes-native --lib --features agent-automation replayed_
 ```
 
 This is mock Gateway evidence; live and packaged recovery remain unverified.
+
+
+Run the focused round-trip and regressions with:
+
+```powershell
+cargo fmt --all -- --check
+cargo test --locked -p hermes-native --lib --features agent-automation inbound_approval_and_clarification_ui_responses_reach_the_same_mock_gateway_socket
+cargo test --locked -p hermes-native --lib --features agent-automation inbound_approval_ui_response_reaches_the_same_mock_gateway_socket
+cargo test --locked -p hermes-native --lib --features agent-automation clarify_lock_rpc_preserves_question_order_and_accepts_the_receipt
+```

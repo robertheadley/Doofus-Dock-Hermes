@@ -70080,6 +70080,221 @@ mod tests {
     }
 
     #[test]
+    fn inbound_approval_and_clarification_ui_responses_reach_the_same_mock_gateway_socket() {
+        use std::net::TcpListener;
+        use std::sync::mpsc;
+
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind mock Gateway");
+        let address = listener.local_addr().expect("mock Gateway address");
+        let (clarification_response_sender, clarification_response_receiver) = mpsc::channel();
+        let server = std::thread::spawn(move || {
+            let (stream, _) = listener.accept().expect("accept UI Gateway actor");
+            stream
+                .set_read_timeout(Some(Duration::from_secs(5)))
+                .expect("set bounded mock Gateway read");
+            let mut socket = tungstenite::accept(stream).expect("WebSocket handshake");
+            socket
+                .send(tungstenite::Message::Text(
+                    serde_json::json!({
+                        "jsonrpc":"2.0",
+                        "id":"approval-wire-roundtrip",
+                        "method":"approval",
+                        "params":{
+                            "session_id":"runtime-session",
+                            "profile":"work",
+                            "request_id":"approval-roundtrip",
+                            "choices":["once","deny"],
+                            "allow_permanent":false
+                        }
+                    })
+                    .to_string()
+                    .into(),
+                ))
+                .expect("send server-initiated approval request");
+
+            let approval_response = loop {
+                let request: serde_json::Value = match socket.read().expect("read UI RPC") {
+                    tungstenite::Message::Text(text) => {
+                        serde_json::from_str(&text).expect("parse UI JSON-RPC message")
+                    }
+                    other => panic!("expected JSON-RPC message, got {other:?}"),
+                };
+                if request["id"] == "approval-wire-roundtrip" && request.get("method").is_none() {
+                    break request;
+                }
+                let wire_id = request["id"].as_u64().expect("UI RPC request id");
+                let result = match request["method"].as_str() {
+                    Some("model.options") => serde_json::json!({
+                        "providers":[{"slug":"openai","name":"OpenAI","authenticated":true,"models":["gpt-fixture"]}],
+                        "provider":"openai",
+                        "model":"gpt-fixture"
+                    }),
+                    other => panic!("unexpected UI RPC while awaiting approval reply: {other:?}"),
+                };
+                socket
+                    .send(tungstenite::Message::Text(
+                        serde_json::json!({"jsonrpc":"2.0","id":wire_id,"result":result})
+                            .to_string()
+                            .into(),
+                    ))
+                    .expect("reply to UI setup RPC");
+            };
+            assert_eq!(approval_response["jsonrpc"], "2.0");
+            assert_eq!(approval_response["id"], "approval-wire-roundtrip");
+            assert_eq!(
+                approval_response["result"],
+                serde_json::json!({"choice":"once"})
+            );
+
+            socket
+                .send(tungstenite::Message::Text(
+                    serde_json::json!({
+                        "jsonrpc":"2.0",
+                        "id":"clarify-wire-roundtrip",
+                        "method":"clarify",
+                        "params":{
+                            "session_id":"runtime-session",
+                            "profile":"work",
+                            "questions":[{
+                                "qid":"q1",
+                                "question":"Which interface should I use?",
+                                "choices":["Desktop","CLI"]
+                            }]
+                        }
+                    })
+                    .to_string()
+                    .into(),
+                ))
+                .expect("send server-initiated clarification request");
+            let clarify_lock: serde_json::Value = loop {
+                let request: serde_json::Value =
+                    match socket.read().expect("read clarification response") {
+                        tungstenite::Message::Text(text) => serde_json::from_str(&text)
+                            .expect("parse clarification JSON-RPC message"),
+                        other => panic!("expected clarification JSON-RPC response, got {other:?}"),
+                    };
+                assert_eq!(request["method"], "clarify.lock");
+                assert_eq!(request["params"]["request_id"], "clarify-wire-roundtrip");
+                assert_eq!(request["params"]["question_id"], "q1");
+                assert_eq!(request["params"]["answer"], "Desktop");
+                socket
+                    .send(tungstenite::Message::Text(
+                        serde_json::json!({
+                            "jsonrpc":"2.0",
+                            "id":request["id"],
+                            "result":{"status":"ok"}
+                        })
+                        .to_string()
+                        .into(),
+                    ))
+                    .expect("confirm clarification lock");
+                break request;
+            };
+            clarification_response_sender
+                .send(clarify_lock)
+                .expect("deliver clarification result to test");
+            socket.close(None).expect("close mock Gateway socket");
+        });
+
+        let (mut app, profile_dir) = isolated_app();
+        app.gateway_connected = true;
+        app.route = AppRoute::Session("stored-session".into());
+        app.active_runtime_session_id = Some("runtime-session".into());
+        app.active_session_profile = Some("work".into());
+        let (discovery, actor) = GatewayDiscovery::for_test_live_gateway(address);
+        app.gateway_discovery = Some(discovery);
+
+        let ctx = egui::Context::default();
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        while !app
+            .approval_prompts
+            .values()
+            .any(|prompt| prompt.prompt_id == "approval-roundtrip")
+            && std::time::Instant::now() < deadline
+        {
+            app.update_gateway_discovery(&ctx);
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert!(
+            app.approval_prompts
+                .values()
+                .any(|prompt| { prompt.prompt_id == "approval-roundtrip" }),
+            "approval arrives on the mock Gateway socket"
+        );
+        let mut approval_ui = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1440.0, 4000.0))
+            .build_ui(|ui| app.draw(ui));
+        approval_ui
+            .get_by_label("Allow once approval approval-roundtrip")
+            .click();
+        approval_ui.run();
+        drop(approval_ui);
+
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        while !app
+            .batch_clarify_prompts
+            .contains_key("clarify-wire-roundtrip")
+            && std::time::Instant::now() < deadline
+        {
+            app.update_gateway_discovery(&ctx);
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert!(
+            app.batch_clarify_prompts
+                .contains_key("clarify-wire-roundtrip"),
+            "clarification arrives on the same mock Gateway socket"
+        );
+        let mut clarify_ui = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1440.0, 4000.0))
+            .build_ui(|ui| app.draw(ui));
+        clarify_ui
+            .get_by_label("Clarify choice Desktop for q1")
+            .click();
+        clarify_ui.run();
+        clarify_ui
+            .get_by_label("Confirm and continue clarify answers clarify-wire-roundtrip")
+            .click();
+        clarify_ui.run();
+        drop(clarify_ui);
+
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        let mut clarify_lock = None;
+        while std::time::Instant::now() < deadline
+            && (clarify_lock.is_none()
+                || app
+                    .batch_clarify_prompts
+                    .contains_key("clarify-wire-roundtrip"))
+        {
+            app.update_gateway_discovery(&ctx);
+            if clarify_lock.is_none() {
+                clarify_lock = clarification_response_receiver.try_recv().ok();
+            }
+            if clarify_lock.is_none()
+                || app
+                    .batch_clarify_prompts
+                    .contains_key("clarify-wire-roundtrip")
+            {
+                std::thread::sleep(Duration::from_millis(10));
+            }
+        }
+        let clarify_lock = clarify_lock.expect("clarification answer reaches mock Gateway");
+        assert_eq!(clarify_lock["method"], "clarify.lock");
+        assert_eq!(clarify_lock["params"]["answer"], "Desktop");
+        assert!(
+            !app.batch_clarify_prompts
+                .contains_key("clarify-wire-roundtrip"),
+            "confirmed lock receipt settles the clarification card"
+        );
+
+        actor
+            .join()
+            .expect("Gateway actor exits after socket close");
+        server.join().expect("mock Gateway server exits");
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
     fn sudo_cancel_requires_exact_connection_and_profile_owner() {
         let (mut app, profile_dir) = isolated_app();
         let first_key = gateway_prompt_key(Some("gateway-a"), Some("work"), "reused-id");
