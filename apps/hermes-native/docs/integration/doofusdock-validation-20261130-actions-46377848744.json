@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-11-30T08:00:11Z",
+  "workflow_run_id": "46377848744",
+  "validation_source": "github_actions",
+  "receipt_stage": "pre_promotion",
+  "hermes_base_revision": "bdfbfede9f44c032ee7582cfa640631446db65d3",
+  "upstream_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
+  "update_available": false,
+  "result": "no_update",
+  "validation_steps": {
+    "audit": "success",
+    "refresh": "skipped",
+    "lockfiles": "skipped",
+    "sync_tests": "success",
+    "format": "skipped",
+    "clippy": "skipped",
+    "hermes_tests": "skipped",
+    "pin_audit": "skipped",
+    "current_pin_audit": "success",
+    "framework_contracts": "skipped",
+    "framework_diff": "success",
+    "urne_diff": "success",
+    "urne_baseline_update": "skipped"
+  }
+}

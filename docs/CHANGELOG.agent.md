@@ -6062,3 +6062,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **Performance:** No runtime benchmark run; no performance claim.
 - **Risks:** No hosted Actions run, live provider/Gateway run, or packaged Windows acceptance on this candidate. The DoofusDock working tree has unrelated local modifications; its main commit itself is unchanged and was compared through Git objects.
 - **Follow-up:** Publish the reviewed candidate to main, run the hosted workflow, and continue live agent-workflow recovery/packaging acceptance.
+
+
+## DDH-DOOFUSDOCK-HOSTED-AUDIT-46377848744 - 2026-11-30T08:08:29Z
+
+- **What:** Recorded the successful hosted no-update audit in the Hermes DoofusDock status snapshot and archived the exact Actions receipt for the capability UI.
+- **Why:** Make current hosted repository evidence visible in the app while retaining the separate full local candidate validation record.
+- **Components:** apps/hermes-native/docs/integration/doofusdock-validation.json; apps/hermes-native/docs/integration/doofusdock-validation-20261130-actions-46377848744.json; apps/hermes-native/docs/integration/README.md.
+- **Type:** Hosted integration audit evidence.
+- **Validation:** GitHub Actions run 46377848744 succeeded on bdfbfede; private checkout, pin/vendor audit, UCM and URNE comparison, sync tests, receipt and artifact passed. No-update result correctly skipped full refresh tests and main promotion. DoofusDock UI focused tests 2/2, formatting, JSON validation, and diff check pass.
+- **Performance:** Hosted run completed in 1m37s; no runtime performance benchmark.
+- **Risks:** This proves current pin consistency, not a refresh run or live Hermes Gateway/provider acceptance on the candidate.
+- **Follow-up:** Continue the primary Hermes agent-workflow acceptance gaps and monitor for an upstream DoofusDock revision change.
