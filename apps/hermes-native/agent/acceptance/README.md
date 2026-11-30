@@ -70,6 +70,19 @@ node apps/hermes-native/agent/acceptance/concurrent-session-isolation.mjs
 
 The runner writes a JSON receipt under `apps/hermes-native/artifacts/agent-ui/`; it does not capture screenshots or change transcript data.
 
+## Concurrent native-client session ownership (read-only)
+
+`parallel-session-clients.mjs` launches two Hermes Native automation clients against the same prepared disposable TEMP Gateway profile. It settles the first client out of Settings before launching the second, then verifies that each client can hold a different saved session while the other client switches away and back. Both clients check unique visible session rows, active runtime IDs, routes, profile ownership, transcript counts, and pending-work state. The test sends no prompt and calls no model.
+
+Use the same environment variables and exact-profile Gateway start/stop procedure from the previous section. After the Gateway reports running in that TEMP profile, run:
+
+```powershell
+node apps/hermes-native/agent/acceptance/parallel-session-clients.mjs
+& $gatewayCli gateway stop
+```
+
+This proves parallel UI-client ownership within one profile only. It does not prove overlapping model generation, multiple Gateway profiles, physical display behavior, or pending approval/clarification recovery.
+
 ## Portable package headless UI smoke
 
 `package-ui-smoke.mjs` verifies the hashes and pinned sources in a freshly built Windows portable package, then launches that package's own `hermes-automation.exe` and bundled `agent/hermes-page.mjs` through the off-screen native window interface. It checks New session, Settings, Capabilities, Skills, Plugins, Connectors, Toolsets, Messaging, Artifacts, and Scheduled jobs through semantic controls and reads every resulting route/tab state back without requesting a full accessibility tree after each navigation. It requires an isolated, credential-free package directory directly under `%TEMP%` named `HermesNative-Package-Acceptance-*`; it confirms the Gateway remains isolated with zero sessions and writes a JSON receipt without a screenshot.

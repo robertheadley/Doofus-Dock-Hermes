@@ -2698,3 +2698,14 @@ All five passed. They use local fixtures and egui harnesses; no live Gateway, mo
 Validation commands: `cargo test --locked -p hermes-native --lib --features agent-automation reconnect_replays_only_read_events_and_never_resubmits_an_unknown_prompt`; `cargo test --locked -p hermes-native --lib --features agent-automation idle_actor_routes_approval_server_request_and_returns_result_on_same_socket`; `cargo test --locked -p hermes-native --lib --features agent-automation idle_actor_routes_batch_clarify_server_request_and_returns_answers`; `cargo test --locked -p hermes-native --lib --features agent-automation approval_card_sends_only_supported_choices_to_its_gateway_request`; `cargo test --locked -p hermes-native --lib --features agent-automation batch_clarify_answer_action_locks_profile_owned_answers_in_question_order`.
 
 Next: build a headless UI-to-mock-Gateway acceptance that exercises an incoming approval or clarification and verifies its response through reconnect; continue parallel-session ownership and package-backed live coding when a valid OpenRouter credential is available.
+### Working revision 424 — two-client saved-session ownership (2026-11-30)
+
+Added a second headless acceptance runner that keeps two Hermes Native automation clients open against one prepared disposable local Gateway. The first two attempts exposed a test setup issue: client B remained on the Settings route, so its session-row click did not select a session. Failed receipts are retained at `apps/hermes-native/artifacts/agent-ui/parallel-session-clients-2026-11-30T00-32-27-852Z.json` and `apps/hermes-native/artifacts/agent-ui/parallel-session-clients-2026-11-30T00-46-15-736Z.json`. The runner now settles each client's route before reading or selecting sessions and records the route diagnostics.
+
+The final run passed with both clients showing 13 unique visible session rows. Client A kept one saved session active while client B selected a different saved session, switched to A, and returned to B. Runtime IDs, routes, profile ownership, and transcript counts remained consistent; the Gateway session count was recorded as 13 before and after; no prompt or model request was made; the test Gateway was stopped. Evidence: `apps/hermes-native/artifacts/agent-ui/parallel-session-clients-2026-11-30T00-57-29-046Z.json`.
+
+Validation: runner syntax check and live two-client acceptance passed. The initial two attempts failed before prompt submission and were retained as failed receipts; route-aware startup fixed the harness path.
+
+This verifies parallel UI-client ownership inside one profile, not parallel agent generation, overlapping profiles, or pending approval/clarification recovery.
+
+Next: add a headless UI-to-mock-Gateway acceptance for an incoming approval or clarification across reconnect; test overlapping model turns only after a usable provider credential is available.

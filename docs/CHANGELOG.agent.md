@@ -6002,3 +6002,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: The focused run completed in approximately 26 seconds including initial compilation; no performance benchmark was performed.
 - risks: Unit/egui-fixture coverage does not prove a live UI-to-Gateway approval flow or pending approval restoration across reconnect/restart.
 - follow_up: Add a headless UI-to-mock-Gateway approval/clarification acceptance and verify response replay safety; test parallel session activity.
+## Two-client session ownership acceptance — 2026-11-30T00:57:29Z
+
+- id: hermes-native-two-client-session-ownership-20261130
+- timestamp: 2026-11-30T00:57:29Z
+- what: Added a headless runner for two concurrent Hermes Native clients and verified that separate clients keep distinct saved-session owners while one switches away and back.
+- why: Sequential navigation alone cannot prove that concurrently open UI clients retain independent session selection.
+- components: Hermes Native acceptance runner, live Gateway session navigation, delivery objective, acceptance instructions, execution/change logs.
+- type: live acceptance and evidence
+- validation: Both clients showed 13 unique rows; distinct session IDs, routes, profile owner and transcript counts remained correct; Gateway session count stayed 13 before and after; no prompt/model call or pending agent work; exact TEMP Gateway stopped.
+- performance: Final runner completed in approximately 13 seconds; no performance benchmark was performed.
+- risks: This verifies concurrent UI clients only. It does not prove simultaneous model turns, multiple Gateway profile overlap, or in-flight approval/clarification restoration.
+- follow_up: Build a headless UI-to-mock-Gateway test for approval/clarification across reconnect; test parallel agent turns when provider credentials are available.

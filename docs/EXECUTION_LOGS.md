@@ -925,3 +925,16 @@ Append-only records for this workspace.
 - error: None.
 - duration_ms: 4500
 - affected_files: `docs/EXECUTION_LOGS.md`; the publication commit includes four release-status and project-log files.
+## parallel-session-client-ownership-v3-20261130
+
+- timestamp: 2026-11-30T00:57:29Z
+- request_id: `parallel-session-client-ownership-v3-20261130`
+- intent: Verify independent saved-session ownership across two concurrent native UI clients using one Hermes profile.
+- tool/action: Started only the pinned Hermes Gateway for the prepared TEMP test profile; launched two headless Hermes Native clients; settled each route; read and switched saved sessions; closed both clients; stopped and verified the isolated Gateway.
+- inputs: Hermes `8783054ef6cbafd86f10892241436862c1171a66`; DoofusDock `197d1ffdcc18b8667aafbf64718fdc1b94276253`; profile `%TEMP%\HermesNative-Delivery-Test-20261128-0128\gateway-profile`; project sibling; two saved local sessions; helper `target/debug/hermes-automation.exe`.
+- preconditions: Active Codex lease; disposable TEMP profile Gateway stopped/idle and exact home confirmed; no installed Gateway touched; no prompt submitted.
+- postconditions: Two clients each exposed 13 raw visible rows with 13 unique IDs; client A and B retained distinct runtime session identities; client B switching away and back did not disturb client A; routes, profile owners and transcript counts matched; Gateway sessions remained 13 before/after; no pending/uncertain submission, approval, or clarification; Gateway PID 9736 stopped and absent.
+- result: Final route-aware live run passed; receipt `apps/hermes-native/artifacts/agent-ui/parallel-session-clients-2026-11-30T00-57-29-046Z.json#clients` and `#switch_sequence`.
+- error: Two earlier attempts clicked a session row while client B remained on `/settings`; both failed before any prompt. Receipts: `apps/hermes-native/artifacts/agent-ui/parallel-session-clients-2026-11-30T00-32-27-852Z.json` and `apps/hermes-native/artifacts/agent-ui/parallel-session-clients-2026-11-30T00-46-15-736Z.json`. The runner now routes each client before row interaction; the third attempt passed.
+- duration_ms: 61000
+- affected_files: `apps/hermes-native/agent/acceptance/parallel-session-clients.mjs`; `apps/hermes-native/artifacts/agent-ui/parallel-session-clients-2026-11-30T00-57-29-046Z.json`; `apps/hermes-native/agent/acceptance/README.md`; `apps/hermes-native/docs/DELIVERY_OBJECTIVE.md`; `apps/hermes-native/docs/PLAN.md`; `docs/EXECUTION_LOGS.md`; `docs/CHANGELOG.agent.md`
