@@ -2805,3 +2805,9 @@ Harness corrections during this acceptance: the arguments control is masked unti
 Validation: packaged UI state showed the matching profile and one-tool success; Gateway shutdown and process scan passed; package, UCM evidence and artifact JSON are validated; task state checkpoint is recorded separately. Hosted main-push DoofusDock audit remains at `no_update` for revision `7db517938841b55216a5f4fab669d21667cf7c48`.
 
 UCM follow-up: The focused report now marks `portable-package-native-ui-add-and-test-stdio-mcp-server` covered, with no EV-0188 errors or locator warnings. The full map validator still exits nonzero on 190 pre-existing map-wide errors and eight unrelated reconciliation items; those are outside this acceptance and are not represented as passed.
+
+## Durable tool-result transcript and complete-read evidence — 2026-11-30
+
+The next model-backed coding turn successfully read files, patched the fixture, and ran the required unit tests, but package evidence inspection showed that persisted Gateway tool results were displayed as generic `tool` rows with raw JSON expanded. The UI now joins `role: tool` results to the earlier assistant `tool_calls` by `tool_call_id`, renders a named completion/error summary and keeps bounded raw output collapsed. File-read summaries include returned line spans. The package acceptance validator now aggregates paginated spans and rejects missing, duplicate or gapped coverage instead of treating one page as a complete read.
+
+Validation: focused durable-result and live-tool transcript regressions pass (1/1 each); coding-assignment harness self-check passes 10 turn-completion and 5 tool-evidence cases, including a gapped-page rejection. Rebuild the portable package from this source, then repeat the isolated model-backed coding task to prove actual package accessibility and source-paired results before recording live acceptance.

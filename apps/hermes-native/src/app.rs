@@ -9473,7 +9473,11 @@ fn render_message() -> &'static str {
                     apply_chat_typography(ui.style_mut());
                     ui.set_max_width(ui.available_width().min(860.0));
                     for (index, message) in messages.iter().cloned().enumerate() {
-                        let (speaker, body) = transcript_message(&message);
+                        let tool_result = transcript_tool_result_view(&messages, index);
+                        let (speaker, body) = tool_result.as_ref().map_or_else(
+                            || transcript_message(&message),
+                            |tool| (tool.speaker.clone(), tool.summary.clone()),
+                        );
                         let is_assistant = message
                             .get("role")
                             .and_then(serde_json::Value::as_str)
@@ -10162,6 +10166,28 @@ fn render_message() -> &'static str {
                                         .clicked()
                                 {
                                     continue_cut_off_reply = true;
+                                }
+                            } else if let Some(tool) = &tool_result {
+                                ui.label(body.clone())
+                                    .accessible_name(tool.accessible_summary.clone());
+                                if !tool.details.is_empty() {
+                                    egui::CollapsingHeader::new("Tool output")
+                                        .id_salt(("transcript-tool-result", session_id, index))
+                                        .default_open(false)
+                                        .show(ui, |ui| {
+                                            egui::ScrollArea::vertical()
+                                                .max_height(240.0)
+                                                .show(ui, |ui| {
+                                                    ui.add(
+                                                        egui::Label::new(
+                                                            RichText::new(&tool.details)
+                                                                .monospace()
+                                                                .size(CHAT_TOOL_TEXT_SIZE),
+                                                        )
+                                                        .wrap(),
+                                                    );
+                                                });
+                                        });
                                 }
                             } else {
                                 open_transcript_file =
@@ -45226,6 +45252,185 @@ fn transcript_message(message: &serde_json::Value) -> (String, String) {
     (speaker, body)
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct TranscriptToolResultView {
+    speaker: String,
+    summary: String,
+    accessible_summary: String,
+    details: String,
+}
+
+fn transcript_tool_result_view(
+    messages: &[serde_json::Value],
+    index: usize,
+) -> Option<TranscriptToolResultView> {
+    let message = messages.get(index)?;
+    if message.get("role").and_then(serde_json::Value::as_str) != Some("tool") {
+        return None;
+    }
+    let call_id = message
+        .get("tool_call_id")
+        .and_then(serde_json::Value::as_str)
+        .filter(|call_id| !call_id.trim().is_empty())?;
+    let call = messages
+        .get(..index)?
+        .iter()
+        .rev()
+        .filter(|row| row.get("role").and_then(serde_json::Value::as_str) == Some("assistant"))
+        .flat_map(|row| {
+            row.get("tool_calls")
+                .and_then(serde_json::Value::as_array)
+                .into_iter()
+                .flatten()
+        })
+        .find(|call| call.get("id").and_then(serde_json::Value::as_str) == Some(call_id))?;
+    let function = call.get("function");
+    let name = function
+        .and_then(|function| function.get("name"))
+        .or_else(|| call.get("name"))
+        .and_then(serde_json::Value::as_str)
+        .map(|name| bounded_status_text(name.trim(), 120))
+        .filter(|name| !name.is_empty())?;
+    let arguments = function
+        .and_then(|function| function.get("arguments"))
+        .or_else(|| call.get("arguments"))
+        .and_then(|arguments| match arguments {
+            serde_json::Value::Object(_) => Some(arguments.clone()),
+            serde_json::Value::String(text) => serde_json::from_str(text).ok(),
+            _ => None,
+        })
+        .unwrap_or(serde_json::Value::Null);
+    let content = message.get("content").filter(|content| !content.is_null());
+    let parsed_result = content.and_then(|content| match content {
+        serde_json::Value::String(text) => serde_json::from_str::<serde_json::Value>(text).ok(),
+        serde_json::Value::Object(_) | serde_json::Value::Array(_) => Some(content.clone()),
+        _ => None,
+    });
+    let failed = message.get("error").is_some_and(|error| {
+        !error.is_null() && error.as_str().is_none_or(|text| !text.trim().is_empty())
+    }) || parsed_result.as_ref().is_some_and(tool_result_has_error);
+    let status = if failed { "error" } else { "complete" };
+    let speaker = format!("{name} · {status}");
+    let summary = transcript_tool_result_summary(&name, &arguments, parsed_result.as_ref(), failed);
+    let accessible_summary = format!("{speaker}: {summary}");
+    let details = parsed_result
+        .as_ref()
+        .and_then(|result| serde_json::to_string_pretty(result).ok())
+        .or_else(|| content.map(|content| bounded_transcript_value(content, 6_000)))
+        .unwrap_or_default();
+    Some(TranscriptToolResultView {
+        speaker,
+        summary,
+        accessible_summary,
+        details: bounded_status_text(&details, 24_000),
+    })
+}
+
+fn tool_result_has_error(result: &serde_json::Value) -> bool {
+    let records = [Some(result), result.get("result")];
+    records.into_iter().flatten().any(|record| {
+        ["success", "ok"]
+            .iter()
+            .filter_map(|key| record.get(*key).and_then(serde_json::Value::as_bool))
+            .any(|success| !success)
+            || record
+                .get("status")
+                .and_then(serde_json::Value::as_str)
+                .is_some_and(|status| {
+                    matches!(
+                        status.trim().to_ascii_lowercase().as_str(),
+                        "error" | "failed" | "failure" | "fatal" | "exception"
+                    )
+                })
+            || record.get("error").is_some_and(|error| {
+                !error.is_null()
+                    && match error {
+                        serde_json::Value::Bool(value) => *value,
+                        serde_json::Value::String(value) => !value.trim().is_empty(),
+                        serde_json::Value::Array(values) => !values.is_empty(),
+                        serde_json::Value::Object(values) => !values.is_empty(),
+                        _ => true,
+                    }
+            })
+            || record
+                .get("exit_code")
+                .and_then(serde_json::Value::as_i64)
+                .is_some_and(|exit_code| exit_code != 0)
+    })
+}
+
+fn transcript_tool_result_summary(
+    name: &str,
+    arguments: &serde_json::Value,
+    result: Option<&serde_json::Value>,
+    failed: bool,
+) -> String {
+    let file_name = arguments
+        .get("path")
+        .and_then(serde_json::Value::as_str)
+        .and_then(|path| path.rsplit(['/', '\\']).next())
+        .filter(|name| !name.trim().is_empty())
+        .map(|name| bounded_status_text(name, 120));
+    let prefix = if failed { "Failed" } else { "Completed" };
+    match name {
+        "read_file" => file_name.map_or_else(
+            || format!("{prefix} file read"),
+            |file| {
+                let line_span = result.and_then(transcript_tool_read_file_line_span);
+                if let Some((first, last, total)) = line_span {
+                    format!("{prefix} read of {file} (lines {first}-{last} of {total})")
+                } else {
+                    format!("{prefix} read of {file}")
+                }
+            },
+        ),
+        "patch" | "write_file" => file_name.map_or_else(
+            || format!("{prefix} file update"),
+            |file| format!("{prefix} update of {file}"),
+        ),
+        "terminal" => {
+            let command = arguments
+                .get("command")
+                .and_then(serde_json::Value::as_str)
+                .map(str::trim);
+            if command == Some("python -m unittest -q") {
+                format!("{prefix} command python -m unittest -q")
+            } else {
+                let exit_code = result
+                    .and_then(|result| result.get("exit_code"))
+                    .and_then(serde_json::Value::as_i64);
+                match exit_code {
+                    Some(code) => format!("{prefix} command (exit {code})"),
+                    None => format!("{prefix} command"),
+                }
+            }
+        }
+        _ if failed => format!("{name} failed"),
+        _ => format!("{name} completed"),
+    }
+}
+
+fn transcript_tool_read_file_line_span(
+    result: &serde_json::Value,
+) -> Option<(usize, usize, usize)> {
+    let total = result
+        .get("total_lines")
+        .and_then(serde_json::Value::as_u64)
+        .and_then(|total| usize::try_from(total).ok())?;
+    let content = result.get("content").and_then(serde_json::Value::as_str)?;
+    let mut line_numbers = content.lines().filter_map(|line| {
+        let (number, _) = line.split_once('|')?;
+        number
+            .trim()
+            .parse::<usize>()
+            .ok()
+            .filter(|number| *number > 0 && *number <= total)
+    });
+    let first = line_numbers.next()?;
+    let last = line_numbers.fold(first, usize::max);
+    Some((first, last, total))
+}
+
 fn transcript_prompt_timeline_entries(messages: &[serde_json::Value]) -> Vec<(usize, String)> {
     messages
         .iter()
@@ -74712,6 +74917,80 @@ mod tests {
         drop(harness);
         drop(app);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn durable_tool_results_show_named_steps_and_collapse_raw_output() {
+        let (mut app, profile) = isolated_app();
+        app.route = AppRoute::Session("stored-session".into());
+        app.active_runtime_session_id = Some("runtime-session".into());
+        app.transcript = vec![
+            serde_json::json!({
+                "role":"assistant",
+                "tool_calls":[{
+                    "id":"call-read-calc",
+                    "type":"function",
+                    "function":{"name":"read_file","arguments":"{\"path\":\"C:/fixture/calc.py\"}"}
+                }]
+            }),
+            serde_json::json!({
+                "role":"tool",
+                "tool_call_id":"call-read-calc",
+                "content":"{\"content\":\"return a - b\",\"truncated\":false}"
+            }),
+            serde_json::json!({
+                "role":"assistant",
+                "tool_calls":[{
+                    "id":"call-tests",
+                    "type":"function",
+                    "function":{"name":"terminal","arguments":"{\"command\":\"python -m unittest -q\"}"}
+                }]
+            }),
+            serde_json::json!({
+                "role":"tool",
+                "tool_call_id":"call-tests",
+                "content":"{\"output\":\"Ran 4 tests\\nOK\",\"exit_code\":0}"
+            }),
+        ];
+
+        let read_view =
+            transcript_tool_result_view(&app.transcript, 1).expect("matched durable read result");
+        assert_eq!(read_view.speaker, "read_file · complete");
+        assert_eq!(read_view.summary, "Completed read of calc.py");
+        assert_eq!(
+            read_view.accessible_summary,
+            "read_file · complete: Completed read of calc.py"
+        );
+        let test_view =
+            transcript_tool_result_view(&app.transcript, 3).expect("matched terminal result");
+        assert_eq!(test_view.speaker, "terminal · complete");
+        assert_eq!(test_view.summary, "Completed command python -m unittest -q");
+
+        let harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1440.0, 1800.0))
+            .build_ui(|ui| app.draw(ui));
+        let labels = harness
+            .query_all_by(|_| true)
+            .filter_map(|node| node.accesskit_node().label())
+            .collect::<Vec<_>>();
+        assert!(
+            labels
+                .iter()
+                .any(|label| label.contains("read_file · complete: Completed read of calc.py")),
+            "named read step should be visible and accessible; labels: {labels:?}"
+        );
+        assert!(
+            labels.iter().any(|label| label
+                .contains("terminal · complete: Completed command python -m unittest -q")),
+            "named terminal step should be visible and accessible; labels: {labels:?}"
+        );
+        assert!(
+            !labels.iter().any(|label| label.contains("return a - b")),
+            "raw tool result should stay collapsed by default; labels: {labels:?}"
+        );
+        drop(harness);
+        drop(app);
+        std::fs::remove_dir_all(profile).expect("remove isolated test profile");
     }
 
     #[test]

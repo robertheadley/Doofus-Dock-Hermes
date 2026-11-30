@@ -1,5 +1,18 @@
 # Agent change journal
 
+## 2026-11-30 — Durable tool-result transcript projection
+
+- **id:** `hermes-durable-tool-result-transcript-20261130`
+- **timestamp:** `2026-11-30T22:28:21Z`
+- **what:** Pair persisted `role: tool` transcript results with assistant function calls; render named outcome summaries and collapsed bounded output. Include read-file line span summaries and require gap-free complete page coverage in the coding acceptance harness. Store harness output under the documented app artifact directory.
+- **why:** A model-backed package coding turn completed real tool work and tests, but the UI showed generic expanded JSON tool rows and acceptance could not verify complete file reads.
+- **components:** `src/app.rs`; `agent/acceptance/live-coding-assignment.mjs`; architecture, plan and backlog docs.
+- **type:** UI behavior, acceptance evidence and artifact-path correction.
+- **validation:** Focused durable-result UI test 1/1; existing generation-scoped live tool transcript test 1/1; harness self-check 10 completion and 5 evidence cases; `git diff --check` pending final rerun. Package rerun pending.
+- **performance:** No intentional runtime cost beyond a bounded backward association lookup for each durable tool result.
+- **risks:** Package-backed accessibility and live tool-result variants are not yet proven; the complete-read validator requires line-count summaries from the pinned Gateway.
+- **follow_up:** Publish the source slice, build a fresh portable package, and rerun the isolated coding assignment before recording package acceptance.
+
 ## HUR-001-001 — 2026-11-13
 
 - **what:** Started an independent upstream Hermes native Rust app crate, copied the approved plan/pin and exact source layout/routes into project audit notes, and configured DoofusDock public crates.

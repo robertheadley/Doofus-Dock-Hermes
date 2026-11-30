@@ -1,5 +1,18 @@
 # Agent change journal
 
+## 2026-11-30 — Hermes persisted tool-result visibility
+
+- **id:** `hermes-tool-result-acceptance-ui-20261130`
+- **timestamp:** `2026-11-30T22:28:21Z`
+- **what:** Updated Hermes Native transcript projection and package coding acceptance to pair durable tool outputs with their declared tools and verify complete paginated file reads.
+- **why:** The portable model-backed coding turn exposed a UI evidence gap after successfully performing the requested patch and tests.
+- **components:** `apps/hermes-native/src/app.rs`, `apps/hermes-native/agent/acceptance/live-coding-assignment.mjs`, Hermes agent workflow documentation.
+- **type:** Product behavior and acceptance evidence.
+- **validation:** Focused UI tests 2/2 and acceptance self-check passed; package rerun remains open.
+- **performance:** No material runtime change measured or expected.
+- **risks:** Live portable package acceptance remains pending.
+- **follow_up:** Publish to `main` after final validation and rebuild the package from the published source.
+
 ## PAR-0256 — Skills hub browse slice — 2026-11-20
 
 - **id:** PAR-0256

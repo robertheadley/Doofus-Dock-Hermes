@@ -66,20 +66,23 @@ export function validateCodingAssignmentEvidence({ controls, changedFiles, befor
     if (match) rows.push({ tool: match[1].toLowerCase(), status: match[2].toLowerCase(), text });
   }
   const completed = rows.map((row, index) => ({ ...row, index })).filter((row) => ["complete", "completed"].includes(row.status));
-  const readCalc = completed.find((row) => row.tool === "read_file" && /calc\.py\b/i.test(row.text) && !/test_calc\.py\b/i.test(row.text));
-  const readTests = completed.find((row) => row.tool === "read_file" && /test_calc\.py\b/i.test(row.text));
+  const readCalc = completed.filter((row) => row.tool === "read_file" && /calc\.py\b/i.test(row.text) && !/test_calc\.py\b/i.test(row.text));
+  const readTests = completed.filter((row) => row.tool === "read_file" && /test_calc\.py\b/i.test(row.text));
   const patch = completed.find((row) => row.tool === "patch" && /calc\.py\b/i.test(row.text) && !/test_calc\.py\b/i.test(row.text));
   const terminal = completed.find((row) => row.tool === "terminal" && /python\s+-m\s+unittest\s+-q/i.test(row.text));
-  const ordered = Boolean(readCalc && readTests && patch && terminal
-    && Math.max(readCalc.index, readTests.index) < patch.index && patch.index < terminal.index);
+  const ordered = Boolean(readCalc.length && readTests.length && patch && terminal
+    && Math.max(...readCalc.map((row) => row.index), ...readTests.map((row) => row.index)) < patch.index
+    && patch.index < terminal.index);
+  const calcFullyRead = coversCompleteRead(readCalc);
+  const testsFullyRead = coversCompleteRead(readTests);
   const onlyCalcChanged = Array.isArray(changedFiles)
     && changedFiles.length === 1
     && changedFiles[0].replaceAll("\\", "/") === "calc.py";
   const testFixtureUnchanged = Boolean(beforeHashes?.["test_calc.py"])
     && beforeHashes["test_calc.py"] === afterHashes?.["test_calc.py"];
   const checks = {
-    read_complete_calc: Boolean(readCalc),
-    read_complete_test_fixture: Boolean(readTests),
+    read_complete_calc: calcFullyRead,
+    read_complete_test_fixture: testsFullyRead,
     patch_only_calc: Boolean(patch),
     run_required_unittest_command: Boolean(terminal),
     required_tool_order: ordered,
@@ -92,6 +95,24 @@ export function validateCodingAssignmentEvidence({ controls, changedFiles, befor
     checks,
     observed_tool_calls: rows.map(({ tool, status }) => ({ tool, status })),
   };
+}
+
+function coversCompleteRead(rows) {
+  const ranges = rows.map(({ text }) => {
+    const match = /\blines\s+(\d+)\s*[-–]\s*(\d+)\s+of\s+(\d+)\b/i.exec(text);
+    return match ? { first: Number(match[1]), last: Number(match[2]), total: Number(match[3]) } : null;
+  }).filter(Boolean);
+  if (ranges.length === 0) return false;
+  const total = ranges[0].total;
+  if (!Number.isSafeInteger(total) || total < 1 || ranges.some((range) => range.total !== total
+    || range.first < 1 || range.last < range.first || range.last > total)) return false;
+  const ordered = ranges.sort((a, b) => a.first - b.first);
+  let next = 1;
+  for (const range of ordered) {
+    if (range.first !== next) return false;
+    next = range.last + 1;
+  }
+  return next === total + 1;
 }
 
 export function classifyTurnCompletion({ state, priorTranscriptCount, liveTranscriptCount, priorRuntimeSessionId, liveRuntimeSessionId, explicitError = false }) {
@@ -161,8 +182,9 @@ function selfCheck() {
   }
   const validEvidence = validateCodingAssignmentEvidence({
     controls: [
-      { name: 'read_file · complete: {"path":"C:/fixture/calc.py"}' },
-      { name: 'read_file · complete: {"path":"C:/fixture/test_calc.py"}' },
+      { name: "read_file · complete: calc.py (lines 1-4 of 4)" },
+      { name: "read_file · complete: test_calc.py (lines 1-20 of 21)" },
+      { name: "read_file · complete: test_calc.py (lines 21-21 of 21)" },
       { name: 'patch · complete: {"path":"C:/fixture/calc.py"}' },
       { name: 'terminal · complete: {"command":"python -m unittest -q"}' },
     ],
@@ -172,6 +194,20 @@ function selfCheck() {
     unitTestStatus: "passed",
   });
   if (!validEvidence.passed) throw new Error("complete read-patch-test fixture evidence did not pass its self-check");
+  const incompleteRead = validateCodingAssignmentEvidence({
+    controls: [
+      { name: "read_file · complete: calc.py (lines 1-4 of 4)" },
+      { name: "read_file · complete: test_calc.py (lines 1-10 of 21)" },
+      { name: "read_file · complete: test_calc.py (lines 12-21 of 21)" },
+      { name: "patch · complete: calc.py" },
+      { name: "terminal · complete: python -m unittest -q" },
+    ],
+    changedFiles: ["calc.py"],
+    beforeHashes: { "calc.py": "before-calc", "test_calc.py": "stable-tests" },
+    afterHashes: { "calc.py": "after-calc", "test_calc.py": "stable-tests" },
+    unitTestStatus: "passed",
+  });
+  if (incompleteRead.checks.read_complete_test_fixture) throw new Error("gapped test fixture page coverage was accepted as a complete read");
   const invalidEvidence = [
     { changedFiles: ["calc.py", "test_calc.py"] },
     { controls: [{ name: "read_file · complete: calc.py" }, { name: "patch · complete: calc.py" }] },
@@ -181,8 +217,9 @@ function selfCheck() {
   for (const override of invalidEvidence) {
     const input = {
       controls: [
-        { name: 'read_file · complete: {"path":"C:/fixture/calc.py"}' },
-        { name: 'read_file · complete: {"path":"C:/fixture/test_calc.py"}' },
+        { name: "read_file · complete: calc.py (lines 1-4 of 4)" },
+        { name: "read_file · complete: test_calc.py (lines 1-20 of 21)" },
+        { name: "read_file · complete: test_calc.py (lines 21-21 of 21)" },
         { name: 'patch · complete: {"path":"C:/fixture/calc.py"}' },
         { name: 'terminal · complete: {"command":"python -m unittest -q"}' },
       ],
@@ -256,7 +293,7 @@ let controls = [];
 let promptSent = false;
 const startedAt = new Date().toISOString();
 const stamp = new Date().toISOString().replaceAll(":", "-").replaceAll(".", "-");
-const artifactDir = path.resolve("artifacts/agent-ui");
+const artifactDir = path.resolve("apps/hermes-native/artifacts/agent-ui");
 await mkdir(artifactDir, { recursive: true });
 
 try {
