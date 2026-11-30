@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "kind": "hermes_native_package_approval_clarification",
+  "run_id": "c32a8c59-c708-44ad-80fd-25b4b1655314",
+  "captured_at_utc": "2026-11-30T14:48:44.450Z",
+  "status": "passed",
+  "source_commit": "2dd10f3a0c7baca20b6541c69df63186435beede",
+  "hermes_source": "8783054ef6cbafd86f10892241436862c1171a66",
+  "doofusdock_source": "7db517938841b55216a5f4fab669d21667cf7c48",
+  "package_directory_name": "HermesNative-Package-Acceptance-2dd10f3-20261130-1314",
+  "package_files": [
+    {
+      "path": "hermes-native.exe",
+      "bytes": 34607616,
+      "sha256": "e0cf1f8335d0c67f8199d77cca700d220b4f7bdcce00318845b8d7ea750759ff"
+    },
+    {
+      "path": "hermes-automation.exe",
+      "bytes": 43559936,
+      "sha256": "d98b5a63d5efacf55130d30ce6819bc4542a62c14f2834f764375ceccab08fac"
+    },
+    {
+      "path": "pdfium-8125.dll",
+      "bytes": 7586816,
+      "sha256": "4b0dec92555d69437bef0df37be630181ab3e83a6823ca264ede355a4f2ef994"
+    },
+    {
+      "path": "agent/hermes-page.mjs",
+      "bytes": 21233,
+      "sha256": "593430e3ddf20584dfd5cd34474792ac9e51e52f58bfd365e9177ebaf31c5618"
+    }
+  ],
+  "gateway_fixture": "loopback_mock_websocket",
+  "provider_calls": false,
+  "installed_profile_used": false,
+  "checks": {
+    "gateway_connected": true,
+    "synthetic_attach_ticket_used": true,
+    "session_resumed": true,
+    "approval_request_id_preserved": true,
+    "approval_choice": "once",
+    "clarification_question_id": "target-interface",
+    "clarification_answer": "Desktop",
+    "clarification_lock_acknowledged": true,
+    "clarification_card_cleared": true,
+    "methods_observed": [
+      "client.capabilities",
+      "runtime.describe",
+      "session.list",
+      "session.list",
+      "projects.tree",
+      "projects.list",
+      "session.active_list",
+      "session.resume",
+      "model.options",
+      "clarify.lock"
+    ]
+  },
+  "failure_context": null,
+  "error_class": null,
+  "failure_stage": null,
+  "failure_message": null,
+  "limitations": [
+    "Packaged headless acceptance with a local mock Gateway; this does not verify an authenticated Hermes Gateway or provider-backed model turn."
+  ]
+}

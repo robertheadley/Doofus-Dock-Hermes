@@ -572,11 +572,12 @@ Existing native code and headless regressions already cover profile routing, ret
 
 ### DoofusDock continuous integration and conversational A2UI (2026-11-29)
 
-- [x] Fetch and compare upstream `main` with all root/native/rev1 dependency pins. Current upstream and consumed revision both resolve to `4fa1f747fa35a09a7a47718b227e41816161b9ef`.
+- [x] Fetch and compare upstream `main` with all root/native/rev1 dependency pins. Current upstream and consumed revision both resolve to `7db517938841b55216a5f4fab669d21667cf7c48`.
 - [x] Verify vendored core, presentation, render-egui, and UCM source against that revision; preserve the declared Hermes GroupRail/group-minimize overlays.
 - [x] Add deterministic status/capability crosswalk and unit-tested revision/vendor audit plus fail-closed three-way update preparation.
 - [x] Add headless scheduled/manual CI that validates an isolated candidate and promotes it to `main` only after every check passes.
-- [ ] Execute the CI workflow in GitHub and validate its credentials/permissions, runner behavior, first scheduled status artifact, and direct-main promotion path.
+- [x] Execute a hosted manual CI run: run `46377848744` passed its upstream pin, vendor, lockfile, UCM/API, and URNE checks with `result=no_update`.
+- [ ] Verify the newly added every-main-push and `v*` release-tag triggers in GitHub; release-tag validation must not promote changes.
 - [ ] Integrate A2UI v1 surfaces into Hermes assistant message streaming with structural validation, session/message/surface ownership, restoration, and Dock detachment.
   - [x] Initial transcript slice: complete assistant `a2ui` / `a2ui-jsonl` fences are bounded to 256 KiB, validated by the pinned DoofusDock catalog/adapter, hidden from prose rendering, rendered inline, and cached by profile/session plus message index. Transcript content remains the restoration source; incomplete fences stay visible. Focused tests pass 4/4.
   - [x] Stream valid, newline-terminated A2UI events into the inline surface before the assistant closes its fence; keep the open protocol text visible, defer incomplete JSON fragments, and preserve the disabled-control boundary. Focused tests pass 7/7.
@@ -600,7 +601,8 @@ The workflow and source-sync audit are committed on `main`. First dispatch `4625
 - [x] Preserve separate pre-refresh source review and post-refresh pin/vendor proof; add deterministic UCM/public-API and URNE projection diffs, duplicate-identity validation, atomic reports, and a revisioned URNE baseline.
 - [x] Record the new `render.theme.animated_slot_reuse` capability as framework-integrated and Hermes-runtime-deferred.
 - [x] Configure scheduled/manual workflow to run from `main` and promote only validated updates using a normal fast-forward push; branch protection or a non-fast-forward race fails closed.
-- [ ] Verify the private `DOOFUSDOCK_READ_KEY`, GitHub Actions token write permission, branch protection behavior, and a real scheduled/manual workflow run. No production run is confirmed from local checks.
+- [x] Verify a hosted manual run with the private upstream read key and Actions write permission; run `46377848744` passed with no upstream update. The earlier scheduled run `46272127893` failed closed when the key was absent.
+- [x] Add a no-clone session-startup pin check, every-main-push compatibility audit, and full locked test/contract validation for release tags. Main-push and release-tag event behavior still needs its first hosted receipt.
 - [x] Reuse the upstream incremental A2UI parser directly while preserving Hermes fence extraction, size limits, adapter ownership and read-only controls; focused streaming/cache tests pass 11/11. Live Gateway and packaged acceptance remain open.
 - [x] Add a read-only Capabilities → DoofusDock status tab with committed consumed/available revisions, framework/runtime state counts, deferred capability list, and validation step outcomes; query route and typed action restore/select the tab (headless 2/2).
 - [ ] Add a Hermes-owned URNE integration projection and authenticated Debug Bridge exposure for the integration snapshot; the tab and current file artifacts remain repository snapshots.

@@ -60,6 +60,7 @@ const runRoot = await import("node:fs/promises").then(({ mkdtemp }) => mkdtemp(p
 const profile = path.join(runRoot, "gateway-profile");
 const shimDirectory = path.join(runRoot, "fixture-bin");
 const recordPath = path.join(runRoot, "mock-gateway-record.json");
+const approvalGatePath = path.join(runRoot, "approval-gate.ready");
 await mkdir(profile, { recursive: false });
 await mkdir(shimDirectory, { recursive: false });
 
@@ -67,6 +68,13 @@ let serverProcess;
 let page;
 let receipt;
 let failure;
+let currentStage = "package verification";
+let finalGatewayRecord = null;
+let lastGatewayState = null;
+let mockGatewayStderr = "";
+let attachShimInvoked = false;
+let lastUiControls = [];
+let lastAppSnapshot = null;
 
 async function waitFor(predicate, { timeoutMs = 10_000, intervalMs = 50, message = "Acceptance condition timed out" } = {}) {
   const deadline = Date.now() + timeoutMs;
@@ -109,7 +117,15 @@ async function readRecord() {
   }
 }
 
-async function writeFinalReceipt(status, result, error = null) {
+function safeErrorMessage(error) {
+  return String(error?.message ?? "unknown failure")
+    .replace(/\bBearer\s+\S+/gi, "Bearer [redacted]")
+    .replace(/\b(?:sk-or-v1|sk-[A-Za-z0-9_-]{8,})[A-Za-z0-9_-]*/g, "[redacted]")
+    .replace(/((?:api[_-]?key|token|secret|credential)\s*[:=]\s*)[^\s,;]+/gi, "$1[redacted]")
+    .slice(0, 512);
+}
+
+async function writeFinalReceipt(status, result, error = null, stage = null) {
   const artifacts = path.join(repo, "apps", "hermes-native", "artifacts", "agent-ui");
   await mkdir(artifacts, { recursive: true });
   const capturedAt = new Date().toISOString().replaceAll(":", "-");
@@ -130,7 +146,17 @@ async function writeFinalReceipt(status, result, error = null) {
     provider_calls: false,
     installed_profile_used: false,
     checks: result,
+    failure_context: status === "failed" ? {
+      attach_shim_invoked: attachShimInvoked,
+      gateway_state: lastGatewayState,
+      app_snapshot: lastAppSnapshot,
+      ui_controls: lastUiControls,
+      mock_gateway: finalGatewayRecord,
+      mock_gateway_stderr: mockGatewayStderr || null,
+    } : null,
     error_class: error ? error.name : null,
+    failure_stage: stage,
+    failure_message: error ? safeErrorMessage(error) : null,
     limitations: ["Packaged headless acceptance with a local mock Gateway; this does not verify an authenticated Hermes Gateway or provider-backed model turn."],
   };
   const bytes = `${JSON.stringify(receipt, null, 2)}\n`;
@@ -141,6 +167,7 @@ async function writeFinalReceipt(status, result, error = null) {
 }
 
 try {
+  currentStage = "compile temporary Hermes CLI shim";
   const rustSource = path.join(runRoot, "hermes-fixture-shim.rs");
   const shim = path.join(shimDirectory, "hermes.exe");
   const source = String.raw`
@@ -148,12 +175,16 @@ use std::env;
 use std::process;
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
-    if args.len() != 5
+    if let Ok(marker) = env::var("HERMES_MOCK_ATTACH_MARKER") {
+        let _ = std::fs::write(marker, "invoked");
+    }
+    if args.len() != 6
         || args[0] != "gateway"
         || args[1] != "attach"
         || args[2] != "--json"
-        || args[3] != "--timeout"
-        || args[4] != "60"
+        || args[3] != "--start"
+        || args[4] != "--timeout"
+        || args[5] != "60"
     {
         eprintln!("fixture invocation rejected");
         process::exit(64);
@@ -170,15 +201,20 @@ fn main() {
   const compileShim = spawnSync("rustc", ["--edition=2021", rustSource, "-o", shim], { encoding: "utf8", windowsHide: true });
   assert.equal(compileShim.status, 0, "Temporary hermes.exe attach shim failed to compile.");
 
+  currentStage = "start loopback mock Gateway";
   const serverEnv = {
     ...safeBaseEnv,
     HERMES_MOCK_PROFILE_ID: "approval-fixture-profile",
     HERMES_MOCK_RECORD_PATH: recordPath,
+    HERMES_MOCK_APPROVAL_GATE_PATH: approvalGatePath,
   };
   serverProcess = spawn(python, [mockGateway], { cwd: repo, env: serverEnv, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
   let serverStderr = "";
   serverProcess.stderr.setEncoding("utf8");
-  serverProcess.stderr.on("data", (chunk) => { serverStderr = (serverStderr + chunk).slice(-2048); });
+  serverProcess.stderr.on("data", (chunk) => {
+    serverStderr = (serverStderr + chunk).slice(-2048);
+    mockGatewayStderr = safeErrorMessage({ message: serverStderr });
+  });
   const serverLines = createInterface({ input: serverProcess.stdout });
   const port = await new Promise((resolve, reject) => {
     const timeout = setTimeout(() => reject(new Error("Mock Gateway did not become ready")), 15_000);
@@ -210,7 +246,7 @@ fn main() {
       capabilities: ["session-authority-v1"],
       control_home: profile,
       code_sha: null,
-      supervisor: "test",
+      supervisor: "external",
     },
     client_code_sha: null,
     start_context: { windows_service_session: false },
@@ -222,10 +258,12 @@ fn main() {
   const env = {
     ...safeBaseEnv,
     HERMES_HOME: profile,
+    HERMES_MOCK_ATTACH_MARKER: path.join(runRoot, "attach-shim-invoked.txt"),
     HERMES_MOCK_ATTACH_RECEIPT: JSON.stringify(attachReceipt),
     PATH: `${shimDirectory};${path.join(process.env.SystemRoot ?? "C:\\Windows", "System32")}`,
   };
 
+  currentStage = "launch packaged helper and attach";
   const helper = path.join(packageDirectory, "hermes-automation.exe");
   page = await HermesPage.launch({
     command: helper,
@@ -237,13 +275,16 @@ fn main() {
   });
   assert.equal(page.protocol, "hermes-native-agent-ui/1", "Package automation protocol mismatch.");
 
+  currentStage = "verify Gateway connection and locate synthetic session";
   const connected = await waitFor(async () => {
     const state = await page.state();
+    lastGatewayState = state.gateway ?? null;
     return state.gateway?.state === "connected" ? state : null;
-  }, { timeoutMs: 20_000, message: "Packaged app did not attach to the local fixture Gateway" });
+  }, { timeoutMs: 20_000, message: `Packaged app did not attach to the local fixture Gateway (${JSON.stringify(lastGatewayState)})` });
   assert.equal(connected.gateway.state, "connected", "Package must remain attached to the mock profile.");
 
   const sessionControl = await waitFor(async () => {
+    lastAppSnapshot = await page.state();
     const nodes = flattenTree(await page.tree());
     return nodes.find((node) => typeof node.name === "string"
       && node.name.includes("Approval Fixture")
@@ -251,25 +292,47 @@ fn main() {
       && node.visible === true
       && node.enabled === true);
   }, { timeoutMs: 10_000, message: "Packaged app did not expose the fixture session row" });
+  currentStage = "open synthetic session";
   await page.getByRole(sessionControl.role, { name: sessionControl.name }).click();
 
   await waitFor(async () => (await readRecord())?.session_resumed === true, {
     timeoutMs: 10_000,
     message: "Fixture session did not resume",
   });
+  const activeSession = await waitFor(async () => {
+    const state = await page.state();
+    lastAppSnapshot = state;
+    return state.chat?.active_runtime_session_id === "runtime-session" ? state : null;
+  }, { timeoutMs: 10_000, message: "The resumed runtime session did not become the active conversation owner" });
+  await writeFile(`${approvalGatePath}.tmp`, "active-session-ready\n", { flag: "wx" });
+  await rename(`${approvalGatePath}.tmp`, approvalGatePath);
+  lastGatewayState = activeSession.gateway ?? lastGatewayState;
+  currentStage = "answer approval through the package UI";
+  await waitFor(async () => {
+    lastAppSnapshot = await page.state();
+    return lastAppSnapshot.chat?.approval_pending_count === 1;
+  }, { timeoutMs: 15_000, message: "The resumed session did not expose its approval prompt" });
   await clickNamedControl("Allow once approval approval-fixture");
   await waitFor(async () => (await readRecord())?.approval_choice === "once", {
     timeoutMs: 10_000,
     message: "Approval choice did not reach the fixture Gateway",
   });
 
+  currentStage = "answer clarification through the package UI";
+  await waitFor(async () => {
+    lastAppSnapshot = await page.state();
+    return lastAppSnapshot.chat?.clarify_pending_count === 1;
+  }, { timeoutMs: 15_000, message: "The approval result did not expose its clarification prompt" });
   await clickNamedControl("Clarify choice Desktop for target-interface");
   await clickNamedControl("Confirm and continue clarify answers clarify-fixture-wire");
   await waitFor(async () => (await readRecord())?.clarify_lock_acknowledged === true, {
     timeoutMs: 10_000,
     message: "Clarification answer was not acknowledged by the fixture Gateway",
   });
+  currentStage = "verify the clarification card settled";
   await waitFor(async () => {
+    lastAppSnapshot = await page.state();
+    if (lastAppSnapshot.chat?.clarify_pending_count !== 0) return false;
     const tree = flattenTree(await page.tree());
     return !tree.some((node) => node.name === "Confirm and continue clarify answers clarify-fixture-wire");
   }, { timeoutMs: 10_000, message: "Clarification card did not clear after the lock receipt" });
@@ -296,9 +359,16 @@ fn main() {
   });
   process.stdout.write(`${JSON.stringify({ status: "passed", receipt: receiptPath, source_commit: sourceCommit, package_files: packageFiles.length, provider_calls: false })}\n`);
 } catch (error) {
-  failure = error;
+  failure = { error, stage: currentStage };
 } finally {
   if (page) {
+    try {
+      lastAppSnapshot = await page.state();
+      lastUiControls = flattenTree(await page.tree())
+        .filter((node) => typeof node.name === "string" && node.name.length > 0)
+        .map(({ role, name, visible, enabled }) => ({ role, name, visible, enabled }))
+        .slice(0, 120);
+    } catch { /* preserve the original acceptance failure */ }
     try { await page.close(); } catch { /* child is forcibly closed below if needed */ }
   }
   if (serverProcess && serverProcess.exitCode === null) {
@@ -308,6 +378,8 @@ fn main() {
       new Promise((resolve) => setTimeout(resolve, 2_000)),
     ]);
   }
+  attachShimInvoked = await import("node:fs/promises").then(({ access }) => access(path.join(runRoot, "attach-shim-invoked.txt")).then(() => true, () => false));
+  finalGatewayRecord = await readRecord();
   const verifiedRunRoot = await realpath(runRoot);
   const relativeRunRoot = path.relative(tempRoot, verifiedRunRoot);
   assert.ok(relativeRunRoot && relativeRunRoot !== ".." && !relativeRunRoot.startsWith(`..${path.sep}`) && path.basename(verifiedRunRoot).startsWith("HermesNative-Approval-Acceptance-"), "Refusing to remove a path outside this test's disposable TEMP directory.");
@@ -315,6 +387,6 @@ fn main() {
 }
 
 if (failure) {
-  await writeFinalReceipt("failed", { checks_completed: false }, failure);
-  throw new Error(`Packaged approval/clarification acceptance failed (${failure.name}); diagnostic detail is suppressed.`);
+  await writeFinalReceipt("failed", { checks_completed: false, mock_gateway: finalGatewayRecord }, failure.error, failure.stage);
+  throw new Error(`Packaged approval/clarification acceptance failed at ${failure.stage}: ${safeErrorMessage(failure.error)}`);
 }

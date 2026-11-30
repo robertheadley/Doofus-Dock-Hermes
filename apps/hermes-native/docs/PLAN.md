@@ -2731,3 +2731,15 @@ Validation: the existing Gateway reconnect integration now verifies both approva
 This matches the pinned Desktop JSON-RPC replay contract and is still local mock-Gateway evidence. Authenticated live Gateway, packaged Windows approval recovery, in-flight model turn recovery, and broader provider acceptance remain open.
 
 Next: run the pending-prompt replay acceptance against the disposable pinned Hermes Gateway if the environment exposes the required replay API; otherwise continue the package-backed live coding/recovery gate with a valid provider credential.
+
+### Working revision 427 — session-start pin check and package approval acceptance (2026-11-30)
+
+Added `doofusdock_sync.py --check-remote`, a no-clone, no-mutation check of the root/native/rev1 pins against DoofusDock `main`, plus lockfile and vendor source-revision metadata. Exit 2 indicates an upstream/pin mismatch that requires the full fetched source audit; it never refreshes a pin. Added tests for current and advanced local remote refs. The integration workflow now runs on every `main` push and every `v*` tag; release-tag runs execute locked formatting, Clippy, Hermes tests, and framework contracts without permission to promote to `main`. Session-start, safe-checkpoint, and release behavior is documented in the handoff, architecture, README and integration guide.
+
+The exact consumed DoofusDock revision remains `7db517938841b55216a5f4fab669d21667cf7c48`. A fresh local source crosswalk against upstream `main` found no newer revision, zero vendor source mismatches, matching package metadata and matching root/rev1 lock pins. Hosted manual workflow run `46377848744` passed the current-pin audit; the main-push and tag triggers added here need their first hosted receipts. Scheduled run `46272127893` is retained as a historical failed run caused by the missing private upstream key, later fixed before the successful manual run.
+
+The package-level native UI acceptance now passes against package commit `2dd10f3a0c7baca20b6541c69df63186435beede`: a disposable local mock Gateway grants the synthetic attach ticket, the UI resumes a session, sends the accessible approval choice, answers a batch clarification, receives the ordered `clarify.lock` acknowledgement, and clears the card. No model/provider call or installed Hermes profile is used. The harness now waits for the app's active session and prompt state instead of relying on arbitrary timing. Receipt: `apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-11-30T14-48-44.449Z.json`.
+
+Validation: remote pin check passes against current upstream; DoofusDock sync unit tests and acceptance harness syntax/compile checks pass; package approval/clarification round-trip passes; hosted manual sync workflow passes. Release-tag event execution, physical native window behavior, authenticated live Gateway and provider-backed model/tool turn remain open.
+
+Next: publish to `main`, inspect the triggered push workflow receipt, then continue the package-backed agent workflow and keep new DoofusDock runtime capabilities gated behind Hermes-specific behavior and authorization work.

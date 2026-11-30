@@ -14,6 +14,7 @@ import websockets
 PROFILE_ID = os.environ["HERMES_MOCK_PROFILE_ID"]
 INSTANCE_ID = "approval-fixture-instance"
 RECORD_PATH = Path(os.environ["HERMES_MOCK_RECORD_PATH"])
+APPROVAL_GATE_PATH = Path(os.environ["HERMES_MOCK_APPROVAL_GATE_PATH"])
 APPROVAL_WIRE_ID = "approval-fixture-wire"
 CLARIFY_WIRE_ID = "clarify-fixture-wire"
 SYNTHETIC_TICKET = "hermes-native-approval-fixture-ticket"
@@ -26,6 +27,8 @@ RECORD: dict[str, object] = {
     "ticket_offered": False,
     "methods": [],
     "session_resumed": False,
+    "session_owner_ready": False,
+    "approval_response_error": None,
     "approval_choice": None,
     "clarify_lock_question": None,
     "clarify_lock_answer": None,
@@ -135,6 +138,9 @@ async def handler(websocket) -> None:
         method = frame.get("method")
         if method is None:
             if frame.get("id") == APPROVAL_WIRE_ID:
+                if isinstance(frame.get("error"), dict):
+                    record_update(approval_response_error=frame["error"].get("message", "request rejected"))
+                    continue
                 choice = frame.get("result", {}).get("choice")
                 record_update(approval_choice=choice)
                 if choice != "once":
@@ -198,6 +204,12 @@ async def handler(websocket) -> None:
 
         if method == "session.resume":
             record_update(session_resumed=True)
+            deadline = asyncio.get_running_loop().time() + 30
+            while not APPROVAL_GATE_PATH.is_file():
+                if asyncio.get_running_loop().time() >= deadline:
+                    raise TimeoutError("UI did not confirm the active resumed session")
+                await asyncio.sleep(0.025)
+            record_update(session_owner_ready=True)
             await send_server_request(
                 websocket,
                 APPROVAL_WIRE_ID,
@@ -227,6 +239,7 @@ async def main() -> None:
         record_update(server_ready=True, port=port)
         print(f"READY {port}", flush=True)
         await COMPLETE.wait()
+        await asyncio.Event().wait()
 
 
 if __name__ == "__main__":

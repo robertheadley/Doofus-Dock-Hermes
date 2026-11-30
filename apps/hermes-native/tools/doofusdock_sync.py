@@ -379,6 +379,41 @@ def audit(repo: Path, upstream_repo: Path | None, upstream_ref: str) -> dict:
     }
 
 
+def check_remote_pin(repo: Path, remote: str = UPSTREAM_URL, remote_ref: str = "refs/heads/main") -> dict:
+    pins = {name: source_revision((repo / name).read_text(encoding="utf-8"), name) for name in MANIFESTS}
+    unique_pins = sorted(set(pins.values()))
+    if len(unique_pins) != 1:
+        raise ValueError(f"DoofusDock pins disagree across manifests: {pins}")
+    result = subprocess.run(
+        ["git", "ls-remote", "--exit-code", remote, remote_ref],
+        check=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    matches = [line.split()[0] for line in result.stdout.splitlines() if len(line.split()) == 2 and line.split()[1] == remote_ref]
+    if len(matches) != 1 or not re.fullmatch(r"[0-9a-f]{40}", matches[0]):
+        raise ValueError(f"expected one 40-character revision for {remote_ref}; found {matches}")
+    consumed = unique_pins[0]
+    available = matches[0]
+    locks = lockfile_audit(repo, consumed)
+    vendor = vendor_audit(repo, consumed, None)
+    return {
+        "schema_version": 1,
+        "check": "remote_pin_only",
+        "upstream": {"repository": remote, "ref": remote_ref, "available_revision": available},
+        "consumed_revision": consumed,
+        "update_available": available != consumed,
+        "manifest_pins": pins,
+        "lockfiles": locks,
+        "vendor_metadata": {
+            name: {"source_revision": row["source_revision"], "matches_pin": row["matches_pin"]}
+            for name, row in vendor.items()
+        },
+        "full_source_audit_required": available != consumed or any(not row["matches_pin"] for row in vendor.values()) or any(not row["matches_pin"] for row in locks.values()),
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=ROOT)
@@ -386,9 +421,25 @@ def main() -> int:
     parser.add_argument("--upstream-ref", default="origin/main")
     parser.add_argument("--output", type=Path, help="Write deterministic JSON status atomically.")
     parser.add_argument("--fail-on-update", action="store_true")
+    parser.add_argument("--check-remote", action="store_true", help="Compare pinned manifests with a remote ref without cloning or mutating sources.")
+    parser.add_argument("--remote-url", default=UPSTREAM_URL, help="Remote repository used by --check-remote.")
+    parser.add_argument("--remote-ref", default="refs/heads/main", help="Exact remote ref used by --check-remote.")
     parser.add_argument("--prepare-update", action="store_true", help="Three-way refresh pinned/vendor sources in this isolated checkout.")
     args = parser.parse_args()
     try:
+        if args.check_remote:
+            if args.upstream_repo is not None or args.prepare_update or args.fail_on_update:
+                raise ValueError("--check-remote cannot be combined with --upstream-repo, --prepare-update, or --fail-on-update")
+            report = check_remote_pin(args.repo.resolve(), args.remote_url, args.remote_ref)
+            encoded = json.dumps(report, indent=2, sort_keys=True) + "\n"
+            if args.output:
+                destination = args.output if args.output.is_absolute() else args.repo / args.output
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                temporary = destination.with_suffix(destination.suffix + ".tmp")
+                temporary.write_text(encoded, encoding="utf-8", newline="\n")
+                temporary.replace(destination)
+            print(encoded, end="")
+            return 2 if report["full_source_audit_required"] else 0
         if args.prepare_update:
             if args.upstream_repo is None:
                 raise ValueError("--prepare-update requires --upstream-repo")

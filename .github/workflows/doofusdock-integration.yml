@@ -2,6 +2,11 @@ name: DoofusDock integration
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
   schedule:
     - cron: "17 14 * * *"
 
@@ -14,13 +19,13 @@ concurrency:
 
 jobs:
   audit-and-prepare:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
     runs-on: windows-latest
     steps:
       - name: Check out Hermes
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ startsWith(github.ref, 'refs/tags/') && github.ref || 'main' }}
           fetch-depth: 0
 
       - name: Require read-only access to private DoofusDock
@@ -162,19 +167,19 @@ jobs:
 
       - name: Validate Rust formatting
         id: format
-        if: steps.audit.outputs.update_available == 'true'
+        if: steps.audit.outputs.update_available == 'true' || startsWith(github.ref, 'refs/tags/')
         shell: pwsh
         run: cargo fmt --all -- --check
 
       - name: Run Clippy
         id: clippy
-        if: steps.audit.outputs.update_available == 'true'
+        if: steps.audit.outputs.update_available == 'true' || startsWith(github.ref, 'refs/tags/')
         shell: pwsh
         run: cargo clippy --workspace --all-targets --features agent-automation --locked
 
       - name: Run Hermes native integration and acceptance tests
         id: hermes_tests
-        if: steps.audit.outputs.update_available == 'true'
+        if: steps.audit.outputs.update_available == 'true' || startsWith(github.ref, 'refs/tags/')
         shell: pwsh
         run: cargo test --workspace --all-targets --features agent-automation --locked -- --test-threads=1
 
@@ -193,7 +198,7 @@ jobs:
 
       - name: Run vendored DoofusDock and UCM contract suites
         id: contracts
-        if: steps.audit.outputs.update_available == 'true'
+        if: steps.audit.outputs.update_available == 'true' || startsWith(github.ref, 'refs/tags/')
         shell: pwsh
         run: |
           cargo test --manifest-path apps/hermes-native/vendor/doofusdock-core/Cargo.toml --locked --all-targets
@@ -228,6 +233,7 @@ jobs:
           UPDATE_AVAILABLE: ${{ steps.audit.outputs.update_available }}
           UPSTREAM_REVISION: ${{ steps.audit.outputs.upstream_revision }}
           AUDIT_OUTCOME: ${{ steps.audit.outcome }}
+          REF_TYPE: ${{ github.ref_type }}
           REFRESH_OUTCOME: ${{ steps.prepare.outcome }}
           LOCKFILES_OUTCOME: ${{ steps.lockfiles.outcome }}
           SYNC_TESTS_OUTCOME: ${{ steps.sync_tests.outcome }}
@@ -257,7 +263,7 @@ jobs:
             urne_baseline_update = $env:URNE_BASELINE_OUTCOME
           }
           $failed = @($steps.Values | Where-Object { $_ -notin @('success', 'skipped') }).Count -gt 0
-          $result = if ($failed) { 'failed' } elseif ($env:UPDATE_AVAILABLE -eq 'true') { 'passed' } else { 'no_update' }
+          $result = if ($failed) { 'failed' } elseif ($env:UPDATE_AVAILABLE -eq 'true' -or $env:REF_TYPE -eq 'tag') { 'passed' } else { 'no_update' }
           $receipt = [ordered]@{
             schema_version = 1
             generated_at_utc = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
@@ -293,7 +299,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Promote validated DoofusDock revision directly to main
-        if: steps.audit.outputs.update_available == 'true' && success()
+        if: steps.audit.outputs.update_available == 'true' && success() && github.ref == 'refs/heads/main'
         shell: pwsh
         env:
           UPSTREAM_REVISION: ${{ steps.audit.outputs.upstream_revision }}

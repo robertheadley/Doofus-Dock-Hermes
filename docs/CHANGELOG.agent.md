@@ -6156,3 +6156,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Harness-only; no app runtime performance change.
 - **risks:** A passing run proves only packaged headless UI against the loopback fixture; it does not establish authenticated live Gateway behavior or provider-backed tool use.
 - **follow_up:** Build the exact current source into TEMP, run the harness, repair any contract mismatch, and publish the redacted receipt.
+## Continuous DoofusDock integration and package approval evidence — 2026-11-30T15:20:31Z
+
+- id: continuous-doofusdock-integration-20261130
+- timestamp: 2026-11-30T15:20:31Z
+- what: Added a session-start no-clone pin check, main-push checkpoint audit and release-tag locked validation that cannot promote to main; fixed the package acceptance fixture synchronization and retained its successful round-trip receipt.
+- why: Keep framework upgrades pinned and evidence-gated while advancing agent workflow validation without touching the installed Hermes profile.
+- components: .github/workflows/doofusdock-integration.yml, apps/hermes-native/README.md, apps/hermes-native/agent/acceptance/mock-approval-gateway.py, apps/hermes-native/agent/acceptance/package-approval-clarification.mjs, apps/hermes-native/docs/ARCHITECTURE.md, apps/hermes-native/docs/BACKLOG.md, apps/hermes-native/docs/PLAN.md, apps/hermes-native/docs/integration/README.md, apps/hermes-native/docs/integration/doofusdock-update-review.json, apps/hermes-native/tools/doofusdock_sync.py, apps/hermes-native/tools/test_doofusdock_sync.py, docs/AGENT_HANDOFF.md, docs/CHANGELOG.agent.md, docs/EXECUTION_LOGS.md, apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-11-30T14-48-44.449Z.json
+- type: Continuous integration policy, source audit, package acceptance and documentation.
+- validation: 9 DoofusDock sync unit tests pass; live --check-remote reports no update and matching pins/vendor metadata; package UI approval plus clarification acceptance passes against a disposable mock Gateway; hosted manual sync run 46377848744 previously passed. New push trigger awaits hosted receipt.
+- performance: No runtime performance change or benchmark.
+- risks: No local YAML parser was available; the post-push GitHub Actions run must validate workflow syntax and main-push behavior. Release-tag event, live authenticated Gateway, provider-backed model/tool turn and full product acceptance remain open.
+- follow_up: Publish to main, verify the push-triggered workflow receipt, then continue package-backed agent workflow and A2UI/runtime acceptance.

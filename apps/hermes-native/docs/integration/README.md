@@ -4,11 +4,11 @@ Hermes and DoofusDock are maintained as coordinated projects, while each publish
 
 ## Automated cycle
 
-- `.github/workflows/doofusdock-integration.yml` runs daily and on manual dispatch. It checks the private upstream repository with the read-only `DOOFUSDOCK_READ_KEY` secret.
+- `.github/workflows/doofusdock-integration.yml` runs daily, on every push to `main`, on `v*` release tags, and by manual dispatch. It checks the private upstream repository with the read-only `DOOFUSDOCK_READ_KEY` secret.
 - The initial report in `doofusdock-update-review.json` compares the current consumed pin with the candidate upstream revision and retains changed paths, public declarations, and categorized framework capability areas. `doofusdock-framework-diff.json` records UCM and public-interface changes. `doofusdock-urne-diff.json` compares deterministic URNE node and edge identities and content against the pinned baseline.
 - The sync tool checks every Cargo pin and lockfile, compares all vendored source files, and prepares a three-way refresh while preserving declared Hermes overlays. Any unexplained file drift fails closed.
 - The workflow diffs UCM manifests and URNE projections before refreshing. It regenerates `framework-capability-manifest.json` from the exact candidate revision before running locked Hermes, rev1, DoofusDock, and UCM checks. The URNE baseline changes only in the isolated run after every validation gate passes. This keeps the generated UCM projection aligned with the vendored source.
-- The workflow runs only from `main`. After all gates pass, it commits the isolated candidate directly to `main` using the GitHub Actions token and a normal fast-forward push. It never force-pushes; branch protection or a racing main update causes a visible failure and preserves the prior main revision. The validation receipt is explicitly pre-promotion: its `hermes_base_revision` identifies the workflow checkout, while `upstream_revision`, step outcomes, and the workflow run identify the tested candidate. The GitHub Actions job result and a fresh `main` ref check are the promotion evidence.
+- Main-branch runs can commit a validated isolated candidate directly to `main` using the GitHub Actions token and a normal fast-forward push. Release-tag runs check out and validate the tagged Hermes source, run locked formatting/Clippy/workspace/vendor contracts even when there is no framework update, and cannot promote to `main`. No run force-pushes; branch protection or a racing main update causes a visible failure and preserves the prior main revision. The validation receipt is explicitly pre-promotion: its `hermes_base_revision` identifies the workflow checkout, while `upstream_revision`, step outcomes, and the workflow run identify the tested candidate. The GitHub Actions job result and a fresh `main` ref check are the promotion evidence.
 
 ## Current candidate reviewed 2026-11-30
 
@@ -21,21 +21,17 @@ Hermes and DoofusDock are maintained as coordinated projects, while each publish
 
 ## Session-start and safe-checkpoint audit
 
-When a local DoofusDock checkout is available, run the read-only sync audit at the start of a Hermes Native work session and before a release or dependency-sensitive checkpoint:
+At the start of each Hermes Native work session, run this no-clone, no-mutation pin check:
 
 ```powershell
-python apps/hermes-native/tools/doofusdock_sync.py `
-  --repo . `
-  --upstream-repo <path-to-DoofusDock-checkout> `
-  --upstream-ref main `
-  --output apps/hermes-native/docs/integration/doofusdock-update-review.json
+python apps/hermes-native/tools/doofusdock_sync.py --check-remote
 ```
 
-The audit only reports pins, lockfiles, vendor overlays, and whether an update is available. Run `--prepare-update` only in a disposable candidate worktree. This repository does not install a machine-local session hook; the daily and manual GitHub workflow supplies the unattended check. Do not change the Hermes pin until the candidate validation gates pass.
+Exit 0 means manifest pins, lockfiles, vendor source metadata, and the current upstream revision agree. Exit 2 means an upstream revision or pin mismatch needs a full source audit; it does not change the active worktree. Fetch the exact upstream ref into a read-only temporary checkout and run `doofusdock_sync.py --upstream-repo <path> --upstream-ref main --output apps/hermes-native/docs/integration/doofusdock-update-review.json`, then use the isolated CI candidate path. Exit 1 means the check failed and the error must be resolved before claiming the pin is current. Every push to `main` is a safe-checkpoint audit; pushing a `v*` release tag runs locked release validation. Run `--prepare-update` only in a disposable candidate worktree. No machine-local session hook is installed. Do not change the Hermes pin until candidate validation gates pass.
 
 ## Cadence, limits, and rollback
 
-The existing cadence is daily plus manual dispatch; it is not a per-session hook. A manual run is available before a release. Hosted run `46377848744` verified that the private upstream read key was available to the workflow and that the audit completed. Because it was a no-update audit, it did not exercise the update-specific build/test/promotion path. A future update still requires its own hosted candidate receipt and successful promotion evidence; branch protection or a racing main update can reject the push safely.
+The scheduled cadence is daily, with additional main-push, release-tag, and manual dispatch checks; no unattended local process is installed. Hosted run `46377848744` verified that the private upstream read key was available to the workflow and that the no-update audit completed. Because the pin was current, it did not exercise update-specific build/test/promotion. The new main-push and release-tag event triggers still need their first hosted receipts. A future update still requires its own hosted candidate receipt and successful promotion evidence; branch protection or a racing main update can reject the push safely.
 
 Rollback is a follow-up commit on `main` that restores the previous known-good revision pin. Preserve Hermes overlay changes and all operator profile/session data. Do not claim runtime compatibility for providers, sessions, plugins, MCP, or themes from compilation alone; these require the corresponding Hermes acceptance scenario.
 

@@ -77,6 +77,25 @@ class DoofusDockSyncAuditTests(unittest.TestCase):
         self.assertTrue(all(row["matches_pin"] for row in report["vendor"].values()))
         self.assertTrue(all(not row["mismatches"] for row in report["vendor"].values()))
 
+    def test_remote_pin_check_reports_current_main_without_mutating_checkout(self) -> None:
+        before = {relative: (self.hermes / relative).read_bytes() for relative in sync.MANIFESTS + sync.LOCKFILES}
+        report = sync.check_remote_pin(self.hermes, str(self.upstream), "refs/heads/main")
+        self.assertEqual(report["check"], "remote_pin_only")
+        self.assertEqual(report["consumed_revision"], self.revision)
+        self.assertEqual(report["upstream"]["available_revision"], self.revision)
+        self.assertFalse(report["full_source_audit_required"])
+        self.assertEqual(before, {relative: (self.hermes / relative).read_bytes() for relative in before})
+
+    def test_remote_pin_check_detects_advance_for_startup_refresh(self) -> None:
+        source = self.upstream / "crates/doofusdock-core/src/new.rs"
+        source.write_text("pub fn new_api() {}\n", encoding="utf-8")
+        run_git(self.upstream, "add", ".")
+        run_git(self.upstream, "commit", "-m", "advance")
+        report = sync.check_remote_pin(self.hermes, str(self.upstream), "refs/heads/main")
+        self.assertTrue(report["update_available"])
+        self.assertTrue(report["full_source_audit_required"])
+        self.assertEqual(report["consumed_revision"], self.revision)
+
     def test_audit_fails_closed_when_manifests_disagree(self) -> None:
         path = self.hermes / "apps/hermes-native-rev1/Cargo.toml"
         path.write_text('doofusdock-core = { git = "x", rev = "' + "0" * 40 + '" }\n', encoding="utf-8")
