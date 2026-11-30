@@ -2767,3 +2767,9 @@ Next: continue the pinned MCP connector lifecycle, then exercise the Add flow ag
 A clean rerun exposed a race in the integrated UI test harness: submitting Save triggered enough egui repaints to exceed the harness's four-step default before the Gateway receipt settled. The test now explicitly advances eight frames after the click, removing reliance on the default settle limit. The MCP Add focused suite passes 5/5 after the correction. Regenerating the scoped chat/tool ledger also brought its PAR-0033 row back in line with the source implementation matrix; the source matrix remains authoritative.
 
 Validation: `cargo test --locked -p hermes-native --lib --features agent-automation mcp_server_add -- --nocapture` passes 5/5; task state validation passes at revision 1261; `git diff --check` and formatting check are required before publication. Evidence remains a loopback mock Gateway only, and PAR-0263 remains partial.
+
+### Working revision 431 — Verify main-push DoofusDock integration checkpoint (2026-11-30)
+
+Commit `04167fc560c61638a8cecbc73346e50c9695b092` is present on `origin/main`, and its DoofusDock integration workflow run `46467105839` completed successfully in 1m51s. The hosted audit confirmed the consumed DoofusDock revision is still `7db517938841b55216a5f4fab669d21667cf7c48`; result is `no_update`. Current-pin, UCM/API comparison, URNE comparison, DoofusDock sync audit tests, receipt generation and artifact publication passed. Dependency refresh, Cargo lockfile changes, Clippy and Hermes Rust acceptance suites were skipped because no upstream update was available. This hosted workflow result is integration-policy evidence, not additional validation of the MCP behavior. GitHub emitted a non-fatal Node.js 20 deprecation notice for three workflow actions.
+
+Next: continue PAR-0263 live runtime and packaged acceptance; observe the release-tag integration path only when a real release tag exists.

@@ -6204,3 +6204,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: No application runtime performance change.
 - risks: The integration fixture still uses a mock loopback Gateway; it is not live-worker or package evidence.
 - follow_up: Publish the validated slice, verify main-push CI, continue PAR-0263 live runtime and package acceptance.
+## Verify published DoofusDock integration checkpoint — 2026-11-30T16:55:29Z
+
+- id: hermes-native-mcp-roundtrip-hosted-integration-20261130
+- timestamp: 2026-11-30T16:55:29Z
+- what: Verified the published MCP UI/Gateway test commit and recorded the associated main-push integration workflow receipt.
+- why: Confirm that the repository's continuous pinned DoofusDock audit runs on ordinary main updates and reports current consumed revision status.
+- components: origin/main; GitHub Actions DoofusDock integration workflow; apps/hermes-native/docs/PLAN.md; docs/CHANGELOG.agent.md; docs/EXECUTION_LOGS.md.
+- type: Hosted integration checkpoint evidence.
+- validation: Run 46467105839 completed successfully for commit 04167fc560c61638a8cecbc73346e50c9695b092 in 1m51s; audit, UCM/API diff, URNE diff, sync audit tests and receipt publication passed. Result `no_update` at DoofusDock revision 7db517938841b55216a5f4fab669d21667cf7c48; refresh-only Rust/Clippy suites were correctly skipped.
+- performance: Workflow duration 1m51s; no application runtime change.
+- risks: Hosted no-update path does not run Rust acceptance suites; release-tag path has not yet had a real tag-triggered run. GitHub emitted a non-fatal Node.js 20 deprecation annotation for three actions.
+- follow_up: Continue PAR-0263 runtime/package acceptance and verify release-tag path at the next actual release.
