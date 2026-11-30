@@ -6101,3 +6101,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **risks:** This does not verify a visible desktop launch or provider-backed tool turn in the package. The one failed attempt used a completed session ID from a different fixture profile and is retained as a failed receipt; no prompt or model call occurred. Task-ledger update attempts with reused request IDs/evidence syntax failed without changing state and were then reconciled with unique request IDs.
 - **follow_up:** Continue current agent-workflow acceptance gaps: provider-backed package tool execution, live approval/clarification recovery, and Skills/plugin/MCP live flows. Keep DoofusDock upgrades pinned and isolated.
 - **publication:** Implementation/evidence commit `d79717e4d4ee499c8ca01460953fa376499e9844` was pushed directly to `main`; a fresh fetch confirmed exact equality with `origin/main`.
+
+## Current main package fully smoke-checked — 2026-11-30
+
+- **id:** hermes-native-package-31caf02-headless-acceptance-20261130
+- **timestamp:** 2026-11-30T09:55:35Z
+- **what:** Built the Windows x64 portable package from published main `31caf02` and verified its 11 headless navigation routes plus completed-session recovery before and after a cold restart of the isolated Gateway.
+- **why:** Ensure the package users can try includes the updated capability view and passes package-level recovery on the exact published revision.
+- **components:** Windows portable package, semantic UI smoke, cold Gateway resume runner, agent-ui receipts, packaging/backlog/integration docs.
+- **type:** release acceptance evidence
+- **validation:** Package manifest pins Hermes `8783054ef6cbafd86f10892241436862c1171a66` and DoofusDock `7db517938841b55216a5f4fab669d21667cf7c48`; four payload hashes validated; 11 UI routes passed with Gateway disabled; before/after receipts each restored the same 9-message session with 13 unique rows, matching profile, and no pending/uncertain work. Temporary Gateway stopped afterward.
+- **performance:** Release package build completed in 7m04s; each packaged session-resume phase completed in under 6s. One existing unused-method compiler warning; no build errors.
+- **risks:** Headless route and resume checks do not prove a visible display launch or provider-backed tool turn.
+- **follow_up:** Use the package in a visible operator review when desired; continue provider-backed tool execution, live approvals/clarification, and Skills/plugins/MCP acceptance.
