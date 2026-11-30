@@ -2789,3 +2789,9 @@ Continued the live PAR-0263 flow against the exact disposable profile used for t
 The initial harness assumed the attach receipt state would be `attached`; the valid pinned CLI state was `ready`. It failed closed before issuing RPCs, the receipt shape was inspected without displaying its ticket, and the corrected harness completed. The leftover disposable profile remains stopped under TEMP because recursive deletion had been rejected previously. OAuth, packaged Windows behavior and source-paired acceptance remain open, so PAR-0263 stays partial.
 
 Validation: same-profile runtime attach, MCP reload and tool listing passed; post-stop process/state check passed; artifact/evidence JSON and progress CSV validation plus task-state validation recorded in the execution log.
+
+### Working revision 434 — Published same-server MCP runtime evidence (2026-11-30)
+
+Published the PAR-0263 runtime receipt, updated UCM evidence/scenario and progress rows to `main` as `0c08ada9917988e7b470a4f9b33eb7eaeec1812f`. Push-triggered DoofusDock integration run `46488952688` completed successfully in 1m53s. The hosted workflow compared public UCM/API and URNE projections, ran the sync audit, and recorded `no_update` at the pinned DoofusDock revision `7db517938841b55216a5f4fab669d21667cf7c48`; update-only Cargo/Clippy/Hermes suites were correctly skipped. This verifies the continuous sync path, not additional MCP runtime behavior.
+
+Validation: fetched `origin/main` equals the published SHA; hosted run passed; task state validates at revision 1266; progress CSV, evidence JSON and YAML UCM linkage validate. Only pre-existing `.doofus` operator state remains outside the commit.

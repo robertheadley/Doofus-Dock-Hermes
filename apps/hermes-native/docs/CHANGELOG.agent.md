@@ -4305,3 +4305,14 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - performance: One reload and one read-only listing; no model/provider calls.
 - risks: Synthetic profile remains stopped under TEMP; packaged Windows and source-paired acceptance remain pending.
 - follow_up: Continue PAR-0263 packaged Windows acceptance, then OAuth and source-paired review.
+
+- id: publish-verify-ucm-mcp-reload-evidence-20261130
+- timestamp: 2026-11-30T18:56:15Z
+- what: Published and verified the same UI-added MCP runtime reload/tool-discovery evidence on `main`.
+- why: Preserve the live acceptance result and confirm the configured DoofusDock sync audit still runs on main pushes.
+- components: `origin/main`; PAR-0263; UCM EV-0187; DoofusDock integration workflow.
+- type: publication and hosted validation receipt.
+- validation: commit `0c08ada9917988e7b470a4f9b33eb7eaeec1812f`; run `46488952688` passed in 1m53s with result `no_update` at DoofusDock revision `7db517938841b55216a5f4fab669d21667cf7c48`.
+- performance: Hosted audit completed in 1m53s.
+- risks: Update-only Rust suites did not run because the pin was current; the release-tag route still awaits an actual release tag.
+- follow_up: Continue PAR-0263 packaged Windows, OAuth and source-paired acceptance.
