@@ -1,6 +1,6 @@
 # Hermes Native live coding acceptance
 
-`live-coding-assignment.mjs` uses the semantic Hermes Native control API and the isolated local Hermes Gateway to run one deterministic file-edit assignment. It requires the prepared test profile and fixture under `%TEMP%\HermesNative-Delivery-Test-*`; it refuses paths outside that temp-only profile/project pair. It writes uniquely named screenshots and a JSON result artifact, records file hashes, and runs `python -m unittest -q` only after the agent turn settles and `calc.py` changed.
+`live-coding-assignment.mjs` uses the semantic Hermes Native control API and the isolated local Hermes Gateway to run one deterministic file-edit assignment. It requires the prepared test profile and fixture under `%TEMP%\HermesNative-Delivery-Test-*`; it refuses paths outside that temp-only profile/project pair. It snapshots every regular fixture file (rejecting symlinks and bounding file size/count), then requires accessible completed `read_file` rows for both fixture paths, a `patch` row for `calc.py`, and a `terminal` row for `python -m unittest -q`, in that order. It checks that only `calc.py` changed and `test_calc.py` stayed byte-identical before its own independent unittest run. It writes uniquely named screenshots and a JSON result with only redacted tool names/statuses and boolean evidence checks.
 
 Build the current automation executable first:
 
@@ -18,7 +18,7 @@ $env:HERMES_TEST_SCRIPTS = "$env:TEMP\hermes-native-pinned-test-venv\Scripts"
 node apps/hermes-native/agent/acceptance/live-coding-assignment.mjs
 ```
 
-The runner reports provider/model failures, approval or clarification waits, unknown outcomes, file changes, and test results separately. A provider error is a failed workflow; session creation or prompt submission alone never counts as coding acceptance. It does not auto-approve server requests. A successful release gate requires an actual tool result, changed file, and passing fixture test; the live provider must also be able to execute the request.
+The runner reports provider/model failures, approval or clarification waits, unknown outcomes, changed files, tool evidence, and test results separately. A provider error is a failed workflow; session creation or prompt submission alone never counts as coding acceptance. It does not auto-approve server requests. A successful release gate requires the exact read → patch → terminal tool sequence, only `calc.py` changed, unchanged tests, and passing fixture tests. `node --test apps/hermes-native/agent/acceptance/live-coding-assignment.test.mjs` runs the bounded completion and tool-evidence self-checks without Gateway or model access.
 
 ## Cold Gateway restart and completed-session resume
 

@@ -6115,3 +6115,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **risks:** Headless route and resume checks do not prove a visible display launch or provider-backed tool turn.
 - **follow_up:** Use the package in a visible operator review when desired; continue provider-backed tool execution, live approvals/clarification, and Skills/plugins/MCP acceptance.
 - **publication:** Package verification receipts and updated release docs were pushed to `main` in `dac000de3e4030b6612d2eef4af4125afb29afbb`; fresh fetch confirmed `origin/main` equality.
+
+## Live coding acceptance now verifies tool workflow — 2026-11-30
+
+- **id:** hermes-live-coding-tool-evidence-gate-20261130
+- **timestamp:** 2026-11-30T10:47:02Z
+- **what:** Strengthened the isolated coding assignment runner to snapshot the entire fixture, reject symlinks/oversized fixture trees, require complete reads of both files, require `patch` on `calc.py`, and require the terminal test command in that order. Acceptance now requires only `calc.py` changed, `test_calc.py` unchanged, and passing tests. Added passing and rejection self-checks.
+- **why:** A changed file and green test alone do not prove Hermes executed the intended read/patch/terminal tool workflow or preserved the test fixture.
+- **components:** live coding acceptance runner and tests; acceptance README; delivery objective; release backlog.
+- **type:** acceptance integrity and docs
+- **validation:** Node syntax check passed; 10 completion-state cases and 5 tool/file-evidence cases passed; package cold-resume validator tests 3/3; task ledger and diff checks passed. No Gateway or model was used.
+- **performance:** Self-checks complete in under one second; fixture scan is bounded to 500 files and 10 MiB per file.
+- **risks:** The stricter gate depends on accessible transcript rows retaining tool names, status, arguments, and order; a future packaged model run must verify this against a live provider before the coding assignment can pass.
+- **follow_up:** Perform non-secret provider readiness validation before the next model call; then run the strengthened gate through the current package. Keep the goal active until core agent workflows pass.

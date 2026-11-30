@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { mkdir, readFile, realpath, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, realpath, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -33,6 +33,65 @@ function hasExplicitTurnError(state) {
   ].filter(Boolean).join(" ");
   return /billing or credits exhausted|HTTP 402|insufficient balance|payment.*failed|http status:\s*4\d{2}|could not refresh.*transcript/i.test(details)
     || /\b(?:Hermes\s+)?turn\s+(?:failed|error)\b/i.test(String(state?.status ?? ""));
+}
+
+async function snapshotProjectFiles(root, relative = "", snapshot = new Map()) {
+  const directory = path.join(root, relative);
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const childRelative = path.join(relative, entry.name);
+    if (entry.isSymbolicLink()) throw new Error(`Fixture contains a symbolic link: ${childRelative}`);
+    if (entry.isDirectory()) {
+      if (entry.name.toLowerCase() !== "__pycache__") await snapshotProjectFiles(root, childRelative, snapshot);
+      continue;
+    }
+    if (!entry.isFile()) continue;
+    if (snapshot.size >= 500) throw new Error("Fixture exceeds the 500-file acceptance limit");
+    const bytes = await readFile(path.join(root, childRelative));
+    if (bytes.byteLength > 10 * 1024 * 1024) throw new Error(`Fixture file exceeds the 10 MiB acceptance limit: ${childRelative}`);
+    snapshot.set(childRelative.split(path.sep).join("/"), createHash("sha256").update(bytes).digest("hex"));
+  }
+  return snapshot;
+}
+
+function changedProjectFiles(before, after) {
+  const allPaths = new Set([...before.keys(), ...after.keys()]);
+  return [...allPaths].filter((file) => before.get(file) !== after.get(file)).sort();
+}
+
+export function validateCodingAssignmentEvidence({ controls, changedFiles, beforeHashes, afterHashes, unitTestStatus }) {
+  const rows = [];
+  for (const control of controls ?? []) {
+    const text = `${control.name ?? ""} ${control.value ?? ""}`.trim();
+    const match = /(?:^|\b)(read_file|patch|terminal)\s*[·:—-]\s*(complete|completed|failed|running)\b/i.exec(text);
+    if (match) rows.push({ tool: match[1].toLowerCase(), status: match[2].toLowerCase(), text });
+  }
+  const completed = rows.map((row, index) => ({ ...row, index })).filter((row) => ["complete", "completed"].includes(row.status));
+  const readCalc = completed.find((row) => row.tool === "read_file" && /calc\.py\b/i.test(row.text) && !/test_calc\.py\b/i.test(row.text));
+  const readTests = completed.find((row) => row.tool === "read_file" && /test_calc\.py\b/i.test(row.text));
+  const patch = completed.find((row) => row.tool === "patch" && /calc\.py\b/i.test(row.text) && !/test_calc\.py\b/i.test(row.text));
+  const terminal = completed.find((row) => row.tool === "terminal" && /python\s+-m\s+unittest\s+-q/i.test(row.text));
+  const ordered = Boolean(readCalc && readTests && patch && terminal
+    && Math.max(readCalc.index, readTests.index) < patch.index && patch.index < terminal.index);
+  const onlyCalcChanged = Array.isArray(changedFiles)
+    && changedFiles.length === 1
+    && changedFiles[0].replaceAll("\\", "/") === "calc.py";
+  const testFixtureUnchanged = Boolean(beforeHashes?.["test_calc.py"])
+    && beforeHashes["test_calc.py"] === afterHashes?.["test_calc.py"];
+  const checks = {
+    read_complete_calc: Boolean(readCalc),
+    read_complete_test_fixture: Boolean(readTests),
+    patch_only_calc: Boolean(patch),
+    run_required_unittest_command: Boolean(terminal),
+    required_tool_order: ordered,
+    only_calc_changed: onlyCalcChanged,
+    test_fixture_unchanged: testFixtureUnchanged,
+    fixture_tests_passed: unitTestStatus === "passed",
+  };
+  return {
+    passed: Object.values(checks).every(Boolean),
+    checks,
+    observed_tool_calls: rows.map(({ tool, status }) => ({ tool, status })),
+  };
 }
 
 export function classifyTurnCompletion({ state, priorTranscriptCount, liveTranscriptCount, priorRuntimeSessionId, liveRuntimeSessionId, explicitError = false }) {
@@ -100,7 +159,42 @@ function selfCheck() {
     const actual = classifyTurnCompletion(input).kind;
     if (actual !== expected) throw new Error(`${label}: expected ${expected}, got ${actual}`);
   }
-  process.stdout.write(`live coding acceptance completion-gate self-check passed (${checks.length} cases)\n`);
+  const validEvidence = validateCodingAssignmentEvidence({
+    controls: [
+      { name: 'read_file · complete: {"path":"C:/fixture/calc.py"}' },
+      { name: 'read_file · complete: {"path":"C:/fixture/test_calc.py"}' },
+      { name: 'patch · complete: {"path":"C:/fixture/calc.py"}' },
+      { name: 'terminal · complete: {"command":"python -m unittest -q"}' },
+    ],
+    changedFiles: ["calc.py"],
+    beforeHashes: { "calc.py": "before-calc", "test_calc.py": "stable-tests" },
+    afterHashes: { "calc.py": "after-calc", "test_calc.py": "stable-tests" },
+    unitTestStatus: "passed",
+  });
+  if (!validEvidence.passed) throw new Error("complete read-patch-test fixture evidence did not pass its self-check");
+  const invalidEvidence = [
+    { changedFiles: ["calc.py", "test_calc.py"] },
+    { controls: [{ name: "read_file · complete: calc.py" }, { name: "patch · complete: calc.py" }] },
+    { controls: [{ name: "terminal · complete: python -m unittest -q" }] },
+    { afterHashes: { "calc.py": "after-calc", "test_calc.py": "changed-tests" } },
+  ];
+  for (const override of invalidEvidence) {
+    const input = {
+      controls: [
+        { name: 'read_file · complete: {"path":"C:/fixture/calc.py"}' },
+        { name: 'read_file · complete: {"path":"C:/fixture/test_calc.py"}' },
+        { name: 'patch · complete: {"path":"C:/fixture/calc.py"}' },
+        { name: 'terminal · complete: {"command":"python -m unittest -q"}' },
+      ],
+      changedFiles: ["calc.py"],
+      beforeHashes: { "calc.py": "before-calc", "test_calc.py": "stable-tests" },
+      afterHashes: { "calc.py": "after-calc", "test_calc.py": "stable-tests" },
+      unitTestStatus: "passed",
+      ...override,
+    };
+    if (validateCodingAssignmentEvidence(input).passed) throw new Error("invalid coding evidence passed its self-check");
+  }
+  process.stdout.write(`live coding acceptance self-check passed (${checks.length} completion cases, ${invalidEvidence.length + 1} tool-evidence cases)\n`);
 }
 
 if (process.argv.includes("--self-check")) {
@@ -126,10 +220,9 @@ if (path.dirname(profileRoot).toLowerCase() !== temp.toLowerCase()
 }
 
 const expectedFiles = ["calc.py", "test_calc.py"];
-const before = Object.fromEntries(await Promise.all(expectedFiles.map(async (name) => {
-  const bytes = await readFile(path.join(project, name));
-  return [name, createHash("sha256").update(bytes).digest("hex")];
-})));
+const beforeProjectFiles = await snapshotProjectFiles(project);
+const before = Object.fromEntries(expectedFiles.map((name) => [name, beforeProjectFiles.get(name)]));
+if (expectedFiles.some((name) => !before[name])) throw new Error("Fixture must contain calc.py and test_calc.py");
 const { HermesPage } = await import(pathToFileURL(path.resolve("apps/hermes-native/agent/hermes-page.mjs")));
 const pinnedHermesScripts = await realpath(process.env.HERMES_TEST_SCRIPTS);
 if (path.dirname(path.dirname(pinnedHermesScripts)).toLowerCase() !== temp.toLowerCase()
@@ -155,7 +248,6 @@ const collect = (node, out = []) => {
   for (const child of node?.children ?? []) collect(child, out);
   return out;
 };
-const hashFile = async (name) => createHash("sha256").update(await readFile(path.join(project, name))).digest("hex");
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 let outcome = "unknown";
@@ -274,11 +366,9 @@ try {
       ? "provider_blocked"
       : "agent_turn_failed";
   }
-  const after = Object.fromEntries(await Promise.all(expectedFiles.map(async (name) => {
-    try { return [name, await hashFile(name)]; }
-    catch { return [name, null]; }
-  })));
-  const changedFiles = expectedFiles.filter((name) => after[name] && after[name] !== before[name]);
+  const afterProjectFiles = await snapshotProjectFiles(project);
+  const after = Object.fromEntries(expectedFiles.map((name) => [name, afterProjectFiles.get(name) ?? null]));
+  const changedFiles = changedProjectFiles(beforeProjectFiles, afterProjectFiles);
   let unitTest = { status: "not_run", exit_code: null, output: "" };
   if (outcome === "turn_settled" && changedFiles.includes("calc.py")) {
     const test = spawnSync("python", ["-m", "unittest", "-q"], {
@@ -294,8 +384,17 @@ try {
       output: `${test.stdout ?? ""}${test.stderr ?? ""}`.slice(0, 4_000),
     };
   }
-  if (outcome === "turn_settled" && changedFiles.includes("calc.py") && unitTest.status === "passed") {
+  const codingEvidence = validateCodingAssignmentEvidence({
+    controls,
+    changedFiles,
+    beforeHashes: before,
+    afterHashes: after,
+    unitTestStatus: unitTest.status,
+  });
+  if (outcome === "turn_settled" && codingEvidence.passed) {
     outcome = "coding_assignment_passed";
+  } else if (outcome === "turn_settled") {
+    outcome = "coding_assignment_evidence_incomplete";
   }
 
   await page.screenshot(afterScreenshot);
@@ -318,6 +417,7 @@ try {
     approval_pending_count: finalState?.chat?.approval_pending_count ?? 0,
     clarify_pending_count: finalState?.chat?.clarify_pending_count ?? 0,
     changed_files: changedFiles,
+    tool_evidence: codingEvidence,
     unit_test: unitTest,
     visible_controls: controls.filter((item) => /approve|allow|deny|clarify|stop|tool|running|failed|retry|test|terminal|error|credit|payment/i.test(`${item.name ?? ""} ${item.value ?? ""}`)).slice(-60),
     screenshot_files: [
