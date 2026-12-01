@@ -1,0 +1,15 @@
+{
+  "uid": "EV-0192",
+  "capability_id": "ui-render-inline-tool-invocation-rows",
+  "kind": "e2e_test",
+  "outcome": "pass",
+  "date": "2026-12-01",
+  "branch": "main",
+  "commit": "44b1ec7075aed61e701b8a9dcce85bfd7ad88f03",
+  "version": "pinned-hermes-source-8783054ef6cbafd86f10892241436862c1171a66",
+  "platform": "Windows 11 x86_64",
+  "environment": "Portable Hermes Native package, HermesPage semantic UI, disposable Hermes Gateway/profile/project, OpenRouter DeepSeek Flash; provider credential supplied only to the test process.",
+  "scenario": "portable-package-provider-backed-coding-assignment-current-main",
+  "locator": "../../../../apps/hermes-native/artifacts/agent-ui/live-coding-current-main-acceptance-2026-12-01.json",
+  "notes": "The packaged chat rendered named read_file, patch and terminal invocation cards during a provider-backed coding assignment. Complete reads of both fixture files preceded the successful patch, the terminal test passed all four cases, and the Gateway was stopped. This verifies the declared coding-tool-card scenario; grouped tool runs, live streaming, other workflow types and source-paired/physical-window acceptance remain open."
+}

@@ -446,12 +446,14 @@ EVIDENCE: dict[str, dict[str, object]] = {
     "PAR-0033": {
         "state": "partial",
         "level": "headless_new_chat_session_create_and_prompt_submit",
+        "runtime_evidence": "apps/hermes-native/artifacts/agent-ui/live-coding-current-main-acceptance-2026-12-01.json#gateway_connected",
         "refs": [
             "apps/hermes-native/src/app.rs#new_chat_send_creates_session_then_submits_draft_on_runtime_id",
             "apps/hermes-native/src/app.rs#fn begin_create_session",
             "apps/hermes-native/src/gateway.rs#for_test_session_create_and_submit",
+            "apps/hermes-native/artifacts/agent-ui/live-coding-current-main-acceptance-2026-12-01.json#result",
         ],
-        "gaps": ["live authenticated Gateway behavior and create/submit failure paths remain unverified", "source-paired acceptance remains open"],
+        "gaps": ["live proof is one provider-backed turn through a disposable local Gateway; remote Gateway behavior and create/submit failure paths remain unverified", "source-paired acceptance remains open"],
     },
     "PAR-0034": {
         "state": "partial",
@@ -906,17 +908,19 @@ EVIDENCE: dict[str, dict[str, object]] = {
     "PAR-0041": {
         "state": "partial",
         "level": "headless_generation_scoped_accessible_tool_cards",
+        "runtime_evidence": "apps/hermes-native/artifacts/agent-ui/live-coding-current-main-acceptance-2026-12-01.json#named_tool_cards_visible",
         "refs": [
             ".staging/hermes-pinned-878305/apps/desktop/src/components/assistant-ui/tool/fallback.tsx#ToolRunHeader",
             ".staging/hermes-pinned-878305/apps/desktop/src/components/assistant-ui/tool/fallback.tsx#ToolRun",
             "apps/hermes-native/src/app.rs#tool_start_and_complete_render_generation_scoped_transcript_cards",
             "apps/hermes-native/src/app.rs#upsert_tool_row",
             "apps/hermes-native/docs/PLAN.md#Revision 248",
+            "apps/hermes-native/artifacts/agent-ui/live-coding-current-main-acceptance-2026-12-01.json#tool_order",
         ],
         "gaps": [
             "native renders each tool call as an individual transcript card instead of grouping consecutive calls into the pinned summary/disclosure run",
             "pinned live ticker, persisted run disclosure, approval-aware collapse, and specialized tool fallback rendering are not matched",
-            "live Gateway, installed Windows behavior, and source-paired acceptance remain unverified",
+            "live proof covers only read_file, patch, and terminal cards in the isolated coding workflow; installed Windows behavior and source-paired acceptance remain open",
         ],
     },
     "PAR-0042": {
@@ -2498,6 +2502,14 @@ def check_refs(refs: list[str]) -> None:
             raise ValueError(f"evidence locator not found in {rel_path}: {locator}")
 
 
+def live_runtime_state(source: dict[str, str], evidence: dict[str, object] | None) -> str:
+    if evidence and evidence.get("runtime_evidence"):
+        return "verified"
+    if not source.get("backend_receipt"):
+        return "not_verified"
+    return "evidence_present_review_pending"
+
+
 def write_atomic(path: Path, rows: list[dict[str, str]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
@@ -2538,6 +2550,10 @@ def build(output: Path) -> dict[str, object]:
         refs = entry["refs"]
         assert isinstance(refs, list)
         check_refs(refs)
+        runtime_ref = entry.get("runtime_evidence")
+        if runtime_ref:
+            assert isinstance(runtime_ref, str)
+            check_refs([runtime_ref])
 
     today = date.today().isoformat()
     rows: list[dict[str, str]] = []
@@ -2567,7 +2583,7 @@ def build(output: Path) -> dict[str, object]:
                 "evidence_level": str(evidence["level"]) if evidence else "not_reviewed",
                 "evidence_refs_json": json.dumps(evidence["refs"], ensure_ascii=False) if evidence else "[]",
                 "known_gaps_json": json.dumps(evidence["gaps"], ensure_ascii=False) if evidence else "[]",
-                "live_runtime_state": "not_verified" if not source.get("backend_receipt") else "evidence_present_review_pending",
+                "live_runtime_state": live_runtime_state(source, evidence),
                 "visual_pair_state": (
                     "paired_review_pending"
                     if source.get("source_capture") and source.get("target_capture")

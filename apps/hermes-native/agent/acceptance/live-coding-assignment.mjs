@@ -111,8 +111,11 @@ export function validateCodingAssignmentEvidence({ controls, changedFiles, befor
 export function validatePersistedToolEvidence(evidence) {
   const calls = Array.isArray(evidence?.calls) ? evidence.calls : [];
   const reads = (name) => calls.filter((call) => call.tool === "read_file" && call.file === name);
-  const completeRead = (name) => {
-    const pages = reads(name);
+  const patch = calls.find((call) => call.tool === "patch" && call.file === "calc.py" && call.success === true);
+  const terminal = calls.find((call) => call.tool === "terminal"
+    && call.command === "python -m unittest -q" && call.exit_code === 0);
+  const completeReadBefore = (name, boundary) => {
+    const pages = reads(name).filter((call) => call.index < boundary);
     if (pages.length === 0) return false;
     const total = pages[0].total_lines;
     if (!Number.isSafeInteger(total) || total < 1 || pages.some((page) => page.total_lines !== total
@@ -128,18 +131,18 @@ export function validatePersistedToolEvidence(evidence) {
   };
   const calcRead = reads("calc.py");
   const testRead = reads("test_calc.py");
-  const patch = calls.find((call) => call.tool === "patch" && call.file === "calc.py" && call.success === true);
-  const terminal = calls.find((call) => call.tool === "terminal"
-    && call.command === "python -m unittest -q" && call.exit_code === 0);
-  const lastReadIndex = Math.max(-1, ...[...calcRead, ...testRead].map((call) => call.index));
+  const patchIndex = patch?.index ?? Number.POSITIVE_INFINITY;
+  const calcCompleteBeforePatch = completeReadBefore("calc.py", patchIndex);
+  const testsCompleteBeforePatch = completeReadBefore("test_calc.py", patchIndex);
+  const toolOrderOk = Boolean(patch && terminal
+    && calcCompleteBeforePatch && testsCompleteBeforePatch && patch.index < terminal.index);
   return {
-    passed: completeRead("calc.py") && completeRead("test_calc.py") && Boolean(patch && terminal
-      && lastReadIndex < patch.index && patch.index < terminal.index),
+    passed: toolOrderOk,
     files: {
-      "calc.py": { complete: completeRead("calc.py"), pages: calcRead.length, total_lines: calcRead[0]?.total_lines ?? null },
-      "test_calc.py": { complete: completeRead("test_calc.py"), pages: testRead.length, total_lines: testRead[0]?.total_lines ?? null },
+      "calc.py": { complete: calcCompleteBeforePatch, pages: calcRead.length, total_lines: calcRead[0]?.total_lines ?? null },
+      "test_calc.py": { complete: testsCompleteBeforePatch, pages: testRead.length, total_lines: testRead[0]?.total_lines ?? null },
     },
-    tool_order_ok: Boolean(patch && terminal && lastReadIndex < patch.index && patch.index < terminal.index),
+    tool_order_ok: toolOrderOk,
     patch_calc_succeeded: Boolean(patch),
     required_unittest_succeeded: Boolean(terminal),
     tool_sequence: calls.map(({ tool, file, command, index }) => ({ tool, file, command, index })),
@@ -332,6 +335,14 @@ function selfCheck() {
     { index: 5, tool: "terminal", command: "python -m unittest -q", exit_code: 0 },
   ] });
   if (!validPersistedEvidence.passed) throw new Error("complete persisted tool transcript failed its self-check");
+  const validPostPatchInspection = validatePersistedToolEvidence({ calls: [
+    { index: 1, tool: "read_file", file: "calc.py", first_line: 1, last_line: 2, total_lines: 2, truncated: false, page_contiguous: true },
+    { index: 2, tool: "read_file", file: "test_calc.py", first_line: 1, last_line: 21, total_lines: 21, truncated: false, page_contiguous: true },
+    { index: 3, tool: "patch", file: "calc.py", success: true },
+    { index: 4, tool: "read_file", file: "calc.py", first_line: 1, last_line: 2, total_lines: 2, truncated: false, page_contiguous: true },
+    { index: 5, tool: "terminal", command: "python -m unittest -q", exit_code: 0 },
+  ] });
+  if (!validPostPatchInspection.passed) throw new Error("a complete post-patch inspection invalidated earlier complete reads");
   const invalidPersistedEvidence = validatePersistedToolEvidence({ calls: [
     { index: 1, tool: "read_file", file: "calc.py", first_line: 1, last_line: 2, total_lines: 2, truncated: false, page_contiguous: true },
     { index: 2, tool: "read_file", file: "test_calc.py", first_line: 1, last_line: 10, total_lines: 21, truncated: false, page_contiguous: true },
@@ -340,6 +351,14 @@ function selfCheck() {
     { index: 5, tool: "terminal", command: "python -m unittest -q", exit_code: 0 },
   ] });
   if (invalidPersistedEvidence.passed) throw new Error("gapped persisted tool page coverage was accepted");
+  const invalidLateReadCompletion = validatePersistedToolEvidence({ calls: [
+    { index: 1, tool: "read_file", file: "calc.py", first_line: 1, last_line: 1, total_lines: 2, truncated: true, page_contiguous: true },
+    { index: 2, tool: "read_file", file: "test_calc.py", first_line: 1, last_line: 21, total_lines: 21, truncated: false, page_contiguous: true },
+    { index: 3, tool: "patch", file: "calc.py", success: true },
+    { index: 4, tool: "read_file", file: "calc.py", first_line: 2, last_line: 2, total_lines: 2, truncated: false, page_contiguous: true },
+    { index: 5, tool: "terminal", command: "python -m unittest -q", exit_code: 0 },
+  ] });
+  if (invalidLateReadCompletion.passed) throw new Error("a read completed only after patch was accepted");
   const incompleteRead = validateCodingAssignmentEvidence({
     controls: [
       { name: "read_file · complete: calc.py (lines 1-4 of 4)" },
@@ -377,7 +396,7 @@ function selfCheck() {
     };
     if (validateCodingAssignmentEvidence(input).passed) throw new Error("invalid coding evidence passed its self-check");
   }
-  process.stdout.write(`live coding acceptance self-check passed (${checks.length} completion cases, ${invalidEvidence.length + 1} tool-evidence cases)\n`);
+  process.stdout.write(`live coding acceptance self-check passed (${checks.length} completion cases, ${invalidEvidence.length + 3} tool-evidence cases)\n`);
 }
 
 if (process.argv.includes("--self-check")) {

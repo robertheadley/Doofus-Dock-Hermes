@@ -1,0 +1,15 @@
+{
+  "uid": "EV-0191",
+  "capability_id": "ui-create-a-chat-and-send-a-prompt",
+  "kind": "e2e_test",
+  "outcome": "pass",
+  "date": "2026-12-01",
+  "branch": "main",
+  "commit": "44b1ec7075aed61e701b8a9dcce85bfd7ad88f03",
+  "version": "pinned-hermes-source-8783054ef6cbafd86f10892241436862c1171a66",
+  "platform": "Windows 11 x86_64",
+  "environment": "Portable Hermes Native package, HermesPage semantic UI, disposable Hermes Gateway/profile/project, OpenRouter DeepSeek Flash; provider credential supplied only to the test process.",
+  "scenario": "portable-package-provider-backed-coding-assignment-current-main",
+  "locator": "../../../../apps/hermes-native/artifacts/agent-ui/live-coding-current-main-acceptance-2026-12-01.json",
+  "notes": "The current-main portable package created and completed a chat, showed named tool invocation cards, read both fixture files completely before patching only calc.py, then ran python -m unittest -q and passed all four tests. The transcript also contains a full calc.py inspection after the successful patch; the acceptance validator now ignores post-patch reads when judging pre-patch completeness and still rejects reads completed only after a patch. The isolated Gateway stopped with zero active agents and no remaining process; installed Hermes profile was untouched. This verifies the declared chat-and-send scenario; grouped tool runs, live streaming, Skills, Agent Plugin/MCP coverage, source-paired and physical-window acceptance remain open."
+}

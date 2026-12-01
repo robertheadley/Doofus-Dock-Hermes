@@ -4473,3 +4473,31 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No runtime benchmark change.
 - **risks:** Authenticated live Gateway/provider behavior, physical Windows input, and full source-paired acceptance remain unverified. The UCM checker reports existing map-wide legacy errors and the archived package validator stops on EV-0184's absent commit field.
 - **follow_up:** Continue the next agent-focused gap from the project ledger; do not count this prompt slice as overall goal completion.
+
+
+## hermes-native-current-main-coding-acceptance-20261201 — 2026-12-01
+
+- **id:** hermes-native-current-main-coding-acceptance-20261201
+- **timestamp:** 2026-12-01T05:52:57Z
+- **what:** Revalidated the current-main portable package against a provider-backed coding assignment; corrected the acceptance validator to evaluate complete reads before patch while ignoring post-patch inspections.
+- **why:** The previous validator rejected a successful complete read → patch → test sequence when the agent reread the same file after editing.
+- **components:** `agent/acceptance/live-coding-assignment.mjs`, its acceptance test, current-main acceptance receipt, UCM evidence EV-0191/EV-0192, completion overview and plan.
+- **type:** acceptance-harness correctness, evidence and documentation.
+- **validation:** package commit 44b1ec7075aed61e701b8a9dcce85bfd7ad88f03; isolated provider-backed workflow passed with only calc.py changed and 4/4 unit tests; transcript revalidation passed without another model call; node test 1/1; self-check 10 completion and 7 tool-evidence cases.
+- **performance:** Not a performance change; provider turn settled in 32 seconds.
+- **risks:** Skills, Agent Plugin/MCP, concurrent sessions, cold restart, physical-window and source-paired acceptance remain open.
+- **follow_up:** Publish to main and continue remaining agent-workflow acceptance.
+
+
+## hermes-native-separate-live-runtime-evidence-20261201 — 2026-12-01
+
+- **id:** hermes-native-separate-live-runtime-evidence-20261201
+- **timestamp:** 2026-12-01T06:57:12Z
+- **what:** Added explicit runtime evidence to the implementation-progress generator; chat submission and common tool invocation rows now show live-runtime verification independently of source-paired acceptance. Updated the scoped progress, capability map, completion overview and immediate release backlog.
+- **why:** The previous generator treated live runtime as unverified whenever no formal source-pair receipt existed, conflating two distinct evidence dimensions.
+- **components:** `tools/build_implementation_progress.py`, generator regression tests, `CHAT_TOOL_PROGRESS.csv`, UCM EV-0191/EV-0192, completion overview, plan and backlog.
+- **type:** evidence model and status correction.
+- **validation:** Three progress-generator unit tests passed; generator validated the receipt locators; current scoped view reports 2 live-runtime-verified and 174 not verified, while all 176 source-pair results remain pending. The two capability scenarios resolve. The installed UCM checker reports 190 legacy map errors and 8 existing reconciliation items; no EV-0191/0192-specific errors remain. `doofus_task.py validate` passes.
+- **performance:** Not a performance change.
+- **risks:** The two verified rows cover the tested coding scenario only; skills, agent plugins, wider MCP flows, failure paths and source-paired acceptance remain open.
+- **follow_up:** Continue current-build Skills and Agent Plugin/MCP workflows, then broaden coding and lifecycle acceptance.

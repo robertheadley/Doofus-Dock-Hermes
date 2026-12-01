@@ -856,7 +856,7 @@ capabilities:
   name: Create a chat and send a prompt
   area: chat-transcript
   claim: In the new native Rust DoofusDock UI, a user can create a chat and send a prompt.
-  status: partial
+  status: verified
   depends_on:
   - hermes-gateway
   - dock-layout-transactions
@@ -868,9 +868,15 @@ capabilities:
   - type: user_requirement
     locator: Hermes DoofusDock one-to-one UI migration request (2026-11-12)
   dimensions:
-    backend: partial
-    ui: partial
-    tests: implemented
+    backend: verified
+    ui: verified
+    tests: verified
+  verification:
+    scenarios:
+    - id: portable-package-provider-backed-coding-assignment-current-main
+      description: Use the current-main Windows package to create a chat, send a provider-backed coding prompt, and settle the turn in an isolated profile.
+  evidence:
+  - EV-0191
 - id: ui-render-incremental-assistant-text
   name: Render incremental assistant text
   area: chat-transcript
@@ -1016,7 +1022,7 @@ capabilities:
   name: Render inline tool invocation rows
   area: chat-transcript
   claim: In the new native Rust DoofusDock UI, a user can render inline tool invocation rows.
-  status: partial
+  status: verified
   depends_on:
   - hermes-gateway
   - dock-layout-transactions
@@ -1028,9 +1034,15 @@ capabilities:
   - type: user_requirement
     locator: Hermes DoofusDock one-to-one UI migration request (2026-11-12)
   dimensions:
-    backend: unknown
-    ui: not_implemented
-    tests: not_implemented
+    backend: verified
+    ui: verified
+    tests: verified
+  verification:
+    scenarios:
+    - id: portable-package-provider-backed-coding-assignment-current-main
+      description: The current-main Windows package displays named tool invocation rows for a provider-backed read, patch and test workflow.
+  evidence:
+  - EV-0192
 - id: ui-expand-tool-arguments-and-output
   name: Expand tool arguments and output
   area: chat-transcript

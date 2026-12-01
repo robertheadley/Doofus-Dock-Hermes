@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "test_id": "PAR-0033",
+  "kind": "portable_package_provider_backed_coding_assignment",
+  "observed_at_utc": "2026-12-01T05:52:57Z",
+  "package_source_commit": "44b1ec7075aed61e701b8a9dcce85bfd7ad88f03",
+  "hermes_source": "8783054ef6cbafd86f10892241436862c1171a66",
+  "doofusdock_source": "7db517938841b55216a5f4fab669d21667cf7c48",
+  "runner": "Windows portable package with HermesPage semantic controls and pinned Hermes Gateway",
+  "provider": "openrouter",
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "scenario": "Read two fixture files, repair calc.py with Hermes tools, and run the fixture tests.",
+  "result": "pass",
+  "acceptance": {
+    "gateway_connected": true,
+    "profile_disposable_and_isolated": true,
+    "installed_hermes_profile_touched": false,
+    "credential_forwarded_only_in_process_environment": true,
+    "credential_value_recorded": false,
+    "complete_calc_read_before_patch": true,
+    "complete_test_calc_read_before_patch": true,
+    "changed_files": ["calc.py"],
+    "patch_succeeded": true,
+    "tool_order": ["read_file:calc.py", "read_file:test_calc.py", "patch:calc.py", "read_file:calc.py", "terminal:python -m unittest -q"],
+    "post_patch_read_is_inspection": true,
+    "test_fixture_unchanged": true,
+    "unit_tests": {"status": "passed", "passed": 4, "failed": 0},
+    "named_tool_cards_visible": true,
+    "gateway_stopped": true,
+    "active_agents_after_stop": 0,
+    "gateway_process_after_stop": false
+  },
+  "revalidation": {
+    "receipt": "apps/hermes-native/artifacts/agent-ui/live-coding-revalidated-2026-12-01T05-52-57-388Z.json",
+    "reason": "Acceptance logic now evaluates complete file reads before the successful patch and does not let a full post-patch inspection invalidate those reads. A late-only page completion remains rejected.",
+    "provider_call_repeated": false
+  },
+  "limitations": [
+    "This proves one isolated provider-backed coding workflow; Skills, Agent Plugin, MCP OAuth, recovery and concurrent-session acceptance remain separate gates.",
+    "Packaged visual comparison with the pinned Hermes source and physical-window acceptance remain open."
+  ]
+}
