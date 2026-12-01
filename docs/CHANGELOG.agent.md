@@ -6543,3 +6543,17 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance change.
 - **risks:** This removes only redundant loop structure; approval/clarification protocol behavior remains covered by the passing socket round-trip test.
 - **follow_up:** Publish to `main` and rerun the DoofusDock candidate to continue remaining validations.
+
+
+## doofusdock-snapshot-test-dynamic-revision-20261201 — 2026-12-01
+
+- **id:** doofusdock-snapshot-test-dynamic-revision-20261201
+- **timestamp:** 2026-12-01T17:34:57Z
+- **what:** Updated the DoofusDock integration-tab test to read consumed revision, available revision and update state from the committed integration snapshot rather than embedding an old pin.
+- **why:** Latest candidate run 46698791104 prepared a new status snapshot, but the test still expected the previous `7db5179` revision and no-update state.
+- **components:** Hermes Native DoofusDock integration snapshot test.
+- **type:** Test maintenance for evolving pinned framework snapshots.
+- **validation:** Focused snapshot test passed 1/1 against the currently promoted snapshot; formatting and task validation passed. Full candidate rerun is required.
+- **performance:** No performance change.
+- **risks:** This makes assertions follow the committed snapshot fields; candidate workflow steps still enforce source pin, vendor, lockfile and validation correctness.
+- **follow_up:** Publish and rerun the latest DoofusDock candidate `6d37c514e59ed1ade7776dd5157db24f0ed6751f` through all gates.

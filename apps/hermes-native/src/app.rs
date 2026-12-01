@@ -53278,6 +53278,8 @@ mod tests {
 
     #[test]
     fn doofusdock_integration_tab_renders_committed_snapshot_and_capability_states() {
+        let snapshot =
+            doofusdock_integration_snapshot().expect("the committed DoofusDock snapshot is valid");
         let (mut app, profile) = isolated_app();
         app.navigate_path("/capabilities?tab=doofusdock")
             .expect("query restores the integration tab");
@@ -53289,25 +53291,34 @@ mod tests {
             .build_ui(move |ui| render_app.borrow_mut().draw(ui));
         harness.run_steps(2);
         for label in [
-            "Committed repository snapshot · not a live upstream probe",
-            "Consumed revision · 7db517938841b55216a5f4fab669d21667cf7c48",
-            "Available revision recorded · 7db517938841b55216a5f4fab669d21667cf7c48",
-            "Update availability recorded · No update recorded",
-            "Last committed validation evidence",
-            "Validation file · apps/hermes-native/docs/integration/doofusdock-validation.json",
-            "Deferred in Hermes · 6",
-            "UCM-derived generative UI component catalog",
-            "Partial in Hermes · 8",
-            "A2UI v1 protocol parsing and validated surface state",
+            "Committed repository snapshot · not a live upstream probe".to_owned(),
+            format!("Consumed revision · {}", snapshot.consumed_revision),
+            format!(
+                "Available revision recorded · {}",
+                snapshot.available_revision
+            ),
+            format!(
+                "Update availability recorded · {}",
+                if snapshot.update_available {
+                    "Update available"
+                } else {
+                    "No update recorded"
+                }
+            ),
+            "Last committed validation evidence".to_owned(),
+            "Validation file · apps/hermes-native/docs/integration/doofusdock-validation.json"
+                .to_owned(),
+            "Deferred in Hermes · 6".to_owned(),
+            "UCM-derived generative UI component catalog".to_owned(),
+            "Partial in Hermes · 8".to_owned(),
+            "A2UI v1 protocol parsing and validated surface state".to_owned(),
         ] {
             assert!(
-                harness.query_by_label(label).is_some(),
+                harness.query_by_label(&label).is_some(),
                 "missing snapshot field: {label}"
             );
         }
-        let validation = &doofusdock_integration_snapshot()
-            .expect("the committed validation envelope is valid")
-            .validation;
+        let validation = &snapshot.validation;
         assert!(!validation.validation_steps.is_empty());
         assert!(
             validation
