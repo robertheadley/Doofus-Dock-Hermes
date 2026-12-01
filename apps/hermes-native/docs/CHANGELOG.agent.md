@@ -4378,3 +4378,14 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No runtime code or dependency change.
 - **risks:** No hosted update-candidate promotion or release-tag receipt yet; interactive A2UI actions, Hermes-owned URNE and authenticated Debug Bridge remain deferred.
 - **follow_up:** Preserve the immutable pin; require update-specific hosted validation on the next actual upstream delta; continue remaining agent workflow acceptance.
+
+- **id:** hermes-par0263-actions-node24-refresh-20261201
+- **timestamp:** 2026-12-01T01:21:23Z
+- **what:** Updated the DoofusDock integration workflow to current major releases of checkout, setup-python, and upload-artifact.
+- **why:** The successful hosted run reported Node 20 deprecation warnings; verified official action manifests declare Node 24 for current releases.
+- **components:** `.github/workflows/doofusdock-integration.yml`.
+- **type:** CI maintenance.
+- **validation:** Official GitHub release tags checked (checkout v7.0.1, setup-python v7.1.0, upload-artifact v7.0.2); all current manifests declare Node 24. Hosted run after this change is required to validate workflow behavior.
+- **performance:** No app runtime effect.
+- **risks:** Action major versions changed; outputs and inputs used by the workflow remain unchanged; main-push integration run will verify the path.
+- **follow_up:** Confirm a successful hosted run and record any remaining workflow annotations.
