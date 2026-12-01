@@ -6335,3 +6335,14 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No app runtime effect.
 - **risks:** Action major versions changed; outputs and inputs used by the workflow remain unchanged; main-push integration run will verify the path.
 - **follow_up:** Confirm a successful hosted run and record any remaining workflow annotations.
+
+- **id:** hermes-par0263-actions-node24-validation-20261201
+- **timestamp:** 2026-12-01T01:28:27Z
+- **what:** Recorded the hosted result for the Node 24 CI action refresh.
+- **why:** Close the follow-up gate recorded when the action versions were updated.
+- **components:** DoofusDock integration workflow and integration status documentation.
+- **type:** Hosted validation.
+- **validation:** Main-push run `46553011618` completed successfully on `a7c047356cff15fcfc2eba6ad44860a71266de88`; current pin/vendor audit, UCM/public API diff, URNE diff, and sync tests passed; no Node 20 deprecation warning remains.
+- **performance:** No app runtime effect.
+- **risks:** This was a no-update run; an actual framework candidate and release-tag run remain unverified.
+- **follow_up:** Require update-specific hosted gates on the next DoofusDock source delta and observe release-tag validation before release.
