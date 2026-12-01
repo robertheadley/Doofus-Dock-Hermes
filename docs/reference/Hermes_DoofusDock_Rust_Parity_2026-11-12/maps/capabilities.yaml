@@ -10381,10 +10381,13 @@ capabilities:
     tests: verified
   evidence:
   - EV-0117
+  - EV-0189
   verification:
     scenarios:
     - id: server_initiated_tool_approval_ui_choice_reaches_gateway
       description: Show only backend-permitted approval choices, return allow/deny to the originating Gateway request, and reject unsupported choices before sending.
+    - id: server_initiated_tool_approval_replays_after_gateway_reconnect
+      description: Restore the same pending approval after Gateway reconnect without choosing on the user's behalf.
 - id: ui-answer-gateway-clarify-request
   name: Answer gateway clarify request
   area: protocol-reliability
@@ -10406,10 +10409,13 @@ capabilities:
     tests: verified
   evidence:
   - EV-0118
+  - EV-0190
   verification:
     scenarios:
     - id: server_initiated_batch_clarify_answers_and_skip_reach_gateway
       description: Answer profile-owned clarification questions in order, preserve multi-select values, and skip only the originating Gateway request.
+    - id: server_initiated_batch_clarify_replays_after_gateway_reconnect
+      description: Restore the same pending clarification after Gateway reconnect and keep its staged answer explicitly confirmable.
 - id: ui-answer-gateway-sudo-request-securely
   name: Answer gateway sudo request securely
   area: protocol-reliability

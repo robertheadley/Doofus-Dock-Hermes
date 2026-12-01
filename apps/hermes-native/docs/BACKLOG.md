@@ -617,3 +617,8 @@ The workflow and source-sync audit are committed on `main`. First dispatch `4625
 ### Approval and clarification recovery follow-up — 2026-12-01
 
 A pending packaged acceptance exposed an RPC interleaving gap: a server prompt arriving while the native WebSocket actor awaited another RPC was being declined by the generic response reader. Supported prompt methods are now routed to the UI event channel during that wait. The loopback fixture also keeps serving concurrent RPCs, creates a replay cursor before approval, and exercises the pinned no-flag `--discover` attach mode. A dirty-source packaged recovery run completed both cycles and verified approval replay, no automatic answer, staged clarification preservation, and explicit confirmation. Exact committed-source package validation is still required. Authenticated live Gateway and source-paired acceptance remain open.
+
+
+### Approval and clarification reconnect acceptance — 2026-12-01
+
+The committed-source portable package now passes the loopback mock-Gateway recovery scenario from `1a175660f99457e3236f31bd33f486f617282a1e`. Both pending server prompts reconnect and replay with preserved request IDs; approval still requires a new user choice and clarification still requires explicit confirmation. Receipt: `apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T04-05-16.694Z.json`. PAR-0514 and PAR-0515 remain partial: authenticated live-Gateway/provider-backed behavior, physical Windows interaction, and source-paired acceptance are still open.

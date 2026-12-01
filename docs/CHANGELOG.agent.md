@@ -6369,3 +6369,53 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Event forwarding adds one bounded channel send when a supported server request arrives during an active RPC; no polling loop or wait was added.
 - **risks:** Authenticated Hermes Gateway and source-paired Windows behavior remain unverified. The no-event-receiver path still deliberately declines supported methods because no UI consumer exists.
 - **follow_up:** Publish the changes to `main`, rebuild from the resulting exact SHA, rerun package acceptance, and record that receipt; then continue skills/plugins/MCP and remaining agent workflows.
+
+
+### Approval and clarification recovery verified from committed package — 2026-12-01
+
+- **id:** hermes-agent-prompt-recovery-committed-package-20261201
+- **timestamp:** 2026-12-01T04:10:48Z
+- **what:** Rebuilt and ran the portable approval/clarification reconnect acceptance from published commit `1a175660f99457e3236f31bd33f486f617282a1e`; updated the canonical capability evidence seeds for PAR-0514 and PAR-0515.
+- **why:** The earlier pass used a dirty-source package and could not prove the published binary contained the fix.
+- **components:** Gateway server-request dispatch, packaged recovery fixture, capability progress generator, progress CSV, plan, backlog, and execution journals.
+- **type:** Committed-source package acceptance and evidence update.
+- **validation:** Package manifest SHA equals `1a175660f99457e3236f31bd33f486f617282a1e`; mock Gateway acceptance passed with two controlled disconnects, two reconnects, two replayed pending requests, approval awaiting a fresh user choice, and clarification requiring explicit confirmation. `doofus_task.py validate` passed before evidence update. Receipt: `apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T04-05-16.694Z.json`.
+- **performance:** No runtime performance benchmark was requested or changed; fix adds one bounded event-channel send when a supported server request arrives during a pending RPC.
+- **risks:** Mock Gateway only; authenticated Gateway, provider-backed turn, physical Windows interaction, and source-paired acceptance remain unverified. Capability states stay partial.
+- **follow_up:** Continue remaining primary agent workflows, then run authenticated and pinned-source acceptance where available.
+
+
+- **id:** hermes-par-0263-ucm-evidence-refresh-20261201
+- **timestamp:** 2026-12-01T04:23:44Z
+- **what:** Added focused verification evidence EV-0189 and EV-0190 for packaged approval and clarification reconnect recovery; repaired two stale model-options test locators discovered while rebuilding the evidence overlay.
+- **why:** Keep the capability map tied to the passing committed package while preserving partial states and clearly separating mock evidence from authenticated live-runtime proof.
+- **components:** Capability map YAML and evidence records, `build_implementation_progress.py`, `IMPLEMENTATION_PROGRESS.csv`, pinned-source read-only staging junctions, plan and backlog records.
+- **type:** Evidence update and progress-overlay maintenance.
+- **validation:** Exact pinned snapshot metadata (`8783054ef6cbafd86f10892241436862c1171a66`) was verified; progress generator now emits all 499 rows and 147 reviewed entries with all source-pair results pending. UCM/package validators are still to be run.
+- **performance:** Documentation and evidence generation only; no runtime effect.
+- **risks:** Local read-only staging junctions refer to the existing D-drive source snapshots and are ignored, not committed. Two unrelated pre-existing UCM seed references were updated to the current test symbol.
+- **follow_up:** Run scoped UCM and package validators, then publish the evidence update to main.
+
+
+- **id:** hermes-par-0263-evidence-validator-followup-20261201
+- **timestamp:** 2026-12-01T04:37:25Z
+- **what:** Ran capability-map and archival-package validators after regenerating the focused evidence overlay; refreshed the current completion overview using the latest task/progress/runtime counts.
+- **why:** Keep the user-facing status aligned with the latest packaged coding and prompt-recovery receipts and disclose existing validator limitations.
+- **components:** Completion overview, UCM checker, archived map package validator, evidence map and progress snapshot.
+- **type:** Status reconciliation and evidence validation.
+- **validation:** Progress builder passes with 499 source rows and 147 reviewed entries; focused chat/tool status remains 113/176 mapped and 3/176 live-runtime verified, with all 176 source pairs pending. Project task validator passes. UCM checker finds no new target-specific errors, but the overall historical map still has 190 schema errors and 8 reconciliation items; it warns that these two capabilities could be promoted, but they remain partial pending authenticated/physical acceptance.
+- **performance:** No runtime impact.
+- **risks:** The archival `validate_package.py` stops on pre-existing EV-0184 missing a `commit` field (KeyError); the new EV-0189/0190 records each include a commit and pass focused structure/scenario checks. PyYAML was installed only under `%TEMP%` for the checker.
+- **follow_up:** Continue the agent workflow backlog and address validator-wide legacy reconciliation separately from feature implementation.
+
+
+- **id:** hermes-agent-prompt-recovery-final-validation-20261201
+- **timestamp:** 2026-12-01T04:49:58Z
+- **what:** Bound the committed packaged approval and clarification recovery receipt to PAR-0514/PAR-0515 task records and completed exact-source regression validation.
+- **why:** Preserve the distinction between tested mock-Gateway UI behavior and still-pending authenticated runtime/source-pair acceptance.
+- **components:** Gateway RPC dispatch fix, portable package acceptance, capability map and evidence, focused progress overlay, durable task ledger.
+- **type:** Verification and evidence checkpoint.
+- **validation:** `cargo fmt --all -- --check` passes; focused Gateway regression passes 1/1; exact-commit package receipt passes with two reconnects and two replayed prompts; progress generator and task validator pass; hosted DoofusDock integration run `46573057499` succeeded on `main` commit `1a175660f99457e3236f31bd33f486f617282a1e`. PAR-0514/PAR-0515 remain partial in the capability map while task states are `tested`; all source-pair acceptance remains pending.
+- **performance:** No runtime benchmark change.
+- **risks:** Authenticated live Gateway/provider behavior, physical Windows input, and full source-paired acceptance remain unverified. The UCM checker reports existing map-wide legacy errors and the archived package validator stops on EV-0184's absent commit field.
+- **follow_up:** Continue the next agent-focused gap from the project ledger; do not count this prompt slice as overall goal completion.

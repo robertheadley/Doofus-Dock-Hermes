@@ -1943,7 +1943,7 @@ EVIDENCE: dict[str, dict[str, object]] = {
     },
     "PAR-0514": {
         "state": "partial",
-        "level": "headless_gateway_server_approval_ui_choice_and_owner_response",
+        "level": "packaged_mock_gateway_approval_and_reconnect_recovery_plus_headless_ui_choice",
         "refs": [
             ".staging/hermes-pinned-878305/tui_gateway/methods_prompt.py#approval.respond",
             ".staging/hermes-pinned-878305/tui_gateway/server.py#_approval_request_payload",
@@ -1953,12 +1953,16 @@ EVIDENCE: dict[str, dict[str, object]] = {
             "apps/hermes-native/src/gateway.rs#approval_response_is_generation_scoped_and_rejects_mismatched_receipt",
             "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0117.json#EV-0117",
             "apps/hermes-native/docs/PLAN.md#Revision 337",
+            "apps/hermes-native/src/gateway.rs#supported_server_request_during_rpc_is_forwarded_to_the_ui",
+            "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T04-05-16.694Z.json#prompt_recovery",
+            "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0190.json#EV-0190",
+            "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0189.json#EV-0189",
         ],
-        "gaps": ["authenticated live Gateway approval queue behavior", "packaged Windows interaction", "formal pinned-source acceptance"],
+        "gaps": ["authenticated live Gateway approval queue behavior and provider-backed model/tool turn", "physical native Windows interaction", "formal Hermes source-paired acceptance"],
     },
     "PAR-0515": {
         "state": "partial",
-        "level": "headless_gateway_server_clarify_answer_and_skip_ui_flow",
+        "level": "packaged_mock_gateway_clarify_and_reconnect_recovery_plus_headless_answer_flow",
         "refs": [
             ".staging/hermes-pinned-878305/tui_gateway/contracts/server_requests.py#class ClarifyRequestParams",
             ".staging/hermes-pinned-878305/tui_gateway/server_requests.py#def lock_answer",
@@ -1970,8 +1974,10 @@ EVIDENCE: dict[str, dict[str, object]] = {
             "apps/hermes-native/src/gateway.rs#clarify_lock_rpc_preserves_question_order_and_accepts_the_receipt",
             "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0118.json#EV-0118",
             "apps/hermes-native/docs/PLAN.md#Revision 338",
+            "apps/hermes-native/src/gateway.rs#supported_server_request_during_rpc_is_forwarded_to_the_ui",
+            "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T04-05-16.694Z.json#prompt_recovery",
         ],
-        "gaps": ["authenticated live Gateway batch clarification", "packaged Windows interaction", "formal pinned-source acceptance"],
+        "gaps": ["authenticated live Gateway batch clarification and provider-backed model/tool turn", "physical native Windows interaction", "formal Hermes source-paired acceptance"],
     },
     "PAR-0516": {
         "state": "partial",
@@ -2284,7 +2290,7 @@ EVIDENCE: dict[str, dict[str, object]] = {
         "refs": [
             "apps/hermes-native/docs/PLAN.md#Revision 279",
             "apps/hermes-native/src/app.rs#composer_exposes_model_and_reasoning_controls_for_supported_session_model",
-            "apps/hermes-native/src/gateway.rs#chat_model_options_read_uses_profile_session_and_provider_capabilities",
+            "apps/hermes-native/src/gateway.rs#chat_model_options_read_uses_session_scope_without_profile_selector",
             "apps/hermes-native/src/gateway.rs#chat_model_mutation_receipt_rejects_stale_or_wrong_owner_receipts",
         ],
         "gaps": [
@@ -2329,7 +2335,7 @@ EVIDENCE: dict[str, dict[str, object]] = {
         "refs": [
             "apps/hermes-native/docs/PLAN.md#Revision 280",
             "apps/hermes-native/src/app.rs#composer_exposes_model_and_reasoning_controls_for_supported_session_model",
-            "apps/hermes-native/src/gateway.rs#chat_model_options_read_uses_profile_session_and_provider_capabilities",
+            "apps/hermes-native/src/gateway.rs#chat_model_options_read_uses_session_scope_without_profile_selector",
             "apps/hermes-native/src/gateway.rs#chat_model_pick_uses_fresh_profile_scoped_revision_and_generation",
         ],
         "gaps": [

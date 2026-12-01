@@ -1,6 +1,6 @@
 # Hermes Native completion overview
 
-Snapshot: 2026-11-25. Behavioral reference: downloaded Hermes source `8783054ef6cbafd86f10892241436862c1171a66`; DoofusDock remains pinned at its recorded source revision.
+Snapshot: 2026-12-01. Behavioral reference: downloaded Hermes source `8783054ef6cbafd86f10892241436862c1171a66`; DoofusDock remains pinned at its recorded source revision.
 
 ## Immediate delivery status
 
@@ -8,20 +8,24 @@ Snapshot: 2026-11-25. Behavioral reference: downloaded Hermes source `8783054ef6
 
 | Progress dimension | Current status | Evidence and remaining gate |
 |---|---|---|
-| Minimum usable release | **Not ready** | Real provider-backed coding assignment, extension workflows, cold restart/resume, concurrent live sessions, and portable Windows package are not all accepted. |
-| Critical functional workflows | **Implemented with substantial local coverage; live gaps remain** | Native model selection, chat/session lifecycle, tools/progress, approval/clarification, skills, Agent Plugins, MCP, attachments, and automation surfaces have code and headless/fixture evidence. Live behavior is verified only through isolated Gateway attach/session creation and a prompt reaching the model. |
-| Live end-to-end acceptance | **Failed at provider execution** | The 2026-11-25 isolated `deepseek-flash` turn returned HTTP 402 `Insufficient Balance` before a tool call. No controlled project file changed; no test ran. |
-| Release-blocking defects/dependencies | **One confirmed external blocker; additional acceptance gates open** | Provider entitlement blocks the coding workflow. Restart/resume, live extension use, concurrent sessions, and packaged Windows checks still need evidence. The repository-discovery Python-runtime diagnostic is separate and has not been shown to cause the provider failure. |
+| Minimum usable release | **Not yet accepted** | One packaged coding assignment now passed with a provider-backed tool loop, and prompt recovery passes on the latest committed package. Live Skills/Agent Plugin workflows, cold restart/resume, concurrent sessions, and full release acceptance remain open. |
+| Critical functional workflows | **Partially implemented and validated; live gaps remain** | Native model selection, chat/session lifecycle, tools/progress, approval/clarification, skills, Agent Plugins, MCP, and attachments have code and headless/fixture evidence. The latest package proves a complete isolated coding assignment and approval/clarification reconnect recovery; extension workflows and several Gateway lifecycle cases still lack live proof. |
+| Live end-to-end acceptance | **One coding assignment passed** | The revalidated packaged workflow read two fixture files, patched only `calc.py`, ran the required unittest command, and passed all four tests. This proves one isolated provider-backed coding assignment, not complete Skills/Plugin/MCP coverage. Receipt: `artifacts/agent-ui/live-coding-revalidated-2026-12-01T00-10-49-927Z.json`. |
+| Release-blocking defects/dependencies | **No provider blocker observed in the latest isolated run; acceptance gates remain open** | Live Skills/Agent Plugin/MCP workflows, restart/resume, concurrent sessions, and full packaged Windows acceptance still need evidence. The repository-discovery Python-runtime diagnostic remains a separate follow-up. |
 | Broader feature parity | **Deferred, preserved** | The downloaded Hermes snapshot remains the behavioral reference for later feature work. Full parity is not the immediate release gate. |
 | Post-release backlog | **Preserved** | Electron Desktop plugin hosting, delegated-worker UI, voice, pixel matching, unrelated administration, and exhaustive edge cases remain follow-on work unless a concrete dependency appears. |
 
-- **Implementation evidence:** the current full locked workspace suite passes 766 library, 15 automation-protocol, and 3 launcher tests; all-target locked `cargo check`, rustfmt, and `git diff --check` pass. New terminal tests cover split ConPTY query responses, PTY output/resize/exit, and the UI waiting for an explicit start. This is implementation evidence, not live product acceptance.
-- **Live Gateway:** the current headless executable attached to the isolated local Gateway and created a native chat session. The profile-scope fix is present; the test prompt reached DeepSeek. The local Terminal panel is implemented separately from Gateway ownership.
+- **Implementation evidence:** the current Gateway change passes the focused `supported_server_request_during_rpc_is_forwarded_to_the_ui` test (1/1). Its exact committed portable package passes approval/clarification reconnect acceptance with two disconnects and two replayed requests. This is mock-Gateway package evidence, not authenticated live Gateway proof.
+- **Live Gateway:** an isolated packaged coding workflow completed a real provider-backed turn with `read_file`, `patch`, and `terminal`, then passed four fixture tests. Prompt recovery in the latest package was separately verified with a loopback mock Gateway. The local Terminal panel is implemented separately from Gateway ownership.
 - **Local terminal:** implemented and Windows-tested as an explicitly user-started local PTY in the DoofusDock Terminal panel. Current controls send complete command lines; raw key-by-key/full-screen applications are not yet supported.
-- **Live coding assignment:** **not complete**. DeepSeek `deepseek-flash` returned HTTP 402 `Insufficient Balance` before tool execution. The controlled project remains unchanged and its test was not run.
+- **Live coding assignment:** **one isolated assignment passed**. The agent read both complete fixture files, changed only `calc.py`, ran `python -m unittest -q`, and all four tests passed. No installed Hermes profile was used.
 - **Other live finding:** repository-discovery settings could not load because the Gateway did not report its installed Python runtime; this is a separate follow-up.
-- **Release blockers:** usable model/provider access; one complete real tool-using coding assignment; live Skills/Agent Plugin/MCP smoke; restart/resume and concurrent-session proof; portable Windows build and cold launch.
-- **Critical path / ETA:** blocker dependencies and effort basis are listed in [DELIVERY_OBJECTIVE.md](DELIVERY_OBJECTIVE.md). A total ETA is unavailable because provider access depends on external account state and there are not comparable measured task-duration samples; the 24–72 hour window remains a target only.
+- **Release blockers:** live Skills/Agent Plugin/MCP smoke; restart/resume and concurrent-session proof; authenticated prompt-recovery behavior; and complete packaged Windows acceptance.
+- **Critical path / ETA:** a total ETA is unavailable because remaining workflow scope and comparable measured task-duration samples are insufficient. The provider-backed coding path has passed once; this does not establish the remaining extension/lifecycle gates.
+
+### Current agent-workflow evidence counts — 2026-12-01
+
+The focused chat/tool map has 176 requirements: 113 have mapped implementation evidence (1 implemented, 111 partial, 1 not implemented); 63 remain unknown. Runtime evidence is verified for 3 and not verified for 173. All 176 Hermes-source-pair results remain pending. These counts describe evidence coverage, not a completion percentage. The latest committed package also passes approval/clarification reconnect recovery (receipt `artifacts/agent-ui/package-approval-clarification-2026-12-01T04-05-16.694Z.json`); PAR-0514 and PAR-0515 remain partial because authenticated Gateway behavior and source-paired Windows acceptance are open.
 
 PAR-0518 has partial local support for MCP and connector setup operations: typed bounded requests, monotonic session-scoped updates, an accessible approval/setup card, and the `connection.respond` actor RPC. Session resume hydrates the matching pending operation without duplicating tool rows or rewinding newer updates; failed/expired connector and MCP targets can be reissued on the existing open operation, with plugin/skill catalog targets excluded from the connector retry path. Secret setup values stay in masked, zeroizing drafts. Connector-directory actions, authenticated live Gateway and packaged Windows/source-paired acceptance remain open.
 

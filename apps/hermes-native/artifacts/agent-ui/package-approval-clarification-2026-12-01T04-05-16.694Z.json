@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "kind": "hermes_native_package_approval_clarification",
+  "run_id": "94a06afe-0a03-45d8-be63-5e4d2a102f2d",
+  "captured_at_utc": "2026-12-01T04:05:16.695Z",
+  "status": "passed",
+  "source_commit": "1a175660f99457e3236f31bd33f486f617282a1e",
+  "hermes_source": "8783054ef6cbafd86f10892241436862c1171a66",
+  "doofusdock_source": "7db517938841b55216a5f4fab669d21667cf7c48",
+  "package_directory_name": "HermesNative-Package-Acceptance-1a175660-20261201-prompt-recovery-verified",
+  "package_files": [
+    {
+      "path": "hermes-native.exe",
+      "bytes": 34637824,
+      "sha256": "3b15294f32f20669bde59762e3459b3c8f602ebdf2706acff444919a0aad39c5"
+    },
+    {
+      "path": "hermes-automation.exe",
+      "bytes": 43590144,
+      "sha256": "13b31a323b2eb16fd5d377fa3ddd26614aa3d3364c23287516199b4dd049c931"
+    },
+    {
+      "path": "pdfium-8125.dll",
+      "bytes": 7586816,
+      "sha256": "4b0dec92555d69437bef0df37be630181ab3e83a6823ca264ede355a4f2ef994"
+    },
+    {
+      "path": "agent/hermes-page.mjs",
+      "bytes": 21233,
+      "sha256": "593430e3ddf20584dfd5cd34474792ac9e51e52f58bfd365e9177ebaf31c5618"
+    }
+  ],
+  "gateway_fixture": "loopback_mock_websocket",
+  "provider_calls": false,
+  "installed_profile_used": false,
+  "checks": {
+    "gateway_connected": true,
+    "synthetic_attach_ticket_used": true,
+    "session_resumed": true,
+    "approval_request_id_preserved": true,
+    "approval_choice": "once",
+    "clarification_question_id": "target-interface",
+    "clarification_answer": "Desktop",
+    "clarification_lock_acknowledged": true,
+    "clarification_card_cleared": true,
+    "prompt_recovery": {
+      "controlled_disconnects": 2,
+      "reconnects": 2,
+      "replay_count": 2,
+      "replayed_open_request_ids": [
+        "approval-fixture-wire",
+        "clarify-fixture-wire"
+      ],
+      "approval_waited_for_fresh_user_choice": true,
+      "staged_clarification_remained_confirmable": true
+    },
+    "methods_observed": [
+      "client.capabilities",
+      "runtime.describe",
+      "session.list",
+      "session.list",
+      "projects.tree",
+      "projects.list",
+      "session.active_list",
+      "session.resume",
+      "model.options",
+      "client.capabilities",
+      "runtime.describe",
+      "session.list",
+      "session.list",
+      "session.events.since",
+      "projects.tree",
+      "projects.list",
+      "session.active_list",
+      "client.capabilities",
+      "runtime.describe",
+      "session.list",
+      "session.list",
+      "session.events.since",
+      "projects.tree",
+      "projects.list",
+      "session.active_list",
+      "clarify.lock"
+    ],
+    "attach_modes": [
+      "start",
+      "discover",
+      "discover"
+    ]
+  },
+  "failure_context": null,
+  "error_class": null,
+  "failure_stage": null,
+  "failure_message": null,
+  "limitations": [
+    "Packaged headless acceptance with a local mock Gateway; this does not verify an authenticated Hermes Gateway or provider-backed model turn."
+  ]
+}

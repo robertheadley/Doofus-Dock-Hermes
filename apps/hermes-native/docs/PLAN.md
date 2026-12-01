@@ -2,7 +2,7 @@
 
 - **Plan ID:** `HUR-001`
 - **Approved scope:** revision 1; direction clarified by the user on 2026-11-22.
-- **Working revision:** 398 (workflow-first delivery; the live coding-assignment gate has passed twice, while recovery, feature breadth, and packaging remain open).
+- **Working revision:** 437 (workflow-first delivery; one packaged provider-backed coding assignment passes, committed-source approval/clarification reconnect recovery passes, and broader extension/live/source-paired acceptance remains open).
 - **Status:** a complete live coding workflow has now passed twice in isolated profiles through Hermes Native. Continue with repeatability/recovery, Skills and plugin/MCP workflows, and portable Windows acceptance. The 24–72 hour delivery window is a target, not an evidence-based ETA.
 - **Fixed Hermes parity snapshot:** `NousResearch/hermes-agent@8783054ef6cbafd86f10892241436862c1171a66` (downloaded 2026-11-14; target remains fixed unless explicitly changed).
 - **Current DoofusDock:** `robertheadley/doofusdock@f23ed02a99c7f8c57f83164d98feadb17cc4ed87` (fetched `main` on 2026-11-24; exact commit pinned until explicitly refreshed).
@@ -2824,3 +2824,10 @@ The initial package result remained `coding_assignment_evidence_incomplete` beca
 The Gateway RPC reader now forwards supported server-initiated approval, clarification, sudo, and vault requests to the UI event channel when those requests arrive during another RPC. Requests without an event receiver and unsupported methods retain the existing explicit decline behavior. The package fixture now accepts the pinned local attach contract (`--start`, implicit no-flag discovery, and `--recover`), keeps answering concurrent RPCs while prompts are pending, and seeds a session event cursor for `session.events.since` replay.
 
 Validation so far: rustfmt passes; focused `supported_server_request_during_rpc_is_forwarded_to_the_ui` test passes; packaged mock acceptance passed both approval and clarification reconnect cycles on a dirty-source package (`apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T03-43-14.686Z.json`). This result is provisional until the same package acceptance is rerun from the committed source SHA. Authenticated live Gateway behavior and source-paired acceptance remain open.
+
+
+### Working revision 437 — Exact-commit packaged approval and clarification recovery — 2026-12-01
+
+Published the Gateway RPC prompt-dispatch fix on `main` as `1a175660f99457e3236f31bd33f486f617282a1e` and rebuilt the Windows portable package from that exact source commit. The package acceptance passed through a disposable loopback mock Gateway: approval and clarification each survived a controlled disconnect, replayed with their original request IDs, kept approval pending for a fresh user choice, and kept clarification staged until explicit confirmation. The package used no installed Hermes profile and made no provider call. Receipt: `apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T04-05-16.694Z.json`.
+
+Validation: the package manifest source SHA matches `1a175660f99457e3236f31bd33f486f617282a1e`; prompt-recovery receipt is `passed` with two controlled disconnects, two reconnects and two replayed open requests; `doofus_task.py validate` passes. UCM PAR-0514 and PAR-0515 now cite this evidence while remaining partial, live-runtime-unverified, visually unpaired, and source-pair-pending. Authenticated Gateway, provider-backed model/tool execution, physical Windows interaction and pinned-source acceptance remain open.

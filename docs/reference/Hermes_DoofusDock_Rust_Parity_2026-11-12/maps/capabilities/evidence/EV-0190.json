@@ -1,0 +1,15 @@
+{
+  "uid": "EV-0190",
+  "capability_id": "ui-answer-gateway-clarify-request",
+  "kind": "e2e_test",
+  "outcome": "pass",
+  "date": "2026-12-01",
+  "branch": "main",
+  "commit": "1a175660f99457e3236f31bd33f486f617282a1e",
+  "version": "pinned-hermes-source-8783054ef6cbafd86f10892241436862c1171a66",
+  "platform": "Windows 11 x86_64",
+  "environment": "Portable Hermes Native package with HermesPage headless semantic actions and disposable loopback mock Gateway; installed Hermes profile and model/provider call not used.",
+  "scenario": "server_initiated_batch_clarify_replays_after_gateway_reconnect",
+  "locator": "../../../../apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T04-05-16.694Z.json",
+  "notes": "The packaged native UI restored the same clarification request ID after a controlled mock-Gateway disconnect; the staged answer remained confirmable and was acknowledged only after explicit confirmation. Authenticated Gateway behavior, provider-backed turn, physical Windows interaction and source-paired acceptance remain open; capability remains partial."
+}
