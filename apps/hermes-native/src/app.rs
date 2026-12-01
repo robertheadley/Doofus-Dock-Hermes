@@ -44558,12 +44558,12 @@ fn slash_completion_at_caret(
                 .next()
                 .is_some_and(|character| character.is_ascii_alphabetic())
                 && query.chars().all(|character| {
-                    character.is_ascii_alphanumeric() || character == '_' || character == '-'
+                    character.is_ascii_alphanumeric() || matches!(character, '_' | '-' | ':')
                 }));
         if valid && inline_candidate.len() <= 512 {
             let mut end = caret_byte;
             for (offset, character) in draft[caret_byte..].char_indices() {
-                if character.is_ascii_alphanumeric() || character == '_' || character == '-' {
+                if character.is_ascii_alphanumeric() || matches!(character, '_' | '-' | ':') {
                     end = caret_byte + offset + character.len_utf8();
                 } else {
                     break;
@@ -56356,6 +56356,27 @@ mod tests {
         assert_eq!(slash_completion_query("/".repeat(513).as_str()), None);
     }
 
+    #[cfg(feature = "agent-automation")]
+    #[test]
+    fn automation_state_exposes_redacted_slash_completion_diagnostics() {
+        let (mut app, profile) = isolated_app();
+        let draft = "Please inspect /agent-parity-probe:";
+        app.draft = draft.into();
+        let composer_id = egui::Id::unique("slash-diagnostics-composer");
+        app.sync_slash_completion_query(composer_id, Some(draft.chars().count()));
+        let diagnostics = app.automation_state();
+        let slash = &diagnostics["chat"]["slash_completion"];
+        assert_eq!(slash["query_present"], true);
+        assert_eq!(slash["query_length"], "/agent-parity-probe:".len());
+        assert_eq!(slash["inline_anchor"], true);
+        assert_eq!(slash["request_pending"], false);
+        assert_eq!(slash["suggestion_count"], 0);
+        assert!(slash.get("query").is_none());
+        assert!(diagnostics["chat"].get("draft").is_none());
+        drop(app);
+        std::fs::remove_dir_all(profile).expect("remove isolated test profile");
+    }
+
     #[test]
     fn inline_slash_completion_anchors_a_skill_token_at_the_caret() {
         let draft = "Please inspect /revnotes after this";
@@ -56369,6 +56390,13 @@ mod tests {
         let (query, anchor) = slash_completion_at_caret("é🙂 /rev after", Some(7)).unwrap();
         assert_eq!(query, "/rev");
         assert_eq!(&"é🙂 /rev after"[anchor.byte_range], "/rev");
+
+        let draft = "Use /agent-parity-probe:pro now";
+        let caret = "Use /agent-parity-probe:".chars().count();
+        let (query, anchor) = slash_completion_at_caret(draft, Some(caret)).unwrap();
+        assert_eq!(query, "/agent-parity-probe:");
+        assert!(anchor.inline);
+        assert_eq!(&draft[anchor.byte_range], "/agent-parity-probe:pro");
     }
 
     #[test]
@@ -56582,11 +56610,14 @@ mod tests {
         harness.run();
         harness
             .get_by_label("Message composer")
-            .type_text("Please inspect /rev");
+            .type_text("Please inspect /agent-parity-probe:");
         harness.run();
         {
             let mut app = app.borrow_mut();
-            assert_eq!(app.slash_completion_query.as_deref(), Some("/rev"));
+            assert_eq!(
+                app.slash_completion_query.as_deref(),
+                Some("/agent-parity-probe:")
+            );
             assert!(
                 app.slash_completion_anchor
                     .as_ref()
@@ -56594,18 +56625,21 @@ mod tests {
             );
             app.slash_completion_due = None;
             app.slash_completion_items = vec![SlashCompletionItem {
-                text: "/review".into(),
-                display: "/review".into(),
-                meta: "Review the working tree".into(),
+                text: "/agent-parity-probe:probe".into(),
+                display: "/agent-parity-probe:probe".into(),
+                meta: "Probe skill".into(),
                 group: "Skills".into(),
             }];
         }
         harness.run();
         harness
-            .get_by_label("Insert /review into the message draft without sending")
+            .get_by_label("Insert /agent-parity-probe:probe into the message draft without sending")
             .click();
         harness.run();
-        assert_eq!(app.borrow().draft, "Please inspect /review");
+        assert_eq!(
+            app.borrow().draft,
+            "Please inspect /agent-parity-probe:probe"
+        );
         assert!(app.borrow().pending_submissions.is_empty());
         assert!(app.borrow().slash_completion_dismissed);
         drop(harness);
@@ -76935,6 +76969,26 @@ impl HermesNativeApp {
             "load_pending": self.chat_model_options_pending.is_some(),
             "load_error_class": chat_model_options_error_class,
             "loaded_provider_count": self.chat_model_options.as_ref().map(|options| options.providers.len()),
+        },
+        "slash_completion": {
+            "query_present": self.slash_completion_query.is_some(),
+            "query_length": self.slash_completion_query.as_deref().map(str::len),
+            "inline_anchor": self.slash_completion_anchor.as_ref().map(|anchor| anchor.inline),
+            "request_pending": self.slash_completion_pending.is_some(),
+            "suggestion_count": self.slash_completion_items.len(),
+            "error_class": self.slash_completion_error.as_deref().map(|error| {
+                let lower = error.to_ascii_lowercase();
+                if lower.contains("disconnected") {
+                    "disconnected"
+                } else if lower.contains("unavailable") || lower.contains("closed") {
+                    "transport"
+                } else if lower.contains("timeout") || lower.contains("timed out") {
+                    "timeout"
+                } else {
+                    "other"
+                }
+            }),
+            "dismissed": self.slash_completion_dismissed,
         },
         "cached_session_view_count": self.session_chat_views.len(),
         "submission_pending": self.active_runtime_session_id.as_ref().is_some_and(|session_id| {

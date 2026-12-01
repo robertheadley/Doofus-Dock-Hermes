@@ -4514,3 +4514,17 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No performance change.
 - **risks:** The connected headless native app did not expose slash suggestions even though the pinned Gateway direct calls and payload tests pass. Full app-level, provider-backed Skills/Agent Plugin/MCP acceptance remains open.
 - **follow_up:** Diagnose why the focused headless composer does not render its Gateway completion response; then continue Skills and Agent Plugin/MCP end-to-end acceptance.
+
+
+## hermes-native-live-plugin-skill-slash-completion-20261201 - 2026-12-01
+
+- **id:** hermes-native-live-plugin-skill-slash-completion-20261201
+- **timestamp:** 2026-12-01T13:04:20Z
+- **what:** Enabled colon-bearing namespaced Agent Plugin skill IDs in inline slash token scanning; added redacted slash completion diagnostics and a live native UI evidence scenario.
+- **why:** Plugin skill namespaces were truncated at `:`, so the composer could not present a complete namespaced skill suggestion.
+- **components:** chat composer slash parsing, automation diagnostics, capability map, implementation progress, acceptance docs.
+- **type:** bug fix and headless live acceptance.
+- **validation:** Seven focused slash Rust tests and the live inline skill insertion UI test passed; locked Hermes automation binary build passed. Headless UI receipt shows one suggestion, accessible insertion, unchanged unsent transcript and no provider call.
+- **performance:** No performance change.
+- **risks:** Offline/refusal and delayed response cases, packaged Windows, physical-window rendering, provider-backed skill execution, and source-paired acceptance remain unverified; PAR-0067 stays partial.
+- **follow_up:** Validate failure/stale-response behavior and continue packaged Skills/Agent Plugin/MCP acceptance.

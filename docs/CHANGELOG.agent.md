@@ -6473,3 +6473,17 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance change.
 - **risks:** The connected headless native app did not expose slash suggestions even though the pinned Gateway direct calls and payload tests pass. Full app-level, provider-backed Skills/Agent Plugin/MCP acceptance remains open.
 - **follow_up:** Diagnose why the focused headless composer does not render its Gateway completion response; then continue Skills and Agent Plugin/MCP end-to-end acceptance.
+
+
+## hermes-native-plugin-skill-inline-completion-20261201 — 2026-12-01
+
+- **id:** hermes-native-plugin-skill-inline-completion-20261201
+- **timestamp:** 2026-12-01T14:13:43Z
+- **what:** Verified and recorded the live new-chat inline completion path for a namespaced Agent Plugin skill; updated the PAR-0067 capability scenario, evidence, progress overlays and task handoff state.
+- **why:** Close the prior app-level rendering gap and preserve truthful partial completion status.
+- **components:** native composer, slash completion diagnostics, Hermes automation, PAR-0067 UCM and progress records.
+- **type:** bug fix, live acceptance, progress update.
+- **validation:** Focused Rust suites pass (7 slash tests and 1 accessible inline insertion test); automation binary build pass from prior acceptance run; `cargo fmt --all -- --check`, `git diff --check` and `doofus_task.py validate` pass. The headless Gateway UI receipt shows one namespaced skill suggestion, insertion into surrounding prose, zero transcript messages and no provider call. UCM checker found the existing 190-error and 8-item reconciliation baseline; no EV-0193 error or warning. DoofusDock remote pin check reports no update. GitHub secret alerts 1 and 2 remain resolved as false positives with validity unknown.
+- **performance:** No performance change.
+- **risks:** Failure/stale-response paths, provider-backed skill execution, packaged and physical Windows behavior, and source-paired acceptance remain unverified; PAR-0067 remains partial.
+- **follow_up:** Continue packaging and end-to-end acceptance for Skills, Agent Plugins and MCP; verify offline/refusal and delayed-response cases.

@@ -1,0 +1,14 @@
+{
+  "uid": "EV-0193",
+  "capability_id": "ui-keep-command-slash-suggestions-accessible",
+  "kind": "e2e_test",
+  "outcome": "pass",
+  "date": "2026-12-01",
+  "commit": "b959e4f3fee9bcb71befac782cfcd4e931421c10",
+  "version": "pinned-hermes-source-8783054ef6cbafd86f10892241436862c1171a66",
+  "platform": "Windows x86_64 headless egui automation",
+  "environment": "Hermes Native automation from a dirty worktree based on the recorded commit; disposable TEMP profile and synthetic Agent Plugin; pinned Hermes Gateway; no provider call.",
+  "scenario": "live-namespaced-agent-plugin-skill-completion-inserts-without-send",
+  "locator": "../../../../apps/hermes-native/artifacts/agent-ui/slash-plugin-inline-completion-live-2026-12-01.json",
+  "notes": "The native composer showed /agent-parity-probe:probe after typing a namespaced Agent Plugin skill prefix. Clicking the accessible suggestion inserted it into surrounding prose, kept the message unsent and left the transcript empty. Gateway was connected to the disposable profile. The app-level acceptance ran from a dirty worktree based on the recorded commit; the exact current code was validated separately by focused Rust tests. This scenario passes, while offline/refusal and delayed-response cases, packaged Windows behavior, physical-window rendering, provider-backed skill use and pinned-source paired acceptance remain open; capability remains partial."
+}

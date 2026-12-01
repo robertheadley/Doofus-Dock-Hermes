@@ -1,0 +1,31 @@
+{
+  "schema": "hermes-native-agent-ui-evidence/1",
+  "timestamp_utc": "2026-12-01T13:04:20Z",
+  "source_sha": "8783054ef6cbafd86f10892241436862c1171a66",
+  "doofusdock_sha": "7db517938841b55216a5f4fab669d21667cf7c48",
+  "base_commit": "b959e4f3fee9bcb71befac782cfcd4e931421c10",
+  "worktree_was_dirty": true,
+  "fixture": "disposable temporary Hermes profile with synthetic Agent Plugin skill",
+  "interaction": {
+    "composer_query": "/agent-parity-probe:",
+    "suggestions": [
+      "/agent-parity-probe:probe"
+    ],
+    "inserted_draft": "Please inspect /agent-parity-probe:probe",
+    "transcript_message_count": 0,
+    "prompt_sent": false,
+    "provider_call": false
+  },
+  "diagnostics": {
+    "gateway_connected": true,
+    "inline_anchor": true,
+    "request_pending": false,
+    "suggestion_count": 1,
+    "error_class": null
+  },
+  "screenshot": "slash-plugin-inline-anchor-2026-12-01T13-04-19-224593Z.png",
+  "screenshot_sha256": "4f661b064a273ba4b73ff9737dad9271f228fa737f918ec2855f8cd5d88e6a6d",
+  "limits": [
+    "Headless egui render; does not prove native window pixels, DPI, physical desktop behavior, provider execution, or package/source-paired behavior."
+  ]
+}

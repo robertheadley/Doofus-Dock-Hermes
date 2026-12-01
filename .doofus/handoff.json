@@ -172,6 +172,16 @@
     },
     {
       "kind": "isolated_test_gateway",
+      "model": null,
+      "note": "Recorded PID 18276 is absent from Windows process table. Retained isolated TEMP profile gateway_state.json reports gateway_state=stopped after configured 600-second unmanaged idle exit; installed Hermes Gateway/profile untouched.",
+      "observed_at": "2026-12-01T14:06:42Z",
+      "pid": 18276,
+      "process_id": "hermes-native-plugin-slash-gateway-20261201",
+      "provider": "codex",
+      "state": "stopped"
+    },
+    {
+      "kind": "isolated_test_gateway",
       "model": "deepseek/deepseek-v4.1-flash-1017",
       "note": "Gateway home matched the isolated TEMP Hermes test profile and was stopped after the completed live coding acceptance. No installed Hermes process was targeted.",
       "observed_at": "2026-11-26T21:00:20Z",
@@ -947,6 +957,108 @@
   ],
   "changed_files": [
     {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
+      "path": ".doofus/events.jsonl",
+      "status": " M"
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
+      "path": ".doofus/handoff.json",
+      "status": " M"
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
+      "path": ".doofus/task-ledger.json",
+      "status": " M"
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/docs/BACKLOG.md",
+      "status": " M"
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/docs/CHANGELOG.agent.md",
+      "status": " M"
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/docs/PLAN.md",
+      "status": " M"
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/docs/status/CHAT_TOOL_PROGRESS.csv",
+      "status": " M"
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/docs/status/IMPLEMENTATION_PROGRESS.csv",
+      "status": " M"
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/src/app.rs",
+      "status": " M"
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/tools/build_implementation_progress.py",
+      "status": " M"
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
+      "path": "docs/CHANGELOG.agent.md",
+      "status": " M"
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
+      "path": "docs/EXECUTION_LOGS.md",
+      "status": " M"
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
+      "path": "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities.yaml",
+      "status": " M"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/capabilities-plugins-live-2026-12-01T12-36-34-311433Z.json",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/capabilities-plugins-live-2026-12-01T12-36-34-311433Z.png",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/capabilities-skills-live-2026-12-01T12-30-10-590442Z.json",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/capabilities-skills-live-2026-12-01T12-30-10-590442Z.png",
+      "status": "??"
+    },
+    {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
       "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T21-36-52-482Z.json",
@@ -1233,16 +1345,53 @@
       "owner": "unattributed_preexisting",
       "path": "apps/hermes-native/artifacts/agent-ui/portable-package-ui-smoke-44b1ec70-2026-12-01T05-09-11-417Z.json",
       "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/slash-plugin-inline-anchor-2026-12-01T13-04-19-224593Z.json",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/slash-plugin-inline-anchor-2026-12-01T13-04-19-224593Z.png",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/slash-plugin-inline-completion-live-2026-12-01.json",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/slash-plugin-inline-popup-2026-12-01T11-23-26-945Z.json",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/artifacts/agent-ui/slash-plugin-inline-popup-2026-12-01T11-23-26-945Z.png",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0193.json",
+      "status": "??"
     }
   ],
   "checkpoint": {
-    "command": "gh run view 46622736192 --repo robertheadley/Doofus-Dock-Hermes --json status,conclusion,headSha",
+    "command": null,
     "evidence": [
-      "apps/hermes-native/src/gateway.rs#slash_completion_uses_pinned_gateway_session_scope"
+      "apps/hermes-native/artifacts/agent-ui/slash-plugin-inline-completion-live-2026-12-01.json#interaction",
+      "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0193.json#EV-0193"
     ],
     "state": "in_progress",
-    "summary": "Published sessionless slash completion Gateway scope fix to main at 081523a45bdaee91a610136a8314d7715daf42fb; state checkpoint 1f42a368ee18be74c5417a02867e9ddab24ec96f. GitHub DoofusDock workflow 46622736192 completed successfully on the exact main checkpoint commit. Because no upstream DoofusDock update exists, update-only refresh, locked test, and promotion steps were skipped. Six focused Rust tests, rustfmt, task-state validation, diff checks and staged event secret-pattern audit passed. Both GoCardless detections are resolved false positives; cited records are task evidence references. Native suggestion popup remains unverified.",
-    "verified_at": "2026-12-01T10:06:53Z"
+    "summary": "Recorded live headless Hermes Native acceptance for namespaced Agent Plugin skill completion; slash suggestion rendered and inserted without sending. PAR-0067 remains partial; prior Gateway process is confirmed stopped. Source/map/progress/docs updated and focused tests pass.",
+    "verified_at": "2026-12-01T14:17:30Z"
   },
   "completed_subtasks": [
     "hermes-par-0017",
@@ -1338,8 +1487,8 @@
   ],
   "created_at": "2026-11-17T01:04:31Z",
   "current_owner": {
-    "lease_expires_at": "2026-12-01T11:06:53Z",
-    "lease_id": "fe972cdb-9e6c-4e0f-a77d-39679613a657",
+    "lease_expires_at": "2026-12-01T15:17:30Z",
+    "lease_id": "181ab778-cd13-46c7-a15d-0f1917757868",
     "model": null,
     "ownership_state": "active",
     "provider": "codex",
@@ -4183,9 +4332,9 @@
       "state": "failed"
     }
   ],
-  "last_event_id": "7068f148-e36b-4de3-a5b3-fdd3512a60dc",
+  "last_event_id": "checkpoint-par0067-inline-plugin-skill-20261201",
   "last_operation": {
-    "request_id": "7068f148-e36b-4de3-a5b3-fdd3512a60dc",
+    "request_id": "checkpoint-par0067-inline-plugin-skill-20261201",
     "state": "committed",
     "type": "task.checkpointed"
   },
@@ -4221,7 +4370,7 @@
     "provider": "codex"
   },
   "project_id": "doofus-dock-hermes",
-  "recommended_next_action": "Continue diagnosing native slash suggestion rendering, then complete Skills and Agent Plugin/MCP end-to-end acceptance.",
+  "recommended_next_action": "Publish the focused slash namespace fix and evidence to main, verify the triggered DoofusDock integration workflow, then continue packaged Skills/Agent Plugin/MCP acceptance.",
   "remaining_subtasks": [
     "hermes-native-project",
     "hermes-native-ui-parity",
@@ -4638,8 +4787,76 @@
   ],
   "repository": {
     "branch": "detached",
-    "change_fingerprint": "c089366c090233d3bec4bf8201d21b23b0ef2791d37f6e39214bceb419174a84",
+    "change_fingerprint": "868cc70b5419fbf669ecd5dba5ed9ce21fdb8a0f8419251f3f1643f7dc62e7f3",
     "changed_files": [
+      {
+        "path": ".doofus/events.jsonl",
+        "status": " M"
+      },
+      {
+        "path": ".doofus/handoff.json",
+        "status": " M"
+      },
+      {
+        "path": ".doofus/task-ledger.json",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/docs/BACKLOG.md",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/docs/CHANGELOG.agent.md",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/docs/PLAN.md",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/docs/status/CHAT_TOOL_PROGRESS.csv",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/docs/status/IMPLEMENTATION_PROGRESS.csv",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/src/app.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/tools/build_implementation_progress.py",
+        "status": " M"
+      },
+      {
+        "path": "docs/CHANGELOG.agent.md",
+        "status": " M"
+      },
+      {
+        "path": "docs/EXECUTION_LOGS.md",
+        "status": " M"
+      },
+      {
+        "path": "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities.yaml",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/capabilities-plugins-live-2026-12-01T12-36-34-311433Z.json",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/capabilities-plugins-live-2026-12-01T12-36-34-311433Z.png",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/capabilities-skills-live-2026-12-01T12-30-10-590442Z.json",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/capabilities-skills-live-2026-12-01T12-30-10-590442Z.png",
+        "status": "??"
+      },
       {
         "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T21-36-52-482Z.json",
         "status": "??"
@@ -4831,19 +5048,43 @@
       {
         "path": "apps/hermes-native/artifacts/agent-ui/portable-package-ui-smoke-44b1ec70-2026-12-01T05-09-11-417Z.json",
         "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/slash-plugin-inline-anchor-2026-12-01T13-04-19-224593Z.json",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/slash-plugin-inline-anchor-2026-12-01T13-04-19-224593Z.png",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/slash-plugin-inline-completion-live-2026-12-01.json",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/slash-plugin-inline-popup-2026-12-01T11-23-26-945Z.json",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/slash-plugin-inline-popup-2026-12-01T11-23-26-945Z.png",
+        "status": "??"
+      },
+      {
+        "path": "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0193.json",
+        "status": "??"
       }
     ],
-    "head_commit": "1f42a368ee18be74c5417a02867e9ddab24ec96f",
+    "head_commit": "b959e4f3fee9bcb71befac782cfcd4e931421c10",
     "repository_identity": "https://github.com/robertheadley/Doofus-Dock-Hermes.git",
     "worktree_id": "c22287277b8dc035b2957e30"
   },
-  "revision": 1334,
+  "revision": 1342,
   "schema_version": 1,
   "scope_task_id": "hermes-native-project",
-  "state_revision": 1334,
+  "state_revision": 1342,
   "task_description": "Deliver a first usable native Hermes agent-workflow UI on DoofusDock against pinned downloaded source 8783054ef6cbafd86f10892241436862c1171a66, covering model/provider connection, chat and prompt lifecycle, tools, skills, plugins/MCP and required supporting context/attachments. Visual polish and unrelated Desktop administration are deferred.",
   "task_id": "hermes-par-0263",
-  "task_ledger_revision": 208,
+  "task_ledger_revision": 209,
   "tests_executed": [
     {
       "command": "test_doofus_task.py provider handoff and crash recovery suite",
@@ -7464,9 +7705,19 @@
       "command": "cargo test -p hermes-native --features agent-automation slash_completion_ --lib --locked; cargo fmt --manifest-path apps/hermes-native/Cargo.toml -- --check; python apps/hermes-native/tools/doofus_task.py validate; git diff --check; GitHub run 46622736192",
       "result": "PASS: six focused Rust tests, rustfmt, state validation and diff checks; GitHub DoofusDock workflow succeeded for head 1f42a368ee18be74c5417a02867e9ddab24ec96f; update-only stages skipped because no framework update was available.",
       "timestamp": "2026-12-01T10:06:53Z"
+    },
+    {
+      "command": "cargo test -p hermes-native --features agent-automation slash_completion_ --lib --locked",
+      "result": "PASS: 1 test, 0 failed",
+      "timestamp": "2026-12-01T14:17:30Z"
+    },
+    {
+      "command": "cargo test -p hermes-native --features agent-automation inline_skill_suggestion_is_visible_and_click_inserts_without_sending --lib --locked",
+      "result": "PASS: 1 test, 0 failed",
+      "timestamp": "2026-12-01T14:17:30Z"
     }
   ],
   "uncertain_operations": [],
   "unresolved_questions": [],
-  "updated_at": "2026-12-01T10:06:53Z"
+  "updated_at": "2026-12-01T14:17:30Z"
 }

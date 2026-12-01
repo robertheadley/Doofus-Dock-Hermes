@@ -1,5 +1,5 @@
 {
-  "revision": 208,
+  "revision": 209,
   "schema_version": 1,
   "tasks": [
     {
@@ -2355,8 +2355,8 @@
                 "priority": "P0",
                 "source_snapshot": "8783054ef6cbafd86f10892241436862c1171a66"
               },
-              "last_updated_at": "2026-11-25T01:13:57Z",
-              "lease_id": "a1bceacb-b434-4355-913e-7fb71be61888",
+              "last_updated_at": "2026-12-01T14:06:44Z",
+              "lease_id": "181ab778-cd13-46c7-a15d-0f1917757868",
               "objective": "ui-keep-command-slash-suggestions-accessible",
               "outputs": [],
               "owner": "codex",
@@ -2386,7 +2386,8 @@
                 "apps/hermes-native/docs/PLAN.md#Revision 383",
                 "apps/hermes-native/src/app.rs#two_profile_sessions_render_side_by_side_without_crossing_owner_state",
                 "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0183.json#EV-0183",
-                "apps/hermes-native/docs/PLAN.md#Revision 385"
+                "apps/hermes-native/docs/PLAN.md#Revision 385",
+                "apps/hermes-native/artifacts/agent-ui/slash-plugin-inline-completion-live-2026-12-01.json#interaction"
               ]
             },
             {
@@ -16632,5 +16633,5 @@
       "verification_evidence": []
     }
   ],
-  "updated_at": "2026-12-01T06:55:54Z"
+  "updated_at": "2026-12-01T14:06:44Z"
 }
