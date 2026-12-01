@@ -6569,3 +6569,26 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **follow_up:** Publish to `main`, verify the triggered 89f245 candidate audit and promotion gates, then rebuild and accept the package from the validated pin. Keep A2UI permission/state/Dock/URNE adoption on its separate runtime backlog.
 
 {"id":"hermes-native-doofusdock-b47-crosswalk-20261201","timestamp":"2026-12-01T21:14:01Z","what":"Recorded a complete read-only DoofusDock b47e697 source crosswalk, candidate integration implications, and corrected portable MCP evidence locators.","why":"Keep Hermes pinned to a reviewed immutable DoofusDock revision and make evidence locators mechanically resolvable before any candidate promotion.","components":["DoofusDock integration review","Hermes docs and backlog","UCM capability evidence EV-0194/95/96"],"type":"integration_audit_and_evidence_correction","validation":"DoofusDock sync full audit verified exact revisions, 24 changed paths and 35 declarations; doofus_task validate passed; UCM reported no new EV-0194/95/96 findings (global baseline remains 190 errors, 261 warnings, 8 reconciliation items).","performance":"Read-only audit in disposable TEMP checkout; no application source or consumed vendor files changed.","risks":"Candidate promotion and package behavior are not yet verified; upstream main can advance before hosted workflow checkout.","follow_up":"Publish documented package acceptance on main, inspect exact hosted candidate workflow SHA and result, then rebuild/package-test after promotion."}
+## 2026-12-01 — Hermes MCP cold inventory request compatibility
+
+- **id:** hermes-mcp-cold-inventory-get-body-20261201
+- **timestamp:** 2026-12-01T23:00:11Z
+- **what:** Added an explicit zero-length body header to the Hermes Native profile-scoped Gateway GET helper and a request-wire regression assertion. Recorded the failed exact-main package run and current DoofusDock candidate state.
+- **why:** The pinned Hermes profile-scope middleware attempts to read optional JSON for bodyless GET requests; the packaged UI remained stuck loading MCP connectors.
+- **components:** Native Gateway HTTP client, MCP inventory test, package acceptance evidence, agent workflow plan/backlog, architecture and execution records.
+- **type:** compatibility_fix_and_acceptance_diagnosis
+- **validation:** Focused mcp_server_inventory_uses_profile_scoped_ticketed_get passes 1/1; cargo fmt --all -- --check passes; doofus_task.py validate passes at revision 1376. Rebuilt package acceptance is not yet run.
+- **performance:** No performance change expected; adds one header to local Gateway GET requests.
+- **risks:** Runtime behavior remains unverified until a fresh exact-commit portable package passes MCP cold loading and lifecycle.
+- **follow_up:** Commit the focused fix and evidence, run hosted current-pin integration, audit candidate e6650f257e83bcf9977b136d279bdc61a53d850b, rebuild from final main and rerun packaged MCP lifecycle.## 2026-12-01 — DoofusDock e6650f2 candidate source crosswalk
+
+- **id:** hermes-doofusdock-e6650f2-readonly-crosswalk-20261201
+- **timestamp:** 2026-12-01T23:08:12Z
+- **what:** Audited the exact DoofusDock candidate e6650f257e83bcf9977b136d279bdc61a53d850b against consumed pin 25b5ecf3f6948199d79d75b9485c1f1894880505 and updated the plan/backlog with the candidate delta.
+- **why:** Verify the newest available framework source in isolation before any pin promotion, preserving the immutable Hermes dependency boundary.
+- **components:** DoofusDock source review report, Hermes framework integration docs, active plan/backlog, execution and change records.
+- **type:** read_only_dependency_audit
+- **validation:** Full doofusdock_sync source crosswalk passed at exact candidate SHA after the shallow checkout was extended to include the consumed base. Report lists 15 changed paths, one added public declaration, 14 capability rows, and no URNE/Debug Bridge source files.
+- **performance:** Read-only fetch and source audit; no app build or runtime change.
+- **risks:** The report identifies candidate source changes only. Hosted update-specific build, UCM/public API, URNE, lockfile, Hermes and vendor-contract gates plus fast-forward promotion remain pending.
+- **follow_up:** Commit the candidate report with the MCP fix, verify the main-push workflow against exact candidate SHA and hosted outcome, then rebuild and rerun package acceptance from final main.

@@ -500,3 +500,7 @@ Hosted integration run `46705839673` promoted DoofusDock `6d37c514e59ed1ade7776d
 ## Pending DoofusDock source candidate: b47e697
 
 The latest read-only crosswalk is `apps/hermes-native/docs/integration/doofusdock-audit-b47e697-2026-12-01.json`. It records the current upstream candidate's canonical UCM widget contract surface, A2UI projection changes, and visualization compile/render APIs. Hermes continues to consume its validated `6d37c514` pin until the hosted workflow passes the full candidate build and framework contracts. If adopted, Hermes should map its A2UI and future plugin/widget consumers to the canonical UCM contract through adapters; UI events remain inert until they route through Hermes authorization and tool execution. Chart rendering is not itself proof of an agent workflow feature.
+
+### Cold MCP inventory GET compatibility
+
+The native Gateway client sends Content-Length: 0 on its profile-scoped JSON GET requests. The pinned Hermes native-HTTP profile-scope middleware inspects the optional request JSON body even for GET, and an absent body stream can raise Starlette ClientDisconnect during the packaged cold MCP-server inventory request. This local HTTP framing workaround leaves the pinned Hermes source untouched. The request-wire unit test covers the header; packaged confirmation remains pending until a fresh exact-commit package completes MCP lifecycle acceptance.

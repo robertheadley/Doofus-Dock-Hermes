@@ -630,9 +630,11 @@ A pending packaged acceptance exposed an RPC interleaving gap: a server prompt a
 
 The committed-source portable package now passes the loopback mock-Gateway recovery scenario from `1a175660f99457e3236f31bd33f486f617282a1e`. Both pending server prompts reconnect and replay with preserved request IDs; approval still requires a new user choice and clarification still requires explicit confirmation. Receipt: `apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T04-05-16.694Z.json`. PAR-0514 and PAR-0515 remain partial: authenticated live-Gateway/provider-backed behavior, physical Windows interaction, and source-paired acceptance are still open.
 
-## DoofusDock b47e697 controlled candidate
+## DoofusDock controlled candidate and packaged MCP regression
 
-- [ ] Audit and promote current DoofusDock `b47e697134771f259b058be9c2c0a471e122b4ce` only after the hosted immutable-candidate workflow passes all checks.
+- [ ] Rebuild a fresh portable package from the commit containing the explicit `Content-Length: 0` Gateway GET workaround and pass the exact-main MCP stdio add/test/remove/stop/relaunch acceptance. The first package built from `1fd55ed` failed while cold-loading the MCP inventory; failure receipt and screenshot are preserved under `artifacts/agent-ui/`.
+- [x] Complete the isolated read-only source crosswalk for DoofusDock `e6650f257e83bcf9977b136d279bdc61a53d850b`; report: `docs/integration/doofusdock-update-review.json` (15 changed paths, 1 added public API, 14 capability rows; no URNE/Debug Bridge source paths changed).
+- [ ] Promote DoofusDock `e6650f257e83bcf9977b136d279bdc61a53d850b` only after the hosted immutable-candidate workflow passes every source/API/UCM/URNE, lockfile, build, format, lint, Hermes-test, vendor-contract, and receipt gate. The current consumed pin is `25b5ecf3f6948199d79d75b9485c1f1894880505`.
 - [ ] Evaluate Hermes adoption of canonical UCM widget contracts and A2UI projection while preserving its existing agent-tool authorization path.
 - [ ] Keep visualization compile/render adoption separate from agent workflow completion unless Hermes consumes it for an explicit agent-facing capability.
-- [ ] Rebuild and rerun packaged native acceptance on the promoted Hermes main commit; the existing stdio MCP receipt proves only commit `42a3ac89` / DoofusDock `6d37c514`.
+- [ ] After promotion, rebuild and rerun package acceptance against the exact promoted Hermes main commit; record MCP transports, OAuth, remote auth, credential cleanup, and provider-backed invocation as separate gaps.

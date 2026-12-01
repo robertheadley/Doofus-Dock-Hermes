@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "kind": "hermes_native_portable_package_mcp_lifecycle",
+  "captured_at_utc": "2026-12-01T22:15:40.614Z",
+  "status": "failed",
+  "source_commit": "1fd55ed73702cddd072def1c8e066ee07a958a6c",
+  "hermes_source": "8783054ef6cbafd86f10892241436862c1171a66",
+  "doofusdock_source": "25b5ecf3f6948199d79d75b9485c1f1894880505",
+  "package_directory_name": "HermesNative-Package-Acceptance-1fd55ed-25b5-20261201-retry1",
+  "package_files": [
+    {
+      "path": "hermes-native.exe",
+      "length": 35045888,
+      "sha256": "6d72070f7a1b6b90d8953d48fb3af41ac96ebbcf77484bc96dc75e5b5818ebd1"
+    },
+    {
+      "path": "hermes-automation.exe",
+      "length": 44001280,
+      "sha256": "d299203193e66272f42bead9da03790a1d87733a895168d707d4086e53c7e9b1"
+    },
+    {
+      "path": "pdfium-8125.dll",
+      "length": 7586816,
+      "sha256": "4b0dec92555d69437bef0df37be630181ab3e83a6823ca264ede355a4f2ef994"
+    },
+    {
+      "path": "agent/hermes-page.mjs",
+      "length": 21233,
+      "sha256": "593430e3ddf20584dfd5cd34474792ac9e51e52f58bfd365e9177ebaf31c5618"
+    }
+  ],
+  "scenario": "add → test tool discovery → confirm removal → stop → relaunch → verify removed state",
+  "provider_calls": 0,
+  "screenshots": [
+    "mcp-lifecycle-failure-2026-12-01T22-15-40-614Z.png"
+  ],
+  "stages": [
+    {
+      "id": "gateway_stop_1",
+      "state": "stopped",
+      "active_agents": 0,
+      "process_absent": true
+    }
+  ],
+  "limitations": [
+    "Isolated local package and synthetic stdio MCP server; no provider request or installed Hermes profile."
+  ],
+  "error": "Error: Gateway connectors did not finish loading.",
+  "ui_status": "Gateway connected · 0 sessions",
+  "mcp_servers_count": null,
+  "mcp_servers_pending": true,
+  "ui_diagnostics": [
+    {
+      "role": "Label",
+      "value": "MCP servers · 0"
+    }
+  ],
+  "gateway_stops": 1
+}

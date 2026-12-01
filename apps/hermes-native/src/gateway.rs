@@ -20746,10 +20746,14 @@ fn request_gateway_json_with_timeout_and_limit<T: DeserializeOwned>(
         .http_status_as_error(false)
         .build()
         .into();
+    // The pinned Hermes native-HTTP profile-scope middleware inspects optional
+    // JSON request bodies even for GETs. An explicit empty body lets its ASGI
+    // reader finish cleanly instead of waiting on an absent body stream.
     let response = agent
         .get(url)
         .header("X-Hermes-Gateway-Ticket", ticket)
         .header("Accept", "application/json")
+        .header("Content-Length", "0")
         .call()
         .map_err(|error| format!("Hermes API read request failed: {error}"))?;
     let status = response.status();
@@ -31655,11 +31659,11 @@ mod tests {
             }
             let request = String::from_utf8(request).expect("HTTP request is ASCII");
             assert!(request.starts_with("GET /api/mcp/servers?profile=home-bot HTTP/1.1\r\n"));
+            let request_lower = request.to_ascii_lowercase();
             assert!(
-                request
-                    .to_ascii_lowercase()
-                    .contains("x-hermes-gateway-ticket: fixture-mcp-inventory-ticket\r\n")
+                request_lower.contains("x-hermes-gateway-ticket: fixture-mcp-inventory-ticket\r\n")
             );
+            assert!(request_lower.contains("content-length: 0\r\n"));
             let body = json!({"servers":[{
                 "name":"docs",
                 "transport":"stdio",
