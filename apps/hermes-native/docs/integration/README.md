@@ -53,3 +53,5 @@ The current pin already includes the bounded A2UI stream parser and animated mat
 This review found no upstream source delta or newly missing framework-owned bug to file upstream. Continue using immutable candidate SHAs and require a hosted update-specific receipt before claiming a future framework refresh succeeded.
 
 Latest hosted confirmation: after the supplemental audit, main-push run `46551700446` passed the no-update audit at Hermes `57354f8` / DoofusDock `7db5179`. After updating the workflow actions to Node 24 releases, run `46553011618` also passed on Hermes `a7c0473`; the Node 20 deprecation annotation is absent. Both are no-update checks, not update-candidate promotion evidence.
+
+Latest hosted confirmation: main-push run `46596728807` succeeded on Hermes `632c7fd` with DoofusDock `7db5179`. It completed the private-source checkout, immutable-pin/vendor comparison, UCM/public-interface and URNE comparisons, sync tests, receipt, and artifact upload. Refresh, lockfile regeneration, full Hermes build/tests, Clippy, vendored contracts, and promotion were correctly skipped because no upstream update was available. This confirms the no-update path only.

@@ -6447,3 +6447,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Not a performance change.
 - **risks:** The two verified rows cover the tested coding scenario only; skills, agent plugins, wider MCP flows, failure paths and source-paired acceptance remain open.
 - **follow_up:** Continue current-build Skills and Agent Plugin/MCP workflows, then broaden coding and lifecycle acceptance.
+
+## hermes-native-doofusdock-supplement-audit-20261201 — 2026-12-01
+
+- **id:** hermes-native-doofusdock-supplement-audit-20261201
+- **timestamp:** 2026-12-01T07:19:54Z
+- **what:** Reconciled the continuous DoofusDock integration supplement against the existing sync workflow, ran the live immutable-pin/vendor check, and published current-main coding evidence.
+- **why:** Keep framework integration dependable while preserving the current agent-workflow priority and distinguish a successful no-update audit from an update-candidate validation.
+- **components:** DoofusDock sync workflow, pinned manifests/lockfiles, vendored framework crates, integration status report, main branch.
+- **type:** integration audit and evidence publication.
+- **validation:** Read-only `doofusdock_sync.py --check-remote` matched all pins and vendored source files to `7db517938841b55216a5f4fab669d21667cf7c48`; GitHub run `46596728807` succeeded on commit `632c7fdadddddc32630c5fa69a2426b14de01ed2`. Candidate-only build/Clippy/contract/promotion stages were skipped because no upstream delta existed.
+- **performance:** No performance change; hosted no-update audit took about two minutes.
+- **risks:** This does not verify update-specific promotion or complete Hermes A2UI runtime behavior. Skills and Agent Plugin/MCP remain on the agent-workflow critical path.
+- **follow_up:** Continue Skills and Agent Plugin/MCP end-to-end workflows; require a fresh candidate-specific receipt before claiming a framework update is integrated.
