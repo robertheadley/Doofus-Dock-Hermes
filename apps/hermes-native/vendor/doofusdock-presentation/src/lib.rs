@@ -12,6 +12,7 @@ mod selection;
 mod shape;
 mod spatial;
 mod theme_transition;
+mod visualization;
 use doofusdock_core::*;
 pub use scene::*;
 pub use selection::*;
@@ -20,6 +21,7 @@ pub use shape::*;
 pub use spatial::*;
 use std::collections::{BTreeMap, BTreeSet};
 pub use theme_transition::*;
+pub use visualization::*;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Box2 {
     pub x: f64,

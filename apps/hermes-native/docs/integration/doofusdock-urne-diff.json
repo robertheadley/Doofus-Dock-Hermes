@@ -1,27 +1,17 @@
 {
   "schema_version": 1,
-  "baseline_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
-  "candidate_revision": "41413a9992e9b3b049510f6970164a9e91710d00",
-  "baseline_projection_sha256": "7aae3b8b6e5145efc8b105222c278588ed1b28cad2f3bb4556b12b8c06bc9a56",
+  "baseline_revision": "41413a9992e9b3b049510f6970164a9e91710d00",
+  "candidate_revision": "6d37c514e59ed1ade7776dd5157db24f0ed6751f",
+  "baseline_projection_sha256": "ed30197639eeb7c90e2a0aae646c155cf423ae55fac48bbb35c1f11d8aa85edd",
   "candidate_projection_sha256": "ed30197639eeb7c90e2a0aae646c155cf423ae55fac48bbb35c1f11d8aa85edd",
-  "changed": true,
+  "changed": false,
   "nodes": {
-    "added": [
-      "ucm_capability:6170706c69636174696f6e2e6e756d657269635f6d6f64756c6174696f6e"
-    ],
+    "added": [],
     "removed": [],
-    "changed": [
-      "ucm_library:v1"
-    ]
+    "changed": []
   },
   "edges": {
-    "added": [
-      {
-        "source": "ucm_library:v1",
-        "target": "ucm_capability:6170706c69636174696f6e2e6e756d657269635f6d6f64756c6174696f6e",
-        "type": "contains_capability"
-      }
-    ],
+    "added": [],
     "removed": [],
     "changed": []
   }

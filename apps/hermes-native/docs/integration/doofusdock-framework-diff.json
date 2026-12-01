@@ -1,31 +1,21 @@
 {
   "schema_version": 1,
-  "from_revision": "0fc448a3d84bbf52a0f772edeb8a4a0ad78100da",
+  "from_revision": "working-tree-2026-12-01",
   "to_revision": "working-tree-2026-12-01",
-  "from_manifest_sha256": "4eafb7613d65f62b8666efb257c7440ac9100c11db4593d81a2694130a6b527f",
+  "from_manifest_sha256": "ea048183daeb5591b17574bbd7fbb66094691a7603f1a89d341cd56e3a27884c",
   "to_manifest_sha256": "ea048183daeb5591b17574bbd7fbb66094691a7603f1a89d341cd56e3a27884c",
-  "added_capabilities": [
-    "application.numeric_modulation"
-  ],
+  "added_capabilities": [],
   "modified_capabilities": [],
   "removed_or_deprecated_capabilities": [],
   "public_api_changes": [
-    "86d29ea feat(core): add prepared real-time automation evaluator"
+    "28ba1a3 feat(presentation): add visualization grammar"
   ],
   "behavioral_changes": [
-    "41413a9 docs: record visualization audit publication",
-    "907bd95 docs: audit visualization chart coverage",
-    "ef86616 docs: record concurrent backlog integration",
-    "350df79 docs(backlog): add desktop and specialist components; defer 2D games to last",
-    "4708e71 docs(backlog): add comprehensive visualization grammar and chart coverage",
-    "e54b659 docs: record Issue #4 backlog push",
-    "b4ddb18 feat: advance Issue #4 compiler and automation backlog"
+    "6d37c51 docs: record visualization grammar publication"
   ],
   "bug_fixes": [],
   "performance_improvements": [],
-  "schema_changes": [
-    "A2UI v1.0 catalog changed: 713af4919738 -> 954c7c727491"
-  ],
+  "schema_changes": [],
   "new_migration_requirements": [],
   "new_dependencies": [],
   "affected_consumers": [
@@ -35,9 +25,7 @@
       "affected_required": [],
       "affected_optional": [],
       "breaking_impact": false,
-      "recommended_actions": [
-        "Optional new capabilities available; review manifest before adopting."
-      ]
+      "recommended_actions": []
     },
     {
       "consumer_id": "doofusimage",
@@ -45,15 +33,10 @@
       "affected_required": [],
       "affected_optional": [],
       "breaking_impact": false,
-      "recommended_actions": [
-        "Optional new capabilities available; review manifest before adopting."
-      ]
+      "recommended_actions": []
     }
   ],
-  "recommended_integration_actions": [
-    "Review 1 newly exposed framework capabilities in docs/ecosystem/framework-capability-manifest.json.",
-    "Verify downstream persisted stores and lockfiles against schema changes."
-  ],
+  "recommended_integration_actions": [],
   "has_breaking_changes": false,
-  "change_manifest_sha256": "8fbc9bccf9dc12bb4d794fe837e2811dbc52d6e7a51301a8d9ab35cf35bb610f"
+  "change_manifest_sha256": "a225d1749c635dff19c26a32aea49e30bcbcfd648120cab3f3fbdf60072151f2"
 }

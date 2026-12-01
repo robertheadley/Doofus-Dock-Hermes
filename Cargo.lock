@@ -1213,7 +1213,7 @@ dependencies = [
 [[package]]
 name = "doofusdock-host-egui"
 version = "0.2.0"
-source = "git+https://github.com/robertheadley/doofusdock?rev=41413a9992e9b3b049510f6970164a9e91710d00#41413a9992e9b3b049510f6970164a9e91710d00"
+source = "git+https://github.com/robertheadley/doofusdock?rev=6d37c514e59ed1ade7776dd5157db24f0ed6751f#6d37c514e59ed1ade7776dd5157db24f0ed6751f"
 dependencies = [
  "doofusdock-core",
  "egui",

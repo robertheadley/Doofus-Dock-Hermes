@@ -232,20 +232,20 @@
       ]
     }
   ],
-  "consumed_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
+  "consumed_revision": "41413a9992e9b3b049510f6970164a9e91710d00",
   "lockfiles": {
     "Cargo.lock": {
       "has_git_source": true,
       "matches_pin": true,
       "source_revisions": [
-        "7db517938841b55216a5f4fab669d21667cf7c48"
+        "41413a9992e9b3b049510f6970164a9e91710d00"
       ]
     },
     "apps/hermes-native-rev1/Cargo.lock": {
       "has_git_source": true,
       "matches_pin": true,
       "source_revisions": [
-        "7db517938841b55216a5f4fab669d21667cf7c48"
+        "41413a9992e9b3b049510f6970164a9e91710d00"
       ]
     },
     "apps/hermes-native/vendor/doofus-ucm/Cargo.lock": {
@@ -270,9 +270,9 @@
     }
   },
   "manifest_pins": {
-    "Cargo.toml": "7db517938841b55216a5f4fab669d21667cf7c48",
-    "apps/hermes-native-rev1/Cargo.toml": "7db517938841b55216a5f4fab669d21667cf7c48",
-    "apps/hermes-native/Cargo.toml": "7db517938841b55216a5f4fab669d21667cf7c48"
+    "Cargo.toml": "41413a9992e9b3b049510f6970164a9e91710d00",
+    "apps/hermes-native-rev1/Cargo.toml": "41413a9992e9b3b049510f6970164a9e91710d00",
+    "apps/hermes-native/Cargo.toml": "41413a9992e9b3b049510f6970164a9e91710d00"
   },
   "schema_version": 1,
   "source_changes": {
@@ -282,179 +282,15 @@
         "status": "M"
       },
       {
-        "path": "applications/doofus-mp3/app-manifest.json",
-        "status": "M"
-      },
-      {
-        "path": "applications/doofus-mp3/compilation/application-ir.json",
-        "status": "M"
-      },
-      {
-        "path": "applications/doofus-mp3/compilation/layout-ir.json",
-        "status": "M"
-      },
-      {
-        "path": "applications/doofus-mp3/compilation/semantic-spec.json",
-        "status": "M"
-      },
-      {
-        "path": "applications/doofus-mp3/evidence/functional-verification.json",
-        "status": "A"
-      },
-      {
-        "path": "applications/doofus-mp3/evidence/provenance.json",
-        "status": "M"
-      },
-      {
-        "path": "applications/doofus-mp3/evidence/reference-profile.json",
-        "status": "A"
-      },
-      {
-        "path": "applications/doofus-mp3/evidence/runtime-doofus-mp3.png",
-        "status": "M"
-      },
-      {
-        "path": "applications/doofus-mp3/evidence/visual-comparison.png",
-        "status": "A"
-      },
-      {
-        "path": "applications/doofus-mp3/evidence/visual-fidelity-report.json",
-        "status": "A"
-      },
-      {
-        "path": "applications/doofus-mp3/spec/compiler-ir.json",
-        "status": "M"
-      },
-      {
-        "path": "applications/doofus-mp3/spec/reference.png",
-        "status": "A"
-      },
-      {
-        "path": "crates/doofus-assets/src/lib.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofus-assets/src/reference_extract.rs",
-        "status": "A"
-      },
-      {
-        "path": "crates/doofus-assets/src/visual_compare.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofus-theme-compiler/src/candidates.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofus-theme-compiler/src/main.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofus-theme-compiler/src/screenshot_compiler.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofus-theme-compiler/tests/screenshot_ir_compiler.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-bench/examples/numeric_automation_evaluator_bench.rs",
-        "status": "A"
-      },
-      {
-        "path": "crates/doofusdock-bench/examples/realtime_stream_bench.rs",
-        "status": "A"
-      },
-      {
-        "path": "crates/doofusdock-core/examples/brightness_automation.rs",
-        "status": "A"
-      },
-      {
-        "path": "crates/doofusdock-core/src/app_package.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-core/src/app_runtime.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-core/src/application_ir.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-core/src/application_state_history.rs",
-        "status": "A"
-      },
-      {
-        "path": "crates/doofusdock-core/src/application_stream.rs",
-        "status": "A"
-      },
-      {
-        "path": "crates/doofusdock-core/src/curve.rs",
-        "status": "A"
-      },
-      {
-        "path": "crates/doofusdock-core/src/data_flow_contracts.rs",
-        "status": "A"
-      },
-      {
-        "path": "crates/doofusdock-core/src/lib.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-core/src/numeric_automation.rs",
-        "status": "A"
-      },
-      {
-        "path": "crates/doofusdock-core/src/numeric_control_gesture.rs",
-        "status": "A"
-      },
-      {
-        "path": "crates/doofusdock-core/src/realtime_stream.rs",
-        "status": "A"
-      },
-      {
-        "path": "crates/doofusdock-core/src/screenshot_ir.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-core/src/ucm_discovery.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-demo/src/app_host/ir_renderer.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-demo/src/automation_editor_demo.rs",
-        "status": "A"
-      },
-      {
-        "path": "crates/doofusdock-demo/src/lib.rs",
-        "status": "M"
-      },
-      {
         "path": "crates/doofusdock-presentation/src/lib.rs",
         "status": "M"
       },
       {
-        "path": "crates/doofusdock-presentation/src/selection.rs",
+        "path": "crates/doofusdock-presentation/src/visualization.rs",
         "status": "A"
       },
       {
-        "path": "crates/doofusdock-presentation/src/timeline.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-presentation/tests/timeline_contract.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-render-egui/src/automation_editor.rs",
-        "status": "A"
-      },
-      {
-        "path": "crates/doofusdock-render-egui/src/lib.rs",
+        "path": "docs/API_SDK.md",
         "status": "M"
       },
       {
@@ -466,10 +302,6 @@
         "status": "M"
       },
       {
-        "path": "docs/BENCHMARKS.md",
-        "status": "M"
-      },
-      {
         "path": "docs/CHANGELOG.agent.md",
         "status": "M"
       },
@@ -478,1239 +310,155 @@
         "status": "M"
       },
       {
-        "path": "docs/VISUAL_RECONSTRUCTION_HANDOFF.md",
+        "path": "docs/visualization/GRAMMAR.md",
         "status": "A"
-      },
-      {
-        "path": "docs/ecosystem/README.md",
-        "status": "M"
-      },
-      {
-        "path": "docs/ecosystem/framework-capability-manifest.json",
-        "status": "M"
-      },
-      {
-        "path": "docs/framework-evidence/application-state-history-2026-12-01.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/application-stream-backpressure-2026-12-01.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/command-execution-domains-2026-12-01.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/github-issue-4-dedup-audit-2026-11-30.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/numeric-automation-callback-safe-2026-12-01.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/numeric-automation-evaluator-2026-12-01.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/numeric-control-bindings-2026-11-30.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/numeric-control-gestures-2026-12-01.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/realtime-spsc-stream-2026-11-30.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/runtime-typed-dataflow-2026-12-01.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/scene-selection-marquee-2026-12-01.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/stream-clock-timeline-integration-2026-11-30.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/stream-clock-timeline-integration-2026-12-01.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/transformed-scene-selection-2026-12-01.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/typed-dataflow-port-contracts-2026-12-01.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/visualization-coverage-audit-2026-12-01.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/visualization/coverage-matrix.csv",
-        "status": "A"
-      },
-      {
-        "path": "docs/visualization/coverage-matrix.json",
-        "status": "A"
-      },
-      {
-        "path": "themes/doofusdock-doofus-mp3/compilation/strategy-decisions.json",
-        "status": "M"
-      },
-      {
-        "path": "themes/doofusdock-doofus-mp3/compilation/theme-ir.json",
-        "status": "M"
-      },
-      {
-        "path": "themes/doofusdock-doofus-mp3/evidence/provenance.json",
-        "status": "M"
-      },
-      {
-        "path": "themes/doofusdock-doofus-mp3/shaders/manifests/brushed-metal.json",
-        "status": "A"
-      },
-      {
-        "path": "themes/doofusdock-doofus-mp3/shaders/sources/brushed-metal.wgsl",
-        "status": "A"
-      },
-      {
-        "path": "themes/doofusdock-doofus-mp3/theme.json",
-        "status": "M"
-      },
-      {
-        "path": "themes/doofusdock-doofus-mp3/theme.style.css",
-        "status": "M"
       }
     ],
     "public_declarations": [
       {
         "change": "added",
-        "declaration": "pub mod reference_extract;",
-        "path": "crates/doofus-assets/src/lib.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub use reference_extract::*;",
-        "path": "crates/doofus-assets/src/lib.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct ReferenceVisualProfile {",
-        "path": "crates/doofus-assets/src/reference_extract.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn analyze_reference_rgba(",
-        "path": "crates/doofus-assets/src/reference_extract.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn extract_reference_visual_profile(",
-        "path": "crates/doofus-assets/src/reference_extract.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct FullAppVisualFidelityReport {",
-        "path": "crates/doofus-assets/src/visual_compare.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn ciede2000_delta_e(rgb_a: [u8; 3], rgb_b: [u8; 3]) -> f64 {",
-        "path": "crates/doofus-assets/src/visual_compare.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn ciede2000_color_accuracy(reference: &RgbaImage, rendered: &RgbaImage) -> f64 {",
-        "path": "crates/doofus-assets/src/visual_compare.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn chamfer_edge_alignment(reference: &RgbaImage, rendered: &RgbaImage) -> f64 {",
-        "path": "crates/doofus-assets/src/visual_compare.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn evaluate_full_app_visual_fidelity(",
-        "path": "crates/doofus-assets/src/visual_compare.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn enrich_screenshot_ir_from_reference(",
-        "path": "crates/doofus-theme-compiler/src/screenshot_compiler.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn compile_application_from_screenshot_ir_with_options(",
-        "path": "crates/doofus-theme-compiler/src/screenshot_compiler.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const NUMERIC_CONTROL_MAPPINGS_PATH: &str = \"compilation/numeric-control-mappings.json\";",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const DATA_FLOW_BUFFER_POLICIES_PATH: &str = \"compilation/data-flow-buffer-policies.json\";",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const DATA_FLOW_PORT_CONTRACTS_PATH: &str = \"compilation/data-flow-port-contracts.json\";",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const COMMAND_EXECUTION_POLICIES_PATH: &str = \"compilation/command-execution-policies.json\";",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const NUMERIC_AUTOMATION_LANES_PATH: &str = \"compilation/numeric-automation-lanes.json\";",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const NUMERIC_AUTOMATION_LANES_SCHEMA_VERSION: u32 = 1;",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const NUMERIC_CONTROL_AUTHORIZATIONS_PATH: &str =",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const NUMERIC_CONTROL_AUTHORIZATIONS_SCHEMA_VERSION: u32 = 1;",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const NUMERIC_MODULATION_OVERLAYS_PATH: &str = \"compilation/numeric-modulation-overlays.json\";",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const NUMERIC_MODULATION_OVERLAYS_SCHEMA_VERSION: u32 = 1;",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct NumericAutomationLanesFile {",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct NumericControlAuthorizationsFile {",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct NumericModulationOverlaysFile {",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct ApplicationRuntimeSidecars {",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn write_application_package_dir_with_numeric_mappings(",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn write_application_package_dir_with_runtime_sidecars(",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn write_application_package_dir_with_automation_lanes(",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn load_application_package_with_automation_lanes(",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn save_application_package_automation_lanes(",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn load_application_package_numeric_control_authorizations(",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn save_application_package_numeric_control_authorizations(",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn load_application_package_numeric_modulation_overlays(",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn save_application_package_numeric_modulation_overlays(",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn load_application_package_with_runtime_sidecars(",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn load_application_package_with_numeric_mappings(",
-        "path": "crates/doofusdock-core/src/app_package.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn apply_numeric_automation(",
-        "path": "crates/doofusdock-core/src/app_runtime.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn apply_authorized_numeric_automation(",
-        "path": "crates/doofusdock-core/src/app_runtime.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn apply_authorized_numeric_modulation(",
-        "path": "crates/doofusdock-core/src/app_runtime.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn apply_normalized_control_value(",
-        "path": "crates/doofusdock-core/src/app_runtime.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn adjust_normalized_control_value(",
-        "path": "crates/doofusdock-core/src/app_runtime.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn dispatch_command_in_domain(",
-        "path": "crates/doofusdock-core/src/app_runtime.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum CommandExecutionDomain {",
-        "path": "crates/doofusdock-core/src/application_ir.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct CommandExecutionPolicySpec {",
-        "path": "crates/doofusdock-core/src/application_ir.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum NumericMappingCurve {",
-        "path": "crates/doofusdock-core/src/application_ir.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct NumericValueMappingSpec {",
-        "path": "crates/doofusdock-core/src/application_ir.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct NumericControlMappingSpec {",
-        "path": "crates/doofusdock-core/src/application_ir.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn validate(&self) -> Result<(), String> {",
-        "path": "crates/doofusdock-core/src/application_ir.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn normalized_to_value(&self, normalized: f64) -> Result<f64, String> {",
-        "path": "crates/doofusdock-core/src/application_ir.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn value_to_normalized(&self, value: f64) -> Result<f64, String> {",
-        "path": "crates/doofusdock-core/src/application_ir.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn adjust_normalized(",
-        "path": "crates/doofusdock-core/src/application_ir.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn validate_numeric_control_mappings(",
-        "path": "crates/doofusdock-core/src/application_ir.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn validate_numeric_control_authorizations(",
-        "path": "crates/doofusdock-core/src/application_ir.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn validate_command_execution_policies(",
-        "path": "crates/doofusdock-core/src/application_ir.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const MAX_APPLICATION_STATE_HISTORY: usize = 256;",
-        "path": "crates/doofusdock-core/src/application_state_history.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const MAX_APPLICATION_STATE_TRANSACTION_FIELDS: usize = 4096;",
-        "path": "crates/doofusdock-core/src/application_state_history.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const MAX_APPLICATION_STATE_TRANSACTION_BYTES: usize = 262_144;",
-        "path": "crates/doofusdock-core/src/application_state_history.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct ApplicationStateFieldUpdate {",
-        "path": "crates/doofusdock-core/src/application_state_history.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct ApplicationStateHistory {",
-        "path": "crates/doofusdock-core/src/application_state_history.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn new(capacity: usize) -> Result<Self, String> {",
-        "path": "crates/doofusdock-core/src/application_state_history.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn undo_depth(&self) -> usize {",
-        "path": "crates/doofusdock-core/src/application_state_history.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn redo_depth(&self) -> usize {",
-        "path": "crates/doofusdock-core/src/application_state_history.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn execute(",
-        "path": "crates/doofusdock-core/src/application_state_history.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn undo(",
-        "path": "crates/doofusdock-core/src/application_state_history.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn redo(",
-        "path": "crates/doofusdock-core/src/application_state_history.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const MAX_APPLICATION_STREAM_CAPACITY: usize = 1_048_576;",
-        "path": "crates/doofusdock-core/src/application_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum DataFlowOverflowPolicy {",
-        "path": "crates/doofusdock-core/src/application_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct DataFlowBufferPolicy {",
-        "path": "crates/doofusdock-core/src/application_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum DataFlowPushOutcome {",
-        "path": "crates/doofusdock-core/src/application_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum DataFlowPushError {",
-        "path": "crates/doofusdock-core/src/application_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct DataFlowQueueStatus {",
-        "path": "crates/doofusdock-core/src/application_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct ApplicationDataFlowStreams {",
-        "path": "crates/doofusdock-core/src/application_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn from_ir(ir: &ApplicationIr, policies: &[DataFlowBufferPolicy]) -> Result<Self, String> {",
-        "path": "crates/doofusdock-core/src/application_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn push(",
-        "path": "crates/doofusdock-core/src/application_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn pop(",
-        "path": "crates/doofusdock-core/src/application_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn snapshot(&self) -> Vec<DataFlowQueueStatus> {",
-        "path": "crates/doofusdock-core/src/application_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn validate_cubic_bezier_controls(x1: f64, y1: f64, x2: f64, y2: f64) -> Result<(), String> {",
-        "path": "crates/doofusdock-core/src/curve.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn sample_smoothstep(t: f64) -> f64 {",
-        "path": "crates/doofusdock-core/src/curve.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn validate_cubic_hermite_tangents(",
-        "path": "crates/doofusdock-core/src/curve.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn sample_cubic_hermite(",
-        "path": "crates/doofusdock-core/src/curve.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn sample_cubic_bezier(t: f64, x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {",
-        "path": "crates/doofusdock-core/src/curve.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const DATA_FLOW_PORT_CONTRACTS_SCHEMA_VERSION: u32 = 1;",
-        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum DataFlowPortDirection {",
-        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct DataFlowPortContract {",
-        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub(crate) struct DataFlowPortContractsFile {",
-        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn validate_data_flow_port_contracts(",
-        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub mod application_state_history;",
-        "path": "crates/doofusdock-core/src/lib.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub mod application_stream;",
-        "path": "crates/doofusdock-core/src/lib.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub mod curve;",
-        "path": "crates/doofusdock-core/src/lib.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub mod data_flow_contracts;",
-        "path": "crates/doofusdock-core/src/lib.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub mod numeric_automation;",
-        "path": "crates/doofusdock-core/src/lib.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub mod numeric_control_gesture;",
-        "path": "crates/doofusdock-core/src/lib.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub mod realtime_stream;",
-        "path": "crates/doofusdock-core/src/lib.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub use application_state_history::*;",
-        "path": "crates/doofusdock-core/src/lib.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub use application_stream::*;",
-        "path": "crates/doofusdock-core/src/lib.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub use curve::*;",
-        "path": "crates/doofusdock-core/src/lib.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub use data_flow_contracts::*;",
-        "path": "crates/doofusdock-core/src/lib.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub use numeric_automation::*;",
-        "path": "crates/doofusdock-core/src/lib.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub use numeric_control_gesture::*;",
-        "path": "crates/doofusdock-core/src/lib.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub use realtime_stream::*;",
-        "path": "crates/doofusdock-core/src/lib.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const MAX_NUMERIC_AUTOMATION_KEYFRAMES: usize = 65_536;",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const MAX_NUMERIC_AUTOMATION_HISTORY_ENTRIES: usize = 256;",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const MAX_NUMERIC_AUTOMATION_HISTORY_BYTES: usize = 1_048_576;",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const MAX_NUMERIC_MODULATION_OVERLAYS: usize = 1_024;",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const MAX_NUMERIC_MODULATION_FREQUENCY_HZ: f64 = 20_000.0;",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct NumericControlAuthorizationSpec {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum NumericModulationWaveform {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct NumericModulationPoint {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum NumericModulationSource {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct NumericModulationOverlay {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn validate(&self) -> Result<(), String> {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn evaluate_offset(&self, clock: StreamClock) -> Result<f64, String> {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum AutomationInterpolation {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn cubic_bezier(x1: f64, y1: f64, x2: f64, y2: f64) -> Result<Self, String> {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn cubic_hermite(tangent_start: f64, tangent_end: f64) -> Result<Self, String> {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn cubic_bezier_controls(self) -> Option<(f64, f64, f64, f64)> {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn cubic_hermite_tangents(self) -> Option<(f64, f64)> {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct NumericAutomationKeyframe {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct NumericAutomationLane {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn new(",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn validate(&self) -> Result<(), String> {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn evaluate_normalized(&self, clock: StreamClock) -> Result<f64, String> {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn evaluate_value(",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn upsert_keyframe(&mut self, keyframe: NumericAutomationKeyframe) -> Result<(), String> {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn move_keyframe(",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn remove_keyframe(",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct NumericAutomationEditor {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn new(lane: NumericAutomationLane, capacity: usize) -> Result<Self, String> {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn lane(&self) -> &NumericAutomationLane {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn undo_depth(&self) -> usize {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn redo_depth(&self) -> usize {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn history_bytes(&self) -> usize {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn upsert_keyframe(&mut self, keyframe: NumericAutomationKeyframe) -> Result<bool, String> {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn move_keyframe(",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn remove_keyframe(",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn undo(&mut self) -> Result<bool, String> {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn redo(&mut self) -> Result<bool, String> {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct NumericAutomationGestureSession {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn begin(",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn source_clock(&self) -> StreamClock {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn preview_clock(&self) -> StreamClock {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn preview_value(&self) -> f64 {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn preview_lane(&self) -> &NumericAutomationLane {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn set_preview(&mut self, clock: StreamClock, normalized_value: f64) -> Result<(), String> {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn commit(self, editor: &mut NumericAutomationEditor) -> Result<bool, String> {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn cancel(self) {}",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn evaluate_automation_state_updates(",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn evaluate_automation_with_modulation_state_updates(",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct PreparedNumericAutomationValue {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum PreparedNumericAutomationError {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct PreparedNumericAutomationEvaluator {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn compile(",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn len(&self) -> usize {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn is_empty(&self) -> bool {",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn sample_into(",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn validate_numeric_modulation_overlays(",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct NumericControlGestureSession {",
-        "path": "crates/doofusdock-core/src/numeric_control_gesture.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn begin(",
-        "path": "crates/doofusdock-core/src/numeric_control_gesture.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn initial_normalized(&self) -> f64 {",
-        "path": "crates/doofusdock-core/src/numeric_control_gesture.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn preview_normalized(&self) -> f64 {",
-        "path": "crates/doofusdock-core/src/numeric_control_gesture.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn set_normalized(&mut self, normalized: f64) -> Result<f64, RuntimeError> {",
-        "path": "crates/doofusdock-core/src/numeric_control_gesture.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn adjust_normalized(",
-        "path": "crates/doofusdock-core/src/numeric_control_gesture.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn preview_value(&self) -> Result<StateValue, RuntimeError> {",
-        "path": "crates/doofusdock-core/src/numeric_control_gesture.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn commit(",
-        "path": "crates/doofusdock-core/src/numeric_control_gesture.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn cancel(self) {}",
-        "path": "crates/doofusdock-core/src/numeric_control_gesture.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum StreamClock {",
-        "path": "crates/doofusdock-core/src/realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn validate(self) -> Result<(), String> {",
-        "path": "crates/doofusdock-core/src/realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn elapsed_seconds(self) -> Result<f64, String> {",
-        "path": "crates/doofusdock-core/src/realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct TimestampedStreamValue<T> {",
-        "path": "crates/doofusdock-core/src/realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct SpscProducer<T, const N: usize> {",
-        "path": "crates/doofusdock-core/src/realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct SpscConsumer<T, const N: usize> {",
-        "path": "crates/doofusdock-core/src/realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum StreamPushError<T> {",
-        "path": "crates/doofusdock-core/src/realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn bounded_spsc<T: Send, const N: usize>()",
-        "path": "crates/doofusdock-core/src/realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn try_push(&mut self, value: T) -> Result<(), StreamPushError<T>> {",
-        "path": "crates/doofusdock-core/src/realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn remaining_capacity(&self) -> usize {",
-        "path": "crates/doofusdock-core/src/realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn try_pop(&mut self) -> Option<T> {",
-        "path": "crates/doofusdock-core/src/realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn is_disconnected(&self) -> bool {",
-        "path": "crates/doofusdock-core/src/realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn snapshot(&self) -> Vec<T>",
-        "path": "crates/doofusdock-core/src/realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum CompilerQualityMode {",
-        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct ReferenceBoundsPx {",
-        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub(super) fn open(ctx: &egui::Context) {",
-        "path": "crates/doofusdock-demo/src/automation_editor_demo.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub(super) fn show(ctx: &egui::Context) {",
-        "path": "crates/doofusdock-demo/src/automation_editor_demo.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub use selection::*;",
+        "declaration": "pub use visualization::*;",
         "path": "crates/doofusdock-presentation/src/lib.rs"
       },
       {
         "change": "added",
-        "declaration": "pub enum SelectionOperation {",
-        "path": "crates/doofusdock-presentation/src/selection.rs"
+        "declaration": "pub const VISUALIZATION_SPEC_VERSION: u32 = 1;",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
       },
       {
         "change": "added",
-        "declaration": "pub enum MarqueeMatch {",
-        "path": "crates/doofusdock-presentation/src/selection.rs"
+        "declaration": "pub const MAX_VISUALIZATION_FIELDS: usize = 256;",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
       },
       {
         "change": "added",
-        "declaration": "pub struct SceneMarqueeRequest {",
-        "path": "crates/doofusdock-presentation/src/selection.rs"
+        "declaration": "pub const MAX_VISUALIZATION_LAYERS: usize = 64;",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
       },
       {
         "change": "added",
-        "declaration": "pub struct SceneSelectionUpdate<K> {",
-        "path": "crates/doofusdock-presentation/src/selection.rs"
+        "declaration": "pub const MAX_LAYER_ENCODINGS: usize = 16;",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
       },
       {
         "change": "added",
-        "declaration": "pub struct SceneSelectionModel<K> {",
-        "path": "crates/doofusdock-presentation/src/selection.rs"
+        "declaration": "pub const MAX_VISUALIZATION_TRANSFORMS: usize = 32;",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn selected(&self) -> &BTreeSet<K> {",
-        "path": "crates/doofusdock-presentation/src/selection.rs"
+        "declaration": "pub const MAX_VISUALIZATION_ROWS: u64 = 10_000_000;",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn selected_for_revision(&self, revision: u64) -> Option<&BTreeSet<K>> {",
-        "path": "crates/doofusdock-presentation/src/selection.rs"
+        "declaration": "pub struct VisualizationSpec {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn apply_at(",
-        "path": "crates/doofusdock-presentation/src/selection.rs"
+        "declaration": "pub struct VisualizationDataSource {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn apply_hit(",
-        "path": "crates/doofusdock-presentation/src/selection.rs"
+        "declaration": "pub struct VisualizationField {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn apply_marquee(",
-        "path": "crates/doofusdock-presentation/src/selection.rs"
+        "declaration": "pub enum VisualizationValueType {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn clear_for_revision(&mut self, revision: u64) -> SceneSelectionUpdate<K> {",
-        "path": "crates/doofusdock-presentation/src/selection.rs"
+        "declaration": "pub enum VisualizationCoordinates {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn invalidate(&mut self) {",
-        "path": "crates/doofusdock-presentation/src/selection.rs"
+        "declaration": "pub enum GeographicProjection {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn evaluate_at_stream_clock(&self, clock: StreamClock) -> Result<TimelineState, String> {",
-        "path": "crates/doofusdock-presentation/src/timeline.rs"
+        "declaration": "pub struct VisualizationLayer {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
       },
       {
         "change": "added",
-        "declaration": "pub struct AutomationLaneEditorState {",
-        "path": "crates/doofusdock-render-egui/src/automation_editor.rs"
+        "declaration": "pub enum VisualizationMark {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn selected_clock(&self) -> Option<StreamClock> {",
-        "path": "crates/doofusdock-render-egui/src/automation_editor.rs"
+        "declaration": "pub struct VisualizationEncoding {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn is_dragging(&self) -> bool {",
-        "path": "crates/doofusdock-render-egui/src/automation_editor.rs"
+        "declaration": "pub enum VisualizationChannel {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn last_error(&self) -> Option<&str> {",
-        "path": "crates/doofusdock-render-egui/src/automation_editor.rs"
+        "declaration": "pub enum VisualizationScale {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn cancel(&mut self) {",
-        "path": "crates/doofusdock-render-egui/src/automation_editor.rs"
+        "declaration": "pub enum VisualizationTransform {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
       },
       {
         "change": "added",
-        "declaration": "pub struct AutomationLaneEditorResponse {",
-        "path": "crates/doofusdock-render-egui/src/automation_editor.rs"
+        "declaration": "pub enum AggregateOperation {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn automation_lane_editor(",
-        "path": "crates/doofusdock-render-egui/src/automation_editor.rs"
+        "declaration": "pub enum VisualizationInteraction {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
       },
       {
         "change": "added",
-        "declaration": "pub mod automation_editor;",
-        "path": "crates/doofusdock-render-egui/src/lib.rs"
+        "declaration": "pub struct VisualizationAccessibility {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct VisualizationProvenance {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn validate(&self) -> Result<(), String> {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
       }
     ],
     "review_categories": {
       "other": [
         "README.md",
-        "applications/doofus-mp3/app-manifest.json",
-        "applications/doofus-mp3/compilation/application-ir.json",
-        "applications/doofus-mp3/compilation/layout-ir.json",
-        "applications/doofus-mp3/compilation/semantic-spec.json",
-        "applications/doofus-mp3/evidence/functional-verification.json",
-        "applications/doofus-mp3/evidence/provenance.json",
-        "applications/doofus-mp3/evidence/reference-profile.json",
-        "applications/doofus-mp3/evidence/runtime-doofus-mp3.png",
-        "applications/doofus-mp3/evidence/visual-comparison.png",
-        "applications/doofus-mp3/evidence/visual-fidelity-report.json",
-        "applications/doofus-mp3/spec/compiler-ir.json",
-        "applications/doofus-mp3/spec/reference.png",
-        "crates/doofusdock-bench/examples/numeric_automation_evaluator_bench.rs",
-        "crates/doofusdock-bench/examples/realtime_stream_bench.rs",
-        "crates/doofusdock-core/examples/brightness_automation.rs",
-        "crates/doofusdock-presentation/tests/timeline_contract.rs",
+        "docs/API_SDK.md",
         "docs/ARCHITECTURE.md",
         "docs/BACKLOG.md",
-        "docs/BENCHMARKS.md",
         "docs/CHANGELOG.agent.md",
         "docs/EXECUTION_LOGS.md",
-        "docs/VISUAL_RECONSTRUCTION_HANDOFF.md",
-        "docs/ecosystem/README.md",
-        "docs/framework-evidence/application-state-history-2026-12-01.md",
-        "docs/framework-evidence/application-stream-backpressure-2026-12-01.md",
-        "docs/framework-evidence/command-execution-domains-2026-12-01.md",
-        "docs/framework-evidence/github-issue-4-dedup-audit-2026-11-30.md",
-        "docs/framework-evidence/numeric-automation-callback-safe-2026-12-01.md",
-        "docs/framework-evidence/numeric-automation-evaluator-2026-12-01.md",
-        "docs/framework-evidence/numeric-control-bindings-2026-11-30.md",
-        "docs/framework-evidence/numeric-control-gestures-2026-12-01.md",
-        "docs/framework-evidence/realtime-spsc-stream-2026-11-30.md",
-        "docs/framework-evidence/runtime-typed-dataflow-2026-12-01.md",
-        "docs/framework-evidence/scene-selection-marquee-2026-12-01.md",
-        "docs/framework-evidence/stream-clock-timeline-integration-2026-11-30.md",
-        "docs/framework-evidence/stream-clock-timeline-integration-2026-12-01.md",
-        "docs/framework-evidence/transformed-scene-selection-2026-12-01.md",
-        "docs/framework-evidence/typed-dataflow-port-contracts-2026-12-01.md",
-        "docs/framework-evidence/visualization-coverage-audit-2026-12-01.md",
-        "docs/visualization/coverage-matrix.csv",
-        "docs/visualization/coverage-matrix.json"
+        "docs/visualization/GRAMMAR.md"
       ],
       "persistence_and_migrations": [],
       "public_interfaces": [
-        "crates/doofus-assets/src/lib.rs",
-        "crates/doofus-assets/src/reference_extract.rs",
-        "crates/doofus-assets/src/visual_compare.rs",
-        "crates/doofus-theme-compiler/src/candidates.rs",
-        "crates/doofus-theme-compiler/src/main.rs",
-        "crates/doofus-theme-compiler/src/screenshot_compiler.rs",
-        "crates/doofusdock-core/src/app_package.rs",
-        "crates/doofusdock-core/src/app_runtime.rs",
-        "crates/doofusdock-core/src/application_ir.rs",
-        "crates/doofusdock-core/src/application_state_history.rs",
-        "crates/doofusdock-core/src/application_stream.rs",
-        "crates/doofusdock-core/src/curve.rs",
-        "crates/doofusdock-core/src/data_flow_contracts.rs",
-        "crates/doofusdock-core/src/lib.rs",
-        "crates/doofusdock-core/src/numeric_automation.rs",
-        "crates/doofusdock-core/src/numeric_control_gesture.rs",
-        "crates/doofusdock-core/src/realtime_stream.rs",
-        "crates/doofusdock-core/src/screenshot_ir.rs",
-        "crates/doofusdock-core/src/ucm_discovery.rs",
-        "crates/doofusdock-demo/src/app_host/ir_renderer.rs",
-        "crates/doofusdock-demo/src/automation_editor_demo.rs",
-        "crates/doofusdock-demo/src/lib.rs",
         "crates/doofusdock-presentation/src/lib.rs",
-        "crates/doofusdock-presentation/src/selection.rs",
-        "crates/doofusdock-presentation/src/timeline.rs",
-        "crates/doofusdock-render-egui/src/automation_editor.rs",
-        "crates/doofusdock-render-egui/src/lib.rs"
+        "crates/doofusdock-presentation/src/visualization.rs"
       ],
-      "themes_and_rendering": [
-        "crates/doofus-theme-compiler/tests/screenshot_ir_compiler.rs",
-        "themes/doofusdock-doofus-mp3/compilation/strategy-decisions.json",
-        "themes/doofusdock-doofus-mp3/compilation/theme-ir.json",
-        "themes/doofusdock-doofus-mp3/evidence/provenance.json",
-        "themes/doofusdock-doofus-mp3/shaders/manifests/brushed-metal.json",
-        "themes/doofusdock-doofus-mp3/shaders/sources/brushed-metal.wgsl",
-        "themes/doofusdock-doofus-mp3/theme.json",
-        "themes/doofusdock-doofus-mp3/theme.style.css"
-      ],
-      "ucm_catalogs_and_capabilities": [
-        "docs/ecosystem/framework-capability-manifest.json"
-      ],
+      "themes_and_rendering": [],
+      "ucm_catalogs_and_capabilities": [],
       "urne_and_debug_bridge": []
     }
   },
   "update_available": true,
   "upstream": {
-    "available_revision": "41413a9992e9b3b049510f6970164a9e91710d00",
+    "available_revision": "6d37c514e59ed1ade7776dd5157db24f0ed6751f",
     "repository": "https://github.com/robertheadley/doofusdock.git"
   },
   "vendor": {
@@ -1718,7 +466,7 @@
       "matches_pin": true,
       "mismatches": [],
       "preserved_hermes_overlays": [],
-      "source_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
+      "source_revision": "41413a9992e9b3b049510f6970164a9e91710d00",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 9,
       "vendored_file_count": 9
@@ -1729,10 +477,10 @@
       "preserved_hermes_overlays": [
         "tests/group_minimize_contract.rs"
       ],
-      "source_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
+      "source_revision": "41413a9992e9b3b049510f6970164a9e91710d00",
       "upstream_comparison": "matched_with_declared_overlays",
-      "upstream_file_count": 86,
-      "vendored_file_count": 87
+      "upstream_file_count": 94,
+      "vendored_file_count": 95
     },
     "doofusdock-presentation": {
       "matches_pin": true,
@@ -1742,19 +490,19 @@
         "src/motion_blur.rs",
         "tests/group_minimize_projection.rs"
       ],
-      "source_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
+      "source_revision": "41413a9992e9b3b049510f6970164a9e91710d00",
       "upstream_comparison": "matched_with_declared_overlays",
-      "upstream_file_count": 23,
-      "vendored_file_count": 24
+      "upstream_file_count": 24,
+      "vendored_file_count": 25
     },
     "doofusdock-render-egui": {
       "matches_pin": true,
       "mismatches": [],
       "preserved_hermes_overlays": [],
-      "source_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
+      "source_revision": "41413a9992e9b3b049510f6970164a9e91710d00",
       "upstream_comparison": "matched_with_declared_overlays",
-      "upstream_file_count": 39,
-      "vendored_file_count": 39
+      "upstream_file_count": 40,
+      "vendored_file_count": 40
     }
   }
 }
