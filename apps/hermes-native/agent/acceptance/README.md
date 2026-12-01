@@ -154,6 +154,8 @@ cargo test --locked -p hermes-native --lib --features agent-automation clarify_l
 
 `package-approval-clarification.mjs` launches the package's own `hermes-automation.exe` with `--stdio-live-gateway` and a newly created `%TEMP%\HermesNative-Approval-Acceptance-*` profile. A temporary compiled `hermes.exe` shim returns a synthetic attach receipt, and `mock-approval-gateway.py` serves a WebSocket fixture bound only to `127.0.0.1`. The runner uses accessible controls to open a synthetic session, allow a one-time tool approval, select and confirm a batch clarification answer, and verifies the original approval request ID, `clarify.lock` question/answer, receipt, and cleared UI card. Credential-like environment variables are removed from both child environments; no installed Hermes executable, profile, provider, or actual Gateway is used.
 
+Set `HERMES_TEST_PROMPT_RECOVERY=1` to extend this package acceptance with two controlled WebSocket disconnects. The fixture replays the still-open approval and clarification requests through `session.events.since`; the runner verifies that neither answer is sent automatically and that a selected clarification remains confirmable after reconnect. This is local packaged recovery evidence, not authenticated-Gateway acceptance.
+
 Build a fresh portable package into `%TEMP%\HermesNative-Package-Acceptance-*`, then run:
 
 ```powershell

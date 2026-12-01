@@ -15,6 +15,10 @@ PROFILE_ID = os.environ["HERMES_MOCK_PROFILE_ID"]
 INSTANCE_ID = "approval-fixture-instance"
 RECORD_PATH = Path(os.environ["HERMES_MOCK_RECORD_PATH"])
 APPROVAL_GATE_PATH = Path(os.environ["HERMES_MOCK_APPROVAL_GATE_PATH"])
+RECOVERY_MODE = os.environ.get("HERMES_MOCK_ENABLE_RECOVERY") == "1"
+DISCONNECT_TARGET_PATH = Path(os.environ["HERMES_MOCK_DISCONNECT_TARGET_PATH"]) if RECOVERY_MODE else None
+OPEN_REQUESTS: list[dict[str, object]] = []
+CONNECTION_COUNT = 0
 APPROVAL_WIRE_ID = "approval-fixture-wire"
 CLARIFY_WIRE_ID = "clarify-fixture-wire"
 SYNTHETIC_TICKET = "hermes-native-approval-fixture-ticket"
@@ -27,6 +31,10 @@ RECORD: dict[str, object] = {
     "ticket_offered": False,
     "methods": [],
     "session_resumed": False,
+    "connection_count": 0,
+    "disconnection_count": 0,
+    "replayed_open_request_ids": [],
+    "replay_count": 0,
     "session_owner_ready": False,
     "approval_response_error": None,
     "approval_choice": None,
@@ -69,7 +77,7 @@ def session_row() -> dict[str, object]:
     }
 
 
-def response_for(method: str, params: dict[str, object]) -> dict[str, object]:
+def response_for(method: str, params: dict[str, object], connection_index: int) -> dict[str, object]:
     if method == "client.capabilities":
         return {"accepted": True}
     if method == "runtime.describe":
@@ -86,9 +94,17 @@ def response_for(method: str, params: dict[str, object]) -> dict[str, object]:
             "messages": [],
         }
     if method == "session.events.since":
+        open_requests = list(OPEN_REQUESTS) if RECOVERY_MODE and connection_index > 1 else []
+        if RECOVERY_MODE and connection_index > 1:
+            replayed = list(RECORD.get("replayed_open_request_ids", []))
+            replayed.extend(item["id"] for item in open_requests if item["id"] not in replayed)
+            record_update(
+                replay_count=int(RECORD.get("replay_count", 0)) + 1,
+                replayed_open_request_ids=replayed,
+            )
         return {
             "events": [],
-            "open_requests": [],
+            "open_requests": open_requests,
             "latest_seq": 0,
             "replay_epoch": "approval-fixture-epoch",
             "snapshot_required": False,
@@ -107,7 +123,31 @@ async def send_server_request(websocket, request_id: str, method: str, params: d
     )
 
 
+async def receive_frames(websocket):
+    while True:
+        if RECOVERY_MODE and DISCONNECT_TARGET_PATH is not None:
+            try:
+                requested = int(DISCONNECT_TARGET_PATH.read_text(encoding="ascii").strip())
+            except (FileNotFoundError, ValueError):
+                requested = 0
+            completed = int(RECORD.get("disconnection_count", 0))
+            if requested > completed:
+                record_update(disconnection_count=requested)
+                await websocket.close(code=1012, reason="acceptance disconnect")
+                return
+        try:
+            yield await asyncio.wait_for(websocket.recv(), timeout=0.05)
+        except asyncio.TimeoutError:
+            continue
+        except websockets.ConnectionClosed:
+            return
+
+
 async def handler(websocket) -> None:
+    global CONNECTION_COUNT
+    CONNECTION_COUNT += 1
+    connection_index = CONNECTION_COUNT
+    record_update(connection_count=connection_index)
     offered = ""
     request = getattr(websocket, "request", None)
     if request is not None:
@@ -133,7 +173,7 @@ async def handler(websocket) -> None:
             separators=(",", ":"),
         )
     )
-    async for raw in websocket:
+    async for raw in receive_frames(websocket):
         frame = json.loads(raw)
         method = frame.get("method")
         if method is None:
@@ -143,14 +183,14 @@ async def handler(websocket) -> None:
                     continue
                 choice = frame.get("result", {}).get("choice")
                 record_update(approval_choice=choice)
+                OPEN_REQUESTS[:] = [item for item in OPEN_REQUESTS if item.get("id") != APPROVAL_WIRE_ID]
                 if choice != "once":
                     await websocket.close(code=1008, reason="unexpected approval choice")
                     return
-                await send_server_request(
-                    websocket,
-                    CLARIFY_WIRE_ID,
-                    "clarify",
-                    {
+                clarify_request = {
+                    "id": CLARIFY_WIRE_ID,
+                    "method": "clarify",
+                    "params": {
                         "session_id": "runtime-session",
                         "profile": PROFILE_ID,
                         "questions": [
@@ -161,7 +201,9 @@ async def handler(websocket) -> None:
                             }
                         ],
                     },
-                )
+                }
+                OPEN_REQUESTS.append(clarify_request)
+                await send_server_request(websocket, CLARIFY_WIRE_ID, "clarify", clarify_request["params"])
             continue
 
         methods = list(RECORD["methods"])
@@ -192,12 +234,13 @@ async def handler(websocket) -> None:
                 )
             )
             if RECORD["clarify_lock_acknowledged"]:
+                OPEN_REQUESTS[:] = [item for item in OPEN_REQUESTS if item.get("id") != CLARIFY_WIRE_ID]
                 COMPLETE.set()
             continue
 
         await websocket.send(
             json.dumps(
-                {"jsonrpc": "2.0", "id": wire_id, "result": response_for(method, params)},
+                {"jsonrpc": "2.0", "id": wire_id, "result": response_for(method, params, connection_index)},
                 separators=(",", ":"),
             )
         )
@@ -210,11 +253,10 @@ async def handler(websocket) -> None:
                     raise TimeoutError("UI did not confirm the active resumed session")
                 await asyncio.sleep(0.025)
             record_update(session_owner_ready=True)
-            await send_server_request(
-                websocket,
-                APPROVAL_WIRE_ID,
-                "approval",
-                {
+            approval_request = {
+                "id": APPROVAL_WIRE_ID,
+                "method": "approval",
+                "params": {
                     "session_id": "runtime-session",
                     "profile": PROFILE_ID,
                     "request_id": "approval-fixture",
@@ -222,7 +264,9 @@ async def handler(websocket) -> None:
                     "choices": ["once", "deny"],
                     "allow_permanent": False,
                 },
-            )
+            }
+            OPEN_REQUESTS.append(approval_request)
+            await send_server_request(websocket, APPROVAL_WIRE_ID, "approval", approval_request["params"])
 
 
 async def main() -> None:

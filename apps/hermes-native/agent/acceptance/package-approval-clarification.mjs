@@ -13,6 +13,7 @@ const scriptsValue = process.env.HERMES_TEST_SCRIPTS;
 assert.ok(packageValue, "Set HERMES_PACKAGE_DIR to a freshly built temp-only Hermes Native package.");
 assert.ok(scriptsValue, "Set HERMES_TEST_SCRIPTS to the pinned Hermes test-venv Scripts directory.");
 assert.equal(process.platform, "win32", "Packaged native UI acceptance requires Windows.");
+const recoveryMode = process.env.HERMES_TEST_PROMPT_RECOVERY === "1";
 
 const packageDirectory = await realpath(path.resolve(packageValue));
 const scripts = await realpath(path.resolve(scriptsValue));
@@ -61,6 +62,7 @@ const profile = path.join(runRoot, "gateway-profile");
 const shimDirectory = path.join(runRoot, "fixture-bin");
 const recordPath = path.join(runRoot, "mock-gateway-record.json");
 const approvalGatePath = path.join(runRoot, "approval-gate.ready");
+const disconnectTargetPath = path.join(runRoot, "disconnect-target.txt");
 await mkdir(profile, { recursive: false });
 await mkdir(shimDirectory, { recursive: false });
 
@@ -115,6 +117,25 @@ async function readRecord() {
   } catch {
     return null;
   }
+}
+
+async function requestDisconnect(target) {
+  const temporary = `${disconnectTargetPath}.${randomUUID()}.tmp`;
+  await writeFile(temporary, `${target}\n`, { flag: "wx" });
+  await import("node:fs/promises").then(({ rm }) => rm(disconnectTargetPath, { force: true }));
+  await rename(temporary, disconnectTargetPath);
+}
+
+async function waitForReplay(connectionCount, requestId) {
+  await waitFor(async () => {
+    const record = await readRecord();
+    return record?.connection_count >= connectionCount
+      && record?.replayed_open_request_ids?.includes(requestId);
+  }, { timeoutMs: 20_000, message: `Gateway did not replay open request ${requestId} on reconnect` });
+  return waitFor(async () => {
+    lastAppSnapshot = await page.state();
+    return lastAppSnapshot.gateway?.state === "connected" ? lastAppSnapshot : null;
+  }, { timeoutMs: 20_000, message: "Packaged UI did not reconnect to the fixture Gateway" });
 }
 
 function safeErrorMessage(error) {
@@ -207,6 +228,8 @@ fn main() {
     HERMES_MOCK_PROFILE_ID: "approval-fixture-profile",
     HERMES_MOCK_RECORD_PATH: recordPath,
     HERMES_MOCK_APPROVAL_GATE_PATH: approvalGatePath,
+    HERMES_MOCK_ENABLE_RECOVERY: recoveryMode ? "1" : "0",
+    HERMES_MOCK_DISCONNECT_TARGET_PATH: disconnectTargetPath,
   };
   serverProcess = spawn(python, [mockGateway], { cwd: repo, env: serverEnv, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
   let serverStderr = "";
@@ -312,6 +335,16 @@ fn main() {
     lastAppSnapshot = await page.state();
     return lastAppSnapshot.chat?.approval_pending_count === 1;
   }, { timeoutMs: 15_000, message: "The resumed session did not expose its approval prompt" });
+  if (recoveryMode) {
+    const beforeDrop = await readRecord();
+    assert.equal(beforeDrop.approval_choice, null, "Approval must remain unanswered before disconnect recovery.");
+    currentStage = "recover the pending approval request after Gateway disconnect";
+    await requestDisconnect(1);
+    await waitForReplay(2, "approval-fixture-wire");
+    lastAppSnapshot = await page.state();
+    assert.equal(lastAppSnapshot.chat?.approval_pending_count, 1, "Replayed approval prompt did not return to the package UI.");
+    assert.equal((await readRecord()).approval_choice, null, "Replayed approval must wait for a fresh user choice.");
+  }
   await clickNamedControl("Allow once approval approval-fixture");
   await waitFor(async () => (await readRecord())?.approval_choice === "once", {
     timeoutMs: 10_000,
@@ -324,6 +357,17 @@ fn main() {
     return lastAppSnapshot.chat?.clarify_pending_count === 1;
   }, { timeoutMs: 15_000, message: "The approval result did not expose its clarification prompt" });
   await clickNamedControl("Clarify choice Desktop for target-interface");
+  if (recoveryMode) {
+    currentStage = "recover the staged clarification after Gateway disconnect";
+    await requestDisconnect(2);
+    await waitForReplay(3, "clarify-fixture-wire");
+    lastAppSnapshot = await page.state();
+    assert.equal(lastAppSnapshot.chat?.clarify_pending_count, 1, "Replayed clarification prompt did not return to the package UI.");
+    const confirmControl = flattenTree(await page.tree()).find((node) =>
+      node.name === "Confirm and continue clarify answers clarify-fixture-wire" && node.visible && node.enabled);
+    assert.ok(confirmControl, "The staged clarification answer must remain confirmable after reconnect.");
+    assert.equal((await readRecord()).clarify_lock_acknowledged, false, "A replayed clarification must not send the staged answer automatically.");
+  }
   await clickNamedControl("Confirm and continue clarify answers clarify-fixture-wire");
   await waitFor(async () => (await readRecord())?.clarify_lock_acknowledged === true, {
     timeoutMs: 10_000,
@@ -344,6 +388,12 @@ fn main() {
   assert.equal(finalRecord.clarify_lock_question, "target-interface", "Clarification question ID mismatch.");
   assert.equal(finalRecord.clarify_lock_answer, "Desktop", "Clarification answer mismatch.");
   assert.equal(finalRecord.clarify_lock_acknowledged, true, "Clarification lock was not acknowledged.");
+  if (recoveryMode) {
+    assert.ok(finalRecord.replay_count >= 2, "Expected two replay snapshots after reconnect.");
+    assert.ok(finalRecord.disconnection_count >= 2, "Expected two controlled Gateway disconnects.");
+    assert.ok(finalRecord.replayed_open_request_ids.includes("approval-fixture-wire"), "Approval request was not replayed.");
+    assert.ok(finalRecord.replayed_open_request_ids.includes("clarify-fixture-wire"), "Clarification request was not replayed.");
+  }
 
   const receiptPath = await writeFinalReceipt("passed", {
     gateway_connected: true,
@@ -355,6 +405,14 @@ fn main() {
     clarification_answer: finalRecord.clarify_lock_answer,
     clarification_lock_acknowledged: finalRecord.clarify_lock_acknowledged,
     clarification_card_cleared: true,
+    prompt_recovery: recoveryMode ? {
+      controlled_disconnects: finalRecord.disconnection_count,
+      reconnects: finalRecord.connection_count - 1,
+      replay_count: finalRecord.replay_count,
+      replayed_open_request_ids: finalRecord.replayed_open_request_ids,
+      approval_waited_for_fresh_user_choice: true,
+      staged_clarification_remained_confirmable: true,
+    } : null,
     methods_observed: finalRecord.methods,
   });
   process.stdout.write(`${JSON.stringify({ status: "passed", receipt: receiptPath, source_commit: sourceCommit, package_files: packageFiles.length, provider_calls: false })}\n`);

@@ -6346,3 +6346,14 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No app runtime effect.
 - **risks:** This was a no-update run; an actual framework candidate and release-tag run remain unverified.
 - **follow_up:** Require update-specific hosted gates on the next DoofusDock source delta and observe release-tag validation before release.
+
+- **id:** hermes-agent-prompt-recovery-package-harness-20261201
+- **timestamp:** 2026-12-01T02:17:41Z
+- **what:** Extended the packaged approval/clarification acceptance fixture with opt-in WebSocket disconnect and `session.events.since` open-request replay scenarios.
+- **why:** Approval and clarification recovery are core agent workflows, and source/mock tests alone did not prove the packaged UI restores pending requests safely.
+- **components:** Package approval acceptance runner and loopback mock Gateway fixture.
+- **type:** Acceptance harness enhancement.
+- **validation:** Python fixture compiles, Node script syntax checks, and `git diff --check` passes. Packaged recovery scenario is pending against a package built from the resulting source commit.
+- **performance:** No application runtime change.
+- **risks:** The new replay branch must pass packaged acceptance; the existing default approval scenario remains unchanged.
+- **follow_up:** Build the source-qualified Windows package, run both reconnect cycles, fix any product defect, and record runtime evidence before advancing the requirement state.
