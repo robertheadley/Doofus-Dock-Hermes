@@ -6501,3 +6501,17 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance change.
 - **risks:** Candidate remains unpromoted; all candidate build, Clippy, Hermes and framework contract gates still need to pass after the workflow is rerun.
 - **follow_up:** Publish to `main` and rerun integration candidate `350df79863ae80668574c539794030dbe7808e4b`; then rebuild the Hermes package from the resulting immutable pins before MCP acceptance.
+
+
+## doofusdock-candidate-cargo-private-auth-20261201 — 2026-12-01
+
+- **id:** doofusdock-candidate-cargo-private-auth-20261201
+- **timestamp:** 2026-12-01T15:53:45Z
+- **what:** Configured the Windows integration job to use Git CLI for Cargo Git dependencies and to rewrite only the DoofusDock HTTPS dependency URL to the SSH URL authenticated by the existing read-only deploy key.
+- **why:** The first prepared candidate reached Cargo lock refresh but failed because Cargo's built-in Git transport could not authenticate to the private DoofusDock dependency.
+- **components:** DoofusDock GitHub Actions workflow and integration documentation.
+- **type:** CI authentication fix.
+- **validation:** Root cause confirmed in hosted run 46683372424; workflow rerun is required to validate Windows ssh-agent and Cargo private dependency access.
+- **performance:** No performance change.
+- **risks:** SSH-agent support on GitHub's Windows runner remains unverified until the next run; candidate build, Clippy, Hermes, and framework tests remain pending.
+- **follow_up:** Publish this correction and inspect the next hosted candidate run before claiming the latest framework revision is integrated.

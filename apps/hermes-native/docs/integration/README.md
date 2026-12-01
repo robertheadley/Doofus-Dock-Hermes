@@ -5,6 +5,7 @@ Hermes and DoofusDock are maintained as coordinated projects, while each publish
 ## Automated cycle
 
 - `.github/workflows/doofusdock-integration.yml` runs daily, on every push to `main`, on `v*` release tags, and by manual dispatch. It checks the private upstream repository with the read-only `DOOFUSDOCK_READ_KEY` secret.
+- The same read-only deploy key is loaded into an SSH agent for update-candidate validation. On Windows, Cargo is configured to invoke Git CLI and only the DoofusDock HTTPS dependency URL is rewritten to its SSH URL; the key is not written into Cargo config or logs.
 - The initial report in `doofusdock-update-review.json` compares the current consumed pin with the candidate upstream revision and retains changed paths, public declarations, and categorized framework capability areas. `doofusdock-framework-diff.json` records UCM and public-interface changes. `doofusdock-urne-diff.json` compares deterministic URNE node and edge identities and content against the pinned baseline.
 - The sync tool checks every Cargo pin and lockfile, compares all vendored source files, and prepares a three-way refresh while preserving declared Hermes overlays. Any unexplained file drift fails closed.
 - Candidate preparation is its own phase: `--prepare-update` reports success once manifests and vendored sources are prepared. The candidate lockfiles intentionally remain at the old revision until the following lockfile-refresh phase; the later pin/vendor audit validates the completed candidate.
