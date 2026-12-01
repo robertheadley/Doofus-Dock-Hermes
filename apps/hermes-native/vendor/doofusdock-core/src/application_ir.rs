@@ -136,6 +136,24 @@ pub struct CommandSpec {
     pub error_recovery: ErrorRecoveryPolicy,
 }
 
+/// Execution domain assigned to a command by an optional runtime policy sidecar.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CommandExecutionDomain {
+    RealtimeCallback,
+    UiThread,
+    AsyncWorker,
+    AgentWorkflow,
+}
+
+/// Opt-in assignment from an existing command ID to one execution domain.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CommandExecutionPolicySpec {
+    pub command_id: String,
+    pub domain: CommandExecutionDomain,
+}
+
 /// Domain or capability event updating typed state fields.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -205,6 +223,122 @@ pub struct ControlBindingSpec {
     pub two_way: bool,
     #[serde(default = "default_loop_guard")]
     pub loop_guard_max_depth: u8,
+}
+
+/// Monotonic curve applied between normalized control space and a typed domain value.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum NumericMappingCurve {
+    #[default]
+    Linear,
+    /// Interpolate logarithmically between strictly positive output bounds.
+    Logarithmic,
+    /// Raise normalized input to a positive exponent before linear interpolation.
+    Power { exponent: f64 },
+}
+
+/// Optional unit-aware mapping from a normalized control to an application value.
+/// The normalized domain is always [0, 1]; output bounds are inclusive.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NumericValueMappingSpec {
+    pub unit: SemanticUnit,
+    pub output_min: f64,
+    pub output_max: f64,
+    #[serde(default)]
+    pub curve: NumericMappingCurve,
+}
+
+/// Opt-in mapping sidecar keyed by an existing Application IR control ID. Kept separate from
+/// `ControlBindingSpec` so adding mapping support does not break downstream Rust struct literals
+/// or require existing application packages to change schema.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NumericControlMappingSpec {
+    pub control_id: String,
+    pub mapping: NumericValueMappingSpec,
+}
+
+impl NumericValueMappingSpec {
+    pub fn validate(&self) -> Result<(), String> {
+        if !self.output_min.is_finite()
+            || !self.output_max.is_finite()
+            || self.output_min >= self.output_max
+        {
+            return Err("Numeric mapping output bounds must be finite and increasing.".into());
+        }
+        match self.curve {
+            NumericMappingCurve::Linear => Ok(()),
+            NumericMappingCurve::Logarithmic if self.output_min > 0.0 && self.output_max > 0.0 => {
+                Ok(())
+            }
+            NumericMappingCurve::Logarithmic => {
+                Err("Logarithmic mapping requires strictly positive output bounds.".into())
+            }
+            NumericMappingCurve::Power { exponent } if exponent.is_finite() && exponent > 0.0 => {
+                Ok(())
+            }
+            NumericMappingCurve::Power { .. } => {
+                Err("Power mapping exponent must be finite and positive.".into())
+            }
+        }
+    }
+
+    pub fn normalized_to_value(&self, normalized: f64) -> Result<f64, String> {
+        self.validate()?;
+        if !normalized.is_finite() || !(0.0..=1.0).contains(&normalized) {
+            return Err("Normalized control value must be finite and within [0, 1].".into());
+        }
+        let t = match self.curve {
+            NumericMappingCurve::Linear => normalized,
+            NumericMappingCurve::Logarithmic => normalized,
+            NumericMappingCurve::Power { exponent } => normalized.powf(exponent),
+        };
+        let value = match self.curve {
+            NumericMappingCurve::Logarithmic => {
+                self.output_min * (self.output_max / self.output_min).powf(t)
+            }
+            _ => self.output_min + (self.output_max - self.output_min) * t,
+        };
+        Ok(value)
+    }
+
+    pub fn value_to_normalized(&self, value: f64) -> Result<f64, String> {
+        self.validate()?;
+        if !value.is_finite() || value < self.output_min || value > self.output_max {
+            return Err("Domain value is non-finite or outside mapping output bounds.".into());
+        }
+        let t = match self.curve {
+            NumericMappingCurve::Logarithmic => {
+                (value / self.output_min).ln() / (self.output_max / self.output_min).ln()
+            }
+            _ => (value - self.output_min) / (self.output_max - self.output_min),
+        };
+        let normalized = match self.curve {
+            NumericMappingCurve::Power { exponent } => t.powf(1.0 / exponent),
+            _ => t,
+        };
+        Ok(normalized)
+    }
+
+    /// Apply a normalized input delta, optionally attenuating it for a fine-adjust gesture.
+    /// The resulting normalized position is clamped to the control's [0,1] range.
+    pub fn adjust_normalized(
+        &self,
+        normalized: f64,
+        delta: f64,
+        fine_adjustment_scale: Option<f64>,
+    ) -> Result<f64, String> {
+        self.validate()?;
+        if !normalized.is_finite() || !(0.0..=1.0).contains(&normalized) || !delta.is_finite() {
+            return Err("Adjustment requires a normalized value in [0,1] and finite delta.".into());
+        }
+        let scale = fine_adjustment_scale.unwrap_or(1.0);
+        if !scale.is_finite() || !(0.0..=1.0).contains(&scale) || scale == 0.0 {
+            return Err("Fine-adjustment scale must be finite and within (0,1].".into());
+        }
+        Ok((normalized + delta * scale).clamp(0.0, 1.0))
+    }
 }
 
 fn default_loop_guard() -> u8 {
@@ -476,6 +610,168 @@ impl ApplicationIr {
         Ok(())
     }
 
+    /// Validate optional numeric mapping sidecars against this application's existing controls
+    /// and state declarations without modifying the canonical Application IR structure.
+    pub fn validate_numeric_control_mappings(
+        &self,
+        mappings: &[NumericControlMappingSpec],
+    ) -> Result<(), String> {
+        let mut ids = BTreeSet::new();
+        for entry in mappings {
+            let control_id = entry.control_id.as_str();
+            if control_id.trim().is_empty() || !ids.insert(control_id) {
+                return Err(format!(
+                    "Invalid or duplicate numeric control mapping '{control_id}'."
+                ));
+            }
+            entry.mapping.validate().map_err(|error| {
+                format!("Numeric control mapping '{control_id}' is invalid: {error}")
+            })?;
+            let binding = self
+                .bindings
+                .iter()
+                .find(|binding| binding.control_id == control_id)
+                .ok_or_else(|| {
+                    format!("Numeric mapping references unknown control '{control_id}'.")
+                })?;
+            let field_id = binding.state_field_id.as_deref().ok_or_else(|| {
+                format!("Numeric mapping control '{control_id}' has no state field.")
+            })?;
+            let field = self
+                .state_fields
+                .iter()
+                .find(|field| field.id == field_id)
+                .ok_or_else(|| format!("Numeric mapping control '{control_id}' references unknown state field '{field_id}'."))?;
+            if !matches!(
+                &field.value_type,
+                StateValueType::Int | StateValueType::Float
+            ) {
+                return Err(format!(
+                    "Numeric mapping control '{control_id}' targets non-numeric state field '{field_id}'."
+                ));
+            }
+            if !field.unit.is_compatible_with(entry.mapping.unit) {
+                return Err(format!(
+                    "Numeric mapping control '{control_id}' unit {:?} is incompatible with state field '{}' unit {:?}.",
+                    entry.mapping.unit, field_id, field.unit
+                ));
+            }
+            if field
+                .min_value
+                .is_some_and(|min| entry.mapping.output_min < min)
+                || field
+                    .max_value
+                    .is_some_and(|max| entry.mapping.output_max > max)
+            {
+                return Err(format!(
+                    "Numeric mapping control '{control_id}' bounds exceed state field '{field_id}' bounds."
+                ));
+            }
+        }
+        Ok(())
+    }
+
+    /// Validate optional property-level authorization bindings against this app's controls and
+    /// permission manifest. Authorization remains opt-in and does not alter legacy bindings.
+    pub fn validate_numeric_control_authorizations(
+        &self,
+        authorizations: &[crate::NumericControlAuthorizationSpec],
+    ) -> Result<(), String> {
+        let mut control_ids = BTreeSet::new();
+        for authorization in authorizations {
+            if authorization.control_id.trim().is_empty()
+                || !control_ids.insert(authorization.control_id.as_str())
+            {
+                return Err(format!(
+                    "Invalid or duplicate numeric control authorization '{}'.",
+                    authorization.control_id
+                ));
+            }
+            if authorization.required_permission.trim().is_empty() {
+                return Err(format!(
+                    "Numeric control authorization '{}' requires a permission ID.",
+                    authorization.control_id
+                ));
+            }
+            if !self
+                .bindings
+                .iter()
+                .any(|binding| binding.control_id == authorization.control_id)
+            {
+                return Err(format!(
+                    "Numeric control authorization references unknown control '{}'.",
+                    authorization.control_id
+                ));
+            }
+            if !self
+                .permissions
+                .iter()
+                .any(|permission| permission.permission_id == authorization.required_permission)
+            {
+                return Err(format!(
+                    "Numeric control authorization '{}' references undeclared permission '{}'.",
+                    authorization.control_id, authorization.required_permission
+                ));
+            }
+        }
+        Ok(())
+    }
+
+    /// Validate optional command-domain assignments against existing command declarations.
+    /// AsyncWorker and AgentWorkflow policies require an async command; synchronous UI and
+    /// real-time callback commands must remain synchronous. Real-time commands also cannot be
+    /// cancellable because callback cancellation must be owned by a separate coordinator.
+    pub fn validate_command_execution_policies(
+        &self,
+        policies: &[CommandExecutionPolicySpec],
+    ) -> Result<(), String> {
+        let mut ids = BTreeSet::new();
+        for policy in policies {
+            if policy.command_id.trim().is_empty() || !ids.insert(policy.command_id.as_str()) {
+                return Err(format!(
+                    "Invalid or duplicate command execution policy '{}'.",
+                    policy.command_id
+                ));
+            }
+            let command = self
+                .commands
+                .iter()
+                .find(|command| command.id == policy.command_id)
+                .ok_or_else(|| {
+                    format!(
+                        "Command execution policy references unknown command '{}'.",
+                        policy.command_id
+                    )
+                })?;
+            match policy.domain {
+                CommandExecutionDomain::RealtimeCallback
+                    if command.async_execution || command.cancellable =>
+                {
+                    return Err(format!(
+                        "Real-time command '{}' must be synchronous and non-cancellable.",
+                        policy.command_id
+                    ));
+                }
+                CommandExecutionDomain::UiThread if command.async_execution => {
+                    return Err(format!(
+                        "UI-thread command '{}' must be synchronous.",
+                        policy.command_id
+                    ));
+                }
+                CommandExecutionDomain::AsyncWorker | CommandExecutionDomain::AgentWorkflow
+                    if !command.async_execution =>
+                {
+                    return Err(format!(
+                        "Command '{}' assigned to {:?} must declare async_execution.",
+                        policy.command_id, policy.domain
+                    ));
+                }
+                _ => {}
+            }
+        }
+        Ok(())
+    }
+
     /// Create an initial `AppStateSnapshot` from declared field defaults and FSM initial states.
     pub fn initial_state_snapshot(&self) -> AppStateSnapshot {
         AppStateSnapshot {
@@ -620,7 +916,9 @@ fn validate_data_flow_graph(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{LayoutNodeSpec, LayoutSlotKind, ResponsivePolicy};
+    use crate::{
+        ApplicationRuntimeCore, LayoutNodeSpec, LayoutSlotKind, ResponsivePolicy, RuntimeError,
+    };
     use doofus_ucm::{ApplicationDomain, EvidenceLedger};
 
     fn minimal_app() -> ApplicationIr {
@@ -785,5 +1083,118 @@ mod tests {
                 .unwrap_err()
                 .contains("GrantedByDefault")
         );
+    }
+
+    #[test]
+    fn numeric_binding_mappings_are_bounded_unit_checked_and_reversible() {
+        let log = NumericValueMappingSpec {
+            unit: SemanticUnit::Hertz,
+            output_min: 20.0,
+            output_max: 20_000.0,
+            curve: NumericMappingCurve::Logarithmic,
+        };
+        assert!((log.normalized_to_value(0.5).unwrap() - 632.4555).abs() < 0.01);
+        for normalized in [0.0, 0.1, 0.5, 0.9, 1.0] {
+            let value = log.normalized_to_value(normalized).unwrap();
+            assert!((log.value_to_normalized(value).unwrap() - normalized).abs() < 1e-10);
+        }
+        assert!(log.normalized_to_value(-0.01).is_err());
+        assert!(log.value_to_normalized(19.0).is_err());
+        assert_eq!(log.adjust_normalized(0.5, 0.1, Some(0.1)).unwrap(), 0.51);
+        assert_eq!(log.adjust_normalized(0.98, 0.1, None).unwrap(), 1.0);
+        assert!(log.adjust_normalized(0.5, f64::NAN, None).is_err());
+
+        let power = NumericValueMappingSpec {
+            unit: SemanticUnit::Decibel,
+            output_min: -24.0,
+            output_max: 12.0,
+            curve: NumericMappingCurve::Power { exponent: 2.0 },
+        };
+        assert_eq!(power.normalized_to_value(0.5).unwrap(), -15.0);
+        assert!((power.value_to_normalized(-15.0).unwrap() - 0.5).abs() < 1e-12);
+
+        let mut app = minimal_app();
+        app.bindings[0].state_field_id = Some("gain_db".into());
+        let mappings = vec![NumericControlMappingSpec {
+            control_id: "play_btn".into(),
+            mapping: power,
+        }];
+        app.validate_numeric_control_mappings(&mappings)
+            .expect("compatible numeric binding");
+
+        let mut bad_mapping = mappings;
+        bad_mapping[0].mapping.unit = SemanticUnit::Hertz;
+        assert!(
+            app.validate_numeric_control_mappings(&bad_mapping)
+                .unwrap_err()
+                .contains("incompatible")
+        );
+    }
+
+    #[test]
+    fn runtime_dataflow_checks_edge_value_types_atomically() {
+        let mut ir = minimal_app();
+        ir.data_flow_nodes = vec![
+            DataFlowNodeSpec {
+                id: "source".into(),
+                kind: DataFlowNodeKind::Source,
+                capability_id: None,
+                streaming: true,
+                max_buffer_frames: Some(4),
+            },
+            DataFlowNodeSpec {
+                id: "sink".into(),
+                kind: DataFlowNodeKind::Sink,
+                capability_id: None,
+                streaming: true,
+                max_buffer_frames: Some(4),
+            },
+        ];
+        ir.data_flow_edges = vec![DataFlowEdgeSpec {
+            id: "source-to-sink".into(),
+            from_node: "source".into(),
+            from_port: "samples".into(),
+            to_node: "sink".into(),
+            to_port: "samples".into(),
+            value_type: StateValueType::FloatSeries,
+            unit: SemanticUnit::None,
+            target_unit: None,
+        }];
+        let mut runtime = ApplicationRuntimeCore::from_ir(ir).unwrap();
+
+        let error = runtime
+            .propagate_dataflow(None, StateValue::Float(1.0))
+            .unwrap_err();
+        assert!(matches!(
+            error,
+            RuntimeError::InvalidParameterType { field_id, .. } if field_id == "source-to-sink"
+        ));
+        assert!(runtime.dataflow_outputs.is_empty());
+
+        runtime
+            .propagate_dataflow(None, StateValue::FloatSeries(vec![0.25, 0.75]))
+            .unwrap();
+        assert_eq!(
+            runtime.dataflow_outputs.get("sink"),
+            Some(&StateValue::FloatSeries(vec![0.25, 0.75]))
+        );
+    }
+
+    #[test]
+    fn numeric_binding_mapping_is_optional_in_legacy_json() {
+        let binding = ControlBindingSpec {
+            control_id: "play".into(),
+            panel_id: "main".into(),
+            component_kind: "button".into(),
+            label: "Play".into(),
+            state_field_id: None,
+            on_trigger_command: None,
+            on_change_command: None,
+            two_way: false,
+            loop_guard_max_depth: 4,
+        };
+        let value = serde_json::to_value(binding).unwrap();
+        let decoded: ControlBindingSpec = serde_json::from_value(value).unwrap();
+        assert_eq!(decoded.control_id, "play");
     }
 }

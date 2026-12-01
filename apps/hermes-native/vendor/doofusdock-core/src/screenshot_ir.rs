@@ -37,6 +37,16 @@ fn default_meta_version() -> String {
     "1.0.0".to_owned()
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum CompilerQualityMode {
+    Fast,
+    #[default]
+    Balanced,
+    HighFidelity,
+    MaximumFidelity,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct CompilerMeta {
@@ -52,6 +62,8 @@ pub struct CompilerMeta {
     pub brand_label: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reference_dimensions: Option<[u32; 2]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reference_image_path: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -100,6 +112,16 @@ pub struct MaterialShader {
     pub box_shadow_style: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub corner_radius_px: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub border_width_px: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub inner_shadow_depth_px: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub highlight_opacity: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub grain_opacity: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub metallic_sheen: Option<f32>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -134,6 +156,14 @@ pub struct DesignTokens {
     pub typography: BTreeMap<String, TypographyStyle>,
     #[serde(default)]
     pub micro_textures: MicroTextures,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub font_scale: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub panel_padding_px: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub panel_gap_px: Option<f32>,
+    #[serde(default)]
+    pub measured_from_reference: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -213,6 +243,8 @@ pub enum WidgetControl {
         style_variant: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         height_px: Option<f32>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        track_width_px: Option<f32>,
     },
     #[serde(rename_all = "camelCase")]
     Scrubber {
@@ -474,6 +506,17 @@ pub struct DomainEngineSpec {
     pub file_ingestion: FileIngestionSpec,
 }
 
+/// Pixel bounds measured in the reference image. Runtime rendering scales these
+/// bounds from the reference canvas into the current app viewport.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct ReferenceBoundsPx {
+    pub x: f32,
+    pub y: f32,
+    pub width: f32,
+    pub height: f32,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct ScreenshotCompilerIr {
@@ -481,6 +524,10 @@ pub struct ScreenshotCompilerIr {
     pub design_tokens: DesignTokens,
     pub layout_tree: CompilerLayoutNode,
     pub domain_engine_spec: DomainEngineSpec,
+    /// Optional exact component geometry keyed by layout-node or widget id.
+    /// Missing entries retain the relative layout behavior for compatibility.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub reference_bounds_px: BTreeMap<String, ReferenceBoundsPx>,
 }
 
 impl ScreenshotCompilerIr {
@@ -562,6 +609,32 @@ impl ScreenshotCompilerIr {
             &mut seen_widgets,
             0,
         )?;
+        if let Some([reference_width, reference_height]) = self.meta.reference_dimensions {
+            for (id, bounds) in &self.reference_bounds_px {
+                if !seen_nodes.contains(id) && !seen_widgets.contains(id) {
+                    return Err(format!(
+                        "referenceBoundsPx contains unknown layout/widget id '{id}'."
+                    ));
+                }
+                if ![bounds.x, bounds.y, bounds.width, bounds.height]
+                    .into_iter()
+                    .all(f32::is_finite)
+                    || bounds.x < 0.0
+                    || bounds.y < 0.0
+                    || bounds.width <= 0.0
+                    || bounds.height <= 0.0
+                    || bounds.x + bounds.width > reference_width as f32
+                    || bounds.y + bounds.height > reference_height as f32
+                {
+                    return Err(format!(
+                        "referenceBoundsPx['{id}'] must be finite, positive, and inside the {}x{} reference canvas.",
+                        reference_width, reference_height
+                    ));
+                }
+            }
+        } else if !self.reference_bounds_px.is_empty() {
+            return Err("referenceBoundsPx requires meta.referenceDimensions.".into());
+        }
         Ok(())
     }
 
@@ -597,6 +670,7 @@ fn validate_widget(
             step,
             initial_value,
             orientation,
+            track_width_px,
             ..
         } => {
             if orientation != "horizontal" && orientation != "vertical" {
@@ -613,6 +687,14 @@ fn validate_widget(
             {
                 return Err(format!(
                     "Slider '{}' has invalid range [{min}, {max}].",
+                    widget.id()
+                ));
+            }
+            if track_width_px
+                .is_some_and(|width| !width.is_finite() || !(1.0..=32.0).contains(&width))
+            {
+                return Err(format!(
+                    "Slider '{}' trackWidthPx must be finite and within 1..=32.",
                     widget.id()
                 ));
             }

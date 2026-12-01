@@ -14,6 +14,37 @@ fn exact_boundaries_seek_and_late_frame_are_deterministic() {
     assert_eq!(s.evaluate(65.).unwrap(), s.evaluate(65.).unwrap());
     assert!(s.evaluate(f64::NAN).is_err());
 }
+
+#[test]
+fn typed_stream_clocks_drive_the_existing_scenario_timeline_without_tempo_drift() {
+    let scenario = Scenario::parse(SCENARIO).unwrap();
+    let sample_clock = doofusdock_core::StreamClock::Samples {
+        index: 48_000,
+        rate_hz: 48_000.0,
+    };
+    assert_eq!(
+        scenario.evaluate_at_stream_clock(sample_clock).unwrap(),
+        scenario.evaluate(1.0).unwrap()
+    );
+
+    let beat_clock = doofusdock_core::StreamClock::Beats {
+        beat: scenario.bpm,
+        beats_per_minute: scenario.bpm,
+    };
+    assert_eq!(
+        scenario.evaluate_at_stream_clock(beat_clock).unwrap(),
+        scenario.evaluate(60.0).unwrap()
+    );
+    assert!(
+        scenario
+            .evaluate_at_stream_clock(doofusdock_core::StreamClock::Beats {
+                beat: 10.0,
+                beats_per_minute: scenario.bpm + 1.0,
+            })
+            .unwrap_err()
+            .contains("does not match scenario tempo")
+    );
+}
 #[test]
 fn malformed_scenario_and_unknown_effects_fail_before_playback() {
     let bad = SCENARIO.replace("\"materialize\"", "\"execute_shell\"");

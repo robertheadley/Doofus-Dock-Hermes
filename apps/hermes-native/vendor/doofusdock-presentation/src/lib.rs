@@ -8,11 +8,13 @@ pub use cube::*;
 mod motion_blur;
 pub use motion_blur::*;
 mod scene;
+mod selection;
 mod shape;
 mod spatial;
 mod theme_transition;
 use doofusdock_core::*;
 pub use scene::*;
+pub use selection::*;
 use serde::{Deserialize, Serialize};
 pub use shape::*;
 pub use spatial::*;
@@ -397,7 +399,7 @@ impl Easing {
         let t = t.clamp(0., 1.);
         match self {
             Self::Linear => t,
-            Self::Smooth => t * t * (3. - 2. * t),
+            Self::Smooth => sample_smoothstep(t),
             Self::EaseIn => t * t,
             Self::EaseOut => 1. - (1. - t) * (1. - t),
             Self::EaseInOut => {
@@ -407,7 +409,7 @@ impl Easing {
                     1. - (-2. * t + 2.).powi(3) / 2.
                 }
             }
-            Self::CubicBezier { x1, y1, x2, y2 } => cubic_bezier(t, x1, y1, x2, y2),
+            Self::CubicBezier { x1, y1, x2, y2 } => sample_cubic_bezier(t, x1, y1, x2, y2),
             Self::Spring { damping, frequency } => {
                 let damping = if damping.is_finite() {
                     damping.clamp(0.01, 32.)
@@ -435,10 +437,7 @@ impl Easing {
     pub fn valid(self) -> bool {
         match self {
             Self::CubicBezier { x1, y1, x2, y2 } => {
-                [x1, y1, x2, y2]
-                    .iter()
-                    .all(|v| v.is_finite() && (0.0..=1.0).contains(v))
-                    && x1 <= x2
+                validate_cubic_bezier_controls(x1, y1, x2, y2).is_ok()
             }
             Self::Spring { damping, frequency } => {
                 damping.is_finite()
@@ -451,32 +450,6 @@ impl Easing {
     }
 }
 
-fn cubic_bezier(t: f64, x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {
-    if t <= 0.0 {
-        return 0.0;
-    }
-    if t >= 1.0 {
-        return 1.0;
-    }
-    if ![x1, y1, x2, y2].iter().all(|v| v.is_finite()) {
-        return t;
-    }
-    let coordinate = |u: f64, a: f64, b: f64| {
-        let v = 1. - u;
-        3. * v * v * u * a + 3. * v * u * u * b + u * u * u
-    };
-    let mut low = 0.0;
-    let mut high = 1.0;
-    for _ in 0..24 {
-        let mid = (low + high) * 0.5;
-        if coordinate(mid, x1, x2) < t {
-            low = mid;
-        } else {
-            high = mid;
-        }
-    }
-    coordinate((low + high) * 0.5, y1, y2)
-}
 #[derive(Clone, Debug)]
 pub struct Morph {
     source_doc: LayoutDocument,

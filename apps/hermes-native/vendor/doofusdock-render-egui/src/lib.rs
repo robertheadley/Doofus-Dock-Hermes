@@ -1,6 +1,7 @@
 //! Optional native egui software host and bounded bitmap chrome. Canonical state remains host-owned.
 pub mod a2ui_renderer;
 pub mod accessibility;
+pub mod automation_editor;
 pub mod chrome;
 pub mod compiled_theme;
 pub mod cube_transition;

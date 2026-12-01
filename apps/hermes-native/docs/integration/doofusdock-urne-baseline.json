@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "framework_revision": "7db517938841b55216a5f4fab669d21667cf7c48",
-  "projection_sha256": "7aae3b8b6e5145efc8b105222c278588ed1b28cad2f3bb4556b12b8c06bc9a56",
+  "framework_revision": "41413a9992e9b3b049510f6970164a9e91710d00",
+  "projection_sha256": "ed30197639eeb7c90e2a0aae646c155cf423ae55fac48bbb35c1f11d8aa85edd",
   "projection": {
     "version": 2,
     "nodes": [
@@ -92,6 +92,38 @@
             }
           ],
           "content_sha256": "a9c9e049c15fb1be864f10b6eba457bfeca6d61c2fc5d9b19a8ffeee3ecb7a82"
+        }
+      },
+      {
+        "id": "ucm_capability:6170706c69636174696f6e2e6e756d657269635f6d6f64756c6174696f6e",
+        "type": "ucm_capability",
+        "label": "Authorized Clocked Numeric Automation and Modulation",
+        "state": "verified",
+        "source": "doofus.ucm",
+        "source_ref": "application.numeric_modulation",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "application.numeric_modulation",
+          "version": "0.2.0",
+          "domain": "software",
+          "kind": "provider",
+          "provides": [
+            "application.numeric_automation.normalized",
+            "application.numeric_modulation.oscillator",
+            "application.numeric_control.authorization"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "core",
+              "provider": "doofusdock-core",
+              "symbol": "NumericAutomationLane/RuntimeCore",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "dd6dd4fe4f416d675378d17b93d48a7bb6d0c0f352b23dbec67933b0df9a3e57"
         }
       },
       {
@@ -2864,6 +2896,7 @@
           "ucm_capability:613275692e636174616c6f672e6578706f7274",
           "ucm_capability:613275692e737572666163652e61646170746572",
           "ucm_capability:6170702e636f6d70696c652e6972",
+          "ucm_capability:6170706c69636174696f6e2e6e756d657269635f6d6f64756c6174696f6e",
           "ucm_capability:646f6f667573646f636b2e6f702e61637469766174655f646f63756d656e745f67726f7570",
           "ucm_capability:646f6f667573646f636b2e6f702e61637469766174655f666c6f6174696e675f77696e646f77",
           "ucm_capability:646f6f667573646f636b2e6f702e6164645f67726f7570",
@@ -2943,7 +2976,7 @@
         ],
         "metadata": {
           "schema_version": 1,
-          "capability_count": 79
+          "capability_count": 80
         }
       }
     ],
@@ -2961,6 +2994,11 @@
       {
         "source": "ucm_library:v1",
         "target": "ucm_capability:6170702e636f6d70696c652e6972",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:6170706c69636174696f6e2e6e756d657269635f6d6f64756c6174696f6e",
         "type": "contains_capability"
       },
       {

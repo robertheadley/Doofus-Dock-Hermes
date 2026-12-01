@@ -1,4 +1,5 @@
 //! Typed bounded scenario and cue validation. Evaluation is a pure function of time.
+use doofusdock_core::StreamClock;
 use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeSet,
@@ -202,6 +203,23 @@ impl Scenario {
             scene_progress: progress,
             finished: time >= self.duration(),
         })
+    }
+
+    /// Evaluate the existing timeline from a typed stream clock. Beat clocks must use the
+    /// scenario tempo so a beat coordinate cannot silently drift when converted to seconds.
+    pub fn evaluate_at_stream_clock(&self, clock: StreamClock) -> Result<TimelineState, String> {
+        clock.validate()?;
+        if let StreamClock::Beats {
+            beats_per_minute, ..
+        } = clock
+            && (beats_per_minute - self.bpm).abs() > 1e-9
+        {
+            return Err(format!(
+                "Beat clock tempo {beats_per_minute} BPM does not match scenario tempo {} BPM.",
+                self.bpm
+            ));
+        }
+        self.evaluate(clock.elapsed_seconds()?)
     }
 }
 /// Virtual recipes explicitly map back to a canonical recovery layout; they are not core profile IDs.

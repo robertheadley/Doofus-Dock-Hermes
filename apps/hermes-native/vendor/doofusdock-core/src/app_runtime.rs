@@ -3,7 +3,8 @@
 
 use crate::{
     APPLICATION_IR_SCHEMA_VERSION, AppStateSnapshot, ApplicationIr, ErrorRecoveryPolicy,
-    PermissionPolicy, StateFieldSpec, StateValue,
+    NumericAutomationLane, NumericControlAuthorizationSpec, NumericControlMappingSpec,
+    PermissionPolicy, StateFieldSpec, StateValue, StateValueType, StreamClock,
 };
 use doofus_ucm::SensitivityClass;
 use serde::{Deserialize, Serialize};
@@ -257,6 +258,272 @@ impl ApplicationRuntimeCore {
         Ok(())
     }
 
+    /// Apply a typed-clock automation batch atomically to app state.
+    ///
+    /// Only state-only numeric bindings are accepted; command-bound lanes remain on command
+    /// dispatch. This clones and validates the candidate state, so it is not a real-time callback
+    /// API. Hosts own scheduling and any permission policy beyond the `from_system` read-only gate.
+    pub fn apply_numeric_automation(
+        &mut self,
+        mappings: &[NumericControlMappingSpec],
+        lanes: &[NumericAutomationLane],
+        clock: StreamClock,
+        from_system: bool,
+    ) -> Result<Vec<String>, RuntimeError> {
+        let updates = crate::evaluate_automation_state_updates(&self.ir, mappings, lanes, clock)
+            .map_err(|reason| RuntimeError::InvalidParameterType {
+                field_id: "automation".into(),
+                reason,
+            })?;
+        let mut candidate = self.clone();
+        let mut changed_fields = Vec::new();
+        for update in updates {
+            if candidate.state.get(&update.field_id) != Some(&update.value) {
+                changed_fields.push(update.field_id.clone());
+            }
+            candidate.set_field_value(&update.field_id, update.value, from_system)?;
+        }
+        self.state = candidate.state;
+        Ok(changed_fields)
+    }
+
+    /// Apply automation only when every targeted control has a declared, currently granted
+    /// permission binding. This is an opt-in policy layer; the legacy API remains unchanged.
+    pub fn apply_authorized_numeric_automation(
+        &mut self,
+        mappings: &[NumericControlMappingSpec],
+        authorizations: &[NumericControlAuthorizationSpec],
+        lanes: &[NumericAutomationLane],
+        clock: StreamClock,
+        from_system: bool,
+    ) -> Result<Vec<String>, RuntimeError> {
+        self.authorize_numeric_automation_lanes(authorizations, lanes)?;
+        self.apply_numeric_automation(mappings, lanes, clock, from_system)
+    }
+
+    /// Apply automation with bounded oscillator overlays after checking live property grants.
+    /// The overlays alter normalized lane values before the existing unit-aware mapping.
+    pub fn apply_authorized_numeric_modulation(
+        &mut self,
+        mappings: &[NumericControlMappingSpec],
+        authorizations: &[NumericControlAuthorizationSpec],
+        lanes: &[NumericAutomationLane],
+        overlays: &[crate::NumericModulationOverlay],
+        clock: StreamClock,
+        from_system: bool,
+    ) -> Result<Vec<String>, RuntimeError> {
+        self.authorize_numeric_automation_lanes(authorizations, lanes)?;
+        let updates = crate::evaluate_automation_with_modulation_state_updates(
+            &self.ir, mappings, lanes, overlays, clock,
+        )
+        .map_err(|reason| RuntimeError::InvalidParameterType {
+            field_id: "automation.modulation".into(),
+            reason,
+        })?;
+        let mut candidate = self.clone();
+        let mut changed_fields = Vec::new();
+        for update in updates {
+            if candidate.state.get(&update.field_id) != Some(&update.value) {
+                changed_fields.push(update.field_id.clone());
+            }
+            candidate.set_field_value(&update.field_id, update.value, from_system)?;
+        }
+        self.state = candidate.state;
+        Ok(changed_fields)
+    }
+
+    fn authorize_numeric_automation_lanes(
+        &self,
+        authorizations: &[NumericControlAuthorizationSpec],
+        lanes: &[NumericAutomationLane],
+    ) -> Result<(), RuntimeError> {
+        self.ir
+            .validate_numeric_control_authorizations(authorizations)
+            .map_err(|reason| RuntimeError::InvalidParameterType {
+                field_id: "automation.authorization".into(),
+                reason,
+            })?;
+        for lane in lanes {
+            let Some(authorization) = authorizations
+                .iter()
+                .find(|entry| entry.control_id == lane.control_id)
+            else {
+                return Err(RuntimeError::InvalidParameterType {
+                    field_id: lane.control_id.clone(),
+                    reason:
+                        "no numeric control authorization is declared for this automation lane."
+                            .into(),
+                });
+            };
+            if !self.is_permission_authorized(&authorization.required_permission) {
+                let sensitivity = self
+                    .ir
+                    .permissions
+                    .iter()
+                    .find(|permission| {
+                        permission.permission_id == authorization.required_permission
+                    })
+                    .map(|permission| permission.sensitivity)
+                    .expect("authorization validation requires a declared permission");
+                return Err(RuntimeError::PermissionDenied {
+                    permission_id: authorization.required_permission.clone(),
+                    sensitivity,
+                    reason: format!(
+                        "Automation for control '{}' requires this permission.",
+                        lane.control_id
+                    ),
+                });
+            }
+        }
+        Ok(())
+    }
+
+    /// Convert and apply a normalized UI value through an existing control binding. If the
+    /// binding declares an on-change command, dispatch it through normal permission/FSM/dataflow
+    /// checks; otherwise update the bound state field directly.
+    pub fn apply_normalized_control_value(
+        &mut self,
+        entry: &NumericControlMappingSpec,
+        normalized: f64,
+        from_system: bool,
+    ) -> Result<Option<CommandDispatchOutcome>, RuntimeError> {
+        self.ir
+            .validate_numeric_control_mappings(std::slice::from_ref(entry))
+            .map_err(|reason| RuntimeError::InvalidParameterType {
+                field_id: entry.control_id.clone(),
+                reason,
+            })?;
+        let binding = self
+            .ir
+            .bindings
+            .iter()
+            .find(|binding| binding.control_id == entry.control_id)
+            .expect("mapping validation requires the binding to exist")
+            .clone();
+        let field_id = binding
+            .state_field_id
+            .as_deref()
+            .expect("mapping validation requires a state field")
+            .to_owned();
+        let field = self
+            .field_spec(&field_id)
+            .expect("mapping validation requires the state field to exist");
+        let numeric = entry
+            .mapping
+            .normalized_to_value(normalized)
+            .map_err(|reason| RuntimeError::InvalidParameterType {
+                field_id: field_id.clone(),
+                reason,
+            })?;
+        let value = match field.value_type {
+            StateValueType::Float => StateValue::Float(numeric),
+            StateValueType::Int if numeric >= i64::MIN as f64 && numeric <= i64::MAX as f64 => {
+                StateValue::Int(numeric.round() as i64)
+            }
+            StateValueType::Int => {
+                return Err(RuntimeError::InvalidParameterType {
+                    field_id,
+                    reason: "mapped value exceeds the integer state range".into(),
+                });
+            }
+            _ => unreachable!("mapping validation requires numeric state"),
+        };
+        if let Some(command_id) = binding.on_change_command.as_deref() {
+            self.dispatch_command(command_id, Some(value)).map(Some)
+        } else {
+            self.set_field_value(&field_id, value, from_system)?;
+            Ok(None)
+        }
+    }
+
+    /// Apply a normalized delta to the current numeric state, optionally using fine adjustment,
+    /// then route the resulting value through `apply_normalized_control_value`.
+    pub fn adjust_normalized_control_value(
+        &mut self,
+        entry: &NumericControlMappingSpec,
+        delta: f64,
+        fine_adjustment_scale: Option<f64>,
+        from_system: bool,
+    ) -> Result<Option<CommandDispatchOutcome>, RuntimeError> {
+        self.ir
+            .validate_numeric_control_mappings(std::slice::from_ref(entry))
+            .map_err(|reason| RuntimeError::InvalidParameterType {
+                field_id: entry.control_id.clone(),
+                reason,
+            })?;
+        let binding = self
+            .ir
+            .bindings
+            .iter()
+            .find(|binding| binding.control_id == entry.control_id)
+            .expect("mapping validation requires the binding to exist");
+        let field_id = binding
+            .state_field_id
+            .as_deref()
+            .expect("mapping validation requires a state field");
+        let value = self
+            .state
+            .get(field_id)
+            .ok_or_else(|| RuntimeError::InvalidParameterType {
+                field_id: field_id.to_owned(),
+                reason: "bound state value is missing".into(),
+            })?;
+        let current = value
+            .as_numeric()
+            .ok_or_else(|| RuntimeError::InvalidParameterType {
+                field_id: field_id.to_owned(),
+                reason: "bound state value is not numeric".into(),
+            })?;
+        let normalized = entry
+            .mapping
+            .value_to_normalized(current)
+            .and_then(|current| {
+                entry
+                    .mapping
+                    .adjust_normalized(current, delta, fine_adjustment_scale)
+            })
+            .map_err(|reason| RuntimeError::InvalidParameterType {
+                field_id: field_id.to_owned(),
+                reason,
+            })?;
+        self.apply_normalized_control_value(entry, normalized, from_system)
+    }
+
+    /// Dispatch a command only when the caller is running in its validated assigned domain.
+    /// The host remains responsible for scheduling work onto that domain; the existing
+    /// `dispatch_command` API is retained for hosts that do not opt into sidecar policies.
+    pub fn dispatch_command_in_domain(
+        &mut self,
+        command_id: &str,
+        arg: Option<StateValue>,
+        policies: &[crate::CommandExecutionPolicySpec],
+        active_domain: crate::CommandExecutionDomain,
+    ) -> Result<CommandDispatchOutcome, RuntimeError> {
+        self.ir
+            .validate_command_execution_policies(policies)
+            .map_err(|reason| RuntimeError::InvalidParameterType {
+                field_id: command_id.to_owned(),
+                reason,
+            })?;
+        let policy = policies
+            .iter()
+            .find(|policy| policy.command_id == command_id)
+            .ok_or_else(|| RuntimeError::InvalidParameterType {
+                field_id: command_id.to_owned(),
+                reason: "command has no explicit execution-domain policy".into(),
+            })?;
+        if policy.domain != active_domain {
+            return Err(RuntimeError::InvalidParameterType {
+                field_id: command_id.to_owned(),
+                reason: format!(
+                    "command is assigned to {:?}, but caller is executing in {:?}",
+                    policy.domain, active_domain
+                ),
+            });
+        }
+        self.dispatch_command(command_id, arg)
+    }
+
     /// Execute one compiled command through permission checks, FSM transitions,
     /// bound state updates, and acyclic data-flow propagation (`P16-01..P16-08`).
     pub fn dispatch_command(
@@ -412,10 +679,21 @@ impl ApplicationRuntimeCore {
             }
         }
 
-        // 3. Propagate across acyclic data-flow graph nodes & edges (`P16-03`).
+        // 3. Propagate stream-compatible values through the acyclic data-flow graph (`P16-03`).
+        // Scalar command parameters remain on the command/state path when this graph declares no
+        // compatible edge type; they are not implicit stream samples.
+        let has_explicit_value = arg.is_some();
         let seed_value = arg.unwrap_or_else(|| StateValue::FloatSeries(vec![1.0]));
-        outcome.propagated_nodes =
-            self.propagate_dataflow(cmd.target_capability_id.as_deref(), seed_value)?;
+        let graph_accepts_seed = self
+            .ir
+            .data_flow_edges
+            .iter()
+            .any(|edge| seed_value.matches_type(&edge.value_type));
+        outcome.propagated_nodes = if has_explicit_value && !graph_accepts_seed {
+            Vec::new()
+        } else {
+            self.propagate_dataflow(cmd.target_capability_id.as_deref(), seed_value)?
+        };
 
         Ok(outcome)
     }
@@ -457,11 +735,12 @@ impl ApplicationRuntimeCore {
             .filter(|&(_, deg)| *deg == 0)
             .map(|(k, _)| *k)
             .collect();
+        // Stage propagation so a runtime type mismatch cannot leave a partially updated graph.
+        let mut next_outputs = self.dataflow_outputs.clone();
         let mut visited = Vec::new();
         while let Some(node_id) = queue.pop_front() {
             let node = self.ir.data_flow_nodes.iter().find(|n| n.id == node_id);
-            let mut val = self
-                .dataflow_outputs
+            let mut val = next_outputs
                 .get(node_id)
                 .cloned()
                 .unwrap_or_else(|| seed.clone());
@@ -478,14 +757,25 @@ impl ApplicationRuntimeCore {
                 let start = xs.len() - max_frames;
                 xs.drain(..start);
             }
-            self.dataflow_outputs
-                .insert(node_id.to_owned(), val.clone());
+            if let Some(edges) = outgoing.get(node_id) {
+                for edge in edges {
+                    if !val.matches_type(&edge.value_type) {
+                        return Err(RuntimeError::InvalidParameterType {
+                            field_id: edge.id.clone(),
+                            reason: format!(
+                                "data-flow value from node '{}' port '{}' does not match declared edge type {:?}",
+                                node_id, edge.from_port, edge.value_type
+                            ),
+                        });
+                    }
+                }
+            }
+            next_outputs.insert(node_id.to_owned(), val.clone());
             visited.push(node_id.to_owned());
 
             if let Some(edges) = outgoing.get(node_id) {
                 for edge in edges {
-                    self.dataflow_outputs
-                        .insert(edge.to_node.clone(), val.clone());
+                    next_outputs.insert(edge.to_node.clone(), val.clone());
                     if let Some(deg) = in_degree.get_mut(edge.to_node.as_str()) {
                         *deg = deg.saturating_sub(1);
                         if *deg == 0 {
@@ -495,6 +785,7 @@ impl ApplicationRuntimeCore {
                 }
             }
         }
+        self.dataflow_outputs = next_outputs;
         Ok(visited)
     }
 

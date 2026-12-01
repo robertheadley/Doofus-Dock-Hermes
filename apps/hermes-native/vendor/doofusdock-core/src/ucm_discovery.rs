@@ -115,7 +115,58 @@ pub fn discover_doofusdock_capabilities() -> Result<CapabilityLibrary, DockError
 
     register_builtin_ui_components(&mut library)?;
     register_theme_compilation_capabilities(&mut library)?;
+    register_numeric_automation_capability(&mut library)?;
     Ok(library)
+}
+
+fn register_numeric_automation_capability(
+    library: &mut CapabilityLibrary,
+) -> Result<(), DockError> {
+    library
+        .register(CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: "application.numeric_modulation".into(),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            domain: CapabilityDomain::Software,
+            kind: CapabilityKind::Provider,
+            name: "Authorized Clocked Numeric Automation and Modulation".into(),
+            role: Some("application_control".into()),
+            provides: vec![
+                "application.numeric_automation.normalized".into(),
+                "application.numeric_modulation.oscillator".into(),
+                "application.numeric_control.authorization".into(),
+            ],
+            requires: vec![],
+            implementations: vec![CapabilityImplementation {
+                toolkit: "core".into(),
+                provider: "doofusdock-core".into(),
+                symbol: Some("NumericAutomationLane/RuntimeCore".into()),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts::default(),
+            evidence: vec![EvidenceClaim {
+                claim: "application.numeric_modulation".into(),
+                status: EvidenceStatus::Verified,
+                confidence: Some(1.0),
+                evidence: vec![EvidenceRecord {
+                    kind: EvidenceSourceKind::SourceDefinition,
+                    asset_digest: None,
+                    bounds: None,
+                    detector: None,
+                    detector_version: None,
+                    license: Some("MIT".into()),
+                    detail: "crates/doofusdock-core/src/numeric_automation.rs; crates/doofusdock-core/src/app_runtime.rs".into(),
+                }],
+            }],
+            provenance: None,
+        })
+        .map_err(|message| {
+            DockError::new(
+                ErrorCode::SchemaError,
+                message,
+                "application.numeric_modulation",
+            )
+        })
 }
 
 fn register_theme_compilation_capabilities(
@@ -1200,6 +1251,12 @@ mod tests {
         assert!(lib.get("ui.docking.tab").is_some());
         assert!(lib.get("ui.docking.splitter").is_some());
         assert!(lib.get("doofusdock.op.float_panel").is_some());
+        let modulation = lib.get("application.numeric_modulation").unwrap();
+        assert!(
+            modulation
+                .provides
+                .contains(&"application.numeric_modulation.oscillator".into())
+        );
         let urne = project_ucm_to_urne(&lib, None).unwrap();
         assert!(urne.nodes.len() >= 42);
     }
