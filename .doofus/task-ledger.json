@@ -1,5 +1,5 @@
 {
-  "revision": 203,
+  "revision": 208,
   "schema_version": 1,
   "tasks": [
     {
@@ -1112,8 +1112,8 @@
                 "priority": "P0",
                 "source_snapshot": "8783054ef6cbafd86f10892241436862c1171a66"
               },
-              "last_updated_at": "2026-11-29T00:46:21Z",
-              "lease_id": "96287a9e-f9d3-4be4-9430-da6a1fb4bea7",
+              "last_updated_at": "2026-12-01T06:54:33Z",
+              "lease_id": "95c8b715-213d-4110-ab8e-116c7de813d3",
               "objective": "ui-create-a-chat-and-send-a-prompt",
               "outputs": [],
               "owner": "codex",
@@ -1134,7 +1134,8 @@
               "verification_evidence": [
                 "apps/hermes-native/src/app.rs#new_chat_send_creates_session_then_submits_draft_on_runtime_id",
                 "apps/hermes-native/artifacts/agent-ui/live-openrouter-key-verified-2026-11-28T22-47-48-489Z.json#screenshot_sha256",
-                "apps/hermes-native/src/app.rs#automation_state_exposes_capability_load_diagnostics_without_remote_origin_secrets"
+                "apps/hermes-native/src/app.rs#automation_state_exposes_capability_load_diagnostics_without_remote_origin_secrets",
+                "apps/hermes-native/artifacts/agent-ui/live-coding-current-main-acceptance-2026-12-01.json#result"
               ]
             },
             {
@@ -1393,8 +1394,8 @@
                 "priority": "P0",
                 "source_snapshot": "8783054ef6cbafd86f10892241436862c1171a66"
               },
-              "last_updated_at": "2026-11-19T19:46:36Z",
-              "lease_id": "398fe06d-c943-45fa-96d6-4c39efd42746",
+              "last_updated_at": "2026-12-01T06:55:54Z",
+              "lease_id": "95c8b715-213d-4110-ab8e-116c7de813d3",
               "objective": "ui-render-inline-tool-invocation-rows",
               "outputs": [],
               "owner": "codex",
@@ -1412,7 +1413,8 @@
               "task_id": "hermes-par-0041",
               "title": "PAR-0041 Render inline tool invocation rows",
               "verification_evidence": [
-                "apps/hermes-native/src/app.rs#tool_start_and_complete_render_generation_scoped_transcript_cards"
+                "apps/hermes-native/src/app.rs#tool_start_and_complete_render_generation_scoped_transcript_cards",
+                "apps/hermes-native/artifacts/agent-ui/live-coding-current-main-acceptance-2026-12-01.json#named_tool_cards_visible"
               ]
             },
             {
@@ -8758,13 +8760,13 @@
                 "priority": "P2",
                 "source_snapshot": "8783054ef6cbafd86f10892241436862c1171a66"
               },
-              "last_updated_at": "2026-11-28T00:16:48Z",
-              "lease_id": "32f092db-d47e-424c-91b7-a2f2fd4238f4",
+              "last_updated_at": "2026-11-30T21:20:12Z",
+              "lease_id": "a1d730e5-98f4-4088-8c23-dc14f41c3316",
               "objective": "ui-add-mcp-server-via-http-or-stdio",
               "outputs": [],
               "owner": "codex",
               "parent_task_id": "hermes-native-ui-parity",
-              "phase": "Native MCP management is reachable and tested at standard viewport; live profile, OAuth, recovery and packaged acceptance remain.",
+              "phase": "package_acceptance",
               "progress": {
                 "evidence_level": "not_reviewed",
                 "implementation_state": "unknown",
@@ -8794,7 +8796,8 @@
                 "apps/hermes-native/src/app.rs#mcp_import_splits_exact_environment_references_into_passthrough_rows",
                 "apps/hermes-native/artifacts/agent-ui/mcp-agent-turn-20261127.json#agent_turn",
                 "apps/hermes-native/src/app.rs#mcp_server_add_form_renders_transport_controls_and_submit_accessibly",
-                "apps/hermes-native/src/app.rs#connectors_directory_shows_connected_state_and_account_details"
+                "apps/hermes-native/src/app.rs#connectors_directory_shows_connected_state_and_account_details",
+                "apps/hermes-native/artifacts/agent-ui/portable-mcp-ui-add-test-2026-11-30.json#mcp"
               ]
             },
             {
@@ -14812,8 +14815,8 @@
                 "priority": "P0",
                 "source_snapshot": "8783054ef6cbafd86f10892241436862c1171a66"
               },
-              "last_updated_at": "2026-11-22T13:25:53Z",
-              "lease_id": "1eec73bc-732f-46cf-8943-bc2db0810f89",
+              "last_updated_at": "2026-12-01T04:48:25Z",
+              "lease_id": "e41c893e-0d12-4b4a-8aee-76477647324f",
               "objective": "ui-answer-gateway-server-initiated-approval-request",
               "outputs": [],
               "owner": "codex",
@@ -14835,7 +14838,8 @@
                 "apps/hermes-native/src/gateway.rs#idle_actor_routes_approval_server_request_and_returns_result_on_same_socket",
                 "apps/hermes-native/src/gateway.rs#approval_response_is_generation_scoped_and_rejects_mismatched_receipt",
                 "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0117.json#EV-0117",
-                "apps/hermes-native/docs/PLAN.md#Revision 337"
+                "apps/hermes-native/docs/PLAN.md#Revision 337",
+                "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T04-05-16.694Z.json#approval_waited_for_fresh_user_choice"
               ]
             },
             {
@@ -14850,8 +14854,8 @@
                 "priority": "P0",
                 "source_snapshot": "8783054ef6cbafd86f10892241436862c1171a66"
               },
-              "last_updated_at": "2026-11-22T13:40:22Z",
-              "lease_id": "6b1f3c96-e673-4159-a8b0-a3a75518c675",
+              "last_updated_at": "2026-12-01T04:48:28Z",
+              "lease_id": "e41c893e-0d12-4b4a-8aee-76477647324f",
               "objective": "ui-answer-gateway-clarify-request",
               "outputs": [],
               "owner": "codex",
@@ -14875,7 +14879,8 @@
                 "apps/hermes-native/src/gateway.rs#idle_actor_routes_batch_clarify_server_request_and_returns_answers",
                 "apps/hermes-native/src/gateway.rs#clarify_lock_rpc_preserves_question_order_and_accepts_the_receipt",
                 "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0118.json#EV-0118",
-                "apps/hermes-native/docs/PLAN.md#Revision 338"
+                "apps/hermes-native/docs/PLAN.md#Revision 338",
+                "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T04-05-16.694Z.json#clarification_lock_acknowledged"
               ]
             },
             {
@@ -16627,5 +16632,5 @@
       "verification_evidence": []
     }
   ],
-  "updated_at": "2026-11-29T00:46:24Z"
+  "updated_at": "2026-12-01T06:55:54Z"
 }

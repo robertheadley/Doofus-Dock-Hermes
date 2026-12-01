@@ -6460,3 +6460,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance change; hosted no-update audit took about two minutes.
 - **risks:** This does not verify update-specific promotion or complete Hermes A2UI runtime behavior. Skills and Agent Plugin/MCP remain on the agent-workflow critical path.
 - **follow_up:** Continue Skills and Agent Plugin/MCP end-to-end workflows; require a fresh candidate-specific receipt before claiming a framework update is integrated.
+
+## hermes-native-sessionless-slash-gateway-scope-20261201 - 2026-12-01
+
+- **id:** hermes-native-sessionless-slash-gateway-scope-20261201
+- **timestamp:** 2026-12-01T09:29:08Z
+- **what:** Changed slash catalog/completion RPCs to send session_id only when a runtime session exists; sessionless requests now rely on the connected Gateway's active profile. Added wire and actor tests for both scopes and updated the agent-workflow docs.
+- **why:** Hermes Native passed the profile's local filesystem path in a field that the pinned Gateway interprets as a profile name, causing new-chat slash requests to fail.
+- **components:** src/gateway.rs, slash completion, portable Agent Plugin skills, Gateway actor, Native Hermes automation.
+- **type:** bug fix and acceptance audit.
+- **validation:** Six focused Rust slash tests pass; locked hermes-automation build succeeds; rustfmt and diff checks pass. Pinned Hermes direct Gateway calls return the synthetic plugin skill in catalog and typed completion. doofusdock_sync.py --check-remote confirms pin/vendor parity with 7db517938841b55216a5f4fab669d21667cf7c48 and no update.
+- **performance:** No performance change.
+- **risks:** The connected headless native app did not expose slash suggestions even though the pinned Gateway direct calls and payload tests pass. Full app-level, provider-backed Skills/Agent Plugin/MCP acceptance remains open.
+- **follow_up:** Diagnose why the focused headless composer does not render its Gateway completion response; then continue Skills and Agent Plugin/MCP end-to-end acceptance.

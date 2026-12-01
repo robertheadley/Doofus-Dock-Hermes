@@ -10399,8 +10399,7 @@ fn gateway_actor_with_replay(
                 session_id,
                 profile,
             }) => {
-                let (method, params) =
-                    slash_completion_rpc_payload(&query, session_id.as_deref(), profile.as_deref());
+                let (method, params) = slash_completion_rpc_payload(&query, session_id.as_deref());
                 let result =
                     rpc_with_events(socket, next_request_id, method, params, Some(&events))
                         .and_then(|value| parse_slash_completion_result(&query, value));
@@ -12646,7 +12645,6 @@ fn interrupt_session_with_recovery(
 fn slash_completion_rpc_payload(
     query: &str,
     session_id: Option<&str>,
-    profile: Option<&str>,
 ) -> (&'static str, serde_json::Value) {
     let mut params = serde_json::Map::new();
     if let Some(session_id) = session_id.filter(|id| !id.is_empty()) {
@@ -12654,8 +12652,6 @@ fn slash_completion_rpc_payload(
             "session_id".into(),
             serde_json::Value::String(session_id.into()),
         );
-    } else if let Some(profile) = profile.filter(|profile| !profile.is_empty()) {
-        params.insert("profile".into(), serde_json::Value::String(profile.into()));
     }
     if query.trim() == "/" {
         ("commands.catalog", serde_json::Value::Object(params))
@@ -22458,13 +22454,16 @@ mod tests {
     }
 
     #[test]
-    fn slash_completion_uses_catalog_and_query_rpc_with_exact_owner_scope() {
-        let (method, params) = slash_completion_rpc_payload("/", None, Some("profile-a"));
+    fn slash_completion_uses_pinned_gateway_session_scope() {
+        let (method, params) = slash_completion_rpc_payload("/", None);
         assert_eq!(method, "commands.catalog");
-        assert_eq!(params, serde_json::json!({"profile":"profile-a"}));
+        assert_eq!(params, serde_json::json!({}));
 
-        let (method, params) =
-            slash_completion_rpc_payload("/review fix", Some("runtime-1"), Some("profile-a"));
+        let (method, params) = slash_completion_rpc_payload("/agent-parity-probe:", None);
+        assert_eq!(method, "complete.slash");
+        assert_eq!(params, serde_json::json!({"text":"/agent-parity-probe:"}));
+
+        let (method, params) = slash_completion_rpc_payload("/review fix", Some("runtime-1"));
         assert_eq!(method, "complete.slash");
         assert_eq!(
             params,
@@ -31806,7 +31805,8 @@ mod tests {
     }
 
     #[test]
-    fn slash_completion_actor_routes_catalog_and_typed_queries_to_the_scoped_gateway() {
+    fn slash_completion_actor_uses_active_gateway_for_new_chat_and_session_scope_for_existing_chat()
+    {
         let listener = TcpListener::bind("127.0.0.1:0").expect("bind fixture gateway");
         let address = listener.local_addr().expect("fixture address");
         let server = thread::spawn(move || {
@@ -31815,8 +31815,13 @@ mod tests {
             for (method, expected_params, result) in [
                 (
                     "commands.catalog",
-                    json!({"profile":"profile-a"}),
+                    json!({}),
                     json!({"categories":[{"name":"Session","pairs":[["/resume","Resume"]]}]}),
+                ),
+                (
+                    "complete.slash",
+                    json!({"text":"/agent-parity-probe:"}),
+                    json!({"items":[{"text":"agent-parity-probe:probe","display":"/agent-parity-probe:probe","meta":"Probe skill","kind":"skill"}]}),
                 ),
                 (
                     "complete.slash",
@@ -31871,6 +31876,27 @@ mod tests {
         };
         assert_eq!(request_id, "catalog-1");
         assert_eq!(catalog.items[0].text, "/resume");
+        command_tx
+            .send(GatewayCommand::CompleteSlash {
+                request_id: "new-chat-skill-1".into(),
+                query: "/agent-parity-probe:".into(),
+                session_id: None,
+                profile: Some("profile-a".into()),
+            })
+            .expect("queue new-chat skill query");
+        let GatewayEvent::SlashCompletionLoaded {
+            request_id,
+            session_id: None,
+            result: Ok(skill_result),
+            ..
+        } = event_rx
+            .recv_timeout(Duration::from_secs(3))
+            .expect("new-chat skill response")
+        else {
+            panic!("expected new-chat skill completion event");
+        };
+        assert_eq!(request_id, "new-chat-skill-1");
+        assert_eq!(skill_result.items[0].text, "/agent-parity-probe:probe");
         command_tx
             .send(GatewayCommand::CompleteSlash {
                 request_id: "query-1".into(),

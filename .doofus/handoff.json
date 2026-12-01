@@ -83,6 +83,46 @@
     {
       "kind": "isolated_test_gateway",
       "model": null,
+      "note": "Stopped the exact pinned Hermes Gateway by recorded PID after confirming the executable path; process absent.",
+      "observed_at": "2026-11-30T23:47:22Z",
+      "pid": 30756,
+      "process_id": "gateway-package-coding-full-scroll-20261130",
+      "provider": "codex",
+      "state": "stopped"
+    },
+    {
+      "kind": "isolated_test_gateway",
+      "model": null,
+      "note": "Stopped the exact pinned Hermes Gateway process tree by recorded PID; process absent.",
+      "observed_at": "2026-11-30T23:16:42Z",
+      "pid": 13376,
+      "process_id": "gateway-package-coding-scroll-20261130",
+      "provider": "codex",
+      "state": "stopped"
+    },
+    {
+      "kind": "isolated_test_gateway",
+      "model": null,
+      "note": "The recorded hermes.exe gateway PID was validated against its exact executable and gateway command line, stopped, and verified absent. The associated viewport-capture attempt failed; the successful 23:34 package run has separate receipts.",
+      "observed_at": "2026-12-01T01:06:09Z",
+      "pid": 32980,
+      "process_id": "gateway-package-coding-small-scroll-20261130",
+      "provider": "codex",
+      "state": "stopped"
+    },
+    {
+      "kind": "isolated_test_gateway",
+      "model": null,
+      "note": "Stopped exact Hermes process tree by recorded PID after confirming hermes.exe and its Python child belong to the pinned test venv; process and children are absent.",
+      "observed_at": "2026-11-30T22:59:50Z",
+      "pid": 23508,
+      "process_id": "gateway-package-live-coding-20261130",
+      "provider": "codex",
+      "state": "stopped"
+    },
+    {
+      "kind": "isolated_test_gateway",
+      "model": null,
       "note": "Stopped owned idle Gateway process for isolated TEMP acceptance profile HermesNative-Delivery-Test-20261126-0055 after terminal admission and zero active workers; retained profile and fixture for evidence.",
       "observed_at": "2026-11-26T00:54:28Z",
       "pid": 14904,
@@ -925,1158 +965,300 @@
       "status": " M"
     },
     {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/docs/AGENT_AUTOMATION_PROTOCOL.md",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/docs/BACKLOG.md",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/docs/CHANGELOG.agent.md",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/docs/EXECUTION_LOGS.md",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/docs/PLAN.md",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/docs/status/CHAT_TOOL_PROGRESS.csv",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/docs/status/IMPLEMENTATION_PROGRESS.csv",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/src/app.rs",
-      "status": " M"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/existing-session-model-after-readback-2026-11-27.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/existing-session-model-after-readback-2026-11-27.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/existing-session-model-options-state-2026-11-27.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/existing-session-model-options-state-2026-11-27.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/existing-session-selected-deepseek-flash-2026-11-27.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/existing-session-selected-deepseek-flash-2026-11-27.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-chat-transcript-after-merge-20261126T0150Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-chat-transcript-after-merge-20261126T0153Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-chat-transcript-refresh-20261126T0135Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-chat-transcript-refresh-rebuilt-20261126T0140Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-25T17-25-29-902Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-25T17-25-29-902Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-25T18-27-06-951Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-25T18-27-06-951Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-26T02-01-12-392Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-26T02-01-12-392Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-26T02-07-01-211Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-28T01-33-53-711Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-25T17-25-29-902Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-25T17-25-29-902Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-25T18-27-06-951Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-25T18-27-06-951Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-25T23-58-28-777Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-25T23-58-28-777Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T00-12-38-311Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T00-12-38-311Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T00-38-00-001Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T00-38-00-001Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T00-44-04-192Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T00-44-04-192Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T00-47-44-651Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T00-47-44-651Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T02-01-12-392Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T02-01-12-392Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T02-07-01-211Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T02-07-01-211Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-28T01-33-53-711Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-reconcile-20261125.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-reconcile-20261126T0025Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-resume-after-2026-11-28T01-42Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-session-readback-20261125.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-humanizer-skill-invocation-2026-11-28T23-06-09-366Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-humanizer-skill-invocation-2026-11-28T23-06-09-366Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-humanizer-skill-result-2026-11-28T23-20-57-780Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-humanizer-skill-result-2026-11-28T23-20-57-780Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-fixed-2026-11-25.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-fixed-2026-11-25.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-loaded-2026-11-25.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-loaded-2026-11-25.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-open-2026-11-25.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-open-2026-11-25.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-ticket-fix-20261125T1820Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-ticket-fix-20261125T1820Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-waited-2026-11-25.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-waited-2026-11-25.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-openrouter-key-response-2026-11-28T22-20-14-457Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-openrouter-key-response-2026-11-28T22-20-14-457Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-openrouter-key-verified-2026-11-28T22-47-48-489Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-openrouter-key-verified-2026-11-28T22-47-48-489Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-prompt-timeline-profile-scope-20261126T0130Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-session-resumed-after-scope-merge-20261125.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-session-resumed-after-scope-merge-20261125.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-2026-11-28T01-55Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-2026-11-28T01-55Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-2026-11-28T01-58Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-2026-11-28T01-58Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-result-2026-11-28T01-55Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-result-2026-11-28T01-58Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-terminal-tool-reasoning-off-2026-11-26T02-24-58-819Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-terminal-tool-reasoning-off-2026-11-26T02-24-58-819Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-terminal-tool-reasoning-off-20261126T0223Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/live-terminal-tool-smoke-2026-11-26T02-16-40-181Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/mcp-connectors-after-wheel-debug-20261127T2352Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/mcp-connectors-after-wheel-debug-20261127T2352Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/mcp-connectors-scroll-debug-20261127T2348Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/mcp-connectors-scroll-debug-20261127T2348Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/mcp-connectors-scroll-step-debug-20261127T2355Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/mcp-connectors-scroll-step-debug-20261127T2355Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/mcp-model-picker-internal-20261127.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/mcp-model-picker-internal-20261127.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/model-menu-openrouter-reinspect-2026-11-26.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/model-menu-openrouter-reinspect-2026-11-26.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/model-picker-diagnostic-20261125.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/model-picker-diagnostic-20261125.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/model-picker-openrouter-existing-session-retry-2026-11-26.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/model-picker-openrouter-existing-session-retry-2026-11-26.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/model-picker-openrouter-manual-selection-2026-11-26.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/model-picker-openrouter-manual-selection-2026-11-26.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/model-picker-openrouter-new-chat-2026-11-26.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/model-picker-openrouter-new-chat-2026-11-26.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/model-selection-runtime-readback-20261125.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/openrouter-manual-picker-before-2026-11-27.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/openrouter-manual-picker-before-2026-11-27.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/reconcile-live-coding-session-20261125T1830Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/reconcile-live-coding-session-20261125T1830Z.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/work/.hermes-update-in-progress",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/work/cache/uv/.seeded",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/work/installs/b3d1c6c1988d4821/pm-runtime/.prepare.lock",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/work/installs/b3d1c6c1988d4821/pm-runtime/selected.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/agent-ui/connectors-directory-20261124.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/agent-ui/delivery-baseline-capabilities-20261125.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/agent-ui/live-coding-result-2026-11-25T17-25-29-902Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/agent-ui/live-coding-result-2026-11-25T18-27-06-951Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/agent-ui/live-coding-result-2026-11-26T02-01-12-392Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/agent-ui/live-coding-review-2026-11-25T17-25-29-902Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/agent-ui/live-headless-long-session-20261124.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/agent-ui/plugin-install-review-20261124.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/agent-ui/plugins-catalog-20261124.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/agent-ui/session-profile-gateway-20261124.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/agent-ui/typography-chat-scale-110-20261124.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/agent-ui/typography-chat-scale-composer-20261124.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/agent-ui/typography-pinned-hermes-20261124.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/agent-ui/typography-source-aligned-20261124.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/.hermes-native-windows-x64-1765d78f01a9.staging-34588/hermes-automation.exe",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/.hermes-native-windows-x64-1765d78f01a9.staging-34588/hermes-native.exe",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/.hermes-native-windows-x64-1765d78f01a9.staging-34588/pdfium-8125.dll",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/PACKAGE.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/README.txt",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/DoofusDock/core-LICENSE",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/DoofusDock/presentation-LICENSE",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/DoofusDock/render-egui-LICENSE",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/FiraCode/LICENSE.txt",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/Hermes-Native-license-status.txt",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/JetBrainsMono/OFL.txt",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/LICENSE",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/abseil.txt",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/agg23.txt",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/dragonbox-Apache2-LLVM.txt",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/dragonbox-Boost.txt",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/fast_float.txt",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/freetype.txt",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/harfbuzz.txt",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/highway.txt",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/icu.txt",
-      "status": "??"
-    },
-    {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/lcms.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T21-36-52-482Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/libjpeg_turbo.ijg",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T21-36-52-482Z.png",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/libjpeg_turbo.md",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T21-44-31-936Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/libopenjpeg.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T21-44-31-936Z.png",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/libpng.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T22-57-17-369Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/llvm-libc.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T22-57-17-369Z.png",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/pdfium.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T23-13-29-062Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/simdutf.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T23-13-29-062Z.png",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/zlib.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T23-27-11-524Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/egui-commonmark-backend/LICENSE-APACHE",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T23-27-11-524Z.png",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/egui-commonmark-backend/LICENSE-MIT",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-12-01T05-37-56-590Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/agent/hermes-page.mjs",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-12-01T05-37-56-590Z.png",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/hermes-automation.exe",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-30T21-36-52-482Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/hermes-native.exe",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-30T21-36-52-482Z.png",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/pdfium-8125.dll",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-30T21-44-31-936Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/PACKAGE.json",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-30T21-44-31-936Z.png",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/README.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-30T22-57-17-369Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/DoofusDock/core-LICENSE",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-30T22-57-17-369Z.png",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/DoofusDock/presentation-LICENSE",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-30T23-13-29-062Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/DoofusDock/render-egui-LICENSE",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-30T23-13-29-062Z.png",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/FiraCode/LICENSE.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-30T23-27-11-524Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/Hermes-Native-license-status.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-30T23-27-11-524Z.png",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/JetBrainsMono/OFL.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-12-01T05-37-56-590Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/LICENSE",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-12-01T05-37-56-590Z.png",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/abseil.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-result-2026-11-30T21-36-52-482Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/agg23.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-result-2026-11-30T21-44-31-936Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/dragonbox-Apache2-LLVM.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-result-2026-11-30T22-57-17-369Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/dragonbox-Boost.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-result-2026-11-30T23-13-29-062Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/fast_float.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-result-2026-11-30T23-27-11-524Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/freetype.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-result-2026-12-01T05-37-56-590Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/harfbuzz.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-revalidated-2026-12-01T00-04-31-023Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/highway.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-revalidated-2026-12-01T05-52-57-388Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/icu.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-tools-2026-11-30T23-13-29-062Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/lcms.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-tools-2026-11-30T23-13-29-062Z.png",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/libjpeg_turbo.ijg",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-tools-2026-11-30T23-27-11-524Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/libjpeg_turbo.md",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-tools-2026-11-30T23-27-11-524Z.png",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/libopenjpeg.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-tools-2026-12-01T05-37-56-590Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/libpng.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/live-coding-tools-2026-12-01T05-37-56-590Z.png",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/llvm-libc.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T02-32-51.479Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/pdfium.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T02-49-35.349Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/simdutf.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T02-58-32.118Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/zlib.txt",
+      "path": "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T03-21-50.146Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/egui-commonmark-backend/LICENSE-APACHE",
+      "path": "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T03-23-47.873Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/egui-commonmark-backend/LICENSE-MIT",
+      "path": "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T03-34-35.264Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/agent/hermes-page.mjs",
+      "path": "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T03-40-30.820Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/hermes-automation.exe",
+      "path": "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T03-43-14.686Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/hermes-native.exe",
+      "path": "apps/hermes-native/artifacts/agent-ui/portable-package-ui-smoke-1bb70309-2026-11-30T19-24-41-793Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/pdfium-8125.dll",
+      "path": "apps/hermes-native/artifacts/agent-ui/portable-package-ui-smoke-44b1ec70-2026-12-01T05-09-11-417Z.json",
       "status": "??"
     }
   ],
   "checkpoint": {
-    "command": null,
-    "evidence": [
-      "apps/hermes-native/src/app.rs#automation_state_exposes_capability_load_diagnostics_without_remote_origin_secrets",
-      "apps/hermes-native/artifacts/agent-ui/live-openrouter-key-verified-2026-11-28T22-47-48-489Z.json#screenshot_sha256",
-      "apps/hermes-native/artifacts/agent-ui/live-humanizer-skill-result-2026-11-28T23-20-57-780Z.json#screenshot_sha256",
-      "apps/hermes-native/docs/status/CHAT_TOOL_PROGRESS.csv#PAR-0033",
-      "apps/hermes-native/docs/status/CHAT_TOOL_PROGRESS.csv#PAR-0251"
-    ],
+    "command": "resume",
+    "evidence": [],
     "state": "in_progress",
-    "summary": "Added redacted model-options diagnostics and protocol docs; focused regression/build pass. Live OpenRouter DeepSeek Flash chat returned OPENROUTER_OK, and humanizer Skill invocation returned a rewrite. PAR-0033/PAR-0251 live evidence and task locators are recorded; source acceptance remains pending. All test Gateways stopped. Duplicate session rows and profile alias/Gateway-home identity mismatch remain.",
-    "verified_at": "2026-11-29T00:54:30Z"
+    "summary": "Audited existing worktree and inherited changes; no unresolved external operations or project test processes remain. The user-installed Hermes Gateway is running and was left untouched. DoofusDock remote pin check confirms no update; reviewed sessionless slash completion contract and focused regression tests.",
+    "verified_at": "2026-12-01T09:50:24Z"
   },
   "completed_subtasks": [
     "hermes-par-0017",
@@ -2172,14 +1354,26 @@
   ],
   "created_at": "2026-11-17T01:04:31Z",
   "current_owner": {
-    "lease_expires_at": "2026-11-29T01:54:30Z",
-    "lease_id": "96287a9e-f9d3-4be4-9430-da6a1fb4bea7",
+    "lease_expires_at": "2026-12-01T10:50:24Z",
+    "lease_id": "fe972cdb-9e6c-4e0f-a77d-39679613a657",
     "model": null,
     "ownership_state": "active",
     "provider": "codex",
     "scope_task_id": "hermes-native-project"
   },
   "external_operations": [
+    {
+      "evidence": [],
+      "kind": "local_validation",
+      "note": "Added a native egui UI test that receives approval and batch clarification over one mock Gateway WebSocket, answers them through accessible controls, and verifies the wire responses and lock receipt.",
+      "observed_at": "2026-11-30T12:03:18Z",
+      "operation_id": "approval-clarification-wire-test-20261130-1202",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
     {
       "evidence": [
         "apps/hermes-native/docs/PLAN.md#1"
@@ -2260,6 +1454,36 @@
     },
     {
       "evidence": [
+        "apps/hermes-native/artifacts/agent-ui/portable-cold-gateway-resume-before_gateway_restart-2026-11-30T09-00-43-741Z.json#outcome",
+        "apps/hermes-native/artifacts/agent-ui/portable-cold-gateway-resume-after_gateway_restart-2026-11-30T09-01-50-457Z.json#outcome"
+      ],
+      "kind": "disposable_test_gateway_restart",
+      "note": "Stopped and restarted only the dedicated TEMP delivery-test Gateway; post-restart state was running/idle under exact profile. Package cold-resume passed after restart; no prompt/model call.",
+      "observed_at": "2026-11-30T09:03:09Z",
+      "operation_id": "cold-restart-disposable-gateway-20261130",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/docs/integration/doofusdock-validation-20261130-r2.json#result",
+        "apps/hermes-native/docs/integration/doofusdock-validation.json#workflow_run_id"
+      ],
+      "kind": "repository_publication",
+      "note": "Published commit bdfbfede to main and verified origin/main exact SHA equality; all 55 candidate files published without .doofus runtime files.",
+      "observed_at": "2026-11-30T08:14:20Z",
+      "operation_id": "continuous-doofusdock-integration-20261130-r2",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
         "apps/hermes-native/agent/acceptance/live-coding-assignment.mjs#attached.gateway"
       ],
       "kind": "isolated_live_coding_acceptance",
@@ -2294,6 +1518,20 @@
       "note": "Headless readback attached successfully. New-session model state is ready with profile default qwen3:8b; the menu lists CognitiveComputations/dolphin-mistral-nemo:latest under custom and deepseek-flash under deepseek. No prompt was sent. OpenRouter is not present in this test profile's cached provider list.",
       "observed_at": "2026-11-26T20:31:11Z",
       "operation_id": "dolphin-model-menu-retry-readback-20261126",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/docs/integration/doofusdock-validation-20261130-actions-46377848744.json#workflow_run_id"
+      ],
+      "kind": "github_actions_workflow",
+      "note": "Hosted main workflow succeeded and verified current pin with no update; update-dependent refresh, full tests and promotion were correctly skipped.",
+      "observed_at": "2026-11-30T08:14:23Z",
+      "operation_id": "doofusdock-hosted-audit-46377848744",
       "owner": {
         "model": null,
         "provider": "codex"
@@ -2396,6 +1634,18 @@
       "note": "Published commit 0c1e27271191e8e5eef2d3d23947af0136507f22 directly to main; fresh fetch verified exact HEAD equality.",
       "observed_at": "2026-11-19T02:28:24Z",
       "operation_id": "hermes-gateway-descriptor-main-publish-20261119",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [],
+      "kind": "local_validation",
+      "note": "Strengthened live coding acceptance with ordered tool/path evidence, exact changed-file checks, and bounded fixture hashing; validated the harness locally.",
+      "observed_at": "2026-11-30T11:02:18Z",
+      "operation_id": "hermes-live-coding-evidence-gate-20261130-1059",
       "owner": {
         "model": null,
         "provider": "codex"
@@ -2526,6 +1776,21 @@
     },
     {
       "evidence": [
+        "apps/hermes-native/src/gateway.rs#slash_completion_actor_uses_active_gateway_for_new_chat_and_session_scope_for_existing_chat",
+        "apps/hermes-native/docs/EXECUTION_LOGS.md#hermes-native-sessionless-slash-gateway-scope-20261201"
+      ],
+      "kind": "implementation_validation",
+      "note": "Sessionless slash RPC now omits the profile path and uses the connected Gateway scope. Six focused Rust slash tests and locked automation build pass; pinned source direct catalog/completion returns the test plugin skill. The headless Hermes Native composer popup was not observed, so app-level acceptance remains partial.",
+      "observed_at": "2026-12-01T09:44:15Z",
+      "operation_id": "hermes-native-sessionless-slash-gateway-scope-20261201",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
         "apps/hermes-native/artifacts/agent-ui/openrouter-picker-selected-deepseek-flash-2026-11-27.json#result"
       ],
       "kind": "isolated_headless_ui_navigation",
@@ -2565,6 +1830,48 @@
         "provider": "codex"
       },
       "state": "succeeded"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T02-32-51.479Z.json#failure_stage"
+      ],
+      "kind": "packaged_agent_acceptance",
+      "note": "First run failed in the fixture: packaged reconnect uses hermes gateway attach --discover, but the test shim only accepted --start. Product code has bounded automatic reconnect and session.events.since replay; no reconnect reached fixture because shim rejected the reattach invocation. Preserve failure receipt; fix shim and rerun against fresh package.",
+      "observed_at": "2026-12-01T02:48:18Z",
+      "operation_id": "hermes-package-prompt-recovery-20261201",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "failed"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T04-05-16.694Z.json#approval_waited_for_fresh_user_choice"
+      ],
+      "kind": "packaged_agent_acceptance",
+      "note": "Published commit 1a175660; exact-source portable package acceptance passed both approval and clarification reconnect cycles. Authenticated Gateway and provider calls were not part of this mock acceptance.",
+      "observed_at": "2026-12-01T04:40:40Z",
+      "operation_id": "hermes-package-prompt-recovery-final-20261201",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T03-40-30.820Z.json#failure_stage"
+      ],
+      "kind": "packaged_agent_acceptance",
+      "note": "Second recovery run exercised both reconnects and all approval/clarification state checks, but the runner read attach-mode evidence only in finally after evaluating its success assertion. Receipt confirms start/discover/discover, replay_count=2, both prompt IDs restored, approval waited for choice, and clarification lock acknowledged. Corrected assertion ordering; rerun required from exact committed source.",
+      "observed_at": "2026-12-01T03:48:24Z",
+      "operation_id": "hermes-package-prompt-recovery-retry-20261201",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "failed"
     },
     {
       "evidence": [
@@ -3537,6 +2844,90 @@
     },
     {
       "evidence": [
+        "apps/hermes-native/artifacts/agent-ui/portable-package-ui-smoke-31caf024-2026-11-30T09-51-04-139Z.json#status",
+        "apps/hermes-native/artifacts/agent-ui/portable-cold-gateway-resume-before_gateway_restart-2026-11-30T09-53-28-038Z.json#outcome",
+        "apps/hermes-native/artifacts/agent-ui/portable-cold-gateway-resume-after_gateway_restart-2026-11-30T09-55-35-209Z.json#outcome"
+      ],
+      "kind": "windows_portable_package_acceptance",
+      "note": "Package built from current main 31caf02; offline UI navigation 11/11 and both before/after cold Gateway resume phases passed. Four payload hashes and pinned sources verified; disposable Gateway stopped after tests.",
+      "observed_at": "2026-11-30T10:00:04Z",
+      "operation_id": "package-cold-resume-current-main-20261130",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/artifacts/agent-ui/live-coding-current-main-acceptance-2026-12-01.json#result"
+      ],
+      "kind": "portable_package_build_and_live_coding",
+      "note": "Current-main package built and coding workflow passed after transcript-only revalidation. Four fixture tests passed, only calc.py changed, and the isolated Gateway was stopped with its PID absent and zero active agents; no installed Hermes profile touched.",
+      "observed_at": "2026-12-01T06:53:25Z",
+      "operation_id": "package-live-coding-44b1ec70-20261201",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/artifacts/agent-ui/live-coding-result-2026-11-30T22-57-17-369Z.json#outcome"
+      ],
+      "kind": "portable_package_coding_acceptance",
+      "note": "Packaged coding workflow reached a completed DeepSeek Flash response, patched only calc.py, and passed all four unit tests; the strict evidence gate failed because only the last visible read_file card was in the captured accessibility tree. The screenshot confirms named tool cards render, so the remaining issue is viewport-scoped evidence collection while scrolling transcript history.",
+      "observed_at": "2026-11-30T23:06:48Z",
+      "operation_id": "package-live-coding-fix-20261130",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "failed"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/artifacts/agent-ui/portable-package-ui-smoke-1bb70309-2026-11-30T19-24-41-793Z.json#status"
+      ],
+      "kind": "package_build",
+      "note": "Locked release package built from source SHA 1bb70309050011f0cab14a103be539426da51f73; package manifest/payload hashes and all 11 headless routes passed.",
+      "observed_at": "2026-11-30T19:26:51Z",
+      "operation_id": "package-live-mcp-20261130",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [],
+      "kind": "packaged_ui_acceptance",
+      "note": "Package MCP management did not reach a stable rendered form across diagnostic attempts. The exact disposable profile contains only the pre-existing par0263-native-ui-live server; Gateway state is stopped with zero active agents; no matching test process remains. No new server persisted. Diagnose connector loading/control state before retry.",
+      "observed_at": "2026-11-30T20:01:04Z",
+      "operation_id": "package-live-mcp-acceptance-20261130",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "failed"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/artifacts/agent-ui/portable-mcp-ui-add-test-2026-11-30.json#mcp"
+      ],
+      "kind": "packaged_ui_acceptance",
+      "note": "Packaged HermesPage UI saved/reloaded a stdio MCP server; Test reported connected with one probe_ping tool. Isolated Gateway stopped and process scan clean; no provider/model call.",
+      "observed_at": "2026-11-30T21:20:09Z",
+      "operation_id": "package-live-mcp-acceptance-retry-20261130",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
         "apps/hermes-native/src/app.rs#new_chat_send_creates_session_then_submits_draft_on_runtime_id"
       ],
       "kind": "cargo_test",
@@ -4237,6 +3628,102 @@
     },
     {
       "evidence": [
+        "artifacts/agent-ui/live-coding-result-2026-11-30T21-36-52-482Z.json#tool_evidence"
+      ],
+      "kind": "packaged_provider_tool_acceptance",
+      "note": "Provider/model communication succeeded and the package exercised complete read_file calls plus terminal unittest; all 4 tests passed and fixture remained unchanged because calc.py already correctly used a + b. The acceptance gate stayed incomplete because patch was not warranted. Result artifact was emitted under repository-root artifacts/agent-ui by a harness path mismatch; screenshots are under apps/hermes-native/artifacts/agent-ui. Gateway stopped clean with no active work/process.",
+      "observed_at": "2026-11-30T21:41:29Z",
+      "operation_id": "portable-agent-coding-turn-20261130",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "failed"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/artifacts/agent-ui/live-coding-result-2026-11-30T21-44-31-936Z.json#tool_evidence"
+      ],
+      "kind": "packaged_provider_tool_acceptance",
+      "note": "The packaged OpenRouter/DeepSeek request succeeded, executed complete read_file calls, patched only calc.py from subtraction to addition, ran python -m unittest -q, and all four tests passed. However, this package renders durable Gateway tool results as generic tool rows and the acceptance capture cannot attribute names/status/order, so acceptance remains incomplete; identified a source-level tool visibility fix before rerunning.",
+      "observed_at": "2026-11-30T22:00:27Z",
+      "operation_id": "portable-agent-coding-turn-retry-20261130",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "failed"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/artifacts/agent-ui/live-coding-result-2026-11-30T23-34-25-065Z.json#outcome"
+      ],
+      "kind": "portable_package_coding_acceptance",
+      "note": "Model-backed package task completed, changed only calc.py, and passed four tests. UI screenshot shows named read, patch, and terminal cards; the scroll runner still did not capture the older calc.py card, so accessibility-only read evidence remains incomplete. Gateway stopped; reviewing persisted profile database for complete paired result evidence.",
+      "observed_at": "2026-11-30T23:47:27Z",
+      "operation_id": "portable-coding-full-scroll-run-20261130",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "failed"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/artifacts/agent-ui/live-coding-result-2026-11-30T23-13-29-062Z.json#outcome"
+      ],
+      "kind": "portable_package_coding_acceptance",
+      "note": "Packaged UI connected and completed the assignment; calc.py alone was patched and all four tests passed. Transcript scrolling added viewport evidence, but Hermes persisted only a named test_calc.py read-result row, so evidence did not establish complete reads of both files. The failure is captured in the JSON result; the isolated Gateway has been stopped.",
+      "observed_at": "2026-11-30T23:16:47Z",
+      "operation_id": "portable-coding-scroll-run-20261130",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "failed"
+    },
+    {
+      "evidence": [],
+      "kind": "portable_package_coding_acceptance",
+      "note": "The 250-point viewport run failed to capture complete visible tool cards and left its exact isolated Gateway alive. PID 32980 was verified, stopped, and confirmed absent. A separate 23:34 packaged run passed after transcript database evidence and reviewed screenshot revalidation.",
+      "observed_at": "2026-12-01T01:06:22Z",
+      "operation_id": "portable-coding-small-scroll-run-20261130",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "failed"
+    },
+    {
+      "evidence": [
+        "docs/EXECUTION_LOGS.md#publish-current-main-package-acceptance-dac000d"
+      ],
+      "kind": "git_push_main",
+      "note": "Pushed the current-main package verification receipts and release docs in commit dac000de3e4030b6612d2eef4af4125afb29afbb; fetched and confirmed exact origin/main SHA.",
+      "observed_at": "2026-11-30T10:04:14Z",
+      "operation_id": "publish-current-package-receipts-dac000d",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
+        "docs/EXECUTION_LOGS.md#hermes-native-20261201-continuous-dock-integration"
+      ],
+      "kind": "git_push_main",
+      "note": "Committed the required DoofusDock audit, changelog and execution record; origin/main was 632c7fda first and the normal fast-forward push advanced main to 184504ff4ad3b95af016ac5c1f3b77cc6462f514. The prior push's no-update integration workflow 46596728807 passed; this documentation-only push's new workflow has not yet appeared.",
+      "observed_at": "2026-12-01T07:28:16Z",
+      "operation_id": "publish-dock-audit-record-184504f",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
         "docs/EXECUTION_LOGS.md#publish-headless-viewport-scroll-efc041a"
       ],
       "kind": "git_push_main",
@@ -4443,6 +3930,34 @@
     },
     {
       "evidence": [
+        "docs/EXECUTION_LOGS.md#publish-hermes-package-cold-resume-d79717e"
+      ],
+      "kind": "git_push_main",
+      "note": "Pushed implementation/evidence commit d79717e4d4ee499c8ca01460953fa376499e9844 directly to origin/main; fresh fetch confirmed exact SHA equality.",
+      "observed_at": "2026-11-30T09:41:13Z",
+      "operation_id": "publish-package-cold-resume-d79717e",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
+        "docs/EXECUTION_LOGS.md#hermes-par0263-ucm-evidence-validation-followup-20261130"
+      ],
+      "kind": "git_push_main",
+      "note": "Published the scoped packaged MCP acceptance receipt, capability evidence and logs to origin/main as 94caa254ca536c811fd54eead7eb24c1eeef5c10. Fresh fetch confirmed HEAD equals origin/main; DoofusDock integration Actions run 46516406630 passed in 1m48s.",
+      "observed_at": "2026-11-30T21:27:14Z",
+      "operation_id": "publish-packaged-mcp-evidence-94caa25-20261130",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
         "apps/hermes-native/src/app.rs#vault_agent_stopped_session_requests_are_declined_without_prompts"
       ],
       "kind": "git_push_main",
@@ -4471,12 +3986,135 @@
     },
     {
       "evidence": [
+        "apps/hermes-native/artifacts/agent-ui/portable-cold-gateway-resume-before_gateway_restart-2026-11-30T09-53-28-038Z.json#outcome",
+        "apps/hermes-native/artifacts/agent-ui/portable-cold-gateway-resume-after_gateway_restart-2026-11-30T09-55-35-209Z.json#outcome"
+      ],
+      "kind": "disposable_test_gateway_restart",
+      "note": "Cold-restarted only the dedicated TEMP Gateway between the two passing current main package resume phases; final Gateway state is stopped.",
+      "observed_at": "2026-11-30T09:56:14Z",
+      "operation_id": "restart-current-package-test-gateway-20261130",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
         "apps/hermes-native/agent/acceptance/live-coding-assignment.mjs#attached.gateway"
       ],
       "kind": "isolated_gateway_attach_probe",
       "note": "The initialized TEMP profile attached successfully headlessly; gateway.state=connected, first_run_setup_visible=false, status='Gateway connected · 7 sessions', and active_session=null. No prompt was sent.",
       "observed_at": "2026-11-26T20:11:57Z",
       "operation_id": "reuse-profile-gateway-attach-probe-20261126",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/artifacts/agent-ui/live-coding-revalidated-2026-12-01T00-10-49-927Z.json#tool_evidence"
+      ],
+      "kind": "portable_package_coding_evidence_revalidation",
+      "note": "Read-only SQLite extraction paired durable tool result rows by tool_call_id for the completed model-backed package session; complete contiguous reads of both files, successful calc patch, and required terminal call were verified. Reviewed the package tool screenshot, which shows the named read_file, patch, and terminal cards with raw results collapsed. Prior file snapshots and four passing tests were preserved.",
+      "observed_at": "2026-12-01T00:12:29Z",
+      "operation_id": "revalidate-package-coding-20261201",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/artifacts/agent-ui/portable-cold-gateway-resume-before_gateway_restart-2026-11-30T09-53-28-038Z.json#outcome",
+        "apps/hermes-native/artifacts/agent-ui/portable-cold-gateway-resume-after_gateway_restart-2026-11-30T09-55-35-209Z.json#outcome"
+      ],
+      "kind": "disposable_test_gateway_start",
+      "note": "Started the dedicated TEMP Gateway for current main package acceptance; both cold-resume phases passed and the Gateway was stopped after the checks.",
+      "observed_at": "2026-11-30T09:56:11Z",
+      "operation_id": "start-current-package-test-gateway-20261130",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/artifacts/agent-ui/portable-cold-gateway-resume-before_gateway_restart-2026-11-30T09-00-43-741Z.json#outcome",
+        "apps/hermes-native/artifacts/agent-ui/portable-cold-gateway-resume-after_gateway_restart-2026-11-30T09-01-50-457Z.json#outcome"
+      ],
+      "kind": "disposable_test_gateway_start",
+      "note": "Started the exact disposable TEMP delivery-test Gateway; it reached running/idle, served both passing package cold-resume phases, then was stopped and verified stopped. No prompt or model call.",
+      "observed_at": "2026-11-30T09:20:42Z",
+      "operation_id": "start-disposable-gateway-20261130",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [],
+      "kind": "disposable_test_gateway_cleanup",
+      "note": "Exact isolated Gateway process is absent and test profile stopped.",
+      "observed_at": "2026-11-30T23:47:24Z",
+      "operation_id": "stop-coding-full-scroll-gateway-20261130",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [],
+      "kind": "disposable_test_gateway_cleanup",
+      "note": "Exact isolated Gateway process is absent and test profile stopped.",
+      "observed_at": "2026-11-30T23:16:45Z",
+      "operation_id": "stop-coding-scroll-gateway-20261130",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/artifacts/agent-ui/portable-cold-gateway-resume-after_gateway_restart-2026-11-30T09-55-35-209Z.json#outcome"
+      ],
+      "kind": "disposable_test_gateway_cleanup",
+      "note": "Stopped the exact TEMP Gateway after current main package cold-resume acceptance; installed Hermes Gateway/profile untouched.",
+      "observed_at": "2026-11-30T09:56:16Z",
+      "operation_id": "stop-current-package-test-gateway-20261130",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/artifacts/agent-ui/portable-cold-gateway-resume-after_gateway_restart-2026-11-30T09-01-50-457Z.json#outcome"
+      ],
+      "kind": "disposable_test_gateway_cleanup",
+      "note": "Stopped the exact disposable TEMP Gateway after both package cold-resume phases passed; installed Hermes profile and Gateway were never touched.",
+      "observed_at": "2026-11-30T09:03:11Z",
+      "operation_id": "stop-disposable-gateway-20261130",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [],
+      "kind": "disposable_test_gateway_cleanup",
+      "note": "Exact recorded Hermes process tree is absent; isolated profile stopped.",
+      "observed_at": "2026-11-30T22:59:52Z",
+      "operation_id": "stop-package-live-coding-20261130",
       "owner": {
         "model": null,
         "provider": "codex"
@@ -4541,13 +4179,31 @@
       "id": "9d2a60e2-2c6a-4bd4-a14c-758f993d15f5",
       "recorded_at": "2026-11-25T22:42:03Z",
       "state": "failed"
+    },
+    {
+      "description": "Local actionlint, Ruby and PyYAML are unavailable; rely on the hosted workflow receipt for GitHub Actions syntax and trigger validation.",
+      "id": "4c74ba67-b698-49a4-b795-d090f9834384",
+      "recorded_at": "2026-11-30T15:22:42Z",
+      "state": "failed"
+    },
+    {
+      "description": "Packaged UI MCP management form was inconsistent across attempts; no server persisted and the isolated Gateway was stopped; operation recorded failed at state revision 1272.",
+      "id": "109de0f8-a8c9-4e08-a05d-a668b48d6858",
+      "recorded_at": "2026-11-30T20:04:55Z",
+      "state": "failed"
+    },
+    {
+      "description": "Global UCM validation remains blocked by existing map-wide schema/reference findings and unrelated reconciliation items.",
+      "id": "b2e53454-d38d-4b85-afd6-60d5a9cb3c5f",
+      "recorded_at": "2026-11-30T21:23:38Z",
+      "state": "failed"
     }
   ],
-  "last_event_id": "final-status-checkpoint-20261129T004907Z",
+  "last_event_id": "51b4307e-f49b-4829-a839-dbea500ca7a0",
   "last_operation": {
-    "request_id": "final-status-checkpoint-20261129T004907Z",
+    "request_id": "51b4307e-f49b-4829-a839-dbea500ca7a0",
     "state": "committed",
-    "type": "task.checkpointed"
+    "type": "task.resumed"
   },
   "legacy_checklist_measurement": {
     "comparable_to_parity": false,
@@ -4581,7 +4237,7 @@
     "provider": "codex"
   },
   "project_id": "doofus-dock-hermes",
-  "recommended_next_action": "Trace duplicate session row provenance and profile alias to Gateway-home identity mapping, then complete a live tool-backed coding assignment and continue approval/recovery, plugins/MCP, cold restart, packaging and pinned-source acceptance.",
+  "recommended_next_action": "Continue Skills and Agent Plugin/MCP end-to-end acceptance, then expand agent lifecycle recovery and source-paired coverage; for any new DoofusDock revision, inspect the exact candidate diff and require candidate-specific hosted validation before accepting promotion.",
   "remaining_subtasks": [
     "hermes-native-project",
     "hermes-native-ui-parity",
@@ -4997,8 +4653,8 @@
     "hermes-par-0565"
   ],
   "repository": {
-    "branch": "main",
-    "change_fingerprint": "d3d9b24fb1d7b600de0044a1837d3dd603d185afb934b37c3e15e0e92fd36753",
+    "branch": "detached",
+    "change_fingerprint": "81513fe713fe4e6c2087c639526b05350260ad209bac0a6ec76def1987dc05e3",
     "changed_files": [
       {
         "path": ".doofus/events.jsonl",
@@ -5013,7 +4669,11 @@
         "status": " M"
       },
       {
-        "path": "apps/hermes-native/docs/AGENT_AUTOMATION_PROTOCOL.md",
+        "path": "apps/hermes-native/README.md",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/docs/ARCHITECTURE.md",
         "status": " M"
       },
       {
@@ -5033,757 +4693,221 @@
         "status": " M"
       },
       {
-        "path": "apps/hermes-native/docs/status/CHAT_TOOL_PROGRESS.csv",
+        "path": "apps/hermes-native/src/gateway.rs",
         "status": " M"
       },
       {
-        "path": "apps/hermes-native/docs/status/IMPLEMENTATION_PROGRESS.csv",
+        "path": "docs/CHANGELOG.agent.md",
         "status": " M"
       },
       {
-        "path": "apps/hermes-native/src/app.rs",
+        "path": "docs/EXECUTION_LOGS.md",
         "status": " M"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/existing-session-model-after-readback-2026-11-27.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T21-36-52-482Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/existing-session-model-after-readback-2026-11-27.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T21-36-52-482Z.png",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/existing-session-model-options-state-2026-11-27.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T21-44-31-936Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/existing-session-model-options-state-2026-11-27.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T21-44-31-936Z.png",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/existing-session-selected-deepseek-flash-2026-11-27.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T22-57-17-369Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/existing-session-selected-deepseek-flash-2026-11-27.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T22-57-17-369Z.png",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-chat-transcript-after-merge-20261126T0150Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T23-13-29-062Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-chat-transcript-after-merge-20261126T0153Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T23-13-29-062Z.png",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-chat-transcript-refresh-20261126T0135Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T23-27-11-524Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-chat-transcript-refresh-rebuilt-20261126T0140Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T23-27-11-524Z.png",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-25T17-25-29-902Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-12-01T05-37-56-590Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-25T17-25-29-902Z.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-12-01T05-37-56-590Z.png",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-25T18-27-06-951Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-30T21-36-52-482Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-25T18-27-06-951Z.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-30T21-36-52-482Z.png",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-26T02-01-12-392Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-30T21-44-31-936Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-26T02-01-12-392Z.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-30T21-44-31-936Z.png",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-26T02-07-01-211Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-30T22-57-17-369Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-28T01-33-53-711Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-30T22-57-17-369Z.png",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-25T17-25-29-902Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-30T23-13-29-062Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-25T17-25-29-902Z.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-30T23-13-29-062Z.png",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-25T18-27-06-951Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-30T23-27-11-524Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-25T18-27-06-951Z.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-30T23-27-11-524Z.png",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-25T23-58-28-777Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-12-01T05-37-56-590Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-25T23-58-28-777Z.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-12-01T05-37-56-590Z.png",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T00-12-38-311Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-result-2026-11-30T21-36-52-482Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T00-12-38-311Z.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-result-2026-11-30T21-44-31-936Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T00-38-00-001Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-result-2026-11-30T22-57-17-369Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T00-38-00-001Z.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-result-2026-11-30T23-13-29-062Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T00-44-04-192Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-result-2026-11-30T23-27-11-524Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T00-44-04-192Z.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-result-2026-12-01T05-37-56-590Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T00-47-44-651Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-revalidated-2026-12-01T00-04-31-023Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T00-47-44-651Z.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-revalidated-2026-12-01T05-52-57-388Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T02-01-12-392Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-tools-2026-11-30T23-13-29-062Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T02-01-12-392Z.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-tools-2026-11-30T23-13-29-062Z.png",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T02-07-01-211Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-tools-2026-11-30T23-27-11-524Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-26T02-07-01-211Z.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-tools-2026-11-30T23-27-11-524Z.png",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-28T01-33-53-711Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-tools-2026-12-01T05-37-56-590Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-reconcile-20261125.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-tools-2026-12-01T05-37-56-590Z.png",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-reconcile-20261126T0025Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T02-32-51.479Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-resume-after-2026-11-28T01-42Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T02-49-35.349Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-coding-session-readback-20261125.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T02-58-32.118Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-humanizer-skill-invocation-2026-11-28T23-06-09-366Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T03-21-50.146Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-humanizer-skill-invocation-2026-11-28T23-06-09-366Z.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T03-23-47.873Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-humanizer-skill-result-2026-11-28T23-20-57-780Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T03-34-35.264Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-humanizer-skill-result-2026-11-28T23-20-57-780Z.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T03-40-30.820Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-fixed-2026-11-25.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T03-43-14.686Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-fixed-2026-11-25.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/portable-package-ui-smoke-1bb70309-2026-11-30T19-24-41-793Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-loaded-2026-11-25.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-loaded-2026-11-25.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-open-2026-11-25.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-open-2026-11-25.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-ticket-fix-20261125T1820Z.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-ticket-fix-20261125T1820Z.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-waited-2026-11-25.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-model-picker-waited-2026-11-25.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-openrouter-key-response-2026-11-28T22-20-14-457Z.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-openrouter-key-response-2026-11-28T22-20-14-457Z.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-openrouter-key-verified-2026-11-28T22-47-48-489Z.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-openrouter-key-verified-2026-11-28T22-47-48-489Z.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-prompt-timeline-profile-scope-20261126T0130Z.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-session-resumed-after-scope-merge-20261125.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-session-resumed-after-scope-merge-20261125.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-2026-11-28T01-55Z.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-2026-11-28T01-55Z.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-2026-11-28T01-58Z.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-2026-11-28T01-58Z.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-result-2026-11-28T01-55Z.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-skills-hub-result-2026-11-28T01-58Z.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-terminal-tool-reasoning-off-2026-11-26T02-24-58-819Z.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-terminal-tool-reasoning-off-2026-11-26T02-24-58-819Z.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-terminal-tool-reasoning-off-20261126T0223Z.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/live-terminal-tool-smoke-2026-11-26T02-16-40-181Z.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/mcp-connectors-after-wheel-debug-20261127T2352Z.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/mcp-connectors-after-wheel-debug-20261127T2352Z.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/mcp-connectors-scroll-debug-20261127T2348Z.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/mcp-connectors-scroll-debug-20261127T2348Z.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/mcp-connectors-scroll-step-debug-20261127T2355Z.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/mcp-connectors-scroll-step-debug-20261127T2355Z.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/mcp-model-picker-internal-20261127.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/mcp-model-picker-internal-20261127.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/model-menu-openrouter-reinspect-2026-11-26.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/model-menu-openrouter-reinspect-2026-11-26.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/model-picker-diagnostic-20261125.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/model-picker-diagnostic-20261125.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/model-picker-openrouter-existing-session-retry-2026-11-26.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/model-picker-openrouter-existing-session-retry-2026-11-26.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/model-picker-openrouter-manual-selection-2026-11-26.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/model-picker-openrouter-manual-selection-2026-11-26.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/model-picker-openrouter-new-chat-2026-11-26.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/model-picker-openrouter-new-chat-2026-11-26.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/model-selection-runtime-readback-20261125.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/openrouter-manual-picker-before-2026-11-27.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/openrouter-manual-picker-before-2026-11-27.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/reconcile-live-coding-session-20261125T1830Z.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/reconcile-live-coding-session-20261125T1830Z.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/work/.hermes-update-in-progress",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/work/cache/uv/.seeded",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/work/installs/b3d1c6c1988d4821/pm-runtime/.prepare.lock",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/work/installs/b3d1c6c1988d4821/pm-runtime/selected.json",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/agent-ui/connectors-directory-20261124.png",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/agent-ui/delivery-baseline-capabilities-20261125.png",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/agent-ui/live-coding-result-2026-11-25T17-25-29-902Z.json",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/agent-ui/live-coding-result-2026-11-25T18-27-06-951Z.json",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/agent-ui/live-coding-result-2026-11-26T02-01-12-392Z.json",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/agent-ui/live-coding-review-2026-11-25T17-25-29-902Z.json",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/agent-ui/live-headless-long-session-20261124.png",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/agent-ui/plugin-install-review-20261124.png",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/agent-ui/plugins-catalog-20261124.png",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/agent-ui/session-profile-gateway-20261124.png",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/agent-ui/typography-chat-scale-110-20261124.png",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/agent-ui/typography-chat-scale-composer-20261124.png",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/agent-ui/typography-pinned-hermes-20261124.png",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/agent-ui/typography-source-aligned-20261124.png",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/.hermes-native-windows-x64-1765d78f01a9.staging-34588/hermes-automation.exe",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/.hermes-native-windows-x64-1765d78f01a9.staging-34588/hermes-native.exe",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/.hermes-native-windows-x64-1765d78f01a9.staging-34588/pdfium-8125.dll",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/PACKAGE.json",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/README.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/DoofusDock/core-LICENSE",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/DoofusDock/presentation-LICENSE",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/DoofusDock/render-egui-LICENSE",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/FiraCode/LICENSE.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/Hermes-Native-license-status.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/JetBrainsMono/OFL.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/LICENSE",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/abseil.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/agg23.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/dragonbox-Apache2-LLVM.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/dragonbox-Boost.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/fast_float.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/freetype.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/harfbuzz.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/highway.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/icu.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/lcms.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/libjpeg_turbo.ijg",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/libjpeg_turbo.md",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/libopenjpeg.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/libpng.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/llvm-libc.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/pdfium.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/simdutf.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/zlib.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/egui-commonmark-backend/LICENSE-APACHE",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/THIRD_PARTY_NOTICES/egui-commonmark-backend/LICENSE-MIT",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/agent/hermes-page.mjs",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/hermes-automation.exe",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/hermes-native.exe",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-1765d78f01a9/pdfium-8125.dll",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/PACKAGE.json",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/README.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/DoofusDock/core-LICENSE",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/DoofusDock/presentation-LICENSE",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/DoofusDock/render-egui-LICENSE",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/FiraCode/LICENSE.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/Hermes-Native-license-status.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/JetBrainsMono/OFL.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/LICENSE",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/abseil.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/agg23.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/dragonbox-Apache2-LLVM.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/dragonbox-Boost.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/fast_float.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/freetype.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/harfbuzz.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/highway.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/icu.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/lcms.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/libjpeg_turbo.ijg",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/libjpeg_turbo.md",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/libopenjpeg.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/libpng.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/llvm-libc.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/pdfium.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/simdutf.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/zlib.txt",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/egui-commonmark-backend/LICENSE-APACHE",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/THIRD_PARTY_NOTICES/egui-commonmark-backend/LICENSE-MIT",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/agent/hermes-page.mjs",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/hermes-automation.exe",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/hermes-native.exe",
-        "status": "??"
-      },
-      {
-        "path": "artifacts/releases/hermes-native-windows-x64-e6b2653c351f/pdfium-8125.dll",
+        "path": "apps/hermes-native/artifacts/agent-ui/portable-package-ui-smoke-44b1ec70-2026-12-01T05-09-11-417Z.json",
         "status": "??"
       }
     ],
-    "head_commit": "caa953cd70acd36c711ca984a6032a7bad133f40",
+    "head_commit": "184504ff4ad3b95af016ac5c1f3b77cc6462f514",
     "repository_identity": "https://github.com/robertheadley/Doofus-Dock-Hermes.git",
-    "worktree_id": "1322166886f6d3be0108b6ae"
+    "worktree_id": "c22287277b8dc035b2957e30"
   },
-  "revision": 1228,
+  "revision": 1332,
   "schema_version": 1,
   "scope_task_id": "hermes-native-project",
-  "state_revision": 1228,
+  "state_revision": 1332,
   "task_description": "Deliver a first usable native Hermes agent-workflow UI on DoofusDock against pinned downloaded source 8783054ef6cbafd86f10892241436862c1171a66, covering model/provider connection, chat and prompt lifecycle, tools, skills, plugins/MCP and required supporting context/attachments. Visual polish and unrelated Desktop administration are deferred.",
   "task_id": "hermes-par-0263",
-  "task_ledger_revision": 203,
+  "task_ledger_revision": 208,
   "tests_executed": [
     {
       "command": "test_doofus_task.py provider handoff and crash recovery suite",
@@ -8274,9 +7398,129 @@
       "command": "cargo test -p hermes-native --features agent-automation automation_state_exposes_capability_load_diagnostics_without_remote_origin_secrets; cargo build -p hermes-native --features agent-automation --bin hermes-automation",
       "result": "PASS: focused regression 1/1; automation build passed. Live no-tool OpenRouter response exact OPENROUTER_OK; humanizer Skill loaded and returned rewrite. No pending or uncertain submission; all isolated Gateways exited/stopped.",
       "timestamp": "2026-11-29T00:54:30Z"
+    },
+    {
+      "command": "cargo test --workspace --all-targets --features agent-automation --locked -- --test-threads=1; vendor contract suites; Python sync/URNE tests; hosted GitHub Actions workflow",
+      "result": "PASS local workspace 865/865; four vendored contract suites pass; Python 14/14; hosted run 46377848744 success with no_update and zero vendor mismatches; live app flow on candidate not re-run.",
+      "timestamp": "2026-11-30T08:14:26Z"
+    },
+    {
+      "command": "Current package UI and cold Gateway resume",
+      "result": "PASS: 11 routes; both 9-message transcript restore phases; 13 unique rows; matching profile; no pending work; focused UI test 1/1, Node tests 3/3, sync tests 7/7, Rust format, status map 14/14, task validation.",
+      "timestamp": "2026-11-30T09:28:09Z"
+    },
+    {
+      "command": "Post-push main synchronization and task-state validation",
+      "result": "PASS: HEAD and origin/main match at 31caf024a60d20fa83964bce4cbcf1e44252ff7e; task schema valid; only .doofus operator state remains modified/unpublished.",
+      "timestamp": "2026-11-30T09:42:51Z"
+    },
+    {
+      "command": "Current-main Windows package route and cold-resume acceptance",
+      "result": "PASS: package build; 11/11 routes; 2/2 cold resume phases; 13 unique sessions; profile identity and transcript restored; no pending/uncertain work; four hashes pinned.",
+      "timestamp": "2026-11-30T10:00:07Z"
+    },
+    {
+      "command": "Current package and publication acceptance",
+      "result": "PASS: 7m04 release build; 11/11 routes; cold resume 2/2; source pins 8783054/7db; HEAD equals origin/main at 54638ad; task ledger valid.",
+      "timestamp": "2026-11-30T10:06:15Z"
+    },
+    {
+      "command": "Coding acceptance tool-evidence self-checks",
+      "result": "PASS: 10 completion state cases, 5 tool/file evidence cases, package validator 3/3; task ledger valid.",
+      "timestamp": "2026-11-30T10:50:44Z"
+    },
+    {
+      "command": "live coding acceptance self-check",
+      "result": "PASS: 3/3",
+      "timestamp": "2026-11-30T11:03:36Z"
+    },
+    {
+      "command": "package cold Gateway resume harness",
+      "result": "PASS: 3/3",
+      "timestamp": "2026-11-30T11:03:36Z"
+    },
+    {
+      "command": "approval and clarification same socket UI roundtrip",
+      "result": "PASS: 1/1",
+      "timestamp": "2026-11-30T12:03:21Z"
+    },
+    {
+      "command": "approval same socket UI regression",
+      "result": "PASS: 1/1",
+      "timestamp": "2026-11-30T12:03:21Z"
+    },
+    {
+      "command": "clarification lock RPC contract",
+      "result": "PASS: 1/1",
+      "timestamp": "2026-11-30T12:03:21Z"
+    },
+    {
+      "command": "cargo test --locked -p hermes-native --lib --features agent-automation mcp_server_add -- --nocapture; cargo fmt --manifest-path apps/hermes-native/Cargo.toml -- --check; git diff --check; python apps/hermes-native/tools/doofus_task.py validate; GitHub Actions run 46467105839",
+      "result": "PASS: focused suite 5/5; formatter; diff check; task ledger valid revision 1261 before commit; main-push integration run success, no_update; local/fetched main SHA 04167fc560c61638a8cecbc73346e50c9695b092.",
+      "timestamp": "2026-11-30T16:58:07Z"
+    },
+    {
+      "command": "cargo test --locked -p hermes-native --lib --features agent-automation mcp_server_add -- --nocapture; cargo fmt --manifest-path apps/hermes-native/Cargo.toml -- --check; git diff --check; python apps/hermes-native/tools/doofus_task.py validate; GitHub Actions runs 46467105839 and 46468079745",
+      "result": "PASS: focused suite 5/5; formatting and diff check; state validation prior checkpoint valid; both main-push DoofusDock integration workflow runs succeeded with no_update; HEAD and fetched origin/main b13c67b0b1344ef5d83d73dacb20423a9f522e26.",
+      "timestamp": "2026-11-30T17:03:41Z"
+    },
+    {
+      "command": "HermesPage headless live UI: Save MCP stdio server and Test connection; gateway status; process inspection; python apps/hermes-native/tools/doofus_task.py validate; artifact and execution JSON parsing; UCM YAML parse/link check; git diff --check",
+      "result": "PASS: native UI saved server to exact disposable Gateway profile; UI Test returned connected with one probe_ping tool; Gateway stopped and no matching processes remain. JSON/CSV/UCM validations pass, task state valid revision 1263 and diff check passes. Temp profile remains because automatic approval review rejected recursive removal.",
+      "timestamp": "2026-11-30T18:03:35Z"
+    },
+    {
+      "command": "Headless HermesPage UI Add + Test against disposable live Gateway; Gateway stop and process check; task validator; JSON/CSV and UCM YAML evidence linkage; diff check; GitHub Actions 46480874870",
+      "result": "PASS: UI Add and Test connected with 1 probe_ping tool; Gateway stopped/no matching process; UCM EV-0186 and artifact validated; task state valid revision 1263 before checkpoint; no-update CI run success; main SHA f72dfdc1a8e37e115a7778067c77946e12907b84.",
+      "timestamp": "2026-11-30T18:12:13Z"
+    },
+    {
+      "command": "HermesPage UI Add/Test receipt + pinned Gateway attach; client.capabilities; runtime.describe; reload.mcp; tools.list; Gateway stop/process scan; DoofusDock --check-remote; task, artifact, CSV, and diff validation",
+      "result": "PASS: reload.mcp=reloaded with no unavailable servers; tools.list exposed mcp__par0263_native_ui_live__probe_ping; Gateway stopped with zero work and zero matching processes; DoofusDock consumed/upstream pin 7db517938841b55216a5f4fab669d21667cf7c48 current; validation passes; PAR-0263 still partial.",
+      "timestamp": "2026-11-30T18:42:32Z"
+    },
+    {
+      "command": "runtime reload.mcp/tools.list; isolated Gateway shutdown; DoofusDock --check-remote; task validate; progress CSV, JSON artifact, UCM YAML and git diff checks; hosted main CI run 46489743667",
+      "result": "PASS: reload.mcp returned reloaded; tools.list exposed mcp__par0263_native_ui_live__probe_ping; Gateway stopped/no process; task revision 1266 valid; main 1bb70309050011f0cab14a103be539426da51f73 equals origin/main; GitHub run 46489743667 success in 1m53s; PAR-0263 remains partial.",
+      "timestamp": "2026-11-30T18:59:57Z"
+    },
+    {
+      "command": "Fast-forwarded D:\\\\AI\\\\AIProjects\\\\Doofus Dock Doofus Hermes main only after checking incoming paths did not overlap tracked edits or untracked files and no process used that checkout; verified its HEAD equals origin/main; hosted run 46489743667 passed.",
+      "result": "PASS: D checkout fast-forwarded from 6024f99a to 1bb70309050011f0cab14a103be539426da51f73; existing .doofus edits and 243 untracked entries remain; no path collisions; current Codex checkout and origin/main also equal 1bb70309050011f0cab14a103be539426da51f73.",
+      "timestamp": "2026-11-30T19:04:34Z"
+    },
+    {
+      "command": "PAR-0263 packaged MCP add/test",
+      "result": "PASS; no provider/model calls; Gateway stopped, zero active agents/processes; global map validator has existing unrelated findings",
+      "timestamp": "2026-11-30T21:23:38Z"
+    },
+    {
+      "command": "DoofusDock integration workflow for 94caa254",
+      "result": "PASS: 46516406630 completed in 1m48s; no-update source audit. origin/main equals published commit.",
+      "timestamp": "2026-11-30T21:27:17Z"
+    },
+    {
+      "command": "Portable Hermes Native coding assignment through package dae1c9a2",
+      "result": "PASS: complete persisted reads of calc.py (2/2 lines) and test_calc.py (21/21); patch calc.py succeeded; python -m unittest -q exit 0 with 4 tests; only calc.py changed; reviewed screenshot confirms named tool cards.",
+      "timestamp": "2026-12-01T00:12:33Z"
+    },
+    {
+      "command": "Hermes Native packaged coding assignment; DoofusDock main-push workflow",
+      "result": "PASS: package receipt revalidated with 9 checks, 4 fixture tests passed; upstream pin/vendor check matched 7db5179; hosted run 46553803301 succeeded on main commit 71a65d3; task validator passed.",
+      "timestamp": "2026-12-01T01:33:42Z"
+    },
+    {
+      "command": "python apps/hermes-native/tools/doofus_task.py validate",
+      "result": "PASS; status valid at revision 1326 / task-ledger revision 208 before checkpoint.",
+      "timestamp": "2026-12-01T07:28:50Z"
+    },
+    {
+      "command": "python apps/hermes-native/tools/doofus_task.py validate; GitHub DoofusDock workflows 46596728807 and 46598498768",
+      "result": "PASS: task state valid; both workflows succeeded on exact pushed commits; no upstream revision available, so update-only stages were skipped.",
+      "timestamp": "2026-12-01T07:30:44Z"
     }
   ],
   "uncertain_operations": [],
   "unresolved_questions": [],
-  "updated_at": "2026-11-29T00:54:30Z"
+  "updated_at": "2026-12-01T09:50:24Z"
 }
