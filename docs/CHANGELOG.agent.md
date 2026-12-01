@@ -6487,3 +6487,17 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance change.
 - **risks:** Failure/stale-response paths, provider-backed skill execution, packaged and physical Windows behavior, and source-paired acceptance remain unverified; PAR-0067 remains partial.
 - **follow_up:** Continue packaging and end-to-end acceptance for Skills, Agent Plugins and MCP; verify offline/refusal and delayed-response cases.
+
+
+## doofusdock-vendor-refresh-phase-boundary-20261201 — 2026-12-01
+
+- **id:** doofusdock-vendor-refresh-phase-boundary-20261201
+- **timestamp:** 2026-12-01T15:45:38Z
+- **what:** Changed `doofusdock_sync.py --prepare-update` to return after its isolated vendor and manifest preparation receipt, before the separate Cargo lockfile refresh phase. Added a regression test that proves old lock references are an expected intermediate state.
+- **why:** The upstream candidate workflow aborted after a successful source preparation because its immediate post-prepare audit rejected the deliberately not-yet-refreshed lockfiles, preventing the next workflow step from running.
+- **components:** DoofusDock sync CLI, sync audit tests, integration workflow documentation.
+- **type:** CI integration bug fix.
+- **validation:** Focused regression test passed; all 10 DoofusDock sync audit tests passed; task ledger validation passed. Full candidate run awaits publication of this fix.
+- **performance:** No performance change.
+- **risks:** Candidate remains unpromoted; all candidate build, Clippy, Hermes and framework contract gates still need to pass after the workflow is rerun.
+- **follow_up:** Publish to `main` and rerun integration candidate `350df79863ae80668574c539794030dbe7808e4b`; then rebuild the Hermes package from the resulting immutable pins before MCP acceptance.

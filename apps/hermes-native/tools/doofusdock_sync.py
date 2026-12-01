@@ -447,6 +447,11 @@ def main() -> int:
             target = git(upstream_repo, "rev-parse", f"{args.upstream_ref}^{{commit}}")
             prepared = prepare_update(args.repo.resolve(), upstream_repo, target)
             print(json.dumps(prepared, indent=2, sort_keys=True))
+            # Cargo.lock files intentionally still reference the previous pin
+            # at this point. The integration workflow refreshes them in its
+            # next, separate phase, so auditing them here would reject the
+            # expected intermediate candidate state before that phase runs.
+            return 0
         report = audit(args.repo.resolve(), args.upstream_repo.resolve() if args.upstream_repo else None, args.upstream_ref)
         encoded = json.dumps(report, indent=2, sort_keys=True) + "\n"
         if args.output:

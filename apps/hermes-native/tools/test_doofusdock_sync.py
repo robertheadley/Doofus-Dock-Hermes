@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -150,6 +151,37 @@ class DoofusDockSyncAuditTests(unittest.TestCase):
         self.assertIn("pub fn value() -> u8 { 2 }", updated)
         self.assertIn("pub fn hermes_extension() {}", updated)
         self.assertIn(f'source_revision = "{target}"', (self.hermes / "apps/hermes-native/vendor/doofusdock-core/Cargo.toml").read_text(encoding="utf-8"))
+
+    def test_prepare_update_cli_succeeds_before_following_lock_refresh_phase(self) -> None:
+        source = self.upstream / "crates/doofusdock-core/src/new.rs"
+        source.write_text("pub fn new_api() {}\n", encoding="utf-8")
+        run_git(self.upstream, "add", ".")
+        run_git(self.upstream, "commit", "-m", "advance")
+
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT),
+                "--repo",
+                str(self.hermes),
+                "--upstream-repo",
+                str(self.upstream),
+                "--upstream-ref",
+                "HEAD",
+                "--prepare-update",
+            ],
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        prepared = json.loads(result.stdout)
+        self.assertEqual(prepared["result"], "prepared")
+        target = prepared["target_revision"]
+        self.assertEqual(sync.source_revision((self.hermes / "Cargo.toml").read_text(encoding="utf-8"), "root"), target)
+        lock_status = sync.lockfile_audit(self.hermes, target)
+        self.assertFalse(lock_status["Cargo.lock"]["matches_pin"])
 
     def test_prepare_update_rejects_unclassified_changes_without_writing(self) -> None:
         local = self.hermes / "apps/hermes-native/vendor/doofusdock-core/src/lib.rs"
