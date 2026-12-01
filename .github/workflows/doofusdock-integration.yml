@@ -168,10 +168,18 @@ jobs:
         env:
           UPSTREAM_REVISION: ${{ steps.audit.outputs.upstream_revision }}
         run: |
+          $manifestTarget = Join-Path $env:GITHUB_WORKSPACE 'apps/hermes-native/docs/ecosystem/framework-capability-manifest.json'
+          $manifestCandidate = Join-Path (Resolve-Path '.doofusdock-upstream').Path "docs/ecosystem/framework-capability-manifest.candidate-$env:GITHUB_RUN_ID.json"
+          $manifestTemp = "$manifestTarget.tmp-$env:GITHUB_RUN_ID"
           python .doofusdock-upstream/tools/framework_ecosystem.py export-manifest `
             --revision $env:UPSTREAM_REVISION `
-            --output apps/hermes-native/docs/ecosystem/framework-capability-manifest.json
+            --output $manifestCandidate
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $candidate = Get-Content -LiteralPath $manifestCandidate -Raw | ConvertFrom-Json
+          if ($candidate.git_revision -ne $env:UPSTREAM_REVISION) { throw "Generated framework manifest revision mismatch: $($candidate.git_revision)" }
+          Copy-Item -LiteralPath $manifestCandidate -Destination $manifestTemp
+          Get-Content -LiteralPath $manifestTemp -Raw | ConvertFrom-Json | Out-Null
+          Move-Item -LiteralPath $manifestTemp -Destination $manifestTarget -Force
       - name: Run DoofusDock sync audit tests
         id: sync_tests
         shell: pwsh

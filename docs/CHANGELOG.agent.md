@@ -6515,3 +6515,17 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance change.
 - **risks:** SSH-agent support on GitHub's Windows runner remains unverified until the next run; candidate build, Clippy, Hermes, and framework tests remain pending.
 - **follow_up:** Publish this correction and inspect the next hosted candidate run before claiming the latest framework revision is integrated.
+
+
+## doofusdock-candidate-manifest-output-20261201 — 2026-12-01
+
+- **id:** doofusdock-candidate-manifest-output-20261201
+- **timestamp:** 2026-12-01T16:11:41Z
+- **what:** Updated the candidate workflow to generate the exact-revision framework capability manifest inside the upstream checkout, verify its revision, validate the copied JSON and atomically replace the Hermes candidate manifest.
+- **why:** The candidate passed Cargo lock refresh but the upstream framework tool rejected the workflow's output path because it was outside the upstream repository root.
+- **components:** DoofusDock integration workflow and integration documentation.
+- **type:** CI candidate-path fix.
+- **validation:** Root cause confirmed in hosted run 46685183229; workflow syntax and new candidate execution require another hosted main-push run.
+- **performance:** No performance change.
+- **risks:** Hermes/DoofusDock builds, tests, contracts and promotion remain pending.
+- **follow_up:** Publish this correction and follow the update candidate through the remaining gates.
