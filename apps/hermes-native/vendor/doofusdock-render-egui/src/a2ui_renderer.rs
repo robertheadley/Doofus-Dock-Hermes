@@ -241,16 +241,19 @@ fn render_component_inner(
 ) {
     match node.component_type.as_str() {
         "Text" => render_text(ui, ctx, node),
-        "Button" | "ThemedButton" => render_button(ui, ctx, node),
+        "Button" | "ThemedButton" | "TransportButton" => render_button(ui, ctx, node),
+        "ToggleButton" => render_toggle_button(ui, ctx, node),
+        "Tab" | "DockingTab" => render_tab(ui, ctx, node),
         "TextField" | "ThemedTextInput" => render_text_field(ui, ctx, node),
-        "Slider" | "ThemedSlider" => render_slider(ui, ctx, node, widget_id),
+        "Slider" | "ThemedSlider" | "SliderFader" | "Scrubber" => {
+            render_slider(ui, ctx, node, widget_id)
+        }
         "RotaryDial" => render_rotary_dial(ui, ctx, node, widget_id),
         "CheckBox" | "ThemedCheckBox" => render_checkbox(ui, ctx, node),
         "RadioGroup" => render_radio_group(ui, ctx, node),
-        "Dropdown" => render_dropdown(ui, ctx, node, widget_id),
-        "Card" | "Panel" | "DockingContainer" | "Tabs" | "StructuredForm" => {
-            render_card_container(ui, ctx, node, depth)
-        }
+        "Dropdown" | "DropdownSelect" => render_dropdown(ui, ctx, node, widget_id),
+        "Tabs" | "DockingContainer" => render_tab_container(ui, ctx, node, depth),
+        "Card" | "Panel" | "StructuredForm" => render_card_container(ui, ctx, node, depth),
         "Row" | "Toolbar" => render_row_container(ui, ctx, node, depth),
         "Column" | "Splitter" | "ScrollBar" | "MenuBar" => {
             render_column_container(ui, ctx, node, depth)
@@ -389,7 +392,12 @@ fn render_button(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiCompo
         if l.is_empty() { node.id.clone() } else { l }
     };
     let disabled = prop_bool(ctx, node, "disabled", false);
-    let selected = prop_bool(ctx, node, "selected", false);
+    let selected = prop_bool(
+        ctx,
+        node,
+        "selected",
+        prop_bool(ctx, node, "pressed", false),
+    );
     let emphasis = match prop_str(ctx, node, "emphasis").as_str() {
         "prominent" => VisualEmphasis::Prominent,
         "standard" => VisualEmphasis::Standard,
@@ -407,6 +415,82 @@ fn render_button(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiCompo
     if resp.clicked() {
         emit_action_if_present(ctx, node, "action");
     }
+}
+
+fn render_toggle_button(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiComponentNode) {
+    let label = {
+        let value = prop_str(ctx, node, "label");
+        if value.is_empty() {
+            node.id.clone()
+        } else {
+            value
+        }
+    };
+    let path = prop_path(node, "pressed");
+    let pressed = prop_bool(ctx, node, "pressed", false);
+    let disabled = prop_bool(ctx, node, "disabled", false);
+    let response = themed_button(
+        ui,
+        ctx.compiled_theme.as_deref_mut(),
+        &label,
+        pressed,
+        !disabled,
+    );
+    apply_accessible_label(ui, ctx, node, &response);
+    if response.clicked() {
+        if let Some(path) = path {
+            ctx.events.push(A2uiWidgetEvent::DataPatch {
+                path,
+                value: Value::Bool(!pressed),
+            });
+        }
+        emit_action_if_present(ctx, node, "action");
+    }
+}
+
+fn render_tab(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiComponentNode) {
+    let label = {
+        let value = prop_str(ctx, node, "label");
+        if value.is_empty() {
+            node.id.clone()
+        } else {
+            value
+        }
+    };
+    let selected = prop_bool(ctx, node, "selected", false);
+    let disabled = prop_bool(ctx, node, "disabled", false);
+    let response = themed_button(
+        ui,
+        ctx.compiled_theme.as_deref_mut(),
+        &label,
+        selected,
+        !disabled,
+    );
+    apply_accessible_label(ui, ctx, node, &response);
+    ui.ctx().accesskit_node_builder(response.id, |builder| {
+        builder.set_role(accesskit::Role::Tab);
+    });
+    if response.clicked() {
+        emit_action_if_present(ctx, node, "action");
+    }
+}
+
+fn render_tab_container(
+    ui: &mut Ui,
+    ctx: &mut RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+    depth: usize,
+) {
+    let children = node.children.clone();
+    let response = ui.horizontal(|ui| {
+        for child_id in children {
+            render_node(ui, ctx, &child_id, depth + 1);
+        }
+    });
+    ui.ctx()
+        .accesskit_node_builder(response.response.id, |builder| {
+            builder.set_role(accesskit::Role::TabList);
+        });
 }
 
 fn render_window_control_button(
@@ -1219,6 +1303,101 @@ mod tests {
             )),
             "Expected InvokeCall for audio.dsp.biquad_eq, got {:?}",
             rep.events
+        );
+    }
+
+    #[test]
+    fn tab_alias_uses_tab_contract_and_emits_its_activation_action() {
+        let copper_dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("..")
+            .join("themes")
+            .join("doofusdock-copper-deck");
+        let mut copper = CompiledThemeResources::from_package_dir(&copper_dir).unwrap();
+        let egui_ctx = egui::Context::default();
+
+        let catalog = export_doofusdock_a2ui_catalog().unwrap();
+        let mut adapter = A2uiSurfaceAdapter::new(catalog, vec![]).unwrap();
+        let stream = [
+            json!({
+                "type": "createSurface", "version": "1.0", "surface_id": "tab_only",
+                "title": "Tab", "catalog_ids": ["doofusdock_catalog"],
+                "placement": { "mode": "docked" }
+            })
+            .to_string(),
+            json!({
+                "type": "updateComponents", "surface_id": "tab_only", "root_id": "tab",
+                "components": [{
+                    "id": "tab", "catalog_id": "doofusdock_catalog", "component_type": "Tab",
+                    "props": {
+                        "label": "Mixer", "selected": true,
+                        "action": { "@call": "audio.dsp.biquad_eq", "args": { "value": 1.0 } }
+                    }
+                }]
+            })
+            .to_string(),
+        ]
+        .join("\n");
+        adapter.apply_jsonl_stream(&stream, None).unwrap();
+        let surface = adapter.surface("tab_only").unwrap().clone();
+
+        let screen = Rect::from_min_size(egui::pos2(0.0, 0.0), vec2(400.0, 200.0));
+        let mut tab_rect = Rect::NOTHING;
+        run_frame(
+            &egui_ctx,
+            egui::RawInput {
+                screen_rect: Some(screen),
+                focused: true,
+                ..Default::default()
+            },
+            |ui| {
+                render_a2ui_surface(ui, &surface, Some(&mut copper), None);
+                tab_rect = ui.min_rect();
+            },
+        );
+        let click_pos = tab_rect.center();
+        let press = egui::RawInput {
+            screen_rect: Some(screen),
+            focused: true,
+            events: vec![
+                egui::Event::PointerMoved(click_pos),
+                egui::Event::PointerButton {
+                    pos: click_pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+            ..Default::default()
+        };
+        let release = egui::RawInput {
+            screen_rect: Some(screen),
+            focused: true,
+            events: vec![
+                egui::Event::PointerMoved(click_pos),
+                egui::Event::PointerButton {
+                    pos: click_pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+            ..Default::default()
+        };
+        run_frame(&egui_ctx, press, |ui| {
+            render_a2ui_surface(ui, &surface, Some(&mut copper), None);
+        });
+        let mut report = A2uiRenderReport::default();
+        run_frame(&egui_ctx, release, |ui| {
+            report = render_a2ui_surface(ui, &surface, Some(&mut copper), None);
+        });
+        assert!(
+            report.events.iter().any(|event| matches!(
+                event,
+                A2uiWidgetEvent::InvokeCall { function, .. } if function == "audio.dsp.biquad_eq"
+            )),
+            "Tab activation did not emit its bound action: {:?}",
+            report.events
         );
     }
 

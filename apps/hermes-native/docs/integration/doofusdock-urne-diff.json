@@ -1,17 +1,73 @@
 {
   "schema_version": 1,
-  "baseline_revision": "41413a9992e9b3b049510f6970164a9e91710d00",
-  "candidate_revision": "6d37c514e59ed1ade7776dd5157db24f0ed6751f",
+  "baseline_revision": "6d37c514e59ed1ade7776dd5157db24f0ed6751f",
+  "candidate_revision": "25b5ecf3f6948199d79d75b9485c1f1894880505",
   "baseline_projection_sha256": "ed30197639eeb7c90e2a0aae646c155cf423ae55fac48bbb35c1f11d8aa85edd",
-  "candidate_projection_sha256": "ed30197639eeb7c90e2a0aae646c155cf423ae55fac48bbb35c1f11d8aa85edd",
-  "changed": false,
+  "candidate_projection_sha256": "8154543308fe7e18f55246bc069b956d4856061cefff34fca950b3f38c4d3bae",
+  "changed": true,
   "nodes": {
-    "added": [],
+    "added": [
+      "ucm_capability:72656e6465722e76697375616c697a6174696f6e2e656775695f737461746963",
+      "ucm_capability:75692e636f6c756d6e",
+      "ucm_capability:75692e6c697374",
+      "ucm_capability:75692e74657874",
+      "ucm_capability:76697a2e63617274657369616e2e636f6d706f736974696f6e"
+    ],
     "removed": [],
-    "changed": []
+    "changed": [
+      "ucm_capability:75692e627574746f6e",
+      "ucm_capability:75692e636865636b626f78",
+      "ucm_capability:75692e646f636b696e672e636f6e7461696e6572",
+      "ucm_capability:75692e646f636b696e672e70616e656c",
+      "ucm_capability:75692e646f636b696e672e73706c6974746572",
+      "ucm_capability:75692e646f636b696e672e746162",
+      "ucm_capability:75692e64726f70646f776e",
+      "ucm_capability:75692e6d656e755f626172",
+      "ucm_capability:75692e6d65746572",
+      "ucm_capability:75692e726164696f",
+      "ucm_capability:75692e726f746172795f6469616c",
+      "ucm_capability:75692e7363726f6c6c5f626172",
+      "ucm_capability:75692e736c69646572",
+      "ucm_capability:75692e737461747573626172",
+      "ucm_capability:75692e746578745f696e707574",
+      "ucm_capability:75692e746f6f6c626172",
+      "ucm_capability:75692e77696e646f775f636f6e74726f6c",
+      "ucm_library:v1"
+    ]
   },
   "edges": {
-    "added": [],
+    "added": [
+      {
+        "source": "ucm_capability:72656e6465722e76697375616c697a6174696f6e2e656775695f737461746963",
+        "target": "ucm_capability:76697a2e63617274657369616e2e636f6d706f736974696f6e",
+        "type": "requires_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:72656e6465722e76697375616c697a6174696f6e2e656775695f737461746963",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e636f6c756d6e",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e6c697374",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e74657874",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:76697a2e63617274657369616e2e636f6d706f736974696f6e",
+        "type": "contains_capability"
+      }
+    ],
     "removed": [],
     "changed": []
   }

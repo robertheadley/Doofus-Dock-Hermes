@@ -232,20 +232,20 @@
       ]
     }
   ],
-  "consumed_revision": "41413a9992e9b3b049510f6970164a9e91710d00",
+  "consumed_revision": "6d37c514e59ed1ade7776dd5157db24f0ed6751f",
   "lockfiles": {
     "Cargo.lock": {
       "has_git_source": true,
       "matches_pin": true,
       "source_revisions": [
-        "41413a9992e9b3b049510f6970164a9e91710d00"
+        "6d37c514e59ed1ade7776dd5157db24f0ed6751f"
       ]
     },
     "apps/hermes-native-rev1/Cargo.lock": {
       "has_git_source": true,
       "matches_pin": true,
       "source_revisions": [
-        "41413a9992e9b3b049510f6970164a9e91710d00"
+        "6d37c514e59ed1ade7776dd5157db24f0ed6751f"
       ]
     },
     "apps/hermes-native/vendor/doofus-ucm/Cargo.lock": {
@@ -270,24 +270,60 @@
     }
   },
   "manifest_pins": {
-    "Cargo.toml": "41413a9992e9b3b049510f6970164a9e91710d00",
-    "apps/hermes-native-rev1/Cargo.toml": "41413a9992e9b3b049510f6970164a9e91710d00",
-    "apps/hermes-native/Cargo.toml": "41413a9992e9b3b049510f6970164a9e91710d00"
+    "Cargo.toml": "6d37c514e59ed1ade7776dd5157db24f0ed6751f",
+    "apps/hermes-native-rev1/Cargo.toml": "6d37c514e59ed1ade7776dd5157db24f0ed6751f",
+    "apps/hermes-native/Cargo.toml": "6d37c514e59ed1ade7776dd5157db24f0ed6751f"
   },
   "schema_version": 1,
   "source_changes": {
     "changed_paths": [
       {
+        "path": ".agents/skills/doofusdock/SKILL.md",
+        "status": "M"
+      },
+      {
         "path": "README.md",
         "status": "M"
       },
       {
-        "path": "crates/doofusdock-presentation/src/lib.rs",
+        "path": "crates/doofus-ucm/src/a2ui_catalog.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofus-ucm/src/lib.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofus-ucm/src/widget.rs",
+        "status": "A"
+      },
+      {
+        "path": "crates/doofusdock-core/src/ucm_discovery.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-core/tests/a2ui_contract.rs",
         "status": "M"
       },
       {
         "path": "crates/doofusdock-presentation/src/visualization.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-render-egui/src/a2ui_renderer.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-render-egui/src/lib.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-render-egui/src/visualization.rs",
         "status": "A"
+      },
+      {
+        "path": "docs/A2UI_HOST_INTEGRATION.md",
+        "status": "M"
       },
       {
         "path": "docs/API_SDK.md",
@@ -310,155 +346,256 @@
         "status": "M"
       },
       {
-        "path": "docs/visualization/GRAMMAR.md",
+        "path": "docs/ecosystem/framework-capability-manifest.json",
+        "status": "M"
+      },
+      {
+        "path": "docs/framework-evidence/interrupt-checkpoints/visualization-transform-2026-12-01.md",
         "status": "A"
+      },
+      {
+        "path": "docs/framework-evidence/unified-widget-system-audit-and-migration-plan-2026-12-01.md",
+        "status": "A"
+      },
+      {
+        "path": "docs/ucm/P11_FINAL_ACCEPTANCE_REPORT.md",
+        "status": "M"
+      },
+      {
+        "path": "docs/ucm/UCM_REQUIREMENTS.csv",
+        "status": "M"
+      },
+      {
+        "path": "docs/visualization/GRAMMAR.md",
+        "status": "M"
+      },
+      {
+        "path": "docs/visualization/coverage-matrix.csv",
+        "status": "M"
+      },
+      {
+        "path": "docs/visualization/coverage-matrix.json",
+        "status": "M"
       }
     ],
     "public_declarations": [
       {
         "change": "added",
-        "declaration": "pub use visualization::*;",
-        "path": "crates/doofusdock-presentation/src/lib.rs"
+        "declaration": "pub mod widget;",
+        "path": "crates/doofus-ucm/src/lib.rs"
       },
       {
         "change": "added",
-        "declaration": "pub const VISUALIZATION_SPEC_VERSION: u32 = 1;",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
+        "declaration": "pub use widget::*;",
+        "path": "crates/doofus-ucm/src/lib.rs"
       },
       {
         "change": "added",
-        "declaration": "pub const MAX_VISUALIZATION_FIELDS: usize = 256;",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
+        "declaration": "pub const WIDGET_SCHEMA_EXTENSION_KEY: &str = \"x-doofusdock-widget\";",
+        "path": "crates/doofus-ucm/src/widget.rs"
       },
       {
         "change": "added",
-        "declaration": "pub const MAX_VISUALIZATION_LAYERS: usize = 64;",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
+        "declaration": "pub const WIDGET_CONTRACT_SCHEMA_VERSION: u32 = 1;",
+        "path": "crates/doofus-ucm/src/widget.rs"
       },
       {
         "change": "added",
-        "declaration": "pub const MAX_LAYER_ENCODINGS: usize = 16;",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
+        "declaration": "pub enum WidgetValueType {",
+        "path": "crates/doofus-ucm/src/widget.rs"
       },
       {
         "change": "added",
-        "declaration": "pub const MAX_VISUALIZATION_TRANSFORMS: usize = 32;",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
+        "declaration": "pub struct WidgetPropertyConstraints {",
+        "path": "crates/doofus-ucm/src/widget.rs"
       },
       {
         "change": "added",
-        "declaration": "pub const MAX_VISUALIZATION_ROWS: u64 = 10_000_000;",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct VisualizationSpec {",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct VisualizationDataSource {",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct VisualizationField {",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum VisualizationValueType {",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum VisualizationCoordinates {",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum GeographicProjection {",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct VisualizationLayer {",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum VisualizationMark {",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct VisualizationEncoding {",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum VisualizationChannel {",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum VisualizationScale {",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum VisualizationTransform {",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum AggregateOperation {",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum VisualizationInteraction {",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct VisualizationAccessibility {",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct VisualizationProvenance {",
-        "path": "crates/doofusdock-presentation/src/visualization.rs"
+        "declaration": "pub struct WidgetPropertySpec {",
+        "path": "crates/doofus-ucm/src/widget.rs"
       },
       {
         "change": "added",
         "declaration": "pub fn validate(&self) -> Result<(), String> {",
+        "path": "crates/doofus-ucm/src/widget.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct WidgetGeometryContract {",
+        "path": "crates/doofus-ucm/src/widget.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum WidgetInputKind {",
+        "path": "crates/doofus-ucm/src/widget.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct WidgetEventContract {",
+        "path": "crates/doofus-ucm/src/widget.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct WidgetInteractionContract {",
+        "path": "crates/doofus-ucm/src/widget.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum WidgetImplementationMaturity {",
+        "path": "crates/doofus-ucm/src/widget.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct WidgetRendererCompatibility {",
+        "path": "crates/doofus-ucm/src/widget.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct WidgetMigrationContract {",
+        "path": "crates/doofus-ucm/src/widget.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct WidgetContractMetadata {",
+        "path": "crates/doofus-ucm/src/widget.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct WidgetContract {",
+        "path": "crates/doofus-ucm/src/widget.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn validate(&self) -> Result<(), String> {",
+        "path": "crates/doofus-ucm/src/widget.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn widget_contract(&self) -> Result<Option<WidgetContract>, String> {",
+        "path": "crates/doofus-ucm/src/widget.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn set_widget_contract(&mut self, contract: &WidgetContract) -> Result<(), String> {",
+        "path": "crates/doofus-ucm/src/widget.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_VISUALIZATION_COMPILE_ROWS: usize = 100_000;",
         "path": "crates/doofusdock-presentation/src/visualization.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_VISUALIZATION_OUTPUT_MARKS: usize = 100_000;",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_COMPILED_GEOMETRY_VERTICES: usize = 1_000_000;",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_COMPILED_TEXT_BYTES: usize = 16 * 1024 * 1024;",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum MissingDataPolicy {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct VisualizationRecord(pub BTreeMap<String, VisualizationDatum>);",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum VisualizationDatum {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct CompiledVisualization {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct CompiledVisualizationAxis {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct CompiledVisualizationTick {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct CompiledVisualizationMark {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum VisualizationPrimitive {",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn compile_cartesian(",
+        "path": "crates/doofusdock-presentation/src/visualization.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub mod visualization;",
+        "path": "crates/doofusdock-render-egui/src/lib.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn paint_visualization(",
+        "path": "crates/doofusdock-render-egui/src/visualization.rs"
       }
     ],
     "review_categories": {
       "other": [
+        ".agents/skills/doofusdock/SKILL.md",
         "README.md",
+        "crates/doofusdock-core/tests/a2ui_contract.rs",
+        "docs/A2UI_HOST_INTEGRATION.md",
         "docs/API_SDK.md",
         "docs/ARCHITECTURE.md",
         "docs/BACKLOG.md",
         "docs/CHANGELOG.agent.md",
         "docs/EXECUTION_LOGS.md",
-        "docs/visualization/GRAMMAR.md"
+        "docs/framework-evidence/interrupt-checkpoints/visualization-transform-2026-12-01.md",
+        "docs/visualization/GRAMMAR.md",
+        "docs/visualization/coverage-matrix.csv",
+        "docs/visualization/coverage-matrix.json"
       ],
-      "persistence_and_migrations": [],
+      "persistence_and_migrations": [
+        "docs/framework-evidence/unified-widget-system-audit-and-migration-plan-2026-12-01.md"
+      ],
       "public_interfaces": [
-        "crates/doofusdock-presentation/src/lib.rs",
-        "crates/doofusdock-presentation/src/visualization.rs"
+        "crates/doofus-ucm/src/a2ui_catalog.rs",
+        "crates/doofus-ucm/src/lib.rs",
+        "crates/doofus-ucm/src/widget.rs",
+        "crates/doofusdock-core/src/ucm_discovery.rs",
+        "crates/doofusdock-presentation/src/visualization.rs",
+        "crates/doofusdock-render-egui/src/a2ui_renderer.rs",
+        "crates/doofusdock-render-egui/src/lib.rs",
+        "crates/doofusdock-render-egui/src/visualization.rs"
       ],
       "themes_and_rendering": [],
-      "ucm_catalogs_and_capabilities": [],
+      "ucm_catalogs_and_capabilities": [
+        "docs/ecosystem/framework-capability-manifest.json",
+        "docs/ucm/P11_FINAL_ACCEPTANCE_REPORT.md",
+        "docs/ucm/UCM_REQUIREMENTS.csv"
+      ],
       "urne_and_debug_bridge": []
     }
   },
   "update_available": true,
   "upstream": {
-    "available_revision": "6d37c514e59ed1ade7776dd5157db24f0ed6751f",
+    "available_revision": "25b5ecf3f6948199d79d75b9485c1f1894880505",
     "repository": "https://github.com/robertheadley/doofusdock.git"
   },
   "vendor": {
@@ -466,7 +603,7 @@
       "matches_pin": true,
       "mismatches": [],
       "preserved_hermes_overlays": [],
-      "source_revision": "41413a9992e9b3b049510f6970164a9e91710d00",
+      "source_revision": "6d37c514e59ed1ade7776dd5157db24f0ed6751f",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 9,
       "vendored_file_count": 9
@@ -477,7 +614,7 @@
       "preserved_hermes_overlays": [
         "tests/group_minimize_contract.rs"
       ],
-      "source_revision": "41413a9992e9b3b049510f6970164a9e91710d00",
+      "source_revision": "6d37c514e59ed1ade7776dd5157db24f0ed6751f",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 94,
       "vendored_file_count": 95
@@ -490,16 +627,16 @@
         "src/motion_blur.rs",
         "tests/group_minimize_projection.rs"
       ],
-      "source_revision": "41413a9992e9b3b049510f6970164a9e91710d00",
+      "source_revision": "6d37c514e59ed1ade7776dd5157db24f0ed6751f",
       "upstream_comparison": "matched_with_declared_overlays",
-      "upstream_file_count": 24,
-      "vendored_file_count": 25
+      "upstream_file_count": 25,
+      "vendored_file_count": 26
     },
     "doofusdock-render-egui": {
       "matches_pin": true,
       "mismatches": [],
       "preserved_hermes_overlays": [],
-      "source_revision": "41413a9992e9b3b049510f6970164a9e91710d00",
+      "source_revision": "6d37c514e59ed1ade7776dd5157db24f0ed6751f",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 40,
       "vendored_file_count": 40

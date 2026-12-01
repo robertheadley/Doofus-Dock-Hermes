@@ -26,6 +26,7 @@ pub mod transient;
 pub mod transition;
 pub mod ucm_contract;
 pub mod vector_path;
+pub mod visualization;
 #[cfg(feature = "wgpu-shaders")]
 pub mod wgpu_shader;
 

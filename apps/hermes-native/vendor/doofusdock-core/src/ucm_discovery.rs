@@ -13,6 +13,9 @@ use doofus_ucm::{
     CapabilityImplementation, CapabilityKind, CapabilityLibrary, CapabilitySpec,
     ConstraintContract, ContentDigest, EvidenceClaim, EvidenceRecord, EvidenceSourceKind,
     EvidenceStatus, ProvenanceOriginKind, ProvenanceRecord, StateAxisContract, UCM_SCHEMA_VERSION,
+    WidgetContract, WidgetEventContract, WidgetGeometryContract, WidgetImplementationMaturity,
+    WidgetInputKind, WidgetInteractionContract, WidgetPropertyConstraints, WidgetPropertySpec,
+    WidgetRendererCompatibility, WidgetValueType,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -116,7 +119,149 @@ pub fn discover_doofusdock_capabilities() -> Result<CapabilityLibrary, DockError
     register_builtin_ui_components(&mut library)?;
     register_theme_compilation_capabilities(&mut library)?;
     register_numeric_automation_capability(&mut library)?;
+    register_visualization_capabilities(&mut library)?;
     Ok(library)
+}
+
+fn register_visualization_capabilities(library: &mut CapabilityLibrary) -> Result<(), DockError> {
+    let composition_id = "viz.cartesian.composition";
+    library
+        .register(CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: composition_id.into(),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            domain: CapabilityDomain::Ui,
+            kind: CapabilityKind::Provider,
+            name: "Typed Cartesian Visualization Grammar and Compiler".into(),
+            role: Some("chart_compiler".into()),
+            provides: vec![
+                "visualization.spec.cartesian".into(),
+                "visualization.geometry.static".into(),
+            ],
+            requires: vec![],
+            implementations: vec![CapabilityImplementation {
+                toolkit: "presentation".into(),
+                provider: "doofusdock-presentation".into(),
+                symbol: Some("VisualizationSpec::compile_cartesian".into()),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts {
+                input_schema: Some(serde_json::json!({
+                    "type": "object",
+                    "title": "VisualizationSpec plus bounded typed rows",
+                    "properties": {
+                        "coordinates": {"const": "cartesian"},
+                        "max_fields": {"type": "integer", "maximum": 256},
+                        "max_layers": {"type": "integer", "maximum": 64},
+                        "max_encodings_per_layer": {"type": "integer", "maximum": 16},
+                        "max_transforms_per_layer": {"type": "integer", "maximum": 32},
+                        "max_compile_rows": {"type": "integer", "maximum": 100000}
+                    },
+                    "required": ["coordinates"]
+                })),
+                output_schema: Some(serde_json::json!({
+                    "type": "object",
+                    "title": "Bounded compiled Cartesian geometry",
+                    "properties": {
+                        "marks": {"type": "array"},
+                        "axes": {"type": "array"},
+                        "supported_marks": {
+                            "enum": ["point", "line", "polyline", "rect", "area_outline", "rule"]
+                        }
+                    },
+                    "required": ["marks", "axes"]
+                })),
+                accessibility: AccessibilityContract {
+                    role: Some("img".into()),
+                    required_properties: vec![
+                        "accessible_summary".into(),
+                        "data_table_fields".into(),
+                    ],
+                    relations: BTreeMap::new(),
+                },
+                ..CapabilityContracts::default()
+            },
+            evidence: vec![EvidenceClaim {
+                claim: composition_id.into(),
+                status: EvidenceStatus::Declared,
+                confidence: Some(1.0),
+                evidence: vec![EvidenceRecord {
+                    kind: EvidenceSourceKind::SourceDefinition,
+                    asset_digest: None,
+                    bounds: None,
+                    detector: None,
+                    detector_version: None,
+                    license: Some("MIT".into()),
+                    detail: "crates/doofusdock-presentation/src/visualization.rs".into(),
+                }],
+            }],
+            provenance: None,
+        })
+        .map_err(|msg| DockError::new(ErrorCode::SchemaError, msg, composition_id))?;
+
+    let renderer_id = "render.visualization.egui_static";
+    library
+        .register(CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: renderer_id.into(),
+            version: env!("CARGO_PKG_VERSION").to_owned(),
+            domain: CapabilityDomain::Ui,
+            kind: CapabilityKind::Provider,
+            name: "Static Cartesian Visualization Renderer".into(),
+            role: Some("chart_renderer".into()),
+            provides: vec!["visualization.render.egui.static".into()],
+            requires: vec![composition_id.into()],
+            implementations: vec![CapabilityImplementation {
+                toolkit: "egui".into(),
+                provider: "doofusdock-render-egui".into(),
+                symbol: Some("visualization::paint_visualization".into()),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts {
+                input_schema: Some(serde_json::json!({
+                    "type": "object",
+                    "properties": {
+                        "desired_size_points": {"type": "array", "minItems": 2, "maxItems": 2},
+                        "sense": {"const": "hover_only"}
+                    },
+                    "required": ["desired_size_points"]
+                })),
+                output_schema: Some(serde_json::json!({
+                    "type": "object",
+                    "properties": {
+                        "accessible_summary": {"type": "string"},
+                        "table_rows_max": {"const": 50},
+                        "table_fields_max": {"const": 16}
+                    },
+                    "required": ["accessible_summary"]
+                })),
+                accessibility: AccessibilityContract {
+                    role: Some("img".into()),
+                    required_properties: vec![
+                        "accessible_summary".into(),
+                        "data_table_alternative".into(),
+                    ],
+                    relations: BTreeMap::new(),
+                },
+                ..CapabilityContracts::default()
+            },
+            evidence: vec![EvidenceClaim {
+                claim: renderer_id.into(),
+                status: EvidenceStatus::Declared,
+                confidence: Some(1.0),
+                evidence: vec![EvidenceRecord {
+                    kind: EvidenceSourceKind::SourceDefinition,
+                    asset_digest: None,
+                    bounds: None,
+                    detector: None,
+                    detector_version: None,
+                    license: Some("MIT".into()),
+                    detail: "crates/doofusdock-render-egui/src/visualization.rs".into(),
+                }],
+            }],
+            provenance: None,
+        })
+        .map_err(|msg| DockError::new(ErrorCode::SchemaError, msg, renderer_id))
 }
 
 fn register_numeric_automation_capability(
@@ -483,7 +628,7 @@ fn register_builtin_ui_components(library: &mut CapabilityLibrary) -> Result<(),
         mutually_exclusive: false,
     };
 
-    let components = [
+    let mut components = vec![
         CapabilitySpec {
             schema_version: UCM_SCHEMA_VERSION,
             id: "ui.docking.container".into(),
@@ -1111,14 +1256,420 @@ fn register_builtin_ui_components(library: &mut CapabilityLibrary) -> Result<(),
             provenance: None,
         },
     ];
+    components.extend([
+        generic_a2ui_widget_component(
+            "ui.text",
+            "Text Content",
+            "text",
+            "a2ui_renderer::render_text",
+            vec![],
+        ),
+        generic_a2ui_widget_component(
+            "ui.column",
+            "Vertical Content Layout",
+            "group",
+            "a2ui_renderer::render_column_container",
+            vec![],
+        ),
+        generic_a2ui_widget_component(
+            "ui.list",
+            "Scrollable Selection List",
+            "listbox",
+            "a2ui_renderer::render_list_or_collection",
+            vec!["ui.list.select".into()],
+        ),
+    ]);
 
-    for spec in components {
+    for mut spec in components {
+        if let Some(contract) = builtin_widget_contract(&spec) {
+            spec.set_widget_contract(&contract)
+                .map_err(|msg| DockError::new(ErrorCode::SchemaError, msg, spec.id.clone()))?;
+        }
         let id = spec.id.clone();
         library
             .register(spec)
             .map_err(|msg| DockError::new(ErrorCode::SchemaError, msg, id))?;
     }
     Ok(())
+}
+
+fn generic_a2ui_widget_component(
+    id: &str,
+    name: &str,
+    role: &str,
+    symbol: &str,
+    provides: Vec<String>,
+) -> CapabilitySpec {
+    CapabilitySpec {
+        schema_version: UCM_SCHEMA_VERSION,
+        id: id.into(),
+        version: env!("CARGO_PKG_VERSION").to_owned(),
+        domain: CapabilityDomain::Ui,
+        kind: CapabilityKind::Component,
+        name: name.into(),
+        role: Some(role.into()),
+        provides,
+        requires: Vec::new(),
+        implementations: vec![CapabilityImplementation {
+            toolkit: "egui".into(),
+            provider: "doofusdock-render-egui".into(),
+            symbol: Some(symbol.into()),
+            deterministic: true,
+        }],
+        contracts: CapabilityContracts {
+            anatomy: AnatomyContract {
+                required_parts: vec!["content".into()],
+                optional_parts: Vec::new(),
+            },
+            accessibility: AccessibilityContract {
+                role: Some(role.into()),
+                required_properties: Vec::new(),
+                relations: BTreeMap::new(),
+            },
+            ..CapabilityContracts::default()
+        },
+        evidence: Vec::new(),
+        provenance: None,
+    }
+}
+
+fn builtin_widget_contract(spec: &CapabilitySpec) -> Option<WidgetContract> {
+    use WidgetImplementationMaturity::{Implemented, Partial};
+
+    let (aliases, properties, maturity) = match spec.id.as_str() {
+        "ui.text" => {
+            let mut text = string_property("text", None);
+            text.required = true;
+            (
+                vec!["Text"],
+                vec![
+                    text,
+                    enum_property(
+                        "variant",
+                        &["title", "body", "caption", "mono"],
+                        Some("body"),
+                    ),
+                ],
+                Implemented,
+            )
+        }
+        "ui.column" => (
+            vec!["Column"],
+            vec![
+                number_property("gap_px", 0.0, 0.0, 4096.0),
+                enum_property("align", &["start", "center", "end", "stretch"], None),
+            ],
+            Implemented,
+        ),
+        "ui.list" => (
+            vec!["List"],
+            vec![
+                array_property("items", 0, 4096),
+                integer_property("selection_index", 0, 4095),
+            ],
+            Implemented,
+        ),
+        "ui.docking.container" => (
+            vec!["Tabs", "DockingContainer"],
+            vec![
+                string_property("activeTab", None),
+                bool_property("enabled", true),
+            ],
+            Implemented,
+        ),
+        "ui.docking.tab" => (
+            vec!["Tab"],
+            vec![
+                string_property("label", None),
+                action_property("action"),
+                bool_property("selected", false),
+                bool_property("disabled", false),
+            ],
+            Implemented,
+        ),
+        "ui.docking.panel" => (
+            vec!["Panel", "Card"],
+            vec![
+                string_property("title", None),
+                bool_property("enabled", true),
+            ],
+            Implemented,
+        ),
+        "ui.docking.splitter" => (
+            vec!["Splitter"],
+            vec![
+                enum_property(
+                    "orientation",
+                    &["horizontal", "vertical"],
+                    Some("horizontal"),
+                ),
+                number_property("ratio", 0.5, 0.0, 1.0),
+            ],
+            Implemented,
+        ),
+        "ui.button" => (
+            vec!["Button", "ThemedButton", "TransportButton", "ToggleButton"],
+            vec![
+                string_property("label", None),
+                action_property("action"),
+                bool_property("pressed", false),
+                bool_property("selected", false),
+                bool_property("disabled", false),
+            ],
+            Implemented,
+        ),
+        "ui.window_control" => (
+            vec!["WindowControl"],
+            vec![
+                enum_property("action", &["minimize", "maximize", "close"], None),
+                bool_property("enabled", true),
+            ],
+            Implemented,
+        ),
+        "ui.checkbox" => (
+            vec!["CheckBox", "ThemedCheckBox"],
+            vec![
+                string_property("label", None),
+                bool_property("checked", false),
+                bool_property("enabled", true),
+            ],
+            Implemented,
+        ),
+        "ui.radio" => (
+            vec!["RadioGroup"],
+            vec![
+                string_property("value", None),
+                string_property("label", None),
+                array_property("options", 0, 4096),
+                bool_property("enabled", true),
+            ],
+            Implemented,
+        ),
+        "ui.dropdown" => (
+            vec!["Dropdown", "DropdownSelect"],
+            vec![
+                string_property("value", None),
+                array_property("options", 0, 4096),
+                bool_property("enabled", true),
+            ],
+            Implemented,
+        ),
+        "ui.text_input" => (
+            vec!["TextField", "ThemedTextInput"],
+            vec![
+                string_property("value", Some("")),
+                string_property("placeholder", None),
+                bool_property("enabled", true),
+            ],
+            Implemented,
+        ),
+        "ui.slider" => (
+            vec!["Slider", "ThemedSlider", "SliderFader", "Scrubber"],
+            vec![
+                number_property("value", 0.0, 0.0, 1.0),
+                number_property("min", 0.0, -1_000_000.0, 1_000_000.0),
+                number_property("max", 1.0, -1_000_000.0, 1_000_000.0),
+                string_property("label", None),
+            ],
+            Implemented,
+        ),
+        "ui.rotary_dial" => (
+            vec!["RotaryDial"],
+            vec![
+                number_property("value", 0.0, 0.0, 1.0),
+                number_property("min", 0.0, -1_000_000.0, 1_000_000.0),
+                number_property("max", 1.0, -1_000_000.0, 1_000_000.0),
+                string_property("label", None),
+            ],
+            Implemented,
+        ),
+        "ui.meter" => (
+            vec!["LevelMeter"],
+            vec![number_property("value", 0.0, 0.0, 1.0)],
+            Partial,
+        ),
+        "ui.toolbar" => (
+            vec!["Toolbar", "Row"],
+            vec![bool_property("enabled", true)],
+            Partial,
+        ),
+        "ui.statusbar" => (
+            vec!["StatusBar"],
+            vec![string_property("text", None)],
+            Partial,
+        ),
+        "ui.menu_bar" => (
+            vec!["MenuBar"],
+            vec![bool_property("enabled", true)],
+            Partial,
+        ),
+        "ui.scroll_bar" => (
+            vec!["ScrollBar"],
+            vec![
+                number_property("value", 0.0, 0.0, 1.0),
+                bool_property("enabled", true),
+            ],
+            Partial,
+        ),
+        _ => return None,
+    };
+
+    let properties = properties
+        .into_iter()
+        .map(|property| (property.name.clone(), property))
+        .collect();
+    let events: Vec<_> = spec
+        .provides
+        .iter()
+        .map(|action| WidgetEventContract {
+            id: action.clone(),
+            payload_schema: None,
+            action_capability: Some(action.clone()),
+        })
+        .collect();
+    let interactions = events
+        .iter()
+        .map(|event| WidgetInteractionContract {
+            input: WidgetInputKind::Pointer,
+            event_id: event.id.clone(),
+            description: "Activate the widget interaction exposed by this capability.".into(),
+        })
+        .collect();
+    let renderers = spec
+        .implementations
+        .iter()
+        .map(|implementation| WidgetRendererCompatibility {
+            backend: implementation.toolkit.clone(),
+            entry_point: implementation
+                .symbol
+                .clone()
+                .unwrap_or_else(|| implementation.provider.clone()),
+            maturity: maturity.clone(),
+            limitations: Vec::new(),
+        })
+        .collect();
+
+    Some(WidgetContract {
+        capability_id: spec.id.clone(),
+        version: spec.version.clone(),
+        properties,
+        state_axes: spec.contracts.state_axes.clone(),
+        events,
+        interactions,
+        theme_tokens: Vec::new(),
+        geometry: WidgetGeometryContract::default(),
+        accessibility: spec.contracts.accessibility.clone(),
+        aliases: aliases.into_iter().map(str::to_owned).collect(),
+        renderers,
+        maturity,
+        migrations: Vec::new(),
+    })
+}
+
+fn string_property(name: &str, default: Option<&str>) -> WidgetPropertySpec {
+    WidgetPropertySpec {
+        name: name.into(),
+        value_type: WidgetValueType::String,
+        required: false,
+        bindable: true,
+        default: default.map(serde_json::Value::from),
+        allowed_values: Vec::new(),
+        constraints: WidgetPropertyConstraints::default(),
+        description: String::new(),
+    }
+}
+
+fn bool_property(name: &str, default: bool) -> WidgetPropertySpec {
+    WidgetPropertySpec {
+        name: name.into(),
+        value_type: WidgetValueType::Boolean,
+        required: false,
+        bindable: true,
+        default: Some(serde_json::Value::Bool(default)),
+        allowed_values: Vec::new(),
+        constraints: WidgetPropertyConstraints::default(),
+        description: String::new(),
+    }
+}
+
+fn number_property(name: &str, default: f64, minimum: f64, maximum: f64) -> WidgetPropertySpec {
+    WidgetPropertySpec {
+        name: name.into(),
+        value_type: WidgetValueType::Number,
+        required: false,
+        bindable: true,
+        default: Some(serde_json::json!(default)),
+        allowed_values: Vec::new(),
+        constraints: WidgetPropertyConstraints {
+            minimum: Some(minimum),
+            maximum: Some(maximum),
+            ..Default::default()
+        },
+        description: String::new(),
+    }
+}
+
+fn enum_property(name: &str, values: &[&str], default: Option<&str>) -> WidgetPropertySpec {
+    WidgetPropertySpec {
+        name: name.into(),
+        value_type: WidgetValueType::Enum,
+        required: false,
+        bindable: true,
+        default: default.map(serde_json::Value::from),
+        allowed_values: values
+            .iter()
+            .map(|value| serde_json::Value::from(*value))
+            .collect(),
+        constraints: WidgetPropertyConstraints::default(),
+        description: String::new(),
+    }
+}
+
+fn array_property(name: &str, min_items: usize, max_items: usize) -> WidgetPropertySpec {
+    WidgetPropertySpec {
+        name: name.into(),
+        value_type: WidgetValueType::Array,
+        required: false,
+        bindable: true,
+        default: None,
+        allowed_values: Vec::new(),
+        constraints: WidgetPropertyConstraints {
+            min_items: Some(min_items),
+            max_items: Some(max_items),
+            ..Default::default()
+        },
+        description: String::new(),
+    }
+}
+
+fn integer_property(name: &str, minimum: i64, maximum: i64) -> WidgetPropertySpec {
+    WidgetPropertySpec {
+        name: name.into(),
+        value_type: WidgetValueType::Integer,
+        required: false,
+        bindable: true,
+        default: None,
+        allowed_values: Vec::new(),
+        constraints: WidgetPropertyConstraints {
+            minimum: Some(minimum as f64),
+            maximum: Some(maximum as f64),
+            ..Default::default()
+        },
+        description: String::new(),
+    }
+}
+
+fn action_property(name: &str) -> WidgetPropertySpec {
+    WidgetPropertySpec {
+        name: name.into(),
+        value_type: WidgetValueType::Action,
+        required: false,
+        bindable: false,
+        default: None,
+        allowed_values: Vec::new(),
+        constraints: WidgetPropertyConstraints::default(),
+        description: "Optional protocol action binding; permissions remain governed by UCM.".into(),
+    }
 }
 
 /// Authoritative entry describing one themeable UI component derived from UCM discovery.
@@ -1251,6 +1802,75 @@ mod tests {
         assert!(lib.get("ui.docking.tab").is_some());
         assert!(lib.get("ui.docking.splitter").is_some());
         assert!(lib.get("doofusdock.op.float_panel").is_some());
+        for id in [
+            "ui.text",
+            "ui.column",
+            "ui.list",
+            "ui.docking.container",
+            "ui.docking.tab",
+            "ui.docking.panel",
+            "ui.docking.splitter",
+            "ui.button",
+            "ui.window_control",
+            "ui.checkbox",
+            "ui.radio",
+            "ui.dropdown",
+            "ui.text_input",
+            "ui.slider",
+            "ui.rotary_dial",
+            "ui.meter",
+            "ui.toolbar",
+            "ui.statusbar",
+            "ui.menu_bar",
+            "ui.scroll_bar",
+        ] {
+            assert!(
+                lib.get(id).unwrap().widget_contract().unwrap().is_some(),
+                "missing canonical widget contract for {id}"
+            );
+        }
+        let button = lib
+            .get("ui.button")
+            .unwrap()
+            .widget_contract()
+            .unwrap()
+            .unwrap();
+        assert!(button.aliases.contains(&"TransportButton".to_owned()));
+        assert!(button.aliases.contains(&"Button".to_owned()));
+        assert!(!button.aliases.contains(&"Tab".to_owned()));
+        assert_eq!(button.renderers[0].backend, "egui");
+        assert_eq!(
+            button.maturity,
+            doofus_ucm::WidgetImplementationMaturity::Implemented
+        );
+        let tab = lib
+            .get("ui.docking.tab")
+            .unwrap()
+            .widget_contract()
+            .unwrap()
+            .unwrap();
+        assert!(tab.aliases.contains(&"Tab".to_owned()));
+        assert!(!tab.aliases.contains(&"Button".to_owned()));
+        let visualization = lib.get("viz.cartesian.composition").unwrap();
+        assert_eq!(visualization.role.as_deref(), Some("chart_compiler"));
+        assert_eq!(
+            visualization.contracts.accessibility.required_properties,
+            ["accessible_summary", "data_table_fields"]
+        );
+        let static_renderer = lib.get("render.visualization.egui_static").unwrap();
+        assert_eq!(static_renderer.requires, ["viz.cartesian.composition"]);
+        assert_eq!(
+            static_renderer.implementations[0].symbol.as_deref(),
+            Some("visualization::paint_visualization")
+        );
+        assert_eq!(
+            lib.resolve_dependencies("render.visualization.egui_static")
+                .unwrap(),
+            [
+                "viz.cartesian.composition",
+                "render.visualization.egui_static"
+            ]
+        );
         let modulation = lib.get("application.numeric_modulation").unwrap();
         assert!(
             modulation

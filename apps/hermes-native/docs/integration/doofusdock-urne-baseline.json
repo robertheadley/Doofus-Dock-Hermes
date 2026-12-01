@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "framework_revision": "6d37c514e59ed1ade7776dd5157db24f0ed6751f",
-  "projection_sha256": "ed30197639eeb7c90e2a0aae646c155cf423ae55fac48bbb35c1f11d8aa85edd",
+  "framework_revision": "25b5ecf3f6948199d79d75b9485c1f1894880505",
+  "projection_sha256": "8154543308fe7e18f55246bc069b956d4856061cefff34fca950b3f38c4d3bae",
   "projection": {
     "version": 2,
     "nodes": [
@@ -2177,6 +2177,41 @@
         }
       },
       {
+        "id": "ucm_capability:72656e6465722e76697375616c697a6174696f6e2e656775695f737461746963",
+        "type": "ucm_capability",
+        "label": "Static Cartesian Visualization Renderer",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "render.visualization.egui_static",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "child_ids": [
+          "ucm_capability:76697a2e63617274657369616e2e636f6d706f736974696f6e"
+        ],
+        "metadata": {
+          "capability_id": "render.visualization.egui_static",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "provider",
+          "provides": [
+            "visualization.render.egui.static"
+          ],
+          "requires": [
+            "viz.cartesian.composition"
+          ],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "visualization::paint_visualization",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "df6b44be4721d06dbf1ee46d01a008cfc6d960fd348a43327eda0774e80540eb"
+        }
+      },
+      {
         "id": "ucm_capability:73656d616e7469632e696e6665722e73706563",
         "type": "ucm_capability",
         "label": "Domain, Region, Control, Action & Workflow Semantic Inference",
@@ -2234,7 +2269,7 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "f4d079f7b2a48ca6b30e98a85839b2ace7ddb57d472d6e46c9b861e16fabcdce"
+          "content_sha256": "8cbb66b38f37b2c55669761d4a14c6c0fc44beabbc44247c9ad961c816afbfa4"
         }
       },
       {
@@ -2264,7 +2299,35 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "30197e4379ae672a6c75dffbe973dd297d5fc07c685a9a2e98555bef013fb116"
+          "content_sha256": "607a1ccbd699e7bd10c7fb3586a5b60d62c0c5bac1e8df81dc2b81febbc1f166"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e636f6c756d6e",
+        "type": "ucm_capability",
+        "label": "Vertical Content Layout",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.column",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.column",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "a2ui_renderer::render_column_container",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "196cffc99246544d93e1b2e8ee6cea30a4cba053ecd76eaa95a051bdf61fd955"
         }
       },
       {
@@ -2296,7 +2359,7 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "d8a6195ec0534207b3ad15846b2f9ec57395b6a0e2e6d5b2cec1f86cf9a6d1e9"
+          "content_sha256": "109a031fdb16e57c236bd1bbec9509cf0b1be6e0b466ff2a8eb4d8e691d46b9f"
         }
       },
       {
@@ -2329,7 +2392,7 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "e863cecd3dbbe10e098f0df05d6f8ca91f67d0a266d70e98d581e3fec8d58bc9"
+          "content_sha256": "f7cd418e6d10d04930041cfed0e8c6baae8899867f928f5ea5a10f7e459f8aa7"
         }
       },
       {
@@ -2359,7 +2422,7 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "87f2573a6124131dfc072f4afee5f91e3c27f23494986995f48001eba1c39a8f"
+          "content_sha256": "a422a9280ad4e89b9c5e8cfba4cc90f9634b3dc1a6d7a3c0d400e28226835e0e"
         }
       },
       {
@@ -2398,7 +2461,7 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "1fc7911d8cf69aed59c8dcb422288b536975c7697bdd1d21de59f41fc51d8012"
+          "content_sha256": "e456e5d90f9801885d6504eafd6cc6dedfe453ac2f489a34a384a2e79b08e2c9"
         }
       },
       {
@@ -2428,7 +2491,37 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "ae578266487feca85a6ef8f01a5d5172023cb0f41830036e0b0d54c0bbf477ab"
+          "content_sha256": "6a117c0b7fde227dde123859216f3045bfd0a85ea0d9b2e3cbf1d78a10d05951"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e6c697374",
+        "type": "ucm_capability",
+        "label": "Scrollable Selection List",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.list",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.list",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.list.select"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "a2ui_renderer::render_list_or_collection",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "0a3136a581b151a503cc16fae60e5558231f1ad95489b75e00f2065cbf65da43"
         }
       },
       {
@@ -2458,7 +2551,7 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "b3adeeabfea57941bffb960c1761977fe08ad45743e0a935002fc92c58e8eed1"
+          "content_sha256": "82b914bad36bf31a9c7f879acba295af69d2460e56935a8b5a836f41c1bfa160"
         }
       },
       {
@@ -2488,7 +2581,7 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "e3d06882988e08dddf559886daea174a9fd2f4eabf95cd5f991f60ec54129daa"
+          "content_sha256": "3a7605525997e8a03d7e0ffb7b635322528bcc93f2b040291f6702d8e57757d9"
         }
       },
       {
@@ -2518,7 +2611,7 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "194636e9b643257342c80b9b6bc75068a023ec42ee9cc934bd6b8c8786250fa1"
+          "content_sha256": "96387c741790045e5c88d40cc05fe7d7f7a0ad23b330754a16b23a6cd59116fc"
         }
       },
       {
@@ -2548,7 +2641,7 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "be43942b600c71c30c5df1b3192b12a613ffb693d7ffcf7f78a00b8b28d34bf5"
+          "content_sha256": "8e64b05af0faad2d97ee73f27131e657fba3cb1dd239f28119255b88b24dd713"
         }
       },
       {
@@ -2578,7 +2671,7 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "f1b90e4c498622ba5d3f02472d61554a728646599e57f0f99aa3729f3a857c83"
+          "content_sha256": "03d982acc77e8e8007592962706638187482bdfb81af0916eda0f20ed172146f"
         }
       },
       {
@@ -2608,7 +2701,7 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "f7b6b284e56091c8fc7c87934026a495036bbb2ca27226b62fe4b785f2a5e3f9"
+          "content_sha256": "3c8a5eeaf1026fae47af8d6e343a4cd506f50df56ab8f3ea904458a6a0da94fa"
         }
       },
       {
@@ -2638,7 +2731,35 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "c51bc8ad736d582c993193317115eae245ce1e631354e8e116f40ff3d2ed29e9"
+          "content_sha256": "ddf8f88fc4ed0f799ad291cd3b961b6e8a5bf1e790bb8a7e063aa1f95a7924cb"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e74657874",
+        "type": "ucm_capability",
+        "label": "Text Content",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.text",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.text",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "a2ui_renderer::render_text",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "f35cbbc78ba375fd36989277b93dcb586241d00cfe3335e3ebc9515920ee2e04"
         }
       },
       {
@@ -2668,7 +2789,7 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "f4eea8b641cc2650d2a18cf995802427dc726ffc750463505c0e388d6904b520"
+          "content_sha256": "b2ff960c6899274b20bfa85cd27934284e99d8b11a0f5aa02743fe3b877f15ed"
         }
       },
       {
@@ -2818,7 +2939,7 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "8082ac628f581d5470b0cccf9cef64eaaf87d0825b6557b54dd98a1c86501495"
+          "content_sha256": "ad240f26b493104eb7287375c47dba23fe69cc5f4052f033f8337a7730060893"
         }
       },
       {
@@ -2850,7 +2971,7 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "946cac45223d94e6cdcbd180f96e33674bd54d016d136a1374e45f959a844040"
+          "content_sha256": "1df99cede39729dfaf62ec8c2accf4bd29332fec7c441f33f0b92d2652ab145e"
         }
       },
       {
@@ -2883,6 +3004,38 @@
             }
           ],
           "content_sha256": "a787e6917365a5e9c2091053d8cf8c5661f4d410beb8042c519eb5be03c72277"
+        }
+      },
+      {
+        "id": "ucm_capability:76697a2e63617274657369616e2e636f6d706f736974696f6e",
+        "type": "ucm_capability",
+        "label": "Typed Cartesian Visualization Grammar and Compiler",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "viz.cartesian.composition",
+        "parent_ids": [
+          "ucm_capability:72656e6465722e76697375616c697a6174696f6e2e656775695f737461746963",
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "viz.cartesian.composition",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "provider",
+          "provides": [
+            "visualization.spec.cartesian",
+            "visualization.geometry.static"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "presentation",
+              "provider": "doofusdock-presentation",
+              "symbol": "VisualizationSpec::compile_cartesian",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "471ba2bfb89cc426690649cb318f2b2918b8acdde5720a3e581a55b0bf38d65a"
         }
       },
       {
@@ -2950,14 +3103,17 @@
           "ucm_capability:72656e6465722e746578747572652e6c61796572",
           "ucm_capability:72656e6465722e7468656d652e616e696d617465645f736c6f745f7265757365",
           "ucm_capability:72656e6465722e7468656d652e636f6e746578745f61776172655f636f6d706f736974696f6e",
+          "ucm_capability:72656e6465722e76697375616c697a6174696f6e2e656775695f737461746963",
           "ucm_capability:73656d616e7469632e696e6665722e73706563",
           "ucm_capability:75692e627574746f6e",
           "ucm_capability:75692e636865636b626f78",
+          "ucm_capability:75692e636f6c756d6e",
           "ucm_capability:75692e646f636b696e672e636f6e7461696e6572",
           "ucm_capability:75692e646f636b696e672e70616e656c",
           "ucm_capability:75692e646f636b696e672e73706c6974746572",
           "ucm_capability:75692e646f636b696e672e746162",
           "ucm_capability:75692e64726f70646f776e",
+          "ucm_capability:75692e6c697374",
           "ucm_capability:75692e6d656e755f626172",
           "ucm_capability:75692e6d65746572",
           "ucm_capability:75692e726164696f",
@@ -2965,6 +3121,7 @@
           "ucm_capability:75692e7363726f6c6c5f626172",
           "ucm_capability:75692e736c69646572",
           "ucm_capability:75692e737461747573626172",
+          "ucm_capability:75692e74657874",
           "ucm_capability:75692e746578745f696e707574",
           "ucm_capability:75692e7468656d652e636f6d70696c65",
           "ucm_capability:75692e7468656d652e636f6d70696c652e73706563",
@@ -2972,11 +3129,12 @@
           "ucm_capability:75692e7468656d652e756e6976657273616c5f77696467657473",
           "ucm_capability:75692e746f6f6c626172",
           "ucm_capability:75692e77696e646f775f636f6e74726f6c",
-          "ucm_capability:76616c69646174696f6e2e76697375616c"
+          "ucm_capability:76616c69646174696f6e2e76697375616c",
+          "ucm_capability:76697a2e63617274657369616e2e636f6d706f736974696f6e"
         ],
         "metadata": {
           "schema_version": 1,
-          "capability_count": 80
+          "capability_count": 85
         }
       }
     ],
@@ -3268,6 +3426,11 @@
       },
       {
         "source": "ucm_library:v1",
+        "target": "ucm_capability:72656e6465722e76697375616c697a6174696f6e2e656775695f737461746963",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
         "target": "ucm_capability:73656d616e7469632e696e6665722e73706563",
         "type": "contains_capability"
       },
@@ -3279,6 +3442,11 @@
       {
         "source": "ucm_library:v1",
         "target": "ucm_capability:75692e636865636b626f78",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e636f6c756d6e",
         "type": "contains_capability"
       },
       {
@@ -3304,6 +3472,11 @@
       {
         "source": "ucm_library:v1",
         "target": "ucm_capability:75692e64726f70646f776e",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e6c697374",
         "type": "contains_capability"
       },
       {
@@ -3339,6 +3512,11 @@
       {
         "source": "ucm_library:v1",
         "target": "ucm_capability:75692e737461747573626172",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e74657874",
         "type": "contains_capability"
       },
       {
@@ -3380,6 +3558,16 @@
         "source": "ucm_library:v1",
         "target": "ucm_capability:76616c69646174696f6e2e76697375616c",
         "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:76697a2e63617274657369616e2e636f6d706f736974696f6e",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_capability:72656e6465722e76697375616c697a6174696f6e2e656775695f737461746963",
+        "target": "ucm_capability:76697a2e63617274657369616e2e636f6d706f736974696f6e",
+        "type": "requires_capability"
       },
       {
         "source": "ucm_capability:75692e646f636b696e672e746162",

@@ -150,6 +150,66 @@ fn exported_catalog_is_deterministic_and_covers_canonical_ui_components() {
         );
     }
 
+    let tab = cat1
+        .lookup_component(A2UI_DOOFUSDOCK_CATALOG_ID, "Tab")
+        .expect("tab adapter alias");
+    let button = cat1
+        .lookup_component(A2UI_DOOFUSDOCK_CATALOG_ID, "Button")
+        .expect("button adapter alias");
+    let tabs = cat1
+        .lookup_component(A2UI_DOOFUSDOCK_CATALOG_ID, "Tabs")
+        .expect("tab container adapter alias");
+    assert_eq!(tab.ucm_id, "ui.docking.tab");
+    assert_eq!(button.ucm_id, "ui.button");
+    assert_eq!(tabs.ucm_id, "ui.docking.container");
+    assert_ne!(tab.ucm_id, button.ucm_id);
+    assert!(button.properties.contains_key("pressed"));
+    assert!(button.properties.contains_key("action"));
+
+    let ucm = doofusdock_core::discover_doofusdock_capabilities().unwrap();
+    for (component_type, ucm_id) in [
+        ("Text", "ui.text"),
+        ("Column", "ui.column"),
+        ("List", "ui.list"),
+        ("Button", "ui.button"),
+        ("Slider", "ui.slider"),
+        ("CheckBox", "ui.checkbox"),
+    ] {
+        let contract = ucm.get(ucm_id).unwrap().widget_contract().unwrap().unwrap();
+        let basic = cat1
+            .lookup_component(A2UI_BASIC_CATALOG_ID, component_type)
+            .unwrap();
+        assert_eq!(basic.properties.len(), contract.properties.len());
+        for (name, property) in &contract.properties {
+            assert_eq!(basic.properties[name].required, property.required);
+            assert_eq!(basic.properties[name].bindable, property.bindable);
+        }
+        assert!(basic.accessibility_role.is_some());
+    }
+    assert!(cat1.prompt_guidance.iter().any(|diagnostic| {
+        diagnostic.contains("TextField")
+            && diagnostic.contains("multiline")
+            && diagnostic.contains("ui.text_input")
+    }));
+    assert!(cat1.prompt_guidance.iter().any(|diagnostic| {
+        diagnostic.contains("Button") && diagnostic.contains("protocol event aliases")
+    }));
+    let basic_button = cat1
+        .lookup_component(A2UI_BASIC_CATALOG_ID, "Button")
+        .unwrap();
+    assert!(basic_button.events.contains(&"press".to_owned()));
+    assert!(basic_button.events.contains(&"ui.button.click".to_owned()));
+    assert!(basic_button.events.contains(&"ui.button.toggle".to_owned()));
+    let basic_text_field = cat1
+        .lookup_component(A2UI_BASIC_CATALOG_ID, "TextField")
+        .unwrap();
+    assert!(basic_text_field.events.contains(&"change".to_owned()));
+    assert!(
+        basic_text_field
+            .events
+            .contains(&"ui.text_input.edit".to_owned())
+    );
+
     // Hermes / Doofus harness + DSP extensions present in doofusdock_catalog.
     for ext in [
         "SpectrumDisplay",

@@ -12,6 +12,7 @@ pub mod evidence;
 pub mod provenance;
 pub mod recognition;
 pub mod semantics;
+pub mod widget;
 
 pub use a2ui_catalog::*;
 pub use capability_planner::*;
@@ -21,6 +22,7 @@ pub use evidence::*;
 pub use provenance::*;
 pub use recognition::*;
 pub use semantics::*;
+pub use widget::*;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -176,6 +178,7 @@ impl CapabilitySpec {
         for claim in &self.evidence {
             claim.validate()?;
         }
+        self.widget_contract()?;
         if let Some(prov) = &self.provenance {
             prov.validate()?;
         }

@@ -229,7 +229,7 @@ fn standard_basic_catalog_seeds(library: &CapabilityLibrary) -> Vec<A2uiComponen
     vec![
         seed(
             "Text",
-            &resolve_lineage(library, &["ui.statusbar"], "ucm.a2ui.basic.text"),
+            &resolve_lineage(library, &["ui.text"], "ucm.a2ui.basic.text"),
             Some("text"),
             "Static or data-bound text label or body copy.",
             false,
@@ -407,7 +407,7 @@ fn standard_basic_catalog_seeds(library: &CapabilityLibrary) -> Vec<A2uiComponen
         ),
         seed(
             "Column",
-            &resolve_lineage(library, &["ui.docking.panel"], "ucm.a2ui.basic.column"),
+            &resolve_lineage(library, &["ui.column"], "ucm.a2ui.basic.column"),
             Some("layout"),
             "Vertical stack container arranging child IDs.",
             true,
@@ -431,7 +431,7 @@ fn standard_basic_catalog_seeds(library: &CapabilityLibrary) -> Vec<A2uiComponen
         ),
         seed(
             "List",
-            &resolve_lineage(library, &["ui.docking.container"], "ucm.a2ui.basic.list"),
+            &resolve_lineage(library, &["ui.list"], "ucm.a2ui.basic.list"),
             Some("collection"),
             "Scrollable collection binding array items or child IDs.",
             true,
@@ -459,7 +459,7 @@ fn standard_basic_catalog_seeds(library: &CapabilityLibrary) -> Vec<A2uiComponen
 fn pascal_component_name_from_ui_id(ucm_id: &str) -> String {
     match ucm_id {
         "ui.docking.panel" => "Panel".into(),
-        "ui.docking.tab" => "Tabs".into(),
+        "ui.docking.tab" => "DockingTab".into(),
         "ui.docking.container" => "DockingContainer".into(),
         "ui.docking.splitter" => "Splitter".into(),
         "ui.button" => "ThemedButton".into(),
@@ -494,7 +494,71 @@ fn pascal_component_name_from_ui_id(ucm_id: &str) -> String {
     }
 }
 
-fn props_map_from_spec(spec: &CapabilitySpec) -> BTreeMap<String, A2uiPropertyDef> {
+fn props_map_from_spec(spec: &CapabilitySpec) -> Result<BTreeMap<String, A2uiPropertyDef>, String> {
+    if let Some(contract) = spec.widget_contract()? {
+        return Ok(contract
+            .properties
+            .values()
+            .map(|property| {
+                let (value_type, detail) = match property.value_type {
+                    crate::WidgetValueType::Boolean => ("boolean", None),
+                    crate::WidgetValueType::Integer | crate::WidgetValueType::Number => {
+                        ("number", None)
+                    }
+                    crate::WidgetValueType::String | crate::WidgetValueType::Color => {
+                        ("string", None)
+                    }
+                    crate::WidgetValueType::Enum => (
+                        "string",
+                        Some(format!(
+                            "Allowed values: {}.",
+                            property
+                                .allowed_values
+                                .iter()
+                                .filter_map(Value::as_str)
+                                .collect::<Vec<_>>()
+                                .join(", ")
+                        )),
+                    ),
+                    crate::WidgetValueType::Action => ("call", None),
+                    crate::WidgetValueType::Object => ("object", None),
+                    crate::WidgetValueType::Array => ("array", None),
+                };
+                let mut description = property.description.clone();
+                if let Some(detail) = detail {
+                    if !description.is_empty() {
+                        description.push(' ');
+                    }
+                    description.push_str(&detail);
+                }
+                if property.default.is_some()
+                    || property.constraints.minimum.is_some()
+                    || property.constraints.maximum.is_some()
+                    || property.constraints.min_length.is_some()
+                    || property.constraints.max_length.is_some()
+                    || property.constraints.min_items.is_some()
+                    || property.constraints.max_items.is_some()
+                {
+                    if !description.is_empty() {
+                        description.push(' ');
+                    }
+                    description.push_str(
+                        "Defaults and validation bounds remain authoritative in the linked UCM widget contract.",
+                    );
+                }
+                (
+                    property.name.clone(),
+                    prop(
+                        &property.name,
+                        value_type,
+                        property.required,
+                        property.bindable,
+                        &description,
+                    ),
+                )
+            })
+            .collect());
+    }
     let mut map = BTreeMap::new();
     for axis in &spec.contracts.state_axes {
         let desc = if axis.values.is_empty() {
@@ -523,7 +587,7 @@ fn props_map_from_spec(spec: &CapabilitySpec) -> BTreeMap<String, A2uiPropertyDe
             ),
         );
     }
-    map
+    Ok(map)
 }
 
 pub(crate) fn classify_capability_sensitivity(spec: &CapabilitySpec) -> SensitivityClass {
@@ -583,11 +647,68 @@ pub fn export_a2ui_catalog(
 
     let mut components = BTreeMap::new();
 
+    let mut projection_diagnostics = Vec::new();
     for seed_item in standard_basic_catalog_seeds(library) {
-        let mut properties = BTreeMap::new();
-        for p in seed_item.properties {
-            properties.insert(p.name.clone(), p);
-        }
+        let canonical = library
+            .get(&seed_item.ucm_id)
+            .map(|spec| {
+                Ok::<_, String>((spec, spec.widget_contract()?, props_map_from_spec(spec)?))
+            })
+            .transpose()?;
+        let projected = canonical.and_then(|(spec, contract, properties)| {
+            contract
+                .filter(|contract| contract.aliases.contains(&seed_item.component_type))
+                .map(|contract| (spec, contract, properties))
+        });
+        let (properties, events, accessibility_role) = if let Some((spec, contract, canonical)) =
+            projected
+        {
+            let canonical_events: Vec<_> = contract
+                .events
+                .iter()
+                .map(|event| event.id.clone())
+                .collect();
+            let mut events = seed_item.events.clone();
+            for event in &canonical_events {
+                if !events.contains(event) {
+                    events.push(event.clone());
+                }
+            }
+            if seed_item.events != canonical_events {
+                projection_diagnostics.push(format!(
+                    "A2UI `{}` retains protocol event aliases {:?} alongside canonical UCM event IDs for `{}`: {:?}.",
+                    seed_item.component_type, seed_item.events, spec.id, canonical_events
+                ));
+            }
+            let missing: Vec<_> = seed_item
+                .properties
+                .iter()
+                .filter(|property| !canonical.contains_key(&property.name))
+                .map(|property| property.name.as_str())
+                .collect();
+            if missing.is_empty() {
+                (canonical, events, contract.accessibility.role.clone())
+            } else {
+                projection_diagnostics.push(format!(
+                    "A2UI `{}` retains its protocol property schema because {:?} are not declared by canonical UCM widget `{}`.",
+                    seed_item.component_type, missing, spec.id
+                ));
+                let properties = seed_item
+                    .properties
+                    .into_iter()
+                    .map(|property| (property.name.clone(), property))
+                    .collect();
+                (properties, events, contract.accessibility.role.clone())
+            }
+        } else {
+            let properties = seed_item
+                .properties
+                .iter()
+                .cloned()
+                .map(|property| (property.name.clone(), property))
+                .collect();
+            (properties, seed_item.events.clone(), None)
+        };
         let key = component_key(&seed_item.catalog_id, &seed_item.component_type);
         components.insert(
             key,
@@ -599,8 +720,8 @@ pub fn export_a2ui_catalog(
                 description: seed_item.description,
                 accepts_children: seed_item.accepts_children,
                 properties,
-                events: seed_item.events,
-                accessibility_role: None,
+                events,
+                accessibility_role,
             },
         );
     }
@@ -618,6 +739,8 @@ pub fn export_a2ui_catalog(
                 | "ui.docking.splitter"
                 | "ui.toolbar"
                 | "ui.menu_bar"
+                | "ui.column"
+                | "ui.list"
         );
         components.insert(
             key,
@@ -628,11 +751,44 @@ pub fn export_a2ui_catalog(
                 role: spec.role.clone(),
                 description: spec.name.clone(),
                 accepts_children,
-                properties: props_map_from_spec(spec),
+                properties: props_map_from_spec(spec)?,
                 events: spec.provides.clone(),
                 accessibility_role: spec.contracts.accessibility.role.clone(),
             },
         );
+
+        if let Some(contract) = spec.widget_contract()? {
+            for alias in contract.aliases {
+                let alias_key = component_key(A2UI_DOOFUSDOCK_CATALOG_ID, &alias);
+                if let Some(existing) = components.get(&alias_key) {
+                    if existing.ucm_id != spec.id {
+                        return Err(format!(
+                            "Widget alias '{}' collides between '{}' and '{}'.",
+                            alias, existing.ucm_id, spec.id
+                        ));
+                    }
+                    continue;
+                }
+                components.insert(
+                    alias_key,
+                    A2uiComponentDef {
+                        catalog_id: A2UI_DOOFUSDOCK_CATALOG_ID.to_owned(),
+                        component_type: alias,
+                        ucm_id: spec.id.clone(),
+                        role: spec.role.clone(),
+                        description: spec.name.clone(),
+                        accepts_children,
+                        properties: props_map_from_spec(spec)?,
+                        events: contract
+                            .events
+                            .iter()
+                            .map(|event| event.id.clone())
+                            .collect(),
+                        accessibility_role: contract.accessibility.role.clone(),
+                    },
+                );
+            }
+        }
     }
 
     for extra in extra_components {
@@ -694,13 +850,14 @@ pub fn export_a2ui_catalog(
         );
     }
 
-    let prompt_guidance = vec![
+    let mut prompt_guidance = vec![
         format!("Emit newline-delimited JSON (JSONL) A2UI v{A2UI_PROTOCOL_VERSION} envelopes: createSurface, updateComponents, updateDataModel, deleteSurface, callRendererFunction, callAgentFunction."),
         format!("Combine '{A2UI_BASIC_CATALOG_ID}' primitives (Text, Button, TextField, Slider, CheckBox, Card, Row, Column, List) with '{A2UI_DOOFUSDOCK_CATALOG_ID}' panels, meters, rotary dials, and Hermes workflow components."),
         "Bind reactive values using RFC 6901 JSON Pointers: {\"@path\": \"/metrics/cpu_pct\"} and invoke registered functions via {\"@call\": \"dock.float_panel\", \"args\": {...}}.".into(),
         "Keep component graphs acyclic (<= 32 depth, <= 512 components per surface) and do not mutate LayoutDocument outside canonical docking Operations.".into(),
         "Sensitive renderer functions (HardwareCapture, Destructive, Network, LocalRead/Write) fail closed unless explicitly authorized via PermissionManifestEntry.".into(),
     ];
+    prompt_guidance.extend(projection_diagnostics);
 
     let mut catalog = A2uiCatalog {
         protocol_version: A2UI_PROTOCOL_VERSION.to_owned(),
@@ -718,7 +875,92 @@ pub fn export_a2ui_catalog(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::default_functional_capability_library;
+    use crate::{
+        AccessibilityContract, CapabilityContracts, CapabilityImplementation, CapabilitySpec,
+        StateAxisContract, UCM_SCHEMA_VERSION, WidgetContract, WidgetEventContract,
+        WidgetGeometryContract, WidgetImplementationMaturity, WidgetInputKind,
+        WidgetInteractionContract, WidgetPropertyConstraints, WidgetPropertySpec,
+        WidgetRendererCompatibility, WidgetValueType, default_functional_capability_library,
+    };
+
+    fn library_with_widget() -> CapabilityLibrary {
+        let mut library = CapabilityLibrary::new();
+        let mut spec = CapabilitySpec {
+            schema_version: UCM_SCHEMA_VERSION,
+            id: "ui.test.widget".into(),
+            version: "1.0.0".into(),
+            domain: CapabilityDomain::Ui,
+            kind: CapabilityKind::Component,
+            name: "Test Widget".into(),
+            role: Some("slider".into()),
+            provides: vec!["ui.test.change".into()],
+            requires: Vec::new(),
+            implementations: vec![CapabilityImplementation {
+                toolkit: "egui".into(),
+                provider: "renderer".into(),
+                symbol: Some("widgets::test".into()),
+                deterministic: true,
+            }],
+            contracts: CapabilityContracts::default(),
+            evidence: Vec::new(),
+            provenance: None,
+        };
+        spec.set_widget_contract(&WidgetContract {
+            capability_id: spec.id.clone(),
+            version: spec.version.clone(),
+            properties: BTreeMap::from([(
+                "value".into(),
+                WidgetPropertySpec {
+                    name: "value".into(),
+                    value_type: WidgetValueType::Number,
+                    required: true,
+                    bindable: true,
+                    default: Some(serde_json::json!(0.5)),
+                    allowed_values: Vec::new(),
+                    constraints: WidgetPropertyConstraints {
+                        minimum: Some(0.0),
+                        maximum: Some(1.0),
+                        ..Default::default()
+                    },
+                    description: "Normalized value".into(),
+                },
+            )]),
+            state_axes: vec![StateAxisContract {
+                dimension: "interaction".into(),
+                values: vec!["idle".into()],
+                mutually_exclusive: true,
+            }],
+            events: vec![WidgetEventContract {
+                id: "ui.test.change".into(),
+                payload_schema: None,
+                action_capability: Some("ui.test.change".into()),
+            }],
+            interactions: vec![WidgetInteractionContract {
+                input: WidgetInputKind::Pointer,
+                event_id: "ui.test.change".into(),
+                description: String::new(),
+            }],
+            theme_tokens: vec!["control.value".into()],
+            geometry: WidgetGeometryContract::default(),
+            accessibility: AccessibilityContract {
+                role: Some("slider".into()),
+                required_properties: vec!["valuenow".into()],
+                relations: BTreeMap::new(),
+            },
+            aliases: vec!["LegacyWidget".into()],
+            renderers: vec![WidgetRendererCompatibility {
+                backend: "egui".into(),
+                entry_point: "widgets::test".into(),
+                maturity: WidgetImplementationMaturity::Implemented,
+                limitations: Vec::new(),
+            }],
+            maturity: WidgetImplementationMaturity::Implemented,
+            migrations: Vec::new(),
+        })
+        .unwrap();
+        library.register(spec).unwrap();
+        library
+    }
 
     #[test]
     fn exported_catalog_is_deterministic_and_projects_lineage() {
@@ -767,5 +1009,23 @@ mod tests {
             .expect("custom seed present");
         assert_eq!(spec.ucm_id, "audio.fft.spectrum");
         assert!(spec.properties.contains_key("stream_id"));
+    }
+
+    #[test]
+    fn canonical_widget_properties_and_aliases_project_to_a2ui() {
+        let library = library_with_widget();
+        let catalog = export_a2ui_catalog(&library, &[]).unwrap();
+        let alias = catalog
+            .lookup_component(A2UI_DOOFUSDOCK_CATALOG_ID, "LegacyWidget")
+            .unwrap();
+        assert_eq!(alias.ucm_id, "ui.test.widget");
+        assert_eq!(alias.properties["value"].value_type, "number");
+        assert!(alias.properties["value"].required);
+        assert!(
+            alias.properties["value"]
+                .description
+                .contains("UCM widget contract")
+        );
+        assert_eq!(alias.events, ["ui.test.change"]);
     }
 }

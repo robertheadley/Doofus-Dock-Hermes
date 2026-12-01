@@ -232,20 +232,20 @@
       ]
     }
   ],
-  "consumed_revision": "6d37c514e59ed1ade7776dd5157db24f0ed6751f",
+  "consumed_revision": "25b5ecf3f6948199d79d75b9485c1f1894880505",
   "lockfiles": {
     "Cargo.lock": {
       "has_git_source": true,
       "matches_pin": true,
       "source_revisions": [
-        "6d37c514e59ed1ade7776dd5157db24f0ed6751f"
+        "25b5ecf3f6948199d79d75b9485c1f1894880505"
       ]
     },
     "apps/hermes-native-rev1/Cargo.lock": {
       "has_git_source": true,
       "matches_pin": true,
       "source_revisions": [
-        "6d37c514e59ed1ade7776dd5157db24f0ed6751f"
+        "25b5ecf3f6948199d79d75b9485c1f1894880505"
       ]
     },
     "apps/hermes-native/vendor/doofus-ucm/Cargo.lock": {
@@ -270,9 +270,9 @@
     }
   },
   "manifest_pins": {
-    "Cargo.toml": "6d37c514e59ed1ade7776dd5157db24f0ed6751f",
-    "apps/hermes-native-rev1/Cargo.toml": "6d37c514e59ed1ade7776dd5157db24f0ed6751f",
-    "apps/hermes-native/Cargo.toml": "6d37c514e59ed1ade7776dd5157db24f0ed6751f"
+    "Cargo.toml": "25b5ecf3f6948199d79d75b9485c1f1894880505",
+    "apps/hermes-native-rev1/Cargo.toml": "25b5ecf3f6948199d79d75b9485c1f1894880505",
+    "apps/hermes-native/Cargo.toml": "25b5ecf3f6948199d79d75b9485c1f1894880505"
   },
   "schema_version": 1,
   "source_changes": {
@@ -289,7 +289,7 @@
   },
   "update_available": false,
   "upstream": {
-    "available_revision": "6d37c514e59ed1ade7776dd5157db24f0ed6751f",
+    "available_revision": "25b5ecf3f6948199d79d75b9485c1f1894880505",
     "repository": "https://github.com/robertheadley/doofusdock.git"
   },
   "vendor": {
@@ -297,10 +297,10 @@
       "matches_pin": true,
       "mismatches": [],
       "preserved_hermes_overlays": [],
-      "source_revision": "6d37c514e59ed1ade7776dd5157db24f0ed6751f",
+      "source_revision": "25b5ecf3f6948199d79d75b9485c1f1894880505",
       "upstream_comparison": "matched_with_declared_overlays",
-      "upstream_file_count": 9,
-      "vendored_file_count": 9
+      "upstream_file_count": 10,
+      "vendored_file_count": 10
     },
     "doofusdock-core": {
       "matches_pin": true,
@@ -308,7 +308,7 @@
       "preserved_hermes_overlays": [
         "tests/group_minimize_contract.rs"
       ],
-      "source_revision": "6d37c514e59ed1ade7776dd5157db24f0ed6751f",
+      "source_revision": "25b5ecf3f6948199d79d75b9485c1f1894880505",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 94,
       "vendored_file_count": 95
@@ -321,7 +321,7 @@
         "src/motion_blur.rs",
         "tests/group_minimize_projection.rs"
       ],
-      "source_revision": "6d37c514e59ed1ade7776dd5157db24f0ed6751f",
+      "source_revision": "25b5ecf3f6948199d79d75b9485c1f1894880505",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 25,
       "vendored_file_count": 26
@@ -330,10 +330,10 @@
       "matches_pin": true,
       "mismatches": [],
       "preserved_hermes_overlays": [],
-      "source_revision": "6d37c514e59ed1ade7776dd5157db24f0ed6751f",
+      "source_revision": "25b5ecf3f6948199d79d75b9485c1f1894880505",
       "upstream_comparison": "matched_with_declared_overlays",
-      "upstream_file_count": 40,
-      "vendored_file_count": 40
+      "upstream_file_count": 41,
+      "vendored_file_count": 41
     }
   }
 }
