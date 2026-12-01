@@ -487,3 +487,8 @@ On reconnect, the Gateway actor validates the session.events.since response's re
 ## DoofusDock framework synchronization
 
 Hermes consumes explicit DoofusDock revision pins. The scheduled/manual integration workflow records a pre-refresh capability crosswalk, refreshes vendored sources in an isolated candidate, regenerates the UCM framework manifest from that exact upstream revision, compares UCM/public APIs and URNE projections, validates all lockfiles and contracts, and promotes directly to `main` only after every gate passes. The post-refresh status report proves the consumed revision; the pre-refresh report retains the update delta. No successful workflow run is assumed from the presence of this configuration. See `apps/hermes-native/docs/integration/README.md` for cadence, evidence, rollback, and deferred runtime adoption.
+
+
+### Server prompts received during an RPC
+
+The shared WebSocket RPC reader forwards supported `approval`, `clarify`, `sudo`, and vault prompt requests to the native event channel while it waits for its own RPC response. Unsupported server methods and supported requests received without an application event receiver retain the explicit method-not-found response. This preserves prompt handling when normal requests such as model-catalog reads overlap a server-initiated prompt. Packaged mock recovery is pending rerun from the committed source; authenticated Gateway behavior remains open.

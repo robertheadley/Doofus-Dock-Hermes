@@ -5578,8 +5578,10 @@ impl GatewayDiscovery {
                         .try_recv()
                         .is_err_and(|error| error == TryRecvError::Disconnected)
                     {
+                        trace_gateway_reconnect("command_receiver_disconnected_before_attach");
                         return;
                     }
+                    trace_gateway_reconnect("attach_attempt");
                     match attach() {
                         Ok((connected, mut socket)) => {
                             let owner = (
@@ -5646,11 +5648,13 @@ impl GatewayDiscovery {
                                 Some(connected.endpoint.clone()),
                                 &mut replay_cursors,
                             );
+                            trace_gateway_reconnect("socket_actor_returned");
                             let _ = socket.close(None);
                             if command_receiver
                                 .try_recv()
                                 .is_err_and(|error| error == TryRecvError::Disconnected)
                             {
+                                trace_gateway_reconnect("command_receiver_disconnected_after_socket");
                                 return;
                             }
                             retry_attempt = next_gateway_reconnect_attempt(
@@ -5665,13 +5669,18 @@ impl GatewayDiscovery {
                             let _ = status_sender.send(Err(format!(
                                 "Hermes Gateway disconnected; retrying in {delay} ms"
                             )));
+                            trace_gateway_reconnect("retry_wait_started");
                             if !wait_for_gateway_retry(&command_receiver, delay) {
+                                trace_gateway_reconnect("command_receiver_disconnected_during_retry");
                                 return;
                             }
+                            trace_gateway_reconnect("retry_wait_completed");
                         }
                         Err(error) => {
                             let _ = status_sender.send(Err(error.clone()));
+                            trace_gateway_reconnect("attach_failed");
                             if is_terminal_gateway_reconnect_error(&error) {
+                                trace_gateway_reconnect("terminal_attach_failure");
                                 return;
                             }
                             let delay = gateway_reconnect_delay_ms(
@@ -8016,6 +8025,12 @@ fn is_terminal_gateway_reconnect_error(error: &str) -> bool {
     ]
     .iter()
     .any(|marker| error.contains(marker))
+}
+
+fn trace_gateway_reconnect(stage: &str) {
+    if std::env::var_os("HERMES_NATIVE_TEST_RECONNECT_TRACE").is_some() {
+        eprintln!("gateway_reconnect:{stage}");
+    }
 }
 
 fn wait_for_gateway_retry(commands: &Receiver<GatewayCommand>, delay_ms: u64) -> bool {
@@ -21327,6 +21342,9 @@ fn rpc_with_events_timeout_outcome_bounded(
         let frame: serde_json::Value = serde_json::from_str(&text).map_err(|_| {
             RpcOutcomeError::Unknown("Hermes gateway sent invalid JSON-RPC data".to_owned())
         })?;
+        if dispatch_supported_server_request(&frame, events)? {
+            continue;
+        }
         if let Some(response) = unhandled_server_request_response(&frame) {
             socket
                 .send(Message::Text(response.to_string().into()))
@@ -21368,6 +21386,44 @@ fn rpc_with_events_timeout_outcome_bounded(
             RpcOutcomeError::Unknown(format!("Hermes {method} response omitted its result"))
         });
     }
+}
+
+fn dispatch_supported_server_request(
+    frame: &serde_json::Value,
+    events: Option<&mpsc::Sender<GatewayEvent>>,
+) -> Result<bool, RpcOutcomeError> {
+    let Some((id, method, params)) = server_request_parts(frame) else {
+        return Ok(false);
+    };
+    if !matches!(
+        method.as_str(),
+        "approval"
+            | "clarify"
+            | "sudo"
+            | "secret"
+            | "vault.unlock_prompt"
+            | "vault.code"
+            | "vault.save_login"
+    ) {
+        return Ok(false);
+    }
+    let Some(events) = events else {
+        return Ok(false);
+    };
+    events
+        .send(GatewayEvent::ServerRequestReceived {
+            id,
+            method,
+            params,
+            replayed: false,
+            connection_id: None,
+        })
+        .map_err(|_| {
+            RpcOutcomeError::Unknown(
+                "Hermes Gateway event receiver closed while forwarding a server request".into(),
+            )
+        })?;
+    Ok(true)
 }
 
 fn unhandled_server_request_response(frame: &serde_json::Value) -> Option<serde_json::Value> {
@@ -21438,6 +21494,41 @@ fn is_bare_loopback_origin(origin: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn supported_server_request_during_rpc_is_forwarded_to_the_ui() {
+        let (sender, receiver) = mpsc::channel();
+        let frame = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": "approval-wire",
+            "method": "approval",
+            "params": {"session_id": "runtime-session", "request_id": "approval-1"}
+        });
+        assert!(
+            dispatch_supported_server_request(&frame, Some(&sender)).expect("forwarding succeeds")
+        );
+        assert!(matches!(
+            receiver.try_recv().expect("approval is forwarded"),
+            GatewayEvent::ServerRequestReceived {
+                id,
+                method,
+                params,
+                replayed: false,
+                connection_id: None,
+            } if id == "approval-wire"
+                && method == "approval"
+                && params["request_id"] == "approval-1"
+        ));
+        assert!(!dispatch_supported_server_request(
+            &serde_json::json!({"jsonrpc":"2.0","id":"unknown","method":"unknown.method","params":{}}),
+            Some(&sender),
+        )
+        .expect("unsupported methods remain on the existing decline path"));
+        assert!(
+            !dispatch_supported_server_request(&frame, None)
+                .expect("requests without an event receiver remain on the decline path")
+        );
+    }
 
     #[test]
     fn hermes_venv_python_is_resolved_beside_the_selected_console_launcher() {

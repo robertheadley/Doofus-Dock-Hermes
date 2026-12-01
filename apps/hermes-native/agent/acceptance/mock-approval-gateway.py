@@ -23,6 +23,7 @@ APPROVAL_WIRE_ID = "approval-fixture-wire"
 CLARIFY_WIRE_ID = "clarify-fixture-wire"
 SYNTHETIC_TICKET = "hermes-native-approval-fixture-ticket"
 COMPLETE = asyncio.Event()
+SEND_LOCKS: dict[int, asyncio.Lock] = {}
 
 RECORD: dict[str, object] = {
     "schema_version": 1,
@@ -114,13 +115,57 @@ def response_for(method: str, params: dict[str, object], connection_index: int) 
     return {}
 
 
+async def send_json(websocket, payload: dict[str, object]) -> None:
+    lock = SEND_LOCKS.setdefault(id(websocket), asyncio.Lock())
+    async with lock:
+        await websocket.send(json.dumps(payload, separators=(",", ":")))
+
+
 async def send_server_request(websocket, request_id: str, method: str, params: dict[str, object]) -> None:
-    await websocket.send(
-        json.dumps(
-            {"jsonrpc": "2.0", "id": request_id, "method": method, "params": params},
-            separators=(",", ":"),
-        )
+    await send_json(
+        websocket,
+        {"jsonrpc": "2.0", "id": request_id, "method": method, "params": params},
     )
+
+
+async def send_approval_after_gate(websocket) -> None:
+    deadline = asyncio.get_running_loop().time() + 30
+    while not APPROVAL_GATE_PATH.is_file():
+        if asyncio.get_running_loop().time() >= deadline:
+            raise TimeoutError("UI did not confirm the active resumed session")
+        await asyncio.sleep(0.025)
+    if websocket.close_code is not None:
+        return
+    record_update(session_owner_ready=True)
+    await send_json(
+        websocket,
+        {
+            "jsonrpc": "2.0",
+            "method": "event",
+            "params": {
+                "type": "message.delta",
+                "session_id": "runtime-session",
+                "profile": PROFILE_ID,
+                "seq": 1,
+                "replay_epoch": "approval-fixture-epoch",
+                "payload": {"text": "Tool approval is waiting."},
+            },
+        },
+    )
+    approval_request = {
+        "id": APPROVAL_WIRE_ID,
+        "method": "approval",
+        "params": {
+            "session_id": "runtime-session",
+            "profile": PROFILE_ID,
+            "request_id": "approval-fixture",
+            "command": "python -m unittest -q",
+            "choices": ["once", "deny"],
+            "allow_permanent": False,
+        },
+    }
+    OPEN_REQUESTS.append(approval_request)
+    await send_server_request(websocket, APPROVAL_WIRE_ID, "approval", approval_request["params"])
 
 
 async def receive_frames(websocket):
@@ -163,15 +208,9 @@ async def handler(websocket) -> None:
         await websocket.close(code=1008, reason="fixture protocol mismatch")
         return
 
-    await websocket.send(
-        json.dumps(
-            {
-                "jsonrpc": "2.0",
-                "method": "event",
-                "params": {"type": "gateway.ready"},
-            },
-            separators=(",", ":"),
-        )
+    await send_json(
+        websocket,
+        {"jsonrpc": "2.0", "method": "event", "params": {"type": "gateway.ready"}},
     )
     async for raw in receive_frames(websocket):
         frame = json.loads(raw)
@@ -238,35 +277,14 @@ async def handler(websocket) -> None:
                 COMPLETE.set()
             continue
 
-        await websocket.send(
-            json.dumps(
-                {"jsonrpc": "2.0", "id": wire_id, "result": response_for(method, params, connection_index)},
-                separators=(",", ":"),
-            )
+        await send_json(
+            websocket,
+            {"jsonrpc": "2.0", "id": wire_id, "result": response_for(method, params, connection_index)},
         )
 
         if method == "session.resume":
             record_update(session_resumed=True)
-            deadline = asyncio.get_running_loop().time() + 30
-            while not APPROVAL_GATE_PATH.is_file():
-                if asyncio.get_running_loop().time() >= deadline:
-                    raise TimeoutError("UI did not confirm the active resumed session")
-                await asyncio.sleep(0.025)
-            record_update(session_owner_ready=True)
-            approval_request = {
-                "id": APPROVAL_WIRE_ID,
-                "method": "approval",
-                "params": {
-                    "session_id": "runtime-session",
-                    "profile": PROFILE_ID,
-                    "request_id": "approval-fixture",
-                    "command": "python -m unittest -q",
-                    "choices": ["once", "deny"],
-                    "allow_permanent": False,
-                },
-            }
-            OPEN_REQUESTS.append(approval_request)
-            await send_server_request(websocket, APPROVAL_WIRE_ID, "approval", approval_request["params"])
+            asyncio.create_task(send_approval_after_gate(websocket))
 
 
 async def main() -> None:

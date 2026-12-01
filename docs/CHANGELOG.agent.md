@@ -6357,3 +6357,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No application runtime change.
 - **risks:** The new replay branch must pass packaged acceptance; the existing default approval scenario remains unchanged.
 - **follow_up:** Build the source-qualified Windows package, run both reconnect cycles, fix any product defect, and record runtime evidence before advancing the requirement state.
+
+
+- **id:** hermes-agent-prompt-recovery-rpc-dispatch-20261201
+- **timestamp:** 2026-12-01T03:51:49Z
+- **what:** Forward supported server-initiated prompts that arrive while the WebSocket RPC reader waits for another request; extend packaged approval/clarification recovery to cover the pinned attach contract and concurrent RPC traffic.
+- **why:** A packaged recovery probe showed an approval could be answered with method-not-found when it arrived during an outstanding model-options RPC, preventing core agent approval flow.
+- **components:** `apps/hermes-native/src/gateway.rs`; package approval runner and mock Gateway; README, architecture, backlog, plan and execution journals.
+- **type:** Gateway behavior fix and packaged acceptance.
+- **validation:** `cargo fmt --all -- --check` passes; focused `supported_server_request_during_rpc_is_forwarded_to_the_ui` test passes (1/1). Package `HermesNative-Package-Acceptance-40872fe1-20261201-prompt-recovery-trace` passed approval and clarification recovery twice, with `start, discover, discover`, replay count 2, both request IDs restored, approval still waiting for user choice, and clarification acknowledged only after explicit confirmation. Receipt: `apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T03-43-14.686Z.json`. Package was built from a dirty worktree carrying these changes; rerun from the committed SHA before treating the receipt as final.
+- **performance:** Event forwarding adds one bounded channel send when a supported server request arrives during an active RPC; no polling loop or wait was added.
+- **risks:** Authenticated Hermes Gateway and source-paired Windows behavior remain unverified. The no-event-receiver path still deliberately declines supported methods because no UI consumer exists.
+- **follow_up:** Publish the changes to `main`, rebuild from the resulting exact SHA, rerun package acceptance, and record that receipt; then continue skills/plugins/MCP and remaining agent workflows.

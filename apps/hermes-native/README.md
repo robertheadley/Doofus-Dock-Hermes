@@ -315,3 +315,6 @@ python apps/hermes-native/tools/doofusdock_sync.py --repo . --upstream-repo ..\D
 DoofusDock is a private upstream repository. The workflow requires the Hermes repository secret `DOOFUSDOCK_READ_KEY`, containing a read-only deploy key registered on `robertheadley/doofusdock`. It checks for the secret before checkout and never requests write access to the framework repository.
 
 Reconnect recovery preserves server-initiated approvals and batch clarification prompts returned in Hermes session.events.since open_requests. Replayed requests are owner/session/profile scoped and explicitly marked; the UI restores the current request ID and retains clarification selections. Reconnect itself never resends the old decision or answer. The user must make a fresh accessible choice, after which the app uses the reissued request. Local mock reconnect/UI tests cover this path; live Gateway and packaged Windows recovery acceptance remain open.
+
+
+Gateway server prompts arriving while a native RPC is waiting are now forwarded to the prompt UI instead of being declined as unsupported. The packaged loopback acceptance exercises approval and clarification recovery across two reconnects; it uses a mock Gateway and does not establish authenticated live Hermes behavior.

@@ -75,6 +75,7 @@ let finalGatewayRecord = null;
 let lastGatewayState = null;
 let mockGatewayStderr = "";
 let attachShimInvoked = false;
+let attachModes = [];
 let lastUiControls = [];
 let lastAppSnapshot = null;
 
@@ -169,11 +170,13 @@ async function writeFinalReceipt(status, result, error = null, stage = null) {
     checks: result,
     failure_context: status === "failed" ? {
       attach_shim_invoked: attachShimInvoked,
+      attach_modes: attachModes,
       gateway_state: lastGatewayState,
       app_snapshot: lastAppSnapshot,
       ui_controls: lastUiControls,
       mock_gateway: finalGatewayRecord,
       mock_gateway_stderr: mockGatewayStderr || null,
+      automation_stderr: page?.stderr ? safeErrorMessage({ message: page.stderr }) : null,
     } : null,
     error_class: error ? error.name : null,
     failure_stage: stage,
@@ -193,22 +196,35 @@ try {
   const shim = path.join(shimDirectory, "hermes.exe");
   const source = String.raw`
 use std::env;
+use std::io::Write;
 use std::process;
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
-    if let Ok(marker) = env::var("HERMES_MOCK_ATTACH_MARKER") {
-        let _ = std::fs::write(marker, "invoked");
-    }
-    if args.len() != 6
-        || args[0] != "gateway"
-        || args[1] != "attach"
-        || args[2] != "--json"
-        || args[3] != "--start"
-        || args[4] != "--timeout"
-        || args[5] != "60"
+    let mode = if args.len() == 5
+        && args[0] == "gateway"
+        && args[1] == "attach"
+        && args[2] == "--json"
+        && args[3] == "--timeout"
+        && args[4] == "60"
     {
+        "discover"
+    } else if args.len() == 6
+        && args[0] == "gateway"
+        && args[1] == "attach"
+        && args[2] == "--json"
+        && matches!(args[3].as_str(), "--start" | "--recover")
+        && args[4] == "--timeout"
+        && args[5] == "60"
+    {
+        &args[3][2..]
+    } else {
         eprintln!("fixture invocation rejected");
         process::exit(64);
+    };
+    if let Ok(marker) = env::var("HERMES_MOCK_ATTACH_MARKER") {
+        if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true).open(marker) {
+            let _ = writeln!(file, "{mode}");
+        }
     }
     let receipt = env::var("HERMES_MOCK_ATTACH_RECEIPT").unwrap_or_default();
     if receipt.is_empty() {
@@ -283,6 +299,7 @@ fn main() {
     HERMES_HOME: profile,
     HERMES_MOCK_ATTACH_MARKER: path.join(runRoot, "attach-shim-invoked.txt"),
     HERMES_MOCK_ATTACH_RECEIPT: JSON.stringify(attachReceipt),
+    HERMES_NATIVE_TEST_RECONNECT_TRACE: "1",
     PATH: `${shimDirectory};${path.join(process.env.SystemRoot ?? "C:\\Windows", "System32")}`,
   };
 
@@ -382,6 +399,8 @@ fn main() {
   }, { timeoutMs: 10_000, message: "Clarification card did not clear after the lock receipt" });
 
   const finalRecord = await readRecord();
+  const successfulAttachMarker = path.join(runRoot, "attach-shim-invoked.txt");
+  attachModes = await readFile(successfulAttachMarker, "utf8").then((text) => text.split(/\r?\n/).filter(Boolean), () => []);
   assert.equal(finalRecord.ticket_offered, true, "Synthetic Gateway attach ticket was not offered.");
   assert.equal(finalRecord.websocket_protocol, "hermes-gateway-v1", "Gateway protocol negotiation failed.");
   assert.equal(finalRecord.approval_choice, "once", "Approval did not return the expected choice.");
@@ -389,6 +408,7 @@ fn main() {
   assert.equal(finalRecord.clarify_lock_answer, "Desktop", "Clarification answer mismatch.");
   assert.equal(finalRecord.clarify_lock_acknowledged, true, "Clarification lock was not acknowledged.");
   if (recoveryMode) {
+    assert.deepEqual(attachModes, ["start", "discover", "discover"], "Recovery must use an initial start followed by two non-starting discovery attaches.");
     assert.ok(finalRecord.replay_count >= 2, "Expected two replay snapshots after reconnect.");
     assert.ok(finalRecord.disconnection_count >= 2, "Expected two controlled Gateway disconnects.");
     assert.ok(finalRecord.replayed_open_request_ids.includes("approval-fixture-wire"), "Approval request was not replayed.");
@@ -414,6 +434,7 @@ fn main() {
       staged_clarification_remained_confirmable: true,
     } : null,
     methods_observed: finalRecord.methods,
+    attach_modes: attachModes,
   });
   process.stdout.write(`${JSON.stringify({ status: "passed", receipt: receiptPath, source_commit: sourceCommit, package_files: packageFiles.length, provider_calls: false })}\n`);
 } catch (error) {
@@ -436,7 +457,9 @@ fn main() {
       new Promise((resolve) => setTimeout(resolve, 2_000)),
     ]);
   }
-  attachShimInvoked = await import("node:fs/promises").then(({ access }) => access(path.join(runRoot, "attach-shim-invoked.txt")).then(() => true, () => false));
+  const attachMarker = path.join(runRoot, "attach-shim-invoked.txt");
+  attachModes = await readFile(attachMarker, "utf8").then((text) => text.split(/\r?\n/).filter(Boolean), () => []);
+  attachShimInvoked = attachModes.length > 0;
   finalGatewayRecord = await readRecord();
   const verifiedRunRoot = await realpath(runRoot);
   const relativeRunRoot = path.relative(tempRoot, verifiedRunRoot);

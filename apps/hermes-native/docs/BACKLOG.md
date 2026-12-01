@@ -612,3 +612,8 @@ The workflow and source-sync audit are committed on `main`. First dispatch `4625
 - [ ] Add a Hermes-owned URNE integration projection and authenticated Debug Bridge exposure for the integration snapshot; the tab and current file artifacts remain repository snapshots.
 - [ ] Record a structured upstream integration request if a future audit finds a framework-owned gap; no new blocking framework request was identified in this refresh.
 - [x] Rebuild the portable package with durable transcript tool-result projection and complete the isolated model-backed coding assignment. The package connected through the native UI, read both fixture files completely, patched only `calc.py`, passed four unit tests, and produced a reviewed screenshot; acceptance evidence is bound to the persisted session transcript.
+
+
+### Approval and clarification recovery follow-up — 2026-12-01
+
+A pending packaged acceptance exposed an RPC interleaving gap: a server prompt arriving while the native WebSocket actor awaited another RPC was being declined by the generic response reader. Supported prompt methods are now routed to the UI event channel during that wait. The loopback fixture also keeps serving concurrent RPCs, creates a replay cursor before approval, and exercises the pinned no-flag `--discover` attach mode. A dirty-source packaged recovery run completed both cycles and verified approval replay, no automatic answer, staged clarification preservation, and explicit confirmation. Exact committed-source package validation is still required. Authenticated live Gateway and source-paired acceptance remain open.
