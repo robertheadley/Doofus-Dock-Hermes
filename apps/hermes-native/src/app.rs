@@ -70405,30 +70405,31 @@ mod tests {
                     .into(),
                 ))
                 .expect("send server-initiated clarification request");
-            let clarify_lock: serde_json::Value = loop {
-                let request: serde_json::Value =
-                    match socket.read().expect("read clarification response") {
-                        tungstenite::Message::Text(text) => serde_json::from_str(&text)
-                            .expect("parse clarification JSON-RPC message"),
-                        other => panic!("expected clarification JSON-RPC response, got {other:?}"),
-                    };
-                assert_eq!(request["method"], "clarify.lock");
-                assert_eq!(request["params"]["request_id"], "clarify-wire-roundtrip");
-                assert_eq!(request["params"]["question_id"], "q1");
-                assert_eq!(request["params"]["answer"], "Desktop");
-                socket
-                    .send(tungstenite::Message::Text(
-                        serde_json::json!({
-                            "jsonrpc":"2.0",
-                            "id":request["id"],
-                            "result":{"status":"ok"}
-                        })
-                        .to_string()
-                        .into(),
-                    ))
-                    .expect("confirm clarification lock");
-                break request;
-            };
+            let clarify_lock: serde_json::Value =
+                match socket.read().expect("read clarification response") {
+                    tungstenite::Message::Text(text) => {
+                        serde_json::from_str(&text).expect("parse clarification JSON-RPC message")
+                    }
+                    other => panic!("expected clarification JSON-RPC response, got {other:?}"),
+                };
+            assert_eq!(clarify_lock["method"], "clarify.lock");
+            assert_eq!(
+                clarify_lock["params"]["request_id"],
+                "clarify-wire-roundtrip"
+            );
+            assert_eq!(clarify_lock["params"]["question_id"], "q1");
+            assert_eq!(clarify_lock["params"]["answer"], "Desktop");
+            socket
+                .send(tungstenite::Message::Text(
+                    serde_json::json!({
+                        "jsonrpc":"2.0",
+                        "id":clarify_lock["id"],
+                        "result":{"status":"ok"}
+                    })
+                    .to_string()
+                    .into(),
+                ))
+                .expect("confirm clarification lock");
             clarification_response_sender
                 .send(clarify_lock)
                 .expect("deliver clarification result to test");

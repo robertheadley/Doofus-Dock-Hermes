@@ -6529,3 +6529,17 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance change.
 - **risks:** Hermes/DoofusDock builds, tests, contracts and promotion remain pending.
 - **follow_up:** Publish this correction and follow the update candidate through the remaining gates.
+
+
+## hermes-clarification-test-clippy-20261201 — 2026-12-01
+
+- **id:** hermes-clarification-test-clippy-20261201
+- **timestamp:** 2026-12-01T16:32:21Z
+- **what:** Replaced a single-iteration `loop` in the approval/clarification mock-Gateway test with direct response parsing and assertions.
+- **why:** The update candidate reached Clippy and failed on `clippy::never_loop` at `app.rs:70408`; the loop always read one message and immediately broke.
+- **components:** Hermes Native approval and clarification UI test.
+- **type:** Test clarity and current-toolchain compatibility.
+- **validation:** Focused test passed 1/1; `cargo fmt --all -- --check` passed after formatting; workspace Clippy passed with existing warnings and no errors. Candidate rerun remains pending.
+- **performance:** No performance change.
+- **risks:** This removes only redundant loop structure; approval/clarification protocol behavior remains covered by the passing socket round-trip test.
+- **follow_up:** Publish to `main` and rerun the DoofusDock candidate to continue remaining validations.
