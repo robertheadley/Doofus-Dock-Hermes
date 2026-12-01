@@ -1,0 +1,15 @@
+{
+  "uid": "EV-0194",
+  "capability_id": "ui-add-mcp-server-via-http-or-stdio",
+  "kind": "e2e_test",
+  "outcome": "pass",
+  "scenario": "portable-package-native-ui-add-and-test-stdio-mcp-server",
+  "locator": "../../../../apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-42a3ac89-2026-12-01T19-29-38-304Z.json",
+  "date": "2026-12-01",
+  "commit": "42a3ac892d909dbfdb51018bc3fd68d80b745b92",
+  "branch": "main",
+  "version": "Hermes Native portable package; Hermes 8783054ef6cbafd86f10892241436862c1171a66; DoofusDock 6d37c514e59ed1ade7776dd5157db24f0ed6751f",
+  "platform": "Windows x86_64 headless native egui UI",
+  "environment": "Portable package with isolated TEMP Hermes profile, local Gateway, and synthetic stdio MCP server; no provider call or installed Hermes profile.",
+  "notes": "The UI saved the stdio MCP server, and the pinned Gateway registered its probe_ping tool. This verifies the packaged stdio path only; HTTP transport, OAuth, authenticated remote Gateway and provider-backed tool invocation remain open."
+}

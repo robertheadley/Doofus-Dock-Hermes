@@ -123,6 +123,22 @@ node --test apps/hermes-native/agent/acceptance/package-cold-gateway-resume.test
 
 This verifies package-backed session restoration across the supplied before/after phases. It does not perform the Gateway restart, call a provider, or establish visible-display behavior.
 
+## Portable package MCP add, test, remove, and restart
+
+`package-mcp-lifecycle.mjs` validates the exact package commit and framework pins, then launches the package headlessly with a fresh `%TEMP%\HermesNative-MCP-Lifecycle-*` profile and a synthetic stdio MCP fixture. It uses the accessible UI to add the server, verify the discovered `probe_ping` tool, confirm removal, stop only the fixture Gateway, relaunch the package, and verify the removed server stays absent. The receipt records four state-specific screenshots: the add form, successful test result, removal confirmation, and empty state after restart. No provider/model call or installed profile is used; the isolated profile is retained for inspection.
+
+Build a fresh package into a `%TEMP%\HermesNative-Package-Acceptance-*` directory, then run:
+
+```powershell
+$env:HERMES_PACKAGE_DIR = "$env:TEMP\HermesNative-Package-Acceptance-<source-commit>-<timestamp>"
+$env:HERMES_TEST_SCRIPTS = "$env:TEMP\hermes-native-pinned-test-venv\Scripts"
+node apps/hermes-native/agent/acceptance/package-mcp-lifecycle.mjs
+Remove-Item Env:HERMES_PACKAGE_DIR
+Remove-Item Env:HERMES_TEST_SCRIPTS
+```
+
+This verifies packaged local stdio configuration and lifecycle behavior only. It does not establish authenticated remote MCP, OAuth, provider-backed tool invocation, or physical-display behavior.
+
 ### Native approval round-trip fixture
 
 `cargo test --locked -p hermes-native --lib --features agent-automation inbound_approval_and_clarification_ui_responses_reach_the_same_mock_gateway_socket` drives both a server-initiated approval and batch clarification from one local mock Gateway socket through the native egui UI. It chooses Allow once, selects a clarification option, confirms the `clarify.lock` payload, and checks the original approval JSON-RPC request ID plus the settled clarification card. The original approval-only test remains as a regression check. These tests use no provider/model call and are not live Gateway, packaged-app, or reconnect-restoration acceptance.
@@ -165,3 +181,19 @@ node apps/hermes-native/agent/acceptance/package-approval-clarification.mjs
 ```
 
 The runner verifies the exact source commit, pinned Hermes and DoofusDock revisions, and every declared package payload before launching. It writes a redacted receipt to `apps/hermes-native/artifacts/agent-ui/` and always removes its dedicated temporary profile and attach shim. This is packaged headless UI evidence against a mock Gateway; authenticated Gateway and provider-backed workflow acceptance remain separate gates.
+
+### Portable package MCP add, test, remove, and restart
+
+`package-mcp-lifecycle.mjs` launches the exact portable package through its native UI with a fresh `%TEMP%` profile and a synthetic stdio MCP server. It waits for the Gateway to register `probe_ping`, exercises the explicit connection test, confirms removal, stops the exact disposable Gateway, relaunches and verifies the removed server remains absent. It validates the package commit, pinned Hermes/DoofusDock revisions, every payload hash, and records five stage-specific screenshots plus a JSON receipt. It makes no provider request and never touches the installed Hermes profile.
+
+The test runtime must include the MCP extra pinned by the downloaded Hermes source (`mcp==2.3.0`, `httpx2==2.15.1`, `starlette==1.9.0`) in the disposable test venv. Install only into that venv with `uv pip install --python "$env:TEMP\hermes-native-pinned-test-venv\Scripts\python.exe" "mcp==2.3.0" "httpx2==2.15.1" "starlette==1.9.0"` when it is absent.
+
+Build a fresh portable package into `%TEMP%`, then run:
+
+```powershell
+$env:HERMES_PACKAGE_DIR = "$env:TEMP\HermesNative-Package-Acceptance-<source-commit>-<timestamp>"
+$env:HERMES_TEST_SCRIPTS = "$env:TEMP\hermes-native-pinned-test-venv\Scripts"
+node apps/hermes-native/agent/acceptance/package-mcp-lifecycle.mjs
+```
+
+Receipt: `apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-42a3ac89-2026-12-01T19-29-38-304Z.json`. This verifies local stdio behavior only; HTTP, OAuth, remote authentication, child-process shutdown, profile-secret cleanup and provider-backed invocation remain separate acceptance work.

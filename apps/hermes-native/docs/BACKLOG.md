@@ -615,6 +615,11 @@ The workflow and source-sync audit are committed on `main`. First dispatch `4625
 - [ ] Record a structured upstream integration request if a future audit finds a framework-owned gap; no new blocking framework request was identified in this refresh.
 - [x] Rebuild the portable package with durable transcript tool-result projection and complete the isolated model-backed coding assignment. The package connected through the native UI, read both fixture files completely, patched only `calc.py`, passed four unit tests, and produced a reviewed screenshot; acceptance evidence is bound to the persisted session transcript.
 
+- [x] Refresh DoofusDock through a deterministic isolated candidate and promote `6d37c514` after hosted run `46705839673` passed the source/API/UCM/URNE, lockfile, build, formatting, Clippy, Hermes and framework contract gates. Exact pins and vendor bytes pass the local no-drift audit.
+- [x] Build portable Hermes commit `42a3ac89` and verify the native UI's local stdio MCP add → tool discovery → explicit connection test → confirmed removal → cold relaunch lifecycle. Receipt: `apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-42a3ac89-2026-12-01T19-29-38-304Z.json`; PAR-0263/0264/0266 remain partial because other transports, authentication and cleanup scenarios remain open.
+- [ ] Validate the newly detected DoofusDock upstream revision `89f245932ca608c41f2897375d33cd4b93678879` through the isolated source crosswalk and hosted candidate gates before changing the consumed pin or building the next package.
+- [ ] Continue A2UI runtime integration: persist interactive state, route events through Hermes authorization, expose state in URNE/Debug Bridge, detach to Dock panels and support explicit application promotion. Validated inline streaming remains read-only.
+
 
 ### Approval and clarification recovery follow-up — 2026-12-01
 
@@ -624,3 +629,10 @@ A pending packaged acceptance exposed an RPC interleaving gap: a server prompt a
 ### Approval and clarification reconnect acceptance — 2026-12-01
 
 The committed-source portable package now passes the loopback mock-Gateway recovery scenario from `1a175660f99457e3236f31bd33f486f617282a1e`. Both pending server prompts reconnect and replay with preserved request IDs; approval still requires a new user choice and clarification still requires explicit confirmation. Receipt: `apps/hermes-native/artifacts/agent-ui/package-approval-clarification-2026-12-01T04-05-16.694Z.json`. PAR-0514 and PAR-0515 remain partial: authenticated live-Gateway/provider-backed behavior, physical Windows interaction, and source-paired acceptance are still open.
+
+## DoofusDock b47e697 controlled candidate
+
+- [ ] Audit and promote current DoofusDock `b47e697134771f259b058be9c2c0a471e122b4ce` only after the hosted immutable-candidate workflow passes all checks.
+- [ ] Evaluate Hermes adoption of canonical UCM widget contracts and A2UI projection while preserving its existing agent-tool authorization path.
+- [ ] Keep visualization compile/render adoption separate from agent workflow completion unless Hermes consumes it for an explicit agent-facing capability.
+- [ ] Rebuild and rerun packaged native acceptance on the promoted Hermes main commit; the existing stdio MCP receipt proves only commit `42a3ac89` / DoofusDock `6d37c514`.

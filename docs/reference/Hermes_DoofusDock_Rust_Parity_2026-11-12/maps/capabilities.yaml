@@ -5600,6 +5600,7 @@ capabilities:
   - EV-0186
   - EV-0187
   - EV-0188
+  - EV-0194
   sources:
   - type: user_requirement
     locator: Hermes DoofusDock one-to-one UI migration request (2026-11-12)
@@ -5612,6 +5613,10 @@ capabilities:
   area: skills-plugins
   claim: In the new native Rust DoofusDock UI, a user can test MCP connection.
   status: partial
+  verification:
+    scenarios:
+    - id: portable-package-native-ui-mcp-connection-test
+      description: In the portable package, run the explicit connection test against an isolated local stdio server and verify its discovered tool is rendered.
   depends_on:
   - hermes-gateway
   - dock-layout-transactions
@@ -5619,6 +5624,8 @@ capabilities:
   - rust-port
   - parity
   - p2
+  evidence:
+  - EV-0195
   sources:
   - type: user_requirement
     locator: Hermes DoofusDock one-to-one UI migration request (2026-11-12)
@@ -5650,6 +5657,10 @@ capabilities:
   area: skills-plugins
   claim: In the new native Rust DoofusDock UI, a user can remove MCP server.
   status: partial
+  verification:
+    scenarios:
+    - id: portable-package-native-ui-remove-mcp-server-and-relaunch
+      description: Confirm removal in the portable UI, restart the isolated Gateway and package, and verify that the server remains absent.
   depends_on:
   - hermes-gateway
   - dock-layout-transactions
@@ -5657,6 +5668,8 @@ capabilities:
   - rust-port
   - parity
   - p2
+  evidence:
+  - EV-0196
   sources:
   - type: user_requirement
     locator: Hermes DoofusDock one-to-one UI migration request (2026-11-12)
