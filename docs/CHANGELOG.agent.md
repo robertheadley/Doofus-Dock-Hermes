@@ -1,5 +1,18 @@
 # Agent change journal
 
+## 2026-12-01 — Portable Hermes coding workflow verified
+
+- **id:** `hermes-portable-coding-workflow-verified-20261201`
+- **timestamp:** `2026-12-01T00:10:49Z`
+- **what:** Built a portable package from published main and verified a model-driven native UI coding turn, complete reads, exact patch, and fixture tests; added redacted durable transcript evidence to the acceptance harness.
+- **why:** The agent-focused Hermes Native goal requires end-to-end proof that the UI can use Hermes tools against a project.
+- **components:** `apps/hermes-native` package, transcript rendering, coding acceptance scripts and artifacts.
+- **type:** Product acceptance and evidence.
+- **validation:** DeepSeek Flash via OpenRouter completed the fixture task; 4/4 tests passed; only `calc.py` changed; source UI tests 2/2 passed.
+- **performance:** No material runtime performance change measured.
+- **risks:** This verifies one packaged coding flow; approval/recovery, skills/plugins breadth and source-paired coverage remain open.
+- **follow_up:** Continue remaining agent workflow acceptance and publish the revalidated receipt.
+
 ## 2026-11-30 — Hermes persisted tool-result visibility
 
 - **id:** `hermes-tool-result-acceptance-ui-20261130`
@@ -6300,3 +6313,14 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No application performance change.
 - **risks:** Legacy map findings remain and are not resolved by this package acceptance.
 - **follow_up:** Continue agent-workflow acceptance and address map-wide legacy evidence validation separately.
+
+- **id:** hermes-par0263-continuous-dock-sync-audit-20261201
+- **timestamp:** 2026-12-01T01:07:16Z
+- **what:** Reviewed the supplemental continuous DoofusDock integration brief against the current workflow, sync tool, pinned source, capability crosswalk, and project backlog; documented the exact covered and deferred scope. Reconciled current capability counts after package coding acceptance.
+- **why:** Keep the framework-sync request aligned with existing automation and the higher-priority first usable Hermes agent workflow.
+- **components:** DoofusDock integration workflow and crosswalk; Hermes Native capability progress and plan.
+- **type:** Integration audit and status correction.
+- **validation:** `doofusdock_sync.py --check-remote` exit 0; all Cargo/vendor pins and files match upstream `7db517938841b55216a5f4fab669d21667cf7c48`; task ledger validator passes; current progress matrix reports 3 live-runtime verified.
+- **performance:** No runtime code or dependency change.
+- **risks:** No hosted update-candidate promotion or release-tag receipt yet; interactive A2UI actions, Hermes-owned URNE and authenticated Debug Bridge remain deferred.
+- **follow_up:** Preserve the immutable pin; require update-specific hosted validation on the next actual upstream delta; continue remaining agent workflow acceptance.

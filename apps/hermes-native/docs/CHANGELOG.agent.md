@@ -13,6 +13,19 @@
 - **risks:** Package-backed accessibility and live tool-result variants are not yet proven; the complete-read validator requires line-count summaries from the pinned Gateway.
 - **follow_up:** Publish the source slice, build a fresh portable package, and rerun the isolated coding assignment before recording package acceptance.
 
+## 2026-12-01 — Portable coding assignment accepted
+
+- **id:** `hermes-portable-coding-assignment-20261201`
+- **timestamp:** `2026-12-01T00:10:49Z`
+- **what:** Added read-only persisted Gateway transcript evidence extraction and existing-result revalidation; updated the package harness to verify full numbered file coverage and preserve visible tool-card evidence.
+- **why:** The initial package run's accessibility snapshot represented only the current viewport; the canonical session transcript contained complete results for both fixture reads.
+- **components:** `agent/acceptance/live-coding-assignment.mjs`, `agent/acceptance/durable-tool-evidence.py`, acceptance documentation, package evidence artifacts.
+- **type:** Acceptance harness, durable evidence, and documentation.
+- **validation:** Revalidated package run passed: both full reads, read/patch/terminal order, one-file diff, unchanged tests, four unit tests, visible tool cards, and reviewed screenshot. Focused UI tests 2/2, harness self-check and Doofus task state validation pass.
+- **performance:** Transcript extraction reads only the selected session rows through SQLite read-only mode; no app runtime behavior changed in this follow-up.
+- **risks:** Screenshot card visibility is manually reviewed; tool operation order/content comes from the session's pinned Gateway SQLite schema. Overall Hermes feature parity remains partial.
+- **follow_up:** Publish this acceptance evidence; continue approval/recovery, skill/plugin, and source-paired feature gates.
+
 ## HUR-001-001 — 2026-11-13
 
 - **what:** Started an independent upstream Hermes native Rust app crate, copied the approved plan/pin and exact source layout/routes into project audit notes, and configured DoofusDock public crates.
@@ -4354,3 +4367,14 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No product runtime change.
 - **risks:** Existing map-wide UCM errors prevent treating the full checker as green.
 - **follow_up:** Repair legacy UCM schema/evidence references in a separate scoped task; continue agent workflow acceptance.
+
+- **id:** hermes-par0263-continuous-dock-sync-audit-20261201
+- **timestamp:** 2026-12-01T01:07:16Z
+- **what:** Reviewed the supplemental continuous DoofusDock integration brief against the current workflow, sync tool, pinned source, capability crosswalk, and project backlog; documented the exact covered and deferred scope. Reconciled current capability counts after package coding acceptance.
+- **why:** Keep the framework-sync request aligned with existing automation and the higher-priority first usable Hermes agent workflow.
+- **components:** DoofusDock integration workflow and crosswalk; Hermes Native capability progress and plan.
+- **type:** Integration audit and status correction.
+- **validation:** `doofusdock_sync.py --check-remote` exit 0; all Cargo/vendor pins and files match upstream `7db517938841b55216a5f4fab669d21667cf7c48`; task ledger validator passes; current progress matrix reports 3 live-runtime verified.
+- **performance:** No runtime code or dependency change.
+- **risks:** No hosted update-candidate promotion or release-tag receipt yet; interactive A2UI actions, Hermes-owned URNE and authenticated Debug Bridge remain deferred.
+- **follow_up:** Preserve the immutable pin; require update-specific hosted validation on the next actual upstream delta; continue remaining agent workflow acceptance.

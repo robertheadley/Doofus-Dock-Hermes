@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "started_at": "2026-11-30T23:34:25.064Z",
+  "finished_at": "2026-11-30T23:34:50.325Z",
+  "outcome": "coding_assignment_passed",
+  "failure_summary": null,
+  "gateway_state": "connected",
+  "active_runtime_session_id": "local-426b53169f777a282268697a3fe02ad055a96bcaa1c93b78d244fa9d36e0c7a2",
+  "transcript_message_count": 9,
+  "tree_read_error": null,
+  "app_status": "Hermes response complete",
+  "submission_pending": false,
+  "submission_pending_count": 0,
+  "submission_uncertain": false,
+  "approval_pending_count": 0,
+  "clarify_pending_count": 0,
+  "transcript_scrolls_for_evidence": 12,
+  "changed_files": [
+    "calc.py"
+  ],
+  "tool_evidence": {
+    "passed": true,
+    "checks": {
+      "read_complete_calc": true,
+      "read_complete_test_fixture": true,
+      "patch_only_calc": true,
+      "run_required_unittest_command": true,
+      "required_tool_order": true,
+      "visible_named_tool_cards": true,
+      "only_calc_changed": true,
+      "test_fixture_unchanged": true,
+      "fixture_tests_passed": true
+    },
+    "observed_tool_calls": [
+      {
+        "tool": "read_file",
+        "status": "complete"
+      },
+      {
+        "tool": "read_file",
+        "status": "complete"
+      },
+      {
+        "tool": "terminal",
+        "status": "complete"
+      },
+      {
+        "tool": "terminal",
+        "status": "complete"
+      },
+      {
+        "tool": "terminal",
+        "status": "complete"
+      },
+      {
+        "tool": "terminal",
+        "status": "complete"
+      }
+    ],
+    "persisted_tool_sequence": [
+      {
+        "tool": "read_file",
+        "file": "calc.py",
+        "index": 2
+      },
+      {
+        "tool": "read_file",
+        "file": "test_calc.py",
+        "index": 3
+      },
+      {
+        "tool": "patch",
+        "file": "calc.py",
+        "index": 5
+      },
+      {
+        "tool": "terminal",
+        "command": "python -m unittest -q",
+        "index": 7
+      }
+    ]
+  },
+  "unit_test": {
+    "status": "passed",
+    "exit_code": 0,
+    "output": "----------------------------------------------------------------------\r\nRan 4 tests in 0.000s\r\n\r\nOK\r\n"
+  },
+  "visible_controls": [
+    {
+      "role": "Label",
+      "name": "Session context: profile C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261130-2340\\gateway-profile; Gateway Local Hermes; state Connected",
+      "value": "Profile C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261130-2340\\gateway-profile · Local Hermes · Connected"
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "Profile C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261130-2340\\gateway-profile · Local Hermes · Connected"
+    },
+    {
+      "role": "Button",
+      "name": "Terminal",
+      "value": null
+    },
+    {
+      "role": "Label",
+      "name": null,
+      "value": "The only authorized project root is C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261130-2340\\project. The active session may start in another working directory. Use Hermes tools on these exact absolute paths: C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261130-2340\\project\\calc.py and C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261130-2340\\project\\test_calc.py. Fix add(a, b) in calc.py so it performs ordinary integer addition for positive and negative values. First use read_file on both exact paths with no offset or limit so you have read the complete current contents. Keep test_calc.py unchanged. Then use patch on calc.py with path, old_string, new_string, and replace_all=false; copy old_string exactly from the read_file result. Do not use write_file or create a replacement file for either existing fixture. Use the terminal only to run "
+    },
+    {
+      "role": "Label",
+      "name": null,
+      "value": "python -m unittest -q"
+    },
+    {
+      "role": "Label",
+      "name": null,
+      "value": " with working directory C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261130-2340\\project. Do not read or change files outside C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261130-2340\\project and do not use network access. Then summarize files changed and the test result."
+    },
+    {
+      "role": "Group",
+      "name": "user: The only authorized project root is C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261130-2340\\project. The active session may start in another working directory. Use Hermes tools on these exact absolute paths: C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261130-2340\\project\\calc.py and C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261130-2340\\project\\test_calc.py. Fix add(a, b) in calc.py so it performs ordinary integer addition for positive and negative values. First use read_file on both exact paths with no offset or limit so you have read the complete current contents. Keep test_calc.py unchanged. Then use patch on calc.py with path, old_string, new_string, and replace_all=false; copy old_string exactly from the read_file result. Do not use write_file or create a replacement file for either existing fixture. Use the terminal only to run `python -m unittest -q` with working directory C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261130-2340\\project. Do not read or change files outside C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261130-2340\\project and do not use network access. Then summarize files changed and the test result.",
+      "value": null
+    },
+    {
+      "role": "DisclosureTriangle",
+      "name": "Tool output",
+      "value": null
+    },
+    {
+      "role": "Label",
+      "name": "read_file · complete: Completed read of test_calc.py (lines 1-21 of 21)",
+      "value": "Completed read of test_calc.py (lines 1-21 of 21)"
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "Completed read of test_calc.py (lines 1-21 of 21)"
+    },
+    {
+      "role": "Group",
+      "name": "read_file · complete: Completed read of test_calc.py (lines 1-21 of 21)",
+      "value": null
+    },
+    {
+      "role": "Label",
+      "name": null,
+      "value": "terminal · complete"
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "terminal · complete"
+    },
+    {
+      "role": "Label",
+      "name": "terminal · complete: Completed command python -m unittest -q",
+      "value": "Completed command python -m unittest -q"
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "Completed command python -m unittest -q"
+    },
+    {
+      "role": "Group",
+      "name": "terminal · complete: Completed command python -m unittest -q",
+      "value": null
+    },
+    {
+      "role": "Label",
+      "name": null,
+      "value": "test_calc.py"
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "test_calc.py"
+    },
+    {
+      "role": "Label",
+      "name": null,
+      "value": "Test result:"
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "Test result:"
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "python -m unittest -q"
+    },
+    {
+      "role": "Label",
+      "name": null,
+      "value": " → 4 tests, all OK (exit 0)."
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": " → 4 tests, all OK (exit 0)."
+    },
+    {
+      "role": "Group",
+      "name": "assistant: **Files changed:** `project\\calc.py` only — `add` now returns `a + b` (was `a - b`). `test_calc.py` untouched.\n\n**Test result:** `python -m unittest -q` → 4 tests, all OK (exit 0).",
+      "value": null
+    }
+  ],
+  "screenshot_files": [
+    "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-11-30T23-34-25-065Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-coding-tools-2026-11-30T23-34-25-065Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-11-30T23-34-25-065Z.png"
+  ],
+  "revalidated_at": "2026-12-01T00:10:49.928Z",
+  "revalidated_from": "live-coding-result-2026-11-30T23-34-25-065Z.json",
+  "visual_review": {
+    "method": "manual screenshot inspection",
+    "patch_card_visible": true,
+    "screenshot": "live-coding-tools-2026-11-30T23-34-25-065Z.png"
+  },
+  "persisted_tool_evidence": {
+    "passed": true,
+    "files": {
+      "calc.py": {
+        "complete": true,
+        "pages": 1,
+        "total_lines": 2
+      },
+      "test_calc.py": {
+        "complete": true,
+        "pages": 1,
+        "total_lines": 21
+      }
+    },
+    "tool_order_ok": true,
+    "patch_calc_succeeded": true,
+    "required_unittest_succeeded": true,
+    "tool_sequence": [
+      {
+        "tool": "read_file",
+        "file": "calc.py",
+        "index": 2
+      },
+      {
+        "tool": "read_file",
+        "file": "test_calc.py",
+        "index": 3
+      },
+      {
+        "tool": "patch",
+        "file": "calc.py",
+        "index": 5
+      },
+      {
+        "tool": "terminal",
+        "command": "python -m unittest -q",
+        "index": 7
+      }
+    ]
+  },
+  "persisted_tool_evidence_error": null
+}

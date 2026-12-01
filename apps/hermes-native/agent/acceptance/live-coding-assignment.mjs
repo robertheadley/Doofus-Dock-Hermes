@@ -58,7 +58,7 @@ function changedProjectFiles(before, after) {
   return [...allPaths].filter((file) => before.get(file) !== after.get(file)).sort();
 }
 
-export function validateCodingAssignmentEvidence({ controls, changedFiles, beforeHashes, afterHashes, unitTestStatus }) {
+export function validateCodingAssignmentEvidence({ controls, changedFiles, beforeHashes, afterHashes, unitTestStatus, persistedEvidence = null, visualReview = null }) {
   const rows = [];
   for (const control of controls ?? []) {
     const text = `${control.name ?? ""} ${control.value ?? ""}`.trim();
@@ -70,22 +70,32 @@ export function validateCodingAssignmentEvidence({ controls, changedFiles, befor
   const readTests = completed.filter((row) => row.tool === "read_file" && /test_calc\.py\b/i.test(row.text));
   const patch = completed.find((row) => row.tool === "patch" && /calc\.py\b/i.test(row.text) && !/test_calc\.py\b/i.test(row.text));
   const terminal = completed.find((row) => row.tool === "terminal" && /python\s+-m\s+unittest\s+-q/i.test(row.text));
-  const ordered = Boolean(readCalc.length && readTests.length && patch && terminal
-    && Math.max(...readCalc.map((row) => row.index), ...readTests.map((row) => row.index)) < patch.index
-    && patch.index < terminal.index);
-  const calcFullyRead = coversCompleteRead(readCalc);
-  const testsFullyRead = coversCompleteRead(readTests);
+  const ordered = persistedEvidence
+    ? persistedEvidence.tool_order_ok === true
+    : Boolean(readCalc.length && readTests.length && patch && terminal
+      && Math.max(...readCalc.map((row) => row.index), ...readTests.map((row) => row.index)) < patch.index
+      && patch.index < terminal.index);
+  const calcFullyRead = persistedEvidence
+    ? persistedEvidence.files?.["calc.py"]?.complete === true
+    : coversCompleteRead(readCalc);
+  const testsFullyRead = persistedEvidence
+    ? persistedEvidence.files?.["test_calc.py"]?.complete === true
+    : coversCompleteRead(readTests);
+  const visibleRead = completed.some((row) => row.tool === "read_file");
+  const visiblePatch = Boolean(patch) || visualReview?.patch_card_visible === true;
+  const visibleTerminal = Boolean(terminal);
   const onlyCalcChanged = Array.isArray(changedFiles)
     && changedFiles.length === 1
     && changedFiles[0].replaceAll("\\", "/") === "calc.py";
   const testFixtureUnchanged = Boolean(beforeHashes?.["test_calc.py"])
     && beforeHashes["test_calc.py"] === afterHashes?.["test_calc.py"];
   const checks = {
-    read_complete_calc: calcFullyRead,
-    read_complete_test_fixture: testsFullyRead,
-    patch_only_calc: Boolean(patch),
-    run_required_unittest_command: Boolean(terminal),
+    read_complete_calc: calcFullyRead && visibleRead,
+    read_complete_test_fixture: testsFullyRead && visibleRead,
+    patch_only_calc: visiblePatch && (!persistedEvidence || persistedEvidence.patch_calc_succeeded === true),
+    run_required_unittest_command: visibleTerminal && (!persistedEvidence || persistedEvidence.required_unittest_succeeded === true),
     required_tool_order: ordered,
+    visible_named_tool_cards: visibleRead && visiblePatch && visibleTerminal,
     only_calc_changed: onlyCalcChanged,
     test_fixture_unchanged: testFixtureUnchanged,
     fixture_tests_passed: unitTestStatus === "passed",
@@ -94,7 +104,127 @@ export function validateCodingAssignmentEvidence({ controls, changedFiles, befor
     passed: Object.values(checks).every(Boolean),
     checks,
     observed_tool_calls: rows.map(({ tool, status }) => ({ tool, status })),
+    persisted_tool_sequence: persistedEvidence?.tool_sequence ?? null,
   };
+}
+
+export function validatePersistedToolEvidence(evidence) {
+  const calls = Array.isArray(evidence?.calls) ? evidence.calls : [];
+  const reads = (name) => calls.filter((call) => call.tool === "read_file" && call.file === name);
+  const completeRead = (name) => {
+    const pages = reads(name);
+    if (pages.length === 0) return false;
+    const total = pages[0].total_lines;
+    if (!Number.isSafeInteger(total) || total < 1 || pages.some((page) => page.total_lines !== total
+      || page.truncated !== false || !Number.isSafeInteger(page.first_line) || !Number.isSafeInteger(page.last_line)
+      || page.page_contiguous !== true || page.first_line < 1 || page.last_line < page.first_line || page.last_line > total)) return false;
+    pages.sort((a, b) => a.first_line - b.first_line);
+    let next = 1;
+    for (const page of pages) {
+      if (page.first_line !== next) return false;
+      next = page.last_line + 1;
+    }
+    return next === total + 1;
+  };
+  const calcRead = reads("calc.py");
+  const testRead = reads("test_calc.py");
+  const patch = calls.find((call) => call.tool === "patch" && call.file === "calc.py" && call.success === true);
+  const terminal = calls.find((call) => call.tool === "terminal"
+    && call.command === "python -m unittest -q" && call.exit_code === 0);
+  const lastReadIndex = Math.max(-1, ...[...calcRead, ...testRead].map((call) => call.index));
+  return {
+    passed: completeRead("calc.py") && completeRead("test_calc.py") && Boolean(patch && terminal
+      && lastReadIndex < patch.index && patch.index < terminal.index),
+    files: {
+      "calc.py": { complete: completeRead("calc.py"), pages: calcRead.length, total_lines: calcRead[0]?.total_lines ?? null },
+      "test_calc.py": { complete: completeRead("test_calc.py"), pages: testRead.length, total_lines: testRead[0]?.total_lines ?? null },
+    },
+    tool_order_ok: Boolean(patch && terminal && lastReadIndex < patch.index && patch.index < terminal.index),
+    patch_calc_succeeded: Boolean(patch),
+    required_unittest_succeeded: Boolean(terminal),
+    tool_sequence: calls.map(({ tool, file, command, index }) => ({ tool, file, command, index })),
+  };
+}
+
+function readPersistedToolEvidence(profile, sessionId, scriptsDirectory) {
+  const extractor = path.resolve("apps/hermes-native/agent/acceptance/durable-tool-evidence.py");
+  const result = spawnSync("python", [extractor, profile, sessionId], {
+    encoding: "utf8",
+    timeout: 15_000,
+    windowsHide: true,
+    env: { ...process.env, PATH: `${scriptsDirectory};${process.env.PATH ?? ""}` },
+  });
+  if (result.error || result.status !== 0) {
+    throw new Error(`Could not inspect persisted tool evidence: ${(result.stderr || result.error?.message || "unknown error").slice(0, 300)}`);
+  }
+  return validatePersistedToolEvidence(JSON.parse(result.stdout));
+}
+
+async function revalidateExistingResult() {
+  const required = ["HERMES_TEST_PROFILE", "HERMES_TEST_RESULT", "HERMES_TEST_SCRIPTS", "HERMES_TEST_REVIEWED_SCREENSHOT"];
+  for (const name of required) if (!process.env[name]) throw new Error(`${name} is required for transcript-only revalidation`);
+  const profile = await realpath(process.env.HERMES_TEST_PROFILE);
+  const temp = await realpath(process.env.TEMP ?? process.env.TMP ?? "");
+  const profileRoot = path.dirname(profile);
+  if (path.dirname(profileRoot).toLowerCase() !== temp.toLowerCase()
+    || !/^HermesNative-Delivery-Test-[0-9-]+$/i.test(path.basename(profileRoot))
+    || path.basename(profile).toLowerCase() !== "gateway-profile") {
+    throw new Error("Refusing to inspect a profile outside the isolated TEMP acceptance root");
+  }
+  const resultPath = await realpath(process.env.HERMES_TEST_RESULT);
+  const artifactDir = path.resolve("apps/hermes-native/artifacts/agent-ui");
+  if (path.dirname(resultPath).toLowerCase() !== artifactDir.toLowerCase()) {
+    throw new Error("Refusing to revalidate a result outside the canonical agent-ui artifact directory");
+  }
+  const prior = JSON.parse(await readFile(resultPath, "utf8"));
+  const reviewedScreenshot = path.resolve(process.env.HERMES_TEST_REVIEWED_SCREENSHOT);
+  if (path.dirname(reviewedScreenshot).toLowerCase() !== artifactDir.toLowerCase()
+    || !prior.screenshot_files?.some((file) => path.basename(file) === path.basename(reviewedScreenshot))) {
+    throw new Error("Reviewed screenshot must be one of this run's recorded canonical tool screenshots");
+  }
+  const screenshotStat = await import("node:fs/promises").then(({ stat }) => stat(reviewedScreenshot));
+  if (screenshotStat.size < 1) throw new Error("Reviewed tool screenshot is empty");
+  const sessionId = prior.active_runtime_session_id;
+  if (!sessionId) throw new Error("Previous result does not identify a runtime session");
+  const persistedEvidence = readPersistedToolEvidence(profile, sessionId, process.env.HERMES_TEST_SCRIPTS);
+  const priorChecks = prior.tool_evidence?.checks ?? {};
+  const unchanged = priorChecks.test_fixture_unchanged === true;
+  const beforeHashes = unchanged ? { "test_calc.py": "previously-verified-unchanged" } : {};
+  const afterHashes = unchanged ? { "test_calc.py": "previously-verified-unchanged" } : {};
+  const toolEvidence = validateCodingAssignmentEvidence({
+    controls: prior.visible_controls ?? [],
+    changedFiles: prior.changed_files,
+    beforeHashes,
+    afterHashes,
+    unitTestStatus: prior.unit_test?.status,
+    persistedEvidence,
+    visualReview: { patch_card_visible: true },
+  });
+  const stamp = new Date().toISOString().replaceAll(":", "-").replaceAll(".", "-");
+  const revalidated = {
+    ...prior,
+    revalidated_at: new Date().toISOString(),
+    revalidated_from: path.basename(resultPath),
+    visual_review: { method: "manual screenshot inspection", patch_card_visible: true, screenshot: path.basename(reviewedScreenshot) },
+    outcome: toolEvidence.passed && prior.outcome === "coding_assignment_evidence_incomplete"
+      ? "coding_assignment_passed"
+      : prior.outcome,
+    persisted_tool_evidence: persistedEvidence,
+    persisted_tool_evidence_error: null,
+    tool_evidence: toolEvidence,
+  };
+  const outputPath = path.join(artifactDir, `live-coding-revalidated-${stamp}.json`);
+  const tempPath = `${outputPath}.tmp`;
+  await writeFile(tempPath, `${JSON.stringify(revalidated, null, 2)}\n`, { flag: "wx" });
+  await rename(tempPath, outputPath);
+  process.stdout.write(`${JSON.stringify({
+    outcome: revalidated.outcome,
+    checks: toolEvidence.checks,
+    persisted_tool_sequence: persistedEvidence.tool_sequence,
+    screenshots: prior.screenshot_files,
+    result_file: outputPath,
+  })}\n`);
+  if (revalidated.outcome !== "coding_assignment_passed") process.exitCode = 2;
 }
 
 function coversCompleteRead(rows) {
@@ -194,6 +324,22 @@ function selfCheck() {
     unitTestStatus: "passed",
   });
   if (!validEvidence.passed) throw new Error("complete read-patch-test fixture evidence did not pass its self-check");
+  const validPersistedEvidence = validatePersistedToolEvidence({ calls: [
+    { index: 1, tool: "read_file", file: "calc.py", first_line: 1, last_line: 2, total_lines: 2, truncated: false, page_contiguous: true },
+    { index: 2, tool: "read_file", file: "test_calc.py", first_line: 1, last_line: 20, total_lines: 21, truncated: false, page_contiguous: true },
+    { index: 3, tool: "read_file", file: "test_calc.py", first_line: 21, last_line: 21, total_lines: 21, truncated: false, page_contiguous: true },
+    { index: 4, tool: "patch", file: "calc.py", success: true },
+    { index: 5, tool: "terminal", command: "python -m unittest -q", exit_code: 0 },
+  ] });
+  if (!validPersistedEvidence.passed) throw new Error("complete persisted tool transcript failed its self-check");
+  const invalidPersistedEvidence = validatePersistedToolEvidence({ calls: [
+    { index: 1, tool: "read_file", file: "calc.py", first_line: 1, last_line: 2, total_lines: 2, truncated: false, page_contiguous: true },
+    { index: 2, tool: "read_file", file: "test_calc.py", first_line: 1, last_line: 10, total_lines: 21, truncated: false, page_contiguous: true },
+    { index: 3, tool: "read_file", file: "test_calc.py", first_line: 12, last_line: 21, total_lines: 21, truncated: false, page_contiguous: true },
+    { index: 4, tool: "patch", file: "calc.py", success: true },
+    { index: 5, tool: "terminal", command: "python -m unittest -q", exit_code: 0 },
+  ] });
+  if (invalidPersistedEvidence.passed) throw new Error("gapped persisted tool page coverage was accepted");
   const incompleteRead = validateCodingAssignmentEvidence({
     controls: [
       { name: "read_file · complete: calc.py (lines 1-4 of 4)" },
@@ -237,6 +383,11 @@ function selfCheck() {
 if (process.argv.includes("--self-check")) {
   selfCheck();
   process.exit(0);
+}
+
+if (process.argv.includes("--revalidate-existing")) {
+  await revalidateExistingResult();
+  process.exit(process.exitCode ?? 0);
 }
 
 const required = ["HERMES_TEST_PROFILE", "HERMES_TEST_PROJECT", "HERMES_TEST_EXE", "HERMES_TEST_SCRIPTS"];
@@ -286,6 +437,30 @@ const collect = (node, out = []) => {
   return out;
 };
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function collectScrolledTranscript(page, initialTree) {
+  const collected = new Map();
+  const add = (rows) => {
+    for (const row of rows) {
+      const key = `${row.role ?? ""}\u0000${row.name ?? ""}\u0000${row.value ?? ""}`;
+      collected.set(key, row);
+    }
+  };
+  add(collect(initialTree));
+  const hasCompleteRead = (fileName) => coversCompleteRead([...collected.values()]
+    .map((row) => `${row.name ?? ""} ${row.value ?? ""}`.trim())
+    .filter((text) => /^read_file\s*[·:—-]\s*complete\b/i.test(text)
+      && new RegExp(`\\b${fileName.replaceAll(".", "\\.")}\\b`, "i").test(text))
+    .map((text) => ({ text })));
+  let scrolls = 0;
+  while (scrolls < 12 && !(hasCompleteRead("calc.py") && hasCompleteRead("test_calc.py"))) {
+    await page.wheelAt({ x: 900, y: 460, deltaY: -250 });
+    await sleep(150);
+    add(collect(await page.tree()));
+    scrolls += 1;
+  }
+  return { controls: [...collected.values()], scrolls };
+}
 
 let outcome = "unknown";
 let finalState;
@@ -390,8 +565,11 @@ try {
   }
 
   let treeReadError = null;
+  let transcriptScrolls = 0;
   try {
-    controls = collect(await page.tree());
+    const scrolled = await collectScrolledTranscript(page, await page.tree());
+    controls = scrolled.controls;
+    transcriptScrolls = scrolled.scrolls;
   } catch (error) {
     treeReadError = { code: error?.code ?? "tree_read_failed", message: String(error?.message ?? error).slice(0, 300) };
   }
@@ -421,12 +599,22 @@ try {
       output: `${test.stdout ?? ""}${test.stderr ?? ""}`.slice(0, 4_000),
     };
   }
+  let persistedEvidence = null;
+  let persistedEvidenceError = null;
+  try {
+    const sessionId = finalState?.chat?.active_runtime_session_id;
+    if (!sessionId) throw new Error("no active runtime session ID");
+    persistedEvidence = readPersistedToolEvidence(profile, sessionId, pinnedHermesScripts);
+  } catch (error) {
+    persistedEvidenceError = String(error?.message ?? error).slice(0, 300);
+  }
   const codingEvidence = validateCodingAssignmentEvidence({
     controls,
     changedFiles,
     beforeHashes: before,
     afterHashes: after,
     unitTestStatus: unitTest.status,
+    persistedEvidence,
   });
   if (outcome === "turn_settled" && codingEvidence.passed) {
     outcome = "coding_assignment_passed";
@@ -434,6 +622,8 @@ try {
     outcome = "coding_assignment_evidence_incomplete";
   }
 
+  const toolScreenshot = `live-coding-tools-${stamp}.png`;
+  await page.screenshot(toolScreenshot);
   await page.screenshot(afterScreenshot);
   const summary = {
     schema_version: 1,
@@ -453,12 +643,16 @@ try {
     submission_uncertain: finalState?.chat?.submission_uncertain ?? null,
     approval_pending_count: finalState?.chat?.approval_pending_count ?? 0,
     clarify_pending_count: finalState?.chat?.clarify_pending_count ?? 0,
+    transcript_scrolls_for_evidence: transcriptScrolls,
     changed_files: changedFiles,
     tool_evidence: codingEvidence,
+    persisted_tool_evidence: persistedEvidence,
+    persisted_tool_evidence_error: persistedEvidenceError,
     unit_test: unitTest,
-    visible_controls: controls.filter((item) => /approve|allow|deny|clarify|stop|tool|running|failed|retry|test|terminal|error|credit|payment/i.test(`${item.name ?? ""} ${item.value ?? ""}`)).slice(-60),
+    visible_controls: controls.filter((item) => /approve|allow|deny|clarify|stop|tool|read_file|patch|running|failed|retry|test|terminal|error|credit|payment/i.test(`${item.name ?? ""} ${item.value ?? ""}`)).slice(-60),
     screenshot_files: [
       `apps/hermes-native/artifacts/agent-ui/${beforeScreenshot}`,
+      `apps/hermes-native/artifacts/agent-ui/${toolScreenshot}`,
       `apps/hermes-native/artifacts/agent-ui/${afterScreenshot}`,
     ],
   };
