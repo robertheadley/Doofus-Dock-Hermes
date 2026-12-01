@@ -449,6 +449,7 @@ impl VisualizationSpec {
                 .ok_or_else(|| format!("Layer '{}' requires a Y encoding.", layer.id))?;
             let x_field = fields[x_encoding.field_id.as_str()];
             let y_field = fields[y_encoding.field_id.as_str()];
+            let mut layer_rows = rows.to_vec();
             for transform in &layer.transforms {
                 if let VisualizationTransform::Jitter { field_id, .. } = transform
                     && field_id != &x_field.id
@@ -459,8 +460,16 @@ impl VisualizationSpec {
                     ));
                 }
             }
-            let mut indices: Vec<usize> = (0..rows.len()).collect();
-            apply_supported_transforms(&mut indices, rows, &layer.transforms)?;
+            let mut indices: Vec<usize> = (0..layer_rows.len()).collect();
+            let stack_baselines = apply_supported_transforms(
+                &mut indices,
+                &mut layer_rows,
+                &layer.transforms,
+                &x_field.id,
+                &y_field.id,
+                layer.mark,
+            )?;
+            let rows = &layer_rows;
             let mut x_map = AxisMap::build(x_encoding, x_field, rows, &indices, bounds, true)?;
             let mut y_map = AxisMap::build(y_encoding, y_field, rows, &indices, bounds, false)?;
             let has_rect_extents = channels.contains_key(&VisualizationChannel::X2)
@@ -569,6 +578,7 @@ impl VisualizationSpec {
                             points: &points,
                             x_map: &x_map,
                             y_map: &y_map,
+                            stack_baselines: &stack_baselines,
                             bounds,
                         },
                     )?;
@@ -685,6 +695,20 @@ impl VisualizationSpec {
                     layer.id
                 ));
             }
+            if layer
+                .transforms
+                .iter()
+                .enumerate()
+                .any(|(index, transform)| {
+                    matches!(transform, VisualizationTransform::Stack { .. })
+                        && index + 1 != layer.transforms.len()
+                })
+            {
+                return Err(format!(
+                    "Stack transform in layer '{}' must be the final transform.",
+                    layer.id
+                ));
+            }
             let mut channels = BTreeSet::new();
             for encoding in &layer.encodings {
                 if !channels.insert(encoding.channel) {
@@ -723,14 +747,22 @@ impl VisualizationSpec {
                 }
                 _ => {}
             }
+            let x_encoding = layer
+                .encodings
+                .iter()
+                .find(|encoding| encoding.channel == VisualizationChannel::X);
+            let y_encoding = layer
+                .encodings
+                .iter()
+                .find(|encoding| encoding.channel == VisualizationChannel::Y);
             for transform in &layer.transforms {
                 let (field_id, quantitative) = match transform {
                     VisualizationTransform::FilterNulls { field_id }
                     | VisualizationTransform::Sort { field_id, .. } => (field_id, false),
                     VisualizationTransform::Aggregate {
                         field_id,
-                        operation,
-                    } => (field_id, !matches!(operation, AggregateOperation::Count)),
+                        operation: _,
+                    } => (field_id, true),
                     VisualizationTransform::Bin { field_id, bins } => {
                         if !(1..=4096).contains(bins) {
                             return Err("Bin transform count must be within 1..=4096.".into());
@@ -766,6 +798,47 @@ impl VisualizationSpec {
                         "Transform on '{}' requires a quantitative field.",
                         field.id
                     ));
+                }
+                match transform {
+                    VisualizationTransform::Aggregate { field_id, .. }
+                    | VisualizationTransform::Stack { field_id, .. }
+                        if y_encoding.is_none_or(|y| field_id != &y.field_id) =>
+                    {
+                        return Err(format!(
+                            "Aggregate and stack transforms must target the layer's Y field (currently {:?}).",
+                            y_encoding.map(|encoding| encoding.field_id.as_str())
+                        ));
+                    }
+                    VisualizationTransform::Bin { field_id, .. }
+                        if x_encoding.is_none_or(|x| field_id != &x.field_id)
+                            && y_encoding.is_none_or(|y| field_id != &y.field_id) =>
+                    {
+                        return Err(format!(
+                            "Bin transform field '{field_id}' must be bound to X or Y in layer '{}'.",
+                            layer.id
+                        ));
+                    }
+                    VisualizationTransform::Stack { .. } => {
+                        let x_field =
+                            x_encoding.and_then(|encoding| fields.get(encoding.field_id.as_str()));
+                        if layer.mark != VisualizationMark::Rect
+                            || !x_field.is_some_and(|field| {
+                                matches!(
+                                    field.value_type,
+                                    VisualizationValueType::Categorical
+                                        | VisualizationValueType::Ordinal
+                                        | VisualizationValueType::Text
+                                        | VisualizationValueType::Boolean
+                                )
+                            })
+                        {
+                            return Err(format!(
+                                "Stack transform in layer '{}' requires a rect mark with a categorical X field.",
+                                layer.id
+                            ));
+                        }
+                    }
+                    _ => {}
                 }
             }
         }
@@ -1164,6 +1237,7 @@ struct RectCompileContext<'a> {
     points: &'a [(usize, [f64; 2])],
     x_map: &'a AxisMap,
     y_map: &'a AxisMap,
+    stack_baselines: &'a BTreeMap<usize, f64>,
     bounds: Box2,
 }
 
@@ -1181,6 +1255,7 @@ fn compile_rect_marks(
         points,
         x_map,
         y_map,
+        stack_baselines,
         bounds,
     } = context;
     if channels.contains_key(&VisualizationChannel::X2)
@@ -1228,7 +1303,9 @@ fn compile_rect_marks(
     } else if x_map.is_categorical() {
         let width = x_map.band_width().unwrap_or(0.0) * 0.8;
         let zero = y_map.map_number(0.0)?;
-        for (_, point) in points {
+        for (row_index, point) in points {
+            let start = stack_baselines.get(row_index).copied().unwrap_or(0.0);
+            let start = y_map.map_number(start)?;
             push_mark(
                 output,
                 layer,
@@ -1236,9 +1313,18 @@ fn compile_rect_marks(
                 VisualizationPrimitive::Rect {
                     bounds: Box2 {
                         x: point[0] - width / 2.0,
-                        y: point[1].min(zero),
+                        y: point[1].min(if stack_baselines.contains_key(row_index) {
+                            start
+                        } else {
+                            zero
+                        }),
                         w: width,
-                        h: (zero - point[1]).abs(),
+                        h: (if stack_baselines.contains_key(row_index) {
+                            start
+                        } else {
+                            zero
+                        } - point[1])
+                            .abs(),
                     },
                 },
             )?;
@@ -1272,9 +1358,13 @@ fn compile_rect_marks(
 
 fn apply_supported_transforms(
     indices: &mut Vec<usize>,
-    rows: &[VisualizationRecord],
+    rows: &mut [VisualizationRecord],
     transforms: &[VisualizationTransform],
-) -> Result<(), String> {
+    x_field_id: &str,
+    y_field_id: &str,
+    mark: VisualizationMark,
+) -> Result<BTreeMap<usize, f64>, String> {
+    let mut stack_baselines = BTreeMap::new();
     for transform in transforms {
         match transform {
             VisualizationTransform::FilterNulls { field_id } => {
@@ -1300,16 +1390,197 @@ fn apply_supported_transforms(
                 indices.sort_unstable();
             }
             VisualizationTransform::Jitter { .. } => {}
-            VisualizationTransform::Aggregate { .. }
-            | VisualizationTransform::Bin { .. }
-            | VisualizationTransform::Stack { .. } => {
-                return Err(format!(
-                    "Transform {transform:?} is declared but not yet applied by the geometry compiler."
-                ));
+            VisualizationTransform::Aggregate {
+                field_id,
+                operation,
+            } => {
+                if field_id != y_field_id {
+                    return Err(format!(
+                        "Aggregate target '{field_id}' must match Y field '{y_field_id}'."
+                    ));
+                }
+                let groups = group_indices_by_value(indices, rows, x_field_id);
+                let mut grouped_indices = Vec::with_capacity(groups.len());
+                for group in groups.values() {
+                    let Some(first) = group.first().copied() else {
+                        continue;
+                    };
+                    let values: Vec<f64> = group
+                        .iter()
+                        .filter_map(|index| rows[*index].0.get(field_id).and_then(datum_number))
+                        .collect();
+                    let aggregate = aggregate_values(&values, *operation)?;
+                    rows[first].0.insert(
+                        field_id.clone(),
+                        aggregate
+                            .map(VisualizationDatum::Number)
+                            .unwrap_or(VisualizationDatum::Null),
+                    );
+                    grouped_indices.push(first);
+                }
+                *indices = grouped_indices;
+            }
+            VisualizationTransform::Bin { field_id, bins } => {
+                let values: Vec<f64> = indices
+                    .iter()
+                    .filter_map(|index| rows[*index].0.get(field_id).and_then(datum_number))
+                    .collect();
+                let Some(minimum) = values.iter().copied().reduce(f64::min) else {
+                    continue;
+                };
+                let maximum = values.iter().copied().reduce(f64::max).unwrap_or(minimum);
+                if maximum == minimum {
+                    continue;
+                }
+                let bin_width = (maximum - minimum) / f64::from(*bins);
+                for index in indices.iter().copied() {
+                    let Some(value) = rows[index].0.get(field_id).and_then(datum_number) else {
+                        continue;
+                    };
+                    let bin = (((value - minimum) / bin_width).floor() as usize)
+                        .min(usize::from(*bins) - 1);
+                    let center = minimum + (bin as f64 + 0.5) * bin_width;
+                    if !finite_bounded(center) {
+                        return Err(format!(
+                            "Bin transform on '{field_id}' produced an out-of-bounds center."
+                        ));
+                    }
+                    rows[index]
+                        .0
+                        .insert(field_id.clone(), VisualizationDatum::Number(center));
+                }
+            }
+            VisualizationTransform::Stack {
+                field_id,
+                normalize,
+            } => {
+                if mark != VisualizationMark::Rect
+                    || field_id != y_field_id
+                    || indices.iter().any(|index| {
+                        matches!(
+                            rows[*index].0.get(y_field_id),
+                            Some(VisualizationDatum::Number(value)) if *normalize && *value < 0.0
+                        )
+                    })
+                {
+                    return Err(format!(
+                        "Stack transform on '{field_id}' requires a rect Y field and non-negative values when normalized."
+                    ));
+                }
+                let groups = group_indices_by_value(indices, rows, x_field_id);
+                for group in groups.values() {
+                    let positive_total = group
+                        .iter()
+                        .filter_map(|index| rows[*index].0.get(field_id).and_then(datum_number))
+                        .filter(|value| *value > 0.0)
+                        .sum::<f64>();
+                    let negative_total = group
+                        .iter()
+                        .filter_map(|index| rows[*index].0.get(field_id).and_then(datum_number))
+                        .filter(|value| *value < 0.0)
+                        .map(f64::abs)
+                        .sum::<f64>();
+                    let (mut positive, mut negative) = (0.0, 0.0);
+                    for index in group {
+                        let Some(value) = rows[*index].0.get(field_id).and_then(datum_number)
+                        else {
+                            continue;
+                        };
+                        let baseline = if value >= 0.0 { positive } else { negative };
+                        let end = if value >= 0.0 {
+                            positive += value;
+                            positive
+                        } else {
+                            negative += value;
+                            negative
+                        };
+                        let (baseline, end) = if *normalize {
+                            if value >= 0.0 {
+                                if positive_total == 0.0 {
+                                    (0.0, 0.0)
+                                } else {
+                                    (baseline / positive_total, end / positive_total)
+                                }
+                            } else if negative_total == 0.0 {
+                                (0.0, 0.0)
+                            } else {
+                                (baseline / negative_total.abs(), end / negative_total.abs())
+                            }
+                        } else {
+                            (baseline, end)
+                        };
+                        if !finite_bounded(baseline) || !finite_bounded(end) {
+                            return Err(format!(
+                                "Stack transform on '{field_id}' produced an out-of-bounds extent."
+                            ));
+                        }
+                        stack_baselines.insert(*index, baseline);
+                        rows[*index]
+                            .0
+                            .insert(field_id.clone(), VisualizationDatum::Number(end));
+                    }
+                }
             }
         }
     }
-    Ok(())
+    Ok(stack_baselines)
+}
+
+fn group_indices_by_value(
+    indices: &[usize],
+    rows: &[VisualizationRecord],
+    field_id: &str,
+) -> BTreeMap<String, Vec<usize>> {
+    let mut groups = BTreeMap::new();
+    for index in indices {
+        let key = rows[*index]
+            .0
+            .get(field_id)
+            .map(datum_group_key)
+            .unwrap_or_else(|| "missing".into());
+        groups.entry(key).or_insert_with(Vec::new).push(*index);
+    }
+    groups
+}
+
+fn datum_group_key(value: &VisualizationDatum) -> String {
+    match value {
+        VisualizationDatum::Number(value) => format!("n:{:016x}", value.to_bits()),
+        VisualizationDatum::Text(value) => format!("s:{}:{value}", value.len()),
+        VisualizationDatum::Boolean(value) => format!("b:{value}"),
+        VisualizationDatum::Geometry(points) => format!("g:{}", points.len()),
+        VisualizationDatum::Null => "null".into(),
+    }
+}
+
+fn aggregate_values(values: &[f64], operation: AggregateOperation) -> Result<Option<f64>, String> {
+    let result = match operation {
+        AggregateOperation::Count => Some(values.len() as f64),
+        AggregateOperation::Sum => (!values.is_empty()).then(|| values.iter().sum()),
+        AggregateOperation::Mean => {
+            (!values.is_empty()).then(|| values.iter().sum::<f64>() / values.len() as f64)
+        }
+        AggregateOperation::Min => values.iter().copied().reduce(f64::min),
+        AggregateOperation::Max => values.iter().copied().reduce(f64::max),
+        AggregateOperation::Median => {
+            if values.is_empty() {
+                None
+            } else {
+                let mut ordered = values.to_vec();
+                ordered.sort_by(f64::total_cmp);
+                let middle = ordered.len() / 2;
+                Some(if ordered.len().is_multiple_of(2) {
+                    ordered[middle - 1] / 2.0 + ordered[middle] / 2.0
+                } else {
+                    ordered[middle]
+                })
+            }
+        }
+    };
+    if result.is_some_and(|value| !finite_bounded(value)) {
+        return Err("Aggregate transform produced an out-of-bounds result.".into());
+    }
+    Ok(result)
 }
 
 fn push_mark(
@@ -1774,6 +2045,248 @@ mod tests {
             .unwrap_err()
             .contains("no geometry compiler")
         );
+    }
+
+    #[test]
+    fn applies_grouped_aggregation_and_numeric_binning() {
+        let mut spec = fixture();
+        spec.layers[0].encodings[1].scale = VisualizationScale::Linear {
+            domain: Some([0.0, 100.0]),
+            range: None,
+        };
+        spec.layers[0].transforms = vec![VisualizationTransform::Aggregate {
+            field_id: "revenue".into(),
+            operation: AggregateOperation::Mean,
+        }];
+        let rows = vec![record(0.0, 10.0), record(0.0, 30.0), record(1.0, 40.0)];
+        let result = spec
+            .compile_cartesian(
+                &rows,
+                Box2 {
+                    x: 0.0,
+                    y: 0.0,
+                    w: 100.0,
+                    h: 100.0,
+                },
+            )
+            .unwrap();
+        assert_eq!(result.marks.len(), 1);
+        assert_eq!(
+            result.marks[0].primitive,
+            VisualizationPrimitive::Polyline {
+                points: vec![[0.0, 80.0], [100.0, 60.0]],
+            }
+        );
+
+        spec.layers[0].transforms = vec![VisualizationTransform::Bin {
+            field_id: "day".into(),
+            bins: 2,
+        }];
+        spec.source.fields[0].value_type = VisualizationValueType::Quantitative;
+        spec.layers[0].encodings[0].scale = VisualizationScale::Linear {
+            domain: None,
+            range: None,
+        };
+        let binned = spec.compile_cartesian(&rows, result.bounds).unwrap();
+        let VisualizationPrimitive::Polyline { points } = &binned.marks[0].primitive else {
+            panic!("expected a line geometry")
+        };
+        assert_eq!(
+            points.iter().map(|point| point[0]).collect::<Vec<_>>(),
+            [0.0, 0.0, 100.0]
+        );
+    }
+
+    #[test]
+    fn aggregate_ignores_null_values_and_rejects_out_of_range_sums() {
+        let mut spec = fixture();
+        spec.layers[0].encodings[1].scale = VisualizationScale::Linear {
+            domain: Some([0.0, 100.0]),
+            range: None,
+        };
+        spec.layers[0].transforms = vec![VisualizationTransform::Aggregate {
+            field_id: "revenue".into(),
+            operation: AggregateOperation::Mean,
+        }];
+        let mut null_revenue = record(0.0, 0.0);
+        null_revenue
+            .0
+            .insert("revenue".into(), VisualizationDatum::Null);
+        let rows = vec![null_revenue, record(0.0, 30.0), record(1.0, 40.0)];
+        let result = spec
+            .compile_cartesian(
+                &rows,
+                Box2 {
+                    x: 0.0,
+                    y: 0.0,
+                    w: 100.0,
+                    h: 100.0,
+                },
+            )
+            .unwrap();
+        assert_eq!(result.marks.len(), 1);
+        assert_eq!(
+            result.marks[0].primitive,
+            VisualizationPrimitive::Polyline {
+                points: vec![[0.0, 70.0], [100.0, 60.0]],
+            }
+        );
+
+        spec.layers[0].transforms = vec![VisualizationTransform::Aggregate {
+            field_id: "revenue".into(),
+            operation: AggregateOperation::Sum,
+        }];
+        spec.layers[0].encodings[1].scale = VisualizationScale::Linear {
+            domain: Some([0.0, MAX_NUMERIC_DOMAIN]),
+            range: None,
+        };
+        let rows = vec![record(0.0, MAX_NUMERIC_DOMAIN); 2];
+        assert!(
+            spec.compile_cartesian(
+                &rows,
+                Box2 {
+                    x: 0.0,
+                    y: 0.0,
+                    w: 100.0,
+                    h: 100.0,
+                },
+            )
+            .unwrap_err()
+            .contains("Aggregate transform produced an out-of-bounds result")
+        );
+    }
+
+    #[test]
+    fn stacks_rect_marks_as_bounded_categorical_segments() {
+        let mut spec = fixture();
+        spec.source.fields[0].value_type = VisualizationValueType::Categorical;
+        spec.layers[0].mark = VisualizationMark::Rect;
+        spec.layers[0].encodings = vec![
+            VisualizationEncoding {
+                channel: VisualizationChannel::X,
+                field_id: "day".into(),
+                scale: VisualizationScale::Band,
+            },
+            VisualizationEncoding {
+                channel: VisualizationChannel::Y,
+                field_id: "revenue".into(),
+                scale: VisualizationScale::Linear {
+                    domain: Some([0.0, 5.0]),
+                    range: None,
+                },
+            },
+        ];
+        spec.layers[0].transforms = vec![VisualizationTransform::Stack {
+            field_id: "revenue".into(),
+            normalize: false,
+        }];
+        let rows = vec![
+            category_record("A", 2.0),
+            category_record("A", 3.0),
+            category_record("B", 4.0),
+            category_record("B", 1.0),
+        ];
+        let result = spec
+            .compile_cartesian(
+                &rows,
+                Box2 {
+                    x: 0.0,
+                    y: 0.0,
+                    w: 100.0,
+                    h: 100.0,
+                },
+            )
+            .unwrap();
+        assert_eq!(result.marks.len(), 4);
+        let heights: Vec<_> = result
+            .marks
+            .iter()
+            .map(|mark| match mark.primitive {
+                VisualizationPrimitive::Rect { bounds } => bounds.h,
+                _ => panic!("expected a stacked rectangle"),
+            })
+            .collect();
+        assert_eq!(heights, [40.0, 60.0, 80.0, 20.0]);
+
+        spec.layers[0].transforms = vec![VisualizationTransform::Stack {
+            field_id: "revenue".into(),
+            normalize: true,
+        }];
+        spec.layers[0].encodings[1].scale = VisualizationScale::Linear {
+            domain: Some([0.0, 1.0]),
+            range: None,
+        };
+        let rows = vec![
+            category_record("A", 2.0),
+            category_record("A", 3.0),
+            category_record("B", 4.0),
+            category_record("B", 1.0),
+        ];
+        let normalized = spec
+            .compile_cartesian(
+                &rows,
+                Box2 {
+                    x: 0.0,
+                    y: 0.0,
+                    w: 100.0,
+                    h: 100.0,
+                },
+            )
+            .unwrap();
+        let normalized_heights: Vec<_> = normalized
+            .marks
+            .iter()
+            .map(|mark| match mark.primitive {
+                VisualizationPrimitive::Rect { bounds } => bounds.h,
+                _ => panic!("expected a normalized stacked rectangle"),
+            })
+            .collect();
+        assert_eq!(normalized_heights, [40.0, 60.0, 80.0, 20.0]);
+
+        spec.layers[0].transforms = vec![VisualizationTransform::Stack {
+            field_id: "revenue".into(),
+            normalize: true,
+        }];
+        spec.layers[0].encodings[1].scale = VisualizationScale::Linear {
+            domain: Some([-5.0, 5.0]),
+            range: None,
+        };
+        let rows = vec![category_record("A", -1.0), category_record("A", 2.0)];
+        assert!(
+            spec.compile_cartesian(
+                &rows,
+                Box2 {
+                    x: 0.0,
+                    y: 0.0,
+                    w: 100.0,
+                    h: 100.0,
+                },
+            )
+            .unwrap_err()
+            .contains("non-negative values when normalized")
+        );
+    }
+
+    #[test]
+    fn rejects_misbound_or_misordered_stack_transforms() {
+        let mut spec = fixture();
+        spec.layers[0].transforms = vec![
+            VisualizationTransform::Stack {
+                field_id: "revenue".into(),
+                normalize: false,
+            },
+            VisualizationTransform::Sort {
+                field_id: "day".into(),
+                descending: false,
+            },
+        ];
+        assert!(spec.validate().unwrap_err().contains("final transform"));
+
+        spec.layers[0].transforms = vec![VisualizationTransform::Bin {
+            field_id: "revenue".into(),
+            bins: 0,
+        }];
+        assert!(spec.validate().unwrap_err().contains("1..=4096"));
     }
 
     fn record(day: f64, revenue: f64) -> VisualizationRecord {

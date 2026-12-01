@@ -302,6 +302,10 @@
         "status": "M"
       },
       {
+        "path": "crates/doofusdock-core/src/ucm_discovery.rs",
+        "status": "M"
+      },
+      {
         "path": "crates/doofusdock-presentation/src/visualization.rs",
         "status": "M"
       },
@@ -363,6 +367,7 @@
         "crates/doofus-theme-compiler/src/screenshot_compiler.rs",
         "crates/doofus-ucm/src/semantics.rs",
         "crates/doofusdock-core/src/screenshot_ir.rs",
+        "crates/doofusdock-core/src/ucm_discovery.rs",
         "crates/doofusdock-presentation/src/visualization.rs"
       ],
       "themes_and_rendering": [
@@ -376,7 +381,7 @@
   },
   "update_available": true,
   "upstream": {
-    "available_revision": "e6650f257e83bcf9977b136d279bdc61a53d850b",
+    "available_revision": "766febcf4ab1f249eba76a348b97c27f13a95371",
     "repository": "https://github.com/robertheadley/doofusdock.git"
   },
   "vendor": {

@@ -1,183 +1,32 @@
 {
   "schema_version": 1,
-  "from_revision": "working-tree-2026-12-01",
+  "from_revision": "working-tree",
   "to_revision": "working-tree",
-  "from_manifest_sha256": "ea048183daeb5591b17574bbd7fbb66094691a7603f1a89d341cd56e3a27884c",
-  "to_manifest_sha256": "8778393b1b951865229f5f8c39add281109e778a21a6b7b74f9d5d1a11e1aaf8",
+  "from_manifest_sha256": "8778393b1b951865229f5f8c39add281109e778a21a6b7b74f9d5d1a11e1aaf8",
+  "to_manifest_sha256": "a3e9fbd36d2b8c4da041c35d655ec6e7d783e63d7e01080e1df7396bad656880",
   "added_capabilities": [
-    "render.visualization.egui_static",
-    "ui.column",
-    "ui.list",
-    "ui.text",
-    "viz.cartesian.composition"
+    "ui.audio.oscilloscope",
+    "ui.audio.playlist",
+    "ui.audio.spectrum",
+    "ui.clock.readout",
+    "ui.text.marquee"
   ],
-  "modified_capabilities": [
-    {
-      "capability_id": "ui.button",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.checkbox",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.docking.container",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.docking.panel",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.docking.splitter",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.docking.tab",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.dropdown",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.menu_bar",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.meter",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.radio",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.rotary_dial",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.scroll_bar",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.slider",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.statusbar",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.text_input",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.toolbar",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.window_control",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    }
-  ],
+  "modified_capabilities": [],
   "removed_or_deprecated_capabilities": [],
   "public_api_changes": [
-    "10c112e feat(ucm): register generic A2UI content widgets",
-    "96950a0 feat(ucm): project basic A2UI contracts",
-    "e3d534f feat(ucm): add canonical widget contracts",
-    "262129b feat(ucm): register visualization contracts",
-    "2c721cc feat(visualization): compile and render static cartesian charts"
+    "c6ede3e feat(ucm): register screenshot media widgets",
+    "e6650f2 feat(ucm): map screenshot controls to canonical widgets",
+    "0510894 feat(visualization): add bounded aggregate bin and stack transforms"
   ],
   "behavioral_changes": [
-    "25b5ecf docs: record UWS content widget push",
-    "b47e697 docs: record A2UI catalog publication",
-    "594f3ba backlog: prioritize unified Markdown and Taffy rich content layout",
-    "c43d77e docs: record UWS publication sync",
-    "7d7d30d backlog: add shared vector-beam CRT and oscilloscope presentation capability",
-    "89f2459 backlog: plan procedural visual fidelity foundations for application compiler",
-    "0f72b22 backlog: record optional procedural graphics research candidate",
-    "e0cc32d backlog: add native declarative vector animation and agent motion graphics",
-    "65889ac backlog: prioritize additive Taffy layout integration after UWS",
-    "3108ae6 docs: clean UWS audit formatting",
-    "f2f5932 docs: audit unified widget architecture",
-    "ecc7493 docs: checkpoint visualization work for UWS priority",
-    "609f79d docs(log): verify visualization UCM sync",
-    "5b043d1 docs(log): record visualization UCM publish",
-    "9bff470 docs(log): record visualization publish receipt"
+    "766febc backlog: add shared universal temporal engine and approved development sequencing",
+    "40da5b7 backlog: establish UDE foundation and improve existing Dock subsystems",
+    "006b608 docs: record visualization transform publication"
   ],
   "bug_fixes": [],
   "performance_improvements": [],
   "schema_changes": [
-    "A2UI v1.0 catalog changed: 954c7c727491 -> a4b3e37bcbef"
+    "A2UI v1.0 catalog changed: a4b3e37bcbef -> ef3cee379fa4"
   ],
   "new_migration_requirements": [],
   "new_dependencies": [],
@@ -185,54 +34,28 @@
     {
       "consumer_id": "doofus-dock-hermes",
       "repository_url": "https://github.com/robertheadley/Doofus-Dock-Hermes",
-      "affected_required": [
-        "ui.docking.container",
-        "ui.docking.panel",
-        "ui.docking.splitter",
-        "ui.docking.tab",
-        "ui.button",
-        "ui.text_input",
-        "ui.scroll_bar",
-        "ui.menu_bar",
-        "ui.statusbar",
-        "ui.toolbar",
-        "ui.window_control"
-      ],
+      "affected_required": [],
       "affected_optional": [],
-      "breaking_impact": true,
+      "breaking_impact": false,
       "recommended_actions": [
-        "Review breaking capability/contract diffs before bumping rev pin.",
-        "Run isolated consumer compatibility validation against framework revision working-tree."
+        "Optional new capabilities available; review manifest before adopting."
       ]
     },
     {
       "consumer_id": "doofusimage",
       "repository_url": "https://github.com/robertheadley/doofusimage",
-      "affected_required": [
-        "ui.docking.container",
-        "ui.docking.panel",
-        "ui.docking.splitter",
-        "ui.docking.tab",
-        "ui.button",
-        "ui.slider",
-        "ui.scroll_bar",
-        "ui.toolbar",
-        "ui.statusbar",
-        "ui.window_control"
-      ],
+      "affected_required": [],
       "affected_optional": [],
-      "breaking_impact": true,
+      "breaking_impact": false,
       "recommended_actions": [
-        "Review breaking capability/contract diffs before bumping rev pin.",
-        "Run isolated consumer compatibility validation against framework revision working-tree."
+        "Optional new capabilities available; review manifest before adopting."
       ]
     }
   ],
   "recommended_integration_actions": [
-    "Inspect breaking capability diffs and run migration dry-runs.",
     "Review 5 newly exposed framework capabilities in docs/ecosystem/framework-capability-manifest.json.",
     "Verify downstream persisted stores and lockfiles against schema changes."
   ],
-  "has_breaking_changes": true,
-  "change_manifest_sha256": "915a6d96e5b74b3aeda238a34ef6a7cd9749edd36663cae305e4721ae9db0d84"
+  "has_breaking_changes": false,
+  "change_manifest_sha256": "b94d2fb168f0ca2424b5ef14a687a337a17382058c3bb531a641c2e5c077fd60"
 }

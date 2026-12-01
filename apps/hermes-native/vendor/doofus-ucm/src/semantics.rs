@@ -168,6 +168,11 @@ pub struct SemanticComponentSpec {
     pub default_value: Option<f64>,
     #[serde(default)]
     pub capability_hint: String,
+    /// Optional canonical UCM widget capability resolved from a source-format
+    /// adapter. Kept separate from `capability_hint`, which selects functional
+    /// behavior and may refer to an algorithm/service rather than a widget.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub widget_capability_id: Option<String>,
     pub confidence: f64,
     #[serde(default)]
     pub evidence: Vec<EvidenceClaim>,
@@ -552,6 +557,7 @@ pub fn infer_semantic_spec_from_hints(
             max_value: max_val,
             default_value: def_val,
             capability_hint: cap_tag.clone(),
+            widget_capability_id: None,
             confidence: conf,
             evidence: vec![claim],
         });
@@ -1128,5 +1134,33 @@ mod tests {
                 .values()
                 .all(|c| c.status == EvidenceStatus::Inferred)
         );
+    }
+
+    #[test]
+    fn semantic_widget_capability_reference_is_optional_in_legacy_json() {
+        let hint = DetectedUiRegionHint {
+            id: "play_btn".into(),
+            region_name: "Transport".into(),
+            label: "Play".into(),
+            widget_kind: "button".into(),
+            bounds_norm: [0.3, 0.4, 0.05, 0.05],
+            unit_hint: SemanticUnit::None,
+            range_hint: None,
+        };
+        let mut value = serde_json::to_value(infer_semantic_spec_from_hints(
+            "legacy-app",
+            None,
+            &[hint],
+            "",
+        ))
+        .expect("serialize semantic specification");
+        value["components"][0]
+            .as_object_mut()
+            .expect("semantic component object")
+            .remove("widget_capability_id");
+
+        let restored: SemanticApplicationSpec =
+            serde_json::from_value(value).expect("legacy semantic JSON without optional field");
+        assert_eq!(restored.components[0].widget_capability_id, None);
     }
 }

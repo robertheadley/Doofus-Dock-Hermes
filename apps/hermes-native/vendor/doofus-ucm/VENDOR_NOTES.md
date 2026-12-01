@@ -1,4 +1,4 @@
 Source: https://github.com/robertheadley/doofusdock
-Source revision: 25b5ecf3f6948199d79d75b9485c1f1894880505
+Source revision: 766febcf4ab1f249eba76a348b97c27f13a95371
 Local Hermes changes: none.
 License: repository LICENSE (MIT).

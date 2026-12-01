@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "framework_revision": "25b5ecf3f6948199d79d75b9485c1f1894880505",
-  "projection_sha256": "8154543308fe7e18f55246bc069b956d4856061cefff34fca950b3f38c4d3bae",
+  "framework_revision": "766febcf4ab1f249eba76a348b97c27f13a95371",
+  "projection_sha256": "afd0dce90b7b55dc9b9a8f5399716e5b0d1aa2b73b9c8eb280c9e52277fe1711",
   "projection": {
     "version": 2,
     "nodes": [
@@ -2242,6 +2242,96 @@
         }
       },
       {
+        "id": "ucm_capability:75692e617564696f2e6f7363696c6c6f73636f7065",
+        "type": "ucm_capability",
+        "label": "Audio Oscilloscope Trace",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.audio.oscilloscope",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.audio.oscilloscope",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.audio.oscilloscope.inspect"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "app_host::ir_renderer::OscilloscopeSpline",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "01c0c7cf7eea910bd7c8287479a521026483276eda5aefd2d4146ef28ab8697f"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e617564696f2e706c61796c697374",
+        "type": "ucm_capability",
+        "label": "Audio Playlist Table",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.audio.playlist",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.audio.playlist",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.audio.playlist.select"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "app_host::ir_renderer::PlaylistTable",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "c3aa9cc2717ab3fee9b5e5a31c0b7da0f453a5df9163dd2fee90b98a44a54fda"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e617564696f2e737065637472756d",
+        "type": "ucm_capability",
+        "label": "Audio Spectrum Analyzer",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.audio.spectrum",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.audio.spectrum",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.audio.spectrum.inspect"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "app_host::ir_renderer::SpectrumAnalyzer",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "d6e3f4bfd729e40db7bfbc2a1837cc87919c92a1a4e1da16d17bc26a33d9c90d"
+        }
+      },
+      {
         "id": "ucm_capability:75692e627574746f6e",
         "type": "ucm_capability",
         "label": "Push / Toggle Button",
@@ -2300,6 +2390,34 @@
             }
           ],
           "content_sha256": "607a1ccbd699e7bd10c7fb3586a5b60d62c0c5bac1e8df81dc2b81febbc1f166"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e636c6f636b2e726561646f7574",
+        "type": "ucm_capability",
+        "label": "Formatted Clock Readout",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.clock.readout",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.clock.readout",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "app_host::ir_renderer::LedClock",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "6d0baf61d9cc2f9732334e81a9d7f68a1d7538f4d35546a45b4aa3e7c710d1d6"
         }
       },
       {
@@ -2763,6 +2881,34 @@
         }
       },
       {
+        "id": "ucm_capability:75692e746578742e6d617271756565",
+        "type": "ucm_capability",
+        "label": "Scrolling Text Marquee",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.text.marquee",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.text.marquee",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "app_host::ir_renderer::TextMarquee",
+              "deterministic": true
+            }
+          ],
+          "content_sha256": "7b54c0b0da8fb9be436521725ca29459a630f2d5e6804c4482066dd442d95c1b"
+        }
+      },
+      {
         "id": "ucm_capability:75692e746578745f696e707574",
         "type": "ucm_capability",
         "label": "Text Input Field",
@@ -3105,8 +3251,12 @@
           "ucm_capability:72656e6465722e7468656d652e636f6e746578745f61776172655f636f6d706f736974696f6e",
           "ucm_capability:72656e6465722e76697375616c697a6174696f6e2e656775695f737461746963",
           "ucm_capability:73656d616e7469632e696e6665722e73706563",
+          "ucm_capability:75692e617564696f2e6f7363696c6c6f73636f7065",
+          "ucm_capability:75692e617564696f2e706c61796c697374",
+          "ucm_capability:75692e617564696f2e737065637472756d",
           "ucm_capability:75692e627574746f6e",
           "ucm_capability:75692e636865636b626f78",
+          "ucm_capability:75692e636c6f636b2e726561646f7574",
           "ucm_capability:75692e636f6c756d6e",
           "ucm_capability:75692e646f636b696e672e636f6e7461696e6572",
           "ucm_capability:75692e646f636b696e672e70616e656c",
@@ -3122,6 +3272,7 @@
           "ucm_capability:75692e736c69646572",
           "ucm_capability:75692e737461747573626172",
           "ucm_capability:75692e74657874",
+          "ucm_capability:75692e746578742e6d617271756565",
           "ucm_capability:75692e746578745f696e707574",
           "ucm_capability:75692e7468656d652e636f6d70696c65",
           "ucm_capability:75692e7468656d652e636f6d70696c652e73706563",
@@ -3134,7 +3285,7 @@
         ],
         "metadata": {
           "schema_version": 1,
-          "capability_count": 85
+          "capability_count": 90
         }
       }
     ],
@@ -3436,12 +3587,32 @@
       },
       {
         "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e617564696f2e6f7363696c6c6f73636f7065",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e617564696f2e706c61796c697374",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e617564696f2e737065637472756d",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
         "target": "ucm_capability:75692e627574746f6e",
         "type": "contains_capability"
       },
       {
         "source": "ucm_library:v1",
         "target": "ucm_capability:75692e636865636b626f78",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e636c6f636b2e726561646f7574",
         "type": "contains_capability"
       },
       {
@@ -3517,6 +3688,11 @@
       {
         "source": "ucm_library:v1",
         "target": "ucm_capability:75692e74657874",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e746578742e6d617271756565",
         "type": "contains_capability"
       },
       {

@@ -1278,6 +1278,41 @@ fn register_builtin_ui_components(library: &mut CapabilityLibrary) -> Result<(),
             "a2ui_renderer::render_list_or_collection",
             vec!["ui.list.select".into()],
         ),
+        generic_a2ui_widget_component(
+            "ui.audio.spectrum",
+            "Audio Spectrum Analyzer",
+            "img",
+            "app_host::ir_renderer::SpectrumAnalyzer",
+            vec!["ui.audio.spectrum.inspect".into()],
+        ),
+        generic_a2ui_widget_component(
+            "ui.audio.oscilloscope",
+            "Audio Oscilloscope Trace",
+            "img",
+            "app_host::ir_renderer::OscilloscopeSpline",
+            vec!["ui.audio.oscilloscope.inspect".into()],
+        ),
+        generic_a2ui_widget_component(
+            "ui.audio.playlist",
+            "Audio Playlist Table",
+            "listbox",
+            "app_host::ir_renderer::PlaylistTable",
+            vec!["ui.audio.playlist.select".into()],
+        ),
+        generic_a2ui_widget_component(
+            "ui.clock.readout",
+            "Formatted Clock Readout",
+            "text",
+            "app_host::ir_renderer::LedClock",
+            vec![],
+        ),
+        generic_a2ui_widget_component(
+            "ui.text.marquee",
+            "Scrolling Text Marquee",
+            "text",
+            "app_host::ir_renderer::TextMarquee",
+            vec![],
+        ),
     ]);
 
     for mut spec in components {
@@ -1486,6 +1521,51 @@ fn builtin_widget_contract(spec: &CapabilitySpec) -> Option<WidgetContract> {
         "ui.meter" => (
             vec!["LevelMeter"],
             vec![number_property("value", 0.0, 0.0, 1.0)],
+            Partial,
+        ),
+        "ui.audio.spectrum" => (
+            vec!["SpectrumAnalyzer"],
+            vec![
+                integer_property("bands", 1, 128),
+                enum_property("falloff_speed", &["slow", "medium", "fast"], Some("medium")),
+                string_property("bar_cap_color", None),
+            ],
+            Partial,
+        ),
+        "ui.audio.oscilloscope" => (
+            vec!["OscilloscopeSpline"],
+            vec![
+                number_property("line_width_px", 0.5, 0.5, 32.0),
+                string_property("line_color", None),
+            ],
+            Partial,
+        ),
+        "ui.audio.playlist" => (
+            vec!["PlaylistTable"],
+            vec![
+                array_property("columns", 1, 128),
+                array_property("initial_rows", 0, 100_000),
+                integer_property("selected_index", 0, 100_000),
+                string_property("total_items_label", None),
+                string_property("footer_status", None),
+            ],
+            Partial,
+        ),
+        "ui.clock.readout" => (
+            vec!["LedClock"],
+            vec![
+                string_property("format", None),
+                string_property("value", None),
+                string_property("metadata_line", None),
+            ],
+            Partial,
+        ),
+        "ui.text.marquee" => (
+            vec!["TextMarquee"],
+            vec![
+                string_property("text", None),
+                number_property("scroll_speed_px", 20.0, 0.0, 4096.0),
+            ],
             Partial,
         ),
         "ui.toolbar" => (
@@ -1819,6 +1899,11 @@ mod tests {
             "ui.slider",
             "ui.rotary_dial",
             "ui.meter",
+            "ui.audio.spectrum",
+            "ui.audio.oscilloscope",
+            "ui.audio.playlist",
+            "ui.clock.readout",
+            "ui.text.marquee",
             "ui.toolbar",
             "ui.statusbar",
             "ui.menu_bar",
@@ -1843,6 +1928,21 @@ mod tests {
             button.maturity,
             doofus_ucm::WidgetImplementationMaturity::Implemented
         );
+        for (id, alias) in [
+            ("ui.audio.spectrum", "SpectrumAnalyzer"),
+            ("ui.audio.oscilloscope", "OscilloscopeSpline"),
+            ("ui.audio.playlist", "PlaylistTable"),
+            ("ui.clock.readout", "LedClock"),
+            ("ui.text.marquee", "TextMarquee"),
+        ] {
+            let contract = lib.get(id).unwrap().widget_contract().unwrap().unwrap();
+            assert!(contract.aliases.contains(&alias.to_owned()));
+            assert_eq!(
+                contract.maturity,
+                doofus_ucm::WidgetImplementationMaturity::Partial
+            );
+            assert!(!contract.properties.is_empty());
+        }
         let tab = lib
             .get("ui.docking.tab")
             .unwrap()

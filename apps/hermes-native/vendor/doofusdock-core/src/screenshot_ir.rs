@@ -325,6 +325,22 @@ pub enum WidgetControl {
 }
 
 impl WidgetControl {
+    /// Canonical UCM widget capability for variants with an equivalent shared
+    /// control contract. Specialized screenshot controls intentionally remain
+    /// source-IR-only until UCM has a compatible typed contract for them.
+    pub fn canonical_widget_capability_id(&self) -> Option<&'static str> {
+        match self {
+            Self::TransportButton { .. } | Self::ToggleButton { .. } => Some("ui.button"),
+            Self::SliderFader { .. } | Self::Scrubber { .. } => Some("ui.slider"),
+            Self::DropdownSelect { .. } => Some("ui.dropdown"),
+            Self::SpectrumAnalyzer { .. } => Some("ui.audio.spectrum"),
+            Self::OscilloscopeSpline { .. } => Some("ui.audio.oscilloscope"),
+            Self::PlaylistTable { .. } => Some("ui.audio.playlist"),
+            Self::LedClock { .. } => Some("ui.clock.readout"),
+            Self::TextMarquee { .. } => Some("ui.text.marquee"),
+        }
+    }
+
     pub fn id(&self) -> &str {
         match self {
             Self::TransportButton { id, .. }
