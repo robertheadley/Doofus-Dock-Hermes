@@ -167,6 +167,39 @@ fn exported_catalog_is_deterministic_and_covers_canonical_ui_components() {
     assert!(button.properties.contains_key("action"));
 
     let ucm = doofusdock_core::discover_doofusdock_capabilities().unwrap();
+    let playlist_contract = ucm
+        .get("ui.audio.playlist")
+        .unwrap()
+        .widget_contract()
+        .unwrap()
+        .unwrap();
+    let playlist_view = cat1
+        .lookup_component(A2UI_DOOFUSDOCK_CATALOG_ID, "PlaylistView")
+        .expect("legacy PlaylistView protocol name remains available");
+    assert_eq!(playlist_view.ucm_id, "ui.audio.playlist");
+    assert!(
+        playlist_contract
+            .aliases
+            .contains(&"PlaylistView".to_owned())
+    );
+    assert_eq!(
+        playlist_view.properties.len(),
+        playlist_contract.properties.len()
+    );
+    for (name, property) in &playlist_contract.properties {
+        assert_eq!(playlist_view.properties[name].required, property.required);
+        assert_eq!(playlist_view.properties[name].bindable, property.bindable);
+    }
+    assert!(playlist_view.properties.contains_key("items"));
+    assert!(playlist_view.properties.contains_key("active_index"));
+    assert!(playlist_view.events.contains(&"select".to_owned()));
+    assert!(playlist_view.events.contains(&"activate".to_owned()));
+    assert!(
+        playlist_view
+            .events
+            .contains(&"ui.audio.playlist.select".to_owned())
+    );
+
     for (component_type, ucm_id) in [
         ("Text", "ui.text"),
         ("Column", "ui.column"),
@@ -197,6 +230,232 @@ fn exported_catalog_is_deterministic_and_covers_canonical_ui_components() {
     assert!(cat1.prompt_guidance.iter().any(|diagnostic| {
         diagnostic.contains("Button") && diagnostic.contains("protocol event aliases")
     }));
+    assert!(cat1.prompt_guidance.iter().any(|diagnostic| {
+        diagnostic.contains("PlaylistView") && diagnostic.contains("protocol event aliases")
+    }));
+    assert!(!cat1.prompt_guidance.iter().any(|diagnostic| {
+        diagnostic.contains("PlaylistView")
+            && diagnostic.contains("retains its protocol property schema")
+    }));
+    let spectrum_contract = ucm
+        .get("ui.audio.spectrum")
+        .unwrap()
+        .widget_contract()
+        .unwrap()
+        .unwrap();
+    let spectrum_display = cat1
+        .lookup_component(A2UI_DOOFUSDOCK_CATALOG_ID, "SpectrumDisplay")
+        .expect("legacy SpectrumDisplay protocol name remains available");
+    assert_eq!(spectrum_display.ucm_id, "ui.audio.spectrum");
+    assert!(
+        spectrum_contract
+            .aliases
+            .contains(&"SpectrumDisplay".to_owned())
+    );
+    assert_eq!(
+        spectrum_display.properties.len(),
+        spectrum_contract.properties.len()
+    );
+    assert!(spectrum_display.properties["stream_id"].required);
+    assert_eq!(spectrum_display.properties["db_min"].value_type, "number");
+    assert_eq!(spectrum_display.properties["db_max"].value_type, "number");
+    assert!(
+        spectrum_display
+            .events
+            .contains(&"ui.audio.spectrum.inspect".to_owned())
+    );
+    assert!(!cat1.prompt_guidance.iter().any(|diagnostic| {
+        diagnostic.contains("SpectrumDisplay")
+            && diagnostic.contains("retains its protocol property schema")
+    }));
+    let telemetry_contract = ucm
+        .get("ui.telemetry.card")
+        .unwrap()
+        .widget_contract()
+        .unwrap()
+        .unwrap();
+    let telemetry_card = cat1
+        .lookup_component(A2UI_DOOFUSDOCK_CATALOG_ID, "TelemetryCard")
+        .expect("TelemetryCard protocol name remains available");
+    assert_eq!(telemetry_card.ucm_id, "ui.telemetry.card");
+    assert!(
+        telemetry_contract
+            .aliases
+            .contains(&"TelemetryCard".to_owned())
+    );
+    assert_eq!(
+        telemetry_contract.maturity,
+        doofus_ucm::WidgetImplementationMaturity::Partial
+    );
+    assert_eq!(
+        telemetry_card.properties.len(),
+        telemetry_contract.properties.len()
+    );
+    assert!(telemetry_card.properties["title"].required);
+    assert!(telemetry_card.properties["value"].required);
+    assert!(telemetry_card.properties.contains_key("unit"));
+    assert!(!cat1.prompt_guidance.iter().any(|diagnostic| {
+        diagnostic.contains("TelemetryCard")
+            && diagnostic.contains("retains its protocol property schema")
+    }));
+    assert!(
+        cat1.functions
+            .values()
+            .any(|function| function.ucm_id == "dashboard.metrics.feed")
+    );
+    let markdown_contract = ucm
+        .get("ui.document.markdown")
+        .unwrap()
+        .widget_contract()
+        .unwrap()
+        .unwrap();
+    let markdown_view = cat1
+        .lookup_component(A2UI_DOOFUSDOCK_CATALOG_ID, "MarkdownView")
+        .expect("MarkdownView protocol name remains available");
+    assert_eq!(markdown_view.ucm_id, "ui.document.markdown");
+    assert!(
+        markdown_contract
+            .aliases
+            .contains(&"MarkdownView".to_owned())
+    );
+    assert_eq!(
+        markdown_view.properties.len(),
+        markdown_contract.properties.len()
+    );
+    assert!(markdown_view.properties["markdown"].required);
+    assert_eq!(markdown_view.properties["markdown"].value_type, "string");
+    assert!(!cat1.prompt_guidance.iter().any(|diagnostic| {
+        diagnostic.contains("MarkdownView")
+            && diagnostic.contains("retains its protocol property schema")
+    }));
+    let code_diff_contract = ucm
+        .get("ui.document.code_diff")
+        .unwrap()
+        .widget_contract()
+        .unwrap()
+        .unwrap();
+    let code_diff_view = cat1
+        .lookup_component(A2UI_DOOFUSDOCK_CATALOG_ID, "CodeDiffView")
+        .expect("CodeDiffView protocol name remains available");
+    assert_eq!(code_diff_view.ucm_id, "ui.document.code_diff");
+    assert!(
+        code_diff_contract
+            .aliases
+            .contains(&"CodeDiffView".to_owned())
+    );
+    assert_eq!(
+        code_diff_view.properties.len(),
+        code_diff_contract.properties.len()
+    );
+    assert!(code_diff_view.properties["file_path"].required);
+    assert!(code_diff_view.properties["patch"].required);
+    assert!(!cat1.prompt_guidance.iter().any(|diagnostic| {
+        diagnostic.contains("CodeDiffView")
+            && diagnostic.contains("retains its protocol property schema")
+    }));
+    let tool_status_contract = ucm
+        .get("ui.agent.tool_status")
+        .unwrap()
+        .widget_contract()
+        .unwrap()
+        .unwrap();
+    let tool_status_card = cat1
+        .lookup_component(A2UI_DOOFUSDOCK_CATALOG_ID, "ToolStatusCard")
+        .expect("ToolStatusCard protocol name remains available");
+    assert_eq!(tool_status_card.ucm_id, "ui.agent.tool_status");
+    assert!(
+        tool_status_contract
+            .aliases
+            .contains(&"ToolStatusCard".to_owned())
+    );
+    assert_eq!(
+        tool_status_card.properties.len(),
+        tool_status_contract.properties.len()
+    );
+    assert!(tool_status_card.properties["tool_name"].required);
+    assert!(tool_status_card.properties["status"].required);
+    assert!(tool_status_card.properties.contains_key("summary"));
+    assert!(!cat1.prompt_guidance.iter().any(|diagnostic| {
+        diagnostic.contains("ToolStatusCard")
+            && diagnostic.contains("retains its protocol property schema")
+    }));
+    let file_tree_contract = ucm
+        .get("ui.file.tree")
+        .unwrap()
+        .widget_contract()
+        .unwrap()
+        .unwrap();
+    let file_tree = cat1
+        .lookup_component(A2UI_DOOFUSDOCK_CATALOG_ID, "FileTree")
+        .expect("FileTree protocol name remains available");
+    assert_eq!(file_tree.ucm_id, "ui.file.tree");
+    assert!(file_tree_contract.aliases.contains(&"FileTree".to_owned()));
+    assert_eq!(
+        file_tree_contract.maturity,
+        doofus_ucm::WidgetImplementationMaturity::Partial
+    );
+    assert_eq!(
+        file_tree.properties.len(),
+        file_tree_contract.properties.len()
+    );
+    assert!(file_tree.properties["nodes"].required);
+    assert!(file_tree.properties.contains_key("selected_path"));
+    assert!(file_tree.events.contains(&"ui.file.tree.select".to_owned()));
+    assert!(file_tree_contract.renderers.iter().any(|renderer| {
+        renderer.limitations.iter().any(|limitation| {
+            limitation.contains("flat selectable list")
+                && limitation.contains("hierarchical expansion")
+                && limitation.contains("`open` event")
+        })
+    }));
+    assert!(cat1.prompt_guidance.iter().any(|diagnostic| {
+        diagnostic.contains("FileTree")
+            && diagnostic.contains("renderer limitation")
+            && diagnostic.contains("flat selectable list")
+    }));
+    let chat_contract = ucm
+        .get("ui.agent.chat_transcript")
+        .unwrap()
+        .widget_contract()
+        .unwrap()
+        .unwrap();
+    let chat_transcript = cat1
+        .lookup_component(A2UI_DOOFUSDOCK_CATALOG_ID, "ChatTranscript")
+        .expect("ChatTranscript protocol name remains available");
+    assert_eq!(chat_transcript.ucm_id, "ui.agent.chat_transcript");
+    assert!(chat_contract.aliases.contains(&"ChatTranscript".to_owned()));
+    assert_eq!(
+        chat_contract.maturity,
+        doofus_ucm::WidgetImplementationMaturity::Partial
+    );
+    assert_eq!(
+        chat_transcript.properties.len(),
+        chat_contract.properties.len()
+    );
+    assert!(chat_transcript.properties["messages"].required);
+    assert!(chat_transcript.events.contains(&"copy_message".to_owned()));
+    assert!(chat_contract.renderers.iter().any(|renderer| {
+        renderer.limitations.iter().any(|limitation| {
+            limitation.contains("plain text")
+                && limitation.contains("rich formatting")
+                && limitation.contains("`copy_message` event")
+        })
+    }));
+    assert!(cat1.prompt_guidance.iter().any(|diagnostic| {
+        diagnostic.contains("ChatTranscript")
+            && diagnostic.contains("renderer limitation")
+            && diagnostic.contains("`copy_message` event")
+    }));
+    assert!(
+        cat1.functions
+            .values()
+            .any(|function| function.ucm_id == "a2ui.surface.adapter")
+    );
+    assert!(
+        cat1.functions
+            .values()
+            .any(|function| function.ucm_id == "files.workspace.explorer")
+    );
     let basic_button = cat1
         .lookup_component(A2UI_BASIC_CATALOG_ID, "Button")
         .unwrap();

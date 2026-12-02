@@ -1,17 +1,59 @@
 {
   "schema_version": 1,
-  "baseline_revision": "43d448ceea90ca5fd12a42ed768b4ee8d3034d78",
-  "candidate_revision": "9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a",
+  "baseline_revision": "9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a",
+  "candidate_revision": "b4c2b5bc01f13ededfda10ce62f7fde2d74f92be",
   "baseline_projection_sha256": "900fb944d35704b0cd3a8752fda5bf0faf7e82c54cecb680a6a29acd466422af",
-  "candidate_projection_sha256": "900fb944d35704b0cd3a8752fda5bf0faf7e82c54cecb680a6a29acd466422af",
-  "changed": false,
+  "candidate_projection_sha256": "a52fcb478ef1621efe50b7ff848035886f8fe4e83505e5a051dc23c1453cc61f",
+  "changed": true,
   "nodes": {
-    "added": [],
+    "added": [
+      "ucm_capability:75692e6167656e742e636861745f7472616e736372697074",
+      "ucm_capability:75692e6167656e742e746f6f6c5f737461747573",
+      "ucm_capability:75692e646f63756d656e742e636f64655f64696666",
+      "ucm_capability:75692e646f63756d656e742e6d61726b646f776e",
+      "ucm_capability:75692e66696c652e74726565",
+      "ucm_capability:75692e74656c656d657472792e63617264"
+    ],
     "removed": [],
-    "changed": []
+    "changed": [
+      "ucm_capability:75692e617564696f2e706c61796c697374",
+      "ucm_capability:75692e617564696f2e737065637472756d",
+      "ucm_library:v1"
+    ]
   },
   "edges": {
-    "added": [],
+    "added": [
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e6167656e742e636861745f7472616e736372697074",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e6167656e742e746f6f6c5f737461747573",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e646f63756d656e742e636f64655f64696666",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e646f63756d656e742e6d61726b646f776e",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e66696c652e74726565",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e74656c656d657472792e63617264",
+        "type": "contains_capability"
+      }
+    ],
     "removed": [],
     "changed": []
   }

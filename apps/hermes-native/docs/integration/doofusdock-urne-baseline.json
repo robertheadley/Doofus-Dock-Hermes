@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "framework_revision": "9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a",
-  "projection_sha256": "900fb944d35704b0cd3a8752fda5bf0faf7e82c54cecb680a6a29acd466422af",
+  "framework_revision": "b4c2b5bc01f13ededfda10ce62f7fde2d74f92be",
+  "projection_sha256": "a52fcb478ef1621efe50b7ff848035886f8fe4e83505e5a051dc23c1453cc61f",
   "projection": {
     "version": 2,
     "nodes": [
@@ -2242,6 +2242,171 @@
         }
       },
       {
+        "id": "ucm_capability:75692e6167656e742e636861745f7472616e736372697074",
+        "type": "ucm_capability",
+        "label": "Agent Chat Transcript",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.agent.chat_transcript",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.agent.chat_transcript",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "a2ui_renderer::render_chat_transcript",
+              "deterministic": true
+            }
+          ],
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.agent.chat_transcript",
+              "version": "0.2.0",
+              "properties": {
+                "messages": {
+                  "name": "messages",
+                  "value_type": "array",
+                  "required": true,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {
+                    "min_items": 0,
+                    "max_items": 4096
+                  },
+                  "description": ""
+                }
+              },
+              "state_axes": [],
+              "events": [],
+              "interactions": [],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "log",
+                "required_properties": [],
+                "relations": {}
+              },
+              "aliases": [
+                "ChatTranscript"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "a2ui_renderer::render_chat_transcript",
+                  "maturity": "partial",
+                  "limitations": [
+                    "The current A2UI renderer displays message role and content as plain text; rich formatting and the legacy `copy_message` event are not implemented."
+                  ]
+                }
+              ],
+              "maturity": "partial",
+              "migrations": []
+            }
+          },
+          "content_sha256": "40e8205c9e25a2f8efd68d0e22072034c6aa70df131e78b70b1d3fc976cc5c46"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e6167656e742e746f6f6c5f737461747573",
+        "type": "ucm_capability",
+        "label": "Agent Tool Status Card",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.agent.tool_status",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.agent.tool_status",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "a2ui_renderer::render_tool_status_card",
+              "deterministic": true
+            }
+          ],
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.agent.tool_status",
+              "version": "0.2.0",
+              "properties": {
+                "status": {
+                  "name": "status",
+                  "value_type": "string",
+                  "required": true,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "summary": {
+                  "name": "summary",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "tool_name": {
+                  "name": "tool_name",
+                  "value_type": "string",
+                  "required": true,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                }
+              },
+              "state_axes": [],
+              "events": [],
+              "interactions": [],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "status",
+                "required_properties": [],
+                "relations": {}
+              },
+              "aliases": [
+                "ToolStatusCard"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "a2ui_renderer::render_tool_status_card",
+                  "maturity": "partial",
+                  "limitations": []
+                }
+              ],
+              "maturity": "partial",
+              "migrations": []
+            }
+          },
+          "content_sha256": "cabdf70e85e6e8de4bd06103b5f147dbd89db9423e4dd21b96292168b41e23b0"
+        }
+      },
+      {
         "id": "ucm_capability:75692e617564696f2e6f7363696c6c6f73636f7065",
         "type": "ucm_capability",
         "label": "Audio Oscilloscope Trace",
@@ -2371,6 +2536,18 @@
               "capability_id": "ui.audio.playlist",
               "version": "0.2.0",
               "properties": {
+                "active_index": {
+                  "name": "active_index",
+                  "value_type": "integer",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": 0.0,
+                    "maximum": 100000.0
+                  },
+                  "description": ""
+                },
                 "columns": {
                   "name": "columns",
                   "value_type": "array",
@@ -2396,6 +2573,18 @@
                   "name": "initial_rows",
                   "value_type": "array",
                   "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {
+                    "min_items": 0,
+                    "max_items": 100000
+                  },
+                  "description": ""
+                },
+                "items": {
+                  "name": "items",
+                  "value_type": "array",
+                  "required": true,
                   "bindable": true,
                   "allowed_values": [],
                   "constraints": {
@@ -2450,7 +2639,8 @@
                 "relations": {}
               },
               "aliases": [
-                "PlaylistTable"
+                "PlaylistTable",
+                "PlaylistView"
               ],
               "renderers": [
                 {
@@ -2464,7 +2654,7 @@
               "migrations": []
             }
           },
-          "content_sha256": "2e5842a56d21b31ebd1a4b9701390c41969cd7f5483e0c917baf6c367ea657b4"
+          "content_sha256": "6e38d8e282c7e4864efc57e1765e83a91f480e38f284454eb1aac1150c841f1a"
         }
       },
       {
@@ -2521,6 +2711,24 @@
                   "constraints": {},
                   "description": ""
                 },
+                "db_max": {
+                  "name": "db_max",
+                  "value_type": "number",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "db_min": {
+                  "name": "db_min",
+                  "value_type": "number",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
                 "falloff_speed": {
                   "name": "falloff_speed",
                   "value_type": "enum",
@@ -2532,6 +2740,15 @@
                     "medium",
                     "fast"
                   ],
+                  "constraints": {},
+                  "description": ""
+                },
+                "stream_id": {
+                  "name": "stream_id",
+                  "value_type": "string",
+                  "required": true,
+                  "bindable": true,
+                  "allowed_values": [],
                   "constraints": {},
                   "description": ""
                 }
@@ -2560,7 +2777,8 @@
                 "relations": {}
               },
               "aliases": [
-                "SpectrumAnalyzer"
+                "SpectrumAnalyzer",
+                "SpectrumDisplay"
               ],
               "renderers": [
                 {
@@ -2574,7 +2792,7 @@
               "migrations": []
             }
           },
-          "content_sha256": "5757baad9ad0ef8ee08eaac6c395c604b05c8140f90f13bd16d44e14ddce6049"
+          "content_sha256": "25bae1b0e29608f011afa70f7d259a53ad64ff1f8e0361d5d419eab0d42ac59b"
         }
       },
       {
@@ -3699,6 +3917,157 @@
         }
       },
       {
+        "id": "ucm_capability:75692e646f63756d656e742e636f64655f64696666",
+        "type": "ucm_capability",
+        "label": "Code Diff View",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.document.code_diff",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.document.code_diff",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "a2ui_renderer::render_code_diff_view",
+              "deterministic": true
+            }
+          ],
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.document.code_diff",
+              "version": "0.2.0",
+              "properties": {
+                "file_path": {
+                  "name": "file_path",
+                  "value_type": "string",
+                  "required": true,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "patch": {
+                  "name": "patch",
+                  "value_type": "string",
+                  "required": true,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                }
+              },
+              "state_axes": [],
+              "events": [],
+              "interactions": [],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "code",
+                "required_properties": [],
+                "relations": {}
+              },
+              "aliases": [
+                "CodeDiffView"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "a2ui_renderer::render_code_diff_view",
+                  "maturity": "partial",
+                  "limitations": []
+                }
+              ],
+              "maturity": "partial",
+              "migrations": []
+            }
+          },
+          "content_sha256": "22996380752c8242eda325c7e37c56173b3b452146ecaef7c4aa2e2e8992c62e"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e646f63756d656e742e6d61726b646f776e",
+        "type": "ucm_capability",
+        "label": "Markdown Document View",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.document.markdown",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.document.markdown",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "a2ui_renderer::render_markdown_view",
+              "deterministic": true
+            }
+          ],
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.document.markdown",
+              "version": "0.2.0",
+              "properties": {
+                "markdown": {
+                  "name": "markdown",
+                  "value_type": "string",
+                  "required": true,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                }
+              },
+              "state_axes": [],
+              "events": [],
+              "interactions": [],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "document",
+                "required_properties": [],
+                "relations": {}
+              },
+              "aliases": [
+                "MarkdownView"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "a2ui_renderer::render_markdown_view",
+                  "maturity": "partial",
+                  "limitations": []
+                }
+              ],
+              "maturity": "partial",
+              "migrations": []
+            }
+          },
+          "content_sha256": "dc3b3f550c81cd73921fbe189a8630832cb1f6efef300d2af69afbca4f889630"
+        }
+      },
+      {
         "id": "ucm_capability:75692e64726f70646f776e",
         "type": "ucm_capability",
         "label": "Dropdown Selector",
@@ -3851,6 +4220,104 @@
             }
           },
           "content_sha256": "b907a490456f8b6ac29d55f96650beff44e927ad4844d97f0e6f2b49561d77e3"
+        }
+      },
+      {
+        "id": "ucm_capability:75692e66696c652e74726565",
+        "type": "ucm_capability",
+        "label": "File Tree Selection View",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.file.tree",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.file.tree",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [
+            "ui.file.tree.select"
+          ],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "a2ui_renderer::render_list_or_collection",
+              "deterministic": true
+            }
+          ],
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.file.tree",
+              "version": "0.2.0",
+              "properties": {
+                "nodes": {
+                  "name": "nodes",
+                  "value_type": "array",
+                  "required": true,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {
+                    "min_items": 0,
+                    "max_items": 4096
+                  },
+                  "description": ""
+                },
+                "selected_path": {
+                  "name": "selected_path",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                }
+              },
+              "state_axes": [],
+              "events": [
+                {
+                  "id": "ui.file.tree.select",
+                  "action_capability": "ui.file.tree.select"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.file.tree.select",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "listbox",
+                "required_properties": [],
+                "relations": {}
+              },
+              "aliases": [
+                "FileTree"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "a2ui_renderer::render_list_or_collection",
+                  "maturity": "partial",
+                  "limitations": [
+                    "The current A2UI renderer displays a flat selectable list; hierarchical expansion and the legacy `open` event are not implemented."
+                  ]
+                }
+              ],
+              "maturity": "partial",
+              "migrations": []
+            }
+          },
+          "content_sha256": "f3a8b27ff6adb6491e4019fa6e39ab2163be9bb9e010701a2016983b339ccbc4"
         }
       },
       {
@@ -4867,6 +5334,95 @@
         }
       },
       {
+        "id": "ucm_capability:75692e74656c656d657472792e63617264",
+        "type": "ucm_capability",
+        "label": "Telemetry Card",
+        "state": "declared",
+        "source": "doofus.ucm",
+        "source_ref": "ui.telemetry.card",
+        "parent_ids": [
+          "ucm_library:v1"
+        ],
+        "metadata": {
+          "capability_id": "ui.telemetry.card",
+          "version": "0.2.0",
+          "domain": "ui",
+          "kind": "component",
+          "provides": [],
+          "requires": [],
+          "implementations": [
+            {
+              "toolkit": "egui",
+              "provider": "doofusdock-render-egui",
+              "symbol": "a2ui_renderer::render_telemetry_card",
+              "deterministic": true
+            }
+          ],
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.telemetry.card",
+              "version": "0.2.0",
+              "properties": {
+                "title": {
+                  "name": "title",
+                  "value_type": "string",
+                  "required": true,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "unit": {
+                  "name": "unit",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "value": {
+                  "name": "value",
+                  "value_type": "string",
+                  "required": true,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                }
+              },
+              "state_axes": [],
+              "events": [],
+              "interactions": [],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "group",
+                "required_properties": [],
+                "relations": {}
+              },
+              "aliases": [
+                "TelemetryCard"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "a2ui_renderer::render_telemetry_card",
+                  "maturity": "partial",
+                  "limitations": []
+                }
+              ],
+              "maturity": "partial",
+              "migrations": []
+            }
+          },
+          "content_sha256": "43e4c75c564be2a3b2f7b361667e327fa4cec708e9dcd178cce606c1d3690d72"
+        }
+      },
+      {
         "id": "ucm_capability:75692e74657874",
         "type": "ucm_capability",
         "label": "Text Content",
@@ -5695,6 +6251,8 @@
           "ucm_capability:72656e6465722e7468656d652e636f6e746578745f61776172655f636f6d706f736974696f6e",
           "ucm_capability:72656e6465722e76697375616c697a6174696f6e2e656775695f737461746963",
           "ucm_capability:73656d616e7469632e696e6665722e73706563",
+          "ucm_capability:75692e6167656e742e636861745f7472616e736372697074",
+          "ucm_capability:75692e6167656e742e746f6f6c5f737461747573",
           "ucm_capability:75692e617564696f2e6f7363696c6c6f73636f7065",
           "ucm_capability:75692e617564696f2e706c61796c697374",
           "ucm_capability:75692e617564696f2e737065637472756d",
@@ -5706,7 +6264,10 @@
           "ucm_capability:75692e646f636b696e672e70616e656c",
           "ucm_capability:75692e646f636b696e672e73706c6974746572",
           "ucm_capability:75692e646f636b696e672e746162",
+          "ucm_capability:75692e646f63756d656e742e636f64655f64696666",
+          "ucm_capability:75692e646f63756d656e742e6d61726b646f776e",
           "ucm_capability:75692e64726f70646f776e",
+          "ucm_capability:75692e66696c652e74726565",
           "ucm_capability:75692e6c697374",
           "ucm_capability:75692e6d656e755f626172",
           "ucm_capability:75692e6d65746572",
@@ -5715,6 +6276,7 @@
           "ucm_capability:75692e7363726f6c6c5f626172",
           "ucm_capability:75692e736c69646572",
           "ucm_capability:75692e737461747573626172",
+          "ucm_capability:75692e74656c656d657472792e63617264",
           "ucm_capability:75692e74657874",
           "ucm_capability:75692e746578742e6d617271756565",
           "ucm_capability:75692e746578745f696e707574",
@@ -5729,7 +6291,7 @@
         ],
         "metadata": {
           "schema_version": 1,
-          "capability_count": 90
+          "capability_count": 96
         }
       }
     ],
@@ -6031,6 +6593,16 @@
       },
       {
         "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e6167656e742e636861745f7472616e736372697074",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e6167656e742e746f6f6c5f737461747573",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
         "target": "ucm_capability:75692e617564696f2e6f7363696c6c6f73636f7065",
         "type": "contains_capability"
       },
@@ -6086,7 +6658,22 @@
       },
       {
         "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e646f63756d656e742e636f64655f64696666",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e646f63756d656e742e6d61726b646f776e",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
         "target": "ucm_capability:75692e64726f70646f776e",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e66696c652e74726565",
         "type": "contains_capability"
       },
       {
@@ -6127,6 +6714,11 @@
       {
         "source": "ucm_library:v1",
         "target": "ucm_capability:75692e737461747573626172",
+        "type": "contains_capability"
+      },
+      {
+        "source": "ucm_library:v1",
+        "target": "ucm_capability:75692e74656c656d657472792e63617264",
         "type": "contains_capability"
       },
       {

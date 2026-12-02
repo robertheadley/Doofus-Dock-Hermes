@@ -53,7 +53,7 @@ fn extension_component_seeds() -> Vec<A2uiComponentSeed> {
         A2uiComponentSeed {
             catalog_id: A2UI_DOOFUSDOCK_CATALOG_ID.into(),
             component_type: "SpectrumDisplay".into(),
-            ucm_id: "audio.analysis.windowed_fft".into(),
+            ucm_id: "ui.audio.spectrum".into(),
             role: Some("visualization".into()),
             description: "Real-time FFT magnitude spectrum bound by capability stream ID.".into(),
             accepts_children: false,
@@ -73,7 +73,7 @@ fn extension_component_seeds() -> Vec<A2uiComponentSeed> {
         A2uiComponentSeed {
             catalog_id: A2UI_DOOFUSDOCK_CATALOG_ID.into(),
             component_type: "TelemetryCard".into(),
-            ucm_id: "dashboard.metrics.feed".into(),
+            ucm_id: "ui.telemetry.card".into(),
             role: Some("dashboard".into()),
             description: "KPI telemetry readout card bound via @path or telemetry stream.".into(),
             accepts_children: true,
@@ -87,7 +87,7 @@ fn extension_component_seeds() -> Vec<A2uiComponentSeed> {
         A2uiComponentSeed {
             catalog_id: A2UI_DOOFUSDOCK_CATALOG_ID.into(),
             component_type: "PlaylistView".into(),
-            ucm_id: "audio.playlist.manager".into(),
+            ucm_id: "ui.audio.playlist".into(),
             role: Some("playlist".into()),
             description: "Ordered track list with selection and reorder triggers.".into(),
             accepts_children: false,
@@ -106,7 +106,7 @@ fn extension_component_seeds() -> Vec<A2uiComponentSeed> {
         A2uiComponentSeed {
             catalog_id: A2UI_DOOFUSDOCK_CATALOG_ID.into(),
             component_type: "ChatTranscript".into(),
-            ucm_id: "ui.docking.panel".into(),
+            ucm_id: "ui.agent.chat_transcript".into(),
             role: Some("agent_chat".into()),
             description: "Agent conversation transcript panel for Doofus harness workflows.".into(),
             accepts_children: true,
@@ -122,7 +122,7 @@ fn extension_component_seeds() -> Vec<A2uiComponentSeed> {
         A2uiComponentSeed {
             catalog_id: A2UI_DOOFUSDOCK_CATALOG_ID.into(),
             component_type: "MarkdownView".into(),
-            ucm_id: "document.text.buffer".into(),
+            ucm_id: "ui.document.markdown".into(),
             role: Some("document".into()),
             description: "Read-only structured Markdown viewer bound via @path.".into(),
             accepts_children: false,
@@ -138,7 +138,7 @@ fn extension_component_seeds() -> Vec<A2uiComponentSeed> {
         A2uiComponentSeed {
             catalog_id: A2UI_DOOFUSDOCK_CATALOG_ID.into(),
             component_type: "CodeDiffView".into(),
-            ucm_id: "document.text.buffer".into(),
+            ucm_id: "ui.document.code_diff".into(),
             role: Some("code_diff".into()),
             description: "Unified/side-by-side code diff inspector for agent edits.".into(),
             accepts_children: false,
@@ -157,7 +157,7 @@ fn extension_component_seeds() -> Vec<A2uiComponentSeed> {
         A2uiComponentSeed {
             catalog_id: A2UI_DOOFUSDOCK_CATALOG_ID.into(),
             component_type: "FileTree".into(),
-            ucm_id: "files.workspace.explorer".into(),
+            ucm_id: "ui.file.tree".into(),
             role: Some("explorer".into()),
             description: "Workspace directory & file tree selector.".into(),
             accepts_children: false,
@@ -190,7 +190,7 @@ fn extension_component_seeds() -> Vec<A2uiComponentSeed> {
         A2uiComponentSeed {
             catalog_id: A2UI_DOOFUSDOCK_CATALOG_ID.into(),
             component_type: "ToolStatusCard".into(),
-            ucm_id: "a2ui.surface.adapter".into(),
+            ucm_id: "ui.agent.tool_status".into(),
             role: Some("tool_status".into()),
             description: "Agent tool execution progress, status badge, and error diagnostics card."
                 .into(),

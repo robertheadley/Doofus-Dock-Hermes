@@ -1279,6 +1279,48 @@ fn register_builtin_ui_components(library: &mut CapabilityLibrary) -> Result<(),
             "a2ui_renderer::render_list_or_collection",
             vec!["ui.list.select".into()],
         ),
+        generic_a2ui_widget_component(
+            "ui.telemetry.card",
+            "Telemetry Card",
+            "group",
+            "a2ui_renderer::render_telemetry_card",
+            vec![],
+        ),
+        generic_a2ui_widget_component(
+            "ui.document.markdown",
+            "Markdown Document View",
+            "document",
+            "a2ui_renderer::render_markdown_view",
+            vec![],
+        ),
+        generic_a2ui_widget_component(
+            "ui.document.code_diff",
+            "Code Diff View",
+            "code",
+            "a2ui_renderer::render_code_diff_view",
+            vec![],
+        ),
+        generic_a2ui_widget_component(
+            "ui.agent.tool_status",
+            "Agent Tool Status Card",
+            "status",
+            "a2ui_renderer::render_tool_status_card",
+            vec![],
+        ),
+        generic_a2ui_widget_component(
+            "ui.file.tree",
+            "File Tree Selection View",
+            "listbox",
+            "a2ui_renderer::render_list_or_collection",
+            vec!["ui.file.tree.select".into()],
+        ),
+        generic_a2ui_widget_component(
+            "ui.agent.chat_transcript",
+            "Agent Chat Transcript",
+            "log",
+            "a2ui_renderer::render_chat_transcript",
+            vec![],
+        ),
         screenshot_ir_widget_component(
             "ui.audio.spectrum",
             "Audio Spectrum Analyzer",
@@ -1427,6 +1469,66 @@ fn builtin_widget_contract(spec: &CapabilitySpec) -> Option<WidgetContract> {
             ],
             Implemented,
         ),
+        "ui.telemetry.card" => (
+            vec!["TelemetryCard"],
+            {
+                let mut title = string_property("title", None);
+                title.required = true;
+                let mut value = string_property("value", None);
+                value.required = true;
+                vec![title, value, string_property("unit", None)]
+            },
+            Partial,
+        ),
+        "ui.document.markdown" => (
+            vec!["MarkdownView"],
+            {
+                let mut markdown = string_property("markdown", None);
+                markdown.required = true;
+                vec![markdown]
+            },
+            Partial,
+        ),
+        "ui.document.code_diff" => (
+            vec!["CodeDiffView"],
+            {
+                let mut file_path = string_property("file_path", None);
+                file_path.required = true;
+                let mut patch = string_property("patch", None);
+                patch.required = true;
+                vec![file_path, patch]
+            },
+            Partial,
+        ),
+        "ui.agent.tool_status" => (
+            vec!["ToolStatusCard"],
+            {
+                let mut tool_name = string_property("tool_name", None);
+                tool_name.required = true;
+                let mut status = string_property("status", None);
+                status.required = true;
+                vec![tool_name, status, string_property("summary", None)]
+            },
+            Partial,
+        ),
+        "ui.file.tree" => (
+            vec!["FileTree"],
+            {
+                let mut nodes = array_property("nodes", 0, 4096);
+                nodes.required = true;
+                vec![nodes, string_property("selected_path", None)]
+            },
+            Partial,
+        ),
+        "ui.agent.chat_transcript" => (
+            vec!["ChatTranscript"],
+            {
+                let mut messages = array_property("messages", 0, 4096);
+                messages.required = true;
+                vec![messages]
+            },
+            Partial,
+        ),
         "ui.docking.container" => (
             vec!["Tabs", "DockingContainer"],
             vec![
@@ -1566,11 +1668,18 @@ fn builtin_widget_contract(spec: &CapabilitySpec) -> Option<WidgetContract> {
             Partial,
         ),
         "ui.audio.spectrum" => (
-            vec!["SpectrumAnalyzer"],
+            vec!["SpectrumAnalyzer", "SpectrumDisplay"],
             vec![
                 integer_property("bands", 1, 128),
                 enum_property("falloff_speed", &["slow", "medium", "fast"], Some("medium")),
                 string_property("bar_cap_color", None),
+                {
+                    let mut property = string_property("stream_id", None);
+                    property.required = true;
+                    property
+                },
+                unbounded_number_property("db_min"),
+                unbounded_number_property("db_max"),
             ],
             Partial,
         ),
@@ -1583,11 +1692,17 @@ fn builtin_widget_contract(spec: &CapabilitySpec) -> Option<WidgetContract> {
             Partial,
         ),
         "ui.audio.playlist" => (
-            vec!["PlaylistTable"],
+            vec!["PlaylistTable", "PlaylistView"],
             vec![
                 array_property("columns", 1, 128),
                 array_property("initial_rows", 0, 100_000),
+                {
+                    let mut property = array_property("items", 0, 100_000);
+                    property.required = true;
+                    property
+                },
                 integer_property("selected_index", 0, 100_000),
+                integer_property("active_index", 0, 100_000),
                 string_property("total_items_label", None),
                 string_property("footer_status", None),
             ],
@@ -1671,7 +1786,15 @@ fn builtin_widget_contract(spec: &CapabilitySpec) -> Option<WidgetContract> {
                 .clone()
                 .unwrap_or_else(|| implementation.provider.clone()),
             maturity: maturity.clone(),
-            limitations: Vec::new(),
+            limitations: match spec.id.as_str() {
+                "ui.file.tree" => vec![
+                    "The current A2UI renderer displays a flat selectable list; hierarchical expansion and the legacy `open` event are not implemented.".into(),
+                ],
+                "ui.agent.chat_transcript" => vec![
+                    "The current A2UI renderer displays message role and content as plain text; rich formatting and the legacy `copy_message` event are not implemented.".into(),
+                ],
+                _ => Vec::new(),
+            },
         })
         .collect();
 
@@ -1731,6 +1854,19 @@ fn number_property(name: &str, default: f64, minimum: f64, maximum: f64) -> Widg
             maximum: Some(maximum),
             ..Default::default()
         },
+        description: String::new(),
+    }
+}
+
+fn unbounded_number_property(name: &str) -> WidgetPropertySpec {
+    WidgetPropertySpec {
+        name: name.into(),
+        value_type: doofus_ucm::WidgetValueType::Number,
+        required: false,
+        bindable: true,
+        default: None,
+        allowed_values: Vec::new(),
+        constraints: Default::default(),
         description: String::new(),
     }
 }
@@ -1984,6 +2120,12 @@ mod tests {
             "ui.text",
             "ui.column",
             "ui.list",
+            "ui.telemetry.card",
+            "ui.document.markdown",
+            "ui.document.code_diff",
+            "ui.agent.tool_status",
+            "ui.file.tree",
+            "ui.agent.chat_transcript",
             "ui.docking.container",
             "ui.docking.tab",
             "ui.docking.panel",
@@ -2048,6 +2190,30 @@ mod tests {
                     .starts_with("app_host::ir_renderer::")
             );
         }
+        let playlist = lib
+            .get("ui.audio.playlist")
+            .unwrap()
+            .widget_contract()
+            .unwrap()
+            .unwrap();
+        assert!(playlist.aliases.contains(&"PlaylistView".to_owned()));
+        assert!(playlist.properties["items"].required);
+        assert_eq!(
+            playlist.properties["active_index"].value_type,
+            doofus_ucm::WidgetValueType::Integer
+        );
+        let spectrum = lib
+            .get("ui.audio.spectrum")
+            .unwrap()
+            .widget_contract()
+            .unwrap()
+            .unwrap();
+        assert!(spectrum.aliases.contains(&"SpectrumDisplay".to_owned()));
+        assert!(spectrum.properties["stream_id"].required);
+        assert_eq!(
+            spectrum.properties["db_min"].value_type,
+            doofus_ucm::WidgetValueType::Number
+        );
         let tab = lib
             .get("ui.docking.tab")
             .unwrap()

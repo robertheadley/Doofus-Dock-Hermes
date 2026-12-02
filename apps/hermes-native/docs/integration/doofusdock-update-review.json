@@ -359,7 +359,7 @@
   },
   "update_available": true,
   "upstream": {
-    "available_revision": "d49db91d6ee1728224f052ba56adecaa9e5bfae3",
+    "available_revision": "b4c2b5bc01f13ededfda10ce62f7fde2d74f92be",
     "repository": "https://github.com/robertheadley/doofusdock.git"
   },
   "vendor": {

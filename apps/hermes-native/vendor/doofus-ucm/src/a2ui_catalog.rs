@@ -799,14 +799,85 @@ pub fn export_a2ui_catalog(
             );
         }
         catalog_set.insert(extra.catalog_id.clone());
-        let mut properties = BTreeMap::new();
-        for p in &extra.properties {
-            properties.insert(p.name.clone(), p.clone());
-        }
-        let key = component_key(&extra.catalog_id, &extra.component_type);
-        let accessibility_role = library
+        let fallback_accessibility_role = library
             .get(&extra.ucm_id)
             .and_then(|spec| spec.contracts.accessibility.role.clone());
+        let canonical = library
+            .get(&extra.ucm_id)
+            .map(|spec| {
+                Ok::<_, String>((spec, spec.widget_contract()?, props_map_from_spec(spec)?))
+            })
+            .transpose()?;
+        let projected = canonical.and_then(|(spec, contract, properties)| {
+            contract
+                .filter(|contract| contract.aliases.contains(&extra.component_type))
+                .map(|contract| (spec, contract, properties))
+        });
+        let (properties, events, accessibility_role) = if let Some((spec, contract, canonical)) =
+            projected
+        {
+            let missing: Vec<_> = extra
+                .properties
+                .iter()
+                .filter(|property| !canonical.contains_key(&property.name))
+                .map(|property| property.name.as_str())
+                .collect();
+            let mut events = extra.events.clone();
+            let canonical_events: Vec<_> = contract
+                .events
+                .iter()
+                .map(|event| event.id.clone())
+                .collect();
+            for event in &canonical_events {
+                if !events.contains(event) {
+                    events.push(event.clone());
+                }
+            }
+            if extra.events != canonical_events {
+                projection_diagnostics.push(format!(
+                    "A2UI `{}` retains protocol event aliases {:?} alongside canonical UCM event IDs for `{}`: {:?}.",
+                    extra.component_type, extra.events, spec.id, canonical_events
+                ));
+            }
+            for limitation in contract
+                .renderers
+                .iter()
+                .flat_map(|renderer| &renderer.limitations)
+            {
+                projection_diagnostics.push(format!(
+                    "A2UI `{}` uses canonical widget `{}` with renderer limitation: {}",
+                    extra.component_type, spec.id, limitation
+                ));
+            }
+            if missing.is_empty() {
+                (canonical, events, contract.accessibility.role.clone())
+            } else {
+                projection_diagnostics.push(format!(
+                    "A2UI `{}` retains its protocol property schema because {:?} are not declared by canonical UCM widget `{}`.",
+                    extra.component_type, missing, spec.id
+                ));
+                let properties = extra
+                    .properties
+                    .iter()
+                    .cloned()
+                    .map(|property| (property.name.clone(), property))
+                    .collect();
+                (properties, events, contract.accessibility.role.clone())
+            }
+        } else {
+            let properties = extra
+                .properties
+                .iter()
+                .cloned()
+                .map(|property| (property.name.clone(), property))
+                .collect();
+            (
+                properties,
+                extra.events.clone(),
+                fallback_accessibility_role,
+            )
+        };
+        let key = component_key(&extra.catalog_id, &extra.component_type);
         components.insert(
             key,
             A2uiComponentDef {
@@ -817,7 +888,7 @@ pub fn export_a2ui_catalog(
                 description: extra.description.clone(),
                 accepts_children: extra.accepts_children,
                 properties,
-                events: extra.events.clone(),
+                events,
                 accessibility_role,
             },
         );
