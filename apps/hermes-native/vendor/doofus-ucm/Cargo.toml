@@ -8,7 +8,7 @@ description = "Universal Capability Map, generalized evidence ledger, and proven
 repository = "https://github.com/robertheadley/doofusdock"
 
 [package.metadata.doofusdock-vendor]
-source_revision = "498d80393a7242e17d943d90ea9913bed3edbef9"
+source_revision = "41e80b697a9af416cdc731567a6d676e7ae8adeb"
 local_changes = "None"
 
 [dependencies]

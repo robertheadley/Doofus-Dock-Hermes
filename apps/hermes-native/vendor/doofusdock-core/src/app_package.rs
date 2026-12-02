@@ -8,7 +8,7 @@ use crate::{
 };
 use doofus_ucm::sha256_hex;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Component, Path};
@@ -21,6 +21,12 @@ pub const APPLICATION_PACKAGE_SCHEMA_VERSION: u32 = 1;
 pub const NUMERIC_CONTROL_MAPPINGS_PATH: &str = "compilation/numeric-control-mappings.json";
 pub const DATA_FLOW_BUFFER_POLICIES_PATH: &str = "compilation/data-flow-buffer-policies.json";
 pub const DATA_FLOW_PORT_CONTRACTS_PATH: &str = "compilation/data-flow-port-contracts.json";
+pub const DATA_FLOW_PORT_SIGNAL_CONTRACTS_PATH: &str =
+    "compilation/data-flow-port-signal-contracts.json";
+pub const DATA_FLOW_NUMERIC_ADAPTERS_PATH: &str = "compilation/data-flow-numeric-adapters.json";
+pub const DATA_FLOW_UNIT_CONVERSIONS_PATH: &str = "compilation/data-flow-unit-conversions.json";
+pub const DATA_FLOW_FLOAT_SERIES_ADAPTERS_PATH: &str =
+    "compilation/data-flow-float-series-adapters.json";
 pub const COMMAND_EXECUTION_POLICIES_PATH: &str = "compilation/command-execution-policies.json";
 pub const NUMERIC_AUTOMATION_LANES_PATH: &str = "compilation/numeric-automation-lanes.json";
 const NUMERIC_AUTOMATION_LANES_GENERATION_PREFIX: &str = "compilation/numeric-automation-lanes-";
@@ -71,6 +77,30 @@ pub struct ApplicationRuntimeSidecars {
     pub data_flow_port_contracts: Vec<crate::DataFlowPortContract>,
     #[serde(default)]
     pub command_execution_policies: Vec<crate::CommandExecutionPolicySpec>,
+}
+
+/// Additive data-flow contracts that are returned separately from legacy runtime sidecars.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ApplicationDataFlowAdapterContracts {
+    pub runtime_sidecars: ApplicationRuntimeSidecars,
+    pub signal_contracts: Vec<crate::DataFlowPortSignalContract>,
+    pub numeric_adapters: Vec<crate::DataFlowNumericAdapterSpec>,
+}
+
+/// Optional data-flow contract inputs for package writing.
+pub struct DataFlowAdapterPackageOptions<'a> {
+    pub runtime_sidecars: &'a ApplicationRuntimeSidecars,
+    pub signal_contracts: &'a [crate::DataFlowPortSignalContract],
+    pub numeric_adapters: &'a [crate::DataFlowNumericAdapterSpec],
+}
+
+/// Combined optional data-flow adapter inputs for one package write.
+pub struct DataFlowAllAdaptersPackageOptions<'a> {
+    pub runtime_sidecars: &'a ApplicationRuntimeSidecars,
+    pub signal_contracts: &'a [crate::DataFlowPortSignalContract],
+    pub numeric_adapters: &'a [crate::DataFlowNumericAdapterSpec],
+    pub unit_conversions: &'a [crate::DataFlowUnitConversionSpec],
+    pub series_adapters: &'a [crate::DataFlowFloatSeriesAdapterSpec],
 }
 
 /// Authoritative manifest for a compiled DoofusDock application package directory (`P15-01`).
@@ -331,6 +361,217 @@ pub fn write_application_package_dir_with_runtime_sidecars(
         atomic_write_file(&dir.join("app-manifest.json"), &manifest_bytes)?;
         *manifest = next_manifest;
     }
+    Ok(())
+}
+
+/// Write runtime sidecars plus an optional versioned signal-family sidecar.
+/// Existing `ApplicationRuntimeSidecars` and port-contract APIs remain unchanged.
+pub fn write_application_package_dir_with_signal_contracts(
+    dir: &Path,
+    manifest: &mut ApplicationPackageManifest,
+    app_ir: &ApplicationIr,
+    urne: &UrneProjection,
+    snapshot: Option<&AppStateSnapshot>,
+    sidecars: &ApplicationRuntimeSidecars,
+    signal_contracts: &[crate::DataFlowPortSignalContract],
+) -> Result<(), String> {
+    crate::validate_data_flow_port_signal_contracts(
+        app_ir,
+        &sidecars.data_flow_port_contracts,
+        signal_contracts,
+    )?;
+    write_application_package_dir_with_runtime_sidecars(
+        dir, manifest, app_ir, urne, snapshot, sidecars,
+    )?;
+    if signal_contracts.is_empty() {
+        return Ok(());
+    }
+    let envelope = crate::data_flow_contracts::DataFlowPortSignalContractsFile {
+        schema_version: crate::DATA_FLOW_PORT_SIGNAL_CONTRACTS_SCHEMA_VERSION,
+        contracts: signal_contracts.to_vec(),
+    };
+    let bytes = serde_json::to_vec_pretty(&envelope)
+        .map_err(|error| format!("Failed serializing data-flow signal contracts: {error}"))?;
+    atomic_write_file(&dir.join(DATA_FLOW_PORT_SIGNAL_CONTRACTS_PATH), &bytes)?;
+    let mut next_manifest = manifest.clone();
+    next_manifest.file_digests.insert(
+        DATA_FLOW_PORT_SIGNAL_CONTRACTS_PATH.into(),
+        sha256_hex(&bytes),
+    );
+    let manifest_bytes = serde_json::to_vec_pretty(&next_manifest)
+        .map_err(|error| format!("Failed serializing application manifest: {error}"))?;
+    atomic_write_file(&dir.join("app-manifest.json"), &manifest_bytes)?;
+    *manifest = next_manifest;
+    Ok(())
+}
+
+/// Write runtime sidecars, signal declarations, and explicit numeric edge adapters.
+pub fn write_application_package_dir_with_data_flow_adapters(
+    dir: &Path,
+    manifest: &mut ApplicationPackageManifest,
+    app_ir: &ApplicationIr,
+    urne: &UrneProjection,
+    snapshot: Option<&AppStateSnapshot>,
+    options: &DataFlowAdapterPackageOptions<'_>,
+) -> Result<(), String> {
+    crate::validate_data_flow_numeric_adapters(
+        app_ir,
+        &options.runtime_sidecars.data_flow_port_contracts,
+        options.numeric_adapters,
+    )?;
+    write_application_package_dir_with_signal_contracts(
+        dir,
+        manifest,
+        app_ir,
+        urne,
+        snapshot,
+        options.runtime_sidecars,
+        options.signal_contracts,
+    )?;
+    if options.numeric_adapters.is_empty() {
+        return Ok(());
+    }
+    let envelope = crate::data_flow_contracts::DataFlowNumericAdaptersFile {
+        schema_version: crate::DATA_FLOW_NUMERIC_ADAPTERS_SCHEMA_VERSION,
+        adapters: options.numeric_adapters.to_vec(),
+    };
+    let bytes = serde_json::to_vec_pretty(&envelope)
+        .map_err(|error| format!("Failed serializing data-flow numeric adapters: {error}"))?;
+    atomic_write_file(&dir.join(DATA_FLOW_NUMERIC_ADAPTERS_PATH), &bytes)?;
+    let mut next_manifest = manifest.clone();
+    next_manifest
+        .file_digests
+        .insert(DATA_FLOW_NUMERIC_ADAPTERS_PATH.into(), sha256_hex(&bytes));
+    let manifest_bytes = serde_json::to_vec_pretty(&next_manifest)
+        .map_err(|error| format!("Failed serializing application manifest: {error}"))?;
+    atomic_write_file(&dir.join("app-manifest.json"), &manifest_bytes)?;
+    *manifest = next_manifest;
+    Ok(())
+}
+
+/// Write explicit physical data-flow unit conversions as a separate digest-sealed sidecar.
+/// Existing package and adapter APIs remain source-compatible.
+pub fn write_application_package_dir_with_data_flow_unit_conversions(
+    dir: &Path,
+    manifest: &mut ApplicationPackageManifest,
+    app_ir: &ApplicationIr,
+    urne: &UrneProjection,
+    snapshot: Option<&AppStateSnapshot>,
+    options: &DataFlowAdapterPackageOptions<'_>,
+    conversions: &[crate::DataFlowUnitConversionSpec],
+) -> Result<(), String> {
+    let all_options = DataFlowAllAdaptersPackageOptions {
+        runtime_sidecars: options.runtime_sidecars,
+        signal_contracts: options.signal_contracts,
+        numeric_adapters: options.numeric_adapters,
+        unit_conversions: conversions,
+        series_adapters: &[],
+    };
+    write_application_package_dir_with_data_flow_all_adapters(
+        dir,
+        manifest,
+        app_ir,
+        urne,
+        snapshot,
+        &all_options,
+    )
+}
+
+/// Persist explicit FloatSeries range adapters in their own digest-sealed sidecar.
+pub fn write_application_package_dir_with_data_flow_series_adapters(
+    dir: &Path,
+    manifest: &mut ApplicationPackageManifest,
+    app_ir: &ApplicationIr,
+    urne: &UrneProjection,
+    snapshot: Option<&AppStateSnapshot>,
+    options: &DataFlowAdapterPackageOptions<'_>,
+    series_adapters: &[crate::DataFlowFloatSeriesAdapterSpec],
+) -> Result<(), String> {
+    let all_options = DataFlowAllAdaptersPackageOptions {
+        runtime_sidecars: options.runtime_sidecars,
+        signal_contracts: options.signal_contracts,
+        numeric_adapters: options.numeric_adapters,
+        unit_conversions: &[],
+        series_adapters,
+    };
+    write_application_package_dir_with_data_flow_all_adapters(
+        dir,
+        manifest,
+        app_ir,
+        urne,
+        snapshot,
+        &all_options,
+    )
+}
+
+/// Write scalar, physical-unit, and FloatSeries adapters together so one package operation keeps
+/// all supplied data-flow contracts in the manifest digest map.
+pub fn write_application_package_dir_with_data_flow_all_adapters(
+    dir: &Path,
+    manifest: &mut ApplicationPackageManifest,
+    app_ir: &ApplicationIr,
+    urne: &UrneProjection,
+    snapshot: Option<&AppStateSnapshot>,
+    options: &DataFlowAllAdaptersPackageOptions<'_>,
+) -> Result<(), String> {
+    crate::validate_data_flow_unit_conversions(
+        app_ir,
+        &options.runtime_sidecars.data_flow_port_contracts,
+        options.unit_conversions,
+    )?;
+    crate::validate_data_flow_float_series_adapters(
+        app_ir,
+        &options.runtime_sidecars.data_flow_port_contracts,
+        options.series_adapters,
+    )?;
+    validate_data_flow_adapter_kind_collisions(
+        options.numeric_adapters,
+        options.unit_conversions,
+        options.series_adapters,
+    )?;
+    let base_options = DataFlowAdapterPackageOptions {
+        runtime_sidecars: options.runtime_sidecars,
+        signal_contracts: options.signal_contracts,
+        numeric_adapters: options.numeric_adapters,
+    };
+    write_application_package_dir_with_data_flow_adapters(
+        dir,
+        manifest,
+        app_ir,
+        urne,
+        snapshot,
+        &base_options,
+    )?;
+    let mut next_manifest = manifest.clone();
+    if !options.unit_conversions.is_empty() {
+        let envelope = crate::data_flow_contracts::DataFlowUnitConversionsFile {
+            schema_version: crate::DATA_FLOW_UNIT_CONVERSIONS_SCHEMA_VERSION,
+            conversions: options.unit_conversions.to_vec(),
+        };
+        let bytes = serde_json::to_vec_pretty(&envelope)
+            .map_err(|error| format!("Failed serializing data-flow unit conversions: {error}"))?;
+        atomic_write_file(&dir.join(DATA_FLOW_UNIT_CONVERSIONS_PATH), &bytes)?;
+        next_manifest
+            .file_digests
+            .insert(DATA_FLOW_UNIT_CONVERSIONS_PATH.into(), sha256_hex(&bytes));
+    }
+    if !options.series_adapters.is_empty() {
+        let envelope = crate::data_flow_contracts::DataFlowFloatSeriesAdaptersFile {
+            schema_version: crate::DATA_FLOW_FLOAT_SERIES_ADAPTERS_SCHEMA_VERSION,
+            adapters: options.series_adapters.to_vec(),
+        };
+        let bytes = serde_json::to_vec_pretty(&envelope)
+            .map_err(|error| format!("Failed serializing FloatSeries adapters: {error}"))?;
+        atomic_write_file(&dir.join(DATA_FLOW_FLOAT_SERIES_ADAPTERS_PATH), &bytes)?;
+        next_manifest.file_digests.insert(
+            DATA_FLOW_FLOAT_SERIES_ADAPTERS_PATH.into(),
+            sha256_hex(&bytes),
+        );
+    }
+    let manifest_bytes = serde_json::to_vec_pretty(&next_manifest)
+        .map_err(|error| format!("Failed serializing application manifest: {error}"))?;
+    atomic_write_file(&dir.join("app-manifest.json"), &manifest_bytes)?;
+    *manifest = next_manifest;
     Ok(())
 }
 
@@ -707,6 +948,19 @@ pub fn load_application_package_with_runtime_sidecars(
     } else {
         Vec::new()
     };
+    let _signal_contracts =
+        load_data_flow_port_signal_contracts(dir, &manifest, &app_ir, &data_flow_port_contracts)?;
+    let numeric_adapters =
+        load_data_flow_numeric_adapters(dir, &manifest, &app_ir, &data_flow_port_contracts)?;
+    let unit_conversions =
+        load_data_flow_unit_conversions(dir, &manifest, &app_ir, &data_flow_port_contracts)?;
+    let series_adapters =
+        load_data_flow_float_series_adapters(dir, &manifest, &app_ir, &data_flow_port_contracts)?;
+    validate_data_flow_adapter_kind_collisions(
+        &numeric_adapters,
+        &unit_conversions,
+        &series_adapters,
+    )?;
     Ok((
         manifest,
         app_ir,
@@ -717,6 +971,245 @@ pub fn load_application_package_with_runtime_sidecars(
             command_execution_policies,
         },
     ))
+}
+
+/// Load a package and return its validated optional runtime and signal-family sidecars.
+pub fn load_application_package_with_signal_contracts(
+    dir: &Path,
+) -> Result<
+    (
+        ApplicationPackageManifest,
+        ApplicationIr,
+        ApplicationRuntimeSidecars,
+        Vec<crate::DataFlowPortSignalContract>,
+    ),
+    String,
+> {
+    let (manifest, app_ir, sidecars) = load_application_package_with_runtime_sidecars(dir)?;
+    let signal_contracts = load_data_flow_port_signal_contracts(
+        dir,
+        &manifest,
+        &app_ir,
+        &sidecars.data_flow_port_contracts,
+    )?;
+    Ok((manifest, app_ir, sidecars, signal_contracts))
+}
+
+fn load_data_flow_port_signal_contracts(
+    dir: &Path,
+    manifest: &ApplicationPackageManifest,
+    app_ir: &ApplicationIr,
+    port_contracts: &[crate::DataFlowPortContract],
+) -> Result<Vec<crate::DataFlowPortSignalContract>, String> {
+    if !manifest
+        .file_digests
+        .contains_key(DATA_FLOW_PORT_SIGNAL_CONTRACTS_PATH)
+    {
+        return Ok(Vec::new());
+    }
+    let path = dir.join(DATA_FLOW_PORT_SIGNAL_CONTRACTS_PATH);
+    let raw = fs::read_to_string(&path)
+        .map_err(|error| format!("Failed reading data-flow signal contracts: {error}"))?;
+    let envelope: crate::data_flow_contracts::DataFlowPortSignalContractsFile =
+        serde_json::from_str(&raw)
+            .map_err(|error| format!("Invalid data-flow signal contracts JSON: {error}"))?;
+    if envelope.schema_version != crate::DATA_FLOW_PORT_SIGNAL_CONTRACTS_SCHEMA_VERSION {
+        return Err(format!(
+            "Unsupported data-flow signal contracts schema_version {}; expected {}.",
+            envelope.schema_version,
+            crate::DATA_FLOW_PORT_SIGNAL_CONTRACTS_SCHEMA_VERSION
+        ));
+    }
+    crate::validate_data_flow_port_signal_contracts(app_ir, port_contracts, &envelope.contracts)?;
+    Ok(envelope.contracts)
+}
+
+/// Load a package and return validated signal and numeric-adapter contracts.
+pub fn load_application_package_with_data_flow_adapters(
+    dir: &Path,
+) -> Result<
+    (
+        ApplicationPackageManifest,
+        ApplicationIr,
+        ApplicationDataFlowAdapterContracts,
+    ),
+    String,
+> {
+    let (manifest, app_ir, sidecars, signal_contracts) =
+        load_application_package_with_signal_contracts(dir)?;
+    let adapters = load_data_flow_numeric_adapters(
+        dir,
+        &manifest,
+        &app_ir,
+        &sidecars.data_flow_port_contracts,
+    )?;
+    Ok((
+        manifest,
+        app_ir,
+        ApplicationDataFlowAdapterContracts {
+            runtime_sidecars: sidecars,
+            signal_contracts,
+            numeric_adapters: adapters,
+        },
+    ))
+}
+
+/// Load and validate an optional physical unit conversion sidecar.
+pub fn load_application_package_with_data_flow_unit_conversions(
+    dir: &Path,
+) -> Result<
+    (
+        ApplicationPackageManifest,
+        ApplicationIr,
+        ApplicationRuntimeSidecars,
+        Vec<crate::DataFlowUnitConversionSpec>,
+    ),
+    String,
+> {
+    let (manifest, app_ir, sidecars) = load_application_package_with_runtime_sidecars(dir)?;
+    let conversions = load_data_flow_unit_conversions(
+        dir,
+        &manifest,
+        &app_ir,
+        &sidecars.data_flow_port_contracts,
+    )?;
+    Ok((manifest, app_ir, sidecars, conversions))
+}
+
+/// Load and validate the optional FloatSeries adapter sidecar alongside existing contracts.
+pub fn load_application_package_with_data_flow_series_adapters(
+    dir: &Path,
+) -> Result<
+    (
+        ApplicationPackageManifest,
+        ApplicationIr,
+        ApplicationDataFlowAdapterContracts,
+        Vec<crate::DataFlowFloatSeriesAdapterSpec>,
+    ),
+    String,
+> {
+    let (manifest, app_ir, contracts) = load_application_package_with_data_flow_adapters(dir)?;
+    let series_adapters = load_data_flow_float_series_adapters(
+        dir,
+        &manifest,
+        &app_ir,
+        &contracts.runtime_sidecars.data_flow_port_contracts,
+    )?;
+    Ok((manifest, app_ir, contracts, series_adapters))
+}
+
+fn load_data_flow_unit_conversions(
+    dir: &Path,
+    manifest: &ApplicationPackageManifest,
+    app_ir: &ApplicationIr,
+    port_contracts: &[crate::DataFlowPortContract],
+) -> Result<Vec<crate::DataFlowUnitConversionSpec>, String> {
+    if !manifest
+        .file_digests
+        .contains_key(DATA_FLOW_UNIT_CONVERSIONS_PATH)
+    {
+        return Ok(Vec::new());
+    }
+    let raw = fs::read_to_string(dir.join(DATA_FLOW_UNIT_CONVERSIONS_PATH))
+        .map_err(|error| format!("Failed reading data-flow unit conversions: {error}"))?;
+    let envelope: crate::data_flow_contracts::DataFlowUnitConversionsFile =
+        serde_json::from_str(&raw)
+            .map_err(|error| format!("Invalid data-flow unit conversions JSON: {error}"))?;
+    if envelope.schema_version != crate::DATA_FLOW_UNIT_CONVERSIONS_SCHEMA_VERSION {
+        return Err(format!(
+            "Unsupported data-flow unit conversions schema_version {}; expected {}.",
+            envelope.schema_version,
+            crate::DATA_FLOW_UNIT_CONVERSIONS_SCHEMA_VERSION
+        ));
+    }
+    crate::validate_data_flow_unit_conversions(app_ir, port_contracts, &envelope.conversions)?;
+    Ok(envelope.conversions)
+}
+
+fn validate_data_flow_adapter_kind_collisions(
+    numeric_adapters: &[crate::DataFlowNumericAdapterSpec],
+    unit_conversions: &[crate::DataFlowUnitConversionSpec],
+    series_adapters: &[crate::DataFlowFloatSeriesAdapterSpec],
+) -> Result<(), String> {
+    let mut edge_ids = BTreeSet::new();
+    for edge_id in numeric_adapters
+        .iter()
+        .map(|adapter| adapter.edge_id.as_str())
+        .chain(
+            unit_conversions
+                .iter()
+                .map(|adapter| adapter.edge_id.as_str()),
+        )
+        .chain(
+            series_adapters
+                .iter()
+                .map(|adapter| adapter.edge_id.as_str()),
+        )
+    {
+        if !edge_ids.insert(edge_id) {
+            return Err(format!(
+                "Data-flow edge '{edge_id}' cannot have multiple adapter kinds."
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn load_data_flow_float_series_adapters(
+    dir: &Path,
+    manifest: &ApplicationPackageManifest,
+    app_ir: &ApplicationIr,
+    port_contracts: &[crate::DataFlowPortContract],
+) -> Result<Vec<crate::DataFlowFloatSeriesAdapterSpec>, String> {
+    if !manifest
+        .file_digests
+        .contains_key(DATA_FLOW_FLOAT_SERIES_ADAPTERS_PATH)
+    {
+        return Ok(Vec::new());
+    }
+    let raw = fs::read_to_string(dir.join(DATA_FLOW_FLOAT_SERIES_ADAPTERS_PATH))
+        .map_err(|error| format!("Failed reading FloatSeries adapters: {error}"))?;
+    let envelope: crate::data_flow_contracts::DataFlowFloatSeriesAdaptersFile =
+        serde_json::from_str(&raw)
+            .map_err(|error| format!("Invalid FloatSeries adapters JSON: {error}"))?;
+    if envelope.schema_version != crate::DATA_FLOW_FLOAT_SERIES_ADAPTERS_SCHEMA_VERSION {
+        return Err(format!(
+            "Unsupported FloatSeries adapters schema_version {}; expected {}.",
+            envelope.schema_version,
+            crate::DATA_FLOW_FLOAT_SERIES_ADAPTERS_SCHEMA_VERSION
+        ));
+    }
+    crate::validate_data_flow_float_series_adapters(app_ir, port_contracts, &envelope.adapters)?;
+    Ok(envelope.adapters)
+}
+
+fn load_data_flow_numeric_adapters(
+    dir: &Path,
+    manifest: &ApplicationPackageManifest,
+    app_ir: &ApplicationIr,
+    port_contracts: &[crate::DataFlowPortContract],
+) -> Result<Vec<crate::DataFlowNumericAdapterSpec>, String> {
+    if !manifest
+        .file_digests
+        .contains_key(DATA_FLOW_NUMERIC_ADAPTERS_PATH)
+    {
+        return Ok(Vec::new());
+    }
+    let path = dir.join(DATA_FLOW_NUMERIC_ADAPTERS_PATH);
+    let raw = fs::read_to_string(&path)
+        .map_err(|error| format!("Failed reading data-flow numeric adapters: {error}"))?;
+    let envelope: crate::data_flow_contracts::DataFlowNumericAdaptersFile =
+        serde_json::from_str(&raw)
+            .map_err(|error| format!("Invalid data-flow numeric adapters JSON: {error}"))?;
+    if envelope.schema_version != crate::DATA_FLOW_NUMERIC_ADAPTERS_SCHEMA_VERSION {
+        return Err(format!(
+            "Unsupported data-flow numeric adapters schema_version {}; expected {}.",
+            envelope.schema_version,
+            crate::DATA_FLOW_NUMERIC_ADAPTERS_SCHEMA_VERSION
+        ));
+    }
+    crate::validate_data_flow_numeric_adapters(app_ir, port_contracts, &envelope.adapters)?;
+    Ok(envelope.adapters)
 }
 
 /// Load, digest-verify, and structurally validate an application package directory (`P15-01`, `P17-16`).
@@ -927,14 +1420,16 @@ mod tests {
         ApplicationDataFlowStreams, ApplicationRuntimeCore, ApplicationRuntimeSidecars,
         ApplicationStateFieldUpdate, ApplicationStateHistory, CommandExecutionDomain,
         CommandExecutionPolicySpec, CommandSpec, ControlBindingSpec, DataFlowBufferPolicy,
-        DataFlowEdgeSpec, DataFlowNodeKind, DataFlowNodeSpec, DataFlowOverflowPolicy,
-        DataFlowPortContract, DataFlowPortDirection, DataFlowPushError, DataFlowPushOutcome,
+        DataFlowEdgeSpec, DataFlowFloatSeriesAdapterSpec, DataFlowNodeKind, DataFlowNodeSpec,
+        DataFlowNumericAdapterSpec, DataFlowOverflowPolicy, DataFlowPortContract,
+        DataFlowPortDirection, DataFlowPortSignalContract, DataFlowPushError, DataFlowPushOutcome,
+        DataFlowSignalKind, DataFlowUnitConversion, DataFlowUnitConversionSpec,
         ErrorRecoveryPolicy, EventSpec, LayoutIr, LayoutNodeSpec, LayoutSlotKind,
         NumericAutomationKeyframe, NumericControlGestureSession, NumericControlMappingSpec,
         NumericMappingCurve, NumericValueMappingSpec, PermissionManifestEntry, PermissionPolicy,
         ResponsivePolicy, RuntimeError, StateFieldSpec, StateMachineSpec, StateTransitionSpec,
         StateValue, StateValueType, StreamClock, TimestampedStreamValue,
-        validate_data_flow_port_contracts,
+        validate_data_flow_port_contracts, validate_data_flow_port_signal_contracts,
     };
     use doofus_ucm::{
         ApplicationDomain, CapabilityResolutionPlan, SemanticApplicationSpec, SemanticUnit,
@@ -1535,6 +2030,26 @@ mod tests {
             .find(|command| command.id == "cmd.record")
             .unwrap()
             .async_execution = true;
+        ir.data_flow_edges.push(DataFlowEdgeSpec {
+            id: "gain-remap".into(),
+            from_node: "src".into(),
+            from_port: "gain".into(),
+            to_node: "eq".into(),
+            to_port: "gain".into(),
+            value_type: StateValueType::Float,
+            unit: SemanticUnit::Decibel,
+            target_unit: None,
+        });
+        ir.data_flow_edges.push(DataFlowEdgeSpec {
+            id: "duration-convert".into(),
+            from_node: "src".into(),
+            from_port: "duration".into(),
+            to_node: "eq".into(),
+            to_port: "duration".into(),
+            value_type: StateValueType::Float,
+            unit: SemanticUnit::Seconds,
+            target_unit: Some(SemanticUnit::Milliseconds),
+        });
         let urne = project_application_ir_to_urne(&ir).unwrap();
         let dir = std::env::temp_dir().join(format!(
             "doofusdock_runtime_sidecar_pkg_test_{}",
@@ -1578,6 +2093,34 @@ mod tests {
                     value_type: StateValueType::FloatSeries,
                     unit: SemanticUnit::None,
                 },
+                DataFlowPortContract {
+                    node_id: "src".into(),
+                    port_id: "gain".into(),
+                    direction: DataFlowPortDirection::Output,
+                    value_type: StateValueType::Float,
+                    unit: SemanticUnit::Decibel,
+                },
+                DataFlowPortContract {
+                    node_id: "eq".into(),
+                    port_id: "gain".into(),
+                    direction: DataFlowPortDirection::Input,
+                    value_type: StateValueType::Float,
+                    unit: SemanticUnit::Decibel,
+                },
+                DataFlowPortContract {
+                    node_id: "src".into(),
+                    port_id: "duration".into(),
+                    direction: DataFlowPortDirection::Output,
+                    value_type: StateValueType::Float,
+                    unit: SemanticUnit::Seconds,
+                },
+                DataFlowPortContract {
+                    node_id: "eq".into(),
+                    port_id: "duration".into(),
+                    direction: DataFlowPortDirection::Input,
+                    value_type: StateValueType::Float,
+                    unit: SemanticUnit::Milliseconds,
+                },
             ],
             command_execution_policies: vec![
                 CommandExecutionPolicySpec {
@@ -1590,13 +2133,68 @@ mod tests {
                 },
             ],
         };
-        write_application_package_dir_with_runtime_sidecars(
+        let signal_contracts = vec![
+            DataFlowPortSignalContract {
+                node_id: "src".into(),
+                port_id: "pcm".into(),
+                direction: DataFlowPortDirection::Output,
+                signal_kind: DataFlowSignalKind::Sampled,
+            },
+            DataFlowPortSignalContract {
+                node_id: "eq".into(),
+                port_id: "in".into(),
+                direction: DataFlowPortDirection::Input,
+                signal_kind: DataFlowSignalKind::Sampled,
+            },
+        ];
+        let numeric_adapters = vec![DataFlowNumericAdapterSpec {
+            edge_id: "gain-remap".into(),
+            source_mapping: NumericValueMappingSpec {
+                unit: SemanticUnit::Decibel,
+                output_min: -60.0,
+                output_max: 0.0,
+                curve: NumericMappingCurve::Linear,
+            },
+            target_mapping: NumericValueMappingSpec {
+                unit: SemanticUnit::Decibel,
+                output_min: 0.0,
+                output_max: 1.0,
+                curve: NumericMappingCurve::Linear,
+            },
+        }];
+        let unit_conversions = vec![DataFlowUnitConversionSpec {
+            edge_id: "duration-convert".into(),
+            conversion: DataFlowUnitConversion::SecondsToMilliseconds,
+        }];
+        let series_adapters = vec![DataFlowFloatSeriesAdapterSpec {
+            edge_id: "src_to_eq".into(),
+            source_mapping: NumericValueMappingSpec {
+                unit: SemanticUnit::None,
+                output_min: 0.0,
+                output_max: 1.0,
+                curve: NumericMappingCurve::Linear,
+            },
+            target_mapping: NumericValueMappingSpec {
+                unit: SemanticUnit::None,
+                output_min: -1.0,
+                output_max: 1.0,
+                curve: NumericMappingCurve::Linear,
+            },
+        }];
+        let all_adapter_options = DataFlowAllAdaptersPackageOptions {
+            runtime_sidecars: &sidecars,
+            signal_contracts: &signal_contracts,
+            numeric_adapters: &numeric_adapters,
+            unit_conversions: &unit_conversions,
+            series_adapters: &series_adapters,
+        };
+        write_application_package_dir_with_data_flow_all_adapters(
             &dir,
             &mut manifest,
             &ir,
             &urne,
             None,
-            &sidecars,
+            &all_adapter_options,
         )
         .unwrap();
         assert!(
@@ -1617,14 +2215,98 @@ mod tests {
         assert!(
             manifest
                 .file_digests
+                .contains_key(DATA_FLOW_PORT_SIGNAL_CONTRACTS_PATH)
+        );
+        assert!(
+            manifest
+                .file_digests
+                .contains_key(DATA_FLOW_NUMERIC_ADAPTERS_PATH)
+        );
+        assert!(
+            manifest
+                .file_digests
+                .contains_key(DATA_FLOW_UNIT_CONVERSIONS_PATH)
+        );
+        assert!(
+            manifest
+                .file_digests
+                .contains_key(DATA_FLOW_FLOAT_SERIES_ADAPTERS_PATH)
+        );
+        assert!(
+            manifest
+                .file_digests
                 .contains_key(COMMAND_EXECUTION_POLICIES_PATH)
         );
 
-        let (loaded_manifest, loaded_ir, loaded_sidecars) =
-            load_application_package_with_runtime_sidecars(&dir).unwrap();
+        let (loaded_manifest, loaded_ir, loaded_contracts) =
+            load_application_package_with_data_flow_adapters(&dir).unwrap();
         assert_eq!(loaded_manifest.app_id, ir.app_id);
         assert_eq!(loaded_ir.app_id, ir.app_id);
-        assert_eq!(loaded_sidecars, sidecars);
+        assert_eq!(loaded_contracts.runtime_sidecars, sidecars);
+        assert_eq!(loaded_contracts.signal_contracts, signal_contracts);
+        assert_eq!(loaded_contracts.numeric_adapters, numeric_adapters);
+        let (_, _, _, loaded_unit_conversions) =
+            load_application_package_with_data_flow_unit_conversions(&dir).unwrap();
+        assert_eq!(loaded_unit_conversions, unit_conversions);
+        let (_, _, _, loaded_series_adapters) =
+            load_application_package_with_data_flow_series_adapters(&dir).unwrap();
+        assert_eq!(loaded_series_adapters, series_adapters);
+
+        let unit_conversion_path = dir.join(DATA_FLOW_UNIT_CONVERSIONS_PATH);
+        let mut future_unit_json: serde_json::Value =
+            serde_json::from_slice(&fs::read(&unit_conversion_path).unwrap()).unwrap();
+        future_unit_json["schema_version"] =
+            serde_json::json!(crate::DATA_FLOW_UNIT_CONVERSIONS_SCHEMA_VERSION + 1);
+        let future_unit_bytes = serde_json::to_vec_pretty(&future_unit_json).unwrap();
+        fs::write(&unit_conversion_path, &future_unit_bytes).unwrap();
+        manifest.file_digests.insert(
+            DATA_FLOW_UNIT_CONVERSIONS_PATH.into(),
+            sha256_hex(&future_unit_bytes),
+        );
+        fs::write(
+            dir.join("app-manifest.json"),
+            serde_json::to_vec_pretty(&manifest).unwrap(),
+        )
+        .unwrap();
+        assert!(
+            load_application_package_with_runtime_sidecars(&dir)
+                .unwrap_err()
+                .contains("Unsupported data-flow unit conversions schema_version")
+        );
+        future_unit_json["schema_version"] =
+            serde_json::json!(crate::DATA_FLOW_UNIT_CONVERSIONS_SCHEMA_VERSION);
+        let valid_unit_bytes = serde_json::to_vec_pretty(&future_unit_json).unwrap();
+        fs::write(&unit_conversion_path, &valid_unit_bytes).unwrap();
+        manifest.file_digests.insert(
+            DATA_FLOW_UNIT_CONVERSIONS_PATH.into(),
+            sha256_hex(&valid_unit_bytes),
+        );
+        let mut future_series_json: serde_json::Value = serde_json::from_slice(
+            &fs::read(dir.join(DATA_FLOW_FLOAT_SERIES_ADAPTERS_PATH)).unwrap(),
+        )
+        .unwrap();
+        future_series_json["schema_version"] =
+            serde_json::json!(crate::DATA_FLOW_FLOAT_SERIES_ADAPTERS_SCHEMA_VERSION + 1);
+        let future_series_bytes = serde_json::to_vec_pretty(&future_series_json).unwrap();
+        fs::write(
+            dir.join(DATA_FLOW_FLOAT_SERIES_ADAPTERS_PATH),
+            &future_series_bytes,
+        )
+        .unwrap();
+        manifest.file_digests.insert(
+            DATA_FLOW_FLOAT_SERIES_ADAPTERS_PATH.into(),
+            sha256_hex(&future_series_bytes),
+        );
+        fs::write(
+            dir.join("app-manifest.json"),
+            serde_json::to_vec_pretty(&manifest).unwrap(),
+        )
+        .unwrap();
+        assert!(
+            load_application_package_with_runtime_sidecars(&dir)
+                .unwrap_err()
+                .contains("Unsupported FloatSeries adapters schema_version")
+        );
 
         fs::write(dir.join(DATA_FLOW_BUFFER_POLICIES_PATH), b"[]").unwrap();
         assert!(
@@ -2198,6 +2880,71 @@ mod tests {
         ];
         assert!(validate_data_flow_port_contracts(&ir, &valid).is_ok());
 
+        let sampled = vec![
+            DataFlowPortSignalContract {
+                node_id: "src".into(),
+                port_id: "pcm".into(),
+                direction: DataFlowPortDirection::Output,
+                signal_kind: DataFlowSignalKind::Sampled,
+            },
+            DataFlowPortSignalContract {
+                node_id: "eq".into(),
+                port_id: "in".into(),
+                direction: DataFlowPortDirection::Input,
+                signal_kind: DataFlowSignalKind::Sampled,
+            },
+        ];
+        assert!(validate_data_flow_port_signal_contracts(&ir, &valid, &sampled).is_ok());
+
+        let mut incompatible_signal = sampled.clone();
+        incompatible_signal[1].signal_kind = DataFlowSignalKind::Event;
+        assert!(
+            validate_data_flow_port_signal_contracts(&ir, &valid, &incompatible_signal)
+                .unwrap_err()
+                .contains("signal kinds")
+        );
+
+        let mut partial_signal = sampled.clone();
+        partial_signal.pop();
+        assert!(
+            validate_data_flow_port_signal_contracts(&ir, &valid, &partial_signal)
+                .unwrap_err()
+                .contains("signal kinds")
+        );
+
+        let undeclared_port = vec![DataFlowPortSignalContract {
+            node_id: "src".into(),
+            port_id: "missing".into(),
+            direction: DataFlowPortDirection::Output,
+            signal_kind: DataFlowSignalKind::Sampled,
+        }];
+        assert!(
+            validate_data_flow_port_signal_contracts(&ir, &valid, &undeclared_port)
+                .unwrap_err()
+                .contains("undeclared port")
+        );
+
+        let mut duplicate_signal = sampled.clone();
+        duplicate_signal.push(sampled[0].clone());
+        assert!(
+            validate_data_flow_port_signal_contracts(&ir, &valid, &duplicate_signal)
+                .unwrap_err()
+                .contains("Duplicate data-flow signal contract")
+        );
+        assert_eq!(
+            serde_json::from_value::<DataFlowPortSignalContract>(
+                serde_json::to_value(&sampled[0]).unwrap()
+            )
+            .unwrap(),
+            sampled[0]
+        );
+
+        let legacy_json = serde_json::to_value(&valid[0]).unwrap();
+        assert_eq!(
+            serde_json::from_value::<DataFlowPortContract>(legacy_json).unwrap(),
+            valid[0]
+        );
+
         assert!(
             validate_data_flow_port_contracts(&ir, &valid[..1])
                 .unwrap_err()
@@ -2762,6 +3509,149 @@ mod tests {
             load_application_package_with_runtime_sidecars(&dir)
                 .unwrap_err()
                 .contains("Unsupported data-flow port contracts schema_version")
+        );
+
+        let _ = fs::remove_dir_all(&dir);
+        let mut manifest = ApplicationPackageManifest::default_paths(
+            &ir.app_id,
+            &ir.name,
+            &ir.version,
+            "themes/doofusdock-copper-deck",
+            "future-signal-contract-test",
+        );
+        let signal_contracts = vec![
+            DataFlowPortSignalContract {
+                node_id: "src".into(),
+                port_id: "pcm".into(),
+                direction: DataFlowPortDirection::Output,
+                signal_kind: DataFlowSignalKind::Sampled,
+            },
+            DataFlowPortSignalContract {
+                node_id: "eq".into(),
+                port_id: "in".into(),
+                direction: DataFlowPortDirection::Input,
+                signal_kind: DataFlowSignalKind::Sampled,
+            },
+        ];
+        write_application_package_dir_with_signal_contracts(
+            &dir,
+            &mut manifest,
+            &ir,
+            &urne,
+            None,
+            &sidecars,
+            &signal_contracts,
+        )
+        .unwrap();
+        let signal_path = dir.join(DATA_FLOW_PORT_SIGNAL_CONTRACTS_PATH);
+        let mut future_json: serde_json::Value =
+            serde_json::from_slice(&fs::read(&signal_path).unwrap()).unwrap();
+        future_json["schema_version"] =
+            serde_json::json!(crate::DATA_FLOW_PORT_SIGNAL_CONTRACTS_SCHEMA_VERSION + 1);
+        let future_bytes = serde_json::to_vec_pretty(&future_json).unwrap();
+        fs::write(&signal_path, &future_bytes).unwrap();
+        manifest.file_digests.insert(
+            DATA_FLOW_PORT_SIGNAL_CONTRACTS_PATH.into(),
+            sha256_hex(&future_bytes),
+        );
+        fs::write(
+            dir.join("app-manifest.json"),
+            serde_json::to_vec_pretty(&manifest).unwrap(),
+        )
+        .unwrap();
+        assert!(
+            load_application_package_with_runtime_sidecars(&dir)
+                .unwrap_err()
+                .contains("Unsupported data-flow signal contracts schema_version")
+        );
+
+        let _ = fs::remove_dir_all(&dir);
+        let mut adapter_ir = ir.clone();
+        adapter_ir.data_flow_edges.push(DataFlowEdgeSpec {
+            id: "gain-remap".into(),
+            from_node: "src".into(),
+            from_port: "gain".into(),
+            to_node: "eq".into(),
+            to_port: "gain".into(),
+            value_type: StateValueType::Float,
+            unit: SemanticUnit::Decibel,
+            target_unit: None,
+        });
+        let adapter_sidecars = ApplicationRuntimeSidecars {
+            data_flow_port_contracts: vec![
+                DataFlowPortContract {
+                    node_id: "src".into(),
+                    port_id: "gain".into(),
+                    direction: DataFlowPortDirection::Output,
+                    value_type: StateValueType::Float,
+                    unit: SemanticUnit::Decibel,
+                },
+                DataFlowPortContract {
+                    node_id: "eq".into(),
+                    port_id: "gain".into(),
+                    direction: DataFlowPortDirection::Input,
+                    value_type: StateValueType::Float,
+                    unit: SemanticUnit::Decibel,
+                },
+            ],
+            ..ApplicationRuntimeSidecars::default()
+        };
+        let adapter = DataFlowNumericAdapterSpec {
+            edge_id: "gain-remap".into(),
+            source_mapping: NumericValueMappingSpec {
+                unit: SemanticUnit::Decibel,
+                output_min: -60.0,
+                output_max: 0.0,
+                curve: NumericMappingCurve::Linear,
+            },
+            target_mapping: NumericValueMappingSpec {
+                unit: SemanticUnit::Decibel,
+                output_min: 0.0,
+                output_max: 1.0,
+                curve: NumericMappingCurve::Linear,
+            },
+        };
+        let mut adapter_manifest = ApplicationPackageManifest::default_paths(
+            &adapter_ir.app_id,
+            &adapter_ir.name,
+            &adapter_ir.version,
+            "themes/doofusdock-copper-deck",
+            "future-numeric-adapter-test",
+        );
+        let adapter_options = DataFlowAdapterPackageOptions {
+            runtime_sidecars: &adapter_sidecars,
+            signal_contracts: &[],
+            numeric_adapters: std::slice::from_ref(&adapter),
+        };
+        write_application_package_dir_with_data_flow_adapters(
+            &dir,
+            &mut adapter_manifest,
+            &adapter_ir,
+            &project_application_ir_to_urne(&adapter_ir).unwrap(),
+            None,
+            &adapter_options,
+        )
+        .unwrap();
+        let adapter_path = dir.join(DATA_FLOW_NUMERIC_ADAPTERS_PATH);
+        let mut future_json: serde_json::Value =
+            serde_json::from_slice(&fs::read(&adapter_path).unwrap()).unwrap();
+        future_json["schema_version"] =
+            serde_json::json!(crate::DATA_FLOW_NUMERIC_ADAPTERS_SCHEMA_VERSION + 1);
+        let future_bytes = serde_json::to_vec_pretty(&future_json).unwrap();
+        fs::write(&adapter_path, &future_bytes).unwrap();
+        adapter_manifest.file_digests.insert(
+            DATA_FLOW_NUMERIC_ADAPTERS_PATH.into(),
+            sha256_hex(&future_bytes),
+        );
+        fs::write(
+            dir.join("app-manifest.json"),
+            serde_json::to_vec_pretty(&adapter_manifest).unwrap(),
+        )
+        .unwrap();
+        assert!(
+            load_application_package_with_runtime_sidecars(&dir)
+                .unwrap_err()
+                .contains("Unsupported data-flow numeric adapters schema_version")
         );
         let _ = fs::remove_dir_all(&dir);
     }

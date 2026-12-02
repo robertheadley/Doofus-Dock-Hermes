@@ -11,7 +11,7 @@ use crate::themed_widgets::{
     themed_rotary_dial, themed_slider, themed_statusbar, themed_surface_background,
     themed_text_input, themed_toolbar,
 };
-use doofus_ucm::A2uiCatalog;
+use doofus_ucm::{A2uiCatalog, A2uiComponentDef};
 use doofusdock_core::{
     A2uiBoundValue, A2uiCallTarget, A2uiComponentNode, A2uiHostWidgetInput, A2uiPlacement,
     A2uiSurfaceState, MAX_A2UI_TREE_DEPTH, VisualEmphasis, evaluate_bound_value,
@@ -91,6 +91,77 @@ struct RenderTraversalCtx<'a> {
     visiting: BTreeSet<String>,
     events: Vec<A2uiWidgetEvent>,
     rendered_nodes: usize,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum A2uiRendererKind {
+    Text,
+    Button,
+    ToggleButton,
+    Tab,
+    TextInput,
+    Slider,
+    RotaryDial,
+    Checkbox,
+    Radio,
+    Dropdown,
+    TabContainer,
+    Panel,
+    Row,
+    Column,
+    StatusBar,
+    Collection,
+    Spectrum,
+    Meter,
+    Telemetry,
+    Transcript,
+    Markdown,
+    CodeDiff,
+    ToolStatus,
+    WindowControl,
+}
+
+fn a2ui_renderer_kind(ucm_id: &str) -> Option<A2uiRendererKind> {
+    Some(match ucm_id {
+        "ui.text" => A2uiRendererKind::Text,
+        "ui.button" => A2uiRendererKind::Button,
+        "ui.docking.tab" => A2uiRendererKind::Tab,
+        "ui.text_input" => A2uiRendererKind::TextInput,
+        "ui.slider" => A2uiRendererKind::Slider,
+        "ui.rotary_dial" => A2uiRendererKind::RotaryDial,
+        "ui.checkbox" => A2uiRendererKind::Checkbox,
+        "ui.radio" => A2uiRendererKind::Radio,
+        "ui.dropdown" => A2uiRendererKind::Dropdown,
+        "ui.docking.container" => A2uiRendererKind::TabContainer,
+        "ui.docking.panel" => A2uiRendererKind::Panel,
+        "ui.toolbar" => A2uiRendererKind::Row,
+        "ui.column" | "ui.docking.splitter" | "ui.scroll_bar" | "ui.menu_bar" => {
+            A2uiRendererKind::Column
+        }
+        "ui.statusbar" => A2uiRendererKind::StatusBar,
+        "ui.list" | "ui.audio.playlist" | "ui.file.tree" => A2uiRendererKind::Collection,
+        "ui.audio.spectrum" => A2uiRendererKind::Spectrum,
+        "ui.meter" => A2uiRendererKind::Meter,
+        "ui.telemetry.card" => A2uiRendererKind::Telemetry,
+        "ui.agent.chat_transcript" => A2uiRendererKind::Transcript,
+        "ui.document.markdown" => A2uiRendererKind::Markdown,
+        "ui.document.code_diff" => A2uiRendererKind::CodeDiff,
+        "ui.agent.tool_status" => A2uiRendererKind::ToolStatus,
+        "ui.window_control" => A2uiRendererKind::WindowControl,
+        _ => return None,
+    })
+}
+
+fn component_renderer_kind(component: &A2uiComponentDef) -> Option<A2uiRendererKind> {
+    if component.role.as_deref() == Some("toggle_button") {
+        Some(A2uiRendererKind::ToggleButton)
+    } else {
+        a2ui_renderer_kind(&component.ucm_id)
+    }
+}
+
+fn unsupported_renderer_message(ucm_id: &str) -> String {
+    format!("[A2UI widget `{ucm_id}` is registered but has no compatible egui renderer]")
 }
 
 static BUILTIN_A2UI_CATALOG: OnceLock<Result<A2uiCatalog, String>> = OnceLock::new();
@@ -317,39 +388,33 @@ fn render_component_inner(
         ));
         return;
     };
-    match component.ucm_id.as_str() {
-        "ui.text" => render_text(ui, ctx, node),
-        "ui.button" if node.props.contains_key("pressed") => render_toggle_button(ui, ctx, node),
-        "ui.button" => render_button(ui, ctx, node),
-        "ui.docking.tab" => render_tab(ui, ctx, node),
-        "ui.text_input" => render_text_field(ui, ctx, node),
-        "ui.slider" => render_slider(ui, ctx, node, widget_id),
-        "ui.rotary_dial" => render_rotary_dial(ui, ctx, node, widget_id),
-        "ui.checkbox" => render_checkbox(ui, ctx, node),
-        "ui.radio" => render_radio_group(ui, ctx, node),
-        "ui.dropdown" => render_dropdown(ui, ctx, node, widget_id),
-        "ui.docking.container" => render_tab_container(ui, ctx, node, depth),
-        "ui.docking.panel" => render_card_container(ui, ctx, node, depth),
-        "ui.toolbar" => render_row_container(ui, ctx, node, depth),
-        "ui.column" | "ui.docking.splitter" | "ui.scroll_bar" | "ui.menu_bar" => {
-            render_column_container(ui, ctx, node, depth)
-        }
-        "ui.statusbar" => render_statusbar(ui, ctx, node, depth),
-        "ui.list" | "ui.audio.playlist" | "ui.file.tree" => {
-            render_list_or_collection(ui, ctx, node, depth)
-        }
-        "ui.audio.spectrum" => render_spectrum_display(ui, ctx, node),
-        "ui.meter" => render_level_meter(ui, ctx, node),
-        "ui.telemetry.card" => render_telemetry_card(ui, ctx, node, depth),
-        "ui.agent.chat_transcript" => render_chat_transcript(ui, ctx, node, depth),
-        "ui.document.markdown" => render_markdown_view(ui, ctx, node),
-        "ui.document.code_diff" => render_code_diff_view(ui, ctx, node),
-        "ui.agent.tool_status" => render_tool_status_card(ui, ctx, node),
-        "ui.window_control" => render_window_control_button(ui, ctx, node),
-        unsupported => {
-            ui.label(format!(
-                "[A2UI widget `{unsupported}` is registered but has no compatible egui renderer]"
-            ));
+    match component_renderer_kind(component) {
+        Some(A2uiRendererKind::Text) => render_text(ui, ctx, node),
+        Some(A2uiRendererKind::ToggleButton) => render_toggle_button(ui, ctx, node),
+        Some(A2uiRendererKind::Button) => render_button(ui, ctx, node),
+        Some(A2uiRendererKind::Tab) => render_tab(ui, ctx, node),
+        Some(A2uiRendererKind::TextInput) => render_text_field(ui, ctx, node),
+        Some(A2uiRendererKind::Slider) => render_slider(ui, ctx, node, widget_id),
+        Some(A2uiRendererKind::RotaryDial) => render_rotary_dial(ui, ctx, node, widget_id),
+        Some(A2uiRendererKind::Checkbox) => render_checkbox(ui, ctx, node),
+        Some(A2uiRendererKind::Radio) => render_radio_group(ui, ctx, node),
+        Some(A2uiRendererKind::Dropdown) => render_dropdown(ui, ctx, node, widget_id),
+        Some(A2uiRendererKind::TabContainer) => render_tab_container(ui, ctx, node, depth),
+        Some(A2uiRendererKind::Panel) => render_card_container(ui, ctx, node, depth),
+        Some(A2uiRendererKind::Row) => render_row_container(ui, ctx, node, depth),
+        Some(A2uiRendererKind::Column) => render_column_container(ui, ctx, node, depth),
+        Some(A2uiRendererKind::StatusBar) => render_statusbar(ui, ctx, node, depth),
+        Some(A2uiRendererKind::Collection) => render_list_or_collection(ui, ctx, node, depth),
+        Some(A2uiRendererKind::Spectrum) => render_spectrum_display(ui, ctx, node),
+        Some(A2uiRendererKind::Meter) => render_level_meter(ui, ctx, node),
+        Some(A2uiRendererKind::Telemetry) => render_telemetry_card(ui, ctx, node, depth),
+        Some(A2uiRendererKind::Transcript) => render_chat_transcript(ui, ctx, node, depth),
+        Some(A2uiRendererKind::Markdown) => render_markdown_view(ui, ctx, node),
+        Some(A2uiRendererKind::CodeDiff) => render_code_diff_view(ui, ctx, node),
+        Some(A2uiRendererKind::ToolStatus) => render_tool_status_card(ui, ctx, node),
+        Some(A2uiRendererKind::WindowControl) => render_window_control_button(ui, ctx, node),
+        None => {
+            ui.label(unsupported_renderer_message(&component.ucm_id));
         }
     }
 }
@@ -1242,6 +1307,62 @@ mod tests {
     use super::*;
     use doofusdock_core::{A2uiMessage, A2uiSurfaceAdapter, export_doofusdock_a2ui_catalog};
     use std::path::Path;
+
+    #[test]
+    fn declared_a2ui_egui_renderers_have_dispatch_and_unsupported_ids_are_explicit() {
+        let catalog = export_doofusdock_a2ui_catalog().unwrap();
+        let mut declared = BTreeSet::new();
+        for component in catalog.components.values() {
+            for renderer in &component.renderer_compatibility {
+                if renderer.backend == "egui" && renderer.entry_point.starts_with("a2ui_renderer::")
+                {
+                    declared.insert(component.ucm_id.as_str());
+                }
+            }
+        }
+        assert!(
+            !declared.is_empty(),
+            "catalog must declare its A2UI renderer coverage"
+        );
+        for widget_id in declared {
+            assert!(
+                a2ui_renderer_kind(widget_id).is_some(),
+                "UCM declares A2UI egui renderer support for {widget_id}, but dispatch has no handler"
+            );
+        }
+
+        for widget_id in [
+            "ui.audio.oscilloscope",
+            "ui.clock.readout",
+            "ui.text.marquee",
+        ] {
+            assert_eq!(a2ui_renderer_kind(widget_id), None);
+            assert!(unsupported_renderer_message(widget_id).contains(widget_id));
+        }
+    }
+
+    #[test]
+    fn toggle_button_alias_keeps_toggle_dispatch_when_pressed_is_omitted() {
+        let catalog = export_doofusdock_a2ui_catalog().unwrap();
+        let toggle = catalog
+            .lookup_component("doofusdock_catalog", "ToggleButton")
+            .expect("legacy ToggleButton catalog name remains available");
+        assert_eq!(toggle.ucm_id, "ui.button");
+        assert_eq!(toggle.role.as_deref(), Some("toggle_button"));
+        assert_eq!(
+            component_renderer_kind(toggle),
+            Some(A2uiRendererKind::ToggleButton),
+            "toggle dispatch is catalog-driven and does not depend on a pressed property instance"
+        );
+
+        let button = catalog
+            .lookup_component("basic_catalog", "Button")
+            .expect("basic Button catalog name remains available");
+        assert_eq!(
+            component_renderer_kind(button),
+            Some(A2uiRendererKind::Button)
+        );
+    }
 
     #[test]
     fn file_tree_paths_build_nested_branches_and_keep_original_paths() {

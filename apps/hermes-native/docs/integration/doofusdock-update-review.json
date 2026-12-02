@@ -232,20 +232,20 @@
       ]
     }
   ],
-  "consumed_revision": "6ce8909ce05ea47b60a3d3083387911905f71291",
+  "consumed_revision": "498d80393a7242e17d943d90ea9913bed3edbef9",
   "lockfiles": {
     "Cargo.lock": {
       "has_git_source": true,
       "matches_pin": true,
       "source_revisions": [
-        "6ce8909ce05ea47b60a3d3083387911905f71291"
+        "498d80393a7242e17d943d90ea9913bed3edbef9"
       ]
     },
     "apps/hermes-native-rev1/Cargo.lock": {
       "has_git_source": true,
       "matches_pin": true,
       "source_revisions": [
-        "6ce8909ce05ea47b60a3d3083387911905f71291"
+        "498d80393a7242e17d943d90ea9913bed3edbef9"
       ]
     },
     "apps/hermes-native/vendor/doofus-ucm/Cargo.lock": {
@@ -270,9 +270,9 @@
     }
   },
   "manifest_pins": {
-    "Cargo.toml": "6ce8909ce05ea47b60a3d3083387911905f71291",
-    "apps/hermes-native-rev1/Cargo.toml": "6ce8909ce05ea47b60a3d3083387911905f71291",
-    "apps/hermes-native/Cargo.toml": "6ce8909ce05ea47b60a3d3083387911905f71291"
+    "Cargo.toml": "498d80393a7242e17d943d90ea9913bed3edbef9",
+    "apps/hermes-native-rev1/Cargo.toml": "498d80393a7242e17d943d90ea9913bed3edbef9",
+    "apps/hermes-native/Cargo.toml": "498d80393a7242e17d943d90ea9913bed3edbef9"
   },
   "schema_version": 1,
   "source_changes": {
@@ -282,7 +282,27 @@
         "status": "M"
       },
       {
+        "path": "crates/doofus-ucm/src/a2ui_catalog.rs",
+        "status": "M"
+      },
+      {
         "path": "crates/doofusdock-core/src/a2ui.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-core/src/app_package.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-core/src/app_runtime.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-core/src/application_ir.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs",
         "status": "M"
       },
       {
@@ -294,7 +314,15 @@
         "status": "M"
       },
       {
+        "path": "crates/doofusdock-core/tests/core_contract.rs",
+        "status": "M"
+      },
+      {
         "path": "crates/doofusdock-render-egui/src/a2ui_renderer.rs",
+        "status": "M"
+      },
+      {
+        "path": "docs/ARCHITECTURE.md",
         "status": "M"
       },
       {
@@ -314,6 +342,22 @@
         "status": "M"
       },
       {
+        "path": "docs/framework-evidence/data-flow-float-series-adapters-2026-12-02.md",
+        "status": "A"
+      },
+      {
+        "path": "docs/framework-evidence/data-flow-numeric-adapters-2026-12-02.md",
+        "status": "A"
+      },
+      {
+        "path": "docs/framework-evidence/data-flow-unit-conversions-2026-12-02.md",
+        "status": "A"
+      },
+      {
+        "path": "docs/framework-evidence/typed-dataflow-port-contracts-2026-12-01.md",
+        "status": "M"
+      },
+      {
         "path": "docs/framework-evidence/unified-widget-system-audit-and-migration-plan-2026-12-01.md",
         "status": "M"
       },
@@ -325,28 +369,239 @@
     "public_declarations": [
       {
         "change": "added",
-        "declaration": "pub fn render_a2ui_surface_inline_with_catalog(",
-        "path": "crates/doofusdock-render-egui/src/a2ui_renderer.rs"
+        "declaration": "pub const DATA_FLOW_PORT_SIGNAL_CONTRACTS_PATH: &str =",
+        "path": "crates/doofusdock-core/src/app_package.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn render_a2ui_surface_with_catalog(",
-        "path": "crates/doofusdock-render-egui/src/a2ui_renderer.rs"
+        "declaration": "pub const DATA_FLOW_NUMERIC_ADAPTERS_PATH: &str = \"compilation/data-flow-numeric-adapters.json\";",
+        "path": "crates/doofusdock-core/src/app_package.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const DATA_FLOW_UNIT_CONVERSIONS_PATH: &str = \"compilation/data-flow-unit-conversions.json\";",
+        "path": "crates/doofusdock-core/src/app_package.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const DATA_FLOW_FLOAT_SERIES_ADAPTERS_PATH: &str =",
+        "path": "crates/doofusdock-core/src/app_package.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct ApplicationDataFlowAdapterContracts {",
+        "path": "crates/doofusdock-core/src/app_package.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct DataFlowAdapterPackageOptions<'a> {",
+        "path": "crates/doofusdock-core/src/app_package.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct DataFlowAllAdaptersPackageOptions<'a> {",
+        "path": "crates/doofusdock-core/src/app_package.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn write_application_package_dir_with_signal_contracts(",
+        "path": "crates/doofusdock-core/src/app_package.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn write_application_package_dir_with_data_flow_adapters(",
+        "path": "crates/doofusdock-core/src/app_package.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn write_application_package_dir_with_data_flow_unit_conversions(",
+        "path": "crates/doofusdock-core/src/app_package.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn write_application_package_dir_with_data_flow_series_adapters(",
+        "path": "crates/doofusdock-core/src/app_package.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn write_application_package_dir_with_data_flow_all_adapters(",
+        "path": "crates/doofusdock-core/src/app_package.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn load_application_package_with_signal_contracts(",
+        "path": "crates/doofusdock-core/src/app_package.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn load_application_package_with_data_flow_adapters(",
+        "path": "crates/doofusdock-core/src/app_package.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn load_application_package_with_data_flow_unit_conversions(",
+        "path": "crates/doofusdock-core/src/app_package.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn load_application_package_with_data_flow_series_adapters(",
+        "path": "crates/doofusdock-core/src/app_package.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn propagate_dataflow_with_numeric_adapters(",
+        "path": "crates/doofusdock-core/src/app_runtime.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn propagate_dataflow_with_unit_conversions(",
+        "path": "crates/doofusdock-core/src/app_runtime.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn propagate_dataflow_with_series_adapters(",
+        "path": "crates/doofusdock-core/src/app_runtime.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const DATA_FLOW_PORT_SIGNAL_CONTRACTS_SCHEMA_VERSION: u32 = 1;",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const DATA_FLOW_NUMERIC_ADAPTERS_SCHEMA_VERSION: u32 = 1;",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const DATA_FLOW_UNIT_CONVERSIONS_SCHEMA_VERSION: u32 = 1;",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const DATA_FLOW_FLOAT_SERIES_ADAPTERS_SCHEMA_VERSION: u32 = 1;",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum DataFlowSignalKind {",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct DataFlowPortSignalContract {",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct DataFlowNumericAdapterSpec {",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum DataFlowUnitConversion {",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct DataFlowUnitConversionSpec {",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn for_units(source: SemanticUnit, target: SemanticUnit) -> Option<Self> {",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn units(self) -> (SemanticUnit, SemanticUnit) {",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn convert(self, value: f64) -> Result<f64, String> {",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn adapt_value(&self, value: &StateValue) -> Result<StateValue, String> {",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct DataFlowFloatSeriesAdapterSpec {",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn adapt_value(&self, value: &StateValue) -> Result<StateValue, String> {",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub(crate) struct DataFlowPortSignalContractsFile {",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub(crate) struct DataFlowNumericAdaptersFile {",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub(crate) struct DataFlowUnitConversionsFile {",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub(crate) struct DataFlowFloatSeriesAdaptersFile {",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn validate_data_flow_port_signal_contracts(",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn validate_data_flow_numeric_adapters(",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn validate_data_flow_unit_conversions(",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn validate_data_flow_float_series_adapters(",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
       }
     ],
     "review_categories": {
       "other": [
         "README.md",
         "crates/doofusdock-core/tests/a2ui_contract.rs",
+        "crates/doofusdock-core/tests/core_contract.rs",
+        "docs/ARCHITECTURE.md",
         "docs/BACKLOG.md",
         "docs/CHANGELOG.agent.md",
-        "docs/EXECUTION_LOGS.md"
+        "docs/EXECUTION_LOGS.md",
+        "docs/framework-evidence/data-flow-float-series-adapters-2026-12-02.md",
+        "docs/framework-evidence/data-flow-numeric-adapters-2026-12-02.md",
+        "docs/framework-evidence/data-flow-unit-conversions-2026-12-02.md",
+        "docs/framework-evidence/typed-dataflow-port-contracts-2026-12-01.md"
       ],
       "persistence_and_migrations": [
         "docs/framework-evidence/unified-widget-system-audit-and-migration-plan-2026-12-01.md"
       ],
       "public_interfaces": [
+        "crates/doofus-ucm/src/a2ui_catalog.rs",
         "crates/doofusdock-core/src/a2ui.rs",
+        "crates/doofusdock-core/src/app_package.rs",
+        "crates/doofusdock-core/src/app_runtime.rs",
+        "crates/doofusdock-core/src/application_ir.rs",
+        "crates/doofusdock-core/src/data_flow_contracts.rs",
         "crates/doofusdock-core/src/ucm_discovery.rs",
         "crates/doofusdock-render-egui/src/a2ui_renderer.rs"
       ],
@@ -360,7 +615,7 @@
   },
   "update_available": true,
   "upstream": {
-    "available_revision": "498d80393a7242e17d943d90ea9913bed3edbef9",
+    "available_revision": "41e80b697a9af416cdc731567a6d676e7ae8adeb",
     "repository": "https://github.com/robertheadley/doofusdock.git"
   },
   "vendor": {
@@ -368,7 +623,7 @@
       "matches_pin": true,
       "mismatches": [],
       "preserved_hermes_overlays": [],
-      "source_revision": "6ce8909ce05ea47b60a3d3083387911905f71291",
+      "source_revision": "498d80393a7242e17d943d90ea9913bed3edbef9",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 10,
       "vendored_file_count": 10
@@ -379,7 +634,7 @@
       "preserved_hermes_overlays": [
         "tests/group_minimize_contract.rs"
       ],
-      "source_revision": "6ce8909ce05ea47b60a3d3083387911905f71291",
+      "source_revision": "498d80393a7242e17d943d90ea9913bed3edbef9",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 94,
       "vendored_file_count": 95
@@ -392,7 +647,7 @@
         "src/motion_blur.rs",
         "tests/group_minimize_projection.rs"
       ],
-      "source_revision": "6ce8909ce05ea47b60a3d3083387911905f71291",
+      "source_revision": "498d80393a7242e17d943d90ea9913bed3edbef9",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 25,
       "vendored_file_count": 26
@@ -401,7 +656,7 @@
       "matches_pin": true,
       "mismatches": [],
       "preserved_hermes_overlays": [],
-      "source_revision": "6ce8909ce05ea47b60a3d3083387911905f71291",
+      "source_revision": "498d80393a7242e17d943d90ea9913bed3edbef9",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 41,
       "vendored_file_count": 41

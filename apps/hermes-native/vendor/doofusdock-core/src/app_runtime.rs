@@ -2,9 +2,10 @@
 //! least-privilege permission gate, persistence snapshot manager, and safe reloader (`P14-09..P16-09`).
 
 use crate::{
-    APPLICATION_IR_SCHEMA_VERSION, AppStateSnapshot, ApplicationIr, ErrorRecoveryPolicy,
-    NumericAutomationLane, NumericControlAuthorizationSpec, NumericControlMappingSpec,
-    PermissionPolicy, StateFieldSpec, StateValue, StateValueType, StreamClock,
+    APPLICATION_IR_SCHEMA_VERSION, AppStateSnapshot, ApplicationIr, DataFlowNumericAdapterSpec,
+    ErrorRecoveryPolicy, NumericAutomationLane, NumericControlAuthorizationSpec,
+    NumericControlMappingSpec, PermissionPolicy, StateFieldSpec, StateValue, StateValueType,
+    StreamClock,
 };
 use doofus_ucm::SensitivityClass;
 use serde::{Deserialize, Serialize};
@@ -704,6 +705,92 @@ impl ApplicationRuntimeCore {
         source_capability: Option<&str>,
         seed: StateValue,
     ) -> Result<Vec<String>, RuntimeError> {
+        self.propagate_dataflow_with_numeric_adapters(source_capability, seed, &[])
+    }
+
+    /// Evaluate the existing graph with explicit opt-in scalar adapters on selected edges.
+    /// Ordinary edges retain their original value-copy behavior.
+    pub fn propagate_dataflow_with_numeric_adapters(
+        &mut self,
+        source_capability: Option<&str>,
+        seed: StateValue,
+        adapters: &[DataFlowNumericAdapterSpec],
+    ) -> Result<Vec<String>, RuntimeError> {
+        self.propagate_dataflow_with_unit_conversions(source_capability, seed, adapters, &[])
+    }
+
+    /// Evaluate the existing graph with explicitly declared physical unit conversions.
+    /// Conversion contracts are edge-local; ordinary edges retain their original strict unit
+    /// compatibility behavior. Range adapters and physical conversions may not target the same
+    /// edge so their order can never be ambiguous.
+    pub fn propagate_dataflow_with_unit_conversions(
+        &mut self,
+        source_capability: Option<&str>,
+        seed: StateValue,
+        adapters: &[DataFlowNumericAdapterSpec],
+        unit_conversions: &[crate::DataFlowUnitConversionSpec],
+    ) -> Result<Vec<String>, RuntimeError> {
+        self.propagate_dataflow_with_series_adapters(
+            source_capability,
+            seed,
+            adapters,
+            unit_conversions,
+            &[],
+        )
+    }
+
+    /// Evaluate with explicit per-edge FloatSeries range mapping.
+    pub fn propagate_dataflow_with_series_adapters(
+        &mut self,
+        source_capability: Option<&str>,
+        seed: StateValue,
+        adapters: &[DataFlowNumericAdapterSpec],
+        unit_conversions: &[crate::DataFlowUnitConversionSpec],
+        series_adapters: &[crate::DataFlowFloatSeriesAdapterSpec],
+    ) -> Result<Vec<String>, RuntimeError> {
+        crate::validate_data_flow_numeric_adapters(&self.ir, &[], adapters).map_err(|reason| {
+            RuntimeError::InvalidParameterType {
+                field_id: "dataflow.adapters".into(),
+                reason,
+            }
+        })?;
+        crate::validate_data_flow_unit_conversions(&self.ir, &[], unit_conversions).map_err(
+            |reason| RuntimeError::InvalidParameterType {
+                field_id: "dataflow.unit_conversions".into(),
+                reason,
+            },
+        )?;
+        crate::validate_data_flow_float_series_adapters(&self.ir, &[], series_adapters).map_err(
+            |reason| RuntimeError::InvalidParameterType {
+                field_id: "dataflow.series_adapters".into(),
+                reason,
+            },
+        )?;
+        let conversion_by_edge: BTreeMap<&str, crate::DataFlowUnitConversion> = unit_conversions
+            .iter()
+            .map(|spec| (spec.edge_id.as_str(), spec.conversion))
+            .collect();
+        let adapter_by_edge: BTreeMap<&str, &DataFlowNumericAdapterSpec> = adapters
+            .iter()
+            .map(|adapter| (adapter.edge_id.as_str(), adapter))
+            .collect();
+        let series_by_edge: BTreeMap<&str, &crate::DataFlowFloatSeriesAdapterSpec> =
+            series_adapters
+                .iter()
+                .map(|adapter| (adapter.edge_id.as_str(), adapter))
+                .collect();
+        let has_conflict = adapter_by_edge
+            .keys()
+            .any(|edge| conversion_by_edge.contains_key(edge) || series_by_edge.contains_key(edge))
+            || series_by_edge
+                .keys()
+                .any(|edge| conversion_by_edge.contains_key(edge));
+        if has_conflict {
+            return Err(RuntimeError::InvalidParameterType {
+                field_id: "dataflow.adapters".into(),
+                reason: "A graph edge cannot combine multiple adapter kinds.".into(),
+            });
+        }
         if self.ir.data_flow_nodes.is_empty() {
             return Ok(Vec::new());
         }
@@ -715,6 +802,7 @@ impl ApplicationRuntimeCore {
         for edge in &self.ir.data_flow_edges {
             if let Some(target_unit) = edge.target_unit
                 && !edge.unit.is_compatible_with(target_unit)
+                && !conversion_by_edge.contains_key(edge.id.as_str())
             {
                 return Err(RuntimeError::InvalidParameterType {
                     field_id: edge.id.clone(),
@@ -730,11 +818,12 @@ impl ApplicationRuntimeCore {
                 .push(edge);
         }
 
-        let mut queue: VecDeque<&str> = in_degree
+        let root_nodes: BTreeSet<&str> = in_degree
             .iter()
             .filter(|&(_, deg)| *deg == 0)
             .map(|(k, _)| *k)
             .collect();
+        let mut queue: VecDeque<&str> = root_nodes.iter().copied().collect();
         // Stage propagation so a runtime type mismatch cannot leave a partially updated graph.
         let mut next_outputs = self.dataflow_outputs.clone();
         let mut visited = Vec::new();
@@ -744,9 +833,13 @@ impl ApplicationRuntimeCore {
                 .get(node_id)
                 .cloned()
                 .unwrap_or_else(|| seed.clone());
-            if let Some(n) = node
-                && n.capability_id.as_deref() == source_capability
-            {
+            let should_seed = match source_capability {
+                Some(capability_id) => {
+                    node.is_some_and(|node| node.capability_id.as_deref() == Some(capability_id))
+                }
+                None => root_nodes.contains(node_id),
+            };
+            if should_seed {
                 val = seed.clone();
             }
             // Enforce bounded streaming buffers (`P14-10`).
@@ -775,7 +868,49 @@ impl ApplicationRuntimeCore {
 
             if let Some(edges) = outgoing.get(node_id) {
                 for edge in edges {
-                    next_outputs.insert(edge.to_node.clone(), val.clone());
+                    let edge_value =
+                        if let Some(conversion) = conversion_by_edge.get(edge.id.as_str()) {
+                            let StateValue::Float(value) = &val else {
+                                return Err(RuntimeError::InvalidParameterType {
+                                    field_id: edge.id.clone(),
+                                    reason:
+                                        "Physical unit conversions accept scalar Float values only."
+                                            .into(),
+                                });
+                            };
+                            StateValue::Float(conversion.convert(*value).map_err(|reason| {
+                                RuntimeError::InvalidParameterType {
+                                    field_id: edge.id.clone(),
+                                    reason,
+                                }
+                            })?)
+                        } else if let Some(adapter) = adapter_by_edge.get(edge.id.as_str()) {
+                            adapter.adapt_value(&val).map_err(|reason| {
+                                RuntimeError::InvalidParameterType {
+                                    field_id: edge.id.clone(),
+                                    reason,
+                                }
+                            })?
+                        } else if let Some(adapter) = series_by_edge.get(edge.id.as_str()) {
+                            adapter.adapt_value(&val).map_err(|reason| {
+                                RuntimeError::InvalidParameterType {
+                                    field_id: edge.id.clone(),
+                                    reason,
+                                }
+                            })?
+                        } else {
+                            val.clone()
+                        };
+                    if !edge_value.matches_type(&edge.value_type) {
+                        return Err(RuntimeError::InvalidParameterType {
+                            field_id: edge.id.clone(),
+                            reason: format!(
+                                "data-flow adapter output does not match declared edge type {:?}",
+                                edge.value_type
+                            ),
+                        });
+                    }
+                    next_outputs.insert(edge.to_node.clone(), edge_value);
                     if let Some(deg) = in_degree.get_mut(edge.to_node.as_str()) {
                         *deg = deg.saturating_sub(1);
                         if *deg == 0 {

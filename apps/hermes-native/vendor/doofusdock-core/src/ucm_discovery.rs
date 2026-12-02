@@ -2111,7 +2111,179 @@ pub fn verify_operation_catalog_parity() -> Result<(), DockError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::project_ucm_to_urne;
+    use crate::{WidgetControl, project_ucm_to_urne};
+
+    #[test]
+    fn screenshot_controls_resolve_to_canonical_ucm_renderer_contracts() {
+        use doofus_ucm::WidgetImplementationMaturity::{Implemented, Partial};
+
+        let controls = [
+            (
+                WidgetControl::TransportButton {
+                    id: "transport".into(),
+                    label: "Play".into(),
+                    binding_key: "transport.play".into(),
+                    action: "play".into(),
+                    initial_state: false,
+                    glyph: None,
+                    width_px: None,
+                    height_px: None,
+                },
+                "ui.button",
+                "themed_widgets::themed_button",
+                Implemented,
+            ),
+            (
+                WidgetControl::ToggleButton {
+                    id: "toggle".into(),
+                    label: "Repeat".into(),
+                    binding_key: "transport.repeat".into(),
+                    initial_value: false,
+                    active_color: None,
+                    style_variant: None,
+                    glyph: None,
+                    width_px: None,
+                },
+                "ui.button",
+                "themed_widgets::themed_button",
+                Implemented,
+            ),
+            (
+                WidgetControl::SliderFader {
+                    id: "fader".into(),
+                    label: "Gain".into(),
+                    binding_key: "mix.gain".into(),
+                    orientation: "vertical".into(),
+                    min: 0.0,
+                    max: 1.0,
+                    step: 0.01,
+                    initial_value: 0.5,
+                    unit: "ratio".into(),
+                    style_variant: None,
+                    height_px: None,
+                    track_width_px: None,
+                },
+                "ui.slider",
+                "themed_widgets::themed_slider",
+                Implemented,
+            ),
+            (
+                WidgetControl::Scrubber {
+                    id: "scrubber".into(),
+                    label: "Position".into(),
+                    binding_key: "transport.position".into(),
+                    min: 0.0,
+                    max: 100.0,
+                    initial_value: 0.0,
+                },
+                "ui.slider",
+                "themed_widgets::themed_slider",
+                Implemented,
+            ),
+            (
+                WidgetControl::DropdownSelect {
+                    id: "dropdown".into(),
+                    label: "Output".into(),
+                    binding_key: "audio.output".into(),
+                    options: vec![],
+                    initial_value: "default".into(),
+                    width_px: None,
+                },
+                "ui.dropdown",
+                "themed_widgets::themed_dropdown",
+                Implemented,
+            ),
+            (
+                WidgetControl::LedClock {
+                    id: "clock".into(),
+                    label: "Elapsed".into(),
+                    binding_key: "transport.elapsed".into(),
+                    format: "mm:ss".into(),
+                    initial_value: "00:00".into(),
+                    metadata_line: None,
+                },
+                "ui.clock.readout",
+                "app_host::ir_renderer::LedClock",
+                Partial,
+            ),
+            (
+                WidgetControl::SpectrumAnalyzer {
+                    id: "spectrum".into(),
+                    label: "Spectrum".into(),
+                    binding_key: "audio.spectrum".into(),
+                    bands: 32,
+                    falloff_speed: "medium".into(),
+                    bar_cap_color: None,
+                },
+                "ui.audio.spectrum",
+                "app_host::ir_renderer::SpectrumAnalyzer",
+                Partial,
+            ),
+            (
+                WidgetControl::OscilloscopeSpline {
+                    id: "scope".into(),
+                    label: "Waveform".into(),
+                    binding_key: "audio.waveform".into(),
+                    line_width_px: 1.0,
+                    line_color: "#ffffff".into(),
+                },
+                "ui.audio.oscilloscope",
+                "app_host::ir_renderer::OscilloscopeSpline",
+                Partial,
+            ),
+            (
+                WidgetControl::PlaylistTable {
+                    id: "playlist".into(),
+                    label: "Tracks".into(),
+                    binding_key: "playlist.items".into(),
+                    columns: vec!["title".into()],
+                    initial_rows: vec![],
+                    selected_index: 0,
+                    total_items_label: None,
+                    footer_status: None,
+                },
+                "ui.audio.playlist",
+                "app_host::ir_renderer::PlaylistTable",
+                Partial,
+            ),
+            (
+                WidgetControl::TextMarquee {
+                    id: "marquee".into(),
+                    label: "Now playing".into(),
+                    binding_key: "transport.title".into(),
+                    initial_text: "Track".into(),
+                    scroll_speed_px: 20.0,
+                },
+                "ui.text.marquee",
+                "app_host::ir_renderer::TextMarquee",
+                Partial,
+            ),
+        ];
+        let library = discover_doofusdock_capabilities().unwrap();
+
+        for (control, expected_id, expected_renderer, expected_maturity) in controls {
+            let mapped_id = control.canonical_widget_capability_id().unwrap();
+            assert_eq!(mapped_id, expected_id, "control {control:?}");
+            let capability = library.get(mapped_id).unwrap();
+            let widget = capability.widget_contract().unwrap().unwrap();
+            assert_eq!(widget.capability_id, mapped_id, "control {control:?}");
+            assert_eq!(widget.maturity, expected_maturity, "control {control:?}");
+            assert!(
+                widget.renderers.iter().any(|renderer| {
+                    renderer.backend == "egui" && renderer.entry_point == expected_renderer
+                }),
+                "control {control:?} has no matching egui renderer contract"
+            );
+            for (property_name, value) in control.canonical_widget_properties() {
+                let property = widget.properties.get(&property_name).unwrap_or_else(|| {
+                    panic!("control {control:?} lowers unsupported property '{property_name}'")
+                });
+                property.validate_value(&value).unwrap_or_else(|error| {
+                    panic!("control {control:?} property '{property_name}' violates UCM: {error}")
+                });
+            }
+        }
+    }
 
     #[test]
     fn operation_catalog_and_ucm_discovery_maintain_exact_parity() {

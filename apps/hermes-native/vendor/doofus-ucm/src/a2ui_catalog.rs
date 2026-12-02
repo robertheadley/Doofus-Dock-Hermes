@@ -7,7 +7,7 @@
 
 use crate::{
     CapabilityDomain, CapabilityKind, CapabilityLibrary, CapabilitySpec, SensitivityClass,
-    sha256_hex,
+    WidgetImplementationMaturity, WidgetRendererCompatibility, sha256_hex,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -70,6 +70,12 @@ pub struct A2uiComponentDef {
     pub events: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub accessibility_role: Option<String>,
+    /// Derived maturity from the canonical UCM widget contract, when one exists.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub widget_maturity: Option<WidgetImplementationMaturity>,
+    /// Derived backend compatibility; UCM remains authoritative for this data.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub renderer_compatibility: Vec<WidgetRendererCompatibility>,
 }
 
 /// Exported A2UI v1.0 callable renderer function definition projected from UCM.
@@ -722,6 +728,8 @@ pub fn export_a2ui_catalog(
                 properties,
                 events,
                 accessibility_role,
+                widget_maturity: None,
+                renderer_compatibility: Vec::new(),
             },
         );
     }
@@ -754,6 +762,8 @@ pub fn export_a2ui_catalog(
                 properties: props_map_from_spec(spec)?,
                 events: spec.provides.clone(),
                 accessibility_role: spec.contracts.accessibility.role.clone(),
+                widget_maturity: None,
+                renderer_compatibility: Vec::new(),
             },
         );
 
@@ -785,6 +795,8 @@ pub fn export_a2ui_catalog(
                             .map(|event| event.id.clone())
                             .collect(),
                         accessibility_role: contract.accessibility.role.clone(),
+                        widget_maturity: None,
+                        renderer_compatibility: Vec::new(),
                     },
                 );
             }
@@ -890,8 +902,20 @@ pub fn export_a2ui_catalog(
                 properties,
                 events,
                 accessibility_role,
+                widget_maturity: None,
+                renderer_compatibility: Vec::new(),
             },
         );
+    }
+
+    for component in components.values_mut() {
+        let Some(spec) = library.get(&component.ucm_id) else {
+            continue;
+        };
+        if let Some(contract) = spec.widget_contract()? {
+            component.widget_maturity = Some(contract.maturity);
+            component.renderer_compatibility = contract.renderers;
+        }
     }
 
     let mut functions = BTreeMap::new();
@@ -1053,6 +1077,31 @@ mod tests {
         let capture_fn = c1.lookup_function("audio.input.capture").unwrap();
         assert_eq!(capture_fn.sensitivity, SensitivityClass::HardwareCapture);
         assert!(capture_fn.requires_permission);
+    }
+
+    #[test]
+    fn exported_widget_metadata_is_derived_and_legacy_catalogs_still_deserialize() {
+        let lib = library_with_widget();
+        let catalog = export_a2ui_catalog(&lib, &[]).unwrap();
+        let widget = catalog
+            .lookup_component(A2UI_DOOFUSDOCK_CATALOG_ID, "LegacyWidget")
+            .unwrap();
+        assert_eq!(
+            widget.widget_maturity,
+            Some(WidgetImplementationMaturity::Implemented)
+        );
+        assert_eq!(widget.renderer_compatibility.len(), 1);
+        assert_eq!(widget.renderer_compatibility[0].backend, "egui");
+
+        let mut legacy_catalog = catalog.clone();
+        for component in legacy_catalog.components.values_mut() {
+            component.widget_maturity = None;
+            component.renderer_compatibility.clear();
+        }
+        legacy_catalog.catalog_sha256 = compute_catalog_sha256(&legacy_catalog).unwrap();
+        let legacy_json = serde_json::to_value(&legacy_catalog).unwrap();
+        let restored = serde_json::from_value::<A2uiCatalog>(legacy_json).unwrap();
+        assert!(restored.validate().is_ok());
     }
 
     #[test]

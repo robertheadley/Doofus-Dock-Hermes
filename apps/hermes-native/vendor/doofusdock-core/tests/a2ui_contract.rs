@@ -401,6 +401,14 @@ fn exported_catalog_is_deterministic_and_covers_canonical_ui_components() {
     assert!(file_tree.properties["nodes"].required);
     assert!(file_tree.properties.contains_key("selected_path"));
     assert!(file_tree.properties.contains_key("on_open"));
+    assert_eq!(
+        file_tree.widget_maturity,
+        Some(doofus_ucm::WidgetImplementationMaturity::Partial)
+    );
+    assert!(file_tree.renderer_compatibility.iter().any(|renderer| {
+        renderer.backend == "egui"
+            && renderer.maturity == doofus_ucm::WidgetImplementationMaturity::Partial
+    }));
     assert!(file_tree.events.contains(&"ui.file.tree.select".to_owned()));
     assert!(file_tree.events.contains(&"ui.file.tree.open".to_owned()));
     assert!(file_tree.events.contains(&"open".to_owned()));
@@ -465,6 +473,12 @@ fn exported_catalog_is_deterministic_and_covers_canonical_ui_components() {
     assert!(basic_button.events.contains(&"press".to_owned()));
     assert!(basic_button.events.contains(&"ui.button.click".to_owned()));
     assert!(basic_button.events.contains(&"ui.button.toggle".to_owned()));
+    let toggle_button = cat1
+        .lookup_component(A2UI_DOOFUSDOCK_CATALOG_ID, "ToggleButton")
+        .expect("legacy ToggleButton alias remains available");
+    assert_eq!(toggle_button.ucm_id, "ui.button");
+    assert_eq!(toggle_button.role.as_deref(), Some("toggle_button"));
+    assert!(toggle_button.properties.contains_key("pressed"));
     let basic_text_field = cat1
         .lookup_component(A2UI_BASIC_CATALOG_ID, "TextField")
         .unwrap();

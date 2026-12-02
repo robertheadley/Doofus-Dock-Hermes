@@ -877,6 +877,7 @@ fn validate_data_flow_graph(
         }
         if let Some(target_unit) = e.target_unit
             && !e.unit.is_compatible_with(target_unit)
+            && crate::DataFlowUnitConversion::for_units(e.unit, target_unit).is_none()
         {
             return Err(format!(
                 "Data-flow edge '{}' unit mismatch: {:?} -> {:?}.",
@@ -917,7 +918,10 @@ fn validate_data_flow_graph(
 mod tests {
     use super::*;
     use crate::{
-        ApplicationRuntimeCore, LayoutNodeSpec, LayoutSlotKind, ResponsivePolicy, RuntimeError,
+        ApplicationRuntimeCore, DataFlowFloatSeriesAdapterSpec, DataFlowNumericAdapterSpec,
+        DataFlowUnitConversion, DataFlowUnitConversionSpec, LayoutNodeSpec, LayoutSlotKind,
+        ResponsivePolicy, RuntimeError, validate_data_flow_float_series_adapters,
+        validate_data_flow_numeric_adapters, validate_data_flow_unit_conversions,
     };
     use doofus_ucm::{ApplicationDomain, EvidenceLedger};
 
@@ -1177,6 +1181,281 @@ mod tests {
         assert_eq!(
             runtime.dataflow_outputs.get("sink"),
             Some(&StateValue::FloatSeries(vec![0.25, 0.75]))
+        );
+    }
+
+    #[test]
+    fn runtime_dataflow_applies_explicit_numeric_adapters_atomically() {
+        let mut ir = minimal_app();
+        ir.data_flow_nodes = vec![
+            DataFlowNodeSpec {
+                id: "source".into(),
+                kind: DataFlowNodeKind::Source,
+                capability_id: None,
+                streaming: false,
+                max_buffer_frames: None,
+            },
+            DataFlowNodeSpec {
+                id: "sink".into(),
+                kind: DataFlowNodeKind::Sink,
+                capability_id: None,
+                streaming: false,
+                max_buffer_frames: None,
+            },
+        ];
+        ir.data_flow_edges = vec![DataFlowEdgeSpec {
+            id: "gain-remap".into(),
+            from_node: "source".into(),
+            from_port: "gain".into(),
+            to_node: "sink".into(),
+            to_port: "gain".into(),
+            value_type: StateValueType::Float,
+            unit: SemanticUnit::Decibel,
+            target_unit: None,
+        }];
+        let adapter = DataFlowNumericAdapterSpec {
+            edge_id: "gain-remap".into(),
+            source_mapping: NumericValueMappingSpec {
+                unit: SemanticUnit::Decibel,
+                output_min: -60.0,
+                output_max: 0.0,
+                curve: NumericMappingCurve::Linear,
+            },
+            target_mapping: NumericValueMappingSpec {
+                unit: SemanticUnit::Decibel,
+                output_min: 0.0,
+                output_max: 1.0,
+                curve: NumericMappingCurve::Linear,
+            },
+        };
+        assert_eq!(
+            adapter.adapt_value(&StateValue::Float(-30.0)).unwrap(),
+            StateValue::Float(0.5)
+        );
+        assert!(
+            validate_data_flow_numeric_adapters(&ir, &[], std::slice::from_ref(&adapter)).is_ok()
+        );
+
+        let mut runtime = ApplicationRuntimeCore::from_ir(ir).unwrap();
+        runtime
+            .propagate_dataflow_with_numeric_adapters(
+                None,
+                StateValue::Float(-30.0),
+                std::slice::from_ref(&adapter),
+            )
+            .unwrap();
+        assert_eq!(
+            runtime.dataflow_outputs.get("sink"),
+            Some(&StateValue::Float(0.5)),
+            "outputs: {:?}",
+            runtime.dataflow_outputs
+        );
+
+        let before = runtime.dataflow_outputs.clone();
+        let error = runtime
+            .propagate_dataflow_with_numeric_adapters(None, StateValue::Float(-90.0), &[adapter])
+            .unwrap_err();
+        assert!(matches!(error, RuntimeError::InvalidParameterType { .. }));
+        assert_eq!(runtime.dataflow_outputs, before);
+    }
+
+    #[test]
+    fn runtime_dataflow_requires_explicit_physical_unit_conversion() {
+        let mut ir = minimal_app();
+        ir.data_flow_nodes = vec![
+            DataFlowNodeSpec {
+                id: "source".into(),
+                kind: DataFlowNodeKind::Source,
+                capability_id: None,
+                streaming: false,
+                max_buffer_frames: None,
+            },
+            DataFlowNodeSpec {
+                id: "sink".into(),
+                kind: DataFlowNodeKind::Sink,
+                capability_id: None,
+                streaming: false,
+                max_buffer_frames: None,
+            },
+        ];
+        ir.data_flow_edges = vec![DataFlowEdgeSpec {
+            id: "duration".into(),
+            from_node: "source".into(),
+            from_port: "duration".into(),
+            to_node: "sink".into(),
+            to_port: "duration".into(),
+            value_type: StateValueType::Float,
+            unit: SemanticUnit::Seconds,
+            target_unit: Some(SemanticUnit::Milliseconds),
+        }];
+        let conversion = DataFlowUnitConversionSpec {
+            edge_id: "duration".into(),
+            conversion: DataFlowUnitConversion::SecondsToMilliseconds,
+        };
+        assert!(
+            validate_data_flow_unit_conversions(&ir, &[], std::slice::from_ref(&conversion))
+                .is_ok()
+        );
+
+        let mut unadapted = ApplicationRuntimeCore::from_ir(ir.clone()).unwrap();
+        assert!(
+            unadapted
+                .propagate_dataflow(None, StateValue::Float(1.25))
+                .is_err()
+        );
+        assert!(unadapted.dataflow_outputs.is_empty());
+
+        let mut runtime = ApplicationRuntimeCore::from_ir(ir).unwrap();
+        runtime
+            .propagate_dataflow_with_unit_conversions(
+                None,
+                StateValue::Float(1.25),
+                &[],
+                std::slice::from_ref(&conversion),
+            )
+            .unwrap();
+        assert_eq!(
+            runtime.dataflow_outputs.get("sink"),
+            Some(&StateValue::Float(1_250.0))
+        );
+        let before = runtime.dataflow_outputs.clone();
+        assert!(
+            runtime
+                .propagate_dataflow_with_unit_conversions(
+                    None,
+                    StateValue::Float(f64::MAX),
+                    &[],
+                    std::slice::from_ref(&conversion),
+                )
+                .is_err()
+        );
+        assert_eq!(runtime.dataflow_outputs, before);
+
+        let mut reverse_ir = runtime.ir.clone();
+        reverse_ir.data_flow_edges[0].unit = SemanticUnit::Milliseconds;
+        reverse_ir.data_flow_edges[0].target_unit = Some(SemanticUnit::Seconds);
+        let reverse = DataFlowUnitConversionSpec {
+            edge_id: "duration".into(),
+            conversion: DataFlowUnitConversion::MillisecondsToSeconds,
+        };
+        let mut reverse_runtime = ApplicationRuntimeCore::from_ir(reverse_ir).unwrap();
+        reverse_runtime
+            .propagate_dataflow_with_unit_conversions(
+                None,
+                StateValue::Float(1_250.0),
+                &[],
+                &[reverse],
+            )
+            .unwrap();
+        assert_eq!(
+            reverse_runtime.dataflow_outputs.get("sink"),
+            Some(&StateValue::Float(1.25))
+        );
+    }
+
+    #[test]
+    fn runtime_dataflow_maps_float_series_samples_atomically() {
+        let mut ir = minimal_app();
+        ir.data_flow_nodes = vec![
+            DataFlowNodeSpec {
+                id: "source".into(),
+                kind: DataFlowNodeKind::Source,
+                capability_id: None,
+                streaming: false,
+                max_buffer_frames: None,
+            },
+            DataFlowNodeSpec {
+                id: "sink".into(),
+                kind: DataFlowNodeKind::Sink,
+                capability_id: None,
+                streaming: false,
+                max_buffer_frames: None,
+            },
+        ];
+        ir.data_flow_edges = vec![DataFlowEdgeSpec {
+            id: "levels".into(),
+            from_node: "source".into(),
+            from_port: "levels".into(),
+            to_node: "sink".into(),
+            to_port: "levels".into(),
+            value_type: StateValueType::FloatSeries,
+            unit: SemanticUnit::Decibel,
+            target_unit: None,
+        }];
+        let adapter = DataFlowFloatSeriesAdapterSpec {
+            edge_id: "levels".into(),
+            source_mapping: NumericValueMappingSpec {
+                unit: SemanticUnit::Decibel,
+                output_min: -60.0,
+                output_max: 0.0,
+                curve: NumericMappingCurve::Linear,
+            },
+            target_mapping: NumericValueMappingSpec {
+                unit: SemanticUnit::Decibel,
+                output_min: 0.0,
+                output_max: 1.0,
+                curve: NumericMappingCurve::Linear,
+            },
+        };
+        assert!(
+            validate_data_flow_float_series_adapters(&ir, &[], std::slice::from_ref(&adapter))
+                .is_ok()
+        );
+        assert_eq!(
+            adapter
+                .adapt_value(&StateValue::FloatSeries(vec![-60.0, -30.0, 0.0]))
+                .unwrap(),
+            StateValue::FloatSeries(vec![0.0, 0.5, 1.0])
+        );
+        assert_eq!(
+            adapter
+                .adapt_value(&StateValue::FloatSeries(vec![]))
+                .unwrap(),
+            StateValue::FloatSeries(vec![])
+        );
+
+        let mut runtime = ApplicationRuntimeCore::from_ir(ir.clone()).unwrap();
+        runtime
+            .propagate_dataflow_with_series_adapters(
+                None,
+                StateValue::FloatSeries(vec![-60.0, -30.0, 0.0]),
+                &[],
+                &[],
+                std::slice::from_ref(&adapter),
+            )
+            .unwrap();
+        assert_eq!(
+            runtime.dataflow_outputs.get("sink"),
+            Some(&StateValue::FloatSeries(vec![0.0, 0.5, 1.0]))
+        );
+        let before = runtime.dataflow_outputs.clone();
+        assert!(
+            runtime
+                .propagate_dataflow_with_series_adapters(
+                    None,
+                    StateValue::FloatSeries(vec![-30.0, -90.0]),
+                    &[],
+                    &[],
+                    std::slice::from_ref(&adapter),
+                )
+                .is_err()
+        );
+        assert_eq!(runtime.dataflow_outputs, before);
+
+        ir.data_flow_nodes[0].max_buffer_frames = Some(2);
+        let mut bounded = ApplicationRuntimeCore::from_ir(ir).unwrap();
+        bounded
+            .propagate_dataflow_with_series_adapters(
+                None,
+                StateValue::FloatSeries(vec![-60.0, -30.0, 0.0]),
+                &[],
+                &[],
+                &[adapter],
+            )
+            .unwrap();
+        assert_eq!(
+            bounded.dataflow_outputs.get("sink"),
+            Some(&StateValue::FloatSeries(vec![0.5, 1.0]))
         );
     }
 

@@ -1,33 +1,32 @@
 {
   "schema_version": 1,
-  "from_revision": "working-tree",
-  "to_revision": "6ce8909ce05ea47b60a3d3083387911905f71291",
-  "from_manifest_sha256": "46de6b0de258a8b61a5c93b2532da0ad76629591db5741d9b2420c9bc3b3d3ba",
-  "to_manifest_sha256": "a1f151c0e1e9778cf206db0510dd889a316477a6731999886a849b5f2353a792",
+  "from_revision": "6ce8909ce05ea47b60a3d3083387911905f71291",
+  "to_revision": "e3ec23b54389cddd8bb3c43a7dd0a16e850069f7",
+  "from_manifest_sha256": "a1f151c0e1e9778cf206db0510dd889a316477a6731999886a849b5f2353a792",
+  "to_manifest_sha256": "560fabf4f6f9e6d40dab238817ba33605fb8124843afd78e819d9779efd6b3de",
   "added_capabilities": [],
-  "modified_capabilities": [
-    {
-      "capability_id": "ui.file.tree",
-      "changed_fields": [
-        "public_interface",
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: public_interface, input_contract"
-    }
-  ],
+  "modified_capabilities": [],
   "removed_or_deprecated_capabilities": [],
   "public_api_changes": [
-    "498d803 feat(uws): dispatch A2UI renderers by UCM id",
-    "ad9b538 feat(uws): add hierarchical A2UI file tree"
+    "41e80b6 feat(core): add FloatSeries data-flow adapters",
+    "62a9ea1 feat(core): add explicit duration unit adapters",
+    "8c03727 feat(core): add typed data-flow numeric adapters",
+    "1e28c6c feat(core): persist data-flow signal contracts",
+    "006f2a5 feat(core): validate data-flow signal families",
+    "30ed206 feat(uws): expose widget backend maturity in A2UI"
   ],
   "behavioral_changes": [
-    "c6f23a7 docs: record post-push UWS verification"
+    "2aa2338 test(uws): validate screenshot widget properties",
+    "5b875d6 test(uws): cover screenshot renderer contracts",
+    "78f92b1 test(uws): verify plugin catalog metadata parity",
+    "e3ec23b test(uws): gate A2UI renderer compatibility"
   ],
-  "bug_fixes": [],
+  "bug_fixes": [
+    "47002ea fix(uws): preserve ToggleButton alias behavior"
+  ],
   "performance_improvements": [],
   "schema_changes": [
-    "A2UI v1.0 catalog changed: dc31e31d3396 -> 000b33fec0d5"
+    "A2UI v1.0 catalog changed: 000b33fec0d5 -> bf7d889b6b65"
   ],
   "new_migration_requirements": [],
   "new_dependencies": [],
@@ -50,9 +49,8 @@
     }
   ],
   "recommended_integration_actions": [
-    "Inspect breaking capability diffs and run migration dry-runs.",
     "Verify downstream persisted stores and lockfiles against schema changes."
   ],
-  "has_breaking_changes": true,
-  "change_manifest_sha256": "8ce9e59a5e0c62677e625b82cfe9cbab9a37391466a01c227a669b4cae2c6625"
+  "has_breaking_changes": false,
+  "change_manifest_sha256": "558f4554e4a3dfeb128c614e014232edc61b8a3a6bf2c09892cd8e26401dfc8c"
 }

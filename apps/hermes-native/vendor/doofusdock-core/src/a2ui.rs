@@ -176,6 +176,27 @@ fn extension_component_seeds() -> Vec<A2uiComponentSeed> {
         },
         A2uiComponentSeed {
             catalog_id: A2UI_DOOFUSDOCK_CATALOG_ID.into(),
+            component_type: "ToggleButton".into(),
+            ucm_id: "ui.button".into(),
+            role: Some("toggle_button".into()),
+            description: "Button with persistent pressed state.".into(),
+            accepts_children: false,
+            properties: vec![
+                seed_prop("label", "string", true, true, "Accessible toggle label."),
+                seed_prop("pressed", "boolean", false, true, "Bound toggle state."),
+                seed_prop(
+                    "action",
+                    "call",
+                    false,
+                    true,
+                    "Optional action after activation.",
+                ),
+                seed_prop("disabled", "boolean", false, true, "Disables interaction."),
+            ],
+            events: vec!["press".into()],
+        },
+        A2uiComponentSeed {
+            catalog_id: A2UI_DOOFUSDOCK_CATALOG_ID.into(),
             component_type: "StructuredForm".into(),
             ucm_id: "ui.docking.panel".into(),
             role: Some("form".into()),

@@ -2628,11 +2628,18 @@ fn renderer_widget_declarations_reference_canonical_ucm_without_copying_contract
         "extension discovery must retain the original UCM contract"
     );
     let a2ui = ucm::export_a2ui_catalog(&library, &[]).unwrap();
+    let transport_component = a2ui
+        .lookup_component(ucm::A2UI_DOOFUSDOCK_CATALOG_ID, "TransportControl")
+        .unwrap();
+    assert_eq!(transport_component.ucm_id, widget_id);
     assert_eq!(
-        a2ui.lookup_component(ucm::A2UI_DOOFUSDOCK_CATALOG_ID, "TransportControl")
-            .unwrap()
-            .ucm_id,
-        widget_id
+        transport_component.widget_maturity,
+        Some(contract.maturity.clone()),
+        "plugin A2UI aliases must preserve canonical UCM maturity"
+    );
+    assert_eq!(
+        transport_component.renderer_compatibility, contract.renderers,
+        "plugin A2UI aliases must preserve canonical UCM backend support"
     );
     let urne = project_ucm_to_urne(&library, None).unwrap();
     let urne_widget = urne
