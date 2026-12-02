@@ -6842,3 +6842,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: No benchmark; bounded approval-card height accounting.
 - risks: Latest DoofusDock candidate is audited but not promoted; hosted validation remains required. Provider-backed live chat was not verified because the isolated process lacked the OpenRouter credential.
 - follow_up: Publish to main, watch hosted compatibility workflow, then continue provider-backed acceptance using the visible app when credential is available.
+
+## 2026-12-02T22:43:07Z — Current DoofusDock promoted and UI regressions revalidated
+
+- id: hermes-par0263-dock-promotion-acceptance-20261202
+- timestamp: 2026-12-02T22:43:07Z
+- what: Reconciled successful hosted promotion to Hermes main df128b5f with DoofusDock 54ce0bf; confirmed current upstream pin consistency and reran skill and approval rendered UI regressions.
+- why: Verify that the newly published interaction changes still build and pass on the exact promoted framework revision.
+- components: Hermes Native source, DoofusDock vendor integration, project task ledger, integration status.
+- type: Hosted integration and regression verification.
+- validation: Hosted run 46984513258 passed audit/API/URNE, lock refresh, sync tests, format, Clippy, full Hermes suite and vendored contracts. Remote pin check reports no update. Both focused rendered tests pass 1/1 on the promoted pin; task ledger validates.
+- performance: No new benchmark; no performance code changed in this follow-up.
+- risks: The release goal remains incomplete. Live provider chat was blocked earlier by unavailable isolated OpenRouter environment credential; current-package live approval and broader agent workflows remain to be accepted visibly.
+- follow_up: Continue remaining agent-focused acceptance with visible app interaction by default; use headless app operation only at the owner's direct request.

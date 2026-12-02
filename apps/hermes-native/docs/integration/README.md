@@ -120,3 +120,8 @@ The exact upstream main revision `62a9ea1e4d1182273a2470cddd139fc6bc39c2d8` was 
 ## Exact-source audit — 2b75228 (2026-12-02)
 
 Read-only audit against consumed DoofusDock c3e2067. Report apps/hermes-native/docs/integration/doofusdock-source-review-2b752.json records 27 changed paths, six added and one removed public declaration, 14 capability rows, and no URNE or Debug Bridge source paths. No Hermes pin or vendored source changed. Hosted validation and promotion are still required.
+
+
+## Promoted current pin — 54ce0bf (2026-12-02)
+
+Hosted run 46984513258 passed the exact source/API and URNE audits, lock refresh, sync tests, formatting, Clippy, full Hermes acceptance, and vendored framework contracts. It promoted DoofusDock 54ce0bf993ae48029ffb95c093df69be1e6e293a to Hermes main df128b5f. The post-promotion remote check reports update_available=false with all manifests, lockfiles and vendor metadata matching the current upstream. Both the skill-completion insertion and long-transcript approval viewport rendered regressions pass on this promoted pin.
