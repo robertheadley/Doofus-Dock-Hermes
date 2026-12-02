@@ -328,7 +328,12 @@ impl WidgetControl {
     /// Canonical UCM widget capability for the source control variant.
     pub fn canonical_widget_capability_id(&self) -> Option<&'static str> {
         match self {
-            Self::TransportButton { .. } | Self::ToggleButton { .. } => Some("ui.button"),
+            Self::TransportButton { .. } => Some("ui.button"),
+            Self::ToggleButton {
+                style_variant: Some(style_variant),
+                ..
+            } if style_variant == "checkbox" => Some("ui.checkbox"),
+            Self::ToggleButton { .. } => Some("ui.button"),
             Self::SliderFader { .. } | Self::Scrubber { .. } => Some("ui.slider"),
             Self::DropdownSelect { .. } => Some("ui.dropdown"),
             Self::SpectrumAnalyzer { .. } => Some("ui.audio.spectrum"),
@@ -372,13 +377,18 @@ impl WidgetControl {
             Self::ToggleButton {
                 label,
                 initial_value,
+                style_variant,
                 width_px,
                 ..
             } => {
                 insert("label", json!(label));
-                insert("selected", json!(initial_value));
-                if let Some(width) = width_px {
-                    insert("width_px", json!(width));
+                if style_variant.as_deref() == Some("checkbox") {
+                    insert("checked", json!(initial_value));
+                } else {
+                    insert("selected", json!(initial_value));
+                    if let Some(width) = width_px {
+                        insert("width_px", json!(width));
+                    }
                 }
             }
             Self::SliderFader {
@@ -1092,5 +1102,44 @@ fn collect_node_widgets<'a>(node: &'a CompilerLayoutNode, out: &mut Vec<&'a Widg
                 out.push(w);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod widget_control_tests {
+    use super::WidgetControl;
+
+    #[test]
+    fn legacy_toggle_checkbox_style_round_trips_to_the_checkbox_contract() {
+        let checkbox = WidgetControl::ToggleButton {
+            id: "normalize".into(),
+            label: "Normalize audio".into(),
+            binding_key: "audio.normalize".into(),
+            initial_value: true,
+            active_color: None,
+            style_variant: Some("checkbox".into()),
+            glyph: None,
+            width_px: None,
+        };
+        let encoded = serde_json::to_vec(&checkbox).unwrap();
+        let decoded: WidgetControl = serde_json::from_slice(&encoded).unwrap();
+
+        assert_eq!(decoded, checkbox);
+        assert_eq!(
+            decoded.canonical_widget_capability_id(),
+            Some("ui.checkbox")
+        );
+        assert_eq!(decoded.id(), "normalize");
+        assert_eq!(decoded.label(), "Normalize audio");
+        assert_eq!(decoded.binding_key(), "audio.normalize");
+        assert_eq!(
+            decoded.canonical_widget_properties(),
+            [
+                ("label".into(), serde_json::json!("Normalize audio")),
+                ("checked".into(), serde_json::json!(true)),
+            ]
+            .into_iter()
+            .collect()
+        );
     }
 }

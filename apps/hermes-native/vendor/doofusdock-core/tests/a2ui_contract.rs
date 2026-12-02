@@ -215,10 +215,19 @@ fn exported_catalog_is_deterministic_and_covers_canonical_ui_components() {
         let basic = cat1
             .lookup_component(A2UI_BASIC_CATALOG_ID, component_type)
             .unwrap();
-        assert_eq!(basic.properties.len(), contract.properties.len());
+        let protocol_alias_count = usize::from(component_type == "CheckBox");
+        assert_eq!(
+            basic.properties.len(),
+            contract.properties.len() + protocol_alias_count
+        );
         for (name, property) in &contract.properties {
             assert_eq!(basic.properties[name].required, property.required);
             assert_eq!(basic.properties[name].bindable, property.bindable);
+        }
+        if component_type == "CheckBox" {
+            assert!(basic.properties.contains_key("enabled"));
+            assert!(basic.properties.contains_key("disabled"));
+            assert!(!basic.properties["disabled"].required);
         }
         assert!(basic.accessibility_role.is_some());
     }

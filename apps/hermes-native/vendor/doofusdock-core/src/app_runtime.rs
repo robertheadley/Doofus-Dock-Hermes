@@ -748,6 +748,26 @@ impl ApplicationRuntimeCore {
         unit_conversions: &[crate::DataFlowUnitConversionSpec],
         series_adapters: &[crate::DataFlowFloatSeriesAdapterSpec],
     ) -> Result<Vec<String>, RuntimeError> {
+        self.propagate_dataflow_with_all_adapters(
+            source_capability,
+            seed,
+            adapters,
+            unit_conversions,
+            series_adapters,
+            &[],
+        )
+    }
+
+    /// Evaluate with scalar, unit, FloatSeries, and exact integer edge adapters.
+    pub fn propagate_dataflow_with_all_adapters(
+        &mut self,
+        source_capability: Option<&str>,
+        seed: StateValue,
+        adapters: &[DataFlowNumericAdapterSpec],
+        unit_conversions: &[crate::DataFlowUnitConversionSpec],
+        series_adapters: &[crate::DataFlowFloatSeriesAdapterSpec],
+        int_adapters: &[crate::DataFlowIntAdapterSpec],
+    ) -> Result<Vec<String>, RuntimeError> {
         crate::validate_data_flow_numeric_adapters(&self.ir, &[], adapters).map_err(|reason| {
             RuntimeError::InvalidParameterType {
                 field_id: "dataflow.adapters".into(),
@@ -766,6 +786,12 @@ impl ApplicationRuntimeCore {
                 reason,
             },
         )?;
+        crate::validate_data_flow_int_adapters(&self.ir, &[], int_adapters).map_err(|reason| {
+            RuntimeError::InvalidParameterType {
+                field_id: "dataflow.int_adapters".into(),
+                reason,
+            }
+        })?;
         let conversion_by_edge: BTreeMap<&str, crate::DataFlowUnitConversion> = unit_conversions
             .iter()
             .map(|spec| (spec.edge_id.as_str(), spec.conversion))
@@ -779,10 +805,18 @@ impl ApplicationRuntimeCore {
                 .iter()
                 .map(|adapter| (adapter.edge_id.as_str(), adapter))
                 .collect();
-        let has_conflict = adapter_by_edge
+        let int_by_edge: BTreeMap<&str, &crate::DataFlowIntAdapterSpec> = int_adapters
+            .iter()
+            .map(|adapter| (adapter.edge_id.as_str(), adapter))
+            .collect();
+        let has_conflict = adapter_by_edge.keys().any(|edge| {
+            conversion_by_edge.contains_key(edge)
+                || series_by_edge.contains_key(edge)
+                || int_by_edge.contains_key(edge)
+        }) || series_by_edge
             .keys()
-            .any(|edge| conversion_by_edge.contains_key(edge) || series_by_edge.contains_key(edge))
-            || series_by_edge
+            .any(|edge| conversion_by_edge.contains_key(edge) || int_by_edge.contains_key(edge))
+            || int_by_edge
                 .keys()
                 .any(|edge| conversion_by_edge.contains_key(edge));
         if has_conflict {
@@ -892,6 +926,13 @@ impl ApplicationRuntimeCore {
                                 }
                             })?
                         } else if let Some(adapter) = series_by_edge.get(edge.id.as_str()) {
+                            adapter.adapt_value(&val).map_err(|reason| {
+                                RuntimeError::InvalidParameterType {
+                                    field_id: edge.id.clone(),
+                                    reason,
+                                }
+                            })?
+                        } else if let Some(adapter) = int_by_edge.get(edge.id.as_str()) {
                             adapter.adapt_value(&val).map_err(|reason| {
                                 RuntimeError::InvalidParameterType {
                                     field_id: edge.id.clone(),

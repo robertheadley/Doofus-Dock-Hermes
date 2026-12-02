@@ -366,6 +366,13 @@ fn standard_basic_catalog_seeds(library: &CapabilityLibrary) -> Vec<A2uiComponen
                     "Checked state (@path recommended).",
                 ),
                 prop("label", "string", true, true, "Accessible toggle label."),
+                prop(
+                    "disabled",
+                    "boolean",
+                    false,
+                    true,
+                    "A2UI compatibility alias for the canonical `enabled` property; true disables interaction.",
+                ),
             ],
             &["change"],
         ),
@@ -635,6 +642,13 @@ fn canonical_function_id(spec: &CapabilitySpec) -> String {
     }
 }
 
+fn protocol_property_alias_target(component_type: &str, property: &str) -> Option<&'static str> {
+    match (component_type, property) {
+        ("CheckBox", "disabled") => Some("enabled"),
+        _ => None,
+    }
+}
+
 fn compute_catalog_sha256(catalog: &A2uiCatalog) -> Result<String, String> {
     let mut normalized = catalog.clone();
     normalized.catalog_sha256.clear();
@@ -689,11 +703,24 @@ pub fn export_a2ui_catalog(
             let missing: Vec<_> = seed_item
                 .properties
                 .iter()
-                .filter(|property| !canonical.contains_key(&property.name))
+                .filter(|property| {
+                    !canonical.contains_key(&property.name)
+                        && protocol_property_alias_target(&seed_item.component_type, &property.name)
+                            .is_none_or(|target| !canonical.contains_key(target))
+                })
                 .map(|property| property.name.as_str())
                 .collect();
             if missing.is_empty() {
-                (canonical, events, contract.accessibility.role.clone())
+                let mut properties = canonical;
+                for property in &seed_item.properties {
+                    if let Some(target) =
+                        protocol_property_alias_target(&seed_item.component_type, &property.name)
+                        && properties.contains_key(target)
+                    {
+                        properties.insert(property.name.clone(), property.clone());
+                    }
+                }
+                (properties, events, contract.accessibility.role.clone())
             } else {
                 projection_diagnostics.push(format!(
                     "A2UI `{}` retains its protocol property schema because {:?} are not declared by canonical UCM widget `{}`.",

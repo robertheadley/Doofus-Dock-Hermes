@@ -13,6 +13,7 @@ pub const DATA_FLOW_PORT_SIGNAL_CONTRACTS_SCHEMA_VERSION: u32 = 1;
 pub const DATA_FLOW_NUMERIC_ADAPTERS_SCHEMA_VERSION: u32 = 1;
 pub const DATA_FLOW_UNIT_CONVERSIONS_SCHEMA_VERSION: u32 = 1;
 pub const DATA_FLOW_FLOAT_SERIES_ADAPTERS_SCHEMA_VERSION: u32 = 1;
+pub const DATA_FLOW_INT_ADAPTERS_SCHEMA_VERSION: u32 = 1;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -168,6 +169,32 @@ impl DataFlowFloatSeriesAdapterSpec {
     }
 }
 
+/// Exact integer affine mapping attached to one existing Int edge.
+///
+/// Uses checked i64 arithmetic to preserve values that cannot be represented exactly by f64.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DataFlowIntAdapterSpec {
+    pub edge_id: String,
+    pub scale: i64,
+    pub offset: i64,
+}
+
+impl DataFlowIntAdapterSpec {
+    pub fn adapt_value(&self, value: &StateValue) -> Result<StateValue, String> {
+        let StateValue::Int(source) = value else {
+            return Err("Integer data-flow adapters accept Int values only.".into());
+        };
+        let mapped = source
+            .checked_mul(self.scale)
+            .and_then(|scaled| scaled.checked_add(self.offset))
+            .ok_or_else(|| {
+                "Integer data-flow adapter overflowed checked i64 arithmetic.".to_owned()
+            })?;
+        Ok(StateValue::Int(mapped))
+    }
+}
+
 /// Versioned on-disk envelope used by the optional package sidecar.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -204,6 +231,13 @@ pub(crate) struct DataFlowUnitConversionsFile {
 pub(crate) struct DataFlowFloatSeriesAdaptersFile {
     pub schema_version: u32,
     pub adapters: Vec<DataFlowFloatSeriesAdapterSpec>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct DataFlowIntAdaptersFile {
+    pub schema_version: u32,
+    pub adapters: Vec<DataFlowIntAdapterSpec>,
 }
 
 /// Validate optional endpoint contracts against the canonical application's existing graph.
@@ -562,6 +596,52 @@ pub fn validate_data_flow_float_series_adapters(
             return Err(format!(
                 "FloatSeries adapter '{}' target mapping unit does not match its input port.",
                 edge.id
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// Validate exact integer affine adapters against existing Int edges and port units.
+pub fn validate_data_flow_int_adapters(
+    ir: &ApplicationIr,
+    port_contracts: &[DataFlowPortContract],
+    adapters: &[DataFlowIntAdapterSpec],
+) -> Result<(), String> {
+    validate_data_flow_port_contracts(ir, port_contracts)?;
+    let edges: BTreeMap<&str, &DataFlowEdgeSpec> = ir
+        .data_flow_edges
+        .iter()
+        .map(|edge| (edge.id.as_str(), edge))
+        .collect();
+    if edges.len() != ir.data_flow_edges.len() {
+        return Err("Integer adapters require unique data-flow edge IDs.".into());
+    }
+    let mut seen = BTreeSet::new();
+    for adapter in adapters {
+        if adapter.edge_id.trim().is_empty() || !seen.insert(adapter.edge_id.as_str()) {
+            return Err(format!(
+                "Invalid or duplicate integer adapter '{}'.",
+                adapter.edge_id
+            ));
+        }
+        let edge = edges.get(adapter.edge_id.as_str()).ok_or_else(|| {
+            format!(
+                "Integer adapter references unknown edge '{}'.",
+                adapter.edge_id
+            )
+        })?;
+        if edge.value_type != StateValueType::Int {
+            return Err(format!(
+                "Integer adapter '{}' requires an Int edge.",
+                edge.id
+            ));
+        }
+        let target_unit = edge.target_unit.unwrap_or(edge.unit);
+        if edge.unit != target_unit {
+            return Err(format!(
+                "Integer adapter '{}' cannot convert physical units {:?} -> {:?}.",
+                edge.id, edge.unit, target_unit
             ));
         }
     }

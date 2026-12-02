@@ -918,9 +918,10 @@ fn validate_data_flow_graph(
 mod tests {
     use super::*;
     use crate::{
-        ApplicationRuntimeCore, DataFlowFloatSeriesAdapterSpec, DataFlowNumericAdapterSpec,
-        DataFlowUnitConversion, DataFlowUnitConversionSpec, LayoutNodeSpec, LayoutSlotKind,
-        ResponsivePolicy, RuntimeError, validate_data_flow_float_series_adapters,
+        ApplicationRuntimeCore, DataFlowFloatSeriesAdapterSpec, DataFlowIntAdapterSpec,
+        DataFlowNumericAdapterSpec, DataFlowUnitConversion, DataFlowUnitConversionSpec,
+        LayoutNodeSpec, LayoutSlotKind, ResponsivePolicy, RuntimeError,
+        validate_data_flow_float_series_adapters, validate_data_flow_int_adapters,
         validate_data_flow_numeric_adapters, validate_data_flow_unit_conversions,
     };
     use doofus_ucm::{ApplicationDomain, EvidenceLedger};
@@ -1456,6 +1457,82 @@ mod tests {
         assert_eq!(
             bounded.dataflow_outputs.get("sink"),
             Some(&StateValue::FloatSeries(vec![0.5, 1.0]))
+        );
+    }
+
+    #[test]
+    fn runtime_dataflow_maps_integers_exactly_with_checked_overflow() {
+        let mut ir = minimal_app();
+        ir.data_flow_nodes = vec![
+            DataFlowNodeSpec {
+                id: "source".into(),
+                kind: DataFlowNodeKind::Source,
+                capability_id: None,
+                streaming: false,
+                max_buffer_frames: None,
+            },
+            DataFlowNodeSpec {
+                id: "sink".into(),
+                kind: DataFlowNodeKind::Sink,
+                capability_id: None,
+                streaming: false,
+                max_buffer_frames: None,
+            },
+        ];
+        ir.data_flow_edges = vec![DataFlowEdgeSpec {
+            id: "count".into(),
+            from_node: "source".into(),
+            from_port: "count".into(),
+            to_node: "sink".into(),
+            to_port: "count".into(),
+            value_type: StateValueType::Int,
+            unit: SemanticUnit::None,
+            target_unit: None,
+        }];
+        let adapter = DataFlowIntAdapterSpec {
+            edge_id: "count".into(),
+            scale: 1,
+            offset: 1,
+        };
+        assert!(validate_data_flow_int_adapters(&ir, &[], std::slice::from_ref(&adapter)).is_ok());
+        let exact_source = 9_007_199_254_740_993_i64;
+        let mut runtime = ApplicationRuntimeCore::from_ir(ir).unwrap();
+        runtime
+            .propagate_dataflow_with_all_adapters(
+                None,
+                StateValue::Int(exact_source),
+                &[],
+                &[],
+                &[],
+                std::slice::from_ref(&adapter),
+            )
+            .unwrap();
+        assert_eq!(
+            runtime.dataflow_outputs.get("sink"),
+            Some(&StateValue::Int(9_007_199_254_740_994_i64))
+        );
+        let before = runtime.dataflow_outputs.clone();
+        let overflow_adapter = DataFlowIntAdapterSpec {
+            edge_id: "count".into(),
+            scale: 2,
+            offset: 0,
+        };
+        assert!(
+            runtime
+                .propagate_dataflow_with_all_adapters(
+                    None,
+                    StateValue::Int(i64::MAX),
+                    &[],
+                    &[],
+                    &[],
+                    &[overflow_adapter],
+                )
+                .is_err()
+        );
+        assert_eq!(runtime.dataflow_outputs, before);
+        assert_eq!(
+            adapter.adapt_value(&StateValue::Int(-4)).unwrap(),
+            StateValue::Int(-3)
         );
     }
 

@@ -2111,7 +2111,26 @@ pub fn verify_operation_catalog_parity() -> Result<(), DockError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{WidgetControl, project_ucm_to_urne};
+    use crate::{WidgetControl, export_doofusdock_a2ui_catalog, project_ucm_to_urne};
+
+    #[test]
+    fn checkbox_catalog_projects_canonical_enabled_with_protocol_disabled_alias() {
+        let catalog = export_doofusdock_a2ui_catalog().unwrap();
+        let checkbox = catalog
+            .lookup_component("basic_catalog", "CheckBox")
+            .expect("basic CheckBox is projected");
+
+        assert!(checkbox.properties.contains_key("enabled"));
+        assert!(checkbox.properties.contains_key("disabled"));
+        assert!(
+            !catalog
+                .prompt_guidance
+                .iter()
+                .any(|entry| entry.contains("CheckBox")
+                    && entry.contains("retains its protocol property schema")),
+            "CheckBox properties should project through the canonical UCM contract"
+        );
+    }
 
     #[test]
     fn screenshot_controls_resolve_to_canonical_ucm_renderer_contracts() {
@@ -2146,6 +2165,21 @@ mod tests {
                 },
                 "ui.button",
                 "themed_widgets::themed_button",
+                Implemented,
+            ),
+            (
+                WidgetControl::ToggleButton {
+                    id: "checkbox".into(),
+                    label: "Enable processing".into(),
+                    binding_key: "processing.enabled".into(),
+                    initial_value: true,
+                    active_color: None,
+                    style_variant: Some("checkbox".into()),
+                    glyph: None,
+                    width_px: None,
+                },
+                "ui.checkbox",
+                "themed_widgets::themed_checkbox",
                 Implemented,
             ),
             (

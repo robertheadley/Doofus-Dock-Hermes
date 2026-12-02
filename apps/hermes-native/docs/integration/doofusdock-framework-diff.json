@@ -1,32 +1,23 @@
 {
   "schema_version": 1,
-  "from_revision": "6ce8909ce05ea47b60a3d3083387911905f71291",
-  "to_revision": "e3ec23b54389cddd8bb3c43a7dd0a16e850069f7",
-  "from_manifest_sha256": "a1f151c0e1e9778cf206db0510dd889a316477a6731999886a849b5f2353a792",
-  "to_manifest_sha256": "560fabf4f6f9e6d40dab238817ba33605fb8124843afd78e819d9779efd6b3de",
+  "from_revision": "e3ec23b54389cddd8bb3c43a7dd0a16e850069f7",
+  "to_revision": "working-tree",
+  "from_manifest_sha256": "560fabf4f6f9e6d40dab238817ba33605fb8124843afd78e819d9779efd6b3de",
+  "to_manifest_sha256": "754bf2c45696af7e31575bde1d3f3adfbd7dd7f47d9e7a9f52a2e2d76702b376",
   "added_capabilities": [],
   "modified_capabilities": [],
   "removed_or_deprecated_capabilities": [],
   "public_api_changes": [
-    "41e80b6 feat(core): add FloatSeries data-flow adapters",
-    "62a9ea1 feat(core): add explicit duration unit adapters",
-    "8c03727 feat(core): add typed data-flow numeric adapters",
-    "1e28c6c feat(core): persist data-flow signal contracts",
-    "006f2a5 feat(core): validate data-flow signal families",
-    "30ed206 feat(uws): expose widget backend maturity in A2UI"
+    "6938d47 feat(uws): unify screenshot checkbox adapter semantics",
+    "b4b11ca feat(core): add exact integer data-flow adapters"
   ],
   "behavioral_changes": [
-    "2aa2338 test(uws): validate screenshot widget properties",
-    "5b875d6 test(uws): cover screenshot renderer contracts",
-    "78f92b1 test(uws): verify plugin catalog metadata parity",
-    "e3ec23b test(uws): gate A2UI renderer compatibility"
+    "3403289 docs(uws): record published checkbox checkpoint"
   ],
-  "bug_fixes": [
-    "47002ea fix(uws): preserve ToggleButton alias behavior"
-  ],
+  "bug_fixes": [],
   "performance_improvements": [],
   "schema_changes": [
-    "A2UI v1.0 catalog changed: 000b33fec0d5 -> bf7d889b6b65"
+    "A2UI v1.0 catalog changed: bf7d889b6b65 -> 14ad9e3b87a3"
   ],
   "new_migration_requirements": [],
   "new_dependencies": [],
@@ -52,5 +43,5 @@
     "Verify downstream persisted stores and lockfiles against schema changes."
   ],
   "has_breaking_changes": false,
-  "change_manifest_sha256": "558f4554e4a3dfeb128c614e014232edc61b8a3a6bf2c09892cd8e26401dfc8c"
+  "change_manifest_sha256": "3a888b76bddcf2c8117ed9f02d9c2378196480c3f294f0ebca4ff55bb46d2850"
 }

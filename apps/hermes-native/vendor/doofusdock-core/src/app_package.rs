@@ -27,6 +27,7 @@ pub const DATA_FLOW_NUMERIC_ADAPTERS_PATH: &str = "compilation/data-flow-numeric
 pub const DATA_FLOW_UNIT_CONVERSIONS_PATH: &str = "compilation/data-flow-unit-conversions.json";
 pub const DATA_FLOW_FLOAT_SERIES_ADAPTERS_PATH: &str =
     "compilation/data-flow-float-series-adapters.json";
+pub const DATA_FLOW_INT_ADAPTERS_PATH: &str = "compilation/data-flow-int-adapters.json";
 pub const COMMAND_EXECUTION_POLICIES_PATH: &str = "compilation/command-execution-policies.json";
 pub const NUMERIC_AUTOMATION_LANES_PATH: &str = "compilation/numeric-automation-lanes.json";
 const NUMERIC_AUTOMATION_LANES_GENERATION_PREFIX: &str = "compilation/numeric-automation-lanes-";
@@ -101,6 +102,7 @@ pub struct DataFlowAllAdaptersPackageOptions<'a> {
     pub numeric_adapters: &'a [crate::DataFlowNumericAdapterSpec],
     pub unit_conversions: &'a [crate::DataFlowUnitConversionSpec],
     pub series_adapters: &'a [crate::DataFlowFloatSeriesAdapterSpec],
+    pub int_adapters: &'a [crate::DataFlowIntAdapterSpec],
 }
 
 /// Authoritative manifest for a compiled DoofusDock application package directory (`P15-01`).
@@ -466,6 +468,7 @@ pub fn write_application_package_dir_with_data_flow_unit_conversions(
         numeric_adapters: options.numeric_adapters,
         unit_conversions: conversions,
         series_adapters: &[],
+        int_adapters: &[],
     };
     write_application_package_dir_with_data_flow_all_adapters(
         dir,
@@ -493,6 +496,35 @@ pub fn write_application_package_dir_with_data_flow_series_adapters(
         numeric_adapters: options.numeric_adapters,
         unit_conversions: &[],
         series_adapters,
+        int_adapters: &[],
+    };
+    write_application_package_dir_with_data_flow_all_adapters(
+        dir,
+        manifest,
+        app_ir,
+        urne,
+        snapshot,
+        &all_options,
+    )
+}
+
+/// Persist exact integer affine adapters in the digest-sealed application package.
+pub fn write_application_package_dir_with_data_flow_int_adapters(
+    dir: &Path,
+    manifest: &mut ApplicationPackageManifest,
+    app_ir: &ApplicationIr,
+    urne: &UrneProjection,
+    snapshot: Option<&AppStateSnapshot>,
+    options: &DataFlowAdapterPackageOptions<'_>,
+    int_adapters: &[crate::DataFlowIntAdapterSpec],
+) -> Result<(), String> {
+    let all_options = DataFlowAllAdaptersPackageOptions {
+        runtime_sidecars: options.runtime_sidecars,
+        signal_contracts: options.signal_contracts,
+        numeric_adapters: options.numeric_adapters,
+        unit_conversions: &[],
+        series_adapters: &[],
+        int_adapters,
     };
     write_application_package_dir_with_data_flow_all_adapters(
         dir,
@@ -524,10 +556,16 @@ pub fn write_application_package_dir_with_data_flow_all_adapters(
         &options.runtime_sidecars.data_flow_port_contracts,
         options.series_adapters,
     )?;
+    crate::validate_data_flow_int_adapters(
+        app_ir,
+        &options.runtime_sidecars.data_flow_port_contracts,
+        options.int_adapters,
+    )?;
     validate_data_flow_adapter_kind_collisions(
         options.numeric_adapters,
         options.unit_conversions,
         options.series_adapters,
+        options.int_adapters,
     )?;
     let base_options = DataFlowAdapterPackageOptions {
         runtime_sidecars: options.runtime_sidecars,
@@ -567,6 +605,18 @@ pub fn write_application_package_dir_with_data_flow_all_adapters(
             DATA_FLOW_FLOAT_SERIES_ADAPTERS_PATH.into(),
             sha256_hex(&bytes),
         );
+    }
+    if !options.int_adapters.is_empty() {
+        let envelope = crate::data_flow_contracts::DataFlowIntAdaptersFile {
+            schema_version: crate::DATA_FLOW_INT_ADAPTERS_SCHEMA_VERSION,
+            adapters: options.int_adapters.to_vec(),
+        };
+        let bytes = serde_json::to_vec_pretty(&envelope)
+            .map_err(|error| format!("Failed serializing integer adapters: {error}"))?;
+        atomic_write_file(&dir.join(DATA_FLOW_INT_ADAPTERS_PATH), &bytes)?;
+        next_manifest
+            .file_digests
+            .insert(DATA_FLOW_INT_ADAPTERS_PATH.into(), sha256_hex(&bytes));
     }
     let manifest_bytes = serde_json::to_vec_pretty(&next_manifest)
         .map_err(|error| format!("Failed serializing application manifest: {error}"))?;
@@ -956,10 +1006,13 @@ pub fn load_application_package_with_runtime_sidecars(
         load_data_flow_unit_conversions(dir, &manifest, &app_ir, &data_flow_port_contracts)?;
     let series_adapters =
         load_data_flow_float_series_adapters(dir, &manifest, &app_ir, &data_flow_port_contracts)?;
+    let int_adapters =
+        load_data_flow_int_adapters(dir, &manifest, &app_ir, &data_flow_port_contracts)?;
     validate_data_flow_adapter_kind_collisions(
         &numeric_adapters,
         &unit_conversions,
         &series_adapters,
+        &int_adapters,
     )?;
     Ok((
         manifest,
@@ -1098,6 +1151,28 @@ pub fn load_application_package_with_data_flow_series_adapters(
     Ok((manifest, app_ir, contracts, series_adapters))
 }
 
+/// Load existing data-flow adapters and return exact integer adapter contracts.
+pub fn load_application_package_with_data_flow_int_adapters(
+    dir: &Path,
+) -> Result<
+    (
+        ApplicationPackageManifest,
+        ApplicationIr,
+        ApplicationDataFlowAdapterContracts,
+        Vec<crate::DataFlowIntAdapterSpec>,
+    ),
+    String,
+> {
+    let (manifest, app_ir, contracts) = load_application_package_with_data_flow_adapters(dir)?;
+    let int_adapters = load_data_flow_int_adapters(
+        dir,
+        &manifest,
+        &app_ir,
+        &contracts.runtime_sidecars.data_flow_port_contracts,
+    )?;
+    Ok((manifest, app_ir, contracts, int_adapters))
+}
+
 fn load_data_flow_unit_conversions(
     dir: &Path,
     manifest: &ApplicationPackageManifest,
@@ -1130,6 +1205,7 @@ fn validate_data_flow_adapter_kind_collisions(
     numeric_adapters: &[crate::DataFlowNumericAdapterSpec],
     unit_conversions: &[crate::DataFlowUnitConversionSpec],
     series_adapters: &[crate::DataFlowFloatSeriesAdapterSpec],
+    int_adapters: &[crate::DataFlowIntAdapterSpec],
 ) -> Result<(), String> {
     let mut edge_ids = BTreeSet::new();
     for edge_id in numeric_adapters
@@ -1145,6 +1221,7 @@ fn validate_data_flow_adapter_kind_collisions(
                 .iter()
                 .map(|adapter| adapter.edge_id.as_str()),
         )
+        .chain(int_adapters.iter().map(|adapter| adapter.edge_id.as_str()))
     {
         if !edge_ids.insert(edge_id) {
             return Err(format!(
@@ -1153,6 +1230,33 @@ fn validate_data_flow_adapter_kind_collisions(
         }
     }
     Ok(())
+}
+
+fn load_data_flow_int_adapters(
+    dir: &Path,
+    manifest: &ApplicationPackageManifest,
+    app_ir: &ApplicationIr,
+    port_contracts: &[crate::DataFlowPortContract],
+) -> Result<Vec<crate::DataFlowIntAdapterSpec>, String> {
+    if !manifest
+        .file_digests
+        .contains_key(DATA_FLOW_INT_ADAPTERS_PATH)
+    {
+        return Ok(Vec::new());
+    }
+    let raw = fs::read_to_string(dir.join(DATA_FLOW_INT_ADAPTERS_PATH))
+        .map_err(|error| format!("Failed reading integer adapters: {error}"))?;
+    let envelope: crate::data_flow_contracts::DataFlowIntAdaptersFile = serde_json::from_str(&raw)
+        .map_err(|error| format!("Invalid integer adapters JSON: {error}"))?;
+    if envelope.schema_version != crate::DATA_FLOW_INT_ADAPTERS_SCHEMA_VERSION {
+        return Err(format!(
+            "Unsupported integer adapters schema_version {}; expected {}.",
+            envelope.schema_version,
+            crate::DATA_FLOW_INT_ADAPTERS_SCHEMA_VERSION
+        ));
+    }
+    crate::validate_data_flow_int_adapters(app_ir, port_contracts, &envelope.adapters)?;
+    Ok(envelope.adapters)
 }
 
 fn load_data_flow_float_series_adapters(
@@ -1420,8 +1524,8 @@ mod tests {
         ApplicationDataFlowStreams, ApplicationRuntimeCore, ApplicationRuntimeSidecars,
         ApplicationStateFieldUpdate, ApplicationStateHistory, CommandExecutionDomain,
         CommandExecutionPolicySpec, CommandSpec, ControlBindingSpec, DataFlowBufferPolicy,
-        DataFlowEdgeSpec, DataFlowFloatSeriesAdapterSpec, DataFlowNodeKind, DataFlowNodeSpec,
-        DataFlowNumericAdapterSpec, DataFlowOverflowPolicy, DataFlowPortContract,
+        DataFlowEdgeSpec, DataFlowFloatSeriesAdapterSpec, DataFlowIntAdapterSpec, DataFlowNodeKind,
+        DataFlowNodeSpec, DataFlowNumericAdapterSpec, DataFlowOverflowPolicy, DataFlowPortContract,
         DataFlowPortDirection, DataFlowPortSignalContract, DataFlowPushError, DataFlowPushOutcome,
         DataFlowSignalKind, DataFlowUnitConversion, DataFlowUnitConversionSpec,
         ErrorRecoveryPolicy, EventSpec, LayoutIr, LayoutNodeSpec, LayoutSlotKind,
@@ -2050,6 +2154,16 @@ mod tests {
             unit: SemanticUnit::Seconds,
             target_unit: Some(SemanticUnit::Milliseconds),
         });
+        ir.data_flow_edges.push(DataFlowEdgeSpec {
+            id: "count-adapt".into(),
+            from_node: "src".into(),
+            from_port: "count".into(),
+            to_node: "eq".into(),
+            to_port: "count".into(),
+            value_type: StateValueType::Int,
+            unit: SemanticUnit::None,
+            target_unit: None,
+        });
         let urne = project_application_ir_to_urne(&ir).unwrap();
         let dir = std::env::temp_dir().join(format!(
             "doofusdock_runtime_sidecar_pkg_test_{}",
@@ -2121,6 +2235,20 @@ mod tests {
                     value_type: StateValueType::Float,
                     unit: SemanticUnit::Milliseconds,
                 },
+                DataFlowPortContract {
+                    node_id: "src".into(),
+                    port_id: "count".into(),
+                    direction: DataFlowPortDirection::Output,
+                    value_type: StateValueType::Int,
+                    unit: SemanticUnit::None,
+                },
+                DataFlowPortContract {
+                    node_id: "eq".into(),
+                    port_id: "count".into(),
+                    direction: DataFlowPortDirection::Input,
+                    value_type: StateValueType::Int,
+                    unit: SemanticUnit::None,
+                },
             ],
             command_execution_policies: vec![
                 CommandExecutionPolicySpec {
@@ -2181,12 +2309,18 @@ mod tests {
                 curve: NumericMappingCurve::Linear,
             },
         }];
+        let int_adapters = vec![DataFlowIntAdapterSpec {
+            edge_id: "count-adapt".into(),
+            scale: -2,
+            offset: 7,
+        }];
         let all_adapter_options = DataFlowAllAdaptersPackageOptions {
             runtime_sidecars: &sidecars,
             signal_contracts: &signal_contracts,
             numeric_adapters: &numeric_adapters,
             unit_conversions: &unit_conversions,
             series_adapters: &series_adapters,
+            int_adapters: &int_adapters,
         };
         write_application_package_dir_with_data_flow_all_adapters(
             &dir,
@@ -2235,6 +2369,11 @@ mod tests {
         assert!(
             manifest
                 .file_digests
+                .contains_key(DATA_FLOW_INT_ADAPTERS_PATH)
+        );
+        assert!(
+            manifest
+                .file_digests
                 .contains_key(COMMAND_EXECUTION_POLICIES_PATH)
         );
 
@@ -2251,6 +2390,9 @@ mod tests {
         let (_, _, _, loaded_series_adapters) =
             load_application_package_with_data_flow_series_adapters(&dir).unwrap();
         assert_eq!(loaded_series_adapters, series_adapters);
+        let (_, _, _, loaded_int_adapters) =
+            load_application_package_with_data_flow_int_adapters(&dir).unwrap();
+        assert_eq!(loaded_int_adapters, int_adapters);
 
         let unit_conversion_path = dir.join(DATA_FLOW_UNIT_CONVERSIONS_PATH);
         let mut future_unit_json: serde_json::Value =
@@ -2306,6 +2448,39 @@ mod tests {
             load_application_package_with_runtime_sidecars(&dir)
                 .unwrap_err()
                 .contains("Unsupported FloatSeries adapters schema_version")
+        );
+        future_series_json["schema_version"] =
+            serde_json::json!(crate::DATA_FLOW_FLOAT_SERIES_ADAPTERS_SCHEMA_VERSION);
+        let valid_series_bytes = serde_json::to_vec_pretty(&future_series_json).unwrap();
+        fs::write(
+            dir.join(DATA_FLOW_FLOAT_SERIES_ADAPTERS_PATH),
+            &valid_series_bytes,
+        )
+        .unwrap();
+        manifest.file_digests.insert(
+            DATA_FLOW_FLOAT_SERIES_ADAPTERS_PATH.into(),
+            sha256_hex(&valid_series_bytes),
+        );
+        let mut future_int_json: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir.join(DATA_FLOW_INT_ADAPTERS_PATH)).unwrap())
+                .unwrap();
+        future_int_json["schema_version"] =
+            serde_json::json!(crate::DATA_FLOW_INT_ADAPTERS_SCHEMA_VERSION + 1);
+        let future_int_bytes = serde_json::to_vec_pretty(&future_int_json).unwrap();
+        fs::write(dir.join(DATA_FLOW_INT_ADAPTERS_PATH), &future_int_bytes).unwrap();
+        manifest.file_digests.insert(
+            DATA_FLOW_INT_ADAPTERS_PATH.into(),
+            sha256_hex(&future_int_bytes),
+        );
+        fs::write(
+            dir.join("app-manifest.json"),
+            serde_json::to_vec_pretty(&manifest).unwrap(),
+        )
+        .unwrap();
+        assert!(
+            load_application_package_with_runtime_sidecars(&dir)
+                .unwrap_err()
+                .contains("Unsupported integer adapters schema_version")
         );
 
         fs::write(dir.join(DATA_FLOW_BUFFER_POLICIES_PATH), b"[]").unwrap();

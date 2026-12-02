@@ -766,7 +766,14 @@ fn render_checkbox(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiCom
         let l = prop_str(ctx, node, "label");
         if l.is_empty() { node.id.clone() } else { l }
     };
-    let resp = themed_checkbox(ui, ctx.compiled_theme.as_deref_mut(), &mut checked, &label);
+    // `enabled` is the canonical UCM property; retain A2UI's established
+    // `disabled` spelling as a compatibility alias with disable taking priority.
+    let enabled = prop_bool(ctx, node, "enabled", true) && !prop_bool(ctx, node, "disabled", false);
+    let resp = ui
+        .add_enabled_ui(enabled, |ui| {
+            themed_checkbox(ui, ctx.compiled_theme.as_deref_mut(), &mut checked, &label)
+        })
+        .inner;
     apply_accessible_label(ui, ctx, node, &resp);
     if (resp.changed() || checked != before)
         && let Some(path) = prop_path(node, "checked")
@@ -1575,6 +1582,142 @@ mod tests {
         assert_eq!(r2.rendered_nodes, 7);
         assert_eq!(r2.theme_id.as_deref(), Some("doofusdock-blind-ceramic"));
         assert!(ceramic.coverage.snapshot().unthemed_components.is_empty());
+    }
+
+    #[test]
+    fn disabled_checkbox_is_inert_and_exposed_as_disabled_to_accesskit() {
+        let egui_ctx = egui::Context::default();
+        egui_ctx.enable_accesskit();
+        let catalog = export_doofusdock_a2ui_catalog().unwrap();
+        let mut adapter = A2uiSurfaceAdapter::new(catalog, vec![]).unwrap();
+        let stream = [
+            json!({
+                "type": "createSurface",
+                "version": "1.0",
+                "surface_id": "disabled_checkbox",
+                "title": "Disabled checkbox",
+                "catalog_ids": ["basic_catalog"],
+                "placement": { "mode": "docked" }
+            })
+            .to_string(),
+            json!({
+                "type": "updateComponents",
+                "surface_id": "disabled_checkbox",
+                "root_id": "checkbox_root",
+                "components": [
+                    {
+                        "id": "checkbox_root",
+                        "catalog_id": "basic_catalog",
+                        "component_type": "Column",
+                        "children": ["checkbox_alias", "checkbox_canonical"]
+                    },
+                    {
+                        "id": "checkbox_alias",
+                        "catalog_id": "basic_catalog",
+                        "component_type": "CheckBox",
+                        "props": {
+                            "label": "Disabled through A2UI alias",
+                            "checked": { "@path": "/enabled" },
+                            "disabled": true
+                        }
+                    },
+                    {
+                        "id": "checkbox_canonical",
+                        "catalog_id": "basic_catalog",
+                        "component_type": "CheckBox",
+                        "props": {
+                            "label": "Disabled through UCM property",
+                            "checked": { "@path": "/enabled" },
+                            "enabled": false
+                        }
+                    }
+                ]
+            })
+            .to_string(),
+            json!({
+                "type": "updateDataModel",
+                "surface_id": "disabled_checkbox",
+                "ops": [{ "op": "set", "path": "/enabled", "value": false }]
+            })
+            .to_string(),
+        ]
+        .join("\n");
+        adapter.apply_jsonl_stream(&stream, None).unwrap();
+        let surface = adapter.surface("disabled_checkbox").unwrap().clone();
+        let screen = Rect::from_min_size(egui::pos2(0.0, 0.0), vec2(400.0, 200.0));
+        let mut checkbox_rect = Rect::NOTHING;
+        run_frame(
+            &egui_ctx,
+            egui::RawInput {
+                screen_rect: Some(screen),
+                focused: true,
+                ..Default::default()
+            },
+            |ui| {
+                render_a2ui_surface(ui, &surface, None, None);
+                checkbox_rect = ui.min_rect();
+            },
+        );
+
+        let click_pos = checkbox_rect.center();
+        let press = egui::RawInput {
+            screen_rect: Some(screen),
+            focused: true,
+            events: vec![
+                egui::Event::PointerMoved(click_pos),
+                egui::Event::PointerButton {
+                    pos: click_pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+            ..Default::default()
+        };
+        let release = egui::RawInput {
+            screen_rect: Some(screen),
+            focused: true,
+            events: vec![
+                egui::Event::PointerMoved(click_pos),
+                egui::Event::PointerButton {
+                    pos: click_pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+            ..Default::default()
+        };
+        run_frame(&egui_ctx, press, |ui| {
+            render_a2ui_surface(ui, &surface, None, None);
+        });
+        let mut report = A2uiRenderReport::default();
+        let mut disabled_checkbox_count = 0;
+        let mut output = egui_ctx.run_ui(release, &mut |ui: &mut egui::Ui| {
+            report = render_a2ui_surface(ui, &surface, None, None);
+        });
+        output.textures_delta.clear();
+        if let Some(update) = output.platform_output.accesskit_update {
+            for (_, node) in &update.nodes {
+                if node.role() == accesskit::Role::CheckBox
+                    && matches!(
+                        node.label(),
+                        Some("Disabled through A2UI alias" | "Disabled through UCM property")
+                    )
+                {
+                    disabled_checkbox_count += usize::from(node.is_disabled());
+                }
+            }
+        }
+        assert_eq!(
+            disabled_checkbox_count, 2,
+            "both protocol alias and canonical checkbox properties must expose disabled AccessKit state"
+        );
+        assert!(
+            report.events.is_empty(),
+            "disabled checkbox emitted an event: {:?}",
+            report.events
+        );
     }
 
     #[test]
