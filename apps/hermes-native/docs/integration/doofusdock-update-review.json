@@ -232,20 +232,20 @@
       ]
     }
   ],
-  "consumed_revision": "4d831acb6c406d96f1b74d9eddd6bc124292e93f",
+  "consumed_revision": "8cfb41a0c4c2939e071d3a2646aa2fb31cc3f46b",
   "lockfiles": {
     "Cargo.lock": {
       "has_git_source": true,
       "matches_pin": true,
       "source_revisions": [
-        "4d831acb6c406d96f1b74d9eddd6bc124292e93f"
+        "8cfb41a0c4c2939e071d3a2646aa2fb31cc3f46b"
       ]
     },
     "apps/hermes-native-rev1/Cargo.lock": {
       "has_git_source": true,
       "matches_pin": true,
       "source_revisions": [
-        "4d831acb6c406d96f1b74d9eddd6bc124292e93f"
+        "8cfb41a0c4c2939e071d3a2646aa2fb31cc3f46b"
       ]
     },
     "apps/hermes-native/vendor/doofus-ucm/Cargo.lock": {
@@ -270,9 +270,9 @@
     }
   },
   "manifest_pins": {
-    "Cargo.toml": "4d831acb6c406d96f1b74d9eddd6bc124292e93f",
-    "apps/hermes-native-rev1/Cargo.toml": "4d831acb6c406d96f1b74d9eddd6bc124292e93f",
-    "apps/hermes-native/Cargo.toml": "4d831acb6c406d96f1b74d9eddd6bc124292e93f"
+    "Cargo.toml": "8cfb41a0c4c2939e071d3a2646aa2fb31cc3f46b",
+    "apps/hermes-native-rev1/Cargo.toml": "8cfb41a0c4c2939e071d3a2646aa2fb31cc3f46b",
+    "apps/hermes-native/Cargo.toml": "8cfb41a0c4c2939e071d3a2646aa2fb31cc3f46b"
   },
   "schema_version": 1,
   "source_changes": {
@@ -282,16 +282,8 @@
         "status": "M"
       },
       {
-        "path": "crates/doofusdock-bench/examples/numeric_automation_evaluator_bench.rs",
-        "status": "M"
-      },
-      {
         "path": "crates/doofusdock-core/src/app_package.rs",
         "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-core/src/application_async.rs",
-        "status": "A"
       },
       {
         "path": "crates/doofusdock-core/src/application_ir.rs",
@@ -299,6 +291,10 @@
       },
       {
         "path": "crates/doofusdock-core/src/application_realtime_stream.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-core/src/command_presentation.rs",
         "status": "A"
       },
       {
@@ -310,7 +306,15 @@
         "status": "M"
       },
       {
-        "path": "crates/doofusdock-core/src/numeric_automation.rs",
+        "path": "crates/doofusdock-core/src/ucm_discovery.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-demo/src/app_host.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-render-egui/src/a2ui_renderer.rs",
         "status": "M"
       },
       {
@@ -322,10 +326,6 @@
         "status": "M"
       },
       {
-        "path": "docs/BENCHMARKS.md",
-        "status": "M"
-      },
-      {
         "path": "docs/CHANGELOG.agent.md",
         "status": "M"
       },
@@ -334,164 +334,69 @@
         "status": "M"
       },
       {
-        "path": "docs/framework-evidence/application-async-lifecycle-2026-12-02.md",
+        "path": "docs/ecosystem/framework-capability-manifest.json",
+        "status": "M"
+      },
+      {
+        "path": "docs/framework-evidence/application-command-presentations-2026-12-02.md",
         "status": "A"
       },
       {
-        "path": "docs/framework-evidence/application-realtime-float-series-2026-12-02.md",
+        "path": "docs/framework-evidence/application-realtime-float-frames-2026-12-02.md",
         "status": "A"
       },
       {
-        "path": "docs/framework-evidence/application-realtime-float-streams-2026-12-02.md",
+        "path": "docs/framework-evidence/application-realtime-int-stream-2026-12-02.md",
         "status": "A"
       },
       {
-        "path": "docs/framework-evidence/application-realtime-unit-conversion-2026-12-02.md",
+        "path": "docs/framework-evidence/radio-group-a2ui-contract-2026-12-02.md",
         "status": "A"
       },
       {
-        "path": "docs/framework-evidence/application-stream-clock-contracts-2026-12-02.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/numeric-automation-scratch-sampling-2026-12-02.md",
+        "path": "docs/framework-evidence/ucm-renderer-symbol-parity-2026-12-02.md",
         "status": "A"
       }
     ],
     "public_declarations": [
       {
         "change": "added",
-        "declaration": "pub const DATA_FLOW_PORT_CLOCK_CONTRACTS_PATH: &str =",
+        "declaration": "pub const COMMAND_PRESENTATIONS_PATH: &str = \"compilation/command-presentations.json\";",
         "path": "crates/doofusdock-core/src/app_package.rs"
       },
       {
         "change": "added",
-        "declaration": "pub struct ApplicationStreamClockContracts {",
+        "declaration": "pub fn write_application_command_presentations_sidecar(",
         "path": "crates/doofusdock-core/src/app_package.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn write_application_package_dir_with_data_flow_adapters_and_clocks(",
+        "declaration": "pub fn load_application_package_with_command_presentations(",
         "path": "crates/doofusdock-core/src/app_package.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn load_application_package_with_stream_clock_contracts(",
+        "declaration": "pub fn load_application_package_with_command_presentations_for_host_compat(",
         "path": "crates/doofusdock-core/src/app_package.rs"
       },
       {
         "change": "added",
-        "declaration": "pub enum ApplicationAsyncJobState {",
-        "path": "crates/doofusdock-core/src/application_async.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn is_terminal(self) -> bool {",
-        "path": "crates/doofusdock-core/src/application_async.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum ApplicationAsyncJobResult {",
-        "path": "crates/doofusdock-core/src/application_async.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct ApplicationAsyncJob {",
-        "path": "crates/doofusdock-core/src/application_async.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum ApplicationAsyncError {",
-        "path": "crates/doofusdock-core/src/application_async.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct ApplicationAsyncCoordinator {",
-        "path": "crates/doofusdock-core/src/application_async.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn new(capacity: usize) -> Result<Self, ApplicationAsyncError> {",
-        "path": "crates/doofusdock-core/src/application_async.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn submit(",
-        "path": "crates/doofusdock-core/src/application_async.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn mark_running(",
-        "path": "crates/doofusdock-core/src/application_async.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn request_cancel(",
-        "path": "crates/doofusdock-core/src/application_async.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn complete(",
-        "path": "crates/doofusdock-core/src/application_async.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn get(&self, job_id: &str) -> Option<&ApplicationAsyncJob> {",
-        "path": "crates/doofusdock-core/src/application_async.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn len(&self) -> usize {",
-        "path": "crates/doofusdock-core/src/application_async.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn is_empty(&self) -> bool {",
-        "path": "crates/doofusdock-core/src/application_async.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn forget_terminal(",
-        "path": "crates/doofusdock-core/src/application_async.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const MAX_REALTIME_FLOAT_SERIES_FRAME_SAMPLES: usize = 65_536;",
+        "declaration": "pub struct TimestampedInt {",
         "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
       },
       {
         "change": "added",
-        "declaration": "pub const MAX_REALTIME_FLOAT_SERIES_BUFFER_BYTES: usize = 64 * 1024 * 1024;",
+        "declaration": "pub enum RealtimeIntPushError {",
         "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
       },
       {
         "change": "added",
-        "declaration": "pub enum StreamClockDomain {",
+        "declaration": "pub struct ApplicationRealtimeIntProducer<const N: usize> {",
         "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn validate(self) -> Result<(), String> {",
-        "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct TimestampedFloat {",
-        "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum RealtimeFloatPushError {",
-        "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct ApplicationRealtimeFloatProducer<const N: usize> {",
-        "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn try_push(&mut self, item: TimestampedFloat) -> Result<(), RealtimeFloatPushError> {",
+        "declaration": "pub fn try_push(&mut self, item: TimestampedInt) -> Result<(), RealtimeIntPushError> {",
         "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
       },
       {
@@ -501,52 +406,12 @@
       },
       {
         "change": "added",
-        "declaration": "pub struct ApplicationRealtimeFloatConsumer<const N: usize> {",
+        "declaration": "pub struct ApplicationRealtimeIntConsumer<const N: usize> {",
         "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn try_pop(&mut self) -> Option<TimestampedFloat> {",
-        "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn is_disconnected(&self) -> bool {",
-        "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct TimestampedFloatBlock<const M: usize> {",
-        "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum RealtimeFloatBlockPushError<const M: usize> {",
-        "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct ApplicationRealtimeFloatSeriesProducer<const N: usize, const M: usize> {",
-        "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn try_push(",
-        "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn remaining_capacity(&self) -> usize {",
-        "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct ApplicationRealtimeFloatSeriesConsumer<const N: usize, const M: usize> {",
-        "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn try_pop(&mut self) -> Option<TimestampedFloatBlock<M>> {",
+        "declaration": "pub fn try_pop(&mut self) -> Option<TimestampedInt> {",
         "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
       },
       {
@@ -556,17 +421,12 @@
       },
       {
         "change": "added",
-        "declaration": "pub struct RealtimeFloatEdgeBinding {",
+        "declaration": "pub struct RealtimeIntEdgeBinding {",
         "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
       },
       {
         "change": "added",
-        "declaration": "pub struct ApplicationRealtimeFloatStreams<const N: usize> {",
-        "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct ApplicationRealtimeFloatSeriesStreams<const N: usize, const M: usize> {",
+        "declaration": "pub struct ApplicationRealtimeIntStreams<const N: usize> {",
         "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
       },
       {
@@ -576,7 +436,7 @@
       },
       {
         "change": "added",
-        "declaration": "pub fn from_ir_with_unit_conversions(",
+        "declaration": "pub fn from_ir_with_adapters(",
         "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
       },
       {
@@ -586,119 +446,160 @@
       },
       {
         "change": "added",
-        "declaration": "pub fn from_ir_with_clock_contracts_and_unit_conversions(",
+        "declaration": "pub fn from_ir_with_clock_contracts_and_adapters(",
         "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn take_producer(&mut self, edge_id: &str) -> Option<ApplicationRealtimeFloatProducer<N>> {",
+        "declaration": "pub fn take_producer(&mut self, edge_id: &str) -> Option<ApplicationRealtimeIntProducer<N>> {",
         "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn take_consumer(&mut self, edge_id: &str) -> Option<ApplicationRealtimeFloatConsumer<N>> {",
+        "declaration": "pub fn take_consumer(&mut self, edge_id: &str) -> Option<ApplicationRealtimeIntConsumer<N>> {",
         "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn from_ir(",
+        "declaration": "pub fn from_ir_frames(",
         "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn from_ir_with_clock_contracts(",
+        "declaration": "pub fn from_ir_frames_with_clock_contracts(",
         "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn take_producer(",
-        "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
+        "declaration": "pub const MAX_COMMAND_PRESENTATIONS: usize = 4096;",
+        "path": "crates/doofusdock-core/src/command_presentation.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn take_consumer(",
-        "path": "crates/doofusdock-core/src/application_realtime_stream.rs"
+        "declaration": "pub const MAX_SHORTCUTS_PER_COMMAND: usize = 8;",
+        "path": "crates/doofusdock-core/src/command_presentation.rs"
       },
       {
         "change": "added",
-        "declaration": "pub const DATA_FLOW_PORT_CLOCK_CONTRACTS_SCHEMA_VERSION: u32 = 1;",
-        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+        "declaration": "pub enum CommandPresentationPlacement {",
+        "path": "crates/doofusdock-core/src/command_presentation.rs"
       },
       {
         "change": "added",
-        "declaration": "pub struct DataFlowPortClockContract {",
-        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+        "declaration": "pub enum CommandShortcutModifier {",
+        "path": "crates/doofusdock-core/src/command_presentation.rs"
       },
       {
         "change": "added",
-        "declaration": "pub(crate) struct DataFlowPortClockContractsFile {",
-        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+        "declaration": "pub enum CommandShortcutScope {",
+        "path": "crates/doofusdock-core/src/command_presentation.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn validate_data_flow_port_clock_contracts(",
-        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
+        "declaration": "pub struct CommandShortcutSpec {",
+        "path": "crates/doofusdock-core/src/command_presentation.rs"
       },
       {
         "change": "added",
-        "declaration": "pub mod application_async;",
+        "declaration": "pub struct CommandPresentationSpec {",
+        "path": "crates/doofusdock-core/src/command_presentation.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct CommandPresentationsFile {",
+        "path": "crates/doofusdock-core/src/command_presentation.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const COMMAND_PRESENTATIONS_SCHEMA_VERSION: u32 = 1;",
+        "path": "crates/doofusdock-core/src/command_presentation.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum CommandPresentationAvailability {",
+        "path": "crates/doofusdock-core/src/command_presentation.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct PresentedCommand {",
+        "path": "crates/doofusdock-core/src/command_presentation.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct ActiveCommandContext {",
+        "path": "crates/doofusdock-core/src/command_presentation.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct ResolvedCommandShortcut {",
+        "path": "crates/doofusdock-core/src/command_presentation.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn validate_command_presentations(",
+        "path": "crates/doofusdock-core/src/command_presentation.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn project_command_presentations(",
+        "path": "crates/doofusdock-core/src/command_presentation.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn resolve_command_shortcut(",
+        "path": "crates/doofusdock-core/src/command_presentation.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub mod command_presentation;",
         "path": "crates/doofusdock-core/src/lib.rs"
       },
       {
         "change": "added",
-        "declaration": "pub mod application_realtime_stream;",
+        "declaration": "pub use command_presentation::*;",
         "path": "crates/doofusdock-core/src/lib.rs"
       },
       {
         "change": "added",
-        "declaration": "pub use application_async::*;",
-        "path": "crates/doofusdock-core/src/lib.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub use application_realtime_stream::*;",
-        "path": "crates/doofusdock-core/src/lib.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn sample_into_with_scratch(",
-        "path": "crates/doofusdock-core/src/numeric_automation.rs"
+        "declaration": "pub fn project_command_presentations(",
+        "path": "crates/doofusdock-demo/src/app_host.rs"
       }
     ],
     "review_categories": {
       "other": [
         "README.md",
-        "crates/doofusdock-bench/examples/numeric_automation_evaluator_bench.rs",
         "docs/ARCHITECTURE.md",
         "docs/BACKLOG.md",
-        "docs/BENCHMARKS.md",
         "docs/CHANGELOG.agent.md",
         "docs/EXECUTION_LOGS.md",
-        "docs/framework-evidence/application-async-lifecycle-2026-12-02.md",
-        "docs/framework-evidence/application-realtime-float-series-2026-12-02.md",
-        "docs/framework-evidence/application-realtime-float-streams-2026-12-02.md",
-        "docs/framework-evidence/application-realtime-unit-conversion-2026-12-02.md",
-        "docs/framework-evidence/application-stream-clock-contracts-2026-12-02.md",
-        "docs/framework-evidence/numeric-automation-scratch-sampling-2026-12-02.md"
+        "docs/framework-evidence/application-command-presentations-2026-12-02.md",
+        "docs/framework-evidence/application-realtime-float-frames-2026-12-02.md",
+        "docs/framework-evidence/application-realtime-int-stream-2026-12-02.md",
+        "docs/framework-evidence/radio-group-a2ui-contract-2026-12-02.md"
       ],
       "persistence_and_migrations": [],
       "public_interfaces": [
         "crates/doofusdock-core/src/app_package.rs",
-        "crates/doofusdock-core/src/application_async.rs",
         "crates/doofusdock-core/src/application_ir.rs",
         "crates/doofusdock-core/src/application_realtime_stream.rs",
+        "crates/doofusdock-core/src/command_presentation.rs",
         "crates/doofusdock-core/src/data_flow_contracts.rs",
         "crates/doofusdock-core/src/lib.rs",
-        "crates/doofusdock-core/src/numeric_automation.rs"
+        "crates/doofusdock-core/src/ucm_discovery.rs",
+        "crates/doofusdock-demo/src/app_host.rs",
+        "crates/doofusdock-render-egui/src/a2ui_renderer.rs"
       ],
       "themes_and_rendering": [],
-      "ucm_catalogs_and_capabilities": [],
+      "ucm_catalogs_and_capabilities": [
+        "docs/ecosystem/framework-capability-manifest.json",
+        "docs/framework-evidence/ucm-renderer-symbol-parity-2026-12-02.md"
+      ],
       "urne_and_debug_bridge": []
     }
   },
   "update_available": true,
   "upstream": {
-    "available_revision": "8cfb41a0c4c2939e071d3a2646aa2fb31cc3f46b",
+    "available_revision": "c3e2067ea16be26eb35b513f84a40324fc6fa883",
     "repository": "https://github.com/robertheadley/doofusdock.git"
   },
   "vendor": {
@@ -706,7 +607,7 @@
       "matches_pin": true,
       "mismatches": [],
       "preserved_hermes_overlays": [],
-      "source_revision": "4d831acb6c406d96f1b74d9eddd6bc124292e93f",
+      "source_revision": "8cfb41a0c4c2939e071d3a2646aa2fb31cc3f46b",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 10,
       "vendored_file_count": 10
@@ -717,10 +618,10 @@
       "preserved_hermes_overlays": [
         "tests/group_minimize_contract.rs"
       ],
-      "source_revision": "4d831acb6c406d96f1b74d9eddd6bc124292e93f",
+      "source_revision": "8cfb41a0c4c2939e071d3a2646aa2fb31cc3f46b",
       "upstream_comparison": "matched_with_declared_overlays",
-      "upstream_file_count": 94,
-      "vendored_file_count": 95
+      "upstream_file_count": 96,
+      "vendored_file_count": 97
     },
     "doofusdock-presentation": {
       "matches_pin": true,
@@ -730,7 +631,7 @@
         "src/motion_blur.rs",
         "tests/group_minimize_projection.rs"
       ],
-      "source_revision": "4d831acb6c406d96f1b74d9eddd6bc124292e93f",
+      "source_revision": "8cfb41a0c4c2939e071d3a2646aa2fb31cc3f46b",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 25,
       "vendored_file_count": 26
@@ -739,7 +640,7 @@
       "matches_pin": true,
       "mismatches": [],
       "preserved_hermes_overlays": [],
-      "source_revision": "4d831acb6c406d96f1b74d9eddd6bc124292e93f",
+      "source_revision": "8cfb41a0c4c2939e071d3a2646aa2fb31cc3f46b",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 41,
       "vendored_file_count": 41

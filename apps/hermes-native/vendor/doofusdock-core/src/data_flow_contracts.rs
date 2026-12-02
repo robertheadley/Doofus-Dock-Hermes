@@ -65,7 +65,7 @@ pub struct DataFlowPortSignalContract {
     pub signal_kind: DataFlowSignalKind,
 }
 
-/// Optional clock-family/rate binding for one sampled port on the existing dataflow graph.
+/// Optional clock-family/rate binding for one timed port on the existing dataflow graph.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DataFlowPortClockContract {
@@ -439,11 +439,16 @@ pub fn validate_data_flow_port_clock_contracts(
             ));
         }
         contract.clock_domain.validate()?;
-        if signals.get(&key) != Some(&DataFlowSignalKind::Sampled) {
-            return Err(format!(
-                "Data-flow clock contract '{}:{}:{:?}' requires a Sampled signal contract.",
-                contract.node_id, contract.port_id, contract.direction
-            ));
+        match signals.get(&key) {
+            Some(DataFlowSignalKind::Sampled) => {}
+            Some(DataFlowSignalKind::Frame)
+                if matches!(contract.clock_domain, StreamClockDomain::Frames { .. }) => {}
+            _ => {
+                return Err(format!(
+                    "Data-flow clock contract '{}:{}:{:?}' requires Sampled, or Frame with a frame clock.",
+                    contract.node_id, contract.port_id, contract.direction
+                ));
+            }
         }
         if clocks.insert(key, contract.clock_domain).is_some() {
             return Err(format!(

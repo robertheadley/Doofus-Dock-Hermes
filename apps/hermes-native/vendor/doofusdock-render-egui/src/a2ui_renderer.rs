@@ -1349,6 +1349,54 @@ mod tests {
     }
 
     #[test]
+    fn partial_surface_catalog_entries_match_their_a2ui_dispatch_and_limitations() {
+        use doofus_ucm::WidgetImplementationMaturity::Partial;
+
+        let catalog = export_doofusdock_a2ui_catalog().unwrap();
+        for (ucm_id, expected_kind, limitation) in [
+            (
+                "ui.meter",
+                A2uiRendererKind::Meter,
+                "partial level-meter renderer",
+            ),
+            ("ui.toolbar", A2uiRendererKind::Row, ""),
+            ("ui.statusbar", A2uiRendererKind::StatusBar, ""),
+            (
+                "ui.menu_bar",
+                A2uiRendererKind::Column,
+                "generic vertical-column layout",
+            ),
+            (
+                "ui.scroll_bar",
+                A2uiRendererKind::Column,
+                "does not render or operate a scrollbar",
+            ),
+        ] {
+            assert_eq!(a2ui_renderer_kind(ucm_id), Some(expected_kind), "{ucm_id}");
+            let component = catalog
+                .components
+                .values()
+                .find(|component| component.ucm_id == ucm_id)
+                .unwrap_or_else(|| panic!("missing A2UI component for {ucm_id}"));
+            let renderer = component
+                .renderer_compatibility
+                .iter()
+                .find(|renderer| renderer.backend == "egui")
+                .unwrap_or_else(|| panic!("missing egui compatibility for {ucm_id}"));
+            assert_eq!(renderer.maturity, Partial, "{ucm_id}");
+            if !limitation.is_empty() {
+                assert!(
+                    renderer
+                        .limitations
+                        .iter()
+                        .any(|item| item.contains(limitation)),
+                    "A2UI metadata for {ucm_id} must disclose `{limitation}`"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn toggle_button_alias_keeps_toggle_dispatch_when_pressed_is_omitted() {
         let catalog = export_doofusdock_a2ui_catalog().unwrap();
         let toggle = catalog
@@ -1818,6 +1866,113 @@ mod tests {
             [A2uiWidgetEvent::DataPatch {
                 path: "/processing/enabled".into(),
                 value: Value::Bool(true),
+            }]
+        );
+    }
+
+    #[test]
+    fn radio_group_selection_emits_bound_string_data_patch() {
+        let egui_ctx = egui::Context::default();
+        let catalog = export_doofusdock_a2ui_catalog().unwrap();
+        let mut adapter = A2uiSurfaceAdapter::new(catalog, vec![]).unwrap();
+        let stream = [
+            json!({
+                "type": "createSurface",
+                "version": "1.0",
+                "surface_id": "radio_group",
+                "title": "Radio group",
+                "catalog_ids": ["doofusdock_catalog"],
+                "placement": { "mode": "docked" }
+            })
+            .to_string(),
+            json!({
+                "type": "updateComponents",
+                "surface_id": "radio_group",
+                "root_id": "quality",
+                "components": [{
+                    "id": "quality",
+                    "catalog_id": "doofusdock_catalog",
+                    "component_type": "RadioGroup",
+                    "props": {
+                        "label": "Quality",
+                        "options": ["Balanced", "Detailed"],
+                        "value": { "@path": "/render/quality" },
+                        "enabled": true
+                    }
+                }]
+            })
+            .to_string(),
+            json!({
+                "type": "updateDataModel",
+                "surface_id": "radio_group",
+                "ops": [{
+                    "op": "set",
+                    "path": "/render/quality",
+                    "value": "Balanced"
+                }]
+            })
+            .to_string(),
+        ]
+        .join("\n");
+        adapter.apply_jsonl_stream(&stream, None).unwrap();
+        let surface = adapter.surface("radio_group").unwrap().clone();
+        let screen = Rect::from_min_size(egui::pos2(0.0, 0.0), vec2(400.0, 200.0));
+        let mut group_rect = Rect::NOTHING;
+        run_frame(
+            &egui_ctx,
+            egui::RawInput {
+                screen_rect: Some(screen),
+                focused: true,
+                ..Default::default()
+            },
+            |ui| {
+                render_a2ui_surface(ui, &surface, None, None);
+                group_rect = ui.min_rect();
+            },
+        );
+
+        let click_pos = egui::pos2(group_rect.right() - 2.0, group_rect.center().y);
+        let press = egui::RawInput {
+            screen_rect: Some(screen),
+            focused: true,
+            events: vec![
+                egui::Event::PointerMoved(click_pos),
+                egui::Event::PointerButton {
+                    pos: click_pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+            ..Default::default()
+        };
+        let release = egui::RawInput {
+            screen_rect: Some(screen),
+            focused: true,
+            events: vec![
+                egui::Event::PointerMoved(click_pos),
+                egui::Event::PointerButton {
+                    pos: click_pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+            ..Default::default()
+        };
+        run_frame(&egui_ctx, press, |ui| {
+            render_a2ui_surface(ui, &surface, None, None);
+        });
+        let mut report = A2uiRenderReport::default();
+        run_frame(&egui_ctx, release, |ui| {
+            report = render_a2ui_surface(ui, &surface, None, None);
+        });
+
+        assert_eq!(
+            report.events,
+            [A2uiWidgetEvent::DataPatch {
+                path: "/render/quality".into(),
+                value: Value::String("Detailed".into()),
             }]
         );
     }

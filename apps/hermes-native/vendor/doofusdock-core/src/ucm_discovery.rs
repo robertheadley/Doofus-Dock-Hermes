@@ -929,7 +929,7 @@ fn register_builtin_ui_components(library: &mut CapabilityLibrary) -> Result<(),
             implementations: vec![CapabilityImplementation {
                 toolkit: "egui".into(),
                 provider: "doofusdock-render-egui".into(),
-                symbol: Some("themed_widgets::themed_checkbox".into()),
+                symbol: Some("themed_widgets::themed_radio".into()),
                 deterministic: true,
             }],
             contracts: CapabilityContracts {
@@ -1109,7 +1109,7 @@ fn register_builtin_ui_components(library: &mut CapabilityLibrary) -> Result<(),
             implementations: vec![CapabilityImplementation {
                 toolkit: "egui".into(),
                 provider: "doofusdock-render-egui".into(),
-                symbol: Some("themed_widgets::themed_surface".into()),
+                symbol: None,
                 deterministic: true,
             }],
             contracts: CapabilityContracts {
@@ -1141,7 +1141,7 @@ fn register_builtin_ui_components(library: &mut CapabilityLibrary) -> Result<(),
             implementations: vec![CapabilityImplementation {
                 toolkit: "egui".into(),
                 provider: "doofusdock-render-egui".into(),
-                symbol: Some("themed_widgets::themed_surface".into()),
+                symbol: Some("themed_widgets::themed_toolbar".into()),
                 deterministic: true,
             }],
             contracts: CapabilityContracts {
@@ -1173,7 +1173,7 @@ fn register_builtin_ui_components(library: &mut CapabilityLibrary) -> Result<(),
             implementations: vec![CapabilityImplementation {
                 toolkit: "egui".into(),
                 provider: "doofusdock-render-egui".into(),
-                symbol: Some("themed_widgets::themed_surface".into()),
+                symbol: Some("themed_widgets::themed_statusbar".into()),
                 deterministic: true,
             }],
             contracts: CapabilityContracts {
@@ -1205,7 +1205,7 @@ fn register_builtin_ui_components(library: &mut CapabilityLibrary) -> Result<(),
             implementations: vec![CapabilityImplementation {
                 toolkit: "egui".into(),
                 provider: "doofusdock-render-egui".into(),
-                symbol: Some("themed_widgets::themed_surface".into()),
+                symbol: None,
                 deterministic: true,
             }],
             contracts: CapabilityContracts {
@@ -1237,7 +1237,7 @@ fn register_builtin_ui_components(library: &mut CapabilityLibrary) -> Result<(),
             implementations: vec![CapabilityImplementation {
                 toolkit: "egui".into(),
                 provider: "doofusdock-render-egui".into(),
-                symbol: Some("themed_widgets::themed_slider".into()),
+                symbol: None,
                 deterministic: true,
             }],
             contracts: CapabilityContracts {
@@ -1791,6 +1791,15 @@ fn builtin_widget_contract(spec: &CapabilitySpec) -> Option<WidgetContract> {
                 .unwrap_or_else(|| implementation.provider.clone()),
             maturity: maturity.clone(),
             limitations: match spec.id.as_str() {
+                "ui.meter" => vec![
+                    "The A2UI adapter has a partial level-meter renderer, but there is no reusable public themed meter helper.".into(),
+                ],
+                "ui.menu_bar" => vec![
+                    "A2UI currently dispatches MenuBar to generic vertical-column layout; menu items, mnemonics, and command invocation are not implemented.".into(),
+                ],
+                "ui.scroll_bar" => vec![
+                    "A2UI currently dispatches ScrollBar to generic vertical-column layout; this does not render or operate a scrollbar.".into(),
+                ],
                 "ui.file.tree" => vec![
                     "A2UI FileTree derives expandable folders from string paths. Per-node metadata, lazy loading, and host-specific file-opening behavior are not implemented; opening requires a permission-checked `on_open` call binding.".into(),
                 ],
@@ -2130,6 +2139,75 @@ mod tests {
                     && entry.contains("retains its protocol property schema")),
             "CheckBox properties should project through the canonical UCM contract"
         );
+    }
+
+    #[test]
+    fn radio_widget_contract_names_the_single_selection_renderer() {
+        let library = discover_doofusdock_capabilities().unwrap();
+        let capability = library.get("ui.radio").unwrap();
+        let implementation = capability
+            .implementations
+            .iter()
+            .find(|implementation| implementation.toolkit == "egui")
+            .expect("radio capability has an egui implementation");
+        assert_eq!(
+            implementation.symbol.as_deref(),
+            Some("themed_widgets::themed_radio")
+        );
+
+        let contract = capability.widget_contract().unwrap().unwrap();
+        assert_eq!(contract.accessibility.role.as_deref(), Some("radio"));
+        assert!(contract.properties.contains_key("options"));
+        assert!(contract.properties.contains_key("value"));
+        assert!(contract.properties.contains_key("enabled"));
+    }
+
+    #[test]
+    fn built_in_surface_renderer_metadata_is_exact_or_explicitly_partial() {
+        use doofus_ucm::WidgetImplementationMaturity::Partial;
+
+        let library = discover_doofusdock_capabilities().unwrap();
+        for (id, expected_symbol, limitation) in [
+            ("ui.meter", None, "no reusable public themed meter helper"),
+            ("ui.toolbar", Some("themed_widgets::themed_toolbar"), ""),
+            ("ui.statusbar", Some("themed_widgets::themed_statusbar"), ""),
+            ("ui.menu_bar", None, "generic vertical-column layout"),
+            (
+                "ui.scroll_bar",
+                None,
+                "does not render or operate a scrollbar",
+            ),
+        ] {
+            let capability = library.get(id).unwrap();
+            let implementation = capability
+                .implementations
+                .iter()
+                .find(|implementation| implementation.toolkit == "egui")
+                .expect("built-in surface capability has an egui provider");
+            assert_eq!(implementation.symbol.as_deref(), expected_symbol, "{id}");
+
+            let contract = capability.widget_contract().unwrap().unwrap();
+            assert_eq!(contract.maturity, Partial, "{id}");
+            let renderer = contract
+                .renderers
+                .iter()
+                .find(|renderer| renderer.backend == "egui")
+                .unwrap();
+            assert_eq!(
+                renderer.entry_point,
+                expected_symbol.unwrap_or("doofusdock-render-egui"),
+                "{id}"
+            );
+            if !limitation.is_empty() {
+                assert!(
+                    renderer
+                        .limitations
+                        .iter()
+                        .any(|item| item.contains(limitation)),
+                    "{id} must expose limitation `{limitation}`"
+                );
+            }
+        }
     }
 
     #[test]

@@ -6,9 +6,10 @@
 //! application-level `VecDeque` queues provide configurable lossy backpressure.
 
 use crate::{
-    ApplicationIr, DataFlowPortContract, DataFlowPortDirection, DataFlowPortSignalContract,
-    DataFlowSignalKind, DataFlowUnitConversion, DataFlowUnitConversionSpec, SpscConsumer,
-    SpscProducer, StateValueType, StreamClock, StreamPushError, bounded_spsc,
+    ApplicationIr, DataFlowIntAdapterSpec, DataFlowPortContract, DataFlowPortDirection,
+    DataFlowPortSignalContract, DataFlowSignalKind, DataFlowUnitConversion,
+    DataFlowUnitConversionSpec, SpscConsumer, SpscProducer, StateValueType, StreamClock,
+    StreamPushError, bounded_spsc, validate_data_flow_int_adapters,
     validate_data_flow_port_signal_contracts, validate_data_flow_unit_conversions,
 };
 use serde::{Deserialize, Serialize};
@@ -146,6 +147,82 @@ impl<const N: usize> ApplicationRealtimeFloatConsumer<N> {
     }
 }
 
+/// A scalar Int payload with its explicit coordinate in the configured stream clock.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TimestampedInt {
+    pub clock: StreamClock,
+    pub value: i64,
+}
+
+/// Failure to enqueue preserves the original integer item for caller-directed handling.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum RealtimeIntPushError {
+    InvalidClock(TimestampedInt),
+    ClockDomainMismatch(TimestampedInt),
+    AdapterOverflow(TimestampedInt),
+    Full(TimestampedInt),
+    Disconnected(TimestampedInt),
+}
+
+/// Unique producer endpoint for one validated sampled Int edge.
+pub struct ApplicationRealtimeIntProducer<const N: usize> {
+    channel: SpscProducer<TimestampedInt, N>,
+    clock_domain: StreamClockDomain,
+    affine_adapter: Option<(i64, i64)>,
+}
+
+impl<const N: usize> ApplicationRealtimeIntProducer<N> {
+    /// Bounded, nonblocking, allocation-free push with exact checked integer arithmetic.
+    pub fn try_push(&mut self, item: TimestampedInt) -> Result<(), RealtimeIntPushError> {
+        if item.clock.validate().is_err() {
+            return Err(RealtimeIntPushError::InvalidClock(item));
+        }
+        if !self.clock_domain.matches(item.clock) {
+            return Err(RealtimeIntPushError::ClockDomainMismatch(item));
+        }
+        let queued_item = if let Some((scale, offset)) = self.affine_adapter {
+            let Some(value) = item
+                .value
+                .checked_mul(scale)
+                .and_then(|scaled| scaled.checked_add(offset))
+            else {
+                return Err(RealtimeIntPushError::AdapterOverflow(item));
+            };
+            TimestampedInt {
+                clock: item.clock,
+                value,
+            }
+        } else {
+            item
+        };
+        self.channel
+            .try_push(queued_item)
+            .map_err(|error| match error {
+                StreamPushError::Full(_) => RealtimeIntPushError::Full(item),
+                StreamPushError::Disconnected(_) => RealtimeIntPushError::Disconnected(item),
+            })
+    }
+
+    pub fn remaining_capacity(&self) -> usize {
+        self.channel.remaining_capacity()
+    }
+}
+
+/// Unique consumer endpoint for one validated sampled Int edge.
+pub struct ApplicationRealtimeIntConsumer<const N: usize> {
+    channel: SpscConsumer<TimestampedInt, N>,
+}
+
+impl<const N: usize> ApplicationRealtimeIntConsumer<N> {
+    pub fn try_pop(&mut self) -> Option<TimestampedInt> {
+        self.channel.try_pop()
+    }
+
+    pub fn is_disconnected(&self) -> bool {
+        self.channel.is_disconnected()
+    }
+}
+
 /// Fixed-width FloatSeries payload; `clock` identifies the first sample coordinate.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TimestampedFloatBlock<const M: usize> {
@@ -217,6 +294,13 @@ pub struct RealtimeFloatEdgeBinding {
     pub clock_domain: StreamClockDomain,
 }
 
+/// Setup-time binding for one existing sampled scalar-Int edge.
+#[derive(Clone, Debug, PartialEq)]
+pub struct RealtimeIntEdgeBinding {
+    pub edge_id: String,
+    pub clock_domain: StreamClockDomain,
+}
+
 /// Validated set of callback-safe scalar-Float channels for selected Application IR edges.
 ///
 /// Capacity is fixed for all selected channels by const generic `N`. Producer and consumer
@@ -230,6 +314,282 @@ pub struct ApplicationRealtimeFloatStreams<const N: usize> {
 pub struct ApplicationRealtimeFloatSeriesStreams<const N: usize, const M: usize> {
     producers: BTreeMap<String, ApplicationRealtimeFloatSeriesProducer<N, M>>,
     consumers: BTreeMap<String, ApplicationRealtimeFloatSeriesConsumer<N, M>>,
+}
+
+/// Validated callback-safe scalar-Int channels for selected Application IR edges.
+pub struct ApplicationRealtimeIntStreams<const N: usize> {
+    producers: BTreeMap<String, ApplicationRealtimeIntProducer<N>>,
+    consumers: BTreeMap<String, ApplicationRealtimeIntConsumer<N>>,
+}
+
+impl<const N: usize> ApplicationRealtimeIntStreams<N> {
+    pub fn from_ir(
+        ir: &ApplicationIr,
+        port_contracts: &[DataFlowPortContract],
+        signal_contracts: &[DataFlowPortSignalContract],
+        bindings: &[RealtimeIntEdgeBinding],
+    ) -> Result<Self, String> {
+        Self::from_ir_with_adapters(ir, port_contracts, signal_contracts, &[], bindings)
+    }
+
+    /// Construct selected channels with optional persisted-contract-compatible exact affine maps.
+    pub fn from_ir_with_adapters(
+        ir: &ApplicationIr,
+        port_contracts: &[DataFlowPortContract],
+        signal_contracts: &[DataFlowPortSignalContract],
+        adapters: &[DataFlowIntAdapterSpec],
+        bindings: &[RealtimeIntEdgeBinding],
+    ) -> Result<Self, String> {
+        if N == 0 || N > usize::MAX / 2 {
+            return Err("Realtime stream capacity must be within 1..=usize::MAX/2.".into());
+        }
+        ir.validate()?;
+        validate_data_flow_port_signal_contracts(ir, port_contracts, signal_contracts)?;
+        validate_data_flow_int_adapters(ir, port_contracts, adapters)?;
+
+        let nodes: BTreeMap<&str, _> = ir
+            .data_flow_nodes
+            .iter()
+            .map(|node| (node.id.as_str(), node))
+            .collect();
+        let edges: BTreeMap<&str, _> = ir
+            .data_flow_edges
+            .iter()
+            .map(|edge| (edge.id.as_str(), edge))
+            .collect();
+        if edges.len() != ir.data_flow_edges.len() {
+            return Err("Realtime Int edges require unique IDs.".into());
+        }
+        let ports: BTreeMap<(&str, &str, DataFlowPortDirection), &DataFlowPortContract> =
+            port_contracts
+                .iter()
+                .map(|port| {
+                    (
+                        (port.node_id.as_str(), port.port_id.as_str(), port.direction),
+                        port,
+                    )
+                })
+                .collect();
+        let signals: BTreeMap<(&str, &str, DataFlowPortDirection), DataFlowSignalKind> =
+            signal_contracts
+                .iter()
+                .map(|signal| {
+                    (
+                        (
+                            signal.node_id.as_str(),
+                            signal.port_id.as_str(),
+                            signal.direction,
+                        ),
+                        signal.signal_kind,
+                    )
+                })
+                .collect();
+        let adapters: BTreeMap<&str, (i64, i64)> = adapters
+            .iter()
+            .map(|adapter| (adapter.edge_id.as_str(), (adapter.scale, adapter.offset)))
+            .collect();
+        let mut seen_edges = BTreeSet::new();
+        let mut producer_ports = BTreeSet::new();
+        let mut consumer_ports = BTreeSet::new();
+        let mut producers = BTreeMap::new();
+        let mut consumers = BTreeMap::new();
+
+        for binding in bindings {
+            if binding.edge_id.trim().is_empty() || !seen_edges.insert(binding.edge_id.as_str()) {
+                return Err(format!(
+                    "Invalid or duplicate realtime Int edge '{}'.",
+                    binding.edge_id
+                ));
+            }
+            binding.clock_domain.validate()?;
+            let edge = edges.get(binding.edge_id.as_str()).ok_or_else(|| {
+                format!(
+                    "Realtime Int binding references unknown edge '{}'.",
+                    binding.edge_id
+                )
+            })?;
+            if edge.value_type != StateValueType::Int {
+                return Err(format!(
+                    "Realtime Int edge '{}' must carry Int values.",
+                    edge.id
+                ));
+            }
+            if edge.target_unit.unwrap_or(edge.unit) != edge.unit {
+                return Err(format!(
+                    "Realtime Int edge '{}' requires unit conversion outside this adapter.",
+                    edge.id
+                ));
+            }
+            for node_id in [&edge.from_node, &edge.to_node] {
+                if !nodes
+                    .get(node_id.as_str())
+                    .is_some_and(|node| node.streaming)
+                {
+                    return Err(format!(
+                        "Realtime Int edge '{}' requires streaming endpoint '{}'.",
+                        edge.id, node_id
+                    ));
+                }
+            }
+            let output_key = (
+                edge.from_node.as_str(),
+                edge.from_port.as_str(),
+                DataFlowPortDirection::Output,
+            );
+            let input_key = (
+                edge.to_node.as_str(),
+                edge.to_port.as_str(),
+                DataFlowPortDirection::Input,
+            );
+            let output = ports.get(&output_key).ok_or_else(|| {
+                format!(
+                    "Realtime Int edge '{}' requires a declared output port contract.",
+                    edge.id
+                )
+            })?;
+            let input = ports.get(&input_key).ok_or_else(|| {
+                format!(
+                    "Realtime Int edge '{}' requires a declared input port contract.",
+                    edge.id
+                )
+            })?;
+            if output.value_type != StateValueType::Int || input.value_type != StateValueType::Int {
+                return Err(format!(
+                    "Realtime Int edge '{}' requires Int endpoint ports.",
+                    edge.id
+                ));
+            }
+            if output.unit != edge.unit || input.unit != edge.unit {
+                return Err(format!(
+                    "Realtime Int edge '{}' requires endpoint units to match the declared edge unit.",
+                    edge.id
+                ));
+            }
+            if signals.get(&output_key) != Some(&DataFlowSignalKind::Sampled)
+                || signals.get(&input_key) != Some(&DataFlowSignalKind::Sampled)
+            {
+                return Err(format!(
+                    "Realtime Int edge '{}' requires Sampled signal contracts on both ports.",
+                    edge.id
+                ));
+            }
+            if !producer_ports.insert((edge.from_node.as_str(), edge.from_port.as_str()))
+                || !consumer_ports.insert((edge.to_node.as_str(), edge.to_port.as_str()))
+            {
+                return Err(format!(
+                    "Realtime Int edge '{}' shares a producer or consumer port with another selected edge.",
+                    edge.id
+                ));
+            }
+            let (producer, consumer) = bounded_spsc::<TimestampedInt, N>()?;
+            producers.insert(
+                binding.edge_id.clone(),
+                ApplicationRealtimeIntProducer {
+                    channel: producer,
+                    clock_domain: binding.clock_domain,
+                    affine_adapter: adapters.get(edge.id.as_str()).copied(),
+                },
+            );
+            consumers.insert(
+                binding.edge_id.clone(),
+                ApplicationRealtimeIntConsumer { channel: consumer },
+            );
+        }
+        Ok(Self {
+            producers,
+            consumers,
+        })
+    }
+
+    /// Construct selected channels from persisted sampled-port clock contracts.
+    pub fn from_ir_with_clock_contracts(
+        ir: &ApplicationIr,
+        port_contracts: &[DataFlowPortContract],
+        signal_contracts: &[DataFlowPortSignalContract],
+        clock_contracts: &[crate::DataFlowPortClockContract],
+        edge_ids: &[String],
+    ) -> Result<Self, String> {
+        Self::from_ir_with_clock_contracts_and_adapters(
+            ir,
+            port_contracts,
+            signal_contracts,
+            clock_contracts,
+            &[],
+            edge_ids,
+        )
+    }
+
+    pub fn from_ir_with_clock_contracts_and_adapters(
+        ir: &ApplicationIr,
+        port_contracts: &[DataFlowPortContract],
+        signal_contracts: &[DataFlowPortSignalContract],
+        clock_contracts: &[crate::DataFlowPortClockContract],
+        adapters: &[DataFlowIntAdapterSpec],
+        edge_ids: &[String],
+    ) -> Result<Self, String> {
+        crate::validate_data_flow_port_clock_contracts(
+            ir,
+            port_contracts,
+            signal_contracts,
+            clock_contracts,
+        )?;
+        let edges: BTreeMap<&str, _> = ir
+            .data_flow_edges
+            .iter()
+            .map(|edge| (edge.id.as_str(), edge))
+            .collect();
+        let clocks: BTreeMap<(&str, &str, DataFlowPortDirection), StreamClockDomain> =
+            clock_contracts
+                .iter()
+                .map(|contract| {
+                    (
+                        (
+                            contract.node_id.as_str(),
+                            contract.port_id.as_str(),
+                            contract.direction,
+                        ),
+                        contract.clock_domain,
+                    )
+                })
+                .collect();
+        let mut bindings = Vec::with_capacity(edge_ids.len());
+        for edge_id in edge_ids {
+            let edge = edges
+                .get(edge_id.as_str())
+                .ok_or_else(|| format!("Unknown realtime Int edge '{edge_id}'."))?;
+            let output_key = (
+                edge.from_node.as_str(),
+                edge.from_port.as_str(),
+                DataFlowPortDirection::Output,
+            );
+            let input_key = (
+                edge.to_node.as_str(),
+                edge.to_port.as_str(),
+                DataFlowPortDirection::Input,
+            );
+            let clock_domain = clocks.get(&output_key).ok_or_else(|| {
+                format!("Realtime Int edge '{edge_id}' has no output clock contract.")
+            })?;
+            if clocks.get(&input_key) != Some(clock_domain) {
+                return Err(format!(
+                    "Realtime Int edge '{edge_id}' requires matching endpoint clock contracts."
+                ));
+            }
+            bindings.push(RealtimeIntEdgeBinding {
+                edge_id: edge_id.clone(),
+                clock_domain: *clock_domain,
+            });
+        }
+        Self::from_ir_with_adapters(ir, port_contracts, signal_contracts, adapters, &bindings)
+    }
+
+    pub fn take_producer(&mut self, edge_id: &str) -> Option<ApplicationRealtimeIntProducer<N>> {
+        self.producers.remove(edge_id)
+    }
+
+    pub fn take_consumer(&mut self, edge_id: &str) -> Option<ApplicationRealtimeIntConsumer<N>> {
+        self.consumers.remove(edge_id)
+    }
 }
 
 impl<const N: usize> ApplicationRealtimeFloatStreams<N> {
@@ -696,6 +1056,28 @@ impl<const N: usize, const M: usize> ApplicationRealtimeFloatSeriesStreams<N, M>
         })
     }
 
+    /// Build selected bounded FloatSeries channels declared as Frame signals.
+    /// Frame contracts require a matching frame clock; payload blocks remain fixed-size arrays.
+    pub fn from_ir_frames(
+        ir: &ApplicationIr,
+        port_contracts: &[DataFlowPortContract],
+        signal_contracts: &[DataFlowPortSignalContract],
+        bindings: &[RealtimeFloatEdgeBinding],
+    ) -> Result<Self, String> {
+        validate_frame_signal_bindings(ir, port_contracts, signal_contracts, bindings)?;
+        let sampled_signals = signal_contracts
+            .iter()
+            .cloned()
+            .map(|mut signal| {
+                if signal.signal_kind == DataFlowSignalKind::Frame {
+                    signal.signal_kind = DataFlowSignalKind::Sampled;
+                }
+                signal
+            })
+            .collect::<Vec<_>>();
+        Self::from_ir(ir, port_contracts, &sampled_signals, bindings)
+    }
+
     /// Build selected channels from persisted sampled-port clock contracts.
     pub fn from_ir_with_clock_contracts(
         ir: &ApplicationIr,
@@ -760,6 +1142,72 @@ impl<const N: usize, const M: usize> ApplicationRealtimeFloatSeriesStreams<N, M>
         Self::from_ir(ir, port_contracts, signal_contracts, &bindings)
     }
 
+    /// Build Frame channels using persisted Frame signal and frame-clock contracts.
+    pub fn from_ir_frames_with_clock_contracts(
+        ir: &ApplicationIr,
+        port_contracts: &[DataFlowPortContract],
+        signal_contracts: &[DataFlowPortSignalContract],
+        clock_contracts: &[crate::DataFlowPortClockContract],
+        edge_ids: &[String],
+    ) -> Result<Self, String> {
+        crate::validate_data_flow_port_clock_contracts(
+            ir,
+            port_contracts,
+            signal_contracts,
+            clock_contracts,
+        )?;
+        let edges: BTreeMap<&str, _> = ir
+            .data_flow_edges
+            .iter()
+            .map(|edge| (edge.id.as_str(), edge))
+            .collect();
+        let clocks: BTreeMap<(&str, &str, DataFlowPortDirection), StreamClockDomain> =
+            clock_contracts
+                .iter()
+                .map(|contract| {
+                    (
+                        (
+                            contract.node_id.as_str(),
+                            contract.port_id.as_str(),
+                            contract.direction,
+                        ),
+                        contract.clock_domain,
+                    )
+                })
+                .collect();
+        let mut bindings = Vec::with_capacity(edge_ids.len());
+        for edge_id in edge_ids {
+            let edge = edges
+                .get(edge_id.as_str())
+                .ok_or_else(|| format!("Unknown realtime FloatSeries frame edge '{edge_id}'."))?;
+            let output_key = (
+                edge.from_node.as_str(),
+                edge.from_port.as_str(),
+                DataFlowPortDirection::Output,
+            );
+            let input_key = (
+                edge.to_node.as_str(),
+                edge.to_port.as_str(),
+                DataFlowPortDirection::Input,
+            );
+            let clock_domain = clocks.get(&output_key).ok_or_else(|| {
+                format!("Realtime FloatSeries frame edge '{edge_id}' has no output clock contract.")
+            })?;
+            if clocks.get(&input_key) != Some(clock_domain)
+                || !matches!(clock_domain, StreamClockDomain::Frames { .. })
+            {
+                return Err(format!(
+                    "Realtime FloatSeries frame edge '{edge_id}' requires matching frame-clock contracts."
+                ));
+            }
+            bindings.push(RealtimeFloatEdgeBinding {
+                edge_id: edge_id.clone(),
+                clock_domain: *clock_domain,
+            });
+        }
+        Self::from_ir_frames(ir, port_contracts, signal_contracts, &bindings)
+    }
+
     pub fn take_producer(
         &mut self,
         edge_id: &str,
@@ -773,4 +1221,72 @@ impl<const N: usize, const M: usize> ApplicationRealtimeFloatSeriesStreams<N, M>
     ) -> Option<ApplicationRealtimeFloatSeriesConsumer<N, M>> {
         self.consumers.remove(edge_id)
     }
+}
+
+fn validate_frame_signal_bindings(
+    ir: &ApplicationIr,
+    port_contracts: &[DataFlowPortContract],
+    signal_contracts: &[DataFlowPortSignalContract],
+    bindings: &[RealtimeFloatEdgeBinding],
+) -> Result<(), String> {
+    validate_data_flow_port_signal_contracts(ir, port_contracts, signal_contracts)?;
+    let edges: BTreeMap<&str, _> = ir
+        .data_flow_edges
+        .iter()
+        .map(|edge| (edge.id.as_str(), edge))
+        .collect();
+    let signals: BTreeMap<(&str, &str, DataFlowPortDirection), DataFlowSignalKind> =
+        signal_contracts
+            .iter()
+            .map(|signal| {
+                (
+                    (
+                        signal.node_id.as_str(),
+                        signal.port_id.as_str(),
+                        signal.direction,
+                    ),
+                    signal.signal_kind,
+                )
+            })
+            .collect();
+    let mut seen_edges = BTreeSet::new();
+    for binding in bindings {
+        if binding.edge_id.trim().is_empty() || !seen_edges.insert(binding.edge_id.as_str()) {
+            return Err(format!(
+                "Invalid or duplicate realtime FloatSeries frame edge '{}'.",
+                binding.edge_id
+            ));
+        }
+        if !matches!(binding.clock_domain, StreamClockDomain::Frames { .. }) {
+            return Err(format!(
+                "Realtime FloatSeries frame edge '{}' requires a Frames clock domain.",
+                binding.edge_id
+            ));
+        }
+        let edge = edges.get(binding.edge_id.as_str()).ok_or_else(|| {
+            format!(
+                "Realtime FloatSeries frame binding references unknown edge '{}'.",
+                binding.edge_id
+            )
+        })?;
+        let output = (
+            edge.from_node.as_str(),
+            edge.from_port.as_str(),
+            DataFlowPortDirection::Output,
+        );
+        let input = (
+            edge.to_node.as_str(),
+            edge.to_port.as_str(),
+            DataFlowPortDirection::Input,
+        );
+        if signals.get(&output) != Some(&DataFlowSignalKind::Frame)
+            || signals.get(&input) != Some(&DataFlowSignalKind::Frame)
+        {
+            return Err(format!(
+                "Realtime FloatSeries frame edge '{}' requires Frame signal contracts on both ports.",
+                edge.id
+            ));
+        }
+    }
+    Ok(())
 }

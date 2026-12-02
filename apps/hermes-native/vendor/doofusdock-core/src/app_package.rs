@@ -31,6 +31,7 @@ pub const DATA_FLOW_FLOAT_SERIES_ADAPTERS_PATH: &str =
     "compilation/data-flow-float-series-adapters.json";
 pub const DATA_FLOW_INT_ADAPTERS_PATH: &str = "compilation/data-flow-int-adapters.json";
 pub const COMMAND_EXECUTION_POLICIES_PATH: &str = "compilation/command-execution-policies.json";
+pub const COMMAND_PRESENTATIONS_PATH: &str = "compilation/command-presentations.json";
 pub const NUMERIC_AUTOMATION_LANES_PATH: &str = "compilation/numeric-automation-lanes.json";
 const NUMERIC_AUTOMATION_LANES_GENERATION_PREFIX: &str = "compilation/numeric-automation-lanes-";
 pub const NUMERIC_AUTOMATION_LANES_SCHEMA_VERSION: u32 = 1;
@@ -376,6 +377,122 @@ pub fn write_application_package_dir_with_runtime_sidecars(
         *manifest = next_manifest;
     }
     Ok(())
+}
+
+/// Atomically add or replace the optional, digest-sealed command presentation sidecar.
+/// The package and unrelated sidecars remain untouched; declarations reference existing IDs.
+pub fn write_application_command_presentations_sidecar(
+    dir: &Path,
+    manifest: &mut ApplicationPackageManifest,
+    app_ir: &ApplicationIr,
+    presentations: &[crate::CommandPresentationSpec],
+) -> Result<(), String> {
+    crate::validate_command_presentations(&app_ir.commands, presentations)?;
+    let (disk_manifest, disk_ir, _) = load_application_package_with_runtime_sidecars(dir)?;
+    if &disk_manifest != manifest || &disk_ir != app_ir {
+        return Err(
+            "Command presentation write rejected a stale package manifest or Application IR."
+                .into(),
+        );
+    }
+    let envelope = crate::CommandPresentationsFile {
+        schema_version: crate::COMMAND_PRESENTATIONS_SCHEMA_VERSION,
+        commands: presentations.to_vec(),
+    };
+    let bytes = serde_json::to_vec_pretty(&envelope)
+        .map_err(|error| format!("Failed serializing command presentations: {error}"))?;
+    let sidecar_path = dir.join(COMMAND_PRESENTATIONS_PATH);
+    let previous_sidecar = match fs::read(&sidecar_path) {
+        Ok(bytes) => Some(bytes),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+        Err(error) => {
+            return Err(format!(
+                "Failed reading previous command presentations: {error}"
+            ));
+        }
+    };
+    atomic_write_file(&sidecar_path, &bytes)?;
+    let mut next_manifest = disk_manifest;
+    next_manifest
+        .file_digests
+        .insert(COMMAND_PRESENTATIONS_PATH.into(), sha256_hex(&bytes));
+    let manifest_bytes = serde_json::to_vec_pretty(&next_manifest)
+        .map_err(|error| format!("Failed serializing application manifest: {error}"))?;
+    if let Err(error) = atomic_write_file(&dir.join("app-manifest.json"), &manifest_bytes) {
+        match previous_sidecar {
+            Some(previous) => atomic_write_file(&sidecar_path, &previous).map_err(|restore| {
+                format!("Manifest publication failed ({error}); restoring previous command presentations also failed: {restore}")
+            })?,
+            None => fs::remove_file(&sidecar_path).map_err(|restore| {
+                format!("Manifest publication failed ({error}); removing unreferenced command presentations also failed: {restore}")
+            })?,
+        }
+        return Err(error);
+    }
+    *manifest = next_manifest;
+    Ok(())
+}
+
+/// Load a package and its validated optional command presentation declarations.
+pub fn load_application_package_with_command_presentations(
+    dir: &Path,
+) -> Result<
+    (
+        ApplicationPackageManifest,
+        ApplicationIr,
+        Vec<crate::CommandPresentationSpec>,
+    ),
+    String,
+> {
+    let (manifest, app_ir, _) = load_application_package_with_runtime_sidecars(dir)?;
+    let presentations = load_command_presentations_from_manifest(dir, &manifest, &app_ir)?;
+    Ok((manifest, app_ir, presentations))
+}
+
+/// Load a package using the legacy host loader's validation scope plus command presentations.
+///
+/// This is for hosts that historically used `load_and_validate_application_package_dir` and
+/// must not begin validating unrelated runtime sidecars as part of presentation adoption.
+pub fn load_application_package_with_command_presentations_for_host_compat(
+    dir: &Path,
+) -> Result<
+    (
+        ApplicationPackageManifest,
+        ApplicationIr,
+        Vec<crate::CommandPresentationSpec>,
+    ),
+    String,
+> {
+    let (manifest, app_ir) = load_and_validate_application_package_dir(dir)?;
+    let presentations = load_command_presentations_from_manifest(dir, &manifest, &app_ir)?;
+    Ok((manifest, app_ir, presentations))
+}
+
+fn load_command_presentations_from_manifest(
+    dir: &Path,
+    manifest: &ApplicationPackageManifest,
+    app_ir: &ApplicationIr,
+) -> Result<Vec<crate::CommandPresentationSpec>, String> {
+    if !manifest
+        .file_digests
+        .contains_key(COMMAND_PRESENTATIONS_PATH)
+    {
+        return Ok(Vec::new());
+    }
+    let path = dir.join(COMMAND_PRESENTATIONS_PATH);
+    let raw = fs::read_to_string(&path)
+        .map_err(|error| format!("Failed reading command presentations: {error}"))?;
+    let envelope: crate::CommandPresentationsFile = serde_json::from_str(&raw)
+        .map_err(|error| format!("Invalid command presentations JSON: {error}"))?;
+    if envelope.schema_version != crate::COMMAND_PRESENTATIONS_SCHEMA_VERSION {
+        return Err(format!(
+            "Unsupported command presentations schema_version {}; expected {}.",
+            envelope.schema_version,
+            crate::COMMAND_PRESENTATIONS_SCHEMA_VERSION
+        ));
+    }
+    crate::validate_command_presentations(&app_ir.commands, &envelope.commands)?;
+    Ok(envelope.commands)
 }
 
 /// Write runtime sidecars plus an optional versioned signal-family sidecar.
@@ -1075,6 +1192,7 @@ pub fn load_application_package_with_runtime_sidecars(
         &series_adapters,
         &int_adapters,
     )?;
+    let _command_presentations = load_command_presentations_from_manifest(dir, &manifest, &app_ir)?;
     Ok((
         manifest,
         app_ir,
@@ -1641,18 +1759,19 @@ mod tests {
     use crate::{
         ApplicationDataFlowStreams, ApplicationRuntimeCore, ApplicationRuntimeSidecars,
         ApplicationStateFieldUpdate, ApplicationStateHistory, CommandExecutionDomain,
-        CommandExecutionPolicySpec, CommandSpec, ControlBindingSpec, DataFlowBufferPolicy,
-        DataFlowEdgeSpec, DataFlowFloatSeriesAdapterSpec, DataFlowIntAdapterSpec, DataFlowNodeKind,
-        DataFlowNodeSpec, DataFlowNumericAdapterSpec, DataFlowOverflowPolicy,
-        DataFlowPortClockContract, DataFlowPortContract, DataFlowPortDirection,
-        DataFlowPortSignalContract, DataFlowPushError, DataFlowPushOutcome, DataFlowSignalKind,
-        DataFlowUnitConversion, DataFlowUnitConversionSpec, ErrorRecoveryPolicy, EventSpec,
-        LayoutIr, LayoutNodeSpec, LayoutSlotKind, NumericAutomationKeyframe,
-        NumericControlGestureSession, NumericControlMappingSpec, NumericMappingCurve,
-        NumericValueMappingSpec, PermissionManifestEntry, PermissionPolicy, ResponsivePolicy,
-        RuntimeError, StateFieldSpec, StateMachineSpec, StateTransitionSpec, StateValue,
-        StateValueType, StreamClock, TimestampedStreamValue, validate_data_flow_port_contracts,
-        validate_data_flow_port_signal_contracts,
+        CommandExecutionPolicySpec, CommandPresentationPlacement, CommandPresentationSpec,
+        CommandShortcutModifier, CommandShortcutScope, CommandShortcutSpec, CommandSpec,
+        ControlBindingSpec, DataFlowBufferPolicy, DataFlowEdgeSpec, DataFlowFloatSeriesAdapterSpec,
+        DataFlowIntAdapterSpec, DataFlowNodeKind, DataFlowNodeSpec, DataFlowNumericAdapterSpec,
+        DataFlowOverflowPolicy, DataFlowPortClockContract, DataFlowPortContract,
+        DataFlowPortDirection, DataFlowPortSignalContract, DataFlowPushError, DataFlowPushOutcome,
+        DataFlowSignalKind, DataFlowUnitConversion, DataFlowUnitConversionSpec,
+        ErrorRecoveryPolicy, EventSpec, LayoutIr, LayoutNodeSpec, LayoutSlotKind,
+        NumericAutomationKeyframe, NumericControlGestureSession, NumericControlMappingSpec,
+        NumericMappingCurve, NumericValueMappingSpec, PermissionManifestEntry, PermissionPolicy,
+        ResponsivePolicy, RuntimeError, StateFieldSpec, StateMachineSpec, StateTransitionSpec,
+        StateValue, StateValueType, StreamClock, TimestampedStreamValue,
+        validate_data_flow_port_contracts, validate_data_flow_port_signal_contracts,
     };
     use doofus_ucm::{
         ApplicationDomain, CapabilityResolutionPlan, SemanticApplicationSpec, SemanticUnit,
@@ -2243,6 +2362,130 @@ mod tests {
             .unwrap_err()
             .contains("unknown edge")
         );
+    }
+
+    #[test]
+    fn command_presentation_sidecar_is_optional_digest_sealed_and_command_bound() {
+        let ir = sample_runtime_ir();
+        let urne = project_application_ir_to_urne(&ir).unwrap();
+        let dir = std::env::temp_dir().join(format!(
+            "doofusdock_command_presentations_test_{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        let mut manifest = ApplicationPackageManifest::default_paths(
+            &ir.app_id,
+            &ir.name,
+            &ir.version,
+            "themes/doofusdock-copper-deck",
+            "command-presentation-test",
+        );
+        write_application_package_dir(&dir, &mut manifest, &ir, &urne, None).unwrap();
+        let (_, _, legacy_presentations) =
+            load_application_package_with_command_presentations(&dir).unwrap();
+        assert!(legacy_presentations.is_empty());
+
+        let presentations = vec![CommandPresentationSpec {
+            command_id: "cmd.play".into(),
+            label: "Play".into(),
+            group: Some("Transport".into()),
+            order: 10,
+            placements: std::collections::BTreeSet::from([
+                CommandPresentationPlacement::Menu,
+                CommandPresentationPlacement::Toolbar,
+                CommandPresentationPlacement::Palette,
+            ]),
+            shortcuts: vec![CommandShortcutSpec {
+                key: "P".into(),
+                modifiers: vec![CommandShortcutModifier::Ctrl],
+                scope: CommandShortcutScope::Application,
+            }],
+        }];
+        write_application_command_presentations_sidecar(&dir, &mut manifest, &ir, &presentations)
+            .unwrap();
+        let (_, loaded_ir, loaded_presentations) =
+            load_application_package_with_command_presentations(&dir).unwrap();
+        assert_eq!(loaded_ir, ir);
+        assert_eq!(loaded_presentations, presentations);
+        assert!(
+            manifest
+                .file_digests
+                .contains_key(COMMAND_PRESENTATIONS_PATH)
+        );
+
+        let mut invalid = presentations.clone();
+        invalid[0].command_id = "cmd.unknown".into();
+        let previous_manifest = manifest.clone();
+        assert!(
+            write_application_command_presentations_sidecar(&dir, &mut manifest, &ir, &invalid,)
+                .is_err()
+        );
+        assert_eq!(manifest, previous_manifest);
+
+        fs::write(
+            dir.join(COMMAND_PRESENTATIONS_PATH),
+            br#"{"schema_version":1,"commands":[]}"#,
+        )
+        .unwrap();
+        assert!(
+            load_application_package_with_command_presentations(&dir)
+                .unwrap_err()
+                .contains("SHA-256 digest mismatch")
+        );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn host_compat_presentation_loader_does_not_widen_existing_runtime_sidecar_validation() {
+        let ir = sample_runtime_ir();
+        let urne = project_application_ir_to_urne(&ir).unwrap();
+        let dir = std::env::temp_dir().join(format!(
+            "doofusdock_command_presentations_host_compat_test_{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        let mut manifest = ApplicationPackageManifest::default_paths(
+            &ir.app_id,
+            &ir.name,
+            &ir.version,
+            "themes/doofusdock-copper-deck",
+            "command-presentation-host-compat-test",
+        );
+        write_application_package_dir(&dir, &mut manifest, &ir, &urne, None).unwrap();
+
+        let invalid_runtime_policy = [CommandExecutionPolicySpec {
+            command_id: "cmd.unknown".into(),
+            domain: CommandExecutionDomain::UiThread,
+        }];
+        let runtime_policy_bytes = serde_json::to_vec_pretty(&invalid_runtime_policy).unwrap();
+        atomic_write_file(
+            &dir.join(COMMAND_EXECUTION_POLICIES_PATH),
+            &runtime_policy_bytes,
+        )
+        .unwrap();
+        manifest.file_digests.insert(
+            COMMAND_EXECUTION_POLICIES_PATH.into(),
+            sha256_hex(&runtime_policy_bytes),
+        );
+        atomic_write_file(
+            &dir.join("app-manifest.json"),
+            &serde_json::to_vec_pretty(&manifest).unwrap(),
+        )
+        .unwrap();
+
+        assert!(
+            load_application_package_with_command_presentations(&dir)
+                .unwrap_err()
+                .contains("unknown command")
+        );
+        assert!(
+            load_application_package_with_command_presentations_for_host_compat(&dir)
+                .unwrap()
+                .2
+                .is_empty()
+        );
+
+        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]

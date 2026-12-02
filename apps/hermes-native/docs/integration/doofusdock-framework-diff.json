@@ -3,50 +3,126 @@
   "from_revision": "working-tree",
   "to_revision": "working-tree",
   "from_manifest_sha256": "754bf2c45696af7e31575bde1d3f3adfbd7dd7f47d9e7a9f52a2e2d76702b376",
-  "to_manifest_sha256": "754bf2c45696af7e31575bde1d3f3adfbd7dd7f47d9e7a9f52a2e2d76702b376",
+  "to_manifest_sha256": "51305a5d79e40bb9dd4f4fd3f51b383e0cc611cd2b11cee561c14314338cfe7a",
   "added_capabilities": [],
-  "modified_capabilities": [],
+  "modified_capabilities": [
+    {
+      "capability_id": "ui.menu_bar",
+      "changed_fields": [
+        "public_interface",
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: public_interface, input_contract"
+    },
+    {
+      "capability_id": "ui.meter",
+      "changed_fields": [
+        "public_interface",
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: public_interface, input_contract"
+    },
+    {
+      "capability_id": "ui.radio",
+      "changed_fields": [
+        "public_interface",
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: public_interface, input_contract"
+    },
+    {
+      "capability_id": "ui.scroll_bar",
+      "changed_fields": [
+        "public_interface",
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: public_interface, input_contract"
+    },
+    {
+      "capability_id": "ui.statusbar",
+      "changed_fields": [
+        "public_interface",
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: public_interface, input_contract"
+    },
+    {
+      "capability_id": "ui.toolbar",
+      "changed_fields": [
+        "public_interface",
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: public_interface, input_contract"
+    }
+  ],
   "removed_or_deprecated_capabilities": [],
   "public_api_changes": [],
   "behavioral_changes": [
-    "8cfb41a Record async lifecycle publication",
-    "6aa9595 Add bounded async command lifecycle",
-    "47741ad Record FloatSeries stream publication",
-    "db6e9e1 Add realtime FloatSeries stream frames",
-    "a6d1661 Record realtime conversion publication",
-    "38bf39b Apply explicit units in realtime float streams",
-    "76eb41c Record clock contract publication",
-    "4ba54c6 Persist sampled stream clock contracts",
-    "1016b4b Record realtime stream publication",
-    "a398e92 Add callback-safe application float streams",
-    "16c9145 docs(backlog): record scratch sampling publication"
+    "c3e2067 Record UCM renderer parity publication",
+    "aed242e Align UCM renderer metadata with A2UI support",
+    "b5159c6 Record radio renderer contract publication",
+    "b2d90f9 Correct radio renderer metadata and contract",
+    "f3cb637 Record host command projection publication",
+    "45ddf96 Expose command presentations in application host",
+    "f091dfa Record shortcut resolver publication",
+    "fddf674 Resolve scoped application command shortcuts",
+    "0d1477f Record command presentation publication",
+    "d05b4be Add command presentation sidecar",
+    "3ed360b Record realtime Frame publication",
+    "96321a4 Support realtime FloatSeries frame signals",
+    "069b8ed Record realtime Int stream publication",
+    "c9e6c3c Add realtime sampled integer streams"
   ],
   "bug_fixes": [],
-  "performance_improvements": [
-    "8d0af31 perf(core): add scratch-backed automation sampling"
+  "performance_improvements": [],
+  "schema_changes": [
+    "A2UI v1.0 catalog changed: 14ad9e3b87a3 -> d52d6c3089b6"
   ],
-  "schema_changes": [],
   "new_migration_requirements": [],
   "new_dependencies": [],
   "affected_consumers": [
     {
       "consumer_id": "doofus-dock-hermes",
       "repository_url": "https://github.com/robertheadley/Doofus-Dock-Hermes",
-      "affected_required": [],
+      "affected_required": [
+        "ui.scroll_bar",
+        "ui.menu_bar",
+        "ui.statusbar",
+        "ui.toolbar"
+      ],
       "affected_optional": [],
-      "breaking_impact": false,
-      "recommended_actions": []
+      "breaking_impact": true,
+      "recommended_actions": [
+        "Review breaking capability/contract diffs before bumping rev pin.",
+        "Run isolated consumer compatibility validation against framework revision working-tree."
+      ]
     },
     {
       "consumer_id": "doofusimage",
       "repository_url": "https://github.com/robertheadley/doofusimage",
-      "affected_required": [],
+      "affected_required": [
+        "ui.scroll_bar",
+        "ui.toolbar",
+        "ui.statusbar"
+      ],
       "affected_optional": [],
-      "breaking_impact": false,
-      "recommended_actions": []
+      "breaking_impact": true,
+      "recommended_actions": [
+        "Review breaking capability/contract diffs before bumping rev pin.",
+        "Run isolated consumer compatibility validation against framework revision working-tree."
+      ]
     }
   ],
-  "recommended_integration_actions": [],
-  "has_breaking_changes": false,
-  "change_manifest_sha256": "e2ad3b053fb5117a1d0197062466e38f992e326ddb503284532bc7d256456fab"
+  "recommended_integration_actions": [
+    "Inspect breaking capability diffs and run migration dry-runs.",
+    "Verify downstream persisted stores and lockfiles against schema changes."
+  ],
+  "has_breaking_changes": true,
+  "change_manifest_sha256": "69f5e38098cb34ea1bb96fd75d60c5acc408a53c07ae9504cf48245e8db91f01"
 }

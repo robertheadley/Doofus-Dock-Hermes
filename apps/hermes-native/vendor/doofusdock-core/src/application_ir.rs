@@ -919,15 +919,15 @@ mod tests {
     use super::*;
     use crate::{
         ApplicationRealtimeFloatSeriesStreams, ApplicationRealtimeFloatStreams,
-        ApplicationRuntimeCore, DataFlowFloatSeriesAdapterSpec, DataFlowIntAdapterSpec,
-        DataFlowNumericAdapterSpec, DataFlowPortClockContract, DataFlowPortContract,
-        DataFlowPortDirection, DataFlowPortSignalContract, DataFlowSignalKind,
-        DataFlowUnitConversion, DataFlowUnitConversionSpec, LayoutNodeSpec, LayoutSlotKind,
-        RealtimeFloatBlockPushError, RealtimeFloatEdgeBinding, RealtimeFloatPushError,
-        ResponsivePolicy, RuntimeError, StreamClock, StreamClockDomain, TimestampedFloat,
-        TimestampedFloatBlock, validate_data_flow_float_series_adapters,
-        validate_data_flow_int_adapters, validate_data_flow_numeric_adapters,
-        validate_data_flow_unit_conversions,
+        ApplicationRealtimeIntStreams, ApplicationRuntimeCore, DataFlowFloatSeriesAdapterSpec,
+        DataFlowIntAdapterSpec, DataFlowNumericAdapterSpec, DataFlowPortClockContract,
+        DataFlowPortContract, DataFlowPortDirection, DataFlowPortSignalContract,
+        DataFlowSignalKind, DataFlowUnitConversion, DataFlowUnitConversionSpec, LayoutNodeSpec,
+        LayoutSlotKind, RealtimeFloatBlockPushError, RealtimeFloatEdgeBinding,
+        RealtimeFloatPushError, RealtimeIntEdgeBinding, RealtimeIntPushError, ResponsivePolicy,
+        RuntimeError, StreamClock, StreamClockDomain, TimestampedFloat, TimestampedFloatBlock,
+        TimestampedInt, validate_data_flow_float_series_adapters, validate_data_flow_int_adapters,
+        validate_data_flow_numeric_adapters, validate_data_flow_unit_conversions,
     };
     use doofus_ucm::{ApplicationDomain, EvidenceLedger};
 
@@ -2014,6 +2014,330 @@ mod tests {
                 &conversion_binding,
             )
             .is_err()
+        );
+    }
+
+    #[test]
+    fn realtime_int_stream_preserves_exact_values_and_uses_checked_affine_mapping() {
+        let mut ir = minimal_app();
+        ir.data_flow_edges[0].value_type = StateValueType::Int;
+        ir.data_flow_edges[0].unit = SemanticUnit::None;
+        ir.data_flow_edges[0].target_unit = None;
+        let ports = vec![
+            DataFlowPortContract {
+                node_id: "src".into(),
+                port_id: "pcm".into(),
+                direction: DataFlowPortDirection::Output,
+                value_type: StateValueType::Int,
+                unit: SemanticUnit::None,
+            },
+            DataFlowPortContract {
+                node_id: "sink".into(),
+                port_id: "spectrum".into(),
+                direction: DataFlowPortDirection::Input,
+                value_type: StateValueType::Int,
+                unit: SemanticUnit::None,
+            },
+        ];
+        let signals = vec![
+            DataFlowPortSignalContract {
+                node_id: "src".into(),
+                port_id: "pcm".into(),
+                direction: DataFlowPortDirection::Output,
+                signal_kind: DataFlowSignalKind::Sampled,
+            },
+            DataFlowPortSignalContract {
+                node_id: "sink".into(),
+                port_id: "spectrum".into(),
+                direction: DataFlowPortDirection::Input,
+                signal_kind: DataFlowSignalKind::Sampled,
+            },
+        ];
+        let clock_domain = StreamClockDomain::Samples { rate_hz: 48_000.0 };
+        let binding = RealtimeIntEdgeBinding {
+            edge_id: "e1".into(),
+            clock_domain,
+        };
+        let clock = StreamClock::Samples {
+            index: 7,
+            rate_hz: 48_000.0,
+        };
+
+        let exact = TimestampedInt {
+            clock,
+            value: 9_007_199_254_740_993,
+        };
+        let mut identity = ApplicationRealtimeIntStreams::<1>::from_ir(
+            &ir,
+            &ports,
+            &signals,
+            std::slice::from_ref(&binding),
+        )
+        .unwrap();
+        let mut producer = identity.take_producer("e1").unwrap();
+        let mut consumer = identity.take_consumer("e1").unwrap();
+        assert!(producer.try_push(exact).is_ok());
+        assert_eq!(consumer.try_pop(), Some(exact));
+
+        let adapter = DataFlowIntAdapterSpec {
+            edge_id: "e1".into(),
+            scale: 2,
+            offset: -3,
+        };
+        let mut mapped = ApplicationRealtimeIntStreams::<1>::from_ir_with_adapters(
+            &ir,
+            &ports,
+            &signals,
+            std::slice::from_ref(&adapter),
+            std::slice::from_ref(&binding),
+        )
+        .unwrap();
+        let mut producer = mapped.take_producer("e1").unwrap();
+        let mut consumer = mapped.take_consumer("e1").unwrap();
+        assert!(producer.try_push(exact).is_ok());
+        assert_eq!(
+            consumer.try_pop(),
+            Some(TimestampedInt {
+                clock,
+                value: 18_014_398_509_481_983,
+            })
+        );
+
+        let overflow = TimestampedInt {
+            clock,
+            value: i64::MAX,
+        };
+        assert_eq!(
+            producer.try_push(overflow),
+            Err(RealtimeIntPushError::AdapterOverflow(overflow))
+        );
+        let mismatch = TimestampedInt {
+            clock: StreamClock::Samples {
+                index: 8,
+                rate_hz: 44_100.0,
+            },
+            value: 7,
+        };
+        assert_eq!(
+            producer.try_push(mismatch),
+            Err(RealtimeIntPushError::ClockDomainMismatch(mismatch))
+        );
+        let invalid_clock = TimestampedInt {
+            clock: StreamClock::Samples {
+                index: 9,
+                rate_hz: f64::NAN,
+            },
+            value: 4,
+        };
+        assert!(matches!(
+            producer.try_push(invalid_clock),
+            Err(RealtimeIntPushError::InvalidClock(item))
+                if item.value == invalid_clock.value
+                    && matches!(item.clock, StreamClock::Samples { rate_hz, .. } if rate_hz.is_nan())
+        ));
+        let one = TimestampedInt { clock, value: 1 };
+        assert!(producer.try_push(one).is_ok());
+        let full = TimestampedInt { clock, value: 2 };
+        assert_eq!(
+            producer.try_push(full),
+            Err(RealtimeIntPushError::Full(full))
+        );
+        assert_eq!(
+            consumer.try_pop(),
+            Some(TimestampedInt { clock, value: -1 })
+        );
+        drop(consumer);
+        let disconnected = TimestampedInt { clock, value: 3 };
+        assert_eq!(
+            producer.try_push(disconnected),
+            Err(RealtimeIntPushError::Disconnected(disconnected))
+        );
+
+        let clock_contracts = vec![
+            DataFlowPortClockContract {
+                node_id: "src".into(),
+                port_id: "pcm".into(),
+                direction: DataFlowPortDirection::Output,
+                clock_domain,
+            },
+            DataFlowPortClockContract {
+                node_id: "sink".into(),
+                port_id: "spectrum".into(),
+                direction: DataFlowPortDirection::Input,
+                clock_domain,
+            },
+        ];
+        let mut persisted =
+            ApplicationRealtimeIntStreams::<2>::from_ir_with_clock_contracts_and_adapters(
+                &ir,
+                &ports,
+                &signals,
+                &clock_contracts,
+                std::slice::from_ref(&adapter),
+                &["e1".into()],
+            )
+            .unwrap();
+        let mut producer = persisted.take_producer("e1").unwrap();
+        let mut consumer = persisted.take_consumer("e1").unwrap();
+        assert!(producer.try_push(exact).is_ok());
+        assert_eq!(
+            consumer.try_pop(),
+            Some(TimestampedInt {
+                clock,
+                value: 18_014_398_509_481_983,
+            })
+        );
+
+        let mut wrong_signals = signals.clone();
+        wrong_signals[1].signal_kind = DataFlowSignalKind::Frame;
+        assert!(
+            ApplicationRealtimeIntStreams::<1>::from_ir(
+                &ir,
+                &ports,
+                &wrong_signals,
+                std::slice::from_ref(&binding),
+            )
+            .is_err()
+        );
+        let mut wrong_ports = ports.clone();
+        wrong_ports[0].value_type = StateValueType::Float;
+        assert!(
+            ApplicationRealtimeIntStreams::<1>::from_ir(
+                &ir,
+                &wrong_ports,
+                &signals,
+                std::slice::from_ref(&binding),
+            )
+            .is_err()
+        );
+        let mut mismatched_clocks = clock_contracts;
+        mismatched_clocks[1].clock_domain = StreamClockDomain::Samples { rate_hz: 44_100.0 };
+        assert!(
+            ApplicationRealtimeIntStreams::<1>::from_ir_with_clock_contracts(
+                &ir,
+                &ports,
+                &signals,
+                &mismatched_clocks,
+                &["e1".into()],
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn realtime_float_frames_require_frame_signals_and_frame_clock_contracts() {
+        let mut ir = minimal_app();
+        ir.data_flow_edges[0].value_type = StateValueType::FloatSeries;
+        ir.data_flow_edges[0].unit = SemanticUnit::None;
+        ir.data_flow_edges[0].target_unit = None;
+        let ports = vec![
+            DataFlowPortContract {
+                node_id: "src".into(),
+                port_id: "pcm".into(),
+                direction: DataFlowPortDirection::Output,
+                value_type: StateValueType::FloatSeries,
+                unit: SemanticUnit::None,
+            },
+            DataFlowPortContract {
+                node_id: "sink".into(),
+                port_id: "spectrum".into(),
+                direction: DataFlowPortDirection::Input,
+                value_type: StateValueType::FloatSeries,
+                unit: SemanticUnit::None,
+            },
+        ];
+        let signals = vec![
+            DataFlowPortSignalContract {
+                node_id: "src".into(),
+                port_id: "pcm".into(),
+                direction: DataFlowPortDirection::Output,
+                signal_kind: DataFlowSignalKind::Frame,
+            },
+            DataFlowPortSignalContract {
+                node_id: "sink".into(),
+                port_id: "spectrum".into(),
+                direction: DataFlowPortDirection::Input,
+                signal_kind: DataFlowSignalKind::Frame,
+            },
+        ];
+        let frame_clock = StreamClockDomain::Frames { rate_hz: 30.0 };
+        let binding = RealtimeFloatEdgeBinding {
+            edge_id: "e1".into(),
+            clock_domain: frame_clock,
+        };
+        let mut streams = ApplicationRealtimeFloatSeriesStreams::<1, 2>::from_ir_frames(
+            &ir,
+            &ports,
+            &signals,
+            std::slice::from_ref(&binding),
+        )
+        .unwrap();
+        let mut producer = streams.take_producer("e1").unwrap();
+        let mut consumer = streams.take_consumer("e1").unwrap();
+        let frame = TimestampedFloatBlock {
+            clock: StreamClock::Frames {
+                index: 10,
+                rate_hz: 30.0,
+            },
+            samples: [0.125, 0.875],
+        };
+        assert!(producer.try_push(frame).is_ok());
+        assert_eq!(consumer.try_pop(), Some(frame));
+
+        let clocks = vec![
+            DataFlowPortClockContract {
+                node_id: "src".into(),
+                port_id: "pcm".into(),
+                direction: DataFlowPortDirection::Output,
+                clock_domain: frame_clock,
+            },
+            DataFlowPortClockContract {
+                node_id: "sink".into(),
+                port_id: "spectrum".into(),
+                direction: DataFlowPortDirection::Input,
+                clock_domain: frame_clock,
+            },
+        ];
+        let mut persisted =
+            ApplicationRealtimeFloatSeriesStreams::<1, 2>::from_ir_frames_with_clock_contracts(
+                &ir,
+                &ports,
+                &signals,
+                &clocks,
+                &["e1".into()],
+            )
+            .unwrap();
+        assert!(persisted.take_producer("e1").is_some());
+
+        let sampled_binding = [RealtimeFloatEdgeBinding {
+            edge_id: "e1".into(),
+            clock_domain: StreamClockDomain::Samples { rate_hz: 30.0 },
+        }];
+        assert!(
+            ApplicationRealtimeFloatSeriesStreams::<1, 2>::from_ir_frames(
+                &ir,
+                &ports,
+                &signals,
+                &sampled_binding,
+            )
+            .is_err()
+        );
+        let mut wrong_signals = signals.clone();
+        wrong_signals[1].signal_kind = DataFlowSignalKind::Sampled;
+        assert!(
+            ApplicationRealtimeFloatSeriesStreams::<1, 2>::from_ir_frames(
+                &ir,
+                &ports,
+                &wrong_signals,
+                std::slice::from_ref(&binding),
+            )
+            .is_err()
+        );
+        let mut wrong_clocks = clocks;
+        wrong_clocks[1].clock_domain = StreamClockDomain::Samples { rate_hz: 30.0 };
+        assert!(
+            crate::validate_data_flow_port_clock_contracts(&ir, &ports, &signals, &wrong_clocks,)
+                .is_err()
         );
     }
 }
