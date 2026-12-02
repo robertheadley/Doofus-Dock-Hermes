@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2026-12-02T18:20:26Z",
-  "workflow_run_id": "46935375998",
+  "generated_at_utc": "2026-12-02T19:36:05Z",
+  "workflow_run_id": "46949880712",
   "validation_source": "github_actions",
   "receipt_stage": "pre_promotion",
-  "hermes_base_revision": "b973e18d0161948a78b3e199b34609243661a65b",
-  "upstream_revision": "4d831acb6c406d96f1b74d9eddd6bc124292e93f",
+  "hermes_base_revision": "fbe14d7d99ca657ca1a7e878faf2fe05ef944e19",
+  "upstream_revision": "8cfb41a0c4c2939e071d3a2646aa2fb31cc3f46b",
   "update_available": true,
   "result": "passed",
   "validation_steps": {

@@ -918,11 +918,16 @@ fn validate_data_flow_graph(
 mod tests {
     use super::*;
     use crate::{
+        ApplicationRealtimeFloatSeriesStreams, ApplicationRealtimeFloatStreams,
         ApplicationRuntimeCore, DataFlowFloatSeriesAdapterSpec, DataFlowIntAdapterSpec,
-        DataFlowNumericAdapterSpec, DataFlowUnitConversion, DataFlowUnitConversionSpec,
-        LayoutNodeSpec, LayoutSlotKind, ResponsivePolicy, RuntimeError,
-        validate_data_flow_float_series_adapters, validate_data_flow_int_adapters,
-        validate_data_flow_numeric_adapters, validate_data_flow_unit_conversions,
+        DataFlowNumericAdapterSpec, DataFlowPortClockContract, DataFlowPortContract,
+        DataFlowPortDirection, DataFlowPortSignalContract, DataFlowSignalKind,
+        DataFlowUnitConversion, DataFlowUnitConversionSpec, LayoutNodeSpec, LayoutSlotKind,
+        RealtimeFloatBlockPushError, RealtimeFloatEdgeBinding, RealtimeFloatPushError,
+        ResponsivePolicy, RuntimeError, StreamClock, StreamClockDomain, TimestampedFloat,
+        TimestampedFloatBlock, validate_data_flow_float_series_adapters,
+        validate_data_flow_int_adapters, validate_data_flow_numeric_adapters,
+        validate_data_flow_unit_conversions,
     };
     use doofus_ucm::{ApplicationDomain, EvidenceLedger};
 
@@ -1645,5 +1650,370 @@ mod tests {
         let value = serde_json::to_value(binding).unwrap();
         let decoded: ControlBindingSpec = serde_json::from_value(value).unwrap();
         assert_eq!(decoded.control_id, "play");
+    }
+
+    #[test]
+    fn realtime_float_stream_binds_sampled_edge_and_preserves_spsc_contracts() {
+        let mut ir = minimal_app();
+        ir.data_flow_edges[0].value_type = StateValueType::Float;
+        ir.data_flow_edges[0].unit = SemanticUnit::None;
+        ir.data_flow_edges[0].target_unit = None;
+        let ports = vec![
+            DataFlowPortContract {
+                node_id: "src".into(),
+                port_id: "pcm".into(),
+                direction: DataFlowPortDirection::Output,
+                value_type: StateValueType::Float,
+                unit: SemanticUnit::None,
+            },
+            DataFlowPortContract {
+                node_id: "sink".into(),
+                port_id: "spectrum".into(),
+                direction: DataFlowPortDirection::Input,
+                value_type: StateValueType::Float,
+                unit: SemanticUnit::None,
+            },
+        ];
+        let signals = vec![
+            DataFlowPortSignalContract {
+                node_id: "src".into(),
+                port_id: "pcm".into(),
+                direction: DataFlowPortDirection::Output,
+                signal_kind: DataFlowSignalKind::Sampled,
+            },
+            DataFlowPortSignalContract {
+                node_id: "sink".into(),
+                port_id: "spectrum".into(),
+                direction: DataFlowPortDirection::Input,
+                signal_kind: DataFlowSignalKind::Sampled,
+            },
+        ];
+        let binding = RealtimeFloatEdgeBinding {
+            edge_id: "e1".into(),
+            clock_domain: StreamClockDomain::Samples { rate_hz: 48_000.0 },
+        };
+        let mut streams = ApplicationRealtimeFloatStreams::<1>::from_ir(
+            &ir,
+            &ports,
+            &signals,
+            std::slice::from_ref(&binding),
+        )
+        .unwrap();
+        let mut producer = streams.take_producer("e1").unwrap();
+        let mut consumer = streams.take_consumer("e1").unwrap();
+        assert!(streams.take_producer("e1").is_none());
+        assert!(streams.take_consumer("e1").is_none());
+
+        let first = TimestampedFloat {
+            clock: StreamClock::Samples {
+                index: 7,
+                rate_hz: 48_000.0,
+            },
+            value: 0.75,
+        };
+        assert!(producer.try_push(first).is_ok());
+        assert_eq!(
+            producer.try_push(first),
+            Err(RealtimeFloatPushError::Full(first))
+        );
+        assert_eq!(consumer.try_pop(), Some(first));
+
+        let wrong_domain = TimestampedFloat {
+            clock: StreamClock::Samples {
+                index: 8,
+                rate_hz: 44_100.0,
+            },
+            value: 0.5,
+        };
+        assert_eq!(
+            producer.try_push(wrong_domain),
+            Err(RealtimeFloatPushError::ClockDomainMismatch(wrong_domain))
+        );
+        let non_finite = TimestampedFloat {
+            clock: first.clock,
+            value: f64::NAN,
+        };
+        assert!(matches!(
+            producer.try_push(non_finite),
+            Err(RealtimeFloatPushError::NonFiniteValue(item)) if item.value.is_nan()
+        ));
+
+        let clock_contracts = vec![
+            DataFlowPortClockContract {
+                node_id: "src".into(),
+                port_id: "pcm".into(),
+                direction: DataFlowPortDirection::Output,
+                clock_domain: StreamClockDomain::Samples { rate_hz: 48_000.0 },
+            },
+            DataFlowPortClockContract {
+                node_id: "sink".into(),
+                port_id: "spectrum".into(),
+                direction: DataFlowPortDirection::Input,
+                clock_domain: StreamClockDomain::Samples { rate_hz: 48_000.0 },
+            },
+        ];
+        let selected_edges = vec!["e1".to_owned()];
+        assert!(
+            ApplicationRealtimeFloatStreams::<2>::from_ir_with_clock_contracts(
+                &ir,
+                &ports,
+                &signals,
+                &clock_contracts,
+                &selected_edges,
+            )
+            .is_ok()
+        );
+        let mut mismatched_clocks = clock_contracts.clone();
+        mismatched_clocks[1].clock_domain = StreamClockDomain::Samples { rate_hz: 44_100.0 };
+        assert!(
+            crate::validate_data_flow_port_clock_contracts(
+                &ir,
+                &ports,
+                &signals,
+                &mismatched_clocks,
+            )
+            .is_err()
+        );
+        let mut invalid_clock = clock_contracts.clone();
+        invalid_clock[0].clock_domain = StreamClockDomain::Samples {
+            rate_hz: f64::INFINITY,
+        };
+        assert!(
+            crate::validate_data_flow_port_clock_contracts(&ir, &ports, &signals, &invalid_clock,)
+                .is_err()
+        );
+        assert!(
+            crate::validate_data_flow_port_clock_contracts(
+                &ir,
+                &ports,
+                &signals,
+                &clock_contracts[..1],
+            )
+            .is_err()
+        );
+
+        let mut conversion_ir = ir.clone();
+        conversion_ir.data_flow_edges[0].unit = SemanticUnit::Seconds;
+        conversion_ir.data_flow_edges[0].target_unit = Some(SemanticUnit::Milliseconds);
+        let mut conversion_ports = ports.clone();
+        conversion_ports[0].unit = SemanticUnit::Seconds;
+        conversion_ports[1].unit = SemanticUnit::Milliseconds;
+        let seconds_to_milliseconds = DataFlowUnitConversionSpec {
+            edge_id: "e1".into(),
+            conversion: DataFlowUnitConversion::SecondsToMilliseconds,
+        };
+        let conversion_binding = [RealtimeFloatEdgeBinding {
+            edge_id: "e1".into(),
+            clock_domain: StreamClockDomain::Samples { rate_hz: 48_000.0 },
+        }];
+        assert!(
+            ApplicationRealtimeFloatStreams::<1>::from_ir(
+                &conversion_ir,
+                &conversion_ports,
+                &signals,
+                &conversion_binding,
+            )
+            .is_err()
+        );
+        assert!(
+            ApplicationRealtimeFloatStreams::<1>::from_ir_with_unit_conversions(
+                &conversion_ir,
+                &conversion_ports,
+                &signals,
+                std::slice::from_ref(&seconds_to_milliseconds),
+                &conversion_binding,
+            )
+            .is_ok()
+        );
+        let wrong_conversion = DataFlowUnitConversionSpec {
+            edge_id: "e1".into(),
+            conversion: DataFlowUnitConversion::MillisecondsToSeconds,
+        };
+        assert!(
+            ApplicationRealtimeFloatStreams::<1>::from_ir_with_unit_conversions(
+                &conversion_ir,
+                &conversion_ports,
+                &signals,
+                std::slice::from_ref(&wrong_conversion),
+                &conversion_binding,
+            )
+            .is_err()
+        );
+        let mut converted_streams =
+            ApplicationRealtimeFloatStreams::<1>::from_ir_with_clock_contracts_and_unit_conversions(
+                &conversion_ir,
+                &conversion_ports,
+                &signals,
+                &clock_contracts,
+                std::slice::from_ref(&seconds_to_milliseconds),
+                &selected_edges,
+            )
+            .unwrap();
+        let mut converted_producer = converted_streams.take_producer("e1").unwrap();
+        let mut converted_consumer = converted_streams.take_consumer("e1").unwrap();
+        let seconds_item = TimestampedFloat {
+            clock: first.clock,
+            value: 1.25,
+        };
+        assert!(converted_producer.try_push(seconds_item).is_ok());
+        let full_item = TimestampedFloat {
+            clock: first.clock,
+            value: 2.0,
+        };
+        assert_eq!(
+            converted_producer.try_push(full_item),
+            Err(RealtimeFloatPushError::Full(full_item))
+        );
+        assert_eq!(
+            converted_consumer.try_pop(),
+            Some(TimestampedFloat {
+                clock: first.clock,
+                value: 1250.0,
+            })
+        );
+        let overflow_item = TimestampedFloat {
+            clock: first.clock,
+            value: f64::MAX,
+        };
+        assert_eq!(
+            converted_producer.try_push(overflow_item),
+            Err(RealtimeFloatPushError::ConversionOverflow(overflow_item))
+        );
+        assert_eq!(converted_consumer.try_pop(), None);
+
+        let mut reverse_ir = conversion_ir.clone();
+        reverse_ir.data_flow_edges[0].unit = SemanticUnit::Milliseconds;
+        reverse_ir.data_flow_edges[0].target_unit = Some(SemanticUnit::Seconds);
+        conversion_ports[0].unit = SemanticUnit::Milliseconds;
+        conversion_ports[1].unit = SemanticUnit::Seconds;
+        let milliseconds_to_seconds = DataFlowUnitConversionSpec {
+            edge_id: "e1".into(),
+            conversion: DataFlowUnitConversion::MillisecondsToSeconds,
+        };
+        let mut reverse_streams =
+            ApplicationRealtimeFloatStreams::<1>::from_ir_with_unit_conversions(
+                &reverse_ir,
+                &conversion_ports,
+                &signals,
+                std::slice::from_ref(&milliseconds_to_seconds),
+                &conversion_binding,
+            )
+            .unwrap();
+        let mut reverse_producer = reverse_streams.take_producer("e1").unwrap();
+        let mut reverse_consumer = reverse_streams.take_consumer("e1").unwrap();
+        assert!(
+            reverse_producer
+                .try_push(TimestampedFloat {
+                    clock: first.clock,
+                    value: 2500.0,
+                })
+                .is_ok()
+        );
+        assert_eq!(
+            reverse_consumer.try_pop(),
+            Some(TimestampedFloat {
+                clock: first.clock,
+                value: 2.5,
+            })
+        );
+
+        drop(consumer);
+        assert_eq!(
+            producer.try_push(first),
+            Err(RealtimeFloatPushError::Disconnected(first))
+        );
+
+        let mut missing_signal = signals.clone();
+        missing_signal.pop();
+        assert!(
+            ApplicationRealtimeFloatStreams::<2>::from_ir(
+                &ir,
+                &ports,
+                &missing_signal,
+                std::slice::from_ref(&binding),
+            )
+            .is_err()
+        );
+        ir.data_flow_edges[0].value_type = StateValueType::FloatSeries;
+        assert!(
+            ApplicationRealtimeFloatStreams::<2>::from_ir(
+                &ir,
+                &ports,
+                &signals,
+                std::slice::from_ref(&binding),
+            )
+            .is_err()
+        );
+        let mut series_ports = ports.clone();
+        series_ports[0].value_type = StateValueType::FloatSeries;
+        series_ports[1].value_type = StateValueType::FloatSeries;
+        let mut block_streams =
+            ApplicationRealtimeFloatSeriesStreams::<1, 4>::from_ir_with_clock_contracts(
+                &ir,
+                &series_ports,
+                &signals,
+                &clock_contracts,
+                &selected_edges,
+            )
+            .unwrap();
+        let mut block_producer = block_streams.take_producer("e1").unwrap();
+        let mut block_consumer = block_streams.take_consumer("e1").unwrap();
+        assert!(block_streams.take_producer("e1").is_none());
+        assert!(block_streams.take_consumer("e1").is_none());
+        let block = TimestampedFloatBlock {
+            clock: first.clock,
+            samples: [0.0, 0.25, -0.5, 1.0],
+        };
+        assert!(block_producer.try_push(block).is_ok());
+        assert_eq!(
+            block_producer.try_push(block),
+            Err(RealtimeFloatBlockPushError::Full(block))
+        );
+        assert_eq!(block_consumer.try_pop(), Some(block));
+        let non_finite_block = TimestampedFloatBlock {
+            clock: first.clock,
+            samples: [0.0, f32::INFINITY, 0.5, 1.0],
+        };
+        assert!(matches!(
+            block_producer.try_push(non_finite_block),
+            Err(RealtimeFloatBlockPushError::NonFiniteSample(returned))
+                if returned.samples[1].is_infinite()
+        ));
+        let wrong_block_clock = TimestampedFloatBlock {
+            clock: StreamClock::Frames {
+                index: 1,
+                rate_hz: 60.0,
+            },
+            samples: [0.0; 4],
+        };
+        assert_eq!(
+            block_producer.try_push(wrong_block_clock),
+            Err(RealtimeFloatBlockPushError::ClockDomainMismatch(
+                wrong_block_clock
+            ))
+        );
+        drop(block_consumer);
+        assert_eq!(
+            block_producer.try_push(block),
+            Err(RealtimeFloatBlockPushError::Disconnected(block))
+        );
+        assert!(
+            ApplicationRealtimeFloatSeriesStreams::<1, 0>::from_ir(
+                &ir,
+                &series_ports,
+                &signals,
+                &conversion_binding,
+            )
+            .is_err()
+        );
+        assert!(
+            ApplicationRealtimeFloatSeriesStreams::<1, 65_537>::from_ir(
+                &ir,
+                &series_ports,
+                &signals,
+                &conversion_binding,
+            )
+            .is_err()
+        );
     }
 }

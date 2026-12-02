@@ -7,7 +7,7 @@ rust-version = "1.88"
 repository = "https://github.com/robertheadley/doofusdock"
 
 [package.metadata.doofusdock-vendor]
-source_revision = "4d831acb6c406d96f1b74d9eddd6bc124292e93f"
+source_revision = "8cfb41a0c4c2939e071d3a2646aa2fb31cc3f46b"
 local_changes = "None"
 
 [features]

@@ -965,8 +965,8 @@ struct PreparedNumericAutomationEntry {
 
 /// Validated, owned snapshot of an automation/modulation batch for repeated real-time sampling.
 ///
-/// Compile or replace this plan off the audio/UI callback. `sample_into` performs no allocation,
-/// locking, I/O, IR traversal, sorting, or state mutation. It writes numeric values into caller-
+/// Compile or replace this plan off the audio/UI callback. Sampling methods perform no allocation,
+/// locking, I/O, IR traversal, sorting, or state mutation. They write numeric values into caller-
 /// owned storage; hosts must hand off and apply those values through their ordinary runtime path.
 /// The state-field indices refer to the IR passed to [`Self::compile`].
 #[derive(Clone, Debug, Default)]
@@ -1079,6 +1079,34 @@ impl PreparedNumericAutomationEvaluator {
                 is_integer: entry.is_integer,
             };
         }
+        Ok(self.entries.len())
+    }
+
+    /// Evaluate once into caller-owned scratch, then copy to output after the full batch succeeds.
+    ///
+    /// Both slices must hold at least [`Self::len`] values. On error, `output` is left untouched;
+    /// `scratch` may contain partial results from entries sampled before the error. This avoids the
+    /// duplicate evaluation used by [`Self::sample_into`] while preserving atomic output.
+    pub fn sample_into_with_scratch(
+        &self,
+        clock: StreamClock,
+        output: &mut [PreparedNumericAutomationValue],
+        scratch: &mut [PreparedNumericAutomationValue],
+    ) -> Result<usize, PreparedNumericAutomationError> {
+        if output.len() < self.entries.len() || scratch.len() < self.entries.len() {
+            return Err(PreparedNumericAutomationError::OutputBufferTooSmall);
+        }
+        let Some(clock_coordinate) = realtime_clock_coordinate(clock) else {
+            return Err(PreparedNumericAutomationError::InvalidClock);
+        };
+        for (index, entry) in self.entries.iter().enumerate() {
+            scratch[index] = PreparedNumericAutomationValue {
+                field_index: entry.field_index,
+                value: sample_entry_realtime(entry, clock_coordinate)?,
+                is_integer: entry.is_integer,
+            };
+        }
+        output[..self.entries.len()].copy_from_slice(&scratch[..self.entries.len()]);
         Ok(self.entries.len())
     }
 }
@@ -2915,5 +2943,114 @@ mod tests {
             Err(PreparedNumericAutomationError::InvalidClock)
         );
         assert_eq!(output, before);
+    }
+
+    #[test]
+    fn prepared_scratch_sampling_matches_and_keeps_output_atomic() {
+        let mut ir = evaluator_ir();
+        let mut integer_field = ir.state_fields[0].clone();
+        integer_field.id = "brightness-integer".into();
+        integer_field.value_type = StateValueType::Int;
+        integer_field.default_value = StateValue::Int(50);
+        ir.state_fields.push(integer_field);
+
+        let mut integer_binding = ir.bindings[0].clone();
+        integer_binding.control_id = "brightness-integer".into();
+        integer_binding.state_field_id = Some("brightness-integer".into());
+        ir.bindings.push(integer_binding);
+
+        let integer_mapping = NumericControlMappingSpec {
+            control_id: "brightness-integer".into(),
+            mapping: evaluator_mapping().mapping,
+        };
+        let mappings = [evaluator_mapping(), integer_mapping];
+        let lanes = [
+            NumericAutomationLane::new(
+                "brightness",
+                vec![frame(0, 10.0, 0.25), frame(10, 10.0, 0.75)],
+            )
+            .unwrap(),
+            NumericAutomationLane::new(
+                "brightness-integer",
+                vec![frame(0, 10.0, 0.25), frame(10, 10.0, 0.75)],
+            )
+            .unwrap(),
+        ];
+        let mut plan =
+            PreparedNumericAutomationEvaluator::compile(&ir, &mappings, &lanes, &[]).unwrap();
+        let clock = StreamClock::Samples {
+            index: 5,
+            rate_hz: 10.0,
+        };
+        let sentinel = PreparedNumericAutomationValue {
+            field_index: usize::MAX,
+            value: -123.0,
+            is_integer: false,
+        };
+        let mut legacy_output = [sentinel; 2];
+        let mut scratch_output = [sentinel; 2];
+        let mut scratch = [sentinel; 2];
+        assert_eq!(plan.sample_into(clock, &mut legacy_output), Ok(2));
+        assert_eq!(
+            plan.sample_into_with_scratch(clock, &mut scratch_output, &mut scratch),
+            Ok(2)
+        );
+        assert_eq!(scratch_output, legacy_output);
+        assert_eq!(scratch_output[0].field_index, 0);
+        assert_eq!(scratch_output[0].value, 50.0);
+        assert!(!scratch_output[0].is_integer);
+        assert_eq!(scratch_output[1].field_index, 1);
+        assert_eq!(scratch_output[1].value, 50.0);
+        assert!(scratch_output[1].is_integer);
+
+        ALLOCATOR_STATE.with(|state| state.set((true, 0)));
+        for _ in 0..128 {
+            let _ = std::hint::black_box(plan.sample_into_with_scratch(
+                clock,
+                &mut scratch_output,
+                &mut scratch,
+            ));
+        }
+        let allocations = ALLOCATOR_STATE.with(|state| {
+            let (_, count) = state.get();
+            state.set((false, count));
+            count
+        });
+        assert_eq!(allocations, 0);
+
+        let before = scratch_output;
+        assert_eq!(
+            plan.sample_into_with_scratch(clock, &mut scratch_output, &mut []),
+            Err(PreparedNumericAutomationError::OutputBufferTooSmall)
+        );
+        assert_eq!(scratch_output, before);
+        assert_eq!(
+            plan.sample_into_with_scratch(clock, &mut [], &mut scratch),
+            Err(PreparedNumericAutomationError::OutputBufferTooSmall)
+        );
+        assert_eq!(scratch_output, before);
+        assert_eq!(
+            plan.sample_into_with_scratch(
+                StreamClock::Samples {
+                    index: 5,
+                    rate_hz: 0.0,
+                },
+                &mut scratch_output,
+                &mut scratch,
+            ),
+            Err(PreparedNumericAutomationError::InvalidClock)
+        );
+        assert_eq!(scratch_output, before);
+
+        plan.entries[1].mapping.output_min = f64::NAN;
+        scratch = [sentinel; 2];
+        let scratch_before_late_error = scratch;
+        assert_eq!(
+            plan.sample_into_with_scratch(clock, &mut scratch_output, &mut scratch),
+            Err(PreparedNumericAutomationError::NumericOverflow)
+        );
+        assert_eq!(scratch_output, before);
+        assert_ne!(scratch[0], scratch_before_late_error[0]);
+        assert_eq!(scratch[1], scratch_before_late_error[1]);
     }
 }

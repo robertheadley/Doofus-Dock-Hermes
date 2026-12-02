@@ -23,6 +23,8 @@ pub const DATA_FLOW_BUFFER_POLICIES_PATH: &str = "compilation/data-flow-buffer-p
 pub const DATA_FLOW_PORT_CONTRACTS_PATH: &str = "compilation/data-flow-port-contracts.json";
 pub const DATA_FLOW_PORT_SIGNAL_CONTRACTS_PATH: &str =
     "compilation/data-flow-port-signal-contracts.json";
+pub const DATA_FLOW_PORT_CLOCK_CONTRACTS_PATH: &str =
+    "compilation/data-flow-port-clock-contracts.json";
 pub const DATA_FLOW_NUMERIC_ADAPTERS_PATH: &str = "compilation/data-flow-numeric-adapters.json";
 pub const DATA_FLOW_UNIT_CONVERSIONS_PATH: &str = "compilation/data-flow-unit-conversions.json";
 pub const DATA_FLOW_FLOAT_SERIES_ADAPTERS_PATH: &str =
@@ -86,6 +88,16 @@ pub struct ApplicationDataFlowAdapterContracts {
     pub runtime_sidecars: ApplicationRuntimeSidecars,
     pub signal_contracts: Vec<crate::DataFlowPortSignalContract>,
     pub numeric_adapters: Vec<crate::DataFlowNumericAdapterSpec>,
+}
+
+/// Loaded package state plus validated signal-family and sampled-clock declarations.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ApplicationStreamClockContracts {
+    pub manifest: ApplicationPackageManifest,
+    pub app_ir: ApplicationIr,
+    pub runtime_sidecars: ApplicationRuntimeSidecars,
+    pub signal_contracts: Vec<crate::DataFlowPortSignalContract>,
+    pub clock_contracts: Vec<crate::DataFlowPortClockContract>,
 }
 
 /// Optional data-flow contract inputs for package writing.
@@ -625,6 +637,48 @@ pub fn write_application_package_dir_with_data_flow_all_adapters(
     Ok(())
 }
 
+/// Write the full set of current data-flow adapters plus optional sampled-port clock bindings.
+/// The clock sidecar is appended after all existing writers so their digests remain intact.
+pub fn write_application_package_dir_with_data_flow_adapters_and_clocks(
+    dir: &Path,
+    manifest: &mut ApplicationPackageManifest,
+    app_ir: &ApplicationIr,
+    urne: &UrneProjection,
+    snapshot: Option<&AppStateSnapshot>,
+    options: &DataFlowAllAdaptersPackageOptions<'_>,
+    clock_contracts: &[crate::DataFlowPortClockContract],
+) -> Result<(), String> {
+    crate::validate_data_flow_port_clock_contracts(
+        app_ir,
+        &options.runtime_sidecars.data_flow_port_contracts,
+        options.signal_contracts,
+        clock_contracts,
+    )?;
+    write_application_package_dir_with_data_flow_all_adapters(
+        dir, manifest, app_ir, urne, snapshot, options,
+    )?;
+    if clock_contracts.is_empty() {
+        return Ok(());
+    }
+    let envelope = crate::data_flow_contracts::DataFlowPortClockContractsFile {
+        schema_version: crate::DATA_FLOW_PORT_CLOCK_CONTRACTS_SCHEMA_VERSION,
+        contracts: clock_contracts.to_vec(),
+    };
+    let bytes = serde_json::to_vec_pretty(&envelope)
+        .map_err(|error| format!("Failed serializing data-flow port clock contracts: {error}"))?;
+    atomic_write_file(&dir.join(DATA_FLOW_PORT_CLOCK_CONTRACTS_PATH), &bytes)?;
+    let mut next_manifest = manifest.clone();
+    next_manifest.file_digests.insert(
+        DATA_FLOW_PORT_CLOCK_CONTRACTS_PATH.into(),
+        sha256_hex(&bytes),
+    );
+    let manifest_bytes = serde_json::to_vec_pretty(&next_manifest)
+        .map_err(|error| format!("Failed serializing application manifest: {error}"))?;
+    atomic_write_file(&dir.join("app-manifest.json"), &manifest_bytes)?;
+    *manifest = next_manifest;
+    Ok(())
+}
+
 /// Write runtime sidecars plus optional numeric automation lanes as a separately versioned,
 /// digest-sealed package artifact. Each lane must target a declared numeric mapping.
 pub fn write_application_package_dir_with_automation_lanes(
@@ -998,8 +1052,15 @@ pub fn load_application_package_with_runtime_sidecars(
     } else {
         Vec::new()
     };
-    let _signal_contracts =
+    let signal_contracts =
         load_data_flow_port_signal_contracts(dir, &manifest, &app_ir, &data_flow_port_contracts)?;
+    let _clock_contracts = load_data_flow_port_clock_contracts(
+        dir,
+        &manifest,
+        &app_ir,
+        &data_flow_port_contracts,
+        &signal_contracts,
+    )?;
     let numeric_adapters =
         load_data_flow_numeric_adapters(dir, &manifest, &app_ir, &data_flow_port_contracts)?;
     let unit_conversions =
@@ -1048,6 +1109,28 @@ pub fn load_application_package_with_signal_contracts(
     Ok((manifest, app_ir, sidecars, signal_contracts))
 }
 
+/// Load a package and return validated optional stream clock contracts as well as signal families.
+pub fn load_application_package_with_stream_clock_contracts(
+    dir: &Path,
+) -> Result<ApplicationStreamClockContracts, String> {
+    let (manifest, app_ir, sidecars, signal_contracts) =
+        load_application_package_with_signal_contracts(dir)?;
+    let clock_contracts = load_data_flow_port_clock_contracts(
+        dir,
+        &manifest,
+        &app_ir,
+        &sidecars.data_flow_port_contracts,
+        &signal_contracts,
+    )?;
+    Ok(ApplicationStreamClockContracts {
+        manifest,
+        app_ir,
+        runtime_sidecars: sidecars,
+        signal_contracts,
+        clock_contracts,
+    })
+}
+
 fn load_data_flow_port_signal_contracts(
     dir: &Path,
     manifest: &ApplicationPackageManifest,
@@ -1074,6 +1157,41 @@ fn load_data_flow_port_signal_contracts(
         ));
     }
     crate::validate_data_flow_port_signal_contracts(app_ir, port_contracts, &envelope.contracts)?;
+    Ok(envelope.contracts)
+}
+
+fn load_data_flow_port_clock_contracts(
+    dir: &Path,
+    manifest: &ApplicationPackageManifest,
+    app_ir: &ApplicationIr,
+    port_contracts: &[crate::DataFlowPortContract],
+    signal_contracts: &[crate::DataFlowPortSignalContract],
+) -> Result<Vec<crate::DataFlowPortClockContract>, String> {
+    if !manifest
+        .file_digests
+        .contains_key(DATA_FLOW_PORT_CLOCK_CONTRACTS_PATH)
+    {
+        return Ok(Vec::new());
+    }
+    let path = dir.join(DATA_FLOW_PORT_CLOCK_CONTRACTS_PATH);
+    let raw = fs::read_to_string(&path)
+        .map_err(|error| format!("Failed reading data-flow port clock contracts: {error}"))?;
+    let envelope: crate::data_flow_contracts::DataFlowPortClockContractsFile =
+        serde_json::from_str(&raw)
+            .map_err(|error| format!("Invalid data-flow port clock contracts JSON: {error}"))?;
+    if envelope.schema_version != crate::DATA_FLOW_PORT_CLOCK_CONTRACTS_SCHEMA_VERSION {
+        return Err(format!(
+            "Unsupported data-flow port clock contracts schema_version {}; expected {}.",
+            envelope.schema_version,
+            crate::DATA_FLOW_PORT_CLOCK_CONTRACTS_SCHEMA_VERSION
+        ));
+    }
+    crate::validate_data_flow_port_clock_contracts(
+        app_ir,
+        port_contracts,
+        signal_contracts,
+        &envelope.contracts,
+    )?;
     Ok(envelope.contracts)
 }
 
@@ -1525,15 +1643,16 @@ mod tests {
         ApplicationStateFieldUpdate, ApplicationStateHistory, CommandExecutionDomain,
         CommandExecutionPolicySpec, CommandSpec, ControlBindingSpec, DataFlowBufferPolicy,
         DataFlowEdgeSpec, DataFlowFloatSeriesAdapterSpec, DataFlowIntAdapterSpec, DataFlowNodeKind,
-        DataFlowNodeSpec, DataFlowNumericAdapterSpec, DataFlowOverflowPolicy, DataFlowPortContract,
-        DataFlowPortDirection, DataFlowPortSignalContract, DataFlowPushError, DataFlowPushOutcome,
-        DataFlowSignalKind, DataFlowUnitConversion, DataFlowUnitConversionSpec,
-        ErrorRecoveryPolicy, EventSpec, LayoutIr, LayoutNodeSpec, LayoutSlotKind,
-        NumericAutomationKeyframe, NumericControlGestureSession, NumericControlMappingSpec,
-        NumericMappingCurve, NumericValueMappingSpec, PermissionManifestEntry, PermissionPolicy,
-        ResponsivePolicy, RuntimeError, StateFieldSpec, StateMachineSpec, StateTransitionSpec,
-        StateValue, StateValueType, StreamClock, TimestampedStreamValue,
-        validate_data_flow_port_contracts, validate_data_flow_port_signal_contracts,
+        DataFlowNodeSpec, DataFlowNumericAdapterSpec, DataFlowOverflowPolicy,
+        DataFlowPortClockContract, DataFlowPortContract, DataFlowPortDirection,
+        DataFlowPortSignalContract, DataFlowPushError, DataFlowPushOutcome, DataFlowSignalKind,
+        DataFlowUnitConversion, DataFlowUnitConversionSpec, ErrorRecoveryPolicy, EventSpec,
+        LayoutIr, LayoutNodeSpec, LayoutSlotKind, NumericAutomationKeyframe,
+        NumericControlGestureSession, NumericControlMappingSpec, NumericMappingCurve,
+        NumericValueMappingSpec, PermissionManifestEntry, PermissionPolicy, ResponsivePolicy,
+        RuntimeError, StateFieldSpec, StateMachineSpec, StateTransitionSpec, StateValue,
+        StateValueType, StreamClock, TimestampedStreamValue, validate_data_flow_port_contracts,
+        validate_data_flow_port_signal_contracts,
     };
     use doofus_ucm::{
         ApplicationDomain, CapabilityResolutionPlan, SemanticApplicationSpec, SemanticUnit,
@@ -2299,6 +2418,20 @@ mod tests {
                 signal_kind: DataFlowSignalKind::Sampled,
             },
         ];
+        let clock_contracts = vec![
+            DataFlowPortClockContract {
+                node_id: "src".into(),
+                port_id: "pcm".into(),
+                direction: DataFlowPortDirection::Output,
+                clock_domain: crate::StreamClockDomain::Frames { rate_hz: 60.0 },
+            },
+            DataFlowPortClockContract {
+                node_id: "eq".into(),
+                port_id: "in".into(),
+                direction: DataFlowPortDirection::Input,
+                clock_domain: crate::StreamClockDomain::Frames { rate_hz: 60.0 },
+            },
+        ];
         let numeric_adapters = vec![DataFlowNumericAdapterSpec {
             edge_id: "gain-remap".into(),
             source_mapping: NumericValueMappingSpec {
@@ -2361,6 +2494,19 @@ mod tests {
             &all_adapter_options,
         )
         .unwrap();
+        let legacy_loaded = load_application_package_with_stream_clock_contracts(&dir).unwrap();
+        assert_eq!(legacy_loaded.signal_contracts, signal_contracts);
+        assert!(legacy_loaded.clock_contracts.is_empty());
+        write_application_package_dir_with_data_flow_adapters_and_clocks(
+            &dir,
+            &mut manifest,
+            &ir,
+            &urne,
+            None,
+            &all_adapter_options,
+            &clock_contracts,
+        )
+        .unwrap();
         assert!(
             manifest
                 .file_digests
@@ -2380,6 +2526,11 @@ mod tests {
             manifest
                 .file_digests
                 .contains_key(DATA_FLOW_PORT_SIGNAL_CONTRACTS_PATH)
+        );
+        assert!(
+            manifest
+                .file_digests
+                .contains_key(DATA_FLOW_PORT_CLOCK_CONTRACTS_PATH)
         );
         assert!(
             manifest
@@ -2414,6 +2565,10 @@ mod tests {
         assert_eq!(loaded_contracts.runtime_sidecars, sidecars);
         assert_eq!(loaded_contracts.signal_contracts, signal_contracts);
         assert_eq!(loaded_contracts.numeric_adapters, numeric_adapters);
+        let loaded_stream_contracts =
+            load_application_package_with_stream_clock_contracts(&dir).unwrap();
+        assert_eq!(loaded_stream_contracts.signal_contracts, signal_contracts);
+        assert_eq!(loaded_stream_contracts.clock_contracts, clock_contracts);
         let (_, _, _, loaded_unit_conversions) =
             load_application_package_with_data_flow_unit_conversions(&dir).unwrap();
         assert_eq!(loaded_unit_conversions, unit_conversions);
@@ -2423,6 +2578,69 @@ mod tests {
         let (_, _, _, loaded_int_adapters) =
             load_application_package_with_data_flow_int_adapters(&dir).unwrap();
         assert_eq!(loaded_int_adapters, int_adapters);
+
+        let clock_path = dir.join(DATA_FLOW_PORT_CLOCK_CONTRACTS_PATH);
+        let valid_clock_bytes = fs::read(&clock_path).unwrap();
+        let mut tampered_clock_bytes = valid_clock_bytes.clone();
+        tampered_clock_bytes.push(b' ');
+        fs::write(&clock_path, &tampered_clock_bytes).unwrap();
+        assert!(
+            load_application_package_with_runtime_sidecars(&dir)
+                .unwrap_err()
+                .contains("digest")
+        );
+        fs::write(&clock_path, &valid_clock_bytes).unwrap();
+
+        let mut mismatched_clock_json: serde_json::Value =
+            serde_json::from_slice(&fs::read(&clock_path).unwrap()).unwrap();
+        mismatched_clock_json["contracts"][1]["clock_domain"]["rate_hz"] = serde_json::json!(30.0);
+        let mismatched_clock_bytes = serde_json::to_vec_pretty(&mismatched_clock_json).unwrap();
+        fs::write(&clock_path, &mismatched_clock_bytes).unwrap();
+        manifest.file_digests.insert(
+            DATA_FLOW_PORT_CLOCK_CONTRACTS_PATH.into(),
+            sha256_hex(&mismatched_clock_bytes),
+        );
+        fs::write(
+            dir.join("app-manifest.json"),
+            serde_json::to_vec_pretty(&manifest).unwrap(),
+        )
+        .unwrap();
+        assert!(
+            load_application_package_with_runtime_sidecars(&dir)
+                .unwrap_err()
+                .contains("requires both endpoint clocks")
+        );
+
+        let mut future_clock_json: serde_json::Value =
+            serde_json::from_slice(&fs::read(&clock_path).unwrap()).unwrap();
+        future_clock_json["schema_version"] =
+            serde_json::json!(crate::DATA_FLOW_PORT_CLOCK_CONTRACTS_SCHEMA_VERSION + 1);
+        let future_clock_bytes = serde_json::to_vec_pretty(&future_clock_json).unwrap();
+        fs::write(&clock_path, &future_clock_bytes).unwrap();
+        manifest.file_digests.insert(
+            DATA_FLOW_PORT_CLOCK_CONTRACTS_PATH.into(),
+            sha256_hex(&future_clock_bytes),
+        );
+        fs::write(
+            dir.join("app-manifest.json"),
+            serde_json::to_vec_pretty(&manifest).unwrap(),
+        )
+        .unwrap();
+        assert!(
+            load_application_package_with_runtime_sidecars(&dir)
+                .unwrap_err()
+                .contains("Unsupported data-flow port clock contracts schema_version")
+        );
+        fs::write(&clock_path, &valid_clock_bytes).unwrap();
+        manifest.file_digests.insert(
+            DATA_FLOW_PORT_CLOCK_CONTRACTS_PATH.into(),
+            sha256_hex(&valid_clock_bytes),
+        );
+        fs::write(
+            dir.join("app-manifest.json"),
+            serde_json::to_vec_pretty(&manifest).unwrap(),
+        )
+        .unwrap();
 
         let unit_conversion_path = dir.join(DATA_FLOW_UNIT_CONVERSIONS_PATH);
         let mut future_unit_json: serde_json::Value =

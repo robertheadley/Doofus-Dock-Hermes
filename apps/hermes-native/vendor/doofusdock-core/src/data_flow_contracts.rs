@@ -3,13 +3,17 @@
 //! This sidecar does not define a second graph. It binds types and units to the source/output
 //! and destination/input ports already named by `DataFlowEdgeSpec`.
 
-use crate::{ApplicationIr, DataFlowEdgeSpec, NumericValueMappingSpec, StateValue, StateValueType};
+use crate::{
+    ApplicationIr, DataFlowEdgeSpec, NumericValueMappingSpec, StateValue, StateValueType,
+    StreamClockDomain,
+};
 use doofus_ucm::SemanticUnit;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub const DATA_FLOW_PORT_CONTRACTS_SCHEMA_VERSION: u32 = 1;
 pub const DATA_FLOW_PORT_SIGNAL_CONTRACTS_SCHEMA_VERSION: u32 = 1;
+pub const DATA_FLOW_PORT_CLOCK_CONTRACTS_SCHEMA_VERSION: u32 = 1;
 pub const DATA_FLOW_NUMERIC_ADAPTERS_SCHEMA_VERSION: u32 = 1;
 pub const DATA_FLOW_UNIT_CONVERSIONS_SCHEMA_VERSION: u32 = 1;
 pub const DATA_FLOW_FLOAT_SERIES_ADAPTERS_SCHEMA_VERSION: u32 = 1;
@@ -59,6 +63,16 @@ pub struct DataFlowPortSignalContract {
     pub port_id: String,
     pub direction: DataFlowPortDirection,
     pub signal_kind: DataFlowSignalKind,
+}
+
+/// Optional clock-family/rate binding for one sampled port on the existing dataflow graph.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DataFlowPortClockContract {
+    pub node_id: String,
+    pub port_id: String,
+    pub direction: DataFlowPortDirection,
+    pub clock_domain: StreamClockDomain,
 }
 
 /// Explicit scalar range adapter attached to one existing float edge.
@@ -235,6 +249,14 @@ pub(crate) struct DataFlowPortSignalContractsFile {
     pub contracts: Vec<DataFlowPortSignalContract>,
 }
 
+/// Versioned package envelope for sampled-port clock declarations.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct DataFlowPortClockContractsFile {
+    pub schema_version: u32,
+    pub contracts: Vec<DataFlowPortClockContract>,
+}
+
 /// Versioned package envelope for explicit numeric edge adapters.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -362,6 +384,93 @@ pub fn validate_data_flow_port_signal_contracts(
                 return Err(format!(
                     "Data-flow edge '{}' signal kinds {:?} -> {:?} must both be declared and compatible.",
                     edge.id, source, destination
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Validate optional sampled-port clock bindings against the existing graph and port families.
+///
+/// If either endpoint of an edge declares a clock, both endpoints must declare exactly the same
+/// family and rate. Clock bindings are limited to ports explicitly classified as Sampled.
+pub fn validate_data_flow_port_clock_contracts(
+    ir: &ApplicationIr,
+    port_contracts: &[DataFlowPortContract],
+    signal_contracts: &[DataFlowPortSignalContract],
+    clock_contracts: &[DataFlowPortClockContract],
+) -> Result<(), String> {
+    validate_data_flow_port_signal_contracts(ir, port_contracts, signal_contracts)?;
+    let ports: BTreeSet<(&str, &str, DataFlowPortDirection)> = port_contracts
+        .iter()
+        .map(|port| (port.node_id.as_str(), port.port_id.as_str(), port.direction))
+        .collect();
+    let signals: BTreeMap<(&str, &str, DataFlowPortDirection), DataFlowSignalKind> =
+        signal_contracts
+            .iter()
+            .map(|signal| {
+                (
+                    (
+                        signal.node_id.as_str(),
+                        signal.port_id.as_str(),
+                        signal.direction,
+                    ),
+                    signal.signal_kind,
+                )
+            })
+            .collect();
+    let mut clocks = BTreeMap::new();
+    for contract in clock_contracts {
+        if contract.node_id.trim().is_empty() || contract.port_id.trim().is_empty() {
+            return Err(
+                "Data-flow port clock contracts require non-empty node and port IDs.".into(),
+            );
+        }
+        let key = (
+            contract.node_id.as_str(),
+            contract.port_id.as_str(),
+            contract.direction,
+        );
+        if !ports.contains(&key) {
+            return Err(format!(
+                "Data-flow clock contract references undeclared port '{}:{}:{:?}'.",
+                contract.node_id, contract.port_id, contract.direction
+            ));
+        }
+        contract.clock_domain.validate()?;
+        if signals.get(&key) != Some(&DataFlowSignalKind::Sampled) {
+            return Err(format!(
+                "Data-flow clock contract '{}:{}:{:?}' requires a Sampled signal contract.",
+                contract.node_id, contract.port_id, contract.direction
+            ));
+        }
+        if clocks.insert(key, contract.clock_domain).is_some() {
+            return Err(format!(
+                "Duplicate data-flow clock contract '{}:{}:{:?}'.",
+                contract.node_id, contract.port_id, contract.direction
+            ));
+        }
+    }
+
+    for edge in &ir.data_flow_edges {
+        let output = clocks.get(&(
+            edge.from_node.as_str(),
+            edge.from_port.as_str(),
+            DataFlowPortDirection::Output,
+        ));
+        let input = clocks.get(&(
+            edge.to_node.as_str(),
+            edge.to_port.as_str(),
+            DataFlowPortDirection::Input,
+        ));
+        match (output, input) {
+            (None, None) => {}
+            (Some(output), Some(input)) if output == input => {}
+            _ => {
+                return Err(format!(
+                    "Data-flow edge '{}' requires both endpoint clocks to declare the same family and rate.",
+                    edge.id
                 ));
             }
         }

@@ -9,13 +9,21 @@
   "removed_or_deprecated_capabilities": [],
   "public_api_changes": [],
   "behavioral_changes": [
-    "4d831ac docs(backlog): log modulation search publication",
-    "75d5058 docs(backlog): log keyframe search publication"
+    "8cfb41a Record async lifecycle publication",
+    "6aa9595 Add bounded async command lifecycle",
+    "47741ad Record FloatSeries stream publication",
+    "db6e9e1 Add realtime FloatSeries stream frames",
+    "a6d1661 Record realtime conversion publication",
+    "38bf39b Apply explicit units in realtime float streams",
+    "76eb41c Record clock contract publication",
+    "4ba54c6 Persist sampled stream clock contracts",
+    "1016b4b Record realtime stream publication",
+    "a398e92 Add callback-safe application float streams",
+    "16c9145 docs(backlog): record scratch sampling publication"
   ],
   "bug_fixes": [],
   "performance_improvements": [
-    "142bb3f perf(core): binary search sampled modulation",
-    "8d17358 perf(core): binary search automation keyframes"
+    "8d0af31 perf(core): add scratch-backed automation sampling"
   ],
   "schema_changes": [],
   "new_migration_requirements": [],
