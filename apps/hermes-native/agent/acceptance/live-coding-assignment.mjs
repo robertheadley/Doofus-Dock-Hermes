@@ -250,11 +250,11 @@ function coversCompleteRead(rows) {
 
 export function classifyTurnCompletion({ state, priorTranscriptCount, liveTranscriptCount, priorRuntimeSessionId, liveRuntimeSessionId, explicitError = false }) {
   const chat = state?.chat ?? {};
-  if (hasPendingWork(state)) return { kind: "wait", reason: "pending_work" };
-  if (chat.submission_uncertain === true) return { kind: "unknown", reason: "submission_uncertain" };
   if (chat.approval_pending_count > 0) return { kind: "approval_required" };
   if (chat.clarify_pending_count > 0) return { kind: "clarification_required" };
+  if (chat.submission_uncertain === true) return { kind: "unknown", reason: "submission_uncertain" };
   if (explicitError) return { kind: "error" };
+  if (hasPendingWork(state)) return { kind: "wait", reason: "pending_work" };
   // A completed text turn must add both the submitted user prompt and a Hermes response.
   // This state-only check avoids reserializing the entire, potentially huge transcript every poll.
   const baseline = priorRuntimeSessionId !== liveRuntimeSessionId ? 0 : priorTranscriptCount;
@@ -288,7 +288,15 @@ function selfCheck() {
     ["approval while submission is pending", {
       state: { ...base, chat: { ...base.chat, submission_pending: true, submission_pending_count: 1, approval_pending_count: 1 } },
       priorTranscriptCount, liveTranscriptCount: 2,
-    }, "wait"],
+    }, "approval_required"],
+    ["clarification while submission is pending", {
+      state: { ...base, chat: { ...base.chat, submission_pending: true, submission_pending_count: 1, clarify_pending_count: 1 } },
+      priorTranscriptCount, liveTranscriptCount: 2,
+    }, "clarification_required"],
+    ["explicit error while submission is pending", {
+      state: { ...base, chat: { ...base.chat, submission_pending: true, submission_pending_count: 1 } },
+      priorTranscriptCount, liveTranscriptCount: 4, explicitError: true,
+    }, "error"],
     ["new terminal assistant response", { state: base, priorTranscriptCount, liveTranscriptCount: 4 }, "settled"],
     ["new session after prior transcript", {
       state: base, priorTranscriptCount: 43, liveTranscriptCount: 5,

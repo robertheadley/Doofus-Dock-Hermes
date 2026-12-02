@@ -2926,3 +2926,14 @@ Current package evidence is bound to main `743b40c` and pin `9e0c1ef`: `apps/her
 Hosted DoofusDock workflow `46807092364` attempt 2 failed the Hermes automation binary suite at `pointer_drag_reorders_recent_rows_within_date_groups`: the test queried the older date-group handle before the virtualized session list exposed it. The test now scrolls through visible semantic rows in bounded increments until the older drag source, older destination and a recent row are visible. It exercises recent-group reorder, older-group reorder, persistence, and rejection of an older-to-recent drop. Application behavior and DoofusDock pins are unchanged.
 
 Validation: focused Windows regression 1/1; full `hermes-automation` binary suite 17/17; rustfmt check and `git diff --check` pass. Hosted Linux validation remains pending publication. The agent workflow goal remains incomplete: provider-backed chat/tool execution, approvals, skills and plugins still need broader acceptance.
+
+
+### Working revision 452 — hosted Linux regression passed; DoofusDock b4c2 promoted — 2026-12-02
+
+Main-push workflow `46815370929` passed on `401ef131`, including exact source/UCM/API and URNE audits, formatting, Clippy, full Hermes native integration tests, and vendored framework contracts. It promoted DoofusDock `b4c2b5bc01f13ededfda10ce62f7fde2d74f92be` as Hermes main `6322f223`. The formerly failing `pointer_drag_reorders_recent_rows_within_date_groups` therefore passes on hosted Linux as well as the local Windows suite (17/17).
+
+Immediately after promotion, the read-only pin check found current upstream `6ce8909ce05ea47b60a3d3083387911905f71291`; all current pin/vendor/lock bytes still agree with b4c2b5b, but full candidate audit/promotion is now required before final package acceptance.
+
+### Working revision 453 — expose live approval states in acceptance — 2026-12-02
+
+The live coding acceptance classifier now surfaces approval and clarification counts, and explicit errors, before generic pending-submission waits. This prevents a server-initiated approval from being reported as an indefinite wait. Its self-check passes 12 completion cases and 7 tool-evidence cases. The runner still does not auto-approve. Next: hosted integration of the newly detected 6ce8909 DoofusDock source, exact-pin package rebuild, then a user-visible `Allow once` live acceptance on a disposable TEMP Gateway/profile and a sentinel command scoped to that fixture.

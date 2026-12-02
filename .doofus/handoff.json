@@ -991,6 +991,18 @@
     {
       "change_type": "modified",
       "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/agent/acceptance/README.md",
+      "status": " M"
+    },
+    {
+      "change_type": "modified",
+      "owner": "codex",
+      "path": "apps/hermes-native/agent/acceptance/live-coding-assignment.mjs",
+      "status": " M"
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
       "path": "apps/hermes-native/docs/BACKLOG.md",
       "status": " M"
     },
@@ -1014,12 +1026,6 @@
     },
     {
       "change_type": "modified",
-      "owner": "codex",
-      "path": "apps/hermes-native/src/bin/hermes_automation/automation_protocol.rs",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
       "owner": "unattributed_preexisting",
       "path": "docs/CHANGELOG.agent.md",
       "status": " M"
@@ -1032,13 +1038,13 @@
     }
   ],
   "checkpoint": {
-    "command": "cargo test --locked -p hermes-native --bin hermes-automation --features agent-automation; cargo fmt --all -- --check; git diff --check",
+    "command": "node --check apps/hermes-native/agent/acceptance/live-coding-assignment.mjs; node apps/hermes-native/agent/acceptance/live-coding-assignment.mjs --self-check; doofusdock_sync.py --check-remote; cargo fmt --all -- --check; git diff --check",
     "evidence": [
-      "apps/hermes-native/src/bin/hermes_automation/automation_protocol.rs#pointer_drag_reorders_recent_rows_within_date_groups"
+      "apps/hermes-native/agent/acceptance/live-coding-assignment.mjs#classifyTurnCompletion"
     ],
     "state": "in_progress",
-    "summary": "Hosted Linux regression traced to virtualized older rows being queried before scrolling; test now scrolls bounded steps until old and recent rows are accessible, covers both date-group reorders and cross-group rejection. Focused Windows test passes 1/1 and full automation binary suite passes 17/17. Hosted Linux confirmation pending main publication.",
-    "verified_at": "2026-12-02T05:08:56Z"
+    "summary": "Hosted reorder validation passed on Linux and promoted DoofusDock b4c2b5b to main 6322f223. A read-only check then found new current upstream tip 6ce8909; its full hosted audit is being triggered. Live acceptance harness now classifies approval/clarification/errors ahead of pending submissions; self-check 12 completion and 7 evidence cases passes.",
+    "verified_at": "2026-12-02T05:57:10Z"
   },
   "completed_subtasks": [
     "hermes-par-0017",
@@ -1134,7 +1140,7 @@
   ],
   "created_at": "2026-11-17T01:04:31Z",
   "current_owner": {
-    "lease_expires_at": "2026-12-02T06:08:56Z",
+    "lease_expires_at": "2026-12-02T06:57:10Z",
     "lease_id": "181f07c6-4e4b-4784-9eb4-12a060ceec04",
     "model": null,
     "ownership_state": "active",
@@ -1659,6 +1665,20 @@
       "state": "succeeded"
     },
     {
+      "evidence": [
+        "apps/hermes-native/docs/PLAN.md#Working revision 452"
+      ],
+      "kind": "github_actions",
+      "note": "Latest read-only check found DoofusDock main 6ce8909 after 6322f223 promoted b4c2b5b. This main push will trigger exact source/UCM/API/URNE and hosted integration gates before package acceptance.",
+      "observed_at": "2026-12-02T05:57:06Z",
+      "operation_id": "hermes-hosted-dock-tip-6ce8909-20261202",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "running"
+    },
+    {
       "evidence": [],
       "kind": "local_validation",
       "note": "Strengthened live coding acceptance with ordered tool/path evidence, exact changed-file checks, and bounded fixture hashing; validated the harness locally.",
@@ -1672,17 +1692,17 @@
     },
     {
       "evidence": [
-        "apps/hermes-native/src/bin/hermes_automation/automation_protocol.rs#pointer_drag_reorders_recent_rows_within_date_groups"
+        "apps/hermes-native/docs/PLAN.md#Working revision 451"
       ],
       "kind": "github_actions",
-      "note": "Publishing the validated sidebar semantic-scroll test repair and its changelog/plan/execution records directly to main; the main-push workflow will provide Linux hosted validation.",
-      "observed_at": "2026-12-02T05:11:00Z",
+      "note": "Hosted integration run 46815370929 passed on exact head 401ef131: source audit, UCM/API and URNE comparisons, formatting, Clippy, full Hermes native integration tests, vendored DoofusDock/UCM contract suites, and promotion. It promoted DoofusDock b4c2b5bc01f13ededfda10ce62f7fde2d74f92be to main commit 6322f223. Exact run: https://github.com/robertheadley/Doofus-Dock-Hermes/actions/runs/46815370929.",
+      "observed_at": "2026-12-02T05:39:21Z",
       "operation_id": "hermes-main-hosted-validation-reorder-20261202",
       "owner": {
         "model": null,
         "provider": "codex"
       },
-      "state": "running"
+      "state": "succeeded"
     },
     {
       "evidence": [
@@ -4335,11 +4355,11 @@
       "state": "failed"
     }
   ],
-  "last_event_id": "hermes-main-hosted-validation-start-20261202",
+  "last_event_id": "hermes-dock-6ce-prepublish-checkpoint-20261202",
   "last_operation": {
-    "request_id": "hermes-main-hosted-validation-start-20261202",
+    "request_id": "hermes-dock-6ce-prepublish-checkpoint-20261202",
     "state": "committed",
-    "type": "external_operation.state_changed"
+    "type": "task.checkpointed"
   },
   "legacy_checklist_measurement": {
     "comparable_to_parity": false,
@@ -4373,7 +4393,7 @@
     "provider": "codex"
   },
   "project_id": "doofus-dock-hermes",
-  "recommended_next_action": "Commit the focused test and documentation/log updates to main, inspect the triggered hosted integration result, then resume the highest-impact agent-workflow gap; do not treat local test success as hosted Linux proof.",
+  "recommended_next_action": "Publish this documentation and acceptance-harness update to main to trigger the full 6ce8909 source integration. Wait for exact promotion; then build a fresh package from promoted main and run a safely scoped live approval workflow.",
   "remaining_subtasks": [
     "hermes-native-project",
     "hermes-native-ui-parity",
@@ -4790,7 +4810,7 @@
   ],
   "repository": {
     "branch": "detached",
-    "change_fingerprint": "03189be420e5027d49d196eeb1181081d12647e088363005708d1fb1ca787152",
+    "change_fingerprint": "52405aebfc164d7e389184aadf5692854b6e810cd6f8835b33a9e5812ffc3849",
     "changed_files": [
       {
         "path": ".doofus/events.jsonl",
@@ -4798,6 +4818,14 @@
       },
       {
         "path": ".doofus/handoff.json",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/agent/acceptance/README.md",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/agent/acceptance/live-coding-assignment.mjs",
         "status": " M"
       },
       {
@@ -4817,10 +4845,6 @@
         "status": " M"
       },
       {
-        "path": "apps/hermes-native/src/bin/hermes_automation/automation_protocol.rs",
-        "status": " M"
-      },
-      {
         "path": "docs/CHANGELOG.agent.md",
         "status": " M"
       },
@@ -4829,14 +4853,14 @@
         "status": " M"
       }
     ],
-    "head_commit": "14d8f9411066ee97b52bed1762ce7f44430cf97f",
+    "head_commit": "6322f22382be7f47bae5cfa36854c693dba79c4e",
     "repository_identity": "https://github.com/robertheadley/Doofus-Dock-Hermes.git",
     "worktree_id": "7769d87971ed2851e7364be6"
   },
-  "revision": 1423,
+  "revision": 1428,
   "schema_version": 1,
   "scope_task_id": "hermes-native-project",
-  "state_revision": 1423,
+  "state_revision": 1428,
   "task_description": "Deliver a first usable native Hermes agent-workflow UI on DoofusDock against pinned downloaded source 8783054ef6cbafd86f10892241436862c1171a66, covering model/provider connection, chat and prompt lifecycle, tools, skills, plugins/MCP and required supporting context/attachments. Visual polish and unrelated Desktop administration are deferred.",
   "task_id": "hermes-par-0263",
   "task_ledger_revision": 209,
@@ -7590,9 +7614,14 @@
       "command": "apps/hermes-native/src/bin/hermes_automation/automation_protocol.rs#pointer_drag_reorders_recent_rows_within_date_groups",
       "result": "PASS Windows: focused 1/1 and full binary suite 17/17; formatting and diff checks pass; hosted Linux pending.",
       "timestamp": "2026-12-02T05:08:56Z"
+    },
+    {
+      "command": "apps/hermes-native/agent/acceptance/live-coding-assignment.mjs#classifyTurnCompletion",
+      "result": "PASS: node syntax; 12 completion and 7 tool-evidence self-checks; current pin locks/vendor match b4c2b5b, but read-only remote check correctly reports 6ce8909 update available; formatting and diff checks pass.",
+      "timestamp": "2026-12-02T05:57:10Z"
     }
   ],
   "uncertain_operations": [],
   "unresolved_questions": [],
-  "updated_at": "2026-12-02T05:11:00Z"
+  "updated_at": "2026-12-02T05:57:10Z"
 }

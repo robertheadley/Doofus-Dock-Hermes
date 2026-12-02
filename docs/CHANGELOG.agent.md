@@ -6720,3 +6720,31 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No runtime or performance change.
 - **risks:** Cross-platform proof remains pending until the main-push hosted workflow passes.
 - **follow_up:** Publish to main, inspect the exact hosted result, then continue provider-backed chat/tool/approval/skill/plugin acceptance.
+
+
+## hermes-hosted-reorder-linux-pass-20261202
+
+- **id:** hermes-hosted-reorder-linux-pass-20261202
+- **timestamp:** 2026-12-02T05:54:52Z
+- **what:** Hosted run 46815370929 passed after the virtualized-session test repair, including the full Hermes acceptance suite and framework contracts. It promoted DoofusDock b4c2b5b to main 6322f223.
+- **why:** Confirm the formerly failing Linux test and preserve the framework pin validated by the same run.
+- **components:** Main integration workflow, Hermes automation tests, vendored DoofusDock and UCM contracts.
+- **type:** Hosted validation and framework integration.
+- **validation:** GitHub Actions run 46815370929 succeeded on 401ef131; post-promotion main is 6322f223 and DoofusDock manifests, locks and vendor metadata match b4c2b5b. A fresh read-only remote check found upstream 6ce8909, so the next package must wait for its full hosted audit/promotion.
+- **performance:** No application performance change.
+- **risks:** Agent workflow acceptance remains partial; package proof must use the next validated pin.
+- **follow_up:** Integrate the newly detected 6ce8909 candidate through the existing main-push gates, then rebuild the exact package and pursue live approval.
+
+
+## hermes-live-approval-terminal-classification-20261202
+
+- **id:** hermes-live-approval-terminal-classification-20261202
+- **timestamp:** 2026-12-02T05:54:52Z
+- **what:** The live acceptance completion classifier now returns approval/clarification/error states before treating an outstanding Gateway submission as generic pending work. Added self-check cases for each state while submission is pending.
+- **why:** A real server-initiated approval leaves the prompt submission pending until the user chooses; the previous check order hid the actionable approval state.
+- **components:** Live coding/approval acceptance harness and its documented self-check.
+- **type:** Acceptance harness correctness.
+- **validation:** `node --check` passed; `--self-check` passed 12 completion and 7 persisted/tool-evidence cases.
+- **performance:** No runtime change.
+- **risks:** This exposes the pending approval to the harness but does not itself accept or verify a provider-backed request.
+- **follow_up:** On the next exact-pin portable package, run a bounded manual-mode approval acceptance against a disposable TEMP profile and sentinel only.

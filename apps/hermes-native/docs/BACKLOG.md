@@ -666,3 +666,12 @@ The exact candidate `d49db91d6ee1728224f052ba56adecaa9e5bfae3` was crosswalked a
 ## Hosted cross-platform UI automation
 
 The session reorder regression now scrolls virtualized rows into view before semantic queries and covers both date-group reordering plus cross-group rejection. Local Windows evidence is 17/17 automation tests passing; hosted Linux proof is pending the next main-push run. Keep this gate open until that run completes successfully.
+
+
+## Live provider-backed approval remains open
+
+The acceptance harness now distinguishes an approval/clarification request from generic pending submission. Its local self-check passes. Existing package approval evidence is still mock-Gateway only; live provider-backed approval remains unverified. Run it only after the current DoofusDock candidate is validated/promoted and a package is rebuilt from that exact main commit. Use a disposable TEMP profile/project, inspect the visible command and offered choices, permit only the exact `Allow once` choice for an in-fixture sentinel, and verify the request/result and fixture state.
+
+## DoofusDock current-tip gate
+
+After main 6322f223 promoted b4c2b5b, the read-only pin check found upstream 6ce8909. Current pin/vendor/lock metadata are internally consistent, but the new candidate must complete the source/API/UCM/URNE and hosted validation flow before the next exact package acceptance.
