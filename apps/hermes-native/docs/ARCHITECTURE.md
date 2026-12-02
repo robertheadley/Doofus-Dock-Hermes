@@ -504,3 +504,11 @@ The latest read-only crosswalk is `apps/hermes-native/docs/integration/doofusdoc
 ### Cold MCP inventory GET compatibility
 
 The native Gateway client sends Content-Length: 0 on its profile-scoped JSON GET requests. The pinned Hermes native-HTTP profile-scope middleware inspects the optional request JSON body even for GET, and an absent body stream can raise Starlette ClientDisconnect during the packaged cold MCP-server inventory request. This local HTTP framing workaround leaves the pinned Hermes source untouched. The request-wire unit test covers the header. Exact-main portable package `9856a5e` / DoofusDock `766febc` now confirms cold inventory plus the full stdio add/test/remove/stop/relaunch lifecycle; HTTP/OAuth/remote paths remain unverified.
+
+## Latest read-only DoofusDock candidate — 7a4f5ea (2026-12-02)
+
+The consumed framework pin is `43d448ceea90ca5fd12a42ed768b4ee8d3034d78`. The latest reviewed upstream candidate is `7a4f5ea67d8299aa52204e2b5a9fbdf50589b269`; its exact-source crosswalk lists nine changed paths, two public API additions for canonical widget-library merging and UCM widget-binding validation, 14 capability rows, and no URNE/Debug Bridge changes. Hermes does not consume this candidate until the hosted compatibility workflow passes and promotes it. Full details are in `apps/hermes-native/docs/integration/doofusdock-update-review.json`.
+
+## Current DoofusDock candidate — 9e0c1ef (2026-12-02)
+
+The consumed pin remains `43d448ceea90ca5fd12a42ed768b4ee8d3034d78`. A read-only crosswalk reviewed exact upstream candidate `9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a` and records 12 changed paths, 4 added public declarations, 14 capability rows, no URNE/Debug Bridge paths. New surfaces include canonical widget library merge, UCM widget binding validation, and widget theme contract discovery. No Hermes pin or vendor source changed; hosted compatibility and promotion gates are required before adoption. See `apps/hermes-native/docs/integration/doofusdock-update-review.json`.

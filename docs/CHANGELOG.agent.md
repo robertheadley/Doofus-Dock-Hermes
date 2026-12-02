@@ -6615,3 +6615,42 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Read-only temporary fetch/audit; no runtime impact.
 - **risks:** The source crosswalk does not prove runtime compatibility. Hosted API/UCM/URNE, lockfile, build, formatting, Clippy, Hermes tests, framework-contract, receipt and promotion gates remain pending. Upstream moved again during review, so the hosted run's exact candidate SHA must be inspected.
 - **follow_up:** Publish the MCP receipt/screenshots, UCM evidence, and current candidate report; inspect the main-push validation receipt and exact promoted SHA; rebuild package acceptance on final main.
+
+## 2026-12-02 — DoofusDock 7a4f5ea exact-source review
+
+- **id:** hermes-doofusdock-7a4f5ea-readonly-audit-20261202
+- **timestamp:** 2026-12-02T02:10:14Z
+- **what:** Reviewed the exact candidate `7a4f5ea67d8299aa52204e2b5a9fbdf50589b269` against consumed pin `43d448ceea90ca5fd12a42ed768b4ee8d3034d78` and recorded the source crosswalk.
+- **why:** Keep the framework integration current while preserving immutable, validated dependency pins.
+- **components:** DoofusDock source report, native Hermes plan/backlog/architecture/integration docs, execution journal.
+- **type:** read_only_dependency_audit
+- **validation:** Report assertions pass: nine changed paths, two added public declarations, 14 capability rows, no URNE/Debug Bridge paths. No pin/vendor changes. `doofus_task.py validate` is run after this append.
+- **performance:** Read-only source audit and documentation; no runtime impact.
+- **risks:** Candidate is not consumed; hosted compatibility gates and promotion remain required. Current-main package lifecycle evidence is still pending.
+- **follow_up:** Finish the exact-main `78be8fc` portable package build and headless MCP lifecycle; then inspect the latest hosted main workflow and rebuild against its final promoted pin if necessary.
+
+## 2026-12-02 — current-main packaged MCP lifecycle and 9e0c1ef review
+
+- **id:** hermes-mcp-package-78be8fc-and-doofusdock-9e0c1ef-20261202
+- **timestamp:** 2026-12-02T02:25:32Z
+- **what:** Built package from main `78be8fc` on DoofusDock `43d448c`, passed headless stdio MCP Add/Test/Remove/relaunch acceptance, added UCM evidence EV-0200/0201/0202, and audited current upstream candidate `9e0c1ef`.
+- **why:** Verify a usable installed-package MCP management workflow against promoted main and keep DoofusDock source review current without unvalidated pin churn.
+- **components:** Hermes Native package and Gateway, MCP UI, acceptance harness, UCM map, DoofusDock integration report, plan/backlog/architecture and journals.
+- **type:** package_e2e_acceptance_and_read_only_dependency_audit
+- **validation:** Package receipt passes; tool discovery and explicit Test succeeded; removal persisted through restart; both Gateway stops confirmed zero agents and absent processes; five screenshot hashes are unique. The source audit validates 12 changed paths, four added public declarations, 14 capability rows, and no URNE/Debug Bridge source changes. `doofus_task.py validate` passed before evidence append; UCM checker follows.
+- **performance:** Release build took 13m24s with Cargo limited to two jobs; no app runtime performance change.
+- **risks:** MCP acceptance is synthetic local stdio only with no provider call. HTTP/OAuth/remote authentication, credential cleanup and broader agent-workflow acceptance remain open. Candidate `9e0c1ef` is not consumed or hosted-validated.
+- **follow_up:** Run focused UCM validation, publish the package/artifact and audit changes to main, inspect the triggered hosted candidate gates and exact promoted pin, then rebuild and rerun package acceptance on final main if the pin advances.
+
+## 2026-12-02 — UCM evidence validation for packaged MCP lifecycle
+
+- **id:** hermes-ucm-mcp-package-evidence-validation-20261202
+- **timestamp:** 2026-12-02T02:33:29Z
+- **what:** Validated EV-0200/0201/0202 and their portable Add/Test/Remove scenario links against the exact-main package receipt.
+- **why:** Keep product capability claims bound to current, observable package behavior.
+- **components:** UCM capability map and evidence, portable MCP package receipt, isolated validator environment.
+- **type:** evidence_validation
+- **validation:** No errors or warnings reference the three new evidence IDs; all three target scenarios show covered. The global checker still reports its established baseline of 190 errors, 261 warnings, and 8 reconciliation items.
+- **performance:** No runtime effect; validator dependency installed only in a disposable TEMP venv.
+- **risks:** The map-wide baseline remains inconsistent and unrelated gaps remain; MCP capability states stay partial.
+- **follow_up:** Publish evidence and current source audit; inspect hosted candidate gates and verify/rebuild on the final promoted main pin.

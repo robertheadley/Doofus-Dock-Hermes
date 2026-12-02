@@ -232,20 +232,20 @@
       ]
     }
   ],
-  "consumed_revision": "766febcf4ab1f249eba76a348b97c27f13a95371",
+  "consumed_revision": "43d448ceea90ca5fd12a42ed768b4ee8d3034d78",
   "lockfiles": {
     "Cargo.lock": {
       "has_git_source": true,
       "matches_pin": true,
       "source_revisions": [
-        "766febcf4ab1f249eba76a348b97c27f13a95371"
+        "43d448ceea90ca5fd12a42ed768b4ee8d3034d78"
       ]
     },
     "apps/hermes-native-rev1/Cargo.lock": {
       "has_git_source": true,
       "matches_pin": true,
       "source_revisions": [
-        "766febcf4ab1f249eba76a348b97c27f13a95371"
+        "43d448ceea90ca5fd12a42ed768b4ee8d3034d78"
       ]
     },
     "apps/hermes-native/vendor/doofus-ucm/Cargo.lock": {
@@ -270,9 +270,9 @@
     }
   },
   "manifest_pins": {
-    "Cargo.toml": "766febcf4ab1f249eba76a348b97c27f13a95371",
-    "apps/hermes-native-rev1/Cargo.toml": "766febcf4ab1f249eba76a348b97c27f13a95371",
-    "apps/hermes-native/Cargo.toml": "766febcf4ab1f249eba76a348b97c27f13a95371"
+    "Cargo.toml": "43d448ceea90ca5fd12a42ed768b4ee8d3034d78",
+    "apps/hermes-native-rev1/Cargo.toml": "43d448ceea90ca5fd12a42ed768b4ee8d3034d78",
+    "apps/hermes-native/Cargo.toml": "43d448ceea90ca5fd12a42ed768b4ee8d3034d78"
   },
   "schema_version": 1,
   "source_changes": {
@@ -282,19 +282,15 @@
         "status": "M"
       },
       {
-        "path": "crates/doofus-explorer/src/main.rs",
+        "path": "crates/doofus-theme-compiler/src/app_compiler.rs",
         "status": "M"
       },
       {
-        "path": "crates/doofus-theme-compiler/src/a2ui_promote.rs",
+        "path": "crates/doofus-theme-compiler/src/main.rs",
         "status": "M"
       },
       {
-        "path": "crates/doofus-theme-compiler/src/screenshot_compiler.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofus-theme-compiler/tests/screenshot_ir_compiler.rs",
+        "path": "crates/doofus-theme-compiler/tests/application_compilation_gates_cde.rs",
         "status": "M"
       },
       {
@@ -302,27 +298,7 @@
         "status": "M"
       },
       {
-        "path": "crates/doofus-ucm/src/widget.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-core/src/extensions.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-core/src/screenshot_ir.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-core/src/ucm_bridge.rs",
-        "status": "M"
-      },
-      {
         "path": "crates/doofusdock-core/src/ucm_discovery.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-core/tests/a2ui_contract.rs",
         "status": "M"
       },
       {
@@ -342,10 +318,6 @@
         "status": "M"
       },
       {
-        "path": "docs/ecosystem/framework-capability-manifest.json",
-        "status": "M"
-      },
-      {
         "path": "docs/framework-evidence/unified-widget-system-audit-and-migration-plan-2026-12-01.md",
         "status": "M"
       },
@@ -357,44 +329,28 @@
     "public_declarations": [
       {
         "change": "added",
-        "declaration": "pub fn validate_value(&self, value: &Value) -> Result<(), String> {",
-        "path": "crates/doofus-ucm/src/widget.rs"
+        "declaration": "pub(crate) fn merge_canonical_widget_library(",
+        "path": "crates/doofus-theme-compiler/src/app_compiler.rs"
       },
       {
         "change": "added",
-        "declaration": "pub struct WidgetExtensionDeclaration {",
-        "path": "crates/doofusdock-core/src/extensions.rs"
+        "declaration": "pub fn validate_widget_bindings(&self, library: &CapabilityLibrary) -> Result<(), String> {",
+        "path": "crates/doofus-ucm/src/semantics.rs"
       },
       {
         "change": "added",
-        "declaration": "pub struct WidgetExtensionDeclarationSnapshot {",
-        "path": "crates/doofusdock-core/src/extensions.rs"
+        "declaration": "pub struct WidgetThemeContractEntry {",
+        "path": "crates/doofusdock-core/src/ucm_discovery.rs"
       },
       {
         "change": "added",
-        "declaration": "pub fn register_widget_declaration(",
-        "path": "crates/doofusdock-core/src/extensions.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn widget_declaration_snapshot(&self) -> Vec<WidgetExtensionDeclarationSnapshot> {",
-        "path": "crates/doofusdock-core/src/extensions.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn validate_widget_declarations(&self, library: &CapabilityLibrary) -> DockResult<()> {",
-        "path": "crates/doofusdock-core/src/extensions.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn canonical_widget_properties(",
-        "path": "crates/doofusdock-core/src/screenshot_ir.rs"
+        "declaration": "pub fn canonical_widget_theme_contracts(",
+        "path": "crates/doofusdock-core/src/ucm_discovery.rs"
       }
     ],
     "review_categories": {
       "other": [
         "README.md",
-        "crates/doofusdock-core/tests/a2ui_contract.rs",
         "crates/doofusdock-core/tests/core_contract.rs",
         "docs/BACKLOG.md",
         "docs/CHANGELOG.agent.md",
@@ -404,21 +360,15 @@
         "docs/framework-evidence/unified-widget-system-audit-and-migration-plan-2026-12-01.md"
       ],
       "public_interfaces": [
-        "crates/doofus-explorer/src/main.rs",
-        "crates/doofus-theme-compiler/src/a2ui_promote.rs",
-        "crates/doofus-theme-compiler/src/screenshot_compiler.rs",
+        "crates/doofus-theme-compiler/src/app_compiler.rs",
+        "crates/doofus-theme-compiler/src/main.rs",
         "crates/doofus-ucm/src/semantics.rs",
-        "crates/doofus-ucm/src/widget.rs",
-        "crates/doofusdock-core/src/extensions.rs",
-        "crates/doofusdock-core/src/screenshot_ir.rs",
-        "crates/doofusdock-core/src/ucm_bridge.rs",
         "crates/doofusdock-core/src/ucm_discovery.rs"
       ],
       "themes_and_rendering": [
-        "crates/doofus-theme-compiler/tests/screenshot_ir_compiler.rs"
+        "crates/doofus-theme-compiler/tests/application_compilation_gates_cde.rs"
       ],
       "ucm_catalogs_and_capabilities": [
-        "docs/ecosystem/framework-capability-manifest.json",
         "docs/ucm/UCM_REQUIREMENTS.csv"
       ],
       "urne_and_debug_bridge": []
@@ -426,7 +376,7 @@
   },
   "update_available": true,
   "upstream": {
-    "available_revision": "43d448ceea90ca5fd12a42ed768b4ee8d3034d78",
+    "available_revision": "9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a",
     "repository": "https://github.com/robertheadley/doofusdock.git"
   },
   "vendor": {
@@ -434,7 +384,7 @@
       "matches_pin": true,
       "mismatches": [],
       "preserved_hermes_overlays": [],
-      "source_revision": "766febcf4ab1f249eba76a348b97c27f13a95371",
+      "source_revision": "43d448ceea90ca5fd12a42ed768b4ee8d3034d78",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 10,
       "vendored_file_count": 10
@@ -445,7 +395,7 @@
       "preserved_hermes_overlays": [
         "tests/group_minimize_contract.rs"
       ],
-      "source_revision": "766febcf4ab1f249eba76a348b97c27f13a95371",
+      "source_revision": "43d448ceea90ca5fd12a42ed768b4ee8d3034d78",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 94,
       "vendored_file_count": 95
@@ -458,7 +408,7 @@
         "src/motion_blur.rs",
         "tests/group_minimize_projection.rs"
       ],
-      "source_revision": "766febcf4ab1f249eba76a348b97c27f13a95371",
+      "source_revision": "43d448ceea90ca5fd12a42ed768b4ee8d3034d78",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 25,
       "vendored_file_count": 26
@@ -467,7 +417,7 @@
       "matches_pin": true,
       "mismatches": [],
       "preserved_hermes_overlays": [],
-      "source_revision": "766febcf4ab1f249eba76a348b97c27f13a95371",
+      "source_revision": "43d448ceea90ca5fd12a42ed768b4ee8d3034d78",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 41,
       "vendored_file_count": 41

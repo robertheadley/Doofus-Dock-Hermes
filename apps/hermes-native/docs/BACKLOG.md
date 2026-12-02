@@ -639,3 +639,13 @@ The committed-source portable package now passes the loopback mock-Gateway recov
 - [ ] Evaluate Hermes adoption of canonical UCM widget contracts and A2UI projection while preserving its existing agent-tool authorization path.
 - [ ] Keep visualization compile/render adoption separate from agent workflow completion unless Hermes consumes it for an explicit agent-facing capability.
 - [ ] After the next framework promotion, rebuild and rerun package acceptance against its exact Hermes main commit; record MCP transports, OAuth, remote auth, credential cleanup, and provider-backed invocation as separate gaps.
+
+## DoofusDock candidate reviewed — 7a4f5ea (2026-12-02)
+
+Exact read-only crosswalk against consumed pin `43d448ceea90ca5fd12a42ed768b4ee8d3034d78`: nine changed paths, two added public declarations (`merge_canonical_widget_library` and `CapabilityLibrary::validate_widget_bindings`), 14 capability rows, no URNE/Debug Bridge changes. The audit is recorded in `apps/hermes-native/docs/integration/doofusdock-update-review.json`. Candidate is not consumed; wait for its hosted integration gates and promotion.
+
+Current package verification is rebuilding from Hermes `main` `78be8fc` / DoofusDock `43d448c`; after it completes, run the headless packaged MCP lifecycle and bind evidence to its exact package and pin.
+
+## Current-main package evidence and DoofusDock 9e0c1ef (2026-12-02)
+
+Exact-main package `78be8fc` on DoofusDock `43d448c` passed headless MCP cold inventory, stdio Add, `probe_ping` discovery, explicit Test, confirmed Remove, two clean stops, and relaunch-empty. Receipt: `apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-78be8fc3-2026-12-02T02-14-04-719Z.json`. Evidence EV-0200/0201/0202 covers Add/Test/Remove; broader MCP modes and provider-backed agent flows remain open. Latest read-only upstream audit is `9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a` against consumed `43d448c`: 12 changed paths, 4 added public declarations, 14 capability rows, no URNE/Debug Bridge paths. Hosted candidate gates and promotion are next; do not change app pins ahead of them.

@@ -86,3 +86,13 @@ A follow-up remote check found newer DoofusDock `820b0b92ac9787160e4eb62e3ec2a7e
 ## Newer upstream observation and audit — 43d448c (2026-12-02)
 
 Another upstream commit appeared after the 820b0b9 review. A fresh read-only checkout audited exact tip `43d448ceea90ca5fd12a42ed768b4ee8d3034d78` against the currently consumed `766febcf4ab1f249eba76a348b97c27f13a95371`. The deterministic report at `doofusdock-update-review.json` lists 19 changed paths, seven added public declarations, 14 capability rows, and no URNE/Debug Bridge changes. New interfaces include `WidgetPropertySpec::validate_value`, widget extension declaration/register/snapshot/validation APIs, and `ScreenshotNode::canonical_widget_properties`. This candidate remains unpromoted pending the hosted integration workflow; the prior 766febc package acceptance remains valid evidence for that exact pin only.
+
+## Latest read-only source review — 7a4f5ea (2026-12-02)
+
+Exact candidate `7a4f5ea67d8299aa52204e2b5a9fbdf50589b269` was crosswalked against the consumed `43d448ceea90ca5fd12a42ed768b4ee8d3034d78` in an isolated read-only checkout. The report records nine changed paths, two added public declarations (`merge_canonical_widget_library` and `CapabilityLibrary::validate_widget_bindings`), 14 capability rows, and no URNE/Debug Bridge changes. This does not change Cargo pins or vendored code. Hosted candidate gates and promotion are still required.
+
+## Latest exact-source audit — 9e0c1ef (2026-12-02)
+
+The newest upstream main candidate `9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a` was fetched and crosswalked against consumed pin `43d448ceea90ca5fd12a42ed768b4ee8d3034d78`. The report contains 12 changed paths, 4 added public declarations, 14 capability rows, no URNE/Debug Bridge paths. New public surfaces cover canonical widget library merging, UCM widget-binding validation, and canonical widget theme-contract discovery. This audit does not update Hermes dependencies. Hosted exact-candidate validation and normal fast-forward promotion are still required.
+
+Fresh Windows package from Hermes `78be8fc` / DoofusDock `43d448c` passed the headless stdio MCP lifecycle; see `apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-78be8fc3-2026-12-02T02-14-04-719Z.json`. The five state-specific captures have distinct hashes. This remains scoped to local synthetic stdio, not OAuth, remote authentication, or model-backed use.
