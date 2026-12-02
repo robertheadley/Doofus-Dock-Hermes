@@ -24,7 +24,7 @@ Earlier live coding runs remain successful evidence. The 2026-11-29 package-back
 - [ ] DHI-10–11: durable isolated parallelism, dependency-aware routing, bounded recursive delegation and URNE inspection.
 - [ ] DHI-12–13: further adapters/remote peers, optional scripting integrations and verified host cutover.
 
-These IDs are backlog work packages, not claims of existing ledger entries or accepted execution plans. Maintain evidence, Doofus Rules, existing native release and framework promotion gates. Rust-first, not Rust-only: Python is optional for scripts/skills/external backends; dedicated Python infrastructure is low priority. No source changes to sibling repositories without separate authorization.
+**Ecosystem integration gate:** every DHI slice must satisfy the [ecosystem-native integration invariant](../../../docs/DOOFUS_HOST_INTEGRATION.md#ecosystem-native-integration-invariant-owner-direction-2026-12-02), including canonical ownership, applicable UCM/URNE/UDE/UTE/UWS/A2UI and shared lifecycle/permission/evidence integration, upstream coordination and end-to-end cross-system acceptance. No bolted-on feature silos; compilation alone is not integration. These IDs are backlog work packages, not claims of existing ledger entries or accepted execution plans. Maintain evidence, Doofus Rules, existing native release and framework promotion gates. Rust-first, not Rust-only: Python is optional for scripts/skills/external backends; dedicated Python infrastructure is low priority. No source changes to sibling repositories without separate authorization.
 
 ## Terminal slice — local implementation, partial acceptance
 
