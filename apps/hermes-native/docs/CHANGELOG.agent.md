@@ -4570,3 +4570,30 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No runtime change.
 - **risks:** This exposes the pending approval to the harness but does not itself accept or verify a provider-backed request.
 - **follow_up:** On the next exact-pin portable package, run a bounded manual-mode approval acceptance against a disposable TEMP profile and sentinel only.
+
+
+## hermes-live-approval-viewport-guard-20261202
+
+- **id:** hermes-live-approval-viewport-guard-20261202
+- **timestamp:** 2026-12-02T11:22:44Z
+- **what:** Updated the live approval runner to require fully onscreen command and decision-control bounds, scroll the transcript downward before re-reading controls, and verify the pending approval count clears after a decision.
+- **why:** The recorded screenshot showed the approval card clipped below the viewport even though the accessibility tree exposed the controls; the earlier runner could dispatch a click without proving the target was visible.
+- **components:** Headless live approval acceptance runner, HermesPage viewport wheel, UI tree inspection.
+- **type:** Acceptance harness correctness.
+- **validation:** `node --check` and `node --self-check` passed; the self-check includes offscreen fail-closed controls. No Gateway/provider request or fixture action was run.
+- **performance:** No application runtime effect.
+- **risks:** Live provider approval remains unverified; viewport checks use the runner's fixed 1440×900 logical window.
+- **follow_up:** After the current DoofusDock candidate passes its integration gate, rebuild the exact main package and use a new isolated profile with a read-only tool command for live approval acceptance.
+
+## hermes-doofusdock-tip-crosswalk-62a9-20261202
+
+- **id:** hermes-doofusdock-tip-crosswalk-62a9-20261202
+- **timestamp:** 2026-12-02T11:22:44Z
+- **what:** Audited exact upstream DoofusDock main 62a9ea1 against consumed pin 498d8039: 21 changed paths, 33 added public declarations, 14 capability rows, and no URNE or Debug Bridge source changes. The report records no vendor mismatch against the consumed source.
+- **why:** Keep the agent UI on the current DoofusDock source while preserving exact source/API and framework compatibility gates.
+- **components:** DoofusDock pin, UCM, application package/runtime APIs, A2UI renderer, hosted integration workflow.
+- **type:** Read-only source crosswalk.
+- **validation:** Deterministic sync report generated from the exact commit object and parsed as JSON; source report stored under `docs/integration/doofusdock-source-review-62a9.json`.
+- **performance:** No runtime change.
+- **risks:** Candidate is not integrated; public additions require hosted compile, contract and URNE validation.
+- **follow_up:** Push the reviewed main candidate through the existing hosted gate; package work waits until promotion.

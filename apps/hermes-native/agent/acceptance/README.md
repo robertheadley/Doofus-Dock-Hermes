@@ -201,3 +201,8 @@ Receipt: `apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-42a3ac89-
 #### Cold MCP inventory failure and retest status
 
 The exact-main package from 1fd55ed73702cddd072def1c8e066ee07a958a6c failed before the MCP lifecycle could begin: the Gateway log showed ClientDisconnect while the pinned Hermes profile-scope middleware attempted to read the body of GET /api/mcp/servers. The failure receipt and unique screenshot are retained beside the lifecycle artifacts. Hermes source was not changed. Hermes Native now sends an explicit zero-length body on its Gateway JSON GET helper; its focused request-wire regression and formatting checks pass. This failure was resolved and the full runner now passes from exact Hermes main 9856a5e / DoofusDock 766febc. Receipt: `portable-mcp-lifecycle-9856a5ea-2026-12-02T00-05-06-644Z.json`; five distinct stage screenshots are listed in the receipt. HTTP/OAuth/remote MCP and provider-backed invocation remain separate acceptance work.
+
+
+### Offscreen approval control handling
+
+The live approval runner requires the exact command row and enabled decision controls to have bounds fully inside the 1440×900 viewport. If they are below the transcript viewport, it scrolls the transcript downward with the established negative wheel delta, refreshes the UI tree, and only then evaluates the decision. After dispatching an approval choice, it requires the pending approval count to clear within five seconds; otherwise it records `approval_action_not_acknowledged` and preserves the attached app. This hardens the harness; it does not establish live provider-backed approval success.

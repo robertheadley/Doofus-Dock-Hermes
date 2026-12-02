@@ -2937,3 +2937,12 @@ Immediately after promotion, the read-only pin check found current upstream `6ce
 ### Working revision 453 — expose live approval states in acceptance — 2026-12-02
 
 The live coding acceptance classifier now surfaces approval and clarification counts, and explicit errors, before generic pending-submission waits. This prevents a server-initiated approval from being reported as an indefinite wait. Its self-check passes 12 completion cases and 7 tool-evidence cases. The runner still does not auto-approve. Next: hosted integration of the newly detected 6ce8909 DoofusDock source, exact-pin package rebuild, then a user-visible `Allow once` live acceptance on a disposable TEMP Gateway/profile and a sentinel command scoped to that fixture.
+
+
+### Working revision 456 — approval harness requires onscreen controls — 2026-12-02
+
+The provider-backed approval attempt exposed a harness defect: UI Automation reported the approval controls while the screenshot showed the permission card clipped below the chat viewport. The runner now requires the exact command and matching decision controls to be wholly onscreen, scrolls the transcript downward before re-reading the tree, and checks that the pending approval count clears after the click. Its no-provider syntax and safety checks pass. The prior command was treated as unapproved and did not execute; it will not be retried. Live approval remains open.
+
+### Working revision 457 — audit exact current DoofusDock tip — 2026-12-02
+
+The exact main tip is `62a9ea1e4d1182273a2470cddd139fc6bc39c2d8`; Hermes main currently consumes `498d8039`. The deterministic source crosswalk found 21 changed paths and 33 new public declarations across UCM catalog discovery, typed data-flow contracts/adapters, application package/runtime APIs, and catalog-aware A2UI rendering. No URNE or Debug Bridge source changes were found; existing vendor copies match the consumed pin. A read-only candidate report is stored at `docs/integration/doofusdock-source-review-62a9.json`. Hosted promotion is the next gate before exact-main package acceptance.

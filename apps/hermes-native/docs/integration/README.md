@@ -110,3 +110,8 @@ The read-only crosswalk now reviews exact DoofusDock candidate `03855f553025d4a0
 ## Latest exact-source crosswalk — d49db91 (2026-12-02)
 
 The current source report audits `d49db91d6ee1728224f052ba56adecaa9e5bfae3` against consumed `9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a` and records 13 changed paths, no added public declarations, 14 capability rows, no URNE/Debug Bridge paths. It covers canonical UCM-backed A2UI catalog projection and playlist identity/schema changes, contract tests, and showcase/docs work. No pin or vendored files were changed by this read-only review. Hosted gates remain required.
+
+
+## Latest DoofusDock source review — 62a9ea1 (2026-12-02)
+
+The exact upstream main revision `62a9ea1e4d1182273a2470cddd139fc6bc39c2d8` was reviewed against Hermes main `a020e9e9`'s consumed DoofusDock pin `498d8039`. The deterministic report is `apps/hermes-native/docs/integration/doofusdock-source-review-62a9.json`: 21 changed paths, 33 added public declarations, 14 capability rows, no URNE or Debug Bridge paths, and no current vendor mismatches. The candidate adds typed data-flow contracts and numeric/unit adapters, expands UCM discovery, and adds catalog-aware A2UI rendering. This is source review only; the pin remains unchanged until the hosted audit, lockfile, format, Clippy, Hermes, vendored-framework and URNE gates pass.

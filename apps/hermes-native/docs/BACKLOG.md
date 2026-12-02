@@ -675,3 +675,12 @@ The acceptance harness now distinguishes an approval/clarification request from 
 ## DoofusDock current-tip gate
 
 After main 6322f223 promoted b4c2b5b, the read-only pin check found upstream 6ce8909. Current pin/vendor/lock metadata are internally consistent, but the new candidate must complete the source/API/UCM/URNE and hosted validation flow before the next exact package acceptance.
+
+
+## Live approval viewport acceptance
+
+The live approval harness now scrolls the transcript downward, requires the exact command and matching buttons to fit onscreen, and verifies the pending count clears after the action. Local syntax and safety self-checks pass. The previous destructive request was correctly left unapproved and must not be retried. Provider-backed approval remains open; the next attempt should use a read-only tool command on a fresh isolated profile.
+
+## Current DoofusDock source candidate
+
+Hermes main `a020e9e9` consumes DoofusDock `498d8039`; exact upstream main is `62a9ea1e`. The read-only crosswalk is recorded in `docs/integration/doofusdock-source-review-62a9.json`. Do not change the pin before the main-push hosted integration workflow validates and promotes the candidate.

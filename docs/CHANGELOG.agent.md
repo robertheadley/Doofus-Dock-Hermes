@@ -6748,3 +6748,30 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No runtime change.
 - **risks:** This exposes the pending approval to the harness but does not itself accept or verify a provider-backed request.
 - **follow_up:** On the next exact-pin portable package, run a bounded manual-mode approval acceptance against a disposable TEMP profile and sentinel only.
+
+
+## hermes-live-approval-viewport-guard-20261202
+
+- **id:** hermes-live-approval-viewport-guard-20261202
+- **timestamp:** 2026-12-02T11:22:44Z
+- **what:** Hardened the headless live approval runner to scroll permission cards into view, require onscreen command/decision bounds, and verify approval acknowledgement.
+- **why:** The saved UI capture showed that accessibility-visible controls were clipped below the transcript viewport, so the former click was not reliable evidence of a user-visible decision.
+- **components:** Hermes agent-workflow acceptance tooling.
+- **type:** Acceptance harness correctness.
+- **validation:** Syntax and no-provider self-check passed; no Gateway/provider request was made.
+- **performance:** No app runtime effect.
+- **risks:** Provider-backed approval remains unverified.
+- **follow_up:** Run read-only approval acceptance after exact latest-main package build and current DoofusDock source validation.
+
+## hermes-doofusdock-tip-crosswalk-62a9-20261202
+
+- **id:** hermes-doofusdock-tip-crosswalk-62a9-20261202
+- **timestamp:** 2026-12-02T11:22:44Z
+- **what:** Reviewed exact DoofusDock tip 62a9ea1 against Hermes main's consumed 498d8039 without changing the pinned source.
+- **why:** Prepare the current framework candidate for the existing hosted main promotion gate.
+- **components:** DoofusDock source review and agent UI dependency integration.
+- **type:** Dependency source crosswalk.
+- **validation:** Deterministic audit found 21 changed paths, 33 public declarations, no URNE/Debug Bridge changes, and no vendor mismatches; JSON report validated.
+- **performance:** No runtime change.
+- **risks:** Candidate still requires hosted compilation, integration tests, vendored framework contracts and URNE checks.
+- **follow_up:** Push the exact-main review commit to trigger the workflow; consume the candidate only after successful promotion.
