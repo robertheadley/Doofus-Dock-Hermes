@@ -401,7 +401,7 @@ Settings → Main model reads the selected profile's `/api/model/options` catalo
 
 ### Approval choice command boundary
 
-The approval card derives actions from the choice list supplied by Hermes. Headless interaction coverage verifies that unsupported actions emit no Gateway command and supported actions carry the exact server request ID, profile, and choice. The request actor returns the server response on the same socket; receipt generation checks prevent stale acknowledgements from clearing current approval state. Live Gateway and packaged Windows interaction remain unverified.
+The approval card derives actions from the choice list supplied by Hermes. Its visible command label includes the originating prompt ID, allowing assistive technology and semantic automation to bind the exact command to the corresponding Allow/Deny controls. Headless interaction coverage verifies that unsupported actions emit no Gateway command and supported actions carry the exact server request ID, profile, and choice. The request actor returns the server response on the same socket; receipt generation checks prevent stale acknowledgements from clearing current approval state. Live Gateway and packaged Windows interaction remain unverified.
 
 ### Batch clarification request lifecycle
 

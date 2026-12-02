@@ -9176,6 +9176,35 @@ fn render_message() -> &'static str {
             .get(&owner_key)
             .filter(|view| view.read_only_transcript)
             .and_then(|view| view.owner_resolution_error.clone());
+        let visible_runtime_session_id = self
+            .active_runtime_session_id
+            .as_deref()
+            .unwrap_or(session_id);
+        let approval_card_reserve = if read_only_session {
+            0.0
+        } else {
+            self.approval_prompts
+                .values()
+                .filter(|prompt| {
+                    prompt.session_id == visible_runtime_session_id
+                        && prompt
+                            .connection_id
+                            .as_deref()
+                            .is_none_or(|owner| owner == self.active_gateway_connection_id())
+                        && prompt.profile == self.active_session_profile
+                })
+                .map(|prompt| {
+                    let command_wraps = prompt
+                        .command
+                        .chars()
+                        .count()
+                        .saturating_sub(88)
+                        .div_ceil(88);
+                    let description_wraps = prompt.description.chars().count().div_ceil(110);
+                    232.0 + (command_wraps + description_wraps) as f32 * 18.0
+                })
+                .sum::<f32>()
+        };
         if let Some(owner_error) = read_only_owner_error {
             ui.colored_label(
                 Color32::YELLOW,
@@ -9468,7 +9497,7 @@ fn render_message() -> &'static str {
             }
             let mut transcript_prompt_tops = Vec::new();
             let transcript_scroll_output = transcript_scroll
-                .max_height((ui.available_height() - 76.0).max(120.0))
+                .max_height((ui.available_height() - 76.0 - approval_card_reserve).max(120.0))
                 .show(ui, |ui| {
                     apply_chat_typography(ui.style_mut());
                     ui.set_max_width(ui.available_width().min(860.0));
@@ -10755,7 +10784,11 @@ fn render_message() -> &'static str {
             ui.group(|ui| {
                 ui.label(RichText::new("Permission required").strong().color(ACCENT));
                 if !prompt.command.is_empty() {
-                    ui.label(RichText::new(&prompt.command).monospace().color(TEXT));
+                    ui.label(RichText::new(&prompt.command).monospace().color(TEXT))
+                        .accessible_name(format!(
+                            "Approval command {}: {}",
+                            prompt.prompt_id, prompt.command
+                        ));
                 }
                 if !prompt.description.is_empty() {
                     ui.label(RichText::new(&prompt.description).color(MUTED));
@@ -20586,7 +20619,7 @@ fn render_message() -> &'static str {
                     }
                     ui.label(
                         RichText::new(
-                            "Use ↑ and ↓ to choose a suggestion, then Enter or Tab to insert; nothing is sent.",
+                            "Use Up/Down to choose a suggestion, then Enter or Tab to insert; nothing is sent.",
                         )
                         .size(MICRO_TEXT_SIZE)
                         .color(MUTED),
@@ -61942,6 +61975,78 @@ mod tests {
     }
 
     #[test]
+    fn gateway_skill_completion_renders_and_inserts_without_sending() {
+        let (mut native, profile_dir) = isolated_app();
+        let (gateway, _commands, events) = GatewayDiscovery::for_test_session_create_and_submit();
+        native.gateway_connected = true;
+        native.gateway_discovery = Some(gateway);
+        native.draft = "/review".into();
+
+        let app = Rc::new(RefCell::new(native));
+        let draw_app = app.clone();
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1440.0, 900.0))
+            .build_ui(move |ui| draw_app.borrow_mut().composer(ui));
+        harness.run();
+        harness.get_by_label("Message composer").click();
+        harness.run();
+
+        let (composer_id, pending) = {
+            let mut app = app.borrow_mut();
+            let composer_id = app
+                .slash_completion_composer_id
+                .expect("focused message composer owns slash completion");
+            app.slash_completion_due =
+                Some(std::time::Instant::now() - std::time::Duration::from_millis(1));
+            app.request_slash_completion_if_due(&egui::Context::default(), composer_id);
+            (
+                composer_id,
+                app.slash_completion_pending
+                    .clone()
+                    .expect("slash completion request is pending"),
+            )
+        };
+        events
+            .send(GatewayEvent::SlashCompletionLoaded {
+                request_id: pending.request_id,
+                query: pending.query,
+                session_id: pending.session_id,
+                profile: pending.profile,
+                connection_id: Some(pending.connection_id),
+                result: Ok(SlashCompletionResult {
+                    items: vec![SlashCompletionItem {
+                        text: "/review".into(),
+                        display: "/review".into(),
+                        meta: "Review the working tree".into(),
+                        group: "Skills".into(),
+                    }],
+                    replace_from: 0,
+                }),
+            })
+            .expect("send Gateway completion result");
+        app.borrow_mut()
+            .update_gateway_discovery(&egui::Context::default());
+        harness.run();
+
+        let suggestion =
+            harness.get_by_label("Insert /review into the message draft without sending");
+        suggestion.click();
+        harness.run();
+
+        let app = app.borrow();
+        assert_eq!(app.slash_completion_composer_id, Some(composer_id));
+        assert_eq!(app.draft, "/review");
+        assert!(app.slash_completion_dismissed);
+        assert!(
+            app.pending_submissions.is_empty(),
+            "choosing a skill suggestion only edits the draft"
+        );
+        drop(app);
+        drop(harness);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
     fn session_pane_from_another_gateway_shows_blocked_owner_state_without_mutating_chat() {
         let (mut app, profile_dir) = isolated_app();
         app.gateway_connected = true;
@@ -70108,6 +70213,16 @@ mod tests {
             .next()
             .expect("accessible allow-once control");
         assert!(allow.accesskit_node().is_disabled());
+        assert!(
+            harness
+                .query_all_by(|node| {
+                    node.label().as_deref()
+                        == Some("Approval command approval-1: git push origin main")
+                })
+                .next()
+                .is_some(),
+            "the approval command must be addressable by assistive and automation clients"
+        );
         assert_eq!(
             harness
                 .query_all_by(
@@ -72394,6 +72509,49 @@ mod tests {
         );
         drop(harness);
         drop(app);
+        std::fs::remove_dir_all(profile).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn pending_approval_card_reserves_viewport_below_a_long_transcript() {
+        let (mut app, profile) = isolated_app();
+        app.gateway_connected = true;
+        app.route = AppRoute::Session("stored-session".into());
+        app.active_runtime_session_id = Some("runtime-session".into());
+        app.transcript = (0..36)
+            .map(|index| {
+                json!({
+                    "role": "assistant",
+                    "content": format!("History item {index}: {}", "prior context ".repeat(16))
+                })
+            })
+            .collect();
+        app.handle_server_event(serde_json::json!({
+            "type":"approval.request",
+            "session_id":"runtime-session",
+            "execution_generation":7,
+            "payload":{
+                "prompt_id":"visible-approval",
+                "command":"git clean -fdn",
+                "description":"Review the exact cleanup plan before allowing it.",
+                "choices":["once","deny"]
+            }
+        }));
+
+        let harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1440.0, 900.0))
+            .build_ui(|ui| app.draw(ui));
+        let allow = harness.get_by_label("Allow once approval visible-approval");
+        let deny = harness.get_by_label("Deny approval visible-approval");
+        for (label, response) in [("allow", allow), ("deny", deny)] {
+            let rect = response.rect();
+            assert!(
+                rect.min.y >= 0.0 && rect.max.y <= 900.0,
+                "{label} approval control is clipped by the transcript: {rect:?}"
+            );
+        }
+
+        drop(harness);
         std::fs::remove_dir_all(profile).expect("remove isolated test profile");
     }
 

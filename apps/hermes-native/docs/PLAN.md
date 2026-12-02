@@ -2946,3 +2946,14 @@ The provider-backed approval attempt exposed a harness defect: UI Automation rep
 ### Working revision 457 — audit exact current DoofusDock tip — 2026-12-02
 
 The exact main tip is `62a9ea1e4d1182273a2470cddd139fc6bc39c2d8`; Hermes main currently consumes `498d8039`. The deterministic source crosswalk found 21 changed paths and 33 new public declarations across UCM catalog discovery, typed data-flow contracts/adapters, application package/runtime APIs, and catalog-aware A2UI rendering. No URNE or Debug Bridge source changes were found; existing vendor copies match the consumed pin. A read-only candidate report is stored at `docs/integration/doofusdock-source-review-62a9.json`. Hosted promotion is the next gate before exact-main package acceptance.
+### Working revision 458 — make approval command semantically addressable — 2026-12-02
+
+The approval card now exposes its exact Gateway prompt ID and command in a stable accessible label. The headless live-approval harness matches that label to the same prompt's visible Allow/Deny controls and waits up to 65 seconds for the pinned Gateway response contract before declaring acknowledgement incomplete. No provider-backed command was submitted in this slice.
+
+Validation: focused rendered approval-card test passes; Node syntax and safety self-checks pass; formatting and diff checks pass. Live provider-backed approval remains open.
+
+### Working revision 459 — visible skill completion, approval viewport, and latest Dock audit — 2026-12-02
+
+The focused rendered-composer regression confirms that a Gateway skill completion is exposed accessibly and selecting it inserts /review into the draft without submitting. The approval card reserves transcript viewport space and exposes the exact prompt ID and command accessibly; its long-transcript rendered regression keeps decision controls in view. Both tests pass on Hermes main e307d10c, which consumes DoofusDock c3e2067.
+
+The exact latest DoofusDock candidate 2b75228a1c5e3e7eaeb8819567874fc10ccf90b2 was audited read-only against the consumed pin. Report: apps/hermes-native/docs/integration/doofusdock-source-review-2b752.json (27 changed paths, 6 added and 1 removed public declarations, 14 capability rows, no URNE or Debug Bridge paths). Promotion requires the hosted integration workflow. App launches, navigation, and screenshots are visible by default; use headless app interaction only when the owner directly asks. A visible provider-backed turn in the isolated profile remains blocked because its configured OpenRouter credential was not available to the running process; no provider request or tool ran.

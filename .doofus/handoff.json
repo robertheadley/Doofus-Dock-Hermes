@@ -11,6 +11,16 @@
       "state": "stopped"
     },
     {
+      "kind": "antigravity_read_only_review",
+      "model": null,
+      "note": "Retired stale running record: prior CLI conversation listing showed terminal; visible Antigravity GUI search for Read-only second-opinion review has no results. No Antigravity work is running.",
+      "observed_at": "2026-12-02T19:14:56Z",
+      "pid": null,
+      "process_id": "agy-conversation-4ba9d613-420b-4d70-8896-352db76472e9",
+      "provider": "codex",
+      "state": "stopped"
+    },
+    {
       "kind": "antigravity_headless_read_only_audit",
       "model": null,
       "note": "CLI returned only its opening statement and no findings. No edits were made; the audit is unusable. No permission bypass used.",
@@ -117,6 +127,46 @@
       "observed_at": "2026-11-30T22:59:50Z",
       "pid": 23508,
       "process_id": "gateway-package-live-coding-20261130",
+      "provider": "codex",
+      "state": "stopped"
+    },
+    {
+      "kind": "github_actions_workflow",
+      "model": null,
+      "note": "Run 46932934847 completed successfully at 17:32:53Z; all DoofusDock/Hermes gates passed and source 99b26c83 was promoted to main at 4d8f6a236280c65c317b604c72628ab19df61fd1.",
+      "observed_at": "2026-12-02T17:35:31Z",
+      "pid": null,
+      "process_id": "gh-run-46932934847",
+      "provider": "codex",
+      "state": "stopped"
+    },
+    {
+      "kind": "github_actions_workflow",
+      "model": null,
+      "note": "Direct status reconciliation: run 46934050892 completed successfully and promoted c5608b2 as main b973e18; retained as terminal in process history.",
+      "observed_at": "2026-12-02T19:14:50Z",
+      "pid": null,
+      "process_id": "gh-run-46934050892",
+      "provider": "codex",
+      "state": "stopped"
+    },
+    {
+      "kind": "github_actions_workflow",
+      "model": null,
+      "note": "Direct GitHub status query confirmed completed success at 18:20:48Z; promoted DoofusDock 4d831ac as Hermes main fbe14d7.",
+      "observed_at": "2026-12-02T19:14:53Z",
+      "pid": null,
+      "process_id": "gh-run-46935375998",
+      "provider": "codex",
+      "state": "stopped"
+    },
+    {
+      "kind": "github_actions_workflow",
+      "model": null,
+      "note": "Direct GitHub query confirmed all candidate gates and promotion succeeded at 19:36:19Z.",
+      "observed_at": "2026-12-02T19:45:48Z",
+      "pid": null,
+      "process_id": "gh-run-46949880712",
       "provider": "codex",
       "state": "stopped"
     },
@@ -996,8 +1046,8 @@
     },
     {
       "change_type": "modified",
-      "owner": "codex",
-      "path": "apps/hermes-native/agent/acceptance/live-coding-assignment.mjs",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/docs/ARCHITECTURE.md",
       "status": " M"
     },
     {
@@ -1027,6 +1077,18 @@
     {
       "change_type": "modified",
       "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/docs/integration/README.md",
+      "status": " M"
+    },
+    {
+      "change_type": "modified",
+      "owner": "codex",
+      "path": "apps/hermes-native/src/app.rs",
+      "status": " M"
+    },
+    {
+      "change_type": "modified",
+      "owner": "unattributed_preexisting",
       "path": "docs/CHANGELOG.agent.md",
       "status": " M"
     },
@@ -1035,16 +1097,28 @@
       "owner": "unattributed_preexisting",
       "path": "docs/EXECUTION_LOGS.md",
       "status": " M"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/agent/acceptance/live-readonly-approval.mjs",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "unattributed_preexisting",
+      "path": "apps/hermes-native/docs/integration/doofusdock-source-review-2b752.json",
+      "status": "??"
     }
   ],
   "checkpoint": {
-    "command": "node --check apps/hermes-native/agent/acceptance/live-coding-assignment.mjs; node apps/hermes-native/agent/acceptance/live-coding-assignment.mjs --self-check; doofusdock_sync.py --check-remote; cargo fmt --all -- --check; git diff --check",
+    "command": null,
     "evidence": [
-      "apps/hermes-native/agent/acceptance/live-coding-assignment.mjs#classifyTurnCompletion"
+      "apps/hermes-native/docs/integration/doofusdock-source-review-2b752.json#source_changes"
     ],
-    "state": "in_progress",
-    "summary": "Hosted reorder validation passed on Linux and promoted DoofusDock b4c2b5b to main 6322f223. A read-only check then found new current upstream tip 6ce8909; its full hosted audit is being triggered. Live acceptance harness now classifies approval/clarification/errors ahead of pending submissions; self-check 12 completion and 7 evidence cases passes.",
-    "verified_at": "2026-12-02T05:57:10Z"
+    "state": "tested",
+    "summary": "Reconciled to latest fetched Hermes main e307d10c after preserving/restoring local work without conflicts. Task state valid. Focused rendered skill completion and approval viewport regressions pass 1/1 each; visible real Gateway slash completion had previously loaded commands/Skills and inserted /humanizer without sending. Audited exact latest DoofusDock 2b75228 against consumed c3e2067; report records 27 changed paths, six added and one removed declarations, 14 capabilities, no URNE/Debug Bridge changes. User clarified app interaction/screenshots must be visible by default; only use headless app interaction on direct request. Provider attempt blocked before provider client due absent isolated OpenRouter env key; no model request or tool ran.",
+    "verified_at": "2026-12-02T22:21:30Z"
   },
   "completed_subtasks": [
     "hermes-par-0017",
@@ -1140,8 +1214,8 @@
   ],
   "created_at": "2026-11-17T01:04:31Z",
   "current_owner": {
-    "lease_expires_at": "2026-12-02T06:57:10Z",
-    "lease_id": "181f07c6-4e4b-4784-9eb4-12a060ceec04",
+    "lease_expires_at": "2026-12-02T23:21:30Z",
+    "lease_id": "5d08a39b-2bdd-4d17-aaed-fbf418977bc2",
     "model": null,
     "ownership_state": "active",
     "provider": "codex",
@@ -1465,6 +1539,18 @@
       "state": "succeeded"
     },
     {
+      "evidence": [],
+      "kind": "github_actions_workflow",
+      "note": "Workflow 46949880712 passed source access, API/UCM/URNE audit, isolated vendor prep, lockfile/manifest refresh, format, Clippy, Hermes acceptance and DoofusDock/UCM contracts, and promotion; fetch main to verify exact promoted SHA/pin.",
+      "observed_at": "2026-12-02T19:45:51Z",
+      "operation_id": "doofusdock-refresh-8cfb41a0-20261202",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
       "evidence": [
         "docs/EXECUTION_LOGS.md#doofusdock-candidate-manifest-output-20261201"
       ],
@@ -1575,6 +1661,30 @@
       "state": "succeeded"
     },
     {
+      "evidence": [],
+      "kind": "github_actions_workflow",
+      "note": "All authenticated source, UCM, URNE, lockfile, sync, fmt, Clippy, Hermes integration/acceptance, vendor contract, and promotion gates passed; c5608b244dd038557a4371941e00adc2a56947aa promoted as main b973e18d0161948a78b3e199b34609243661a65b. https://github.com/robertheadley/Doofus-Dock-Hermes/actions/runs/46934050892",
+      "observed_at": "2026-12-02T18:04:02Z",
+      "operation_id": "gh-run-46934050892",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [],
+      "kind": "github_actions_workflow",
+      "note": "GitHub status verified completed success at 18:20:48Z; promoted DoofusDock 4d831ac as Hermes main fbe14d7.",
+      "observed_at": "2026-12-02T19:14:59Z",
+      "operation_id": "gh-run-46935375998",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
       "operation": "headless_rust_validation",
       "state": "not_running_at_bootstrap",
       "verified_at": "2026-11-17T01:04:31Z"
@@ -1665,18 +1775,16 @@
       "state": "succeeded"
     },
     {
-      "evidence": [
-        "apps/hermes-native/docs/PLAN.md#Working revision 452"
-      ],
+      "evidence": [],
       "kind": "github_actions",
-      "note": "Latest read-only check found DoofusDock main 6ce8909 after 6322f223 promoted b4c2b5b. This main push will trigger exact source/UCM/API/URNE and hosted integration gates before package acceptance.",
-      "observed_at": "2026-12-02T05:57:06Z",
+      "note": "Confirmed no main commit or GitHub Actions run for this stale 6ce8909 operation; it was superseded by successful later promotions, most recently 99b26c83 via run 46932934847. Do not retry the obsolete operation.",
+      "observed_at": "2026-12-02T17:40:03Z",
       "operation_id": "hermes-hosted-dock-tip-6ce8909-20261202",
       "owner": {
         "model": null,
         "provider": "codex"
       },
-      "state": "running"
+      "state": "failed"
     },
     {
       "evidence": [],
@@ -4113,6 +4221,18 @@
       "state": "succeeded"
     },
     {
+      "evidence": [],
+      "kind": "github_main_publish",
+      "note": "Preparing a non-force fast-forward commit directly atop fetched origin/main e307d10c. User authorized publishing project work to main. Exact DoofusDock tip 2b75228 source crosswalk is recorded; hosted compatibility/promotion will be monitored after push.",
+      "observed_at": "2026-12-02T22:22:35Z",
+      "operation_id": "publish-skill-approval-slice-e307-20261202",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "running"
+    },
+    {
       "evidence": [
         "apps/hermes-native/src/app.rs#vault_agent_stopped_session_requests_are_declined_without_prompts"
       ],
@@ -4355,11 +4475,11 @@
       "state": "failed"
     }
   ],
-  "last_event_id": "hermes-dock-6ce-prepublish-checkpoint-20261202",
+  "last_event_id": "hermes-par0263-publish-skill-approval-slice-20261202",
   "last_operation": {
-    "request_id": "hermes-dock-6ce-prepublish-checkpoint-20261202",
+    "request_id": "hermes-par0263-publish-skill-approval-slice-20261202",
     "state": "committed",
-    "type": "task.checkpointed"
+    "type": "external_operation.state_changed"
   },
   "legacy_checklist_measurement": {
     "comparable_to_parity": false,
@@ -4393,7 +4513,7 @@
     "provider": "codex"
   },
   "project_id": "doofus-dock-hermes",
-  "recommended_next_action": "Publish this documentation and acceptance-harness update to main to trigger the full 6ce8909 source integration. Wait for exact promotion; then build a fresh package from promoted main and run a safely scoped live approval workflow.",
+  "recommended_next_action": "Review diff and execution records, run final repo validation, publish this tested slice to main, then monitor hosted DoofusDock compatibility workflow. Continue agent-workflow acceptance using visible app; do not start hidden app interaction.",
   "remaining_subtasks": [
     "hermes-native-project",
     "hermes-native-ui-parity",
@@ -4810,7 +4930,7 @@
   ],
   "repository": {
     "branch": "detached",
-    "change_fingerprint": "52405aebfc164d7e389184aadf5692854b6e810cd6f8835b33a9e5812ffc3849",
+    "change_fingerprint": "fda3a17bb7be525213b6f4a34d950f3c90cb3373ecf63ff5feab6d62fc15e89f",
     "changed_files": [
       {
         "path": ".doofus/events.jsonl",
@@ -4825,7 +4945,7 @@
         "status": " M"
       },
       {
-        "path": "apps/hermes-native/agent/acceptance/live-coding-assignment.mjs",
+        "path": "apps/hermes-native/docs/ARCHITECTURE.md",
         "status": " M"
       },
       {
@@ -4845,22 +4965,38 @@
         "status": " M"
       },
       {
+        "path": "apps/hermes-native/docs/integration/README.md",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/src/app.rs",
+        "status": " M"
+      },
+      {
         "path": "docs/CHANGELOG.agent.md",
         "status": " M"
       },
       {
         "path": "docs/EXECUTION_LOGS.md",
         "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/agent/acceptance/live-readonly-approval.mjs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/docs/integration/doofusdock-source-review-2b752.json",
+        "status": "??"
       }
     ],
-    "head_commit": "6322f22382be7f47bae5cfa36854c693dba79c4e",
+    "head_commit": "e307d10c4d71f77ebe9aaad1a2cd2a176184bd93",
     "repository_identity": "https://github.com/robertheadley/Doofus-Dock-Hermes.git",
-    "worktree_id": "7769d87971ed2851e7364be6"
+    "worktree_id": "0e93a885aed2eb526ab99202"
   },
-  "revision": 1428,
+  "revision": 1455,
   "schema_version": 1,
   "scope_task_id": "hermes-native-project",
-  "state_revision": 1428,
+  "state_revision": 1455,
   "task_description": "Deliver a first usable native Hermes agent-workflow UI on DoofusDock against pinned downloaded source 8783054ef6cbafd86f10892241436862c1171a66, covering model/provider connection, chat and prompt lifecycle, tools, skills, plugins/MCP and required supporting context/attachments. Visual polish and unrelated Desktop administration are deferred.",
   "task_id": "hermes-par-0263",
   "task_ledger_revision": 209,
@@ -7619,9 +7755,49 @@
       "command": "apps/hermes-native/agent/acceptance/live-coding-assignment.mjs#classifyTurnCompletion",
       "result": "PASS: node syntax; 12 completion and 7 tool-evidence self-checks; current pin locks/vendor match b4c2b5b, but read-only remote check correctly reports 6ce8909 update available; formatting and diff checks pass.",
       "timestamp": "2026-12-02T05:57:10Z"
+    },
+    {
+      "command": "Focused rendered approval-card regression",
+      "result": "PASS 1/1; node syntax and no-provider self-check pass; rustfmt, diff and task schema validation pass.",
+      "timestamp": "2026-12-02T17:13:14Z"
+    },
+    {
+      "command": "GitHub Actions DoofusDock integration #46932934847",
+      "result": "IN PROGRESS; audit, source diff, URNE comparison and isolated vendor prepare passed; lockfile refresh and validation gates are running.",
+      "timestamp": "2026-12-02T17:22:40Z"
+    },
+    {
+      "command": "GitHub Actions DoofusDock integration #46932934847",
+      "result": "IN PROGRESS: audit/vendor, UCM/API, URNE, isolated prepare, Cargo lockfiles, UCM manifest, sync tests, rustfmt and Clippy passed; Hermes native integration/acceptance suite is running.",
+      "timestamp": "2026-12-02T17:27:31Z"
+    },
+    {
+      "command": "GitHub Actions Hermes native integration/acceptance suite in run 46932934847",
+      "result": "PASS; downstream vendored DoofusDock/UCM contract suites are still in progress.",
+      "timestamp": "2026-12-02T17:30:47Z"
+    },
+    {
+      "command": "DoofusDock integration run 46934050892 against current private tip c5608b2",
+      "result": "QUEUED; exact source integration has not started yet. Local focused approval test is compiling on validated 99b pin.",
+      "timestamp": "2026-12-02T17:38:21Z"
+    },
+    {
+      "command": "cargo test -p hermes-native --features agent-automation --lib pending_approval_card_reserves_viewport_below_a_long_transcript -- --nocapture",
+      "result": "PASS 1/1 on old 99b pin; pending rerun on fbe/latest promoted pin",
+      "timestamp": "2026-12-02T19:36:54Z"
+    },
+    {
+      "command": "cargo test -p hermes-native --features agent-automation --lib gateway_skill_completion_renders_and_inserts_without_sending -- --nocapture",
+      "result": "PASS 1/1 on Hermes main e307d10c / DoofusDock c3e2067",
+      "timestamp": "2026-12-02T22:21:30Z"
+    },
+    {
+      "command": "cargo test -p hermes-native --features agent-automation --lib pending_approval_card_reserves_viewport_below_a_long_transcript -- --nocapture",
+      "result": "PASS 1/1 on Hermes main e307d10c / DoofusDock c3e2067",
+      "timestamp": "2026-12-02T22:21:30Z"
     }
   ],
   "uncertain_operations": [],
   "unresolved_questions": [],
-  "updated_at": "2026-12-02T05:57:10Z"
+  "updated_at": "2026-12-02T22:22:35Z"
 }

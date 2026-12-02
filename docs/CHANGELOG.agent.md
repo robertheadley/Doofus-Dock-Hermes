@@ -6775,3 +6775,70 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No runtime change.
 - **risks:** Candidate still requires hosted compilation, integration tests, vendored framework contracts and URNE checks.
 - **follow_up:** Push the exact-main review commit to trigger the workflow; consume the candidate only after successful promotion.
+
+
+## hermes-approval-semantic-label-20261202
+
+- **id:** hermes-approval-semantic-label-20261202
+- **timestamp:** 2026-12-02T17:12:49Z
+- **what:** Exposed the approval prompt ID and exact command in a stable accessible label; hardened the headless approval runner to match that label and wait 65 seconds for acknowledgement.
+- **why:** UI Automation could see the card but its raw command text was not addressable in the same semantic row; the prior five-second wait was shorter than the Gateway response timeout.
+- **components:** Hermes Native approval card, live approval acceptance runner, acceptance documentation, architecture, plan and backlog.
+- **type:** Accessibility and acceptance-harness reliability.
+- **validation:** Focused rendered approval-card regression passed (1/1); Node syntax and safety self-check passed; cargo fmt check and git diff check passed. No provider-backed command was sent.
+- **performance:** No measured runtime effect; one accessible label added per visible approval command.
+- **risks:** Live Gateway/package approval behavior remains open; Antigravity audits are still in progress.
+- **follow_up:** Reconcile Antigravity review, then retry only a read-only command in a fresh isolated profile after exact package validation.
+
+
+## hermes-approval-viewport-reserve-20261202
+
+- **id:** hermes-approval-viewport-reserve-20261202
+- **timestamp:** 2026-12-02T18:34:00Z
+- **what:** Made transcript height reserve space for approval cards using the active runtime session identity rather than the stored route identity.
+- **why:** A rendered regression showed that prompts arrived under the runtime ID while the route used a stored-session ID, so approval height was incorrectly counted as zero and actions could fall below the viewport.
+- **components:** `apps/hermes-native/src/app.rs`
+- **type:** Approval usability and layout correctness
+- **validation:** `cargo test -p hermes-native --features agent-automation --lib pending_approval_card_reserves_viewport_below_a_long_transcript -- --nocapture` passed 1/1. The initial command without `agent-automation` failed at compile time because the rendered-test dependency is feature-gated.
+- **performance:** No runtime measurement; one bounded pass over already-retained approval prompts.
+- **risks:** Current local changes are still based on DoofusDock `99b26c8`; the remote integration pin check reports a newer candidate and must be reconciled before package acceptance.
+- **follow_up:** Rebase/carry the feature work onto the validated DoofusDock integration commit, then rerun this rendered regression and visible package acceptance.
+
+
+## 2026-12-02T17:55:25Z — Reconciled agent workflow evidence
+
+- **id:** hermes-agent-evidence-20261202-model-switch-skills
+- **what:** Clarified the Skills slash-popup acceptance gap and corrected the active-session model-switch status against current native code and rendered tests.
+- **why:** The backlog described model switching as unimplemented even though the native picker, fenced Gateway mutation, confirmation/refusal handling, and rendered tests are present.
+- **components:** `apps/hermes-native/src/app.rs`, `apps/hermes-native/src/gateway.rs`, `apps/hermes-native/docs/BACKLOG.md`
+- **type:** Evidence and release-status correction
+- **validation:** Passed `dynamic_session_pane_renders_its_profile_view_without_replacing_the_main_chat`, `model_picker_preserves_unsent_composer_state_on_success_refusal_and_confirmation`, and `inbound_approval_request_uses_the_accessible_active_session_card` (each 1/1). This proves rendered/local behavior, not live provider or packaged acceptance.
+- **performance:** No runtime code changed; no performance impact measured or expected.
+- **risks:** A live headless Gateway completion still has not shown the slash suggestion popup.
+- **follow_up:** Add end-to-end visible slash completion acceptance; run provider-backed packaged model-switch acceptance after the current DoofusDock pin gate settles.
+
+
+## 2026-12-02T18:02:57Z — Verified Gateway skill suggestion rendering
+
+- **id:** hermes-agent-skill-popup-20261202
+- **what:** Added an app-level regression that requests slash completion from the focused composer, delivers a mocked Gateway skill result, verifies the accessible suggestion is rendered, and selects it without submitting the message. Replaced arrow glyphs in the keyboard hint with “Up/Down” after the rendered flow exposed a missing glyph panic.
+- **why:** Backend catalog tests and a manually seeded UI row did not prove that a Gateway completion reaches a usable composer suggestion.
+- **components:** `apps/hermes-native/src/app.rs`, `apps/hermes-native/docs/BACKLOG.md`
+- **type:** UI regression test and font fallback fix
+- **validation:** `gateway_skill_completion_renders_and_inserts_without_sending` passed 1/1 on the current DoofusDock revision; `cargo fmt` passed. The initial run found the missing arrow glyph and failed; the corrected run passed.
+- **performance:** No runtime measurement performed; completion handling adds no additional RPCs beyond the existing request.
+- **risks:** This uses a mocked Gateway event; live provider-backed and packaged popup acceptance remain open.
+- **follow_up:** Run the same visible interaction against the real isolated Gateway and current package.
+
+## 2026-12-02T22:17:06Z — Visible skill completion and approval viewport
+
+- id: hermes-par0263-visible-ui-preference-and-doofusdock-audit-20261202
+- timestamp: 2026-12-02T22:17:06Z
+- what: Added rendered skill-completion insertion coverage and approval viewport/accessibility checks; audited exact current DoofusDock upstream 2b75228; recorded visible app interaction as the default.
+- why: Agent workflows need usable skill invocation and reachable approval decisions, while the user expects app inspection to be visible unless they directly request headless operation.
+- components: Hermes Native app, acceptance harness, integration report, backlog, plan.
+- type: UI regression, acceptance safety, framework source audit.
+- validation: task-state validation, cargo fmt check, Node syntax and safety self-check, diff check, two focused rendered Rust tests passed 1/1 each. Source audit: 27 changed paths, 6 added and 1 removed declarations, 14 capability rows, no URNE or Debug Bridge paths.
+- performance: No benchmark; bounded approval-card height accounting.
+- risks: Latest DoofusDock candidate is audited but not promoted; hosted validation remains required. Provider-backed live chat was not verified because the isolated process lacked the OpenRouter credential.
+- follow_up: Publish to main, watch hosted compatibility workflow, then continue provider-backed acceptance using the visible app when credential is available.

@@ -115,3 +115,8 @@ The current source report audits `d49db91d6ee1728224f052ba56adecaa9e5bfae3` agai
 ## Latest DoofusDock source review — 62a9ea1 (2026-12-02)
 
 The exact upstream main revision `62a9ea1e4d1182273a2470cddd139fc6bc39c2d8` was reviewed against Hermes main `a020e9e9`'s consumed DoofusDock pin `498d8039`. The deterministic report is `apps/hermes-native/docs/integration/doofusdock-source-review-62a9.json`: 21 changed paths, 33 added public declarations, 14 capability rows, no URNE or Debug Bridge paths, and no current vendor mismatches. The candidate adds typed data-flow contracts and numeric/unit adapters, expands UCM discovery, and adds catalog-aware A2UI rendering. This is source review only; the pin remains unchanged until the hosted audit, lockfile, format, Clippy, Hermes, vendored-framework and URNE gates pass.
+
+
+## Exact-source audit — 2b75228 (2026-12-02)
+
+Read-only audit against consumed DoofusDock c3e2067. Report apps/hermes-native/docs/integration/doofusdock-source-review-2b752.json records 27 changed paths, six added and one removed public declaration, 14 capability rows, and no URNE or Debug Bridge source paths. No Hermes pin or vendored source changed. Hosted validation and promotion are still required.

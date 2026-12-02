@@ -4597,3 +4597,16 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No runtime change.
 - **risks:** Candidate is not integrated; public additions require hosted compile, contract and URNE validation.
 - **follow_up:** Push the reviewed main candidate through the existing hosted gate; package work waits until promotion.
+
+## 2026-12-02T22:17:06Z — Visible skill completion and approval viewport
+
+- id: hermes-par0263-visible-ui-preference-and-doofusdock-audit-20261202
+- timestamp: 2026-12-02T22:17:06Z
+- what: Added rendered skill-completion insertion coverage and approval viewport/accessibility checks; audited exact current DoofusDock upstream 2b75228; recorded visible app interaction as the default.
+- why: Agent workflows need usable skill invocation and reachable approval decisions, while the user expects app inspection to be visible unless they directly request headless operation.
+- components: Hermes Native app, acceptance harness, integration report, backlog, plan.
+- type: UI regression, acceptance safety, framework source audit.
+- validation: task-state validation, cargo fmt check, Node syntax and safety self-check, diff check, two focused rendered Rust tests passed 1/1 each. Source audit: 27 changed paths, 6 added and 1 removed declarations, 14 capability rows, no URNE or Debug Bridge paths.
+- performance: No benchmark; bounded approval-card height accounting.
+- risks: Latest DoofusDock candidate is audited but not promoted; hosted validation remains required. Provider-backed live chat was not verified because the isolated process lacked the OpenRouter credential.
+- follow_up: Publish to main, watch hosted compatibility workflow, then continue provider-backed acceptance using the visible app when credential is available.
