@@ -6706,3 +6706,17 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Read-only audit, no runtime effect.
 - **risks:** Candidate is not hosted-validated or consumed; changed A2UI catalog behavior requires Hermes-specific runtime acceptance if promoted.
 - **follow_up:** Publish audit and exact-pin package evidence to main, inspect hosted candidate receipt/promotion, then rebuild and rerun package acceptance on final pin.
+
+
+## hermes-native-hosted-reorder-fixture-20261202
+
+- **id:** hermes-native-hosted-reorder-fixture-20261202
+- **timestamp:** 2026-12-02T05:08:00Z
+- **what:** Made the recent-session reorder regression scroll the virtualized sidebar before checking older date-group rows; it now verifies recent and older within-group order plus cross-group rejection.
+- **why:** Hosted Linux runs did not expose clipped older rows in the semantic tree until the test scrolled to them.
+- **components:** Hermes Native headless UI automation and CI acceptance records.
+- **type:** Test reliability fix.
+- **validation:** Focused regression 1/1 and full hermes-automation binary suite 17/17 passed on Windows; `cargo fmt --all -- --check` and `git diff --check` passed. Hosted Linux rerun pending.
+- **performance:** No runtime or performance change.
+- **risks:** Cross-platform proof remains pending until the main-push hosted workflow passes.
+- **follow_up:** Publish to main, inspect the exact hosted result, then continue provider-backed chat/tool/approval/skill/plugin acceptance.

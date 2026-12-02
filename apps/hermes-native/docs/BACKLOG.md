@@ -661,3 +661,8 @@ Exact candidate `03855f553025d4a0828c117f561caec6cabb9f3b` reviewed against cons
 ## Latest DoofusDock source review — d49db91 (2026-12-02)
 
 The exact candidate `d49db91d6ee1728224f052ba56adecaa9e5bfae3` was crosswalked against consumed `9e0c1ef`: 13 changed paths, no added public declarations, 14 capability rows, no URNE/Debug Bridge paths. Changes include UCM-backed A2UI component properties/events and playlist schema alignment with contract coverage, plus demo/documentation updates. Hosted exact-tip validation and promotion remain required before pin changes. The latest packaged MCP proof remains exact to main `743b40c` / `9e0c1ef`; broader provider-backed and other agent workflows are open.
+
+
+## Hosted cross-platform UI automation
+
+The session reorder regression now scrolls virtualized rows into view before semantic queries and covers both date-group reordering plus cross-group rejection. Local Windows evidence is 17/17 automation tests passing; hosted Linux proof is pending the next main-push run. Keep this gate open until that run completes successfully.

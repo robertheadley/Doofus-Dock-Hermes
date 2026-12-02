@@ -2919,3 +2919,10 @@ The exact-current-pin package receipt remains `apps/hermes-native/artifacts/agen
 A subsequent exact upstream check advanced from `03855f5` to `d49db91d6ee1728224f052ba56adecaa9e5bfae3`. The deterministic read-only crosswalk against consumed `9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a` records 13 changed paths, no added public declarations, 14 capability rows, no URNE/Debug Bridge paths. It covers A2UI catalog projection from canonical UCM widget property/event contracts, PlaylistView identity/schema alignment, contract tests, demo showcase, and documentation updates. No public declaration changed and no URNE/Debug Bridge paths changed. The pin/vendor tree remains on `9e0c1ef`; the hosted workflow will validate its exact current upstream tip before any promotion.
 
 Current package evidence is bound to main `743b40c` and pin `9e0c1ef`: `apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-743b40c5-2026-12-02T03-26-55-481Z.json`.
+
+
+### Working revision 451 — hosted Linux semantic-scroll regression repair — 2026-12-02
+
+Hosted DoofusDock workflow `46807092364` attempt 2 failed the Hermes automation binary suite at `pointer_drag_reorders_recent_rows_within_date_groups`: the test queried the older date-group handle before the virtualized session list exposed it. The test now scrolls through visible semantic rows in bounded increments until the older drag source, older destination and a recent row are visible. It exercises recent-group reorder, older-group reorder, persistence, and rejection of an older-to-recent drop. Application behavior and DoofusDock pins are unchanged.
+
+Validation: focused Windows regression 1/1; full `hermes-automation` binary suite 17/17; rustfmt check and `git diff --check` pass. Hosted Linux validation remains pending publication. The agent workflow goal remains incomplete: provider-backed chat/tool execution, approvals, skills and plugins still need broader acceptance.

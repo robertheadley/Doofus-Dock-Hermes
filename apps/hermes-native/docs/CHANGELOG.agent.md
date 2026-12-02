@@ -4528,3 +4528,17 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No performance change.
 - **risks:** Offline/refusal and delayed response cases, packaged Windows, physical-window rendering, provider-backed skill execution, and source-paired acceptance remain unverified; PAR-0067 stays partial.
 - **follow_up:** Validate failure/stale-response behavior and continue packaged Skills/Agent Plugin/MCP acceptance.
+
+
+## hermes-native-hosted-reorder-fixture-20261202
+
+- **id:** hermes-native-hosted-reorder-fixture-20261202
+- **timestamp:** 2026-12-02T05:08:00Z
+- **what:** Made the recent-session reorder regression scroll the virtualized sidebar before checking older date-group rows; it now verifies recent and older within-group order plus cross-group rejection.
+- **why:** Hosted Linux runs did not expose clipped older rows in the semantic tree until the test scrolled to them.
+- **components:** Hermes Native headless UI automation and CI acceptance records.
+- **type:** Test reliability fix.
+- **validation:** Focused regression 1/1 and full hermes-automation binary suite 17/17 passed on Windows; `cargo fmt --all -- --check` and `git diff --check` passed. Hosted Linux rerun pending.
+- **performance:** No runtime or performance change.
+- **risks:** Cross-platform proof remains pending until the main-push hosted workflow passes.
+- **follow_up:** Publish to main, inspect the exact hosted result, then continue provider-backed chat/tool/approval/skill/plugin acceptance.

@@ -2521,12 +2521,6 @@ mod tests {
             1,
             "recent rows expose a unique drag handle in the active profile"
         );
-        assert_eq!(
-            matching_nodes(&harness, "Button", "Reorder recent session older-a").len(),
-            1,
-            "older date-group rows remain independently reorderable"
-        );
-
         let dragged = protocol.handle(
             json!({
                 "version": 1,
@@ -2557,16 +2551,124 @@ mod tests {
             ]),
             "the saved manual order changes rows within the newest date group only"
         );
-        let other_group = matching_nodes(
+
+        // Session rows are virtualized inside a scroll area. Do not assume older
+        // date groups have semantic nodes before they are brought into view.
+        let mut generation = 1;
+        let recent_session_names = [
+            "Gateway connection review, session recent-a",
+            "Native sidebar layout, session recent-b",
+            "Agent screenshot workflow, session recent-c",
+        ];
+        for index in 0..24 {
+            let older_a_visible =
+                matching_nodes(&harness, "Button", "Reorder recent session older-a").len() == 1;
+            let older_b_visible = matching_nodes(
+                &harness,
+                "Button",
+                "Session transcript search, session older-b",
+            )
+            .len()
+                == 1;
+            let recent_visible = recent_session_names
+                .iter()
+                .any(|name| matching_nodes(&harness, "Button", name).len() == 1);
+            if older_a_visible && older_b_visible && recent_visible {
+                break;
+            }
+            let scroll_target = [
+                "Native sidebar layout, session recent-b",
+                "Gateway connection review, session recent-a",
+                "Agent screenshot workflow, session recent-c",
+                "Plugin catalog filtering, session older-a",
+                "Session transcript search, session older-b",
+                "Dock tab restoration, session older-c",
+            ]
+            .into_iter()
+            .find(|name| matching_nodes(&harness, "Button", name).len() == 1)
+            .expect("a visible session row remains available as the scroll target");
+            let scrolled = protocol.handle(
+                json!({
+                    "version": 1,
+                    "id": format!("scroll-session-list-{index}"),
+                    "method": "actions.scroll",
+                    "params": {
+                        "role": "Button",
+                        "name": scroll_target,
+                        "delta_x": 0,
+                        "delta_y": -40,
+                        "expected_state_generation": generation
+                    }
+                }),
+                &mut harness,
+                &app,
+            );
+            assert_eq!(scrolled["status"], "succeeded", "{scrolled}");
+            generation += 1;
+        }
+        assert_eq!(
+            matching_nodes(&harness, "Button", "Reorder recent session older-a").len(),
+            1,
+            "scrolling the session list exposes older date-group drag handles"
+        );
+        assert_eq!(
+            matching_nodes(
+                &harness,
+                "Button",
+                "Session transcript search, session older-b",
+            )
+            .len(),
+            1,
+            "the older-group destination row is visible after a bounded scroll"
+        );
+        let older_destination = matching_nodes(
             &harness,
             "Button",
-            "Plugin catalog filtering, session older-a",
+            "Session transcript search, session older-b",
         )
         .into_iter()
         .next()
-        .expect("other date group row is accessible")
+        .expect("older group destination row is accessible after scrolling")
         .rect()
         .center();
+        let older_dragged = protocol.handle(
+            json!({
+                "version": 1,
+                "id": "reorder-older-session",
+                "method": "actions.drag",
+                "params": {
+                    "role": "Button",
+                    "name": "Reorder recent session older-a",
+                    "to_x": older_destination.x,
+                    "to_y": older_destination.y,
+                    "steps": 10,
+                    "expected_state_generation": generation
+                }
+            }),
+            &mut harness,
+            &app,
+        );
+        assert_eq!(older_dragged["status"], "succeeded", "{older_dragged}");
+        generation += 1;
+        let after_older_reorder: Value = serde_json::from_slice(
+            &std::fs::read(profile.0.join("ui-preferences.json"))
+                .expect("older reorder persists preferences"),
+        )
+        .expect("valid persisted preferences");
+        assert_eq!(
+            after_older_reorder["sidebar_session_order"]["http://127.0.0.1:8787|fixture-gateway|profile:fixture-profile"],
+            json!([
+                "recent-b", "recent-a", "recent-c", "older-b", "older-a", "older-c"
+            ]),
+            "the saved manual order also changes rows within the older date group"
+        );
+
+        let recent_target = recent_session_names
+            .into_iter()
+            .find_map(|name| matching_nodes(&harness, "Button", name).into_iter().next())
+            .expect("a recent group row remains visible at the scroll boundary")
+            .rect()
+            .center();
         let crossed_group = protocol.handle(
             json!({
                 "version": 1,
@@ -2574,11 +2676,11 @@ mod tests {
                 "method": "actions.drag",
                 "params": {
                     "role": "Button",
-                    "name": "Reorder recent session recent-a",
-                    "to_x": other_group.x,
-                    "to_y": other_group.y,
+                    "name": "Reorder recent session older-a",
+                    "to_x": recent_target.x,
+                    "to_y": recent_target.y,
                     "steps": 10,
-                    "expected_state_generation": 1
+                    "expected_state_generation": generation
                 }
             }),
             &mut harness,
@@ -2592,8 +2694,8 @@ mod tests {
         .expect("valid persisted preferences");
         assert_eq!(
             after_crossing["sidebar_session_order"]["http://127.0.0.1:8787|fixture-gateway|profile:fixture-profile"],
-            persisted["sidebar_session_order"]["http://127.0.0.1:8787|fixture-gateway|profile:fixture-profile"],
-            "dragging a recent row onto another date group cannot change either group order"
+            after_older_reorder["sidebar_session_order"]["http://127.0.0.1:8787|fixture-gateway|profile:fixture-profile"],
+            "dragging an older row onto another date group cannot change either group order"
         );
         drop(harness);
         drop(app);
