@@ -1,0 +1,16 @@
+{
+  "uid": "EV-0198",
+  "capability_id": "ui-test-mcp-connection",
+  "kind": "e2e_test",
+  "outcome": "pass",
+  "scenario": "portable-package-native-ui-mcp-connection-test",
+  "locator": "../../../../apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-9856a5ea-2026-12-02T00-05-06-644Z.json",
+  "date": "2026-12-02",
+  "commit": "9856a5eabd6f79f3380e86c770551ea854d49572",
+  "branch": "main",
+  "version": "Hermes Native portable package; Hermes 8783054ef6cbafd86f10892241436862c1171a66; DoofusDock 766febcf4ab1f249eba76a348b97c27f13a95371",
+  "platform": "Windows x86_64 headless native egui UI",
+  "environment": "Fresh portable package with isolated TEMP profile, local Gateway and synthetic stdio MCP server; no provider request.",
+  "notes": "The packaged UI Test connection action returned connected and rendered one discovered probe_ping tool after cold inventory load. Automatic probes, OAuth, other transports, remote authentication and source-paired acceptance remain open.",
+  "supersedes": "EV-0195"
+}

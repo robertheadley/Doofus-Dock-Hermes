@@ -5601,6 +5601,7 @@ capabilities:
   - EV-0187
   - EV-0188
   - EV-0194
+  - EV-0197
   sources:
   - type: user_requirement
     locator: Hermes DoofusDock one-to-one UI migration request (2026-11-12)
@@ -5626,6 +5627,7 @@ capabilities:
   - p2
   evidence:
   - EV-0195
+  - EV-0198
   sources:
   - type: user_requirement
     locator: Hermes DoofusDock one-to-one UI migration request (2026-11-12)
@@ -5670,6 +5672,7 @@ capabilities:
   - p2
   evidence:
   - EV-0196
+  - EV-0199
   sources:
   - type: user_requirement
     locator: Hermes DoofusDock one-to-one UI migration request (2026-11-12)

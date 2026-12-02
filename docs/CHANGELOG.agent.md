@@ -6592,3 +6592,26 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Read-only fetch and source audit; no app build or runtime change.
 - **risks:** The report identifies candidate source changes only. Hosted update-specific build, UCM/public API, URNE, lockfile, Hermes and vendor-contract gates plus fast-forward promotion remain pending.
 - **follow_up:** Commit the candidate report with the MCP fix, verify the main-push workflow against exact candidate SHA and hosted outcome, then rebuild and rerun package acceptance from final main.
+## 2026-12-02 — promoted-pin MCP package acceptance and latest DoofusDock audit
+
+- **id:** hermes-final-pin-mcp-package-acceptance-and-820-audit-20261202
+- **timestamp:** 2026-12-02T00:58:42Z
+- **what:** Verified the cold inventory workaround in a fresh exact-main portable package on DoofusDock 766febcf, recorded three append-only UCM evidence records for packaged MCP add/test/remove, and audited the next exact upstream candidate 820b0b9 in an isolated checkout.
+- **why:** Close the reported packaged MCP failure on the promoted framework pin while keeping framework adoption gated on an exact hosted candidate run.
+- **components:** Hermes Native Gateway, portable MCP acceptance, UCM evidence and crosswalk, DoofusDock source integration, plan/backlog/architecture documentation.
+- **type:** package_e2e_acceptance_and_dependency_audit
+- **validation:** Hosted run 46768926559 passed all candidate gates and promoted 766febcf to main 9856a5ea. The fresh portable package passed cold MCP inventory, stdio add, Gateway tool discovery, explicit Test, confirmed removal, two clean Gateway stops and cold relaunch-empty. Five screenshot files have unique SHA-256 hashes. UCM checker reports no new findings for EV-0197/0198/0199; its existing global baseline remains 190 errors, 261 warnings and 8 reconciliation items. Exact 820b0b9 source crosswalk passed with 13 changed paths, 2 added public declarations, 14 capabilities and no URNE/Debug Bridge paths.
+- **performance:** No production performance change beyond one zero-length header on profile-scoped Gateway GET requests; release package build completed successfully with Cargo limited to two jobs.
+- **risks:** The package receipt proves local stdio MCP only on pin 766febcf. Candidate 820b0b9 has not passed hosted build/test/promotion; authenticated remote MCP, HTTP/OAuth, provider-backed invocation and remaining primary agent workflows stay open.
+- **follow_up:** Commit the fresh receipt/screenshots, UCM evidence, latest candidate report and docs to main; verify the main-push run promotes the exact candidate; rebuild and rerun package acceptance from the final promoted main SHA.## 2026-12-02 — DoofusDock 43d448c latest source crosswalk
+
+- **id:** hermes-doofusdock-43d448c-readonly-audit-20261202
+- **timestamp:** 2026-12-02T01:20:33Z
+- **what:** Audited exact upstream DoofusDock tip 43d448ceea90ca5fd12a42ed768b4ee8d3034d78 against Hermes consumed pin 766febcf4ab1f249eba76a348b97c27f13a95371 and recorded the current source-delta report.
+- **why:** Keep the first usable Hermes agent workflow on a reviewed immutable DoofusDock candidate before promotion.
+- **components:** Framework source crosswalk, Hermes integration plan/backlog, execution and change journal.
+- **type:** read_only_dependency_audit
+- **validation:** doofusdock_sync.py full source crosswalk passed at exact candidate and consumed SHAs; 19 changed paths, 7 added public declarations, 14 capability rows, no URNE/Debug Bridge paths. No Hermes dependency pin or vendored source was changed.
+- **performance:** Read-only temporary fetch/audit; no runtime impact.
+- **risks:** The source crosswalk does not prove runtime compatibility. Hosted API/UCM/URNE, lockfile, build, formatting, Clippy, Hermes tests, framework-contract, receipt and promotion gates remain pending. Upstream moved again during review, so the hosted run's exact candidate SHA must be inspected.
+- **follow_up:** Publish the MCP receipt/screenshots, UCM evidence, and current candidate report; inspect the main-push validation receipt and exact promoted SHA; rebuild package acceptance on final main.
