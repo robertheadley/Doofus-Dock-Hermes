@@ -4,7 +4,10 @@
 //! All inferred semantics remain explicitly quarantined (`EvidenceStatus::Inferred`
 //! or `EvidenceStatus::Recognized`) and separate from permission grants (A08).
 
-use crate::{EvidenceClaim, EvidenceLedger, EvidenceRecord, EvidenceSourceKind, EvidenceStatus};
+use crate::{
+    CapabilityDomain, CapabilityKind, CapabilityLibrary, EvidenceClaim, EvidenceLedger,
+    EvidenceRecord, EvidenceSourceKind, EvidenceStatus,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -369,6 +372,52 @@ impl SemanticApplicationSpec {
                     "Semantic evidence ledger claim '{}' must remain quarantined (never Verified by inference).",
                     claim.claim
                 ));
+            }
+        }
+        Ok(())
+    }
+
+    /// Validate visual widget references and supplied properties against the
+    /// canonical UCM library. Functional `capability_hint` remains independent.
+    pub fn validate_widget_bindings(&self, library: &CapabilityLibrary) -> Result<(), String> {
+        self.validate()?;
+        for component in &self.components {
+            let Some(widget_id) = component.widget_capability_id.as_deref() else {
+                continue;
+            };
+            let capability = library.get(widget_id).ok_or_else(|| {
+                format!(
+                    "Semantic component '{}' references missing widget capability '{}'.",
+                    component.id, widget_id
+                )
+            })?;
+            if capability.domain != CapabilityDomain::Ui
+                || capability.kind != CapabilityKind::Component
+            {
+                return Err(format!(
+                    "Semantic component '{}' widget capability '{}' is not a UI component.",
+                    component.id, widget_id
+                ));
+            }
+            let contract = capability.widget_contract()?.ok_or_else(|| {
+                format!(
+                    "Semantic component '{}' widget capability '{}' has no canonical widget contract.",
+                    component.id, widget_id
+                )
+            })?;
+            for (property_name, value) in &component.widget_properties {
+                let property = contract.properties.get(property_name).ok_or_else(|| {
+                    format!(
+                        "Semantic component '{}' supplies undeclared widget property '{}' for '{}'.",
+                        component.id, property_name, widget_id
+                    )
+                })?;
+                property.validate_value(value).map_err(|error| {
+                    format!(
+                        "Semantic component '{}' widget property '{}' violates '{}': {error}",
+                        component.id, property_name, widget_id
+                    )
+                })?;
             }
         }
         Ok(())

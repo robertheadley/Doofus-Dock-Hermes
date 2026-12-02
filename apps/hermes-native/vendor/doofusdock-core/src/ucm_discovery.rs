@@ -1809,6 +1809,21 @@ pub struct ThemeableComponentEntry {
     pub required_for_shell: bool,
 }
 
+/// Read-only theme-facing projection of a canonical widget contract. Declared
+/// tokens and renderer maturity are metadata; this projection does not assert
+/// that a theme applies every token or that a renderer implements them.
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WidgetThemeContractEntry {
+    pub component_id: String,
+    pub ucm_id: String,
+    pub name: String,
+    pub property_names: Vec<String>,
+    pub theme_tokens: Vec<String>,
+    pub renderers: Vec<WidgetRendererCompatibility>,
+    pub maturity: WidgetImplementationMaturity,
+}
+
 /// Maps canonical UCM component IDs to normalized theme component keys without duplicating definitions.
 pub fn ucm_component_key(ucm_id: &str) -> String {
     match ucm_id {
@@ -1859,6 +1874,43 @@ pub fn canonical_themeable_components() -> Result<Vec<ThemeableComponentEntry>, 
         })
         .collect();
     entries.sort_by(|a, b| a.component_id.cmp(&b.component_id));
+    Ok(entries)
+}
+
+/// Project declared widget theme contracts from an existing UCM library.
+/// Entries are deterministic and include only validated canonical widgets.
+pub fn canonical_widget_theme_contracts(
+    library: &CapabilityLibrary,
+) -> Result<Vec<WidgetThemeContractEntry>, DockError> {
+    let mut entries = Vec::new();
+    for spec in library.capabilities.values().filter(|spec| {
+        spec.domain == CapabilityDomain::Ui && spec.kind == CapabilityKind::Component
+    }) {
+        let contract = spec.widget_contract().map_err(|error| {
+            DockError::new(
+                ErrorCode::SchemaError,
+                "Unable to project canonical widget theme contract.",
+                format!("{}: {error}", spec.id),
+            )
+        })?;
+        let Some(contract) = contract else {
+            continue;
+        };
+        entries.push(WidgetThemeContractEntry {
+            component_id: ucm_component_key(&spec.id),
+            ucm_id: spec.id.clone(),
+            name: spec.name.clone(),
+            property_names: contract.properties.keys().cloned().collect(),
+            theme_tokens: contract.theme_tokens,
+            renderers: contract.renderers,
+            maturity: contract.maturity,
+        });
+    }
+    entries.sort_by(|left, right| {
+        left.component_id
+            .cmp(&right.component_id)
+            .then_with(|| left.ucm_id.cmp(&right.ucm_id))
+    });
     Ok(entries)
 }
 
@@ -2032,5 +2084,43 @@ mod tests {
         );
         let urne = project_ucm_to_urne(&lib, None).unwrap();
         assert!(urne.nodes.len() >= 42);
+    }
+
+    #[test]
+    fn widget_theme_contract_projection_is_deterministic_and_reports_only_declared_metadata() {
+        let library = discover_doofusdock_capabilities().unwrap();
+        let entries = canonical_widget_theme_contracts(&library).unwrap();
+        assert_eq!(entries, canonical_widget_theme_contracts(&library).unwrap());
+        assert!(entries.windows(2).all(|pair| {
+            (&pair[0].component_id, &pair[0].ucm_id) < (&pair[1].component_id, &pair[1].ucm_id)
+        }));
+        let button = entries
+            .iter()
+            .find(|entry| entry.ucm_id == "ui.button")
+            .unwrap();
+        let contract = library
+            .get("ui.button")
+            .unwrap()
+            .widget_contract()
+            .unwrap()
+            .unwrap();
+        assert_eq!(button.theme_tokens, contract.theme_tokens);
+        assert_eq!(
+            button.property_names,
+            contract.properties.keys().cloned().collect::<Vec<_>>()
+        );
+        assert_eq!(button.renderers, contract.renderers);
+        assert_eq!(button.maturity, contract.maturity);
+
+        let mut malformed = library;
+        malformed
+            .capabilities
+            .get_mut("ui.button")
+            .unwrap()
+            .contracts
+            .input_schema = Some(serde_json::json!({
+            "x-doofusdock-widget": { "schema_version": 99 }
+        }));
+        assert!(canonical_widget_theme_contracts(&malformed).is_err());
     }
 }

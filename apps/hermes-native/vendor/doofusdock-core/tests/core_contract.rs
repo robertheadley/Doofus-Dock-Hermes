@@ -2733,6 +2733,43 @@ fn renderer_widget_declarations_reference_canonical_ucm_without_copying_contract
 }
 
 #[test]
+fn semantic_application_widget_bindings_validate_against_canonical_ucm() {
+    let hint = ucm::DetectedUiRegionHint {
+        id: "play_btn".into(),
+        region_name: "Transport".into(),
+        label: "Play".into(),
+        widget_kind: "button".into(),
+        bounds_norm: [0.3, 0.4, 0.05, 0.05],
+        unit_hint: ucm::SemanticUnit::None,
+        range_hint: None,
+    };
+    let mut semantic = ucm::infer_semantic_spec_from_hints("test-app", None, &[hint], "");
+    semantic.components[0].widget_capability_id = Some("ui.button".into());
+    let library = discover_doofusdock_capabilities().unwrap();
+    semantic.validate_widget_bindings(&library).unwrap();
+
+    semantic.components[0]
+        .widget_properties
+        .insert("unknown_visual_property".into(), serde_json::json!(1));
+    assert!(semantic.validate_widget_bindings(&library).is_err());
+    semantic.components[0].widget_properties.clear();
+    semantic.components[0]
+        .widget_properties
+        .insert("disabled".into(), serde_json::json!("true"));
+    assert!(semantic.validate_widget_bindings(&library).is_err());
+    semantic.components[0].widget_properties.clear();
+    semantic.components[0].widget_capability_id = Some("missing:widget.control".into());
+    assert!(semantic.validate_widget_bindings(&library).is_err());
+    semantic.components[0].widget_capability_id = Some("render.pattern.brushed_metal".into());
+    assert!(semantic.validate_widget_bindings(&library).is_err());
+    semantic.components[0].widget_capability_id = None;
+    semantic.components[0]
+        .widget_properties
+        .insert("unknown_visual_property".into(), serde_json::json!(1));
+    assert!(semantic.validate_widget_bindings(&library).is_err());
+}
+
+#[test]
 fn versioned_persistence_codec_migrates_only_covered_versions_after_activation() {
     use std::sync::atomic::{AtomicUsize, Ordering};
 

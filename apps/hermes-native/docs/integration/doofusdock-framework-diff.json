@@ -2,158 +2,42 @@
   "schema_version": 1,
   "from_revision": "working-tree",
   "to_revision": "working-tree",
-  "from_manifest_sha256": "a3e9fbd36d2b8c4da041c35d655ec6e7d783e63d7e01080e1df7396bad656880",
+  "from_manifest_sha256": "43b87a202fc536e0ad3c7ea1323d8bba3fd7c366ad8174167f10f96c4c161f9c",
   "to_manifest_sha256": "43b87a202fc536e0ad3c7ea1323d8bba3fd7c366ad8174167f10f96c4c161f9c",
   "added_capabilities": [],
-  "modified_capabilities": [
-    {
-      "capability_id": "ui.audio.oscilloscope",
-      "changed_fields": [
-        "public_interface"
-      ],
-      "breaking": false,
-      "summary": "Updated fields: public_interface"
-    },
-    {
-      "capability_id": "ui.audio.playlist",
-      "changed_fields": [
-        "public_interface"
-      ],
-      "breaking": false,
-      "summary": "Updated fields: public_interface"
-    },
-    {
-      "capability_id": "ui.audio.spectrum",
-      "changed_fields": [
-        "public_interface"
-      ],
-      "breaking": false,
-      "summary": "Updated fields: public_interface"
-    },
-    {
-      "capability_id": "ui.button",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.clock.readout",
-      "changed_fields": [
-        "public_interface"
-      ],
-      "breaking": false,
-      "summary": "Updated fields: public_interface"
-    },
-    {
-      "capability_id": "ui.docking.panel",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.dropdown",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.slider",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.text.marquee",
-      "changed_fields": [
-        "public_interface"
-      ],
-      "breaking": false,
-      "summary": "Updated fields: public_interface"
-    },
-    {
-      "capability_id": "ui.text_input",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.toolbar",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    }
-  ],
+  "modified_capabilities": [],
   "removed_or_deprecated_capabilities": [],
   "public_api_changes": [
-    "42d3e1f feat(uws): export canonical widget catalog",
-    "1b9b2f7 feat(uws): declare plugin widget capabilities",
-    "d2eaf6b feat(ucm): project widget contracts into URNE",
-    "fef5dea feat(ucm): reconcile A2UI widget schemas",
-    "820b0b9 feat(ucm): validate screenshot widget properties"
+    "bea4509 feat(uws): report canonical widget theme contracts",
+    "7a4f5ea feat(uws): validate application widget bindings"
   ],
   "behavioral_changes": [
-    "43d448c docs(ucm): track semantic icon vocabulary and capability coverage requirement",
-    "b82f41a docs(backlog): add Vaadin-inspired widgets and UCM semantic icon vocabulary",
-    "d3eb1a8 test(uws): verify plugin widget projections",
-    "5e62b6f docs(uws): document renderer parity boundaries"
+    "9e0c1ef docs(ucm): reconcile capability ledger status"
   ],
   "bug_fixes": [],
   "performance_improvements": [],
-  "schema_changes": [
-    "A2UI v1.0 catalog changed: ef3cee379fa4 -> 6bbfd48799d8"
-  ],
+  "schema_changes": [],
   "new_migration_requirements": [],
   "new_dependencies": [],
   "affected_consumers": [
     {
       "consumer_id": "doofus-dock-hermes",
       "repository_url": "https://github.com/robertheadley/Doofus-Dock-Hermes",
-      "affected_required": [
-        "ui.docking.panel",
-        "ui.button",
-        "ui.text_input",
-        "ui.toolbar"
-      ],
+      "affected_required": [],
       "affected_optional": [],
-      "breaking_impact": true,
-      "recommended_actions": [
-        "Review breaking capability/contract diffs before bumping rev pin.",
-        "Run isolated consumer compatibility validation against framework revision working-tree."
-      ]
+      "breaking_impact": false,
+      "recommended_actions": []
     },
     {
       "consumer_id": "doofusimage",
       "repository_url": "https://github.com/robertheadley/doofusimage",
-      "affected_required": [
-        "ui.docking.panel",
-        "ui.button",
-        "ui.slider",
-        "ui.toolbar"
-      ],
+      "affected_required": [],
       "affected_optional": [],
-      "breaking_impact": true,
-      "recommended_actions": [
-        "Review breaking capability/contract diffs before bumping rev pin.",
-        "Run isolated consumer compatibility validation against framework revision working-tree."
-      ]
+      "breaking_impact": false,
+      "recommended_actions": []
     }
   ],
-  "recommended_integration_actions": [
-    "Inspect breaking capability diffs and run migration dry-runs.",
-    "Verify downstream persisted stores and lockfiles against schema changes."
-  ],
-  "has_breaking_changes": true,
-  "change_manifest_sha256": "1bd60c8b51bd7b55020c706a8530eaaa5d329c54371dc635beea9dca4ef2eed6"
+  "recommended_integration_actions": [],
+  "has_breaking_changes": false,
+  "change_manifest_sha256": "29085439137c1ad030d51aba510dfd2b9ac8d08ad2fd812749195eed87514f39"
 }
