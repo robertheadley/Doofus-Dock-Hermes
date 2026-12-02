@@ -2,53 +2,20 @@
   "schema_version": 1,
   "from_revision": "working-tree",
   "to_revision": "working-tree",
-  "from_manifest_sha256": "43b87a202fc536e0ad3c7ea1323d8bba3fd7c366ad8174167f10f96c4c161f9c",
+  "from_manifest_sha256": "46de6b0de258a8b61a5c93b2532da0ad76629591db5741d9b2420c9bc3b3d3ba",
   "to_manifest_sha256": "46de6b0de258a8b61a5c93b2532da0ad76629591db5741d9b2420c9bc3b3d3ba",
-  "added_capabilities": [
-    "ui.agent.chat_transcript",
-    "ui.agent.tool_status",
-    "ui.document.code_diff",
-    "ui.document.markdown",
-    "ui.file.tree",
-    "ui.telemetry.card"
-  ],
-  "modified_capabilities": [
-    {
-      "capability_id": "ui.audio.playlist",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    },
-    {
-      "capability_id": "ui.audio.spectrum",
-      "changed_fields": [
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: input_contract"
-    }
-  ],
+  "added_capabilities": [],
+  "modified_capabilities": [],
   "removed_or_deprecated_capabilities": [],
   "public_api_changes": [
-    "b4c2b5b feat(uws): register canonical chat transcript widget",
-    "563abff feat(uws): register canonical file tree widget",
-    "4ba7d68 feat(uws): register canonical tool status widget",
-    "113489e feat(uws): register canonical code diff widget",
-    "eede0eb feat(uws): register canonical markdown widget",
-    "82557fa feat(uws): register canonical telemetry card widget",
-    "65d08bd feat(uws): add registry-driven widget showcase"
+    "69282a6 feat(uws): theme shared widget gallery samples"
   ],
-  "behavioral_changes": [],
-  "bug_fixes": [
-    "d49db91 fix(uws): align spectrum display with widget contract",
-    "03855f5 fix(uws): align playlist protocol with canonical widget"
+  "behavioral_changes": [
+    "6ce8909 docs(uws): clarify per-sample theme coverage"
   ],
+  "bug_fixes": [],
   "performance_improvements": [],
-  "schema_changes": [
-    "A2UI v1.0 catalog changed: 6bbfd48799d8 -> dc31e31d3396"
-  ],
+  "schema_changes": [],
   "new_migration_requirements": [],
   "new_dependencies": [],
   "affected_consumers": [
@@ -58,9 +25,7 @@
       "affected_required": [],
       "affected_optional": [],
       "breaking_impact": false,
-      "recommended_actions": [
-        "Optional new capabilities available; review manifest before adopting."
-      ]
+      "recommended_actions": []
     },
     {
       "consumer_id": "doofusimage",
@@ -68,16 +33,10 @@
       "affected_required": [],
       "affected_optional": [],
       "breaking_impact": false,
-      "recommended_actions": [
-        "Optional new capabilities available; review manifest before adopting."
-      ]
+      "recommended_actions": []
     }
   ],
-  "recommended_integration_actions": [
-    "Inspect breaking capability diffs and run migration dry-runs.",
-    "Review 6 newly exposed framework capabilities in docs/ecosystem/framework-capability-manifest.json.",
-    "Verify downstream persisted stores and lockfiles against schema changes."
-  ],
-  "has_breaking_changes": true,
-  "change_manifest_sha256": "bdb890d19735ef301f0c026b1a1e1489641f71edf629a6350a410cb1a8026a02"
+  "recommended_integration_actions": [],
+  "has_breaking_changes": false,
+  "change_manifest_sha256": "8c469123cfedd410ddc2c7d3a5ec1a2dc18a532261500b3fa09f6e675f74679e"
 }
