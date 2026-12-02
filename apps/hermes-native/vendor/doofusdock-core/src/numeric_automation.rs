@@ -179,17 +179,25 @@ fn evaluate_sampled_modulation(
     if compare_positions(position, first_position)? != std::cmp::Ordering::Greater {
         return Ok(points[0].value);
     }
-    for pair in points.windows(2) {
-        let left = pair[0];
-        let right = pair[1];
-        let left_position = clock_parts(left.clock)?.2;
-        let right_position = clock_parts(right.clock)?.2;
-        if compare_positions(position, right_position)? == std::cmp::Ordering::Less {
-            let amount = interval_amount(position, left_position, right_position)?;
-            return Ok(left.value + (right.value - left.value) * amount);
+    let mut low = 0;
+    let mut high = points.len();
+    while low < high {
+        let middle = low + (high - low) / 2;
+        let middle_position = clock_parts(points[middle].clock)?.2;
+        match compare_positions(position, middle_position)? {
+            std::cmp::Ordering::Less => high = middle,
+            std::cmp::Ordering::Equal | std::cmp::Ordering::Greater => low = middle + 1,
         }
     }
-    Ok(points.last().expect("validated non-empty modulation").value)
+    if low == points.len() {
+        return Ok(points.last().expect("validated non-empty modulation").value);
+    }
+    let left = points[low - 1];
+    let right = points[low];
+    let left_position = clock_parts(left.clock)?.2;
+    let right_position = clock_parts(right.clock)?.2;
+    let amount = interval_amount(position, left_position, right_position)?;
+    Ok(left.value + (right.value - left.value) * amount)
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -1170,50 +1178,55 @@ fn sample_keyframes_realtime(
     {
         return Some(first.normalized_value);
     }
-    for pair in keyframes.windows(2) {
-        let left = pair[0];
-        let right = pair[1];
-        let right_clock = realtime_clock_coordinate(right.clock)?;
-        if compare_positions(clock.position, right_clock.position).ok()? == std::cmp::Ordering::Less
-        {
-            let left_clock = realtime_clock_coordinate(left.clock)?;
-            let amount =
-                interval_amount(clock.position, left_clock.position, right_clock.position).ok()?;
-            return Some(match left.interpolation_to_next {
-                AutomationInterpolation::Hold => left.normalized_value,
-                AutomationInterpolation::Linear => {
-                    left.normalized_value
-                        + (right.normalized_value - left.normalized_value) * amount
-                }
-                AutomationInterpolation::SmoothStep => {
-                    let eased = crate::sample_smoothstep(amount);
-                    left.normalized_value + (right.normalized_value - left.normalized_value) * eased
-                }
-                AutomationInterpolation::CubicBezier { .. } => {
-                    let (x1, y1, x2, y2) = left
-                        .interpolation_to_next
-                        .cubic_bezier_controls()
-                        .expect("validated Bezier segment exposes controls");
-                    let eased = crate::sample_cubic_bezier(amount, x1, y1, x2, y2);
-                    left.normalized_value + (right.normalized_value - left.normalized_value) * eased
-                }
-                AutomationInterpolation::CubicHermite { .. } => {
-                    let (tangent_start, tangent_end) = left
-                        .interpolation_to_next
-                        .cubic_hermite_tangents()
-                        .expect("validated Hermite segment exposes tangents");
-                    crate::sample_cubic_hermite(
-                        left.normalized_value,
-                        right.normalized_value,
-                        tangent_start,
-                        tangent_end,
-                        amount,
-                    )
-                }
-            });
+    let mut low = 0;
+    let mut high = keyframes.len();
+    while low < high {
+        let middle = low + (high - low) / 2;
+        let middle_clock = realtime_clock_coordinate(keyframes[middle].clock)?;
+        match compare_positions(clock.position, middle_clock.position).ok()? {
+            std::cmp::Ordering::Less => high = middle,
+            std::cmp::Ordering::Equal | std::cmp::Ordering::Greater => low = middle + 1,
         }
     }
-    Some(keyframes.last()?.normalized_value)
+    if low == keyframes.len() {
+        return Some(keyframes.last()?.normalized_value);
+    }
+    let right = keyframes[low];
+    let right_clock = realtime_clock_coordinate(right.clock)?;
+    let left = keyframes[low - 1];
+    let left_clock = realtime_clock_coordinate(left.clock)?;
+    let amount = interval_amount(clock.position, left_clock.position, right_clock.position).ok()?;
+    Some(match left.interpolation_to_next {
+        AutomationInterpolation::Hold => left.normalized_value,
+        AutomationInterpolation::Linear => {
+            left.normalized_value + (right.normalized_value - left.normalized_value) * amount
+        }
+        AutomationInterpolation::SmoothStep => {
+            let eased = crate::sample_smoothstep(amount);
+            left.normalized_value + (right.normalized_value - left.normalized_value) * eased
+        }
+        AutomationInterpolation::CubicBezier { .. } => {
+            let (x1, y1, x2, y2) = left
+                .interpolation_to_next
+                .cubic_bezier_controls()
+                .expect("validated Bezier segment exposes controls");
+            let eased = crate::sample_cubic_bezier(amount, x1, y1, x2, y2);
+            left.normalized_value + (right.normalized_value - left.normalized_value) * eased
+        }
+        AutomationInterpolation::CubicHermite { .. } => {
+            let (tangent_start, tangent_end) = left
+                .interpolation_to_next
+                .cubic_hermite_tangents()
+                .expect("validated Hermite segment exposes tangents");
+            crate::sample_cubic_hermite(
+                left.normalized_value,
+                right.normalized_value,
+                tangent_start,
+                tangent_end,
+                amount,
+            )
+        }
+    })
 }
 
 fn sample_overlay_realtime(
@@ -1244,36 +1257,49 @@ fn sample_overlay_realtime(
             })
         }
         NumericModulationSource::Sampled { points } => {
-            let first = *points.first()?;
-            let first_clock = realtime_clock_coordinate(first.clock)?;
-            if coordinate.domain != first_clock.domain || coordinate.rate != first_clock.rate {
-                return None;
-            }
-            if compare_positions(coordinate.position, first_clock.position).ok()?
-                != std::cmp::Ordering::Greater
-            {
-                return Some(first.value);
-            }
-            for pair in points.windows(2) {
-                let left = pair[0];
-                let right = pair[1];
-                let right_clock = realtime_clock_coordinate(right.clock)?;
-                if compare_positions(coordinate.position, right_clock.position).ok()?
-                    == std::cmp::Ordering::Less
-                {
-                    let left_clock = realtime_clock_coordinate(left.clock)?;
-                    let amount = interval_amount(
-                        coordinate.position,
-                        left_clock.position,
-                        right_clock.position,
-                    )
-                    .ok()?;
-                    return Some(left.value + (right.value - left.value) * amount);
-                }
-            }
-            Some(points.last()?.value)
+            sample_modulation_points_realtime(points, coordinate)
         }
     }
+}
+
+fn sample_modulation_points_realtime(
+    points: &[NumericModulationPoint],
+    coordinate: RealtimeClockCoordinate,
+) -> Option<f64> {
+    let first = *points.first()?;
+    let first_clock = realtime_clock_coordinate(first.clock)?;
+    if coordinate.domain != first_clock.domain || coordinate.rate != first_clock.rate {
+        return None;
+    }
+    if compare_positions(coordinate.position, first_clock.position).ok()?
+        != std::cmp::Ordering::Greater
+    {
+        return Some(first.value);
+    }
+    let mut low = 0;
+    let mut high = points.len();
+    while low < high {
+        let middle = low + (high - low) / 2;
+        let middle_clock = realtime_clock_coordinate(points[middle].clock)?;
+        match compare_positions(coordinate.position, middle_clock.position).ok()? {
+            std::cmp::Ordering::Less => high = middle,
+            std::cmp::Ordering::Equal | std::cmp::Ordering::Greater => low = middle + 1,
+        }
+    }
+    if low == points.len() {
+        return Some(points.last()?.value);
+    }
+    let left = points[low - 1];
+    let right = points[low];
+    let left_clock = realtime_clock_coordinate(left.clock)?;
+    let right_clock = realtime_clock_coordinate(right.clock)?;
+    let amount = interval_amount(
+        coordinate.position,
+        left_clock.position,
+        right_clock.position,
+    )
+    .ok()?;
+    Some(left.value + (right.value - left.value) * amount)
 }
 
 fn map_numeric_value_realtime(mapping: NumericValueMappingSpec, normalized: f64) -> Option<f64> {
@@ -2121,6 +2147,624 @@ mod tests {
         assert_eq!(editor.lane(), &before);
         assert_eq!(editor.undo_depth(), 0);
         assert_eq!(editor.history_bytes(), 0);
+    }
+
+    #[test]
+    fn realtime_keyframe_search_matches_reference_across_clocks_and_boundaries() {
+        let clock_sets = [
+            vec![
+                StreamClock::Samples {
+                    index: 10,
+                    rate_hz: 10.0,
+                },
+                StreamClock::Samples {
+                    index: 20,
+                    rate_hz: 10.0,
+                },
+                StreamClock::Samples {
+                    index: 30,
+                    rate_hz: 10.0,
+                },
+                StreamClock::Samples {
+                    index: 40,
+                    rate_hz: 10.0,
+                },
+            ],
+            vec![
+                StreamClock::Frames {
+                    index: 10,
+                    rate_hz: 60.0,
+                },
+                StreamClock::Frames {
+                    index: 20,
+                    rate_hz: 60.0,
+                },
+                StreamClock::Frames {
+                    index: 30,
+                    rate_hz: 60.0,
+                },
+                StreamClock::Frames {
+                    index: 40,
+                    rate_hz: 60.0,
+                },
+            ],
+            vec![
+                StreamClock::Beats {
+                    beat: 1.0,
+                    beats_per_minute: 120.0,
+                },
+                StreamClock::Beats {
+                    beat: 2.0,
+                    beats_per_minute: 120.0,
+                },
+                StreamClock::Beats {
+                    beat: 3.0,
+                    beats_per_minute: 120.0,
+                },
+                StreamClock::Beats {
+                    beat: 4.0,
+                    beats_per_minute: 120.0,
+                },
+            ],
+            vec![
+                StreamClock::SimulationTicks {
+                    index: 10,
+                    rate_hz: 120.0,
+                },
+                StreamClock::SimulationTicks {
+                    index: 20,
+                    rate_hz: 120.0,
+                },
+                StreamClock::SimulationTicks {
+                    index: 30,
+                    rate_hz: 120.0,
+                },
+                StreamClock::SimulationTicks {
+                    index: 40,
+                    rate_hz: 120.0,
+                },
+            ],
+        ];
+        let query_sets = [
+            vec![
+                StreamClock::Samples {
+                    index: 9,
+                    rate_hz: 10.0,
+                },
+                StreamClock::Samples {
+                    index: 10,
+                    rate_hz: 10.0,
+                },
+                StreamClock::Samples {
+                    index: 15,
+                    rate_hz: 10.0,
+                },
+                StreamClock::Samples {
+                    index: 20,
+                    rate_hz: 10.0,
+                },
+                StreamClock::Samples {
+                    index: 39,
+                    rate_hz: 10.0,
+                },
+                StreamClock::Samples {
+                    index: 40,
+                    rate_hz: 10.0,
+                },
+                StreamClock::Samples {
+                    index: 41,
+                    rate_hz: 10.0,
+                },
+            ],
+            vec![
+                StreamClock::Frames {
+                    index: 9,
+                    rate_hz: 60.0,
+                },
+                StreamClock::Frames {
+                    index: 10,
+                    rate_hz: 60.0,
+                },
+                StreamClock::Frames {
+                    index: 15,
+                    rate_hz: 60.0,
+                },
+                StreamClock::Frames {
+                    index: 20,
+                    rate_hz: 60.0,
+                },
+                StreamClock::Frames {
+                    index: 39,
+                    rate_hz: 60.0,
+                },
+                StreamClock::Frames {
+                    index: 40,
+                    rate_hz: 60.0,
+                },
+                StreamClock::Frames {
+                    index: 41,
+                    rate_hz: 60.0,
+                },
+            ],
+            vec![
+                StreamClock::Beats {
+                    beat: 0.9,
+                    beats_per_minute: 120.0,
+                },
+                StreamClock::Beats {
+                    beat: 1.0,
+                    beats_per_minute: 120.0,
+                },
+                StreamClock::Beats {
+                    beat: 1.5,
+                    beats_per_minute: 120.0,
+                },
+                StreamClock::Beats {
+                    beat: 2.0,
+                    beats_per_minute: 120.0,
+                },
+                StreamClock::Beats {
+                    beat: 3.9,
+                    beats_per_minute: 120.0,
+                },
+                StreamClock::Beats {
+                    beat: 4.0,
+                    beats_per_minute: 120.0,
+                },
+                StreamClock::Beats {
+                    beat: 4.1,
+                    beats_per_minute: 120.0,
+                },
+            ],
+            vec![
+                StreamClock::SimulationTicks {
+                    index: 9,
+                    rate_hz: 120.0,
+                },
+                StreamClock::SimulationTicks {
+                    index: 10,
+                    rate_hz: 120.0,
+                },
+                StreamClock::SimulationTicks {
+                    index: 15,
+                    rate_hz: 120.0,
+                },
+                StreamClock::SimulationTicks {
+                    index: 20,
+                    rate_hz: 120.0,
+                },
+                StreamClock::SimulationTicks {
+                    index: 39,
+                    rate_hz: 120.0,
+                },
+                StreamClock::SimulationTicks {
+                    index: 40,
+                    rate_hz: 120.0,
+                },
+                StreamClock::SimulationTicks {
+                    index: 41,
+                    rate_hz: 120.0,
+                },
+            ],
+        ];
+
+        for (keyframe_clocks, queries) in clock_sets.iter().zip(query_sets.iter()) {
+            let keyframes: Vec<_> = keyframe_clocks
+                .iter()
+                .enumerate()
+                .map(|(index, &clock)| NumericAutomationKeyframe {
+                    clock,
+                    normalized_value: index as f64 / 3.0,
+                    interpolation_to_next: AutomationInterpolation::Linear,
+                })
+                .collect();
+            let lane = NumericAutomationLane::new("search", keyframes.clone()).unwrap();
+            for &query in queries {
+                let coordinate = realtime_clock_coordinate(query).unwrap();
+                let prepared = sample_keyframes_realtime(&keyframes, coordinate).unwrap();
+                let reference = lane.evaluate_normalized(query).unwrap();
+                assert!((prepared - reference).abs() <= f64::EPSILON);
+            }
+        }
+
+        let sample_keyframes: Vec<_> = clock_sets[0]
+            .iter()
+            .map(|&clock| NumericAutomationKeyframe {
+                clock,
+                normalized_value: 0.5,
+                interpolation_to_next: AutomationInterpolation::Linear,
+            })
+            .collect();
+        let wrong_domain = realtime_clock_coordinate(StreamClock::Frames {
+            index: 20,
+            rate_hz: 60.0,
+        })
+        .unwrap();
+        let wrong_rate = realtime_clock_coordinate(StreamClock::Samples {
+            index: 20,
+            rate_hz: 20.0,
+        })
+        .unwrap();
+        assert_eq!(
+            sample_keyframes_realtime(&sample_keyframes, wrong_domain),
+            None
+        );
+        assert_eq!(
+            sample_keyframes_realtime(&sample_keyframes, wrong_rate),
+            None
+        );
+    }
+
+    #[test]
+    fn realtime_keyframe_search_handles_the_maximum_lane_and_exact_last_keyframe() {
+        let keyframes: Vec<_> = (0..MAX_NUMERIC_AUTOMATION_KEYFRAMES)
+            .map(|index| NumericAutomationKeyframe {
+                clock: StreamClock::Frames {
+                    index: index as u64,
+                    rate_hz: 60.0,
+                },
+                normalized_value: index as f64 / (MAX_NUMERIC_AUTOMATION_KEYFRAMES - 1) as f64,
+                interpolation_to_next: AutomationInterpolation::Linear,
+            })
+            .collect();
+        let lane = NumericAutomationLane::new("maximum", keyframes.clone()).unwrap();
+        for index in [
+            0,
+            1,
+            32_768,
+            (MAX_NUMERIC_AUTOMATION_KEYFRAMES - 1) as u64,
+            65_536,
+        ] {
+            let query = StreamClock::Frames {
+                index,
+                rate_hz: 60.0,
+            };
+            let prepared =
+                sample_keyframes_realtime(&keyframes, realtime_clock_coordinate(query).unwrap())
+                    .unwrap();
+            assert_eq!(prepared, lane.evaluate_normalized(query).unwrap());
+        }
+    }
+
+    #[test]
+    fn sampled_modulation_search_matches_linear_reference_across_clocks_and_boundaries() {
+        fn linear_reference(points: &[NumericModulationPoint], clock: StreamClock) -> Option<f64> {
+            let (domain, rate, position) = clock_parts(clock).ok()?;
+            let (source_domain, source_rate, first_position) =
+                clock_parts(points.first()?.clock).ok()?;
+            if domain != source_domain || rate != source_rate {
+                return None;
+            }
+            if compare_positions(position, first_position).ok()? != std::cmp::Ordering::Greater {
+                return Some(points[0].value);
+            }
+            for pair in points.windows(2) {
+                let left = pair[0];
+                let right = pair[1];
+                let left_position = clock_parts(left.clock).ok()?.2;
+                let right_position = clock_parts(right.clock).ok()?.2;
+                if compare_positions(position, right_position).ok()? == std::cmp::Ordering::Less {
+                    let amount = interval_amount(position, left_position, right_position).ok()?;
+                    return Some(left.value + (right.value - left.value) * amount);
+                }
+            }
+            Some(points.last()?.value)
+        }
+
+        let clock_sets = [
+            vec![
+                StreamClock::Samples {
+                    index: 10,
+                    rate_hz: 10.0,
+                },
+                StreamClock::Samples {
+                    index: 20,
+                    rate_hz: 10.0,
+                },
+                StreamClock::Samples {
+                    index: 30,
+                    rate_hz: 10.0,
+                },
+                StreamClock::Samples {
+                    index: 40,
+                    rate_hz: 10.0,
+                },
+            ],
+            vec![
+                StreamClock::Frames {
+                    index: 10,
+                    rate_hz: 60.0,
+                },
+                StreamClock::Frames {
+                    index: 20,
+                    rate_hz: 60.0,
+                },
+                StreamClock::Frames {
+                    index: 30,
+                    rate_hz: 60.0,
+                },
+                StreamClock::Frames {
+                    index: 40,
+                    rate_hz: 60.0,
+                },
+            ],
+            vec![
+                StreamClock::Beats {
+                    beat: 1.0,
+                    beats_per_minute: 120.0,
+                },
+                StreamClock::Beats {
+                    beat: 2.0,
+                    beats_per_minute: 120.0,
+                },
+                StreamClock::Beats {
+                    beat: 3.0,
+                    beats_per_minute: 120.0,
+                },
+                StreamClock::Beats {
+                    beat: 4.0,
+                    beats_per_minute: 120.0,
+                },
+            ],
+            vec![
+                StreamClock::SimulationTicks {
+                    index: 10,
+                    rate_hz: 120.0,
+                },
+                StreamClock::SimulationTicks {
+                    index: 20,
+                    rate_hz: 120.0,
+                },
+                StreamClock::SimulationTicks {
+                    index: 30,
+                    rate_hz: 120.0,
+                },
+                StreamClock::SimulationTicks {
+                    index: 40,
+                    rate_hz: 120.0,
+                },
+            ],
+        ];
+        let query_sets = [
+            vec![
+                StreamClock::Samples {
+                    index: 9,
+                    rate_hz: 10.0,
+                },
+                StreamClock::Samples {
+                    index: 10,
+                    rate_hz: 10.0,
+                },
+                StreamClock::Samples {
+                    index: 15,
+                    rate_hz: 10.0,
+                },
+                StreamClock::Samples {
+                    index: 20,
+                    rate_hz: 10.0,
+                },
+                StreamClock::Samples {
+                    index: 39,
+                    rate_hz: 10.0,
+                },
+                StreamClock::Samples {
+                    index: 40,
+                    rate_hz: 10.0,
+                },
+                StreamClock::Samples {
+                    index: 41,
+                    rate_hz: 10.0,
+                },
+            ],
+            vec![
+                StreamClock::Frames {
+                    index: 9,
+                    rate_hz: 60.0,
+                },
+                StreamClock::Frames {
+                    index: 10,
+                    rate_hz: 60.0,
+                },
+                StreamClock::Frames {
+                    index: 15,
+                    rate_hz: 60.0,
+                },
+                StreamClock::Frames {
+                    index: 20,
+                    rate_hz: 60.0,
+                },
+                StreamClock::Frames {
+                    index: 39,
+                    rate_hz: 60.0,
+                },
+                StreamClock::Frames {
+                    index: 40,
+                    rate_hz: 60.0,
+                },
+                StreamClock::Frames {
+                    index: 41,
+                    rate_hz: 60.0,
+                },
+            ],
+            vec![
+                StreamClock::Beats {
+                    beat: 0.9,
+                    beats_per_minute: 120.0,
+                },
+                StreamClock::Beats {
+                    beat: 1.0,
+                    beats_per_minute: 120.0,
+                },
+                StreamClock::Beats {
+                    beat: 1.5,
+                    beats_per_minute: 120.0,
+                },
+                StreamClock::Beats {
+                    beat: 2.0,
+                    beats_per_minute: 120.0,
+                },
+                StreamClock::Beats {
+                    beat: 3.9,
+                    beats_per_minute: 120.0,
+                },
+                StreamClock::Beats {
+                    beat: 4.0,
+                    beats_per_minute: 120.0,
+                },
+                StreamClock::Beats {
+                    beat: 4.1,
+                    beats_per_minute: 120.0,
+                },
+            ],
+            vec![
+                StreamClock::SimulationTicks {
+                    index: 9,
+                    rate_hz: 120.0,
+                },
+                StreamClock::SimulationTicks {
+                    index: 10,
+                    rate_hz: 120.0,
+                },
+                StreamClock::SimulationTicks {
+                    index: 15,
+                    rate_hz: 120.0,
+                },
+                StreamClock::SimulationTicks {
+                    index: 20,
+                    rate_hz: 120.0,
+                },
+                StreamClock::SimulationTicks {
+                    index: 39,
+                    rate_hz: 120.0,
+                },
+                StreamClock::SimulationTicks {
+                    index: 40,
+                    rate_hz: 120.0,
+                },
+                StreamClock::SimulationTicks {
+                    index: 41,
+                    rate_hz: 120.0,
+                },
+            ],
+        ];
+
+        for (point_clocks, queries) in clock_sets.iter().zip(query_sets.iter()) {
+            let points: Vec<_> = point_clocks
+                .iter()
+                .enumerate()
+                .map(|(index, &clock)| NumericModulationPoint {
+                    clock,
+                    value: -0.75 + index as f64 * 0.5,
+                })
+                .collect();
+            for &query in queries {
+                let coordinate = realtime_clock_coordinate(query).unwrap();
+                let actual = sample_modulation_points_realtime(&points, coordinate).unwrap();
+                let expected = linear_reference(&points, query).unwrap();
+                assert!((actual - expected).abs() <= f64::EPSILON);
+                let overlay = NumericModulationOverlay {
+                    source_id: "sampled-reference".into(),
+                    control_id: "brightness".into(),
+                    source: NumericModulationSource::Sampled {
+                        points: points.clone(),
+                    },
+                    depth: 1.0,
+                };
+                assert_eq!(overlay.evaluate_offset(query).unwrap(), expected);
+            }
+        }
+
+        let singleton = [NumericModulationPoint {
+            clock: StreamClock::Frames {
+                index: 7,
+                rate_hz: 60.0,
+            },
+            value: -0.25,
+        }];
+        for index in [0, 7, 8] {
+            assert_eq!(
+                sample_modulation_points_realtime(
+                    &singleton,
+                    realtime_clock_coordinate(StreamClock::Frames {
+                        index,
+                        rate_hz: 60.0
+                    })
+                    .unwrap(),
+                ),
+                Some(-0.25)
+            );
+        }
+
+        let sample_points: Vec<_> = clock_sets[0]
+            .iter()
+            .enumerate()
+            .map(|(index, &clock)| NumericModulationPoint {
+                clock,
+                value: index as f64 * 0.25,
+            })
+            .collect();
+        assert_eq!(
+            sample_modulation_points_realtime(
+                &sample_points,
+                realtime_clock_coordinate(StreamClock::Frames {
+                    index: 20,
+                    rate_hz: 60.0
+                })
+                .unwrap(),
+            ),
+            None
+        );
+        assert_eq!(
+            sample_modulation_points_realtime(
+                &sample_points,
+                realtime_clock_coordinate(StreamClock::Samples {
+                    index: 20,
+                    rate_hz: 20.0
+                })
+                .unwrap(),
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn sampled_modulation_search_handles_maximum_point_count() {
+        let points: Vec<_> = (0..MAX_NUMERIC_AUTOMATION_KEYFRAMES)
+            .map(|index| NumericModulationPoint {
+                clock: StreamClock::Frames {
+                    index: index as u64,
+                    rate_hz: 60.0,
+                },
+                value: -1.0 + 2.0 * index as f64 / (MAX_NUMERIC_AUTOMATION_KEYFRAMES - 1) as f64,
+            })
+            .collect();
+        let overlay = NumericModulationOverlay {
+            source_id: "max-sampled".into(),
+            control_id: "brightness".into(),
+            source: NumericModulationSource::Sampled {
+                points: points.clone(),
+            },
+            depth: 0.5,
+        };
+        overlay.validate().unwrap();
+        for index in [0, 1, 32_768, 65_535, 65_536] {
+            let query = StreamClock::Frames {
+                index,
+                rate_hz: 60.0,
+            };
+            let expected = points
+                .get(index as usize)
+                .or_else(|| points.last())
+                .unwrap()
+                .value;
+            assert_eq!(
+                sample_modulation_points_realtime(
+                    &points,
+                    realtime_clock_coordinate(query).unwrap(),
+                ),
+                Some(expected)
+            );
+        }
     }
 
     #[test]

@@ -7,14 +7,16 @@
   "added_capabilities": [],
   "modified_capabilities": [],
   "removed_or_deprecated_capabilities": [],
-  "public_api_changes": [
-    "b01b0c1 feat(core): convert FloatSeries time units"
-  ],
+  "public_api_changes": [],
   "behavioral_changes": [
-    "c5608b2 docs(backlog): record FloatSeries conversion checkpoint"
+    "4d831ac docs(backlog): log modulation search publication",
+    "75d5058 docs(backlog): log keyframe search publication"
   ],
   "bug_fixes": [],
-  "performance_improvements": [],
+  "performance_improvements": [
+    "142bb3f perf(core): binary search sampled modulation",
+    "8d17358 perf(core): binary search automation keyframes"
+  ],
   "schema_changes": [],
   "new_migration_requirements": [],
   "new_dependencies": [],
