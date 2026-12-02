@@ -245,13 +245,13 @@ fn extension_component_seeds() -> Vec<A2uiComponentSeed> {
     ]
 }
 
-/// Export the authoritative A2UI v1.0 catalog by merging UCM docking/UI discovery,
-/// functional capabilities, and `canonical_themeable_components()` metadata.
-pub fn export_doofusdock_a2ui_catalog() -> Result<A2uiCatalog, DockError> {
+/// Discover the authoritative UCM capability library used by the DoofusDock A2UI catalog.
+///
+/// Dock/UI capabilities take precedence when an identifier appears in both source
+/// libraries, matching the catalog export's historical merge order.
+pub fn discover_doofusdock_a2ui_capability_library() -> Result<CapabilityLibrary, DockError> {
     let dock_lib = discover_doofusdock_capabilities()?;
     let func_lib = default_functional_capability_library();
-    let _themeable = canonical_themeable_components()?;
-
     let mut merged = CapabilityLibrary::new();
     for spec in dock_lib
         .capabilities
@@ -264,6 +264,15 @@ pub fn export_doofusdock_a2ui_catalog() -> Result<A2uiCatalog, DockError> {
                 .map_err(|msg| DockError::new(ErrorCode::SchemaError, msg, spec.id.clone()))?;
         }
     }
+
+    Ok(merged)
+}
+
+/// Export the authoritative A2UI v1.0 catalog by merging UCM docking/UI discovery,
+/// functional capabilities, and `canonical_themeable_components()` metadata.
+pub fn export_doofusdock_a2ui_catalog() -> Result<A2uiCatalog, DockError> {
+    let merged = discover_doofusdock_a2ui_capability_library()?;
+    let _themeable = canonical_themeable_components()?;
 
     export_a2ui_catalog(&merged, &extension_component_seeds()).map_err(|msg| {
         DockError::new(

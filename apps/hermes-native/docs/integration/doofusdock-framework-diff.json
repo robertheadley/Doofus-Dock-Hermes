@@ -2,8 +2,8 @@
   "schema_version": 1,
   "from_revision": "working-tree",
   "to_revision": "working-tree",
-  "from_manifest_sha256": "754bf2c45696af7e31575bde1d3f3adfbd7dd7f47d9e7a9f52a2e2d76702b376",
-  "to_manifest_sha256": "51305a5d79e40bb9dd4f4fd3f51b383e0cc611cd2b11cee561c14314338cfe7a",
+  "from_manifest_sha256": "51305a5d79e40bb9dd4f4fd3f51b383e0cc611cd2b11cee561c14314338cfe7a",
+  "to_manifest_sha256": "d0f080573bc9396da529dc72cbacb28830fbc0a947700b318e3a65f6363617b1",
   "added_capabilities": [],
   "modified_capabilities": [
     {
@@ -23,66 +23,34 @@
       ],
       "breaking": true,
       "summary": "Updated fields: public_interface, input_contract"
-    },
-    {
-      "capability_id": "ui.radio",
-      "changed_fields": [
-        "public_interface",
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: public_interface, input_contract"
-    },
-    {
-      "capability_id": "ui.scroll_bar",
-      "changed_fields": [
-        "public_interface",
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: public_interface, input_contract"
-    },
-    {
-      "capability_id": "ui.statusbar",
-      "changed_fields": [
-        "public_interface",
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: public_interface, input_contract"
-    },
-    {
-      "capability_id": "ui.toolbar",
-      "changed_fields": [
-        "public_interface",
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: public_interface, input_contract"
     }
   ],
   "removed_or_deprecated_capabilities": [],
   "public_api_changes": [],
   "behavioral_changes": [
-    "c3e2067 Record UCM renderer parity publication",
-    "aed242e Align UCM renderer metadata with A2UI support",
-    "b5159c6 Record radio renderer contract publication",
-    "b2d90f9 Correct radio renderer metadata and contract",
-    "f3cb637 Record host command projection publication",
-    "45ddf96 Expose command presentations in application host",
-    "f091dfa Record shortcut resolver publication",
-    "fddf674 Resolve scoped application command shortcuts",
-    "0d1477f Record command presentation publication",
-    "d05b4be Add command presentation sidecar",
-    "3ed360b Record realtime Frame publication",
-    "96321a4 Support realtime FloatSeries frame signals",
-    "069b8ed Record realtime Int stream publication",
-    "c9e6c3c Add realtime sampled integer streams"
+    "54ce0bf Record generic action linkage publication",
+    "80fbf94 Bind generic actions to command targets",
+    "2b75228 Record permission and state guard publication",
+    "c84a406 Harden semantic permissions and numeric state validation",
+    "b9b418e Record semantic numeric validation publication",
+    "4f1bf11 Validate semantic numeric bounds and defaults",
+    "af9ba38 Record A2UI command linkage publication",
+    "6ecb886 Link promoted A2UI commands to UCM targets",
+    "d8c96db Record A2UI validation publication",
+    "e1d3075 Validate A2UI action targets against merged UCM",
+    "3bb258e Record semantic target publication",
+    "9d7d6e0 Validate semantic action capability targets",
+    "589e418 Record shortcut adapter publication",
+    "3d934ee Resolve command shortcuts from egui events",
+    "7e7d72c Record MenuBar publication",
+    "b8077a8 Render semantic A2UI menu bar",
+    "db95ec1 Record themed meter helper publication",
+    "a494e02 Add reusable themed level meter"
   ],
   "bug_fixes": [],
   "performance_improvements": [],
   "schema_changes": [
-    "A2UI v1.0 catalog changed: 14ad9e3b87a3 -> d52d6c3089b6"
+    "A2UI v1.0 catalog changed: d52d6c3089b6 -> 28646f188696"
   ],
   "new_migration_requirements": [],
   "new_dependencies": [],
@@ -91,10 +59,7 @@
       "consumer_id": "doofus-dock-hermes",
       "repository_url": "https://github.com/robertheadley/Doofus-Dock-Hermes",
       "affected_required": [
-        "ui.scroll_bar",
-        "ui.menu_bar",
-        "ui.statusbar",
-        "ui.toolbar"
+        "ui.menu_bar"
       ],
       "affected_optional": [],
       "breaking_impact": true,
@@ -106,17 +71,10 @@
     {
       "consumer_id": "doofusimage",
       "repository_url": "https://github.com/robertheadley/doofusimage",
-      "affected_required": [
-        "ui.scroll_bar",
-        "ui.toolbar",
-        "ui.statusbar"
-      ],
+      "affected_required": [],
       "affected_optional": [],
-      "breaking_impact": true,
-      "recommended_actions": [
-        "Review breaking capability/contract diffs before bumping rev pin.",
-        "Run isolated consumer compatibility validation against framework revision working-tree."
-      ]
+      "breaking_impact": false,
+      "recommended_actions": []
     }
   ],
   "recommended_integration_actions": [
@@ -124,5 +82,5 @@
     "Verify downstream persisted stores and lockfiles against schema changes."
   ],
   "has_breaking_changes": true,
-  "change_manifest_sha256": "69f5e38098cb34ea1bb96fd75d60c5acc408a53c07ae9504cf48245e8db91f01"
+  "change_manifest_sha256": "22b53cca314565e6a9f6cac289e3cb1b2545afc821ac32fa2d6d4a12d2c9cf67"
 }

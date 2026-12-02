@@ -496,8 +496,18 @@ impl ApplicationIr {
                     f.id, f.value_type
                 ));
             }
+            // Float and FloatSeries type matching also guarantees finite values,
+            // before the numeric default is compared with the declared bounds.
+            if f.min_value.is_some_and(|min| !min.is_finite())
+                || f.max_value.is_some_and(|max| !max.is_finite())
+            {
+                return Err(format!(
+                    "State field '{}' has a non-finite numeric bound.",
+                    f.id
+                ));
+            }
             if let (Some(min), Some(max)) = (f.min_value, f.max_value)
-                && (!min.is_finite() || !max.is_finite() || min > max)
+                && min > max
             {
                 return Err(format!("State field '{}' has invalid [min, max].", f.id));
             }
@@ -1092,6 +1102,48 @@ mod tests {
                 .validate()
                 .unwrap_err()
                 .contains("GrantedByDefault")
+        );
+    }
+
+    #[test]
+    fn application_ir_rejects_non_finite_state_bounds_and_numeric_defaults() {
+        let invalid_numbers = [f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+        for invalid_number in invalid_numbers {
+            for (min_value, max_value) in
+                [(Some(invalid_number), None), (None, Some(invalid_number))]
+            {
+                let mut app = minimal_app();
+                app.state_fields[0].min_value = min_value;
+                app.state_fields[0].max_value = max_value;
+                let error = app
+                    .validate()
+                    .expect_err("non-finite one-sided state bound must reject");
+                assert!(
+                    error.contains("non-finite numeric bound"),
+                    "unexpected error: {error}"
+                );
+            }
+
+            let mut app = minimal_app();
+            app.state_fields[0].default_value = StateValue::Float(invalid_number);
+            let error = app
+                .validate()
+                .expect_err("non-finite numeric state default must reject");
+            assert!(
+                error.contains("default does not match Float"),
+                "unexpected error: {error}"
+            );
+        }
+
+        let mut inverted = minimal_app();
+        inverted.state_fields[0].min_value = Some(5.0);
+        inverted.state_fields[0].max_value = Some(4.0);
+        let error = inverted
+            .validate()
+            .expect_err("inverted state bounds must reject");
+        assert!(
+            error.contains("invalid [min, max]"),
+            "unexpected error: {error}"
         );
     }
 

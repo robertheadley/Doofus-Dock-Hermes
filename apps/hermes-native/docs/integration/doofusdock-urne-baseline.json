@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "framework_revision": "c3e2067ea16be26eb35b513f84a40324fc6fa883",
-  "projection_sha256": "636f1188c98f4ad980d4c89670b9164638a066dbdb6a48ecd5d56ff913c2379e",
+  "framework_revision": "54ce0bf993ae48029ffb95c093df69be1e6e293a",
+  "projection_sha256": "e4f3401298b7623dfe0ddc0811a01780760fd375f4c343e32c312315432e1364",
   "projection": {
     "version": 2,
     "nodes": [
@@ -4461,6 +4461,7 @@
             {
               "toolkit": "egui",
               "provider": "doofusdock-render-egui",
+              "symbol": "a2ui_renderer::render_menu_bar",
               "deterministic": true
             }
           ],
@@ -4470,6 +4471,15 @@
               "capability_id": "ui.menu_bar",
               "version": "0.2.0",
               "properties": {
+                "accessible_name": {
+                  "name": "accessible_name",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
                 "enabled": {
                   "name": "enabled",
                   "value_type": "boolean",
@@ -4520,10 +4530,10 @@
               "renderers": [
                 {
                   "backend": "egui",
-                  "entry_point": "doofusdock-render-egui",
+                  "entry_point": "a2ui_renderer::render_menu_bar",
                   "maturity": "partial",
                   "limitations": [
-                    "A2UI currently dispatches MenuBar to generic vertical-column layout; menu items, mnemonics, and command invocation are not implemented."
+                    "A2UI renders a themed horizontal MenuBar rail and preserves child interactions; nested submenus, mnemonic handling, and menu keyboard navigation are not implemented."
                   ]
                 }
               ],
@@ -4531,7 +4541,7 @@
               "migrations": []
             }
           },
-          "content_sha256": "0d838d003e7a801d29ffe450b16e6a0528010f64e43a16029be4d9cf93651fe7"
+          "content_sha256": "e0e983af9064db25df427902659519547424529346cb37ead7c9b2f89db5dd6e"
         }
       },
       {
@@ -4557,6 +4567,7 @@
             {
               "toolkit": "egui",
               "provider": "doofusdock-render-egui",
+              "symbol": "themed_widgets::themed_level_meter",
               "deterministic": true
             }
           ],
@@ -4619,10 +4630,10 @@
               "renderers": [
                 {
                   "backend": "egui",
-                  "entry_point": "doofusdock-render-egui",
+                  "entry_point": "themed_widgets::themed_level_meter",
                   "maturity": "partial",
                   "limitations": [
-                    "The A2UI adapter has a partial level-meter renderer, but there is no reusable public themed meter helper."
+                    "A2UI resolves stream RMS data to normalized level; the public helper paints a horizontal normalized meter without peak-hold or segmented display semantics."
                   ]
                 }
               ],
@@ -4630,7 +4641,7 @@
               "migrations": []
             }
           },
-          "content_sha256": "45a0f009a4879307388c51bf6fcc95c8f7b5ef6da99d4de0fdd4767dcc230930"
+          "content_sha256": "82bf0d1008af8cd830f009da5468cf1f45476fc3c30f0bc207116b13cb47e773"
         }
       },
       {

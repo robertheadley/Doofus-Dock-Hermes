@@ -311,13 +311,40 @@ impl SemanticApplicationSpec {
                     comp.id
                 ));
             }
+            if comp.min_value.is_some_and(|min| !min.is_finite())
+                || comp.max_value.is_some_and(|max| !max.is_finite())
+            {
+                return Err(format!(
+                    "Component '{}' has a non-finite numeric bound.",
+                    comp.id
+                ));
+            }
             if let (Some(min), Some(max)) = (comp.min_value, comp.max_value)
-                && (!min.is_finite() || !max.is_finite() || min > max)
+                && min > max
             {
                 return Err(format!(
                     "Component '{}' has invalid [min, max] bounds.",
                     comp.id
                 ));
+            }
+            if comp.data_type == "f64" {
+                // Keep validation aligned with app_compiler::default_typed_value,
+                // which lowers an omitted f64 default to 0.0.
+                let default = comp.default_value.unwrap_or(0.0);
+                if !default.is_finite() {
+                    return Err(format!(
+                        "Numeric component '{}' has a non-finite default value.",
+                        comp.id
+                    ));
+                }
+                if comp.min_value.is_some_and(|min| default < min)
+                    || comp.max_value.is_some_and(|max| default > max)
+                {
+                    return Err(format!(
+                        "Numeric component '{}' default value is outside its bounds.",
+                        comp.id
+                    ));
+                }
             }
             for claim in &comp.evidence {
                 claim.validate()?;
@@ -418,6 +445,56 @@ impl SemanticApplicationSpec {
                         component.id, property_name, widget_id
                     )
                 })?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Validate that every semantic action names a registered capability ID or
+    /// an exact `provides` tag in the caller's authoritative UCM library.
+    /// Registration does not grant permission to execute the target.
+    pub fn validate_action_targets(&self, library: &CapabilityLibrary) -> Result<(), String> {
+        self.validate()?;
+        for action in &self.actions {
+            let target = action.target_capability_tag.as_str();
+            if target.trim().is_empty() || target.trim() != target || target.len() > 128 {
+                return Err(format!(
+                    "Semantic action '{}' has a blank, non-canonical, or over-limit target capability (maximum 128 bytes).",
+                    action.id
+                ));
+            }
+            let registered_id = library.get(target).is_some();
+            let registered_tag = library
+                .capabilities
+                .values()
+                .any(|capability| capability.provides.iter().any(|tag| tag == target));
+            if !registered_id && !registered_tag {
+                return Err(format!(
+                    "Semantic action '{}' targets unknown capability ID or provides tag '{}'.",
+                    action.id, target
+                ));
+            }
+        }
+        Ok(())
+    }
+
+    /// Validate action sensitivity for the generic compiler's role-based
+    /// permission lowering. Until action-specific permissions are lowered,
+    /// action sensitivity must equal the source component's inferred tier.
+    pub fn validate_generic_action_sensitivities(&self) -> Result<(), String> {
+        self.validate()?;
+        for action in &self.actions {
+            let component = self
+                .components
+                .iter()
+                .find(|component| component.id == action.source_component_id)
+                .expect("structural validation verifies every action source");
+            let role_sensitivity = component.role.inferred_sensitivity();
+            if action.sensitivity != role_sensitivity {
+                return Err(format!(
+                    "Semantic action '{}' declares {:?} sensitivity, but generic permission lowering supports only the source component role's {:?} tier.",
+                    action.id, action.sensitivity, role_sensitivity
+                ));
             }
         }
         Ok(())
@@ -1146,6 +1223,144 @@ fn sanitize_id(input: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn semantic_spec_with_action_target(target: &str) -> SemanticApplicationSpec {
+        let hint = DetectedUiRegionHint {
+            id: "play_btn".into(),
+            region_name: "Transport".into(),
+            label: "Play".into(),
+            widget_kind: "button".into(),
+            bounds_norm: [0.3, 0.4, 0.05, 0.05],
+            unit_hint: SemanticUnit::None,
+            range_hint: None,
+        };
+        let mut spec = infer_semantic_spec_from_hints("target-test", None, &[hint], "");
+        spec.actions[0].target_capability_tag = target.into();
+        spec
+    }
+
+    #[test]
+    fn semantic_action_targets_accept_exact_ids_and_provides_tags_including_restricted() {
+        let library = crate::default_functional_capability_library();
+        for target in [
+            "audio.playback.engine",
+            "audio.playback",
+            "audio.input.capture",
+            "audio.capture",
+        ] {
+            semantic_spec_with_action_target(target)
+                .validate_action_targets(&library)
+                .unwrap_or_else(|error| panic!("registered target '{target}' rejected: {error}"));
+        }
+    }
+
+    #[test]
+    fn semantic_action_targets_reject_blank_untrimmed_and_unknown_values() {
+        let library = crate::default_functional_capability_library();
+        let over_limit = "x".repeat(129);
+        for target in [
+            "",
+            "  ",
+            " audio.playback.engine",
+            "audio.playback ",
+            "audio.unknown",
+            over_limit.as_str(),
+        ] {
+            let error = semantic_spec_with_action_target(target)
+                .validate_action_targets(&library)
+                .expect_err("invalid action target must fail closed");
+            assert!(error.contains("target"), "unexpected error: {error}");
+        }
+    }
+
+    #[test]
+    fn generic_action_sensitivity_must_match_source_role_permission_tier() {
+        let mut elevated = semantic_spec_with_action_target("audio.playback");
+        elevated.actions[0].sensitivity = SensitivityClass::Network;
+        let error = elevated
+            .validate_generic_action_sensitivities()
+            .expect_err("generic lowering must reject elevated action sensitivity");
+        assert!(error.contains("generic permission lowering"), "{error}");
+
+        let mut downgraded = semantic_spec_with_action_target("audio.capture");
+        downgraded.components[0].role = SemanticComponentRole::TransportRecord;
+        downgraded.components[0].capability_hint = "audio.capture".into();
+        downgraded.actions[0].sensitivity = SensitivityClass::Benign;
+        let error = downgraded
+            .validate_generic_action_sensitivities()
+            .expect_err("generic lowering must reject sensitivity downgrade");
+        assert!(error.contains("generic permission lowering"), "{error}");
+
+        downgraded.actions[0].sensitivity = SensitivityClass::HardwareCapture;
+        downgraded
+            .validate_generic_action_sensitivities()
+            .expect("role-aligned capture sensitivity remains valid");
+    }
+
+    fn semantic_spec_with_numeric_values(
+        min_value: Option<f64>,
+        max_value: Option<f64>,
+        default_value: Option<f64>,
+    ) -> SemanticApplicationSpec {
+        let mut spec = semantic_spec_with_action_target("app.control");
+        let component = &mut spec.components[0];
+        component.data_type = "f64".into();
+        component.min_value = min_value;
+        component.max_value = max_value;
+        component.default_value = default_value;
+        spec
+    }
+
+    #[test]
+    fn semantic_numeric_components_reject_non_finite_one_sided_bounds_and_inverted_ranges() {
+        for invalid_bound in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            for (min_value, max_value) in [(Some(invalid_bound), None), (None, Some(invalid_bound))]
+            {
+                let error = semantic_spec_with_numeric_values(min_value, max_value, None)
+                    .validate()
+                    .expect_err("non-finite one-sided bound must fail validation");
+                assert!(error.contains("non-finite numeric bound"), "{error}");
+            }
+        }
+
+        let error = semantic_spec_with_numeric_values(Some(5.0), Some(4.0), None)
+            .validate()
+            .expect_err("inverted numeric range must fail validation");
+        assert!(error.contains("invalid [min, max] bounds"), "{error}");
+    }
+
+    #[test]
+    fn semantic_numeric_components_require_finite_defaults_within_supplied_bounds() {
+        for invalid_default in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            let error = semantic_spec_with_numeric_values(None, None, Some(invalid_default))
+                .validate()
+                .expect_err("non-finite numeric default must fail validation");
+            assert!(error.contains("non-finite default value"), "{error}");
+        }
+
+        for (min_value, max_value, default_value) in
+            [(Some(1.0), None, 0.0), (None, Some(1.0), 2.0)]
+        {
+            let error =
+                semantic_spec_with_numeric_values(min_value, max_value, Some(default_value))
+                    .validate()
+                    .expect_err("numeric default outside a one-sided bound must fail validation");
+            assert!(error.contains("outside its bounds"), "{error}");
+        }
+
+        for (min_value, max_value) in [(Some(1.0), None), (None, Some(-1.0))] {
+            let error = semantic_spec_with_numeric_values(min_value, max_value, None)
+                .validate()
+                .expect_err("compiler default 0.0 outside a one-sided bound must fail");
+            assert!(error.contains("outside its bounds"), "{error}");
+        }
+
+        let mut non_numeric = semantic_spec_with_numeric_values(None, None, Some(f64::NAN));
+        non_numeric.components[0].data_type = "string".into();
+        non_numeric
+            .validate()
+            .expect("f64 default restrictions must not apply to non-f64 components");
+    }
 
     #[test]
     fn semantic_inference_classifies_audio_and_quarantines_evidence() {

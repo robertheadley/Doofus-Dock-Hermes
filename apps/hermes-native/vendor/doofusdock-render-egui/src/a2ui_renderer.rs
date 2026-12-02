@@ -7,9 +7,9 @@
 
 use crate::compiled_theme::CompiledThemeResources;
 use crate::themed_widgets::{
-    themed_button, themed_button_with_emphasis, themed_checkbox, themed_dropdown, themed_radio,
-    themed_rotary_dial, themed_slider, themed_statusbar, themed_surface_background,
-    themed_text_input, themed_toolbar,
+    themed_button, themed_button_with_emphasis, themed_checkbox, themed_dropdown,
+    themed_level_meter, themed_radio, themed_rotary_dial, themed_slider, themed_statusbar,
+    themed_surface_background, themed_text_input, themed_toolbar,
 };
 use doofus_ucm::{A2uiCatalog, A2uiComponentDef};
 use doofusdock_core::{
@@ -108,6 +108,7 @@ enum A2uiRendererKind {
     TabContainer,
     Panel,
     Row,
+    MenuBar,
     Column,
     StatusBar,
     Collection,
@@ -135,9 +136,8 @@ fn a2ui_renderer_kind(ucm_id: &str) -> Option<A2uiRendererKind> {
         "ui.docking.container" => A2uiRendererKind::TabContainer,
         "ui.docking.panel" => A2uiRendererKind::Panel,
         "ui.toolbar" => A2uiRendererKind::Row,
-        "ui.column" | "ui.docking.splitter" | "ui.scroll_bar" | "ui.menu_bar" => {
-            A2uiRendererKind::Column
-        }
+        "ui.menu_bar" => A2uiRendererKind::MenuBar,
+        "ui.column" | "ui.docking.splitter" | "ui.scroll_bar" => A2uiRendererKind::Column,
         "ui.statusbar" => A2uiRendererKind::StatusBar,
         "ui.list" | "ui.audio.playlist" | "ui.file.tree" => A2uiRendererKind::Collection,
         "ui.audio.spectrum" => A2uiRendererKind::Spectrum,
@@ -402,6 +402,7 @@ fn render_component_inner(
         Some(A2uiRendererKind::TabContainer) => render_tab_container(ui, ctx, node, depth),
         Some(A2uiRendererKind::Panel) => render_card_container(ui, ctx, node, depth),
         Some(A2uiRendererKind::Row) => render_row_container(ui, ctx, node, depth),
+        Some(A2uiRendererKind::MenuBar) => render_menu_bar(ui, ctx, node, depth),
         Some(A2uiRendererKind::Column) => render_column_container(ui, ctx, node, depth),
         Some(A2uiRendererKind::StatusBar) => render_statusbar(ui, ctx, node, depth),
         Some(A2uiRendererKind::Collection) => render_list_or_collection(ui, ctx, node, depth),
@@ -906,6 +907,48 @@ fn render_row_container(
     });
 }
 
+fn render_menu_bar(
+    ui: &mut Ui,
+    ctx: &mut RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+    depth: usize,
+) {
+    let enabled = prop_bool(ctx, node, "enabled", true);
+    let children = node.children.clone();
+    let avail = ui.available_rect_before_wrap();
+    let size = vec2(avail.width().max(40.0), 32.0);
+    let rect = Rect::from_min_size(avail.min, size);
+    let _ = themed_surface_background(
+        ui.painter(),
+        rect,
+        ctx.compiled_theme.as_deref_mut(),
+        "menu_bar",
+        &["toolbar"],
+        ui.visuals().widgets.inactive.bg_fill,
+        ui.visuals().widgets.inactive.bg_stroke.color,
+    );
+    let response = ui.allocate_ui_with_layout(size, Layout::left_to_right(Align::Center), |ui| {
+        ui.add_enabled_ui(enabled, |ui| {
+            ui.horizontal(|ui| {
+                for child_id in children {
+                    render_node(ui, ctx, &child_id, depth + 1);
+                }
+            });
+        });
+    });
+    let accessible_name = prop_str(ctx, node, "accessible_name");
+    ui.ctx()
+        .accesskit_node_builder(response.response.id, |builder| {
+            builder.set_role(accesskit::Role::MenuBar);
+            if !accessible_name.trim().is_empty() {
+                builder.set_label(accessible_name);
+            }
+            if !enabled {
+                builder.set_disabled();
+            }
+        });
+}
+
 fn render_column_container(
     ui: &mut Ui,
     ctx: &mut RenderTraversalCtx<'_>,
@@ -1167,30 +1210,11 @@ fn render_spectrum_display(
 
 fn render_level_meter(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiComponentNode) {
     let stream_id = prop_str(ctx, node, "stream_id");
-    let desired = vec2(ui.available_width().clamp(120.0, 280.0), 18.0);
-    let (rect, _) = ui.allocate_exact_size(desired, egui::Sense::hover());
-    let _ = themed_surface_background(
-        ui.painter(),
-        rect,
-        ctx.compiled_theme.as_deref_mut(),
-        "meter",
-        &["panel"],
-        ui.visuals().extreme_bg_color,
-        ui.visuals().widgets.inactive.bg_stroke.color,
-    );
     let rms_norm = match ctx.streams.and_then(|s| s.get(&stream_id)) {
         Some(A2uiStreamFrame::Level { rms_db, .. }) => ((*rms_db + 60.0) / 60.0).clamp(0.0, 1.0),
         _ => (prop_f64(ctx, node, "value", 0.0) as f32).clamp(0.0, 1.0),
     };
-    let fill_rect = Rect::from_min_size(
-        rect.min + vec2(2.0, 2.0),
-        vec2(
-            (rect.width() - 4.0).max(0.0) * rms_norm,
-            (rect.height() - 4.0).max(1.0),
-        ),
-    );
-    ui.painter()
-        .rect_filled(fill_rect, 1.0, ui.visuals().selection.stroke.color);
+    let _ = themed_level_meter(ui, ctx.compiled_theme.as_deref_mut(), rms_norm);
 }
 
 fn render_telemetry_card(
@@ -1357,14 +1381,14 @@ mod tests {
             (
                 "ui.meter",
                 A2uiRendererKind::Meter,
-                "partial level-meter renderer",
+                "without peak-hold or segmented display semantics",
             ),
             ("ui.toolbar", A2uiRendererKind::Row, ""),
             ("ui.statusbar", A2uiRendererKind::StatusBar, ""),
             (
                 "ui.menu_bar",
-                A2uiRendererKind::Column,
-                "generic vertical-column layout",
+                A2uiRendererKind::MenuBar,
+                "nested submenus, mnemonic handling, and menu keyboard navigation",
             ),
             (
                 "ui.scroll_bar",
@@ -1394,6 +1418,97 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn a2ui_level_meter_uses_stream_rms_and_keeps_zero_default() {
+        let catalog = export_doofusdock_a2ui_catalog().unwrap();
+        let mut adapter = A2uiSurfaceAdapter::new(catalog, vec![]).unwrap();
+        let stream = [
+            json!({
+                "type": "createSurface",
+                "version": "1.0",
+                "surface_id": "meter_contract",
+                "title": "Meter contract",
+                "catalog_ids": ["doofusdock_catalog"],
+                "placement": { "mode": "docked" }
+            })
+            .to_string(),
+            json!({
+                "type": "updateComponents",
+                "surface_id": "meter_contract",
+                "root_id": "meter",
+                "components": [{
+                    "id": "meter",
+                    "catalog_id": "doofusdock_catalog",
+                    "component_type": "LevelMeter",
+                    "props": { "stream_id": "audio.level" }
+                }]
+            })
+            .to_string(),
+        ]
+        .join("\n");
+        adapter.apply_jsonl_stream(&stream, None).unwrap();
+        let surface = adapter.surface("meter_contract").unwrap().clone();
+        let mut streams = A2uiStreamData::default();
+        streams.insert(
+            "audio.level",
+            A2uiStreamFrame::Level {
+                rms_db: -14.0,
+                peak_db: -4.0,
+            },
+        );
+        let ctx = egui::Context::default();
+        let screen = Rect::from_min_size(egui::pos2(0.0, 0.0), vec2(400.0, 100.0));
+        let mut accent = Color32::TRANSPARENT;
+        let mut out = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(screen),
+                ..Default::default()
+            },
+            &mut |ui: &mut Ui| {
+                accent = ui.visuals().selection.stroke.color;
+                render_a2ui_surface(ui, &surface, None, Some(&streams));
+            },
+        );
+        let fill_width = out
+            .shapes
+            .iter()
+            .find_map(|clipped| match &clipped.shape {
+                egui::Shape::Rect(shape)
+                    if shape.fill == accent && (shape.rect.height() - 14.0).abs() < 0.01 =>
+                {
+                    Some(shape.rect.width())
+                }
+                _ => None,
+            })
+            .expect("A2UI stream meter should paint its RMS fill");
+        let expected = 276.0 * ((-14.0_f32 + 60.0) / 60.0);
+        assert!(
+            (fill_width - expected).abs() < 0.02,
+            "{fill_width} != {expected}"
+        );
+        out.textures_delta.clear();
+
+        // An omitted stream and omitted value retain the historical zero default.
+        let mut out = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(screen),
+                ..Default::default()
+            },
+            &mut |ui: &mut Ui| {
+                render_a2ui_surface(ui, &surface, None, None);
+            },
+        );
+        assert!(out.shapes.iter().all(|clipped| match &clipped.shape {
+            egui::Shape::Rect(shape)
+                if (shape.rect.height() - 14.0).abs() < 0.01 && shape.fill == accent =>
+            {
+                shape.rect.width() <= 0.01
+            }
+            _ => true,
+        }));
+        out.textures_delta.clear();
     }
 
     #[test]
@@ -1575,6 +1690,162 @@ mod tests {
     ) {
         let mut out = egui_ctx.run_ui(input, &mut |ui: &mut egui::Ui| body(ui));
         out.textures_delta.clear();
+    }
+
+    fn menu_bar_fixture(enabled: bool, surface_id: &str) -> (A2uiSurfaceAdapter, A2uiSurfaceState) {
+        let catalog = export_doofusdock_a2ui_catalog().unwrap();
+        let mut adapter = A2uiSurfaceAdapter::new(catalog, vec![]).unwrap();
+        let stream = [
+            json!({
+                "type": "createSurface",
+                "version": "1.0",
+                "surface_id": surface_id,
+                "title": "Menu bar test",
+                "catalog_ids": ["basic_catalog", "doofusdock_catalog"],
+                "placement": { "mode": "docked" }
+            })
+            .to_string(),
+            json!({
+                "type": "updateComponents",
+                "surface_id": surface_id,
+                "root_id": "menu_bar",
+                "components": [
+                    {
+                        "id": "menu_bar",
+                        "catalog_id": "doofusdock_catalog",
+                        "component_type": "MenuBar",
+                        "props": {
+                            "enabled": enabled,
+                            "accessible_name": "File menu"
+                        },
+                        "children": ["open"]
+                    },
+                    {
+                        "id": "open",
+                        "catalog_id": "basic_catalog",
+                        "component_type": "Button",
+                        "props": {
+                            "label": "Open",
+                            "action": {
+                                "@call": "audio.dsp.biquad_eq",
+                                "args": { "value": 2.0 }
+                            }
+                        }
+                    }
+                ]
+            })
+            .to_string(),
+        ]
+        .join("\n");
+        adapter.apply_jsonl_stream(&stream, None).unwrap();
+        let surface = adapter.surface(surface_id).unwrap().clone();
+        (adapter, surface)
+    }
+
+    fn render_menu_bar_and_click(
+        egui_ctx: &egui::Context,
+        adapter: &A2uiSurfaceAdapter,
+        surface: &A2uiSurfaceState,
+    ) -> (A2uiRenderReport, accesskit::TreeUpdate) {
+        let screen = Rect::from_min_size(egui::pos2(0.0, 0.0), vec2(400.0, 120.0));
+        let mut initial_report = A2uiRenderReport::default();
+        let mut first = egui_ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(screen),
+                focused: true,
+                ..Default::default()
+            },
+            |ui| {
+                initial_report =
+                    render_a2ui_surface_with_catalog(ui, surface, adapter.catalog(), None, None);
+            },
+        );
+        first.textures_delta.clear();
+        let update = first
+            .platform_output
+            .accesskit_update
+            .expect("AccessKit tree update");
+        let button_bounds = update
+            .nodes
+            .iter()
+            .map(|(_, node)| node)
+            .find(|node| node.role() == accesskit::Role::Button && node.label() == Some("Open"))
+            .and_then(|node| node.bounds())
+            .expect("menu child button bounds");
+        let click_pos = egui::pos2(
+            ((button_bounds.x0 + button_bounds.x1) * 0.5) as f32,
+            ((button_bounds.y0 + button_bounds.y1) * 0.5) as f32,
+        );
+        let press = egui::RawInput {
+            screen_rect: Some(screen),
+            focused: true,
+            events: vec![
+                egui::Event::PointerMoved(click_pos),
+                egui::Event::PointerButton {
+                    pos: click_pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+            ..Default::default()
+        };
+        let release = egui::RawInput {
+            screen_rect: Some(screen),
+            focused: true,
+            events: vec![
+                egui::Event::PointerMoved(click_pos),
+                egui::Event::PointerButton {
+                    pos: click_pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+            ..Default::default()
+        };
+        run_frame(egui_ctx, press, |ui| {
+            render_a2ui_surface_with_catalog(ui, surface, adapter.catalog(), None, None);
+        });
+        let mut report = A2uiRenderReport::default();
+        run_frame(egui_ctx, release, |ui| {
+            report = render_a2ui_surface_with_catalog(ui, surface, adapter.catalog(), None, None);
+        });
+        (report, update)
+    }
+
+    #[test]
+    fn menu_bar_renders_accessible_rail_and_child_button_invokes_existing_call() {
+        let egui_ctx = egui::Context::default();
+        egui_ctx.enable_accesskit();
+        let (adapter, surface) = menu_bar_fixture(true, "menu_bar_enabled");
+        let (report, update) = render_menu_bar_and_click(&egui_ctx, &adapter, &surface);
+
+        assert!(update.nodes.iter().any(|(_, node)| {
+            node.role() == accesskit::Role::MenuBar && node.label() == Some("File menu")
+        }));
+        assert!(report.events.iter().any(|event| matches!(
+            event,
+            A2uiWidgetEvent::InvokeCall { call_id, function, args }
+                if call_id == "ui_open"
+                    && function == "audio.dsp.biquad_eq"
+                    && args.get("value") == Some(&A2uiBoundValue::Literal(json!(2.0)))
+        )));
+    }
+
+    #[test]
+    fn disabled_menu_bar_suppresses_child_button_call() {
+        let egui_ctx = egui::Context::default();
+        egui_ctx.enable_accesskit();
+        let (adapter, surface) = menu_bar_fixture(false, "menu_bar_disabled");
+        let (report, update) = render_menu_bar_and_click(&egui_ctx, &adapter, &surface);
+
+        assert!(update.nodes.iter().any(|(_, node)| {
+            node.role() == accesskit::Role::MenuBar
+                && node.label() == Some("File menu")
+                && node.is_disabled()
+        }));
+        assert!(report.events.is_empty());
     }
 
     #[test]

@@ -1109,7 +1109,7 @@ fn register_builtin_ui_components(library: &mut CapabilityLibrary) -> Result<(),
             implementations: vec![CapabilityImplementation {
                 toolkit: "egui".into(),
                 provider: "doofusdock-render-egui".into(),
-                symbol: None,
+                symbol: Some("themed_widgets::themed_level_meter".into()),
                 deterministic: true,
             }],
             contracts: CapabilityContracts {
@@ -1205,7 +1205,7 @@ fn register_builtin_ui_components(library: &mut CapabilityLibrary) -> Result<(),
             implementations: vec![CapabilityImplementation {
                 toolkit: "egui".into(),
                 provider: "doofusdock-render-egui".into(),
-                symbol: None,
+                symbol: Some("a2ui_renderer::render_menu_bar".into()),
                 deterministic: true,
             }],
             contracts: CapabilityContracts {
@@ -1745,7 +1745,10 @@ fn builtin_widget_contract(spec: &CapabilitySpec) -> Option<WidgetContract> {
         ),
         "ui.menu_bar" => (
             vec!["MenuBar"],
-            vec![bool_property("enabled", true)],
+            vec![
+                bool_property("enabled", true),
+                string_property("accessible_name", None),
+            ],
             Partial,
         ),
         "ui.scroll_bar" => (
@@ -1792,10 +1795,10 @@ fn builtin_widget_contract(spec: &CapabilitySpec) -> Option<WidgetContract> {
             maturity: maturity.clone(),
             limitations: match spec.id.as_str() {
                 "ui.meter" => vec![
-                    "The A2UI adapter has a partial level-meter renderer, but there is no reusable public themed meter helper.".into(),
+                    "A2UI resolves stream RMS data to normalized level; the public helper paints a horizontal normalized meter without peak-hold or segmented display semantics.".into(),
                 ],
                 "ui.menu_bar" => vec![
-                    "A2UI currently dispatches MenuBar to generic vertical-column layout; menu items, mnemonics, and command invocation are not implemented.".into(),
+                    "A2UI renders a themed horizontal MenuBar rail and preserves child interactions; nested submenus, mnemonic handling, and menu keyboard navigation are not implemented.".into(),
                 ],
                 "ui.scroll_bar" => vec![
                     "A2UI currently dispatches ScrollBar to generic vertical-column layout; this does not render or operate a scrollbar.".into(),
@@ -2168,10 +2171,18 @@ mod tests {
 
         let library = discover_doofusdock_capabilities().unwrap();
         for (id, expected_symbol, limitation) in [
-            ("ui.meter", None, "no reusable public themed meter helper"),
+            (
+                "ui.meter",
+                Some("themed_widgets::themed_level_meter"),
+                "without peak-hold or segmented display semantics",
+            ),
             ("ui.toolbar", Some("themed_widgets::themed_toolbar"), ""),
             ("ui.statusbar", Some("themed_widgets::themed_statusbar"), ""),
-            ("ui.menu_bar", None, "generic vertical-column layout"),
+            (
+                "ui.menu_bar",
+                Some("a2ui_renderer::render_menu_bar"),
+                "nested submenus",
+            ),
             (
                 "ui.scroll_bar",
                 None,

@@ -369,6 +369,43 @@ pub fn themed_surface_background(
     false
 }
 
+/// Read-only normalized level meter using the active compiled theme when available.
+///
+/// The response has hover-only sense. `value` is normalized to `[0, 1]`; callers
+/// that consume stream data are responsible for converting their source units.
+pub fn themed_level_meter(
+    ui: &mut Ui,
+    res: Option<&mut CompiledThemeResources>,
+    value: f32,
+) -> Response {
+    let desired = vec2(ui.available_width().clamp(120.0, 280.0), 18.0);
+    let (rect, response) = ui.allocate_exact_size(desired, Sense::hover());
+    let _ = themed_surface_background(
+        ui.painter(),
+        rect,
+        res,
+        "meter",
+        &["panel"],
+        ui.visuals().extreme_bg_color,
+        ui.visuals().widgets.inactive.bg_stroke.color,
+    );
+    let level = if value.is_finite() {
+        value.clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    let fill_rect = Rect::from_min_size(
+        rect.min + vec2(2.0, 2.0),
+        vec2(
+            (rect.width() - 4.0).max(0.0) * level,
+            (rect.height() - 4.0).max(1.0),
+        ),
+    );
+    ui.painter()
+        .rect_filled(fill_rect, 1.0, ui.visuals().selection.stroke.color);
+    response
+}
+
 /// Interactive compiled theme button with optional active/selected state and enabled flag.
 pub fn themed_button(
     ui: &mut Ui,
@@ -1248,6 +1285,70 @@ mod tests {
         assert_eq!(rep.fallback_components, vec!["dropdown".to_string()]);
         assert_eq!(rep.unthemed_components, vec!["checkbox".to_string()]);
         assert!((rep.instance_coverage_ratio - 0.5).abs() < 1e-6);
+    }
+
+    #[test]
+    fn themed_level_meter_keeps_fallback_geometry_and_hover_only_semantics() {
+        let ctx = egui::Context::default();
+        let screen = Rect::from_min_size(Pos2::ZERO, vec2(400.0, 100.0));
+        let mut accent = Color32::TRANSPARENT;
+        let mut response = None;
+        let mut out = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(screen),
+                ..Default::default()
+            },
+            &mut |ui: &mut Ui| {
+                accent = ui.visuals().selection.stroke.color;
+                response = Some(themed_level_meter(ui, None, 0.5));
+            },
+        );
+
+        let response = response.unwrap();
+        assert_eq!(response.sense, Sense::hover());
+        assert_eq!(response.rect.width(), 280.0);
+        assert_eq!(response.rect.height(), 18.0);
+        let fill = out
+            .shapes
+            .iter()
+            .find_map(|clipped| match &clipped.shape {
+                egui::Shape::Rect(shape)
+                    if shape.fill == accent && (shape.rect.height() - 14.0).abs() < 0.01 =>
+                {
+                    Some(shape.rect)
+                }
+                _ => None,
+            })
+            .expect("normalized meter fill should be painted");
+        assert!((fill.width() - 138.0).abs() < 0.01);
+        assert!((fill.left() - (response.rect.left() + 2.0)).abs() < 0.01);
+        assert!((fill.top() - (response.rect.top() + 2.0)).abs() < 0.01);
+        out.textures_delta.clear();
+    }
+
+    #[test]
+    fn themed_level_meter_maps_non_finite_values_to_empty_fill() {
+        let ctx = egui::Context::default();
+        let mut out = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(400.0, 100.0))),
+                ..Default::default()
+            },
+            &mut |ui: &mut Ui| {
+                let _ = themed_level_meter(ui, None, f32::NAN);
+            },
+        );
+        let mut fills = out
+            .shapes
+            .iter()
+            .filter_map(|clipped| match &clipped.shape {
+                egui::Shape::Rect(shape) if (shape.rect.height() - 14.0).abs() < 0.01 => {
+                    Some(shape.rect.width())
+                }
+                _ => None,
+            });
+        assert!(fills.any(|width| width <= 0.01));
+        out.textures_delta.clear();
     }
 
     #[test]
