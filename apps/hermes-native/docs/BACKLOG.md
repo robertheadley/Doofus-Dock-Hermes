@@ -12,6 +12,20 @@
 
 Earlier live coding runs remain successful evidence. The 2026-11-29 package-backed retry did not reach the model: OpenRouter rejected the process-bound credential with HTTP 401, leaving the transcript empty and fixture unchanged; no credential was inspected or retried. The current `31caf02` Windows x64 package has a source-qualified manifest, all four payload hashes verified, 11 headless UI routes verified, and package-backed 9-message session restoration verified before and after a cold restart. A visible cold launch, provider-backed tool turn through this package, and remaining live approval/Skills/plugin/MCP workflows remain release gates. Detailed capabilities and acceptance live in [DELIVERY_OBJECTIVE.md](DELIVERY_OBJECTIVE.md).
 
+## Active follow-on workstream — Doofus Host Integration (2026-12-02)
+
+**Begin read-only research now; preserve the immediate release critical path above.** Owner direction is to integrate the original Hermes-Doofus functionality and heterogeneous multi-agent research into the native Rust host, with minimum necessary Python. The authoritative dependency-ordered queue DHI-00 through DHI-13, local repository discovery instructions, research deliverables and acceptance gates are in [Doofus Host Integration](../../../docs/DOOFUS_HOST_INTEGRATION.md#ordered-delivery-queue--codex-and-subsequent-providers-2026-12-02). Codex should read that queue at startup and reconcile with the current task ledger/lease before selecting work.
+
+- [ ] DHI-01: local source discovery, full legacy/native/Dock crosswalk (including original 66 excluded rows and newer capabilities).
+- [ ] DHI-02: primary-source protocol/library/security/provenance research and reproducible version probes; preserve source evidence and benchmark design.
+- [ ] DHI-03: canonical authority/migration contracts and regression fixtures.
+- [ ] DHI-04–06: after applicable release gates, Hermes adapter seam, Rust Truth Layer vertical slice, security/Vault/early provenance foundation.
+- [ ] DHI-07–09: Codex then Antigravity/Gemini adapters, legacy planner/MATC, memory/capability reuse and full attribution.
+- [ ] DHI-10–11: durable isolated parallelism, dependency-aware routing, bounded recursive delegation and URNE inspection.
+- [ ] DHI-12–13: further adapters/remote peers, optional scripting integrations and verified host cutover.
+
+These IDs are backlog work packages, not claims of existing ledger entries or accepted execution plans. Maintain evidence, Doofus Rules, existing native release and framework promotion gates. Rust-first, not Rust-only: Python is optional for scripts/skills/external backends; dedicated Python infrastructure is low priority. No source changes to sibling repositories without separate authorization.
+
 ## Terminal slice — local implementation, partial acceptance
 
 The existing Dock Terminal pane now exposes a configurable working folder and explicit **Start local shell** action. It runs a local `portable-pty` process independently of the Hermes Gateway, displays a bounded VT screen, accepts complete command lines, supports resize, Ctrl+C, and Stop, and never launches merely because the pane was rendered. The separate Hermes **Agent output** section stays collapsed by default; opening it reveals each process output viewer immediately. Windows tests cover command output, query-response handling, resize, and clean exit. This is line-oriented; full key-by-key terminal input, full-screen TUI behavior, packaged-app interaction, and pinned-source acceptance remain open.
