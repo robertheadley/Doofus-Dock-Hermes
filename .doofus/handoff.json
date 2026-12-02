@@ -201,6 +201,16 @@
       "state": "stopped"
     },
     {
+      "kind": "cargo_release_build",
+      "model": null,
+      "note": "Release packaging process exited 0 and created a fresh final-pin TEMP package.",
+      "observed_at": "2026-12-02T03:26:51Z",
+      "pid": null,
+      "process_id": "hermes-package-build-final-743b40c",
+      "provider": "codex",
+      "state": "stopped"
+    },
+    {
       "kind": "isolated_test_gateway",
       "model": "deepseek/deepseek-v4.1-flash-1017",
       "note": "Headless model-picker/profile-scope repro used only the isolated TEMP profile. Gateway home matched that profile; the probe gateway was stopped after status/tree capture. No prompt was sent.",
@@ -1035,96 +1045,96 @@
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-add-form-2026-12-02T02-14-04-719Z.json",
+      "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-add-form-2026-12-02T03-26-55-481Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-add-form-2026-12-02T02-14-04-719Z.png",
+      "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-add-form-2026-12-02T03-26-55-481Z.png",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-remove-confirmation-2026-12-02T02-14-04-719Z.json",
+      "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-remove-confirmation-2026-12-02T03-26-55-481Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-remove-confirmation-2026-12-02T02-14-04-719Z.png",
+      "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-remove-confirmation-2026-12-02T03-26-55-481Z.png",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-removed-2026-12-02T02-14-04-719Z.json",
+      "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-removed-2026-12-02T03-26-55-481Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-removed-2026-12-02T02-14-04-719Z.png",
+      "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-removed-2026-12-02T03-26-55-481Z.png",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-restart-empty-2026-12-02T02-14-04-719Z.json",
+      "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-restart-empty-2026-12-02T03-26-55-481Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-restart-empty-2026-12-02T02-14-04-719Z.png",
+      "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-restart-empty-2026-12-02T03-26-55-481Z.png",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-test-success-2026-12-02T02-14-04-719Z.json",
+      "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-test-success-2026-12-02T03-26-55-481Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-test-success-2026-12-02T02-14-04-719Z.png",
+      "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-test-success-2026-12-02T03-26-55-481Z.png",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-78be8fc3-2026-12-02T02-14-04-719Z.json",
+      "path": "apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-743b40c5-2026-12-02T03-26-55-481Z.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0200.json",
+      "path": "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0203.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0201.json",
+      "path": "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0204.json",
       "status": "??"
     },
     {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
-      "path": "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0202.json",
+      "path": "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0205.json",
       "status": "??"
     }
   ],
   "checkpoint": {
-    "command": "package-mcp-lifecycle.mjs; check_capabilities.py --json maps; doofusdock_sync.py exact-source crosswalk; doofus_task.py validate; git diff --check",
+    "command": "package-mcp-lifecycle.mjs; UCM check_capabilities.py; doofusdock_sync.py read-only audit; doofus_task.py validate",
     "evidence": [
-      "apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-78be8fc3-2026-12-02T02-14-04-719Z.json#stages"
+      "apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-743b40c5-2026-12-02T03-26-55-481Z.json#stages"
     ],
     "state": "in_progress",
-    "summary": "Fresh exact-main 78be8fc/DoofusDock 43d448c portable package passed MCP cold inventory, stdio Add, Gateway probe_ping discovery, explicit Test, confirmed Remove, two clean stops, and cold relaunch-empty. Five unique, visibly distinct screenshots and EV-0200/0201/0202 are recorded; UCM has no new findings for them. Read-only latest source audit covers 9e0c1ef; no app pin/vendor change.",
-    "verified_at": "2026-12-02T02:34:40Z"
+    "summary": "Promoted main 743b40c/DoofusDock 9e0c1ef package acceptance passed MCP inventory/Add/discovery/Test/Remove/relaunch; EV-0203/4/5 have zero UCM findings. Latest exact-source read-only crosswalk now covers DoofusDock d49db91 vs 9e0c1ef; hosted workflow will validate the exact tip it checks out.",
+    "verified_at": "2026-12-02T04:01:38Z"
   },
   "completed_subtasks": [
     "hermes-par-0017",
@@ -1220,7 +1230,7 @@
   ],
   "created_at": "2026-11-17T01:04:31Z",
   "current_owner": {
-    "lease_expires_at": "2026-12-02T03:34:40Z",
+    "lease_expires_at": "2026-12-02T05:01:38Z",
     "lease_id": "556940e1-e376-48fb-9e7e-ff66b70b31f6",
     "model": null,
     "ownership_state": "active",
@@ -1434,12 +1444,54 @@
     },
     {
       "evidence": [
+        "apps/hermes-native/docs/integration/doofusdock-validation.json#validation_steps"
+      ],
+      "kind": "github_actions_workflow",
+      "note": "Hosted run 46796553452 validated exact DoofusDock 9e0c1ef and promoted it by fast-forward as Hermes commit 743b40c; audit, lockfiles, sync, format, Clippy, Hermes tests, vendor contracts, UCM/API diff, URNE diff and baseline update all passed.",
+      "observed_at": "2026-12-02T03:08:23Z",
+      "operation_id": "doofusdock-hosted-update-46796553452",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/docs/integration/doofusdock-update-review.json#source_changes"
+      ],
+      "kind": "read_only_source_audit",
+      "note": "Exact DoofusDock source audit completed for 03855f5 against consumed 9e0c1ef; report records change scope and confirms no URNE/Debug Bridge paths.",
+      "observed_at": "2026-12-02T03:48:34Z",
+      "operation_id": "doofusdock-readonly-audit-03855f55-20261202",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
         "apps/hermes-native/docs/integration/doofusdock-update-review.json#upstream"
       ],
       "kind": "read_only_source_audit",
       "note": "Full immutable source crosswalk passed for exact upstream tip 43d448ceea90ca5fd12a42ed768b4ee8d3034d78 against consumed pin 766febcf4ab1f249eba76a348b97c27f13a95371. Report lists 19 changed paths, seven added public declarations, 14 capability rows, no URNE/Debug Bridge source paths; no Hermes pin/vendor files changed.",
       "observed_at": "2026-12-02T01:21:59Z",
       "operation_id": "doofusdock-readonly-audit-43d448c-20261202",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/docs/integration/doofusdock-update-review.json#source_changes"
+      ],
+      "kind": "read_only_source_audit",
+      "note": "Exact DoofusDock 65d08bd crosswalk completed against consumed 9e0c1ef; source paths/public API/capabilities and unchanged URNE/Debug Bridge areas are in the deterministic report.",
+      "observed_at": "2026-12-02T03:33:04Z",
+      "operation_id": "doofusdock-readonly-audit-65d08bd-20261202",
       "owner": {
         "model": null,
         "provider": "codex"
@@ -1482,6 +1534,20 @@
       "note": "Fetched and audited exact current DoofusDock upstream main 9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a against consumed 43d448ceea90ca5fd12a42ed768b4ee8d3034d78; report has 12 changed paths, four added public declarations, 14 capability rows, no URNE/Debug Bridge paths.",
       "observed_at": "2026-12-02T02:21:34Z",
       "operation_id": "doofusdock-readonly-audit-9e0c1ef-20261202",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/docs/integration/doofusdock-update-review.json#source_changes"
+      ],
+      "kind": "read_only_source_audit",
+      "note": "Exact DoofusDock candidate d49db91 crosswalk passed against consumed 9e0; report captures changed paths/APIs/capabilities and runtime-sensitive areas.",
+      "observed_at": "2026-12-02T03:56:38Z",
+      "operation_id": "doofusdock-readonly-audit-d49db91-20261202",
       "owner": {
         "model": null,
         "provider": "codex"
@@ -2893,6 +2959,18 @@
     {
       "evidence": [],
       "kind": "cargo_release_package",
+      "note": "Fresh Windows portable package built successfully from exact main 743b40c5686ddb1cfe8729ce80556ff91608f5e7 with DoofusDock 9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a; Cargo release build took 15m30s.",
+      "observed_at": "2026-12-02T03:26:48Z",
+      "operation_id": "package-build-final-promoted-743b40c-9e0-20261202",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [],
+      "kind": "cargo_release_package",
       "note": "Exact main 78be8fc39e28d849519b8d89eefdf0170e6f3d53 packaged successfully with pinned DoofusDock 43d448ceea90ca5fd12a42ed768b4ee8d3034d78; release build took 13m24s.",
       "observed_at": "2026-12-02T02:13:24Z",
       "operation_id": "package-build-final-promoted-78be8fc-20261202",
@@ -3006,6 +3084,20 @@
       "note": "Built exact main package 42a3ac892d909dbfdb51018bc3fd68d80b745b92 (Hermes 8783054ef6cbafd86f10892241436862c1171a66; DoofusDock 6d37c514e59ed1ade7776dd5157db24f0ed6751f). Headless packaged UI added a synthetic stdio MCP server, observed Gateway registration of probe_ping, passed the explicit connection test, confirmed removal, relaunched and confirmed it remained absent; both exact disposable Gateway starts stopped with active_agents=0 and process absent. Distinct screenshots and a payload-hash receipt were captured. No installed Hermes profile or provider was used.",
       "observed_at": "2026-12-01T19:44:03Z",
       "operation_id": "package-mcp-lifecycle-42a3ac89-20261201",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-743b40c5-2026-12-02T03-26-55-481Z.json#stages"
+      ],
+      "kind": "portable_package_e2e_acceptance",
+      "note": "Fresh final-main package on DoofusDock 9e0c1ef passed cold MCP inventory, stdio Add, probe_ping discovery, explicit Test, confirmed Remove, two clean stops, and cold relaunch-empty; five unique state screenshots.",
+      "observed_at": "2026-12-02T03:29:43Z",
+      "operation_id": "package-mcp-lifecycle-743b40c-9e0-20261202",
       "owner": {
         "model": null,
         "provider": "codex"
@@ -4325,9 +4417,9 @@
       "state": "failed"
     }
   ],
-  "last_event_id": "6497c7f5-97ac-40f9-ac7d-b9782e97cbf2",
+  "last_event_id": "4bd2b07d-cd17-472f-abee-ff6c0414211f",
   "last_operation": {
-    "request_id": "6497c7f5-97ac-40f9-ac7d-b9782e97cbf2",
+    "request_id": "4bd2b07d-cd17-472f-abee-ff6c0414211f",
     "state": "committed",
     "type": "task.checkpointed"
   },
@@ -4363,7 +4455,7 @@
     "provider": "codex"
   },
   "project_id": "doofus-dock-hermes",
-  "recommended_next_action": "Check current DoofusDock main once more; publish package receipt, evidence, docs, and source audit to Hermes main; inspect hosted exact candidate gates and final pin; rebuild/retest from final promoted main if pin advanced.",
+  "recommended_next_action": "Publish package receipt, UCM evidence, source crosswalk and docs on main; inspect hosted exact-tip candidate validation/promotion. If framework pin advances, build and accept a fresh package on the promoted main.",
   "remaining_subtasks": [
     "hermes-native-project",
     "hermes-native-ui-parity",
@@ -4780,7 +4872,7 @@
   ],
   "repository": {
     "branch": "detached",
-    "change_fingerprint": "a30653367877e684cd4e82d8ac9b493a939a5e9873dff1c6d2835d04482102d1",
+    "change_fingerprint": "6b1fb5ad04470cea44f86fa9c3ce73e31f466b00ae51338b38e4ee639568ccbd",
     "changed_files": [
       {
         "path": ".doofus/events.jsonl",
@@ -4827,70 +4919,70 @@
         "status": " M"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-add-form-2026-12-02T02-14-04-719Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-add-form-2026-12-02T03-26-55-481Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-add-form-2026-12-02T02-14-04-719Z.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-add-form-2026-12-02T03-26-55-481Z.png",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-remove-confirmation-2026-12-02T02-14-04-719Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-remove-confirmation-2026-12-02T03-26-55-481Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-remove-confirmation-2026-12-02T02-14-04-719Z.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-remove-confirmation-2026-12-02T03-26-55-481Z.png",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-removed-2026-12-02T02-14-04-719Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-removed-2026-12-02T03-26-55-481Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-removed-2026-12-02T02-14-04-719Z.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-removed-2026-12-02T03-26-55-481Z.png",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-restart-empty-2026-12-02T02-14-04-719Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-restart-empty-2026-12-02T03-26-55-481Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-restart-empty-2026-12-02T02-14-04-719Z.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-restart-empty-2026-12-02T03-26-55-481Z.png",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-test-success-2026-12-02T02-14-04-719Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-test-success-2026-12-02T03-26-55-481Z.json",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-test-success-2026-12-02T02-14-04-719Z.png",
+        "path": "apps/hermes-native/artifacts/agent-ui/mcp-lifecycle-test-success-2026-12-02T03-26-55-481Z.png",
         "status": "??"
       },
       {
-        "path": "apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-78be8fc3-2026-12-02T02-14-04-719Z.json",
+        "path": "apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-743b40c5-2026-12-02T03-26-55-481Z.json",
         "status": "??"
       },
       {
-        "path": "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0200.json",
+        "path": "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0203.json",
         "status": "??"
       },
       {
-        "path": "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0201.json",
+        "path": "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0204.json",
         "status": "??"
       },
       {
-        "path": "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0202.json",
+        "path": "docs/reference/Hermes_DoofusDock_Rust_Parity_2026-11-12/maps/capabilities/evidence/EV-0205.json",
         "status": "??"
       }
     ],
-    "head_commit": "78be8fc39e28d849519b8d89eefdf0170e6f3d53",
+    "head_commit": "743b40c5686ddb1cfe8729ce80556ff91608f5e7",
     "repository_identity": "https://github.com/robertheadley/Doofus-Dock-Hermes.git",
     "worktree_id": "b24185daa306c23176d16c05"
   },
-  "revision": 1403,
+  "revision": 1420,
   "schema_version": 1,
   "scope_task_id": "hermes-native-project",
-  "state_revision": 1403,
+  "state_revision": 1420,
   "task_description": "Deliver a first usable native Hermes agent-workflow UI on DoofusDock against pinned downloaded source 8783054ef6cbafd86f10892241436862c1171a66, covering model/provider connection, chat and prompt lifecycle, tools, skills, plugins/MCP and required supporting context/attachments. Visual polish and unrelated Desktop administration are deferred.",
   "task_id": "hermes-par-0263",
   "task_ledger_revision": 209,
@@ -7619,9 +7711,29 @@
       "command": "Portable MCP package lifecycle and UCM scenario evidence",
       "result": "PASS: exact-main MCP lifecycle stages pass; five distinct screenshots; EV-0200/1/2 have no new UCM errors or warnings. Existing global UCM baseline remains 190 errors, 261 warnings, 8 reconciliation items.",
       "timestamp": "2026-12-02T02:34:40Z"
+    },
+    {
+      "command": "Hosted integration run 46796553452 and post-promotion exact pin audit",
+      "result": "PASS: every candidate gate passed; main and origin/main 743b40c; all three manifest pins and all vendored source metadata match 9e0c1ef; update_available=false.",
+      "timestamp": "2026-12-02T03:09:46Z"
+    },
+    {
+      "command": "Exact final-main MCP lifecycle and UCM evidence validation",
+      "result": "PASS: Add/Test/Remove and restart-empty; five distinct screenshot hashes; all three UCM scenarios covered; no findings for new evidence. Existing global UCM baseline remains.",
+      "timestamp": "2026-12-02T03:44:39Z"
+    },
+    {
+      "command": "Final-pin packaged MCP lifecycle and UCM check",
+      "result": "PASS: package lifecycle passes; new evidence has zero findings and Add/Test/Remove scenario coverage. Global UCM baseline unchanged.",
+      "timestamp": "2026-12-02T03:52:37Z"
+    },
+    {
+      "command": "Exact promoted-pin portable MCP lifecycle and UCM evidence check",
+      "result": "PASS: package lifecycle passed; five distinct screenshots; Add/Test/Remove scenarios covered with zero new UCM errors/warnings. Existing UCM global baseline remains.",
+      "timestamp": "2026-12-02T04:01:38Z"
     }
   ],
   "uncertain_operations": [],
   "unresolved_questions": [],
-  "updated_at": "2026-12-02T02:34:40Z"
+  "updated_at": "2026-12-02T04:01:38Z"
 }

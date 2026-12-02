@@ -512,3 +512,15 @@ The consumed framework pin is `43d448ceea90ca5fd12a42ed768b4ee8d3034d78`. The la
 ## Current DoofusDock candidate — 9e0c1ef (2026-12-02)
 
 The consumed pin remains `43d448ceea90ca5fd12a42ed768b4ee8d3034d78`. A read-only crosswalk reviewed exact upstream candidate `9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a` and records 12 changed paths, 4 added public declarations, 14 capability rows, no URNE/Debug Bridge paths. New surfaces include canonical widget library merge, UCM widget binding validation, and widget theme contract discovery. No Hermes pin or vendor source changed; hosted compatibility and promotion gates are required before adoption. See `apps/hermes-native/docs/integration/doofusdock-update-review.json`.
+
+## Exact-pin package and latest DoofusDock candidate — 2026-12-02
+
+Portable package from `743b40c` on DoofusDock `9e0c1ef` passed isolated local stdio MCP management; receipt: `apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-743b40c5-2026-12-02T03-26-55-481Z.json`. The latest candidate is `65d08bd2ccacad68d8473e78f32e37f524809e5f`, reviewed against consumed `9e0c1ef` with 8 changed paths, zero added public declarations, 14 capability rows, no URNE/Debug Bridge changes. Its changes are limited to showcase/demo and documentation/UCM requirement files. No Hermes pin or vendor source changed; hosted validation is required before adoption.
+
+## Latest DoofusDock candidate — 03855f5 (2026-12-02)
+
+The current consumed framework is `9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a`. Read-only audit of exact candidate `03855f553025d4a0828c117f561caec6cabb9f3b` reports 13 changed paths, no added public declarations, 14 capability rows, no URNE/Debug Bridge source changes. Changes refine A2UI catalog projection from canonical UCM widget properties/events and align the PlaylistView widget identity/schema. Hermes does not use these changes until hosted compatibility and promotion pass.
+
+## Latest DoofusDock candidate — d49db91 (2026-12-02)
+
+Consumed DoofusDock remains `9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a`. Exact candidate `d49db91d6ee1728224f052ba56adecaa9e5bfae3` was reviewed read-only; it changes A2UI canonical catalog projection and playlist UCM schema plus demo/docs, with 13 changed paths, no added public declarations, 14 capability rows, no URNE/Debug Bridge paths. Hermes does not use it until the hosted workflow passes and promotes it.

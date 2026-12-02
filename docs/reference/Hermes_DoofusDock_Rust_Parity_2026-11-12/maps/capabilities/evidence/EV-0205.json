@@ -1,0 +1,16 @@
+{
+  "uid": "EV-0205",
+  "capability_id": "ui-remove-mcp-server",
+  "kind": "e2e_test",
+  "outcome": "pass",
+  "scenario": "portable-package-native-ui-remove-mcp-server-and-relaunch",
+  "locator": "../../../../apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-743b40c5-2026-12-02T03-26-55-481Z.json",
+  "date": "2026-12-02",
+  "commit": "743b40c5686ddb1cfe8729ce80556ff91608f5e7",
+  "branch": "main",
+  "version": "Hermes Native portable package; Hermes 8783054ef6cbafd86f10892241436862c1171a66; DoofusDock 9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a",
+  "platform": "Windows x86_64 headless native egui UI",
+  "environment": "Fresh exact-main portable package, isolated TEMP profile, disposable local Gateway, synthetic stdio fixture; no provider call or installed profile.",
+  "notes": "Confirmed removal stayed absent after package/Gateway restart; both isolated Gateway stops had zero active agents and absent process. HTTP/OAuth/remote auth, credential cleanup and source-paired acceptance remain open.",
+  "supersedes": "EV-0202"
+}

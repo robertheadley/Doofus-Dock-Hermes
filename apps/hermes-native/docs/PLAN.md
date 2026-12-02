@@ -2899,3 +2899,23 @@ Built the Windows portable package from exact Hermes `main` `78be8fc39e28d849519
 The remote advanced again during package acceptance. The exact latest DoofusDock main candidate is `9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a`, crosswalked against consumed `43d448ceea90ca5fd12a42ed768b4ee8d3034d78`. The report records 12 changed paths, 4 added public declarations, 14 capability rows, no URNE/Debug Bridge paths; additions include canonical widget-library merging, UCM widget-binding validation, and canonical widget theme-contract discovery. Hermes pins and vendor bytes remain at 43d448c. The candidate is review-only until a hosted integration run validates and promotes it.
 
 Validation: package receipt passes; five screenshot hashes are unique; UCM evidence is added append-only and will be checked; exact source crosswalk assertions pass. The current package proves local stdio MCP management only; provider-backed tool invocation, OAuth/HTTP/remote MCP, credentials/child-process cleanup, and the remaining agent workflows remain open.
+
+### Working revision 448 — exact-pin MCP acceptance and DoofusDock 65d08bd audit (2026-12-02)
+
+Hosted run `46796553452` passed all gates and promoted DoofusDock `9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a` to Hermes main `743b40c5686ddb1cfe8729ce80556ff91608f5e7`. A fresh Windows portable package from that exact main/pin passed cold MCP inventory, stdio Add, Gateway discovery of `probe_ping`, explicit Test, confirmed Remove, two clean stops with zero agents and absent processes, and relaunch-empty. Receipt: `apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-743b40c5-2026-12-02T03-26-55-481Z.json`. Five stage screenshots are distinct and visually state-specific. No provider call or installed Hermes profile was used. UCM EV-0203/0204/0205 records these three capabilities; their states remain partial because broader MCP behavior is not complete.
+
+DoofusDock advanced to exact candidate `65d08bd2ccacad68d8473e78f32e37f524809e5f`. Its read-only crosswalk against consumed `9e0c1ef` records 8 changed paths, zero added public declarations, 14 capability rows, no URNE/Debug Bridge changes. Changes are limited to a widget showcase and docs/UCM requirements; there are no public API additions. Hermes has not consumed this candidate; hosted validation is required.
+
+Validation: final-pin package receipt passes, five screenshot hashes are unique, UCM evidence validation follows, and the exact candidate source report is current. The package proves synthetic local stdio management only; provider-backed tool invocation and remaining agent workflows remain open.
+
+### Working revision 449 — exact DoofusDock 03855f5 audit (2026-12-02)
+
+After the `9e0c1ef` promotion and exact-main MCP package acceptance (Hermes `743b40c`), upstream DoofusDock advanced from candidate 65d08bd to `03855f553025d4a0828c117f561caec6cabb9f3b`. A read-only crosswalk against consumed `9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a` records 13 changed paths, no added public declarations, 14 capability rows, no URNE/Debug Bridge source changes. The implementation-relevant changes refine canonical UCM-backed A2UI catalog property/event projection, align the playlist widget identity/schema, and add contract tests; the same revision also adds a demo showcase and documentation/UCM updates. No public declaration was added. No Hermes pin/vendor bytes changed. The candidate requires hosted integration validation and promotion.
+
+The exact-current-pin package receipt remains `apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-743b40c5-2026-12-02T03-26-55-481Z.json`; it proves the same local stdio MCP lifecycle on pin 9e0c1ef only.
+
+### Working revision 450 — exact DoofusDock d49db91 audit (2026-12-02)
+
+A subsequent exact upstream check advanced from `03855f5` to `d49db91d6ee1728224f052ba56adecaa9e5bfae3`. The deterministic read-only crosswalk against consumed `9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a` records 13 changed paths, no added public declarations, 14 capability rows, no URNE/Debug Bridge paths. It covers A2UI catalog projection from canonical UCM widget property/event contracts, PlaylistView identity/schema alignment, contract tests, demo showcase, and documentation updates. No public declaration changed and no URNE/Debug Bridge paths changed. The pin/vendor tree remains on `9e0c1ef`; the hosted workflow will validate its exact current upstream tip before any promotion.
+
+Current package evidence is bound to main `743b40c` and pin `9e0c1ef`: `apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-743b40c5-2026-12-02T03-26-55-481Z.json`.

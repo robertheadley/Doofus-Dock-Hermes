@@ -6654,3 +6654,55 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No runtime effect; validator dependency installed only in a disposable TEMP venv.
 - **risks:** The map-wide baseline remains inconsistent and unrelated gaps remain; MCP capability states stay partial.
 - **follow_up:** Publish evidence and current source audit; inspect hosted candidate gates and verify/rebuild on the final promoted main pin.
+
+## 2026-12-02 — exact-pin MCP package acceptance and 65d08bd audit
+
+- **id:** hermes-mcp-package-743b40c-and-doofusdock-65d08bd-20261202
+- **timestamp:** 2026-12-02T03:41:48Z
+- **what:** Built and verified a portable package on Hermes `743b40c` / DoofusDock `9e0c1ef`, added UCM evidence EV-0203/0204/0205, and audited candidate `65d08bd`.
+- **why:** Verify MCP management against the promoted framework pin and review exact current framework source without unvalidated updates.
+- **components:** Hermes Native package and Gateway, MCP UI, acceptance evidence, UCM map, DoofusDock report and project docs.
+- **type:** package_e2e_acceptance_and_read_only_source_audit
+- **validation:** Package receipt passed all stages; two Gateway shutdown checks passed; screenshot hashes are unique. Candidate crosswalk has eight changed paths, no public additions, 14 capability rows and no URNE/Debug Bridge changes. UCM check follows.
+- **performance:** Release build took 15m30s; no runtime performance change.
+- **risks:** Package scenario uses synthetic local stdio only and no provider call. Candidate `65d08bd` remains unpromoted. Broader agent workflows remain open.
+- **follow_up:** Validate latest evidence, publish package artifacts/report to main, inspect hosted candidate gates, then build/test after any promotion.
+
+## 2026-12-02 — final-pin MCP evidence checker result
+
+- **id:** hermes-ucm-mcp-evidence-743b40c-20261202
+- **timestamp:** 2026-12-02T03:44:37Z
+- **what:** Validated append-only MCP evidence EV-0203/0204/0205 and their scenario links.
+- **why:** Ensure the new package claim is backed by current, commit-bound behavior.
+- **components:** UCM maps/evidence and exact-main Windows package receipt.
+- **type:** capability_evidence_validation
+- **validation:** No errors or warnings refer to EV-0203/0204/0205; Add/Test/Remove package scenarios are covered. Global checker baseline persists at 190 errors, 261 warnings and 8 reconciliation items.
+- **performance:** No application runtime effect; check ran in isolated TEMP environment.
+- **risks:** Global map inconsistencies remain; capability claims stay partial and apply only to local stdio package path.
+- **follow_up:** Publish the evidence and current 65d08bd review; inspect hosted integration result.
+
+## 2026-12-02 — DoofusDock 03855f5 source review
+
+- **id:** hermes-doofusdock-03855f5-readonly-audit-20261202
+- **timestamp:** 2026-12-02T03:51:32Z
+- **what:** Audited exact candidate `03855f553025d4a0828c117f561caec6cabb9f3b` against the consumed `9e0c1ef` pin.
+- **why:** Keep framework integration source-aware and ensure updates are evaluated before adoption.
+- **components:** DoofusDock crosswalk, Hermes integration plan/backlog/architecture, execution and change journals.
+- **type:** read_only_dependency_audit
+- **validation:** Exact source crosswalk passed with 13 changed paths, zero new public declarations, 14 capability rows, and no URNE/Debug Bridge source changes.
+- **performance:** No runtime change; audit was read-only.
+- **risks:** Candidate is not hosted-validated or consumed. A2UI catalog schema behavior needs separate Hermes runtime acceptance if adopted.
+- **follow_up:** Publish report and docs, inspect the exact candidate in the main-push hosted workflow, and rebuild/package-test on the final promoted pin if it changes.
+
+## 2026-12-02 — DoofusDock d49db91 source crosswalk
+
+- **id:** hermes-doofusdock-d49db91-readonly-audit-20261202
+- **timestamp:** 2026-12-02T03:58:43Z
+- **what:** Audited exact DoofusDock candidate `d49db91d6ee1728224f052ba56adecaa9e5bfae3` against consumed pin `9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a`.
+- **why:** Maintain a current, evidence-backed view of framework source before promotion.
+- **components:** DoofusDock crosswalk and Hermes plan/backlog/architecture/integration docs.
+- **type:** read_only_dependency_audit
+- **validation:** Crosswalk reports 13 changed paths, no new public declarations, 14 capability rows and no URNE/Debug Bridge paths.
+- **performance:** Read-only audit, no runtime effect.
+- **risks:** Candidate is not hosted-validated or consumed; changed A2UI catalog behavior requires Hermes-specific runtime acceptance if promoted.
+- **follow_up:** Publish audit and exact-pin package evidence to main, inspect hosted candidate receipt/promotion, then rebuild and rerun package acceptance on final pin.

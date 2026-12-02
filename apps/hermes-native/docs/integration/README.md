@@ -96,3 +96,17 @@ Exact candidate `7a4f5ea67d8299aa52204e2b5a9fbdf50589b269` was crosswalked again
 The newest upstream main candidate `9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a` was fetched and crosswalked against consumed pin `43d448ceea90ca5fd12a42ed768b4ee8d3034d78`. The report contains 12 changed paths, 4 added public declarations, 14 capability rows, no URNE/Debug Bridge paths. New public surfaces cover canonical widget library merging, UCM widget-binding validation, and canonical widget theme-contract discovery. This audit does not update Hermes dependencies. Hosted exact-candidate validation and normal fast-forward promotion are still required.
 
 Fresh Windows package from Hermes `78be8fc` / DoofusDock `43d448c` passed the headless stdio MCP lifecycle; see `apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-78be8fc3-2026-12-02T02-14-04-719Z.json`. The five state-specific captures have distinct hashes. This remains scoped to local synthetic stdio, not OAuth, remote authentication, or model-backed use.
+
+## Exact-pin package evidence and latest candidate 65d08bd (2026-12-02)
+
+Fresh Windows package from Hermes `743b40c` / DoofusDock `9e0c1ef` passed headless MCP cold inventory, stdio Add, tool discovery, explicit Test, confirmed Remove, clean Gateway stops and restart-empty. Five distinct stage captures and receipt: `apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-743b40c5-2026-12-02T03-26-55-481Z.json`.
+
+The latest read-only DoofusDock candidate is `65d08bd2ccacad68d8473e78f32e37f524809e5f`. Against consumed `9e0c1ef`, the report records 8 changed paths, zero added public declarations, 14 capability rows, no URNE/Debug Bridge changes. No public API additions; hosted gates remain necessary before adoption.
+
+## Latest exact-source audit — 03855f5 (2026-12-02)
+
+The read-only crosswalk now reviews exact DoofusDock candidate `03855f553025d4a0828c117f561caec6cabb9f3b` against consumed `9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a`. The report lists 13 changed paths, no added public declarations, 14 capability rows, no URNE/Debug Bridge source changes. Candidate changes include canonical UCM-backed A2UI projection and playlist widget schema/identity with contract tests, plus demo and docs changes. No Hermes dependency pin or vendored source was changed during audit; hosted gates are required for adoption.
+
+## Latest exact-source crosswalk — d49db91 (2026-12-02)
+
+The current source report audits `d49db91d6ee1728224f052ba56adecaa9e5bfae3` against consumed `9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a` and records 13 changed paths, no added public declarations, 14 capability rows, no URNE/Debug Bridge paths. It covers canonical UCM-backed A2UI catalog projection and playlist identity/schema changes, contract tests, and showcase/docs work. No pin or vendored files were changed by this read-only review. Hosted gates remain required.

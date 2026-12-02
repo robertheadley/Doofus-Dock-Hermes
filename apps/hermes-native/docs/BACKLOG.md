@@ -649,3 +649,15 @@ Current package verification is rebuilding from Hermes `main` `78be8fc` / Doofus
 ## Current-main package evidence and DoofusDock 9e0c1ef (2026-12-02)
 
 Exact-main package `78be8fc` on DoofusDock `43d448c` passed headless MCP cold inventory, stdio Add, `probe_ping` discovery, explicit Test, confirmed Remove, two clean stops, and relaunch-empty. Receipt: `apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-78be8fc3-2026-12-02T02-14-04-719Z.json`. Evidence EV-0200/0201/0202 covers Add/Test/Remove; broader MCP modes and provider-backed agent flows remain open. Latest read-only upstream audit is `9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a` against consumed `43d448c`: 12 changed paths, 4 added public declarations, 14 capability rows, no URNE/Debug Bridge paths. Hosted candidate gates and promotion are next; do not change app pins ahead of them.
+
+## Exact-pin MCP package and DoofusDock 65d08bd (2026-12-02)
+
+Package from Hermes main `743b40c` / DoofusDock `9e0c1ef` passed cold MCP inventory, stdio Add, probe_ping discovery, explicit Test, confirmed Remove, two clean Gateway stops, and restart-empty; five state screenshots are distinct. Receipt: `apps/hermes-native/artifacts/agent-ui/portable-mcp-lifecycle-743b40c5-2026-12-02T03-26-55-481Z.json`; UCM EV-0203/0204/0205 cover Add/Test/Remove. Latest read-only upstream candidate `65d08bd2ccacad68d8473e78f32e37f524809e5f` versus consumed `9e0c1ef` has 8 changed paths, zero added public declarations, 14 capability rows, no URNE/Debug Bridge changes, focused on a showcase and docs. Hosted candidate gates remain next. Provider-backed tool turns and other primary agent flows remain open.
+
+## New DoofusDock source audit — 03855f5 (2026-12-02)
+
+Exact candidate `03855f553025d4a0828c117f561caec6cabb9f3b` reviewed against consumed `9e0c1ef`: 13 changed paths, no added public declarations, 14 capability rows, no URNE/Debug Bridge source changes. Framework changes refine UCM-backed A2UI catalog projections and playlist widget schema with contract coverage, alongside demo/docs updates. Hermes has not consumed this candidate; the hosted candidate workflow must pass before pin change. Existing package evidence is bound to Hermes `743b40c` / DoofusDock `9e0c1ef` and remains valid for that pin.
+
+## Latest DoofusDock source review — d49db91 (2026-12-02)
+
+The exact candidate `d49db91d6ee1728224f052ba56adecaa9e5bfae3` was crosswalked against consumed `9e0c1ef`: 13 changed paths, no added public declarations, 14 capability rows, no URNE/Debug Bridge paths. Changes include UCM-backed A2UI component properties/events and playlist schema alignment with contract coverage, plus demo/documentation updates. Hosted exact-tip validation and promotion remain required before pin changes. The latest packaged MCP proof remains exact to main `743b40c` / `9e0c1ef`; broader provider-backed and other agent workflows are open.

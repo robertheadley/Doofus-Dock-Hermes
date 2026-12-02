@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "kind": "hermes_native_portable_package_mcp_lifecycle",
+  "captured_at_utc": "2026-12-02T03:26:55.481Z",
+  "status": "passed",
+  "source_commit": "743b40c5686ddb1cfe8729ce80556ff91608f5e7",
+  "hermes_source": "8783054ef6cbafd86f10892241436862c1171a66",
+  "doofusdock_source": "9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a",
+  "package_directory_name": "HermesNative-Package-Acceptance-743b40c-9e0-20261202",
+  "package_files": [
+    {
+      "path": "hermes-native.exe",
+      "length": 35068416,
+      "sha256": "e8efe662c3ed41283dba0ba35c805a39d5bf9969b40aa9184d70d5d386a69a8d"
+    },
+    {
+      "path": "hermes-automation.exe",
+      "length": 44020224,
+      "sha256": "182a989952e75185ceba031f61e83d4662572b8ed9187c2fb3471a710902144a"
+    },
+    {
+      "path": "pdfium-8125.dll",
+      "length": 7586816,
+      "sha256": "4b0dec92555d69437bef0df37be630181ab3e83a6823ca264ede355a4f2ef994"
+    },
+    {
+      "path": "agent/hermes-page.mjs",
+      "length": 21233,
+      "sha256": "593430e3ddf20584dfd5cd34474792ac9e51e52f58bfd365e9177ebaf31c5618"
+    }
+  ],
+  "scenario": "add → test tool discovery → confirm removal → stop → relaunch → verify removed state",
+  "provider_calls": 0,
+  "screenshots": [
+    "mcp-lifecycle-add-form-2026-12-02T03-26-55-481Z.png",
+    "mcp-lifecycle-test-success-2026-12-02T03-26-55-481Z.png",
+    "mcp-lifecycle-remove-confirmation-2026-12-02T03-26-55-481Z.png",
+    "mcp-lifecycle-removed-2026-12-02T03-26-55-481Z.png",
+    "mcp-lifecycle-restart-empty-2026-12-02T03-26-55-481Z.png"
+  ],
+  "stages": [
+    {
+      "id": "add",
+      "state": "saved",
+      "server_name": "par0263-mcp-lifecycle"
+    },
+    {
+      "id": "gateway_tool_discovery",
+      "state": "registered",
+      "tool_name": "probe_ping",
+      "tool_count": 1
+    },
+    {
+      "id": "test",
+      "state": "connected",
+      "tool_name": "probe_ping",
+      "tool_count": 1
+    },
+    {
+      "id": "remove",
+      "state": "confirmed_and_absent",
+      "configured_servers": 0
+    },
+    {
+      "id": "gateway_stop_1",
+      "state": "stopped",
+      "active_agents": 0,
+      "process_absent": true
+    },
+    {
+      "id": "restart_recovery",
+      "state": "removed_server_stays_absent",
+      "configured_servers": 0
+    },
+    {
+      "id": "gateway_stop_2",
+      "state": "stopped",
+      "active_agents": 0,
+      "process_absent": true
+    }
+  ],
+  "limitations": [
+    "Isolated local package and synthetic stdio MCP server; no provider request or installed Hermes profile."
+  ],
+  "gateway_stops": 2
+}
