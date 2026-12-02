@@ -400,18 +400,21 @@ fn exported_catalog_is_deterministic_and_covers_canonical_ui_components() {
     );
     assert!(file_tree.properties["nodes"].required);
     assert!(file_tree.properties.contains_key("selected_path"));
+    assert!(file_tree.properties.contains_key("on_open"));
     assert!(file_tree.events.contains(&"ui.file.tree.select".to_owned()));
+    assert!(file_tree.events.contains(&"ui.file.tree.open".to_owned()));
+    assert!(file_tree.events.contains(&"open".to_owned()));
     assert!(file_tree_contract.renderers.iter().any(|renderer| {
         renderer.limitations.iter().any(|limitation| {
-            limitation.contains("flat selectable list")
-                && limitation.contains("hierarchical expansion")
-                && limitation.contains("`open` event")
+            limitation.contains("derives expandable folders from string paths")
+                && limitation.contains("Per-node metadata")
+                && limitation.contains("permission-checked `on_open` call binding")
         })
     }));
     assert!(cat1.prompt_guidance.iter().any(|diagnostic| {
         diagnostic.contains("FileTree")
             && diagnostic.contains("renderer limitation")
-            && diagnostic.contains("flat selectable list")
+            && diagnostic.contains("expandable folders")
     }));
     let chat_contract = ucm
         .get("ui.agent.chat_transcript")

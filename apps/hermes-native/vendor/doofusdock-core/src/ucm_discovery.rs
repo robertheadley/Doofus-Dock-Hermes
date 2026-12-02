@@ -1312,7 +1312,7 @@ fn register_builtin_ui_components(library: &mut CapabilityLibrary) -> Result<(),
             "File Tree Selection View",
             "listbox",
             "a2ui_renderer::render_list_or_collection",
-            vec!["ui.file.tree.select".into()],
+            vec!["ui.file.tree.select".into(), "ui.file.tree.open".into()],
         ),
         generic_a2ui_widget_component(
             "ui.agent.chat_transcript",
@@ -1516,7 +1516,11 @@ fn builtin_widget_contract(spec: &CapabilitySpec) -> Option<WidgetContract> {
             {
                 let mut nodes = array_property("nodes", 0, 4096);
                 nodes.required = true;
-                vec![nodes, string_property("selected_path", None)]
+                vec![
+                    nodes,
+                    string_property("selected_path", None),
+                    action_property("on_open"),
+                ]
             },
             Partial,
         ),
@@ -1788,7 +1792,7 @@ fn builtin_widget_contract(spec: &CapabilitySpec) -> Option<WidgetContract> {
             maturity: maturity.clone(),
             limitations: match spec.id.as_str() {
                 "ui.file.tree" => vec![
-                    "The current A2UI renderer displays a flat selectable list; hierarchical expansion and the legacy `open` event are not implemented.".into(),
+                    "A2UI FileTree derives expandable folders from string paths. Per-node metadata, lazy loading, and host-specific file-opening behavior are not implemented; opening requires a permission-checked `on_open` call binding.".into(),
                 ],
                 "ui.agent.chat_transcript" => vec![
                     "The current A2UI renderer displays message role and content as plain text; rich formatting and the legacy `copy_message` event are not implemented.".into(),

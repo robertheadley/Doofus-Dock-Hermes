@@ -164,6 +164,13 @@ fn extension_component_seeds() -> Vec<A2uiComponentSeed> {
             properties: vec![
                 seed_prop("nodes", "array", true, true, "Tree entries via @path."),
                 seed_prop("selected_path", "string", false, true, "Selected path."),
+                seed_prop(
+                    "on_open",
+                    "call",
+                    false,
+                    true,
+                    "Optional permission-checked file open action; receives the selected path.",
+                ),
             ],
             events: vec!["select".into(), "open".into()],
         },

@@ -1,14 +1,16 @@
 {
   "schema_version": 1,
-  "baseline_revision": "b4c2b5bc01f13ededfda10ce62f7fde2d74f92be",
-  "candidate_revision": "6ce8909ce05ea47b60a3d3083387911905f71291",
+  "baseline_revision": "6ce8909ce05ea47b60a3d3083387911905f71291",
+  "candidate_revision": "498d80393a7242e17d943d90ea9913bed3edbef9",
   "baseline_projection_sha256": "a52fcb478ef1621efe50b7ff848035886f8fe4e83505e5a051dc23c1453cc61f",
-  "candidate_projection_sha256": "a52fcb478ef1621efe50b7ff848035886f8fe4e83505e5a051dc23c1453cc61f",
-  "changed": false,
+  "candidate_projection_sha256": "a87f416234b591c6a5b95ba5864157a492b974c1d1da6165711f1bdf70cd4e66",
+  "changed": true,
   "nodes": {
     "added": [],
     "removed": [],
-    "changed": []
+    "changed": [
+      "ucm_capability:75692e66696c652e74726565"
+    ]
   },
   "edges": {
     "added": [],

@@ -11,13 +11,16 @@ use crate::themed_widgets::{
     themed_rotary_dial, themed_slider, themed_statusbar, themed_surface_background,
     themed_text_input, themed_toolbar,
 };
+use doofus_ucm::A2uiCatalog;
 use doofusdock_core::{
     A2uiBoundValue, A2uiCallTarget, A2uiComponentNode, A2uiHostWidgetInput, A2uiPlacement,
     A2uiSurfaceState, MAX_A2UI_TREE_DEPTH, VisualEmphasis, evaluate_bound_value,
+    export_doofusdock_a2ui_catalog,
 };
 use egui::{Align, Color32, Id, Layout, Rect, Stroke, StrokeKind, Ui, vec2};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::OnceLock;
 
 /// Live high-frequency stream payload bound to A2UI components by `stream_id`
 /// (bypassing per-frame JSON patches).
@@ -82,11 +85,26 @@ pub struct A2uiRenderReport {
 
 struct RenderTraversalCtx<'a> {
     surface: &'a A2uiSurfaceState,
+    catalog: &'a A2uiCatalog,
     compiled_theme: Option<&'a mut CompiledThemeResources>,
     streams: Option<&'a A2uiStreamData>,
     visiting: BTreeSet<String>,
     events: Vec<A2uiWidgetEvent>,
     rendered_nodes: usize,
+}
+
+static BUILTIN_A2UI_CATALOG: OnceLock<Result<A2uiCatalog, String>> = OnceLock::new();
+
+fn builtin_catalog_or_placeholder(ui: &mut Ui) -> Option<&'static A2uiCatalog> {
+    match BUILTIN_A2UI_CATALOG
+        .get_or_init(|| export_doofusdock_a2ui_catalog().map_err(|error| error.to_string()))
+    {
+        Ok(catalog) => Some(catalog),
+        Err(error) => {
+            ui.label(format!("[A2UI catalog unavailable: {error}]"));
+            None
+        }
+    }
 }
 
 /// Convert renderer `A2uiWidgetEvent`s into host-agnostic `A2uiHostWidgetInput` actions.
@@ -116,6 +134,31 @@ pub fn a2ui_events_to_host_inputs(events: Vec<A2uiWidgetEvent>) -> Vec<A2uiHostW
 pub fn render_a2ui_surface_inline(
     ui: &mut Ui,
     surface: &A2uiSurfaceState,
+    compiled_theme: Option<&mut CompiledThemeResources>,
+    streams: Option<&A2uiStreamData>,
+    max_height_px: Option<f32>,
+) -> A2uiRenderReport {
+    let Some(catalog) = builtin_catalog_or_placeholder(ui) else {
+        return A2uiRenderReport {
+            theme_id: compiled_theme.as_ref().map(|r| r.ir.theme_id.clone()),
+            ..Default::default()
+        };
+    };
+    render_a2ui_surface_inline_with_catalog(
+        ui,
+        surface,
+        catalog,
+        compiled_theme,
+        streams,
+        max_height_px,
+    )
+}
+
+/// Inline-surface renderer using the exact UCM-derived catalog that validated the surface.
+pub fn render_a2ui_surface_inline_with_catalog(
+    ui: &mut Ui,
+    surface: &A2uiSurfaceState,
+    catalog: &A2uiCatalog,
     mut compiled_theme: Option<&mut CompiledThemeResources>,
     streams: Option<&A2uiStreamData>,
     max_height_px: Option<f32>,
@@ -168,7 +211,13 @@ pub fn render_a2ui_surface_inline(
                 .id_salt(("a2ui-inline-scroll", surface.surface_id.as_str()))
                 .max_height(height_cap)
                 .show(ui, |ui| {
-                    report = render_a2ui_surface(ui, surface, compiled_theme, streams);
+                    report = render_a2ui_surface_with_catalog(
+                        ui,
+                        surface,
+                        catalog,
+                        compiled_theme,
+                        streams,
+                    );
                 });
         });
 
@@ -179,6 +228,24 @@ pub fn render_a2ui_surface_inline(
 pub fn render_a2ui_surface(
     ui: &mut Ui,
     surface: &A2uiSurfaceState,
+    compiled_theme: Option<&mut CompiledThemeResources>,
+    streams: Option<&A2uiStreamData>,
+) -> A2uiRenderReport {
+    let Some(catalog) = builtin_catalog_or_placeholder(ui) else {
+        return A2uiRenderReport {
+            theme_id: compiled_theme.as_ref().map(|r| r.ir.theme_id.clone()),
+            ..Default::default()
+        };
+    };
+    render_a2ui_surface_with_catalog(ui, surface, catalog, compiled_theme, streams)
+}
+
+/// Render an active surface by resolving each protocol component through its canonical UCM ID.
+/// Pass the same catalog that validated the surface to support extension catalogs.
+pub fn render_a2ui_surface_with_catalog(
+    ui: &mut Ui,
+    surface: &A2uiSurfaceState,
+    catalog: &A2uiCatalog,
     compiled_theme: Option<&mut CompiledThemeResources>,
     streams: Option<&A2uiStreamData>,
 ) -> A2uiRenderReport {
@@ -197,6 +264,7 @@ pub fn render_a2ui_surface(
 
     let mut ctx = RenderTraversalCtx {
         surface,
+        catalog,
         compiled_theme,
         streams,
         visiting: BTreeSet::new(),
@@ -239,37 +307,49 @@ fn render_component_inner(
     widget_id: Id,
     depth: usize,
 ) {
-    match node.component_type.as_str() {
-        "Text" => render_text(ui, ctx, node),
-        "Button" | "ThemedButton" | "TransportButton" => render_button(ui, ctx, node),
-        "ToggleButton" => render_toggle_button(ui, ctx, node),
-        "Tab" | "DockingTab" => render_tab(ui, ctx, node),
-        "TextField" | "ThemedTextInput" => render_text_field(ui, ctx, node),
-        "Slider" | "ThemedSlider" | "SliderFader" | "Scrubber" => {
-            render_slider(ui, ctx, node, widget_id)
-        }
-        "RotaryDial" => render_rotary_dial(ui, ctx, node, widget_id),
-        "CheckBox" | "ThemedCheckBox" => render_checkbox(ui, ctx, node),
-        "RadioGroup" => render_radio_group(ui, ctx, node),
-        "Dropdown" | "DropdownSelect" => render_dropdown(ui, ctx, node, widget_id),
-        "Tabs" | "DockingContainer" => render_tab_container(ui, ctx, node, depth),
-        "Card" | "Panel" | "StructuredForm" => render_card_container(ui, ctx, node, depth),
-        "Row" | "Toolbar" => render_row_container(ui, ctx, node, depth),
-        "Column" | "Splitter" | "ScrollBar" | "MenuBar" => {
+    let Some(component) = ctx
+        .catalog
+        .lookup_component(&node.catalog_id, &node.component_type)
+    else {
+        ui.label(format!(
+            "[A2UI component is absent from catalog: {}:{}]",
+            node.catalog_id, node.component_type
+        ));
+        return;
+    };
+    match component.ucm_id.as_str() {
+        "ui.text" => render_text(ui, ctx, node),
+        "ui.button" if node.props.contains_key("pressed") => render_toggle_button(ui, ctx, node),
+        "ui.button" => render_button(ui, ctx, node),
+        "ui.docking.tab" => render_tab(ui, ctx, node),
+        "ui.text_input" => render_text_field(ui, ctx, node),
+        "ui.slider" => render_slider(ui, ctx, node, widget_id),
+        "ui.rotary_dial" => render_rotary_dial(ui, ctx, node, widget_id),
+        "ui.checkbox" => render_checkbox(ui, ctx, node),
+        "ui.radio" => render_radio_group(ui, ctx, node),
+        "ui.dropdown" => render_dropdown(ui, ctx, node, widget_id),
+        "ui.docking.container" => render_tab_container(ui, ctx, node, depth),
+        "ui.docking.panel" => render_card_container(ui, ctx, node, depth),
+        "ui.toolbar" => render_row_container(ui, ctx, node, depth),
+        "ui.column" | "ui.docking.splitter" | "ui.scroll_bar" | "ui.menu_bar" => {
             render_column_container(ui, ctx, node, depth)
         }
-        "StatusBar" => render_statusbar(ui, ctx, node, depth),
-        "List" | "PlaylistView" | "FileTree" => render_list_or_collection(ui, ctx, node, depth),
-        "SpectrumDisplay" => render_spectrum_display(ui, ctx, node),
-        "LevelMeter" => render_level_meter(ui, ctx, node),
-        "TelemetryCard" => render_telemetry_card(ui, ctx, node, depth),
-        "ChatTranscript" => render_chat_transcript(ui, ctx, node, depth),
-        "MarkdownView" => render_markdown_view(ui, ctx, node),
-        "CodeDiffView" => render_code_diff_view(ui, ctx, node),
-        "ToolStatusCard" => render_tool_status_card(ui, ctx, node),
-        "WindowControl" => render_window_control_button(ui, ctx, node),
-        other => {
-            ui.label(format!("[A2UI {}:{}]", node.catalog_id, other));
+        "ui.statusbar" => render_statusbar(ui, ctx, node, depth),
+        "ui.list" | "ui.audio.playlist" | "ui.file.tree" => {
+            render_list_or_collection(ui, ctx, node, depth)
+        }
+        "ui.audio.spectrum" => render_spectrum_display(ui, ctx, node),
+        "ui.meter" => render_level_meter(ui, ctx, node),
+        "ui.telemetry.card" => render_telemetry_card(ui, ctx, node, depth),
+        "ui.agent.chat_transcript" => render_chat_transcript(ui, ctx, node, depth),
+        "ui.document.markdown" => render_markdown_view(ui, ctx, node),
+        "ui.document.code_diff" => render_code_diff_view(ui, ctx, node),
+        "ui.agent.tool_status" => render_tool_status_card(ui, ctx, node),
+        "ui.window_control" => render_window_control_button(ui, ctx, node),
+        unsupported => {
+            ui.label(format!(
+                "[A2UI widget `{unsupported}` is registered but has no compatible egui renderer]"
+            ));
         }
     }
 }
@@ -731,7 +811,10 @@ fn render_row_container(
     node: &A2uiComponentNode,
     depth: usize,
 ) {
-    let is_toolbar = node.component_type == "Toolbar";
+    let is_toolbar = ctx
+        .catalog
+        .lookup_component(&node.catalog_id, &node.component_type)
+        .is_some_and(|component| component.role.as_deref() == Some("toolbar"));
     let children = node.children.clone();
     let avail = ui.available_rect_before_wrap();
     if is_toolbar {
@@ -808,14 +891,23 @@ fn render_list_or_collection(
         return;
     }
 
+    let widget_ucm_id = ctx
+        .catalog
+        .lookup_component(&node.catalog_id, &node.component_type)
+        .map(|component| component.ucm_id.as_str());
+    if widget_ucm_id == Some("ui.file.tree") {
+        render_file_tree(ui, ctx, node);
+        return;
+    }
+
     let items_key = if node.props.contains_key("nodes") {
         "nodes"
     } else {
         "items"
     };
-    let sel_key = match node.component_type.as_str() {
-        "PlaylistView" => "active_index",
-        "FileTree" => "selected_path",
+    let sel_key = match widget_ucm_id {
+        Some("ui.audio.playlist") => "active_index",
+        Some("ui.file.tree") => "selected_path",
         _ => "selection_index",
     };
     let sel_path = prop_path(node, sel_key);
@@ -856,6 +948,105 @@ fn render_list_or_collection(
             }
         }
     });
+}
+
+#[derive(Default)]
+struct FileTreeBranch {
+    children: BTreeMap<String, FileTreeBranch>,
+    file_path: Option<String>,
+}
+
+fn file_tree_path_segments(path: &str) -> impl Iterator<Item = &str> {
+    path.split(['/', '\\']).filter(|part| !part.is_empty())
+}
+
+fn insert_file_tree_path(root: &mut FileTreeBranch, path: &str) {
+    let mut parts = file_tree_path_segments(path).peekable();
+    let mut branch = root;
+    while let Some(part) = parts.next() {
+        branch = branch.children.entry(part.to_owned()).or_default();
+        if parts.peek().is_none() {
+            branch.file_path = Some(path.to_owned());
+        }
+    }
+}
+
+fn file_tree_folder_label(label: &str, branch: &FileTreeBranch) -> String {
+    if branch.file_path.is_some() {
+        format!("{label}/")
+    } else {
+        label.to_owned()
+    }
+}
+
+fn file_tree_open_event(node: &A2uiComponentNode, path: &str) -> Option<A2uiWidgetEvent> {
+    let Some(A2uiBoundValue::Call { function, args }) = node.props.get("on_open") else {
+        return None;
+    };
+    let mut args = args.clone();
+    args.insert(
+        "path".into(),
+        A2uiBoundValue::Literal(Value::String(path.to_owned())),
+    );
+    Some(A2uiWidgetEvent::InvokeCall {
+        call_id: format!("ui_{}_open", node.id),
+        function: function.clone(),
+        args,
+    })
+}
+
+fn render_file_tree(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiComponentNode) {
+    let selected_path = prop_str(ctx, node, "selected_path");
+    let selected_path_binding = prop_path(node, "selected_path");
+    let mut root = FileTreeBranch::default();
+    if let Some(paths) = resolved_prop(ctx, node, "nodes").as_array() {
+        for path in paths.iter().filter_map(Value::as_str) {
+            insert_file_tree_path(&mut root, path);
+        }
+    }
+    render_file_tree_branch(
+        ui,
+        ctx,
+        node,
+        &root,
+        &selected_path,
+        selected_path_binding.as_deref(),
+    );
+}
+
+fn render_file_tree_branch(
+    ui: &mut Ui,
+    ctx: &mut RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+    branch: &FileTreeBranch,
+    selected_path: &str,
+    selected_path_binding: Option<&str>,
+) {
+    for (label, child) in &branch.children {
+        if let Some(path) = &child.file_path {
+            let response = ui.selectable_label(selected_path == path, label);
+            if response.clicked()
+                && let Some(path_binding) = selected_path_binding
+            {
+                ctx.events.push(A2uiWidgetEvent::DataPatch {
+                    path: path_binding.to_owned(),
+                    value: Value::String(path.clone()),
+                });
+            }
+            if response.double_clicked()
+                && let Some(event) = file_tree_open_event(node, path)
+            {
+                ctx.events.push(event);
+            }
+        }
+
+        if !child.children.is_empty() {
+            let folder_label = file_tree_folder_label(label, child);
+            ui.collapsing(folder_label, |ui| {
+                render_file_tree_branch(ui, ctx, node, child, selected_path, selected_path_binding);
+            });
+        }
+    }
 }
 
 fn render_spectrum_display(
@@ -1051,6 +1242,69 @@ mod tests {
     use super::*;
     use doofusdock_core::{A2uiMessage, A2uiSurfaceAdapter, export_doofusdock_a2ui_catalog};
     use std::path::Path;
+
+    #[test]
+    fn file_tree_paths_build_nested_branches_and_keep_original_paths() {
+        let mut root = FileTreeBranch::default();
+        for path in ["src/main.rs", "src/lib.rs", "Cargo.toml"] {
+            insert_file_tree_path(&mut root, path);
+        }
+
+        assert_eq!(
+            root.children["Cargo.toml"].file_path.as_deref(),
+            Some("Cargo.toml")
+        );
+        let src = &root.children["src"];
+        assert!(src.file_path.is_none());
+        assert_eq!(
+            src.children["lib.rs"].file_path.as_deref(),
+            Some("src/lib.rs")
+        );
+        assert_eq!(
+            src.children["main.rs"].file_path.as_deref(),
+            Some("src/main.rs")
+        );
+    }
+
+    #[test]
+    fn file_tree_disambiguates_a_file_that_is_also_a_folder() {
+        let mut root = FileTreeBranch::default();
+        insert_file_tree_path(&mut root, "src");
+        insert_file_tree_path(&mut root, "src/main.rs");
+
+        let src = &root.children["src"];
+        assert_eq!(src.file_path.as_deref(), Some("src"));
+        assert!(src.children.contains_key("main.rs"));
+        assert_eq!(file_tree_folder_label("src", src), "src/");
+    }
+
+    #[test]
+    fn file_tree_open_event_injects_selected_path_and_keeps_bound_arguments() {
+        let mut args = BTreeMap::new();
+        args.insert("workspace".into(), A2uiBoundValue::Literal(json!("demo")));
+        let node = A2uiComponentNode {
+            id: "tree".into(),
+            catalog_id: "doofusdock_catalog".into(),
+            component_type: "FileTree".into(),
+            props: BTreeMap::from([(
+                "on_open".into(),
+                A2uiBoundValue::Call {
+                    function: "files.open".into(),
+                    args,
+                },
+            )]),
+            children: Vec::new(),
+        };
+
+        let event = file_tree_open_event(&node, "src/main.rs").unwrap();
+        assert!(
+            matches!(event, A2uiWidgetEvent::InvokeCall { call_id, function, args }
+            if call_id == "ui_tree_open"
+                && function == "files.open"
+                && args.get("workspace") == Some(&A2uiBoundValue::Literal(json!("demo")))
+                && args.get("path") == Some(&A2uiBoundValue::Literal(json!("src/main.rs"))))
+        );
+    }
 
     fn sample_surface() -> A2uiSurfaceState {
         let catalog = export_doofusdock_a2ui_catalog().unwrap();
@@ -1254,7 +1508,13 @@ mod tests {
                 ..Default::default()
             },
             |ui| {
-                render_a2ui_surface(ui, &btn_surface, Some(&mut copper), None);
+                render_a2ui_surface_with_catalog(
+                    ui,
+                    &btn_surface,
+                    adapter.catalog(),
+                    Some(&mut copper),
+                    None,
+                );
                 btn_rect = ui.min_rect();
             },
         );
@@ -1294,7 +1554,13 @@ mod tests {
         });
         let mut rep = A2uiRenderReport::default();
         run_frame(&egui_ctx, release, |ui| {
-            rep = render_a2ui_surface(ui, &btn_surface, Some(&mut copper), None);
+            rep = render_a2ui_surface_with_catalog(
+                ui,
+                &btn_surface,
+                adapter.catalog(),
+                Some(&mut copper),
+                None,
+            );
         });
         assert!(
             rep.events.iter().any(|ev| matches!(

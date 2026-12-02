@@ -761,7 +761,7 @@ dependencies = [
 [[package]]
 name = "doofus-ucm"
 version = "0.2.0"
-source = "git+https://github.com/robertheadley/doofusdock?rev=6ce8909ce05ea47b60a3d3083387911905f71291#6ce8909ce05ea47b60a3d3083387911905f71291"
+source = "git+https://github.com/robertheadley/doofusdock?rev=498d80393a7242e17d943d90ea9913bed3edbef9#498d80393a7242e17d943d90ea9913bed3edbef9"
 dependencies = [
  "serde",
  "serde_json",
@@ -770,7 +770,7 @@ dependencies = [
 [[package]]
 name = "doofusdock-core"
 version = "0.2.0"
-source = "git+https://github.com/robertheadley/doofusdock?rev=6ce8909ce05ea47b60a3d3083387911905f71291#6ce8909ce05ea47b60a3d3083387911905f71291"
+source = "git+https://github.com/robertheadley/doofusdock?rev=498d80393a7242e17d943d90ea9913bed3edbef9#498d80393a7242e17d943d90ea9913bed3edbef9"
 dependencies = [
  "doofus-ucm",
  "fs4",
@@ -783,7 +783,7 @@ dependencies = [
 [[package]]
 name = "doofusdock-host-egui"
 version = "0.2.0"
-source = "git+https://github.com/robertheadley/doofusdock?rev=6ce8909ce05ea47b60a3d3083387911905f71291#6ce8909ce05ea47b60a3d3083387911905f71291"
+source = "git+https://github.com/robertheadley/doofusdock?rev=498d80393a7242e17d943d90ea9913bed3edbef9#498d80393a7242e17d943d90ea9913bed3edbef9"
 dependencies = [
  "doofusdock-core",
  "egui",
@@ -793,7 +793,7 @@ dependencies = [
 [[package]]
 name = "doofusdock-presentation"
 version = "0.2.0"
-source = "git+https://github.com/robertheadley/doofusdock?rev=6ce8909ce05ea47b60a3d3083387911905f71291#6ce8909ce05ea47b60a3d3083387911905f71291"
+source = "git+https://github.com/robertheadley/doofusdock?rev=498d80393a7242e17d943d90ea9913bed3edbef9#498d80393a7242e17d943d90ea9913bed3edbef9"
 dependencies = [
  "doofusdock-core",
  "geo",
@@ -805,7 +805,7 @@ dependencies = [
 [[package]]
 name = "doofusdock-render-egui"
 version = "0.2.0"
-source = "git+https://github.com/robertheadley/doofusdock?rev=6ce8909ce05ea47b60a3d3083387911905f71291#6ce8909ce05ea47b60a3d3083387911905f71291"
+source = "git+https://github.com/robertheadley/doofusdock?rev=498d80393a7242e17d943d90ea9913bed3edbef9#498d80393a7242e17d943d90ea9913bed3edbef9"
 dependencies = [
  "accesskit",
  "doofus-ucm",

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "framework_revision": "6ce8909ce05ea47b60a3d3083387911905f71291",
-  "projection_sha256": "a52fcb478ef1621efe50b7ff848035886f8fe4e83505e5a051dc23c1453cc61f",
+  "framework_revision": "498d80393a7242e17d943d90ea9913bed3edbef9",
+  "projection_sha256": "a87f416234b591c6a5b95ba5864157a492b974c1d1da6165711f1bdf70cd4e66",
   "projection": {
     "version": 2,
     "nodes": [
@@ -4238,7 +4238,8 @@
           "domain": "ui",
           "kind": "component",
           "provides": [
-            "ui.file.tree.select"
+            "ui.file.tree.select",
+            "ui.file.tree.open"
           ],
           "requires": [],
           "implementations": [
@@ -4267,6 +4268,15 @@
                   },
                   "description": ""
                 },
+                "on_open": {
+                  "name": "on_open",
+                  "value_type": "action",
+                  "required": false,
+                  "bindable": false,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": "Optional protocol action binding; permissions remain governed by UCM."
+                },
                 "selected_path": {
                   "name": "selected_path",
                   "value_type": "string",
@@ -4282,12 +4292,21 @@
                 {
                   "id": "ui.file.tree.select",
                   "action_capability": "ui.file.tree.select"
+                },
+                {
+                  "id": "ui.file.tree.open",
+                  "action_capability": "ui.file.tree.open"
                 }
               ],
               "interactions": [
                 {
                   "input": "pointer",
                   "event_id": "ui.file.tree.select",
+                  "description": "Activate the widget interaction exposed by this capability."
+                },
+                {
+                  "input": "pointer",
+                  "event_id": "ui.file.tree.open",
                   "description": "Activate the widget interaction exposed by this capability."
                 }
               ],
@@ -4309,7 +4328,7 @@
                   "entry_point": "a2ui_renderer::render_list_or_collection",
                   "maturity": "partial",
                   "limitations": [
-                    "The current A2UI renderer displays a flat selectable list; hierarchical expansion and the legacy `open` event are not implemented."
+                    "A2UI FileTree derives expandable folders from string paths. Per-node metadata, lazy loading, and host-specific file-opening behavior are not implemented; opening requires a permission-checked `on_open` call binding."
                   ]
                 }
               ],
@@ -4317,7 +4336,7 @@
               "migrations": []
             }
           },
-          "content_sha256": "f3a8b27ff6adb6491e4019fa6e39ab2163be9bb9e010701a2016983b339ccbc4"
+          "content_sha256": "6d0c65294af1954374cb13fb6ae264febe9f4e560b39bd15f85fb0e9f3ac0092"
         }
       },
       {

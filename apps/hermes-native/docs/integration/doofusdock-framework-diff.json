@@ -1,21 +1,34 @@
 {
   "schema_version": 1,
   "from_revision": "working-tree",
-  "to_revision": "working-tree",
+  "to_revision": "6ce8909ce05ea47b60a3d3083387911905f71291",
   "from_manifest_sha256": "46de6b0de258a8b61a5c93b2532da0ad76629591db5741d9b2420c9bc3b3d3ba",
-  "to_manifest_sha256": "46de6b0de258a8b61a5c93b2532da0ad76629591db5741d9b2420c9bc3b3d3ba",
+  "to_manifest_sha256": "a1f151c0e1e9778cf206db0510dd889a316477a6731999886a849b5f2353a792",
   "added_capabilities": [],
-  "modified_capabilities": [],
+  "modified_capabilities": [
+    {
+      "capability_id": "ui.file.tree",
+      "changed_fields": [
+        "public_interface",
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: public_interface, input_contract"
+    }
+  ],
   "removed_or_deprecated_capabilities": [],
   "public_api_changes": [
-    "69282a6 feat(uws): theme shared widget gallery samples"
+    "498d803 feat(uws): dispatch A2UI renderers by UCM id",
+    "ad9b538 feat(uws): add hierarchical A2UI file tree"
   ],
   "behavioral_changes": [
-    "6ce8909 docs(uws): clarify per-sample theme coverage"
+    "c6f23a7 docs: record post-push UWS verification"
   ],
   "bug_fixes": [],
   "performance_improvements": [],
-  "schema_changes": [],
+  "schema_changes": [
+    "A2UI v1.0 catalog changed: dc31e31d3396 -> 000b33fec0d5"
+  ],
   "new_migration_requirements": [],
   "new_dependencies": [],
   "affected_consumers": [
@@ -36,7 +49,10 @@
       "recommended_actions": []
     }
   ],
-  "recommended_integration_actions": [],
-  "has_breaking_changes": false,
-  "change_manifest_sha256": "8c469123cfedd410ddc2c7d3a5ec1a2dc18a532261500b3fa09f6e675f74679e"
+  "recommended_integration_actions": [
+    "Inspect breaking capability diffs and run migration dry-runs.",
+    "Verify downstream persisted stores and lockfiles against schema changes."
+  ],
+  "has_breaking_changes": true,
+  "change_manifest_sha256": "8ce9e59a5e0c62677e625b82cfe9cbab9a37391466a01c227a669b4cae2c6625"
 }
