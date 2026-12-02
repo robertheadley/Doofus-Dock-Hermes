@@ -325,9 +325,7 @@ pub enum WidgetControl {
 }
 
 impl WidgetControl {
-    /// Canonical UCM widget capability for variants with an equivalent shared
-    /// control contract. Specialized screenshot controls intentionally remain
-    /// source-IR-only until UCM has a compatible typed contract for them.
+    /// Canonical UCM widget capability for the source control variant.
     pub fn canonical_widget_capability_id(&self) -> Option<&'static str> {
         match self {
             Self::TransportButton { .. } | Self::ToggleButton { .. } => Some("ui.button"),
@@ -339,6 +337,163 @@ impl WidgetControl {
             Self::LedClock { .. } => Some("ui.clock.readout"),
             Self::TextMarquee { .. } => Some("ui.text.marquee"),
         }
+    }
+
+    /// Lower source fields that have a matching typed property in the
+    /// canonical widget contract. Unmapped visual/source metadata remains in
+    /// the enclosing `ScreenshotCompilerIr` for lossless round-trips.
+    pub fn canonical_widget_properties(
+        &self,
+    ) -> std::collections::BTreeMap<String, serde_json::Value> {
+        use serde_json::{Value, json};
+        let mut properties = std::collections::BTreeMap::new();
+        let mut insert = |name: &str, value: Value| {
+            properties.insert(name.to_owned(), value);
+        };
+        match self {
+            Self::TransportButton {
+                label,
+                action,
+                initial_state,
+                width_px,
+                height_px,
+                ..
+            } => {
+                insert("label", json!(label));
+                insert("action", json!({"action": action}));
+                insert("pressed", json!(initial_state));
+                if let Some(width) = width_px {
+                    insert("width_px", json!(width));
+                }
+                if let Some(height) = height_px {
+                    insert("height_px", json!(height));
+                }
+            }
+            Self::ToggleButton {
+                label,
+                initial_value,
+                width_px,
+                ..
+            } => {
+                insert("label", json!(label));
+                insert("selected", json!(initial_value));
+                if let Some(width) = width_px {
+                    insert("width_px", json!(width));
+                }
+            }
+            Self::SliderFader {
+                label,
+                orientation,
+                min,
+                max,
+                step,
+                initial_value,
+                unit,
+                height_px,
+                track_width_px,
+                ..
+            } => {
+                insert("label", json!(label));
+                insert("orientation", json!(orientation));
+                insert("min", json!(min));
+                insert("max", json!(max));
+                insert("step", json!(step));
+                insert("value", json!(initial_value));
+                insert("unit", json!(unit));
+                if let Some(height) = height_px {
+                    insert("height_px", json!(height));
+                }
+                if let Some(width) = track_width_px {
+                    insert("track_width_px", json!(width));
+                }
+            }
+            Self::Scrubber {
+                label,
+                min,
+                max,
+                initial_value,
+                ..
+            } => {
+                insert("label", json!(label));
+                insert("min", json!(min));
+                insert("max", json!(max));
+                insert("value", json!(initial_value));
+                insert("unit", json!("s"));
+            }
+            Self::DropdownSelect {
+                label,
+                options,
+                initial_value,
+                width_px,
+                ..
+            } => {
+                insert("label", json!(label));
+                insert("value", json!(initial_value));
+                insert("options", json!(options));
+                if let Some(width) = width_px {
+                    insert("width_px", json!(width));
+                }
+            }
+            Self::LedClock {
+                format,
+                initial_value,
+                metadata_line,
+                ..
+            } => {
+                insert("format", json!(format));
+                insert("value", json!(initial_value));
+                if let Some(line) = metadata_line {
+                    insert("metadata_line", json!(line));
+                }
+            }
+            Self::SpectrumAnalyzer {
+                bands,
+                falloff_speed,
+                bar_cap_color,
+                ..
+            } => {
+                insert("bands", json!(bands));
+                insert("falloff_speed", json!(falloff_speed));
+                if let Some(color) = bar_cap_color {
+                    insert("bar_cap_color", json!(color));
+                }
+            }
+            Self::OscilloscopeSpline {
+                line_width_px,
+                line_color,
+                ..
+            } => {
+                insert("line_width_px", json!(line_width_px));
+                insert("line_color", json!(line_color));
+            }
+            Self::PlaylistTable {
+                columns,
+                initial_rows,
+                selected_index,
+                total_items_label,
+                footer_status,
+                ..
+            } => {
+                insert("columns", json!(columns));
+                insert("initial_rows", json!(initial_rows));
+                insert("selected_index", json!(selected_index));
+                if let Some(label) = total_items_label {
+                    insert("total_items_label", json!(label));
+                }
+                if let Some(status) = footer_status {
+                    insert("footer_status", json!(status));
+                }
+            }
+            Self::TextMarquee {
+                initial_text,
+                scroll_speed_px,
+                ..
+            } => {
+                insert("text", json!(initial_text));
+                insert("scroll_speed_px", json!(scroll_speed_px));
+            }
+        }
+        properties
     }
 
     pub fn id(&self) -> &str {

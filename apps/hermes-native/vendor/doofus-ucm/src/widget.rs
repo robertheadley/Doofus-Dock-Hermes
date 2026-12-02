@@ -131,6 +131,54 @@ fn default_bindable() -> bool {
 }
 
 impl WidgetPropertySpec {
+    /// Validate one supplied value against this canonical property contract.
+    pub fn validate_value(&self, value: &Value) -> Result<(), String> {
+        self.validate()?;
+        if !self.value_type.accepts(value) {
+            return Err(format!(
+                "Widget property '{}' does not accept JSON value type {}.",
+                self.name,
+                value_type_name(value)
+            ));
+        }
+        if !self.allowed_values.is_empty() && !self.allowed_values.contains(value) {
+            return Err(format!(
+                "Widget property '{}' value is outside its allowed values.",
+                self.name
+            ));
+        }
+        if let Some(number) = value.as_f64()
+            && (self.constraints.minimum.is_some_and(|min| number < min)
+                || self.constraints.maximum.is_some_and(|max| number > max))
+        {
+            return Err(format!(
+                "Widget property '{}' value is outside its numeric bounds.",
+                self.name
+            ));
+        }
+        let string_length = value.as_str().map(|text| text.chars().count());
+        if string_length.is_some_and(|length| {
+            self.constraints.min_length.is_some_and(|min| length < min)
+                || self.constraints.max_length.is_some_and(|max| length > max)
+        }) {
+            return Err(format!(
+                "Widget property '{}' value is outside its string length bounds.",
+                self.name
+            ));
+        }
+        let item_count = value.as_array().map(Vec::len);
+        if item_count.is_some_and(|length| {
+            self.constraints.min_items.is_some_and(|min| length < min)
+                || self.constraints.max_items.is_some_and(|max| length > max)
+        }) {
+            return Err(format!(
+                "Widget property '{}' value is outside its array length bounds.",
+                self.name
+            ));
+        }
+        Ok(())
+    }
+
     pub fn validate(&self) -> Result<(), String> {
         if !valid_widget_key(&self.name) {
             return Err(format!("Invalid widget property name '{}'.", self.name));
@@ -260,6 +308,17 @@ impl WidgetPropertySpec {
             }
         }
         Ok(())
+    }
+}
+
+fn value_type_name(value: &Value) -> &'static str {
+    match value {
+        Value::Null => "null",
+        Value::Bool(_) => "boolean",
+        Value::Number(_) => "number",
+        Value::String(_) => "string",
+        Value::Array(_) => "array",
+        Value::Object(_) => "object",
     }
 }
 
@@ -875,6 +934,14 @@ mod tests {
         bad_geometry.geometry.min_size = Some([100.0, 20.0]);
         bad_geometry.geometry.max_size = Some([40.0, 10.0]);
         assert!(spec.set_widget_contract(&bad_geometry).is_err());
+    }
+
+    #[test]
+    fn widget_property_values_enforce_types_ranges_and_enums() {
+        let value = contract().properties["value"].clone();
+        assert!(value.validate_value(&json!(0.75)).is_ok());
+        assert!(value.validate_value(&json!(1.1)).is_err());
+        assert!(value.validate_value(&json!("0.5")).is_err());
     }
 
     #[test]

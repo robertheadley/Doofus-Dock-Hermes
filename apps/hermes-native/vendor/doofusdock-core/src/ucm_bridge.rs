@@ -7,7 +7,7 @@
 use crate::{
     ApplicationIr, DockError, ErrorCode, ThemeIr, URNE_VERSION, UrneEdge, UrneNode, UrneProjection,
 };
-use doofus_ucm::{CapabilityLibrary, EvidenceLedger};
+use doofus_ucm::{CapabilityLibrary, EvidenceLedger, WIDGET_CONTRACT_SCHEMA_VERSION};
 use serde_json::{Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -78,6 +78,25 @@ pub fn project_ucm_to_urne(
             "implementations".into(),
             serde_json::to_value(&spec.implementations).unwrap_or(Value::Null),
         );
+        let widget_contract = spec.widget_contract().map_err(|msg| {
+            DockError::new(ErrorCode::SchemaError, msg, format!("{id}.widget_contract"))
+        })?;
+        if let Some(contract) = widget_contract {
+            let contract_value = serde_json::to_value(contract).map_err(|error| {
+                DockError::new(
+                    ErrorCode::SchemaError,
+                    format!("Unable to serialize canonical widget contract: {error}"),
+                    format!("{id}.widget_contract"),
+                )
+            })?;
+            metadata.insert(
+                "ucm_widget_contract".into(),
+                serde_json::json!({
+                    "schema_version": WIDGET_CONTRACT_SCHEMA_VERSION,
+                    "contract": contract_value,
+                }),
+            );
+        }
         if let Ok(sha) = spec.content_sha256() {
             metadata.insert("content_sha256".into(), Value::String(sha));
         }
@@ -607,6 +626,7 @@ mod tests {
     use doofus_ucm::{
         CapabilityContracts, CapabilityDomain, CapabilityKind, CapabilitySpec, EvidenceClaim,
         EvidenceRecord, EvidenceSourceKind, EvidenceStatus, UCM_SCHEMA_VERSION,
+        WIDGET_SCHEMA_EXTENSION_KEY,
     };
 
     #[test]
@@ -628,6 +648,12 @@ mod tests {
             provenance: None,
         })
         .unwrap();
+        let widget = crate::discover_doofusdock_capabilities()
+            .unwrap()
+            .get("ui.slider")
+            .unwrap()
+            .clone();
+        lib.register(widget).unwrap();
 
         let mut ledger = EvidenceLedger::default();
         ledger
@@ -656,5 +682,57 @@ mod tests {
             .unwrap();
         assert_eq!(tab_node.state, "verified");
         assert!(tab_node.metadata.contains_key("content_sha256"));
+        assert!(!tab_node.metadata.contains_key("ucm_widget_contract"));
+        let slider_node = urne
+            .nodes
+            .iter()
+            .find(|node| node.source_ref == "ui.slider")
+            .unwrap();
+        let widget = &slider_node.metadata["ucm_widget_contract"];
+        assert_eq!(widget["schema_version"], WIDGET_CONTRACT_SCHEMA_VERSION);
+        assert_eq!(widget["contract"]["capability_id"], "ui.slider");
+        assert_eq!(
+            widget["contract"]["properties"]["track_width_px"]["value_type"],
+            "number"
+        );
+        assert_eq!(
+            widget["contract"]["properties"]["track_width_px"]["constraints"]["maximum"],
+            8192.0
+        );
+        assert_eq!(
+            widget["contract"]["state_axes"][0]["dimension"],
+            "interaction"
+        );
+        assert!(
+            widget["contract"]["events"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|event| event["id"] == "ui.slider.adjust")
+        );
+        assert!(
+            widget["contract"]["aliases"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|alias| alias == "SliderFader")
+        );
+        assert_eq!(widget["contract"]["renderers"][0]["backend"], "egui");
+        assert_eq!(widget["contract"]["maturity"], "implemented");
+        assert_eq!(widget["contract"]["accessibility"]["role"], "slider");
+        let serialized = serde_json::to_value(&urne).unwrap();
+        let top_level = serialized.as_object().unwrap();
+        assert_eq!(top_level.len(), 5);
+        assert!(top_level.contains_key("version"));
+        assert_eq!(urne, project_ucm_to_urne(&lib, Some(&ledger)).unwrap());
+
+        let mut malformed = crate::discover_doofusdock_capabilities().unwrap();
+        let mut slider = malformed.get("ui.slider").unwrap().clone();
+        let schema = slider.contracts.input_schema.as_mut().unwrap();
+        schema[WIDGET_SCHEMA_EXTENSION_KEY]["aliases"] = serde_json::json!(["Slider", "Slider"]);
+        malformed.capabilities.insert("ui.slider".into(), slider);
+        let error = project_ucm_to_urne(&malformed, None).unwrap_err();
+        assert!(error.message.contains("aliases must be valid and unique"));
+        assert!(error.context.contains("ui.slider"));
     }
 }

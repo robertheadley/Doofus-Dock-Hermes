@@ -1,4 +1,5 @@
 use crate::*;
+use doofus_ucm::{CapabilityDomain, CapabilityKind, CapabilityLibrary};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{
@@ -300,6 +301,24 @@ pub struct AccessibilityProviderExtension {
     pub describe_tree: AccessibilityProviderHook,
 }
 
+/// Versioned, schema-only link from a renderer extension to canonical UCM
+/// widget capabilities. Widget properties and behavior remain owned by UCM.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WidgetExtensionDeclaration {
+    pub schema_version: u32,
+    pub capability_ids: Vec<String>,
+}
+
+/// Stable view of widget capability links declared by a renderer extension.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WidgetExtensionDeclarationSnapshot {
+    pub renderer_provider_id: String,
+    pub schema_version: u32,
+    pub capability_ids: Vec<String>,
+}
+
 #[derive(Clone)]
 pub struct ExtensionRegistry {
     api: ApiVersion,
@@ -322,6 +341,7 @@ pub struct ExtensionRegistry {
     panel_shell_providers: HashMap<String, PanelShellProviderExtension>,
     input_providers: HashMap<String, InputProviderExtension>,
     accessibility_providers: HashMap<String, AccessibilityProviderExtension>,
+    widget_declarations: BTreeMap<String, WidgetExtensionDeclaration>,
 }
 impl Default for ExtensionRegistry {
     fn default() -> Self {
@@ -346,6 +366,7 @@ impl Default for ExtensionRegistry {
             panel_shell_providers: HashMap::new(),
             input_providers: HashMap::new(),
             accessibility_providers: HashMap::new(),
+            widget_declarations: BTreeMap::new(),
         }
     }
 }
@@ -361,6 +382,81 @@ impl ExtensionRegistry {
     }
     pub fn frozen(&self) -> bool {
         self.frozen
+    }
+
+    /// Associate a renderer provider with existing canonical UCM widget
+    /// capabilities. This stores IDs only and rejects invalid or unresolved
+    /// declarations before changing registry state.
+    pub fn register_widget_declaration(
+        &mut self,
+        renderer_provider_id: &str,
+        mut declaration: WidgetExtensionDeclaration,
+        library: &CapabilityLibrary,
+    ) -> DockResult<()> {
+        if self.frozen {
+            return Err(DockError::new(
+                ErrorCode::Conflict,
+                "Extension registry is frozen.",
+                renderer_provider_id,
+            ));
+        }
+        let descriptor = self
+            .renderer_providers
+            .get(renderer_provider_id)
+            .map(|provider| &provider.descriptor)
+            .ok_or_else(|| {
+                DockError::new(
+                    ErrorCode::NotFound,
+                    "Widget declarations require a registered renderer provider.",
+                    renderer_provider_id,
+                )
+            })?;
+        declaration.capability_ids.sort();
+        validate_widget_declaration(renderer_provider_id, descriptor, &declaration, library)?;
+        if self.widget_declarations.contains_key(renderer_provider_id) {
+            return Err(DockError::new(
+                ErrorCode::DuplicateId,
+                "Renderer provider already has a widget declaration.",
+                renderer_provider_id,
+            ));
+        }
+        self.widget_declarations
+            .insert(renderer_provider_id.to_owned(), declaration);
+        Ok(())
+    }
+
+    /// Return declarations in deterministic renderer-ID order.
+    pub fn widget_declaration_snapshot(&self) -> Vec<WidgetExtensionDeclarationSnapshot> {
+        self.widget_declarations
+            .iter()
+            .map(
+                |(renderer_provider_id, declaration)| WidgetExtensionDeclarationSnapshot {
+                    renderer_provider_id: renderer_provider_id.clone(),
+                    schema_version: declaration.schema_version,
+                    capability_ids: declaration.capability_ids.clone(),
+                },
+            )
+            .collect()
+    }
+
+    /// Revalidate links at discovery time so a changed capability library
+    /// cannot leave stale plugin declarations discoverable.
+    pub fn validate_widget_declarations(&self, library: &CapabilityLibrary) -> DockResult<()> {
+        for (renderer_provider_id, declaration) in &self.widget_declarations {
+            let descriptor = self
+                .renderer_providers
+                .get(renderer_provider_id)
+                .map(|provider| &provider.descriptor)
+                .ok_or_else(|| {
+                    DockError::new(
+                        ErrorCode::NotFound,
+                        "Widget declaration renderer provider is no longer registered.",
+                        renderer_provider_id,
+                    )
+                })?;
+            validate_widget_declaration(renderer_provider_id, descriptor, declaration, library)?;
+        }
+        Ok(())
     }
     pub fn active(&self, id: &str) -> bool {
         self.active.contains(id)
@@ -1424,6 +1520,107 @@ impl ExtensionRegistry {
             )
         })?
     }
+}
+
+fn validate_widget_declaration(
+    renderer_provider_id: &str,
+    descriptor: &ExtensionDescriptor,
+    declaration: &WidgetExtensionDeclaration,
+    library: &CapabilityLibrary,
+) -> DockResult<()> {
+    if declaration.schema_version != 1 {
+        return Err(DockError::new(
+            ErrorCode::UnsupportedOperation,
+            "Unsupported widget extension declaration schema version.",
+            format!(
+                "{}:schema_version={}",
+                renderer_provider_id, declaration.schema_version
+            ),
+        ));
+    }
+    if declaration.capability_ids.is_empty() || declaration.capability_ids.len() > 128 {
+        return Err(DockError::new(
+            ErrorCode::InvalidLayout,
+            "Widget declaration must contain between 1 and 128 capability IDs.",
+            renderer_provider_id,
+        ));
+    }
+    let namespace = descriptor
+        .namespaced_id
+        .split_once(':')
+        .map(|(namespace, _)| namespace)
+        .unwrap_or_default();
+    let mut seen = HashSet::new();
+    for capability_id in &declaration.capability_ids {
+        let valid_id = capability_id.len() <= 256
+            && capability_id
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || "._-/:".contains(c))
+            && capability_id.split(':').count() == 2;
+        let Some((capability_namespace, local_id)) = capability_id.split_once(':') else {
+            return Err(DockError::new(
+                ErrorCode::InvalidId,
+                "Widget capability IDs must be namespaced UCM IDs.",
+                capability_id,
+            ));
+        };
+        if !valid_id
+            || capability_namespace != namespace
+            || !local_id.starts_with("widget.")
+            || local_id.len() <= "widget.".len()
+        {
+            return Err(DockError::new(
+                ErrorCode::InvalidId,
+                "Widget capability ID must use the renderer namespace and '<namespace>:widget.<name>' form.",
+                capability_id,
+            ));
+        }
+        if !seen.insert(capability_id) {
+            return Err(DockError::new(
+                ErrorCode::DuplicateId,
+                "Widget capability is listed more than once.",
+                capability_id,
+            ));
+        }
+        let spec = library.get(capability_id).ok_or_else(|| {
+            DockError::new(
+                ErrorCode::NotFound,
+                "Declared widget capability is not registered in the canonical UCM library.",
+                capability_id,
+            )
+        })?;
+        if spec.domain != CapabilityDomain::Ui || spec.kind != CapabilityKind::Component {
+            return Err(DockError::new(
+                ErrorCode::InvalidLayout,
+                "Declared widget capability must be a UI component.",
+                capability_id,
+            ));
+        }
+        let contract = spec
+            .widget_contract()
+            .map_err(|message| {
+                DockError::new(
+                    ErrorCode::SchemaError,
+                    "Declared widget has invalid canonical UCM metadata.",
+                    format!("{capability_id}: {message}"),
+                )
+            })?
+            .ok_or_else(|| {
+                DockError::new(
+                    ErrorCode::SchemaError,
+                    "Declared capability has no canonical UCM widget contract.",
+                    capability_id,
+                )
+            })?;
+        if contract.capability_id != *capability_id {
+            return Err(DockError::new(
+                ErrorCode::SchemaError,
+                "Widget contract ID does not match its UCM capability ID.",
+                capability_id,
+            ));
+        }
+    }
+    Ok(())
 }
 fn validate_codec_state_value(value: &Value) -> DockResult<()> {
     let limits = PersistenceLimits::default();

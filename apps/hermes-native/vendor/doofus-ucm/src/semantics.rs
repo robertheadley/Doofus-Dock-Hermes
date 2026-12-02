@@ -173,6 +173,11 @@ pub struct SemanticComponentSpec {
     /// behavior and may refer to an algorithm/service rather than a widget.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub widget_capability_id: Option<String>,
+    /// Source properties lowered and validated against the referenced widget
+    /// contract. Screenshot source fields not represented here remain intact
+    /// in the embedded source IR.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub widget_properties: BTreeMap<String, serde_json::Value>,
     pub confidence: f64,
     #[serde(default)]
     pub evidence: Vec<EvidenceClaim>,
@@ -287,6 +292,21 @@ impl SemanticApplicationSpec {
             }
             if !comp.confidence.is_finite() || !(0.0..=1.0).contains(&comp.confidence) {
                 return Err(format!("Component '{}' confidence out of range.", comp.id));
+            }
+            if comp.widget_properties.len() > 128
+                || comp
+                    .widget_properties
+                    .keys()
+                    .any(|key| key.trim().is_empty())
+                || (!comp.widget_properties.is_empty() && comp.widget_capability_id.is_none())
+                || comp.widget_properties.values().any(|value| {
+                    serde_json::to_vec(value).map_or(true, |bytes| bytes.len() > 65_536)
+                })
+            {
+                return Err(format!(
+                    "Component '{}' has invalid or unbounded widget properties.",
+                    comp.id
+                ));
             }
             if let (Some(min), Some(max)) = (comp.min_value, comp.max_value)
                 && (!min.is_finite() || !max.is_finite() || min > max)
@@ -558,6 +578,7 @@ pub fn infer_semantic_spec_from_hints(
             default_value: def_val,
             capability_hint: cap_tag.clone(),
             widget_capability_id: None,
+            widget_properties: BTreeMap::new(),
             confidence: conf,
             evidence: vec![claim],
         });
@@ -1158,6 +1179,10 @@ mod tests {
             .as_object_mut()
             .expect("semantic component object")
             .remove("widget_capability_id");
+        value["components"][0]
+            .as_object_mut()
+            .expect("semantic component object")
+            .remove("widget_properties");
 
         let restored: SemanticApplicationSpec =
             serde_json::from_value(value).expect("legacy semantic JSON without optional field");

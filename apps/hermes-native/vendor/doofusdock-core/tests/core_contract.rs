@@ -2553,6 +2553,186 @@ fn extension_registry_validates_schemas_capabilities_lifecycle_and_callbacks() {
 }
 
 #[test]
+fn renderer_widget_declarations_reference_canonical_ucm_without_copying_contracts() {
+    let mut library = discover_doofusdock_capabilities().unwrap();
+    let mut widget = library.get("ui.button").unwrap().clone();
+    let widget_id = "sample:widget.transport";
+    widget.id = widget_id.into();
+    let mut contract = widget.widget_contract().unwrap().unwrap();
+    contract.capability_id = widget_id.into();
+    contract.aliases = vec!["TransportControl".into()];
+    widget.set_widget_contract(&contract).unwrap();
+    library.register(widget).unwrap();
+    let mut second_widget = library.get("ui.slider").unwrap().clone();
+    let second_widget_id = "sample:widget.knob";
+    second_widget.id = second_widget_id.into();
+    let mut second_contract = second_widget.widget_contract().unwrap().unwrap();
+    second_contract.capability_id = second_widget_id.into();
+    second_contract.aliases = vec!["KnobControl".into()];
+    second_widget.set_widget_contract(&second_contract).unwrap();
+    library.register(second_widget).unwrap();
+
+    let renderer = RendererProviderExtension {
+        descriptor: extension_descriptor("sample:renderer", None, None),
+        capability_report: Arc::new(|| {
+            Ok(RendererCapabilityReport {
+                renderer_id: "sample-egui".into(),
+                observations: vec![],
+            })
+        }),
+    };
+    let mut registry = ExtensionRegistry::default();
+    registry.register_renderer_provider(renderer).unwrap();
+    let declaration = WidgetExtensionDeclaration {
+        schema_version: 1,
+        capability_ids: vec![widget_id.into(), second_widget_id.into()],
+    };
+    registry
+        .register_widget_declaration("sample:renderer", declaration.clone(), &library)
+        .unwrap();
+
+    assert_eq!(
+        registry.widget_declaration_snapshot(),
+        vec![WidgetExtensionDeclarationSnapshot {
+            renderer_provider_id: "sample:renderer".into(),
+            schema_version: 1,
+            capability_ids: vec![second_widget_id.into(), widget_id.into()],
+        }]
+    );
+    assert_eq!(
+        library
+            .get(widget_id)
+            .unwrap()
+            .widget_contract()
+            .unwrap()
+            .unwrap(),
+        contract
+    );
+    assert!(
+        serde_json::from_value::<WidgetExtensionDeclaration>(
+            serde_json::to_value(&declaration).unwrap()
+        )
+        .is_ok()
+    );
+    registry.validate_widget_declarations(&library).unwrap();
+    discover_extensions_into_library(&mut library, &registry, &HostCapabilities::default())
+        .unwrap();
+    assert_eq!(
+        library
+            .get(widget_id)
+            .unwrap()
+            .widget_contract()
+            .unwrap()
+            .unwrap(),
+        contract,
+        "extension discovery must retain the original UCM contract"
+    );
+    let a2ui = ucm::export_a2ui_catalog(&library, &[]).unwrap();
+    assert_eq!(
+        a2ui.lookup_component(ucm::A2UI_DOOFUSDOCK_CATALOG_ID, "TransportControl")
+            .unwrap()
+            .ucm_id,
+        widget_id
+    );
+    let urne = project_ucm_to_urne(&library, None).unwrap();
+    let urne_widget = urne
+        .nodes
+        .iter()
+        .find(|node| node.source_ref == widget_id)
+        .unwrap();
+    assert_eq!(
+        urne_widget.metadata["ucm_widget_contract"]["contract"]["capability_id"],
+        widget_id
+    );
+
+    let before = registry.widget_declaration_snapshot();
+    for invalid in [
+        WidgetExtensionDeclaration {
+            schema_version: 2,
+            capability_ids: vec![widget_id.into()],
+        },
+        WidgetExtensionDeclaration {
+            schema_version: 1,
+            capability_ids: vec!["ui.button".into()],
+        },
+        WidgetExtensionDeclaration {
+            schema_version: 1,
+            capability_ids: vec!["other:widget.bad".into()],
+        },
+        WidgetExtensionDeclaration {
+            schema_version: 1,
+            capability_ids: vec!["sample:widget.missing".into()],
+        },
+        WidgetExtensionDeclaration {
+            schema_version: 1,
+            capability_ids: vec![widget_id.into(), widget_id.into()],
+        },
+    ] {
+        let mut fresh = ExtensionRegistry::default();
+        fresh
+            .register_renderer_provider(RendererProviderExtension {
+                descriptor: extension_descriptor("sample:renderer", None, None),
+                capability_report: Arc::new(|| {
+                    Ok(RendererCapabilityReport {
+                        renderer_id: "sample-egui".into(),
+                        observations: vec![],
+                    })
+                }),
+            })
+            .unwrap();
+        assert!(
+            fresh
+                .register_widget_declaration("sample:renderer", invalid, &library)
+                .is_err()
+        );
+        assert!(
+            fresh.widget_declaration_snapshot().is_empty(),
+            "rejected declarations must be atomic"
+        );
+    }
+    assert_eq!(registry.widget_declaration_snapshot(), before);
+    assert!(
+        registry
+            .register_widget_declaration("sample:renderer", declaration, &library)
+            .is_err()
+    );
+
+    let mut frozen = ExtensionRegistry::default();
+    frozen
+        .register_renderer_provider(RendererProviderExtension {
+            descriptor: extension_descriptor("sample:renderer", None, None),
+            capability_report: Arc::new(|| {
+                Ok(RendererCapabilityReport {
+                    renderer_id: "sample-egui".into(),
+                    observations: vec![],
+                })
+            }),
+        })
+        .unwrap();
+    frozen.freeze();
+    assert!(
+        frozen
+            .register_widget_declaration(
+                "sample:renderer",
+                WidgetExtensionDeclaration {
+                    schema_version: 1,
+                    capability_ids: vec![widget_id.into()],
+                },
+                &library,
+            )
+            .is_err()
+    );
+
+    let mut stale_library = library.clone();
+    stale_library.capabilities.remove(widget_id);
+    assert!(
+        registry
+            .validate_widget_declarations(&stale_library)
+            .is_err()
+    );
+}
+
+#[test]
 fn versioned_persistence_codec_migrates_only_covered_versions_after_activation() {
     use std::sync::atomic::{AtomicUsize, Ordering};
 

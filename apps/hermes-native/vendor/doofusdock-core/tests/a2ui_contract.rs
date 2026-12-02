@@ -174,6 +174,9 @@ fn exported_catalog_is_deterministic_and_covers_canonical_ui_components() {
         ("Button", "ui.button"),
         ("Slider", "ui.slider"),
         ("CheckBox", "ui.checkbox"),
+        ("TextField", "ui.text_input"),
+        ("Card", "ui.docking.panel"),
+        ("Row", "ui.toolbar"),
     ] {
         let contract = ucm.get(ucm_id).unwrap().widget_contract().unwrap().unwrap();
         let basic = cat1
@@ -186,7 +189,7 @@ fn exported_catalog_is_deterministic_and_covers_canonical_ui_components() {
         }
         assert!(basic.accessibility_role.is_some());
     }
-    assert!(cat1.prompt_guidance.iter().any(|diagnostic| {
+    assert!(!cat1.prompt_guidance.iter().any(|diagnostic| {
         diagnostic.contains("TextField")
             && diagnostic.contains("multiline")
             && diagnostic.contains("ui.text_input")
@@ -209,6 +212,14 @@ fn exported_catalog_is_deterministic_and_covers_canonical_ui_components() {
             .events
             .contains(&"ui.text_input.edit".to_owned())
     );
+    assert!(basic_text_field.properties.contains_key("multiline"));
+    let basic_card = cat1
+        .lookup_component(A2UI_BASIC_CATALOG_ID, "Card")
+        .unwrap();
+    assert!(basic_card.properties.contains_key("emphasis"));
+    let basic_row = cat1.lookup_component(A2UI_BASIC_CATALOG_ID, "Row").unwrap();
+    assert!(basic_row.properties.contains_key("gap_px"));
+    assert!(basic_row.properties.contains_key("align"));
 
     // Hermes / Doofus harness + DSP extensions present in doofusdock_catalog.
     for ext in [

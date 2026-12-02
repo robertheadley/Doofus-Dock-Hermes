@@ -563,6 +563,7 @@ pub fn discover_extensions_into_library(
     registry: &ExtensionRegistry,
     host: &HostCapabilities,
 ) -> Result<(), DockError> {
+    registry.validate_widget_declarations(library)?;
     for snapshot in registry.capability_snapshot(host) {
         let id = format!("doofusdock.ext.{}", snapshot.id.replace(':', "."));
         let spec = CapabilitySpec {
@@ -1278,39 +1279,39 @@ fn register_builtin_ui_components(library: &mut CapabilityLibrary) -> Result<(),
             "a2ui_renderer::render_list_or_collection",
             vec!["ui.list.select".into()],
         ),
-        generic_a2ui_widget_component(
+        screenshot_ir_widget_component(
             "ui.audio.spectrum",
             "Audio Spectrum Analyzer",
             "img",
-            "app_host::ir_renderer::SpectrumAnalyzer",
+            "SpectrumAnalyzer",
             vec!["ui.audio.spectrum.inspect".into()],
         ),
-        generic_a2ui_widget_component(
+        screenshot_ir_widget_component(
             "ui.audio.oscilloscope",
             "Audio Oscilloscope Trace",
             "img",
-            "app_host::ir_renderer::OscilloscopeSpline",
+            "OscilloscopeSpline",
             vec!["ui.audio.oscilloscope.inspect".into()],
         ),
-        generic_a2ui_widget_component(
+        screenshot_ir_widget_component(
             "ui.audio.playlist",
             "Audio Playlist Table",
             "listbox",
-            "app_host::ir_renderer::PlaylistTable",
+            "PlaylistTable",
             vec!["ui.audio.playlist.select".into()],
         ),
-        generic_a2ui_widget_component(
+        screenshot_ir_widget_component(
             "ui.clock.readout",
             "Formatted Clock Readout",
             "text",
-            "app_host::ir_renderer::LedClock",
+            "LedClock",
             vec![],
         ),
-        generic_a2ui_widget_component(
+        screenshot_ir_widget_component(
             "ui.text.marquee",
             "Scrolling Text Marquee",
             "text",
-            "app_host::ir_renderer::TextMarquee",
+            "TextMarquee",
             vec![],
         ),
     ]);
@@ -1366,6 +1367,28 @@ fn generic_a2ui_widget_component(
         evidence: Vec::new(),
         provenance: None,
     }
+}
+
+fn screenshot_ir_widget_component(
+    id: &str,
+    name: &str,
+    role: &str,
+    renderer_symbol: &str,
+    provides: Vec<String>,
+) -> CapabilitySpec {
+    let mut spec = generic_a2ui_widget_component(
+        id,
+        name,
+        role,
+        &format!("app_host::ir_renderer::{renderer_symbol}"),
+        provides,
+    );
+    let implementation = spec
+        .implementations
+        .first_mut()
+        .expect("generic widget helper registers an egui implementation");
+    implementation.provider = "doofusdock-demo".into();
+    spec
 }
 
 fn builtin_widget_contract(spec: &CapabilitySpec) -> Option<WidgetContract> {
@@ -1426,9 +1449,14 @@ fn builtin_widget_contract(spec: &CapabilitySpec) -> Option<WidgetContract> {
             vec!["Panel", "Card"],
             vec![
                 string_property("title", None),
+                enum_property(
+                    "emphasis",
+                    &["quiet", "standard", "prominent"],
+                    Some("standard"),
+                ),
                 bool_property("enabled", true),
             ],
-            Implemented,
+            Partial,
         ),
         "ui.docking.splitter" => (
             vec!["Splitter"],
@@ -1450,6 +1478,8 @@ fn builtin_widget_contract(spec: &CapabilitySpec) -> Option<WidgetContract> {
                 bool_property("pressed", false),
                 bool_property("selected", false),
                 bool_property("disabled", false),
+                number_property("width_px", 0.0, 0.0, 8192.0),
+                number_property("height_px", 0.0, 0.0, 8192.0),
             ],
             Implemented,
         ),
@@ -1484,27 +1514,39 @@ fn builtin_widget_contract(spec: &CapabilitySpec) -> Option<WidgetContract> {
             vec!["Dropdown", "DropdownSelect"],
             vec![
                 string_property("value", None),
+                string_property("label", None),
                 array_property("options", 0, 4096),
                 bool_property("enabled", true),
+                number_property("width_px", 0.0, 0.0, 8192.0),
             ],
             Implemented,
         ),
         "ui.text_input" => (
             vec!["TextField", "ThemedTextInput"],
-            vec![
-                string_property("value", Some("")),
-                string_property("placeholder", None),
-                bool_property("enabled", true),
-            ],
-            Implemented,
+            {
+                let mut value = string_property("value", Some(""));
+                value.required = true;
+                vec![
+                    value,
+                    string_property("placeholder", None),
+                    bool_property("multiline", false),
+                    bool_property("enabled", true),
+                ]
+            },
+            Partial,
         ),
         "ui.slider" => (
             vec!["Slider", "ThemedSlider", "SliderFader", "Scrubber"],
             vec![
-                number_property("value", 0.0, 0.0, 1.0),
+                number_property("value", 0.0, -1_000_000.0, 1_000_000.0),
                 number_property("min", 0.0, -1_000_000.0, 1_000_000.0),
                 number_property("max", 1.0, -1_000_000.0, 1_000_000.0),
                 string_property("label", None),
+                number_property("step", 1.0, 0.0, 1_000_000.0),
+                string_property("unit", None),
+                enum_property("orientation", &["horizontal", "vertical"], None),
+                number_property("height_px", 0.0, 0.0, 8192.0),
+                number_property("track_width_px", 0.0, 0.0, 8192.0),
             ],
             Implemented,
         ),
@@ -1570,7 +1612,11 @@ fn builtin_widget_contract(spec: &CapabilitySpec) -> Option<WidgetContract> {
         ),
         "ui.toolbar" => (
             vec!["Toolbar", "Row"],
-            vec![bool_property("enabled", true)],
+            vec![
+                bool_property("enabled", true),
+                number_property("gap_px", 0.0, 0.0, 4096.0),
+                enum_property("align", &["start", "center", "end", "stretch"], None),
+            ],
             Partial,
         ),
         "ui.statusbar" => (
@@ -1942,6 +1988,13 @@ mod tests {
                 doofus_ucm::WidgetImplementationMaturity::Partial
             );
             assert!(!contract.properties.is_empty());
+            let capability = lib.get(id).unwrap();
+            assert_eq!(capability.implementations[0].provider, "doofusdock-demo");
+            assert!(
+                contract.renderers[0]
+                    .entry_point
+                    .starts_with("app_host::ir_renderer::")
+            );
         }
         let tab = lib
             .get("ui.docking.tab")

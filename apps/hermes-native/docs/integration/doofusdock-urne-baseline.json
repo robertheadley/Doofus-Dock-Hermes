@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "framework_revision": "766febcf4ab1f249eba76a348b97c27f13a95371",
-  "projection_sha256": "afd0dce90b7b55dc9b9a8f5399716e5b0d1aa2b73b9c8eb280c9e52277fe1711",
+  "framework_revision": "43d448ceea90ca5fd12a42ed768b4ee8d3034d78",
+  "projection_sha256": "900fb944d35704b0cd3a8752fda5bf0faf7e82c54cecb680a6a29acd466422af",
   "projection": {
     "version": 2,
     "nodes": [
@@ -2263,12 +2263,79 @@
           "implementations": [
             {
               "toolkit": "egui",
-              "provider": "doofusdock-render-egui",
+              "provider": "doofusdock-demo",
               "symbol": "app_host::ir_renderer::OscilloscopeSpline",
               "deterministic": true
             }
           ],
-          "content_sha256": "01c0c7cf7eea910bd7c8287479a521026483276eda5aefd2d4146ef28ab8697f"
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.audio.oscilloscope",
+              "version": "0.2.0",
+              "properties": {
+                "line_color": {
+                  "name": "line_color",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "line_width_px": {
+                  "name": "line_width_px",
+                  "value_type": "number",
+                  "required": false,
+                  "bindable": true,
+                  "default": 0.5,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": 0.5,
+                    "maximum": 32.0
+                  },
+                  "description": ""
+                }
+              },
+              "state_axes": [],
+              "events": [
+                {
+                  "id": "ui.audio.oscilloscope.inspect",
+                  "action_capability": "ui.audio.oscilloscope.inspect"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.audio.oscilloscope.inspect",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "img",
+                "required_properties": [],
+                "relations": {}
+              },
+              "aliases": [
+                "OscilloscopeSpline"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "app_host::ir_renderer::OscilloscopeSpline",
+                  "maturity": "partial",
+                  "limitations": []
+                }
+              ],
+              "maturity": "partial",
+              "migrations": []
+            }
+          },
+          "content_sha256": "c09d036394f34f3ca03b9c65f67016f8cdfc3a134651b7fa3ba985d56c8a2c1d"
         }
       },
       {
@@ -2293,12 +2360,111 @@
           "implementations": [
             {
               "toolkit": "egui",
-              "provider": "doofusdock-render-egui",
+              "provider": "doofusdock-demo",
               "symbol": "app_host::ir_renderer::PlaylistTable",
               "deterministic": true
             }
           ],
-          "content_sha256": "c3aa9cc2717ab3fee9b5e5a31c0b7da0f453a5df9163dd2fee90b98a44a54fda"
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.audio.playlist",
+              "version": "0.2.0",
+              "properties": {
+                "columns": {
+                  "name": "columns",
+                  "value_type": "array",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {
+                    "min_items": 1,
+                    "max_items": 128
+                  },
+                  "description": ""
+                },
+                "footer_status": {
+                  "name": "footer_status",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "initial_rows": {
+                  "name": "initial_rows",
+                  "value_type": "array",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {
+                    "min_items": 0,
+                    "max_items": 100000
+                  },
+                  "description": ""
+                },
+                "selected_index": {
+                  "name": "selected_index",
+                  "value_type": "integer",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": 0.0,
+                    "maximum": 100000.0
+                  },
+                  "description": ""
+                },
+                "total_items_label": {
+                  "name": "total_items_label",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                }
+              },
+              "state_axes": [],
+              "events": [
+                {
+                  "id": "ui.audio.playlist.select",
+                  "action_capability": "ui.audio.playlist.select"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.audio.playlist.select",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "listbox",
+                "required_properties": [],
+                "relations": {}
+              },
+              "aliases": [
+                "PlaylistTable"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "app_host::ir_renderer::PlaylistTable",
+                  "maturity": "partial",
+                  "limitations": []
+                }
+              ],
+              "maturity": "partial",
+              "migrations": []
+            }
+          },
+          "content_sha256": "2e5842a56d21b31ebd1a4b9701390c41969cd7f5483e0c917baf6c367ea657b4"
         }
       },
       {
@@ -2323,12 +2489,92 @@
           "implementations": [
             {
               "toolkit": "egui",
-              "provider": "doofusdock-render-egui",
+              "provider": "doofusdock-demo",
               "symbol": "app_host::ir_renderer::SpectrumAnalyzer",
               "deterministic": true
             }
           ],
-          "content_sha256": "d6e3f4bfd729e40db7bfbc2a1837cc87919c92a1a4e1da16d17bc26a33d9c90d"
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.audio.spectrum",
+              "version": "0.2.0",
+              "properties": {
+                "bands": {
+                  "name": "bands",
+                  "value_type": "integer",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": 1.0,
+                    "maximum": 128.0
+                  },
+                  "description": ""
+                },
+                "bar_cap_color": {
+                  "name": "bar_cap_color",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "falloff_speed": {
+                  "name": "falloff_speed",
+                  "value_type": "enum",
+                  "required": false,
+                  "bindable": true,
+                  "default": "medium",
+                  "allowed_values": [
+                    "slow",
+                    "medium",
+                    "fast"
+                  ],
+                  "constraints": {},
+                  "description": ""
+                }
+              },
+              "state_axes": [],
+              "events": [
+                {
+                  "id": "ui.audio.spectrum.inspect",
+                  "action_capability": "ui.audio.spectrum.inspect"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.audio.spectrum.inspect",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "img",
+                "required_properties": [],
+                "relations": {}
+              },
+              "aliases": [
+                "SpectrumAnalyzer"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "app_host::ir_renderer::SpectrumAnalyzer",
+                  "maturity": "partial",
+                  "limitations": []
+                }
+              ],
+              "maturity": "partial",
+              "migrations": []
+            }
+          },
+          "content_sha256": "5757baad9ad0ef8ee08eaac6c395c604b05c8140f90f13bd16d44e14ddce6049"
         }
       },
       {
@@ -2359,7 +2605,164 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "8cbb66b38f37b2c55669761d4a14c6c0fc44beabbc44247c9ad961c816afbfa4"
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.button",
+              "version": "0.2.0",
+              "properties": {
+                "action": {
+                  "name": "action",
+                  "value_type": "action",
+                  "required": false,
+                  "bindable": false,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": "Optional protocol action binding; permissions remain governed by UCM."
+                },
+                "disabled": {
+                  "name": "disabled",
+                  "value_type": "boolean",
+                  "required": false,
+                  "bindable": true,
+                  "default": false,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "height_px": {
+                  "name": "height_px",
+                  "value_type": "number",
+                  "required": false,
+                  "bindable": true,
+                  "default": 0.0,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": 0.0,
+                    "maximum": 8192.0
+                  },
+                  "description": ""
+                },
+                "label": {
+                  "name": "label",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "pressed": {
+                  "name": "pressed",
+                  "value_type": "boolean",
+                  "required": false,
+                  "bindable": true,
+                  "default": false,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "selected": {
+                  "name": "selected",
+                  "value_type": "boolean",
+                  "required": false,
+                  "bindable": true,
+                  "default": false,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "width_px": {
+                  "name": "width_px",
+                  "value_type": "number",
+                  "required": false,
+                  "bindable": true,
+                  "default": 0.0,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": 0.0,
+                    "maximum": 8192.0
+                  },
+                  "description": ""
+                }
+              },
+              "state_axes": [
+                {
+                  "dimension": "interaction",
+                  "values": [
+                    "hovered",
+                    "pressed",
+                    "dragging"
+                  ],
+                  "mutually_exclusive": false
+                },
+                {
+                  "dimension": "focus",
+                  "values": [
+                    "focused"
+                  ],
+                  "mutually_exclusive": true
+                },
+                {
+                  "dimension": "availability",
+                  "values": [
+                    "disabled"
+                  ],
+                  "mutually_exclusive": true
+                }
+              ],
+              "events": [
+                {
+                  "id": "ui.button.click",
+                  "action_capability": "ui.button.click"
+                },
+                {
+                  "id": "ui.button.toggle",
+                  "action_capability": "ui.button.toggle"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.button.click",
+                  "description": "Activate the widget interaction exposed by this capability."
+                },
+                {
+                  "input": "pointer",
+                  "event_id": "ui.button.toggle",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "button",
+                "required_properties": [
+                  "accessible_name"
+                ],
+                "relations": {}
+              },
+              "aliases": [
+                "Button",
+                "ThemedButton",
+                "TransportButton",
+                "ToggleButton"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "themed_widgets::themed_button",
+                  "maturity": "implemented",
+                  "limitations": []
+                }
+              ],
+              "maturity": "implemented",
+              "migrations": []
+            }
+          },
+          "content_sha256": "4f286a1eb76d519103200f183d8ed6a7663e594b7003c60a6158e304df645632"
         }
       },
       {
@@ -2389,6 +2792,108 @@
               "deterministic": true
             }
           ],
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.checkbox",
+              "version": "0.2.0",
+              "properties": {
+                "checked": {
+                  "name": "checked",
+                  "value_type": "boolean",
+                  "required": false,
+                  "bindable": true,
+                  "default": false,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "enabled": {
+                  "name": "enabled",
+                  "value_type": "boolean",
+                  "required": false,
+                  "bindable": true,
+                  "default": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "label": {
+                  "name": "label",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                }
+              },
+              "state_axes": [
+                {
+                  "dimension": "interaction",
+                  "values": [
+                    "hovered",
+                    "pressed",
+                    "dragging"
+                  ],
+                  "mutually_exclusive": false
+                },
+                {
+                  "dimension": "focus",
+                  "values": [
+                    "focused"
+                  ],
+                  "mutually_exclusive": true
+                },
+                {
+                  "dimension": "availability",
+                  "values": [
+                    "disabled"
+                  ],
+                  "mutually_exclusive": true
+                }
+              ],
+              "events": [
+                {
+                  "id": "ui.checkbox.toggle",
+                  "action_capability": "ui.checkbox.toggle"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.checkbox.toggle",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "checkbox",
+                "required_properties": [
+                  "accessible_name",
+                  "checked"
+                ],
+                "relations": {}
+              },
+              "aliases": [
+                "CheckBox",
+                "ThemedCheckBox"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "themed_widgets::themed_checkbox",
+                  "maturity": "implemented",
+                  "limitations": []
+                }
+              ],
+              "maturity": "implemented",
+              "migrations": []
+            }
+          },
           "content_sha256": "607a1ccbd699e7bd10c7fb3586a5b60d62c0c5bac1e8df81dc2b81febbc1f166"
         }
       },
@@ -2412,12 +2917,73 @@
           "implementations": [
             {
               "toolkit": "egui",
-              "provider": "doofusdock-render-egui",
+              "provider": "doofusdock-demo",
               "symbol": "app_host::ir_renderer::LedClock",
               "deterministic": true
             }
           ],
-          "content_sha256": "6d0baf61d9cc2f9732334e81a9d7f68a1d7538f4d35546a45b4aa3e7c710d1d6"
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.clock.readout",
+              "version": "0.2.0",
+              "properties": {
+                "format": {
+                  "name": "format",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "metadata_line": {
+                  "name": "metadata_line",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "value": {
+                  "name": "value",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                }
+              },
+              "state_axes": [],
+              "events": [],
+              "interactions": [],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "text",
+                "required_properties": [],
+                "relations": {}
+              },
+              "aliases": [
+                "LedClock"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "app_host::ir_renderer::LedClock",
+                  "maturity": "partial",
+                  "limitations": []
+                }
+              ],
+              "maturity": "partial",
+              "migrations": []
+            }
+          },
+          "content_sha256": "df19e737aca8477dbc0c3034bb8593b1eb2c6e5638e79cf8491cb645a68980bd"
         }
       },
       {
@@ -2445,6 +3011,67 @@
               "deterministic": true
             }
           ],
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.column",
+              "version": "0.2.0",
+              "properties": {
+                "align": {
+                  "name": "align",
+                  "value_type": "enum",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [
+                    "start",
+                    "center",
+                    "end",
+                    "stretch"
+                  ],
+                  "constraints": {},
+                  "description": ""
+                },
+                "gap_px": {
+                  "name": "gap_px",
+                  "value_type": "number",
+                  "required": false,
+                  "bindable": true,
+                  "default": 0.0,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": 0.0,
+                    "maximum": 4096.0
+                  },
+                  "description": ""
+                }
+              },
+              "state_axes": [],
+              "events": [],
+              "interactions": [],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "group",
+                "required_properties": [],
+                "relations": {}
+              },
+              "aliases": [
+                "Column"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "a2ui_renderer::render_column_container",
+                  "maturity": "implemented",
+                  "limitations": []
+                }
+              ],
+              "maturity": "implemented",
+              "migrations": []
+            }
+          },
           "content_sha256": "196cffc99246544d93e1b2e8ee6cea30a4cba053ecd76eaa95a051bdf61fd955"
         }
       },
@@ -2477,6 +3104,90 @@
               "deterministic": true
             }
           ],
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.docking.container",
+              "version": "0.2.0",
+              "properties": {
+                "activeTab": {
+                  "name": "activeTab",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "enabled": {
+                  "name": "enabled",
+                  "value_type": "boolean",
+                  "required": false,
+                  "bindable": true,
+                  "default": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                }
+              },
+              "state_axes": [
+                {
+                  "dimension": "availability",
+                  "values": [
+                    "disabled"
+                  ],
+                  "mutually_exclusive": true
+                }
+              ],
+              "events": [
+                {
+                  "id": "ui.container.select",
+                  "action_capability": "ui.container.select"
+                },
+                {
+                  "id": "ui.container.reorder",
+                  "action_capability": "ui.container.reorder"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.container.select",
+                  "description": "Activate the widget interaction exposed by this capability."
+                },
+                {
+                  "input": "pointer",
+                  "event_id": "ui.container.reorder",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "tablist",
+                "required_properties": [
+                  "accessible_name"
+                ],
+                "relations": {}
+              },
+              "aliases": [
+                "Tabs",
+                "DockingContainer"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "tabs::tab_strip",
+                  "maturity": "implemented",
+                  "limitations": []
+                }
+              ],
+              "maturity": "implemented",
+              "migrations": []
+            }
+          },
           "content_sha256": "109a031fdb16e57c236bd1bbec9509cf0b1be6e0b466ff2a8eb4d8e691d46b9f"
         }
       },
@@ -2510,7 +3221,149 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "f7cd418e6d10d04930041cfed0e8c6baae8899867f928f5ea5a10f7e459f8aa7"
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.docking.panel",
+              "version": "0.2.0",
+              "properties": {
+                "emphasis": {
+                  "name": "emphasis",
+                  "value_type": "enum",
+                  "required": false,
+                  "bindable": true,
+                  "default": "standard",
+                  "allowed_values": [
+                    "quiet",
+                    "standard",
+                    "prominent"
+                  ],
+                  "constraints": {},
+                  "description": ""
+                },
+                "enabled": {
+                  "name": "enabled",
+                  "value_type": "boolean",
+                  "required": false,
+                  "bindable": true,
+                  "default": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "title": {
+                  "name": "title",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                }
+              },
+              "state_axes": [
+                {
+                  "dimension": "interaction",
+                  "values": [
+                    "hovered",
+                    "pressed",
+                    "dragging"
+                  ],
+                  "mutually_exclusive": false
+                },
+                {
+                  "dimension": "focus",
+                  "values": [
+                    "focused"
+                  ],
+                  "mutually_exclusive": true
+                },
+                {
+                  "dimension": "structural",
+                  "values": [
+                    "pinned",
+                    "auto_hidden",
+                    "floating",
+                    "maximized"
+                  ],
+                  "mutually_exclusive": false
+                },
+                {
+                  "dimension": "availability",
+                  "values": [
+                    "disabled"
+                  ],
+                  "mutually_exclusive": true
+                }
+              ],
+              "events": [
+                {
+                  "id": "ui.panel.drag",
+                  "action_capability": "ui.panel.drag"
+                },
+                {
+                  "id": "ui.panel.float",
+                  "action_capability": "ui.panel.float"
+                },
+                {
+                  "id": "ui.panel.maximize",
+                  "action_capability": "ui.panel.maximize"
+                },
+                {
+                  "id": "ui.panel.close",
+                  "action_capability": "ui.panel.close"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.panel.drag",
+                  "description": "Activate the widget interaction exposed by this capability."
+                },
+                {
+                  "input": "pointer",
+                  "event_id": "ui.panel.float",
+                  "description": "Activate the widget interaction exposed by this capability."
+                },
+                {
+                  "input": "pointer",
+                  "event_id": "ui.panel.maximize",
+                  "description": "Activate the widget interaction exposed by this capability."
+                },
+                {
+                  "input": "pointer",
+                  "event_id": "ui.panel.close",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "group",
+                "required_properties": [
+                  "accessible_name"
+                ],
+                "relations": {}
+              },
+              "aliases": [
+                "Panel",
+                "Card"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "chrome::panel_shell",
+                  "maturity": "partial",
+                  "limitations": []
+                }
+              ],
+              "maturity": "partial",
+              "migrations": []
+            }
+          },
+          "content_sha256": "49ea942cf3457cb82e8f6cdea5b1ea52439fde8337fe08fc96db69c73551ba4a"
         }
       },
       {
@@ -2540,6 +3393,103 @@
               "deterministic": true
             }
           ],
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.docking.splitter",
+              "version": "0.2.0",
+              "properties": {
+                "orientation": {
+                  "name": "orientation",
+                  "value_type": "enum",
+                  "required": false,
+                  "bindable": true,
+                  "default": "horizontal",
+                  "allowed_values": [
+                    "horizontal",
+                    "vertical"
+                  ],
+                  "constraints": {},
+                  "description": ""
+                },
+                "ratio": {
+                  "name": "ratio",
+                  "value_type": "number",
+                  "required": false,
+                  "bindable": true,
+                  "default": 0.5,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": 0.0,
+                    "maximum": 1.0
+                  },
+                  "description": ""
+                }
+              },
+              "state_axes": [
+                {
+                  "dimension": "interaction",
+                  "values": [
+                    "hovered",
+                    "pressed",
+                    "dragging"
+                  ],
+                  "mutually_exclusive": false
+                },
+                {
+                  "dimension": "focus",
+                  "values": [
+                    "focused"
+                  ],
+                  "mutually_exclusive": true
+                },
+                {
+                  "dimension": "availability",
+                  "values": [
+                    "disabled"
+                  ],
+                  "mutually_exclusive": true
+                }
+              ],
+              "events": [
+                {
+                  "id": "ui.split.resize",
+                  "action_capability": "ui.split.resize"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.split.resize",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "splitter",
+                "required_properties": [
+                  "accessible_name"
+                ],
+                "relations": {}
+              },
+              "aliases": [
+                "Splitter"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "chrome::resize_handle",
+                  "maturity": "implemented",
+                  "limitations": []
+                }
+              ],
+              "maturity": "implemented",
+              "migrations": []
+            }
+          },
           "content_sha256": "a422a9280ad4e89b9c5e8cfba4cc90f9634b3dc1a6d7a3c0d400e28226835e0e"
         }
       },
@@ -2579,6 +3529,172 @@
               "deterministic": true
             }
           ],
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.docking.tab",
+              "version": "0.2.0",
+              "properties": {
+                "action": {
+                  "name": "action",
+                  "value_type": "action",
+                  "required": false,
+                  "bindable": false,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": "Optional protocol action binding; permissions remain governed by UCM."
+                },
+                "disabled": {
+                  "name": "disabled",
+                  "value_type": "boolean",
+                  "required": false,
+                  "bindable": true,
+                  "default": false,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "label": {
+                  "name": "label",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "selected": {
+                  "name": "selected",
+                  "value_type": "boolean",
+                  "required": false,
+                  "bindable": true,
+                  "default": false,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                }
+              },
+              "state_axes": [
+                {
+                  "dimension": "semantic",
+                  "values": [
+                    "selected",
+                    "active"
+                  ],
+                  "mutually_exclusive": false
+                },
+                {
+                  "dimension": "interaction",
+                  "values": [
+                    "hovered",
+                    "pressed",
+                    "dragging"
+                  ],
+                  "mutually_exclusive": false
+                },
+                {
+                  "dimension": "focus",
+                  "values": [
+                    "focused"
+                  ],
+                  "mutually_exclusive": true
+                },
+                {
+                  "dimension": "structural",
+                  "values": [
+                    "pinned",
+                    "auto_hidden",
+                    "floating",
+                    "maximized"
+                  ],
+                  "mutually_exclusive": false
+                },
+                {
+                  "dimension": "availability",
+                  "values": [
+                    "disabled"
+                  ],
+                  "mutually_exclusive": true
+                }
+              ],
+              "events": [
+                {
+                  "id": "ui.tab.activate",
+                  "action_capability": "ui.tab.activate"
+                },
+                {
+                  "id": "ui.tab.close",
+                  "action_capability": "ui.tab.close"
+                },
+                {
+                  "id": "ui.tab.pin",
+                  "action_capability": "ui.tab.pin"
+                },
+                {
+                  "id": "ui.tab.reorder",
+                  "action_capability": "ui.tab.reorder"
+                },
+                {
+                  "id": "ui.tab.detach",
+                  "action_capability": "ui.tab.detach"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.tab.activate",
+                  "description": "Activate the widget interaction exposed by this capability."
+                },
+                {
+                  "input": "pointer",
+                  "event_id": "ui.tab.close",
+                  "description": "Activate the widget interaction exposed by this capability."
+                },
+                {
+                  "input": "pointer",
+                  "event_id": "ui.tab.pin",
+                  "description": "Activate the widget interaction exposed by this capability."
+                },
+                {
+                  "input": "pointer",
+                  "event_id": "ui.tab.reorder",
+                  "description": "Activate the widget interaction exposed by this capability."
+                },
+                {
+                  "input": "pointer",
+                  "event_id": "ui.tab.detach",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "tab",
+                "required_properties": [
+                  "accessible_name",
+                  "selected"
+                ],
+                "relations": {
+                  "controls": "ui.docking.panel"
+                }
+              },
+              "aliases": [
+                "Tab"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "tabs::tab_strip_with_context_menu",
+                  "maturity": "implemented",
+                  "limitations": []
+                }
+              ],
+              "maturity": "implemented",
+              "migrations": []
+            }
+          },
           "content_sha256": "e456e5d90f9801885d6504eafd6cc6dedfe453ac2f489a34a384a2e79b08e2c9"
         }
       },
@@ -2609,7 +3725,132 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "6a117c0b7fde227dde123859216f3045bfd0a85ea0d9b2e3cbf1d78a10d05951"
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.dropdown",
+              "version": "0.2.0",
+              "properties": {
+                "enabled": {
+                  "name": "enabled",
+                  "value_type": "boolean",
+                  "required": false,
+                  "bindable": true,
+                  "default": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "label": {
+                  "name": "label",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "options": {
+                  "name": "options",
+                  "value_type": "array",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {
+                    "min_items": 0,
+                    "max_items": 4096
+                  },
+                  "description": ""
+                },
+                "value": {
+                  "name": "value",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "width_px": {
+                  "name": "width_px",
+                  "value_type": "number",
+                  "required": false,
+                  "bindable": true,
+                  "default": 0.0,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": 0.0,
+                    "maximum": 8192.0
+                  },
+                  "description": ""
+                }
+              },
+              "state_axes": [
+                {
+                  "dimension": "interaction",
+                  "values": [
+                    "hovered",
+                    "pressed",
+                    "dragging"
+                  ],
+                  "mutually_exclusive": false
+                },
+                {
+                  "dimension": "focus",
+                  "values": [
+                    "focused"
+                  ],
+                  "mutually_exclusive": true
+                },
+                {
+                  "dimension": "availability",
+                  "values": [
+                    "disabled"
+                  ],
+                  "mutually_exclusive": true
+                }
+              ],
+              "events": [
+                {
+                  "id": "ui.dropdown.select",
+                  "action_capability": "ui.dropdown.select"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.dropdown.select",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "combobox",
+                "required_properties": [
+                  "accessible_name"
+                ],
+                "relations": {}
+              },
+              "aliases": [
+                "Dropdown",
+                "DropdownSelect"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "themed_widgets::themed_dropdown",
+                  "maturity": "implemented",
+                  "limitations": []
+                }
+              ],
+              "maturity": "implemented",
+              "migrations": []
+            }
+          },
+          "content_sha256": "b907a490456f8b6ac29d55f96650beff44e927ad4844d97f0e6f2b49561d77e3"
         }
       },
       {
@@ -2639,6 +3880,75 @@
               "deterministic": true
             }
           ],
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.list",
+              "version": "0.2.0",
+              "properties": {
+                "items": {
+                  "name": "items",
+                  "value_type": "array",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {
+                    "min_items": 0,
+                    "max_items": 4096
+                  },
+                  "description": ""
+                },
+                "selection_index": {
+                  "name": "selection_index",
+                  "value_type": "integer",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": 0.0,
+                    "maximum": 4095.0
+                  },
+                  "description": ""
+                }
+              },
+              "state_axes": [],
+              "events": [
+                {
+                  "id": "ui.list.select",
+                  "action_capability": "ui.list.select"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.list.select",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "listbox",
+                "required_properties": [],
+                "relations": {}
+              },
+              "aliases": [
+                "List"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "a2ui_renderer::render_list_or_collection",
+                  "maturity": "implemented",
+                  "limitations": []
+                }
+              ],
+              "maturity": "implemented",
+              "migrations": []
+            }
+          },
           "content_sha256": "0a3136a581b151a503cc16fae60e5558231f1ad95489b75e00f2065cbf65da43"
         }
       },
@@ -2669,6 +3979,71 @@
               "deterministic": true
             }
           ],
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.menu_bar",
+              "version": "0.2.0",
+              "properties": {
+                "enabled": {
+                  "name": "enabled",
+                  "value_type": "boolean",
+                  "required": false,
+                  "bindable": true,
+                  "default": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                }
+              },
+              "state_axes": [
+                {
+                  "dimension": "availability",
+                  "values": [
+                    "disabled"
+                  ],
+                  "mutually_exclusive": true
+                }
+              ],
+              "events": [
+                {
+                  "id": "ui.menu_bar.host",
+                  "action_capability": "ui.menu_bar.host"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.menu_bar.host",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "menubar",
+                "required_properties": [
+                  "accessible_name"
+                ],
+                "relations": {}
+              },
+              "aliases": [
+                "MenuBar"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "themed_widgets::themed_surface",
+                  "maturity": "partial",
+                  "limitations": []
+                }
+              ],
+              "maturity": "partial",
+              "migrations": []
+            }
+          },
           "content_sha256": "82b914bad36bf31a9c7f879acba295af69d2460e56935a8b5a836f41c1bfa160"
         }
       },
@@ -2699,6 +4074,74 @@
               "deterministic": true
             }
           ],
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.meter",
+              "version": "0.2.0",
+              "properties": {
+                "value": {
+                  "name": "value",
+                  "value_type": "number",
+                  "required": false,
+                  "bindable": true,
+                  "default": 0.0,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": 0.0,
+                    "maximum": 1.0
+                  },
+                  "description": ""
+                }
+              },
+              "state_axes": [
+                {
+                  "dimension": "availability",
+                  "values": [
+                    "disabled"
+                  ],
+                  "mutually_exclusive": true
+                }
+              ],
+              "events": [
+                {
+                  "id": "ui.meter.display",
+                  "action_capability": "ui.meter.display"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.meter.display",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "meter",
+                "required_properties": [
+                  "accessible_name"
+                ],
+                "relations": {}
+              },
+              "aliases": [
+                "LevelMeter"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "themed_widgets::themed_surface",
+                  "maturity": "partial",
+                  "limitations": []
+                }
+              ],
+              "maturity": "partial",
+              "migrations": []
+            }
+          },
           "content_sha256": "3a7605525997e8a03d7e0ffb7b635322528bcc93f2b040291f6702d8e57757d9"
         }
       },
@@ -2729,6 +4172,118 @@
               "deterministic": true
             }
           ],
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.radio",
+              "version": "0.2.0",
+              "properties": {
+                "enabled": {
+                  "name": "enabled",
+                  "value_type": "boolean",
+                  "required": false,
+                  "bindable": true,
+                  "default": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "label": {
+                  "name": "label",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "options": {
+                  "name": "options",
+                  "value_type": "array",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {
+                    "min_items": 0,
+                    "max_items": 4096
+                  },
+                  "description": ""
+                },
+                "value": {
+                  "name": "value",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                }
+              },
+              "state_axes": [
+                {
+                  "dimension": "interaction",
+                  "values": [
+                    "hovered",
+                    "pressed",
+                    "dragging"
+                  ],
+                  "mutually_exclusive": false
+                },
+                {
+                  "dimension": "focus",
+                  "values": [
+                    "focused"
+                  ],
+                  "mutually_exclusive": true
+                },
+                {
+                  "dimension": "availability",
+                  "values": [
+                    "disabled"
+                  ],
+                  "mutually_exclusive": true
+                }
+              ],
+              "events": [
+                {
+                  "id": "ui.radio.select",
+                  "action_capability": "ui.radio.select"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.radio.select",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "radio",
+                "required_properties": [
+                  "accessible_name",
+                  "checked"
+                ],
+                "relations": {}
+              },
+              "aliases": [
+                "RadioGroup"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "themed_widgets::themed_checkbox",
+                  "maturity": "implemented",
+                  "limitations": []
+                }
+              ],
+              "maturity": "implemented",
+              "migrations": []
+            }
+          },
           "content_sha256": "96387c741790045e5c88d40cc05fe7d7f7a0ad23b330754a16b23a6cd59116fc"
         }
       },
@@ -2759,6 +4314,125 @@
               "deterministic": true
             }
           ],
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.rotary_dial",
+              "version": "0.2.0",
+              "properties": {
+                "label": {
+                  "name": "label",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "max": {
+                  "name": "max",
+                  "value_type": "number",
+                  "required": false,
+                  "bindable": true,
+                  "default": 1.0,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": -1000000.0,
+                    "maximum": 1000000.0
+                  },
+                  "description": ""
+                },
+                "min": {
+                  "name": "min",
+                  "value_type": "number",
+                  "required": false,
+                  "bindable": true,
+                  "default": 0.0,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": -1000000.0,
+                    "maximum": 1000000.0
+                  },
+                  "description": ""
+                },
+                "value": {
+                  "name": "value",
+                  "value_type": "number",
+                  "required": false,
+                  "bindable": true,
+                  "default": 0.0,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": 0.0,
+                    "maximum": 1.0
+                  },
+                  "description": ""
+                }
+              },
+              "state_axes": [
+                {
+                  "dimension": "interaction",
+                  "values": [
+                    "hovered",
+                    "pressed",
+                    "dragging"
+                  ],
+                  "mutually_exclusive": false
+                },
+                {
+                  "dimension": "focus",
+                  "values": [
+                    "focused"
+                  ],
+                  "mutually_exclusive": true
+                },
+                {
+                  "dimension": "availability",
+                  "values": [
+                    "disabled"
+                  ],
+                  "mutually_exclusive": true
+                }
+              ],
+              "events": [
+                {
+                  "id": "ui.dial.adjust",
+                  "action_capability": "ui.dial.adjust"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.dial.adjust",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "slider",
+                "required_properties": [
+                  "accessible_name"
+                ],
+                "relations": {}
+              },
+              "aliases": [
+                "RotaryDial"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "themed_widgets::themed_rotary_dial",
+                  "maturity": "implemented",
+                  "limitations": []
+                }
+              ],
+              "maturity": "implemented",
+              "migrations": []
+            }
+          },
           "content_sha256": "8e64b05af0faad2d97ee73f27131e657fba3cb1dd239f28119255b88b24dd713"
         }
       },
@@ -2789,6 +4463,100 @@
               "deterministic": true
             }
           ],
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.scroll_bar",
+              "version": "0.2.0",
+              "properties": {
+                "enabled": {
+                  "name": "enabled",
+                  "value_type": "boolean",
+                  "required": false,
+                  "bindable": true,
+                  "default": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "value": {
+                  "name": "value",
+                  "value_type": "number",
+                  "required": false,
+                  "bindable": true,
+                  "default": 0.0,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": 0.0,
+                    "maximum": 1.0
+                  },
+                  "description": ""
+                }
+              },
+              "state_axes": [
+                {
+                  "dimension": "interaction",
+                  "values": [
+                    "hovered",
+                    "pressed",
+                    "dragging"
+                  ],
+                  "mutually_exclusive": false
+                },
+                {
+                  "dimension": "focus",
+                  "values": [
+                    "focused"
+                  ],
+                  "mutually_exclusive": true
+                },
+                {
+                  "dimension": "availability",
+                  "values": [
+                    "disabled"
+                  ],
+                  "mutually_exclusive": true
+                }
+              ],
+              "events": [
+                {
+                  "id": "ui.scroll.adjust",
+                  "action_capability": "ui.scroll.adjust"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.scroll.adjust",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "scrollbar",
+                "required_properties": [
+                  "accessible_name"
+                ],
+                "relations": {}
+              },
+              "aliases": [
+                "ScrollBar"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "themed_widgets::themed_slider",
+                  "maturity": "partial",
+                  "limitations": []
+                }
+              ],
+              "maturity": "partial",
+              "migrations": []
+            }
+          },
           "content_sha256": "03d982acc77e8e8007592962706638187482bdfb81af0916eda0f20ed172146f"
         }
       },
@@ -2819,7 +4587,189 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "3c8a5eeaf1026fae47af8d6e343a4cd506f50df56ab8f3ea904458a6a0da94fa"
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.slider",
+              "version": "0.2.0",
+              "properties": {
+                "height_px": {
+                  "name": "height_px",
+                  "value_type": "number",
+                  "required": false,
+                  "bindable": true,
+                  "default": 0.0,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": 0.0,
+                    "maximum": 8192.0
+                  },
+                  "description": ""
+                },
+                "label": {
+                  "name": "label",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "max": {
+                  "name": "max",
+                  "value_type": "number",
+                  "required": false,
+                  "bindable": true,
+                  "default": 1.0,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": -1000000.0,
+                    "maximum": 1000000.0
+                  },
+                  "description": ""
+                },
+                "min": {
+                  "name": "min",
+                  "value_type": "number",
+                  "required": false,
+                  "bindable": true,
+                  "default": 0.0,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": -1000000.0,
+                    "maximum": 1000000.0
+                  },
+                  "description": ""
+                },
+                "orientation": {
+                  "name": "orientation",
+                  "value_type": "enum",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [
+                    "horizontal",
+                    "vertical"
+                  ],
+                  "constraints": {},
+                  "description": ""
+                },
+                "step": {
+                  "name": "step",
+                  "value_type": "number",
+                  "required": false,
+                  "bindable": true,
+                  "default": 1.0,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": 0.0,
+                    "maximum": 1000000.0
+                  },
+                  "description": ""
+                },
+                "track_width_px": {
+                  "name": "track_width_px",
+                  "value_type": "number",
+                  "required": false,
+                  "bindable": true,
+                  "default": 0.0,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": 0.0,
+                    "maximum": 8192.0
+                  },
+                  "description": ""
+                },
+                "unit": {
+                  "name": "unit",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "value": {
+                  "name": "value",
+                  "value_type": "number",
+                  "required": false,
+                  "bindable": true,
+                  "default": 0.0,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": -1000000.0,
+                    "maximum": 1000000.0
+                  },
+                  "description": ""
+                }
+              },
+              "state_axes": [
+                {
+                  "dimension": "interaction",
+                  "values": [
+                    "hovered",
+                    "pressed",
+                    "dragging"
+                  ],
+                  "mutually_exclusive": false
+                },
+                {
+                  "dimension": "focus",
+                  "values": [
+                    "focused"
+                  ],
+                  "mutually_exclusive": true
+                },
+                {
+                  "dimension": "availability",
+                  "values": [
+                    "disabled"
+                  ],
+                  "mutually_exclusive": true
+                }
+              ],
+              "events": [
+                {
+                  "id": "ui.slider.adjust",
+                  "action_capability": "ui.slider.adjust"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.slider.adjust",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "slider",
+                "required_properties": [
+                  "accessible_name"
+                ],
+                "relations": {}
+              },
+              "aliases": [
+                "Slider",
+                "ThemedSlider",
+                "SliderFader",
+                "Scrubber"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "themed_widgets::themed_slider",
+                  "maturity": "implemented",
+                  "limitations": []
+                }
+              ],
+              "maturity": "implemented",
+              "migrations": []
+            }
+          },
+          "content_sha256": "c1a0bcf71d9e1372eea25b829c50b7bc94b591a9256f2dc391b8675aec2238f8"
         }
       },
       {
@@ -2849,6 +4799,70 @@
               "deterministic": true
             }
           ],
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.statusbar",
+              "version": "0.2.0",
+              "properties": {
+                "text": {
+                  "name": "text",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                }
+              },
+              "state_axes": [
+                {
+                  "dimension": "availability",
+                  "values": [
+                    "disabled"
+                  ],
+                  "mutually_exclusive": true
+                }
+              ],
+              "events": [
+                {
+                  "id": "ui.statusbar.host",
+                  "action_capability": "ui.statusbar.host"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.statusbar.host",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "status",
+                "required_properties": [
+                  "accessible_name"
+                ],
+                "relations": {}
+              },
+              "aliases": [
+                "StatusBar"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "themed_widgets::themed_surface",
+                  "maturity": "partial",
+                  "limitations": []
+                }
+              ],
+              "maturity": "partial",
+              "migrations": []
+            }
+          },
           "content_sha256": "ddf8f88fc4ed0f799ad291cd3b961b6e8a5bf1e790bb8a7e063aa1f95a7924cb"
         }
       },
@@ -2877,6 +4891,64 @@
               "deterministic": true
             }
           ],
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.text",
+              "version": "0.2.0",
+              "properties": {
+                "text": {
+                  "name": "text",
+                  "value_type": "string",
+                  "required": true,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "variant": {
+                  "name": "variant",
+                  "value_type": "enum",
+                  "required": false,
+                  "bindable": true,
+                  "default": "body",
+                  "allowed_values": [
+                    "title",
+                    "body",
+                    "caption",
+                    "mono"
+                  ],
+                  "constraints": {},
+                  "description": ""
+                }
+              },
+              "state_axes": [],
+              "events": [],
+              "interactions": [],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "text",
+                "required_properties": [],
+                "relations": {}
+              },
+              "aliases": [
+                "Text"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "a2ui_renderer::render_text",
+                  "maturity": "implemented",
+                  "limitations": []
+                }
+              ],
+              "maturity": "implemented",
+              "migrations": []
+            }
+          },
           "content_sha256": "f35cbbc78ba375fd36989277b93dcb586241d00cfe3335e3ebc9515920ee2e04"
         }
       },
@@ -2900,12 +4972,68 @@
           "implementations": [
             {
               "toolkit": "egui",
-              "provider": "doofusdock-render-egui",
+              "provider": "doofusdock-demo",
               "symbol": "app_host::ir_renderer::TextMarquee",
               "deterministic": true
             }
           ],
-          "content_sha256": "7b54c0b0da8fb9be436521725ca29459a630f2d5e6804c4482066dd442d95c1b"
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.text.marquee",
+              "version": "0.2.0",
+              "properties": {
+                "scroll_speed_px": {
+                  "name": "scroll_speed_px",
+                  "value_type": "number",
+                  "required": false,
+                  "bindable": true,
+                  "default": 20.0,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": 0.0,
+                    "maximum": 4096.0
+                  },
+                  "description": ""
+                },
+                "text": {
+                  "name": "text",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                }
+              },
+              "state_axes": [],
+              "events": [],
+              "interactions": [],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "text",
+                "required_properties": [],
+                "relations": {}
+              },
+              "aliases": [
+                "TextMarquee"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "app_host::ir_renderer::TextMarquee",
+                  "maturity": "partial",
+                  "limitations": []
+                }
+              ],
+              "maturity": "partial",
+              "migrations": []
+            }
+          },
+          "content_sha256": "e4f5ab0337b08f976630d577b3890fc9ba40cc7e58489cb4043e72e159e60978"
         }
       },
       {
@@ -2935,7 +5063,118 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "b2ff960c6899274b20bfa85cd27934284e99d8b11a0f5aa02743fe3b877f15ed"
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.text_input",
+              "version": "0.2.0",
+              "properties": {
+                "enabled": {
+                  "name": "enabled",
+                  "value_type": "boolean",
+                  "required": false,
+                  "bindable": true,
+                  "default": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "multiline": {
+                  "name": "multiline",
+                  "value_type": "boolean",
+                  "required": false,
+                  "bindable": true,
+                  "default": false,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "placeholder": {
+                  "name": "placeholder",
+                  "value_type": "string",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "value": {
+                  "name": "value",
+                  "value_type": "string",
+                  "required": true,
+                  "bindable": true,
+                  "default": "",
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                }
+              },
+              "state_axes": [
+                {
+                  "dimension": "interaction",
+                  "values": [
+                    "hovered",
+                    "pressed",
+                    "dragging"
+                  ],
+                  "mutually_exclusive": false
+                },
+                {
+                  "dimension": "focus",
+                  "values": [
+                    "focused"
+                  ],
+                  "mutually_exclusive": true
+                },
+                {
+                  "dimension": "availability",
+                  "values": [
+                    "disabled"
+                  ],
+                  "mutually_exclusive": true
+                }
+              ],
+              "events": [
+                {
+                  "id": "ui.text_input.edit",
+                  "action_capability": "ui.text_input.edit"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.text_input.edit",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "textbox",
+                "required_properties": [
+                  "accessible_name"
+                ],
+                "relations": {}
+              },
+              "aliases": [
+                "TextField",
+                "ThemedTextInput"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "themed_widgets::themed_text_input",
+                  "maturity": "partial",
+                  "limitations": []
+                }
+              ],
+              "maturity": "partial",
+              "migrations": []
+            }
+          },
+          "content_sha256": "b79227a47e6342c91e284bd965ed78dd07e3889d9ca01ff074985a46ee9a9a4c"
         }
       },
       {
@@ -3085,7 +5324,100 @@
               "deterministic": true
             }
           ],
-          "content_sha256": "ad240f26b493104eb7287375c47dba23fe69cc5f4052f033f8337a7730060893"
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.toolbar",
+              "version": "0.2.0",
+              "properties": {
+                "align": {
+                  "name": "align",
+                  "value_type": "enum",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [
+                    "start",
+                    "center",
+                    "end",
+                    "stretch"
+                  ],
+                  "constraints": {},
+                  "description": ""
+                },
+                "enabled": {
+                  "name": "enabled",
+                  "value_type": "boolean",
+                  "required": false,
+                  "bindable": true,
+                  "default": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                },
+                "gap_px": {
+                  "name": "gap_px",
+                  "value_type": "number",
+                  "required": false,
+                  "bindable": true,
+                  "default": 0.0,
+                  "allowed_values": [],
+                  "constraints": {
+                    "minimum": 0.0,
+                    "maximum": 4096.0
+                  },
+                  "description": ""
+                }
+              },
+              "state_axes": [
+                {
+                  "dimension": "availability",
+                  "values": [
+                    "disabled"
+                  ],
+                  "mutually_exclusive": true
+                }
+              ],
+              "events": [
+                {
+                  "id": "ui.toolbar.host",
+                  "action_capability": "ui.toolbar.host"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.toolbar.host",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "toolbar",
+                "required_properties": [
+                  "accessible_name"
+                ],
+                "relations": {}
+              },
+              "aliases": [
+                "Toolbar",
+                "Row"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "themed_widgets::themed_surface",
+                  "maturity": "partial",
+                  "limitations": []
+                }
+              ],
+              "maturity": "partial",
+              "migrations": []
+            }
+          },
+          "content_sha256": "ac2c2ac004e05cdc5dfbed44bbd46aed63e32ecb922b40fcabb611f6c278f0bf"
         }
       },
       {
@@ -3117,6 +5449,118 @@
               "deterministic": true
             }
           ],
+          "ucm_widget_contract": {
+            "schema_version": 1,
+            "contract": {
+              "capability_id": "ui.window_control",
+              "version": "0.2.0",
+              "properties": {
+                "action": {
+                  "name": "action",
+                  "value_type": "enum",
+                  "required": false,
+                  "bindable": true,
+                  "allowed_values": [
+                    "minimize",
+                    "maximize",
+                    "close"
+                  ],
+                  "constraints": {},
+                  "description": ""
+                },
+                "enabled": {
+                  "name": "enabled",
+                  "value_type": "boolean",
+                  "required": false,
+                  "bindable": true,
+                  "default": true,
+                  "allowed_values": [],
+                  "constraints": {},
+                  "description": ""
+                }
+              },
+              "state_axes": [
+                {
+                  "dimension": "interaction",
+                  "values": [
+                    "hovered",
+                    "pressed",
+                    "dragging"
+                  ],
+                  "mutually_exclusive": false
+                },
+                {
+                  "dimension": "focus",
+                  "values": [
+                    "focused"
+                  ],
+                  "mutually_exclusive": true
+                },
+                {
+                  "dimension": "availability",
+                  "values": [
+                    "disabled"
+                  ],
+                  "mutually_exclusive": true
+                }
+              ],
+              "events": [
+                {
+                  "id": "ui.window.minimize",
+                  "action_capability": "ui.window.minimize"
+                },
+                {
+                  "id": "ui.window.maximize",
+                  "action_capability": "ui.window.maximize"
+                },
+                {
+                  "id": "ui.window.close",
+                  "action_capability": "ui.window.close"
+                }
+              ],
+              "interactions": [
+                {
+                  "input": "pointer",
+                  "event_id": "ui.window.minimize",
+                  "description": "Activate the widget interaction exposed by this capability."
+                },
+                {
+                  "input": "pointer",
+                  "event_id": "ui.window.maximize",
+                  "description": "Activate the widget interaction exposed by this capability."
+                },
+                {
+                  "input": "pointer",
+                  "event_id": "ui.window.close",
+                  "description": "Activate the widget interaction exposed by this capability."
+                }
+              ],
+              "theme_tokens": [],
+              "geometry": {
+                "resizable": false
+              },
+              "accessibility": {
+                "role": "button",
+                "required_properties": [
+                  "accessible_name"
+                ],
+                "relations": {}
+              },
+              "aliases": [
+                "WindowControl"
+              ],
+              "renderers": [
+                {
+                  "backend": "egui",
+                  "entry_point": "themed_widgets::themed_window_control",
+                  "maturity": "implemented",
+                  "limitations": []
+                }
+              ],
+              "maturity": "implemented",
+              "migrations": []
+            }
+          },
           "content_sha256": "1df99cede39729dfaf62ec8c2accf4bd29332fec7c441f33f0b92d2652ab145e"
         }
       },
