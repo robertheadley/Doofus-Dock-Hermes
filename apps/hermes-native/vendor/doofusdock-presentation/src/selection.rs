@@ -40,6 +40,20 @@ pub struct SceneMarqueeRequest {
     pub matching: MarqueeMatch,
 }
 
+/// Revision-bound operation requested for one freeform lasso gesture.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SceneLassoRequest {
+    /// Open or closed polygon in world coordinates; the last point connects to the first.
+    pub polygon: Vec<ScenePoint>,
+    pub revision: u64,
+    pub generation: u64,
+    pub operation: SelectionOperation,
+    pub matching: MarqueeMatch,
+}
+
+const MAX_LASSO_VERTICES: usize = 1024;
+const MAX_LASSO_COORDINATE: f64 = 1.0e9;
+
 /// Result of mapping one world-space point through the current scene and selection model.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SceneSelectionUpdate<K> {
@@ -200,6 +214,69 @@ impl<K: Ord + Clone> SceneSelectionModel<K> {
         })
     }
 
+    /// Apply a freeform lasso using app-owned selectable item bounds in world coordinates.
+    ///
+    /// The frame revision/generation, simple polygon, and every item bound validate before
+    /// selection changes. Hosts own bounds and remain responsible for clipping and occlusion.
+    pub fn apply_lasso(
+        &mut self,
+        frame: &SceneFrame,
+        request: SceneLassoRequest,
+        items: impl IntoIterator<Item = (K, SceneRect)>,
+    ) -> DockResult<SceneSelectionUpdate<K>> {
+        let SceneLassoRequest {
+            polygon,
+            revision,
+            generation,
+            operation,
+            matching,
+        } = request;
+        validate_lasso_polygon(&polygon)?;
+        // This checks revision and generation even when the first vertex is outside the scene.
+        let _ = frame.hit_test_detail(polygon[0], revision, generation)?;
+
+        let mut matched = BTreeSet::new();
+        for (id, bounds) in items {
+            bounds.validate()?;
+            let selected = match matching {
+                MarqueeMatch::Intersects => lasso_intersects_rect(&polygon, bounds),
+                MarqueeMatch::FullyContains => rect_fully_inside_lasso(bounds, &polygon),
+            };
+            if selected {
+                matched.insert(id);
+            }
+        }
+
+        let before = self.selected.clone();
+        let revision_changed = self.revision != Some(revision);
+        if revision_changed {
+            self.selected.clear();
+            self.revision = Some(revision);
+        }
+        match operation {
+            SelectionOperation::Replace => self.selected = matched,
+            SelectionOperation::Add => self.selected.extend(matched),
+            SelectionOperation::Toggle => {
+                for item in matched {
+                    if !self.selected.remove(&item) {
+                        self.selected.insert(item);
+                    }
+                }
+            }
+            SelectionOperation::Remove => {
+                for item in matched {
+                    self.selected.remove(&item);
+                }
+            }
+        }
+        Ok(SceneSelectionUpdate {
+            hit: None,
+            selected: self.selected.clone(),
+            revision,
+            changed: revision_changed || before != self.selected,
+        })
+    }
+
     /// Clear the selection and bind the empty result to a canonical revision.
     pub fn clear_for_revision(&mut self, revision: u64) -> SceneSelectionUpdate<K> {
         let changed = self.revision != Some(revision) || !self.selected.is_empty();
@@ -234,6 +311,205 @@ fn marquee_matches(marquee: SceneRect, bounds: SceneRect, matching: MarqueeMatch
                 && bounds.y + bounds.height <= marquee.y + marquee.height
         }
     }
+}
+
+fn validate_lasso_polygon(polygon: &[ScenePoint]) -> DockResult<()> {
+    if polygon.len() < 3 || polygon.len() > MAX_LASSO_VERTICES {
+        return Err(lasso_error(
+            "Lasso polygon vertex count is outside the supported bound.",
+            format!("vertices={}, max={MAX_LASSO_VERTICES}", polygon.len()),
+        ));
+    }
+    if polygon.iter().any(|point| {
+        !point.x.is_finite()
+            || !point.y.is_finite()
+            || point.x.abs() > MAX_LASSO_COORDINATE
+            || point.y.abs() > MAX_LASSO_COORDINATE
+    }) {
+        return Err(lasso_error(
+            "Lasso polygon contains invalid or unbounded coordinates.",
+            format!("vertices={}", polygon.len()),
+        ));
+    }
+    let mut area_twice = 0.0;
+    for index in 0..polygon.len() {
+        let a = polygon[index];
+        let b = polygon[(index + 1) % polygon.len()];
+        if same_point(a, b) {
+            return Err(lasso_error(
+                "Lasso polygon contains a zero-length edge.",
+                format!("edge={index}"),
+            ));
+        }
+        area_twice += a.x * b.y - b.x * a.y;
+    }
+    if !area_twice.is_finite() || area_twice.abs() <= 1.0e-9 {
+        return Err(lasso_error(
+            "Lasso polygon must enclose a nonzero area.",
+            format!("vertices={}", polygon.len()),
+        ));
+    }
+    for i in 0..polygon.len() {
+        let a = polygon[i];
+        let b = polygon[(i + 1) % polygon.len()];
+        for j in (i + 1)..polygon.len() {
+            let adjacent = j == i + 1 || (i == 0 && j == polygon.len() - 1);
+            if !adjacent && segments_intersect(a, b, polygon[j], polygon[(j + 1) % polygon.len()]) {
+                return Err(lasso_error(
+                    "Lasso polygon must not self-intersect.",
+                    format!("edges={i},{j}"),
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn lasso_error(message: &str, context: impl Into<String>) -> doofusdock_core::DockError {
+    doofusdock_core::DockError::new(doofusdock_core::ErrorCode::SchemaError, message, context)
+}
+
+fn lasso_intersects_rect(polygon: &[ScenePoint], rect: SceneRect) -> bool {
+    let corners = rect_corners(rect);
+    polygon.iter().any(|&point| point_in_rect(point, rect))
+        || corners
+            .iter()
+            .any(|&point| point_in_polygon(point, polygon))
+        || (0..polygon.len()).any(|index| {
+            let a = polygon[index];
+            let b = polygon[(index + 1) % polygon.len()];
+            (0..4).any(|edge| segments_intersect(a, b, corners[edge], corners[(edge + 1) % 4]))
+        })
+}
+
+fn rect_fully_inside_lasso(rect: SceneRect, polygon: &[ScenePoint]) -> bool {
+    rect_corners(rect)
+        .iter()
+        .all(|&corner| point_in_polygon(corner, polygon))
+        && !(0..polygon.len()).any(|index| {
+            segment_passes_rect_interior(polygon[index], polygon[(index + 1) % polygon.len()], rect)
+        })
+}
+
+fn segment_passes_rect_interior(a: ScenePoint, b: ScenePoint, rect: SceneRect) -> bool {
+    const EPSILON: f64 = 1.0e-9;
+    let dx = b.x - a.x;
+    let dy = b.y - a.y;
+    let mut parameters = [0.0; 6];
+    parameters[1] = 1.0;
+    let mut count = 2;
+    if dx.abs() > EPSILON {
+        for x in [rect.x, rect.x + rect.width] {
+            let t = (x - a.x) / dx;
+            if t > 0.0 && t < 1.0 {
+                let y = a.y + t * dy;
+                if y >= rect.y && y <= rect.y + rect.height {
+                    parameters[count] = t;
+                    count += 1;
+                }
+            }
+        }
+    }
+    if dy.abs() > EPSILON {
+        for y in [rect.y, rect.y + rect.height] {
+            let t = (y - a.y) / dy;
+            if t > 0.0 && t < 1.0 {
+                let x = a.x + t * dx;
+                if x >= rect.x && x <= rect.x + rect.width {
+                    parameters[count] = t;
+                    count += 1;
+                }
+            }
+        }
+    }
+    parameters[..count].sort_by(f64::total_cmp);
+    parameters[..count].windows(2).any(|pair| {
+        let t = (pair[0] + pair[1]) * 0.5;
+        let point = ScenePoint {
+            x: a.x + t * dx,
+            y: a.y + t * dy,
+        };
+        point.x > rect.x + EPSILON
+            && point.x < rect.x + rect.width - EPSILON
+            && point.y > rect.y + EPSILON
+            && point.y < rect.y + rect.height - EPSILON
+    })
+}
+
+fn rect_corners(rect: SceneRect) -> [ScenePoint; 4] {
+    [
+        ScenePoint {
+            x: rect.x,
+            y: rect.y,
+        },
+        ScenePoint {
+            x: rect.x + rect.width,
+            y: rect.y,
+        },
+        ScenePoint {
+            x: rect.x + rect.width,
+            y: rect.y + rect.height,
+        },
+        ScenePoint {
+            x: rect.x,
+            y: rect.y + rect.height,
+        },
+    ]
+}
+
+fn point_in_rect(point: ScenePoint, rect: SceneRect) -> bool {
+    point.x >= rect.x
+        && point.x <= rect.x + rect.width
+        && point.y >= rect.y
+        && point.y <= rect.y + rect.height
+}
+
+fn point_in_polygon(point: ScenePoint, polygon: &[ScenePoint]) -> bool {
+    let mut inside = false;
+    for index in 0..polygon.len() {
+        let a = polygon[index];
+        let b = polygon[(index + 1) % polygon.len()];
+        if point_on_segment(point, a, b) {
+            return true;
+        }
+        if (a.y > point.y) != (b.y > point.y)
+            && point.x < (b.x - a.x) * (point.y - a.y) / (b.y - a.y) + a.x
+        {
+            inside = !inside;
+        }
+    }
+    inside
+}
+
+fn same_point(a: ScenePoint, b: ScenePoint) -> bool {
+    a.x == b.x && a.y == b.y
+}
+
+fn orientation(a: ScenePoint, b: ScenePoint, c: ScenePoint) -> f64 {
+    (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
+}
+
+fn point_on_segment(point: ScenePoint, a: ScenePoint, b: ScenePoint) -> bool {
+    const EPSILON: f64 = 1.0e-9;
+    orientation(a, b, point).abs() <= EPSILON
+        && point.x >= a.x.min(b.x) - EPSILON
+        && point.x <= a.x.max(b.x) + EPSILON
+        && point.y >= a.y.min(b.y) - EPSILON
+        && point.y <= a.y.max(b.y) + EPSILON
+}
+
+fn segments_intersect(a: ScenePoint, b: ScenePoint, c: ScenePoint, d: ScenePoint) -> bool {
+    const EPSILON: f64 = 1.0e-9;
+    let o1 = orientation(a, b, c);
+    let o2 = orientation(a, b, d);
+    let o3 = orientation(c, d, a);
+    let o4 = orientation(c, d, b);
+    ((o1 > EPSILON && o2 < -EPSILON) || (o1 < -EPSILON && o2 > EPSILON))
+        && ((o3 > EPSILON && o4 < -EPSILON) || (o3 < -EPSILON && o4 > EPSILON))
+        || o1.abs() <= EPSILON && point_on_segment(c, a, b)
+        || o2.abs() <= EPSILON && point_on_segment(d, a, b)
+        || o3.abs() <= EPSILON && point_on_segment(a, c, d)
+        || o4.abs() <= EPSILON && point_on_segment(b, c, d)
 }
 
 #[cfg(test)]
@@ -290,6 +566,30 @@ mod tests {
             operation,
             matching,
         }
+    }
+
+    fn lasso_request(
+        polygon: Vec<ScenePoint>,
+        revision: u64,
+        generation: u64,
+        operation: SelectionOperation,
+        matching: MarqueeMatch,
+    ) -> SceneLassoRequest {
+        SceneLassoRequest {
+            polygon,
+            revision,
+            generation,
+            operation,
+            matching,
+        }
+    }
+
+    fn triangle_lasso() -> Vec<ScenePoint> {
+        vec![
+            ScenePoint { x: 50.0, y: 40.0 },
+            ScenePoint { x: 110.0, y: 40.0 },
+            ScenePoint { x: 80.0, y: 100.0 },
+        ]
     }
 
     #[test]
@@ -652,5 +952,334 @@ mod tests {
                 .is_err()
         );
         assert_eq!(selection.selected(), &before);
+    }
+
+    #[test]
+    fn lasso_selects_intersections_or_contained_bounds_and_supports_all_operations() {
+        let frame = transformed_frame(31, 8);
+        let mut selection = SceneSelectionModel::<String>::default();
+        let items = vec![
+            (
+                "inside".to_owned(),
+                SceneRect {
+                    x: 75.0,
+                    y: 55.0,
+                    width: 8.0,
+                    height: 8.0,
+                },
+            ),
+            (
+                "crossing".to_owned(),
+                SceneRect {
+                    x: 99.0,
+                    y: 60.0,
+                    width: 12.0,
+                    height: 12.0,
+                },
+            ),
+            (
+                "boundary".to_owned(),
+                SceneRect {
+                    x: 58.0,
+                    y: 40.0,
+                    width: 5.0,
+                    height: 5.0,
+                },
+            ),
+            (
+                "outside".to_owned(),
+                SceneRect {
+                    x: 45.0,
+                    y: 80.0,
+                    width: 5.0,
+                    height: 5.0,
+                },
+            ),
+        ];
+        let polygon = triangle_lasso();
+        let update = selection
+            .apply_lasso(
+                &frame,
+                lasso_request(
+                    polygon.clone(),
+                    31,
+                    8,
+                    SelectionOperation::Replace,
+                    MarqueeMatch::Intersects,
+                ),
+                items.clone(),
+            )
+            .unwrap();
+        assert_eq!(
+            update.selected,
+            BTreeSet::from([
+                "boundary".to_owned(),
+                "crossing".to_owned(),
+                "inside".to_owned()
+            ])
+        );
+        let update = selection
+            .apply_lasso(
+                &frame,
+                lasso_request(
+                    polygon.clone(),
+                    31,
+                    8,
+                    SelectionOperation::Replace,
+                    MarqueeMatch::FullyContains,
+                ),
+                items.clone(),
+            )
+            .unwrap();
+        assert_eq!(
+            update.selected,
+            BTreeSet::from(["boundary".to_owned(), "inside".to_owned()])
+        );
+
+        let update = selection
+            .apply_lasso(
+                &frame,
+                lasso_request(
+                    polygon.clone(),
+                    31,
+                    8,
+                    SelectionOperation::Add,
+                    MarqueeMatch::Intersects,
+                ),
+                items.clone(),
+            )
+            .unwrap();
+        assert_eq!(update.selected.len(), 3);
+        let update = selection
+            .apply_lasso(
+                &frame,
+                lasso_request(
+                    polygon.clone(),
+                    31,
+                    8,
+                    SelectionOperation::Toggle,
+                    MarqueeMatch::Intersects,
+                ),
+                vec![(
+                    "inside".to_owned(),
+                    SceneRect {
+                        x: 75.0,
+                        y: 55.0,
+                        width: 8.0,
+                        height: 8.0,
+                    },
+                )],
+            )
+            .unwrap();
+        assert_eq!(
+            update.selected,
+            BTreeSet::from(["boundary".to_owned(), "crossing".to_owned()])
+        );
+        let update = selection
+            .apply_lasso(
+                &frame,
+                lasso_request(
+                    polygon,
+                    31,
+                    8,
+                    SelectionOperation::Remove,
+                    MarqueeMatch::Intersects,
+                ),
+                vec![(
+                    "boundary".to_owned(),
+                    SceneRect {
+                        x: 58.0,
+                        y: 40.0,
+                        width: 5.0,
+                        height: 5.0,
+                    },
+                )],
+            )
+            .unwrap();
+        assert_eq!(update.selected, BTreeSet::from(["crossing".to_owned()]));
+    }
+
+    #[test]
+    fn lasso_deduplicates_ids_and_rejects_invalid_geometry_atomically() {
+        let frame = transformed_frame(32, 9);
+        let polygon = triangle_lasso();
+        let mut selection = SceneSelectionModel::<String>::default();
+        selection
+            .apply_lasso(
+                &frame,
+                lasso_request(
+                    polygon.clone(),
+                    32,
+                    9,
+                    SelectionOperation::Replace,
+                    MarqueeMatch::Intersects,
+                ),
+                vec![(
+                    "kept".to_owned(),
+                    SceneRect {
+                        x: 76.0,
+                        y: 56.0,
+                        width: 4.0,
+                        height: 4.0,
+                    },
+                )],
+            )
+            .unwrap();
+        let duplicate_id_items = vec![
+            (
+                "kept".to_owned(),
+                SceneRect {
+                    x: 76.0,
+                    y: 56.0,
+                    width: 4.0,
+                    height: 4.0,
+                },
+            ),
+            (
+                "kept".to_owned(),
+                SceneRect {
+                    x: 77.0,
+                    y: 57.0,
+                    width: 2.0,
+                    height: 2.0,
+                },
+            ),
+        ];
+        selection
+            .apply_lasso(
+                &frame,
+                lasso_request(
+                    polygon.clone(),
+                    32,
+                    9,
+                    SelectionOperation::Toggle,
+                    MarqueeMatch::Intersects,
+                ),
+                duplicate_id_items,
+            )
+            .unwrap();
+        assert!(selection.selected().is_empty());
+        let before_invalid = selection.selected().clone();
+
+        let malformed = vec![
+            ScenePoint { x: 50.0, y: 40.0 },
+            ScenePoint { x: 100.0, y: 90.0 },
+            ScenePoint { x: 50.0, y: 90.0 },
+            ScenePoint { x: 100.0, y: 40.0 },
+        ];
+        for invalid_polygon in [
+            vec![ScenePoint { x: 0.0, y: 0.0 }; 2],
+            vec![
+                ScenePoint { x: 1.0, y: 1.0 },
+                ScenePoint { x: 1.0, y: 1.0 },
+                ScenePoint { x: 2.0, y: 2.0 },
+            ],
+            malformed,
+            vec![
+                ScenePoint {
+                    x: f64::NAN,
+                    y: 1.0,
+                },
+                ScenePoint { x: 2.0, y: 1.0 },
+                ScenePoint { x: 1.0, y: 2.0 },
+            ],
+            vec![ScenePoint { x: 1.0, y: 1.0 }; MAX_LASSO_VERTICES + 1],
+        ] {
+            assert!(
+                selection
+                    .apply_lasso(
+                        &frame,
+                        lasso_request(
+                            invalid_polygon,
+                            33,
+                            9,
+                            SelectionOperation::Replace,
+                            MarqueeMatch::Intersects,
+                        ),
+                        Vec::<(String, SceneRect)>::new(),
+                    )
+                    .is_err()
+            );
+            assert_eq!(selection.selected(), &before_invalid);
+        }
+
+        assert!(
+            selection
+                .apply_lasso(
+                    &frame,
+                    lasso_request(
+                        polygon.clone(),
+                        32,
+                        9,
+                        SelectionOperation::Replace,
+                        MarqueeMatch::Intersects,
+                    ),
+                    vec![
+                        (
+                            "would-match".to_owned(),
+                            SceneRect {
+                                x: 76.0,
+                                y: 56.0,
+                                width: 4.0,
+                                height: 4.0
+                            },
+                        ),
+                        (
+                            "invalid".to_owned(),
+                            SceneRect {
+                                x: 1.0,
+                                y: 1.0,
+                                width: f64::INFINITY,
+                                height: 2.0
+                            },
+                        ),
+                    ],
+                )
+                .is_err()
+        );
+        assert_eq!(selection.selected(), &before_invalid);
+        for (revision, generation) in [(33, 9), (32, 10)] {
+            assert!(
+                selection
+                    .apply_lasso(
+                        &frame,
+                        lasso_request(
+                            polygon.clone(),
+                            revision,
+                            generation,
+                            SelectionOperation::Replace,
+                            MarqueeMatch::Intersects,
+                        ),
+                        Vec::<(String, SceneRect)>::new(),
+                    )
+                    .is_err()
+            );
+            assert_eq!(selection.selected(), &before_invalid);
+        }
+    }
+
+    #[test]
+    fn lasso_full_containment_rejects_bounds_that_span_a_concave_notch() {
+        let polygon = [
+            ScenePoint { x: 0.0, y: 0.0 },
+            ScenePoint { x: 10.0, y: 0.0 },
+            ScenePoint { x: 10.0, y: 10.0 },
+            ScenePoint { x: 6.0, y: 10.0 },
+            ScenePoint { x: 5.0, y: 4.0 },
+            ScenePoint { x: 4.0, y: 10.0 },
+            ScenePoint { x: 0.0, y: 10.0 },
+        ];
+        let bounds = SceneRect {
+            x: 3.0,
+            y: 7.0,
+            width: 4.0,
+            height: 2.0,
+        };
+        assert!(
+            rect_corners(bounds)
+                .iter()
+                .all(|&corner| point_in_polygon(corner, &polygon))
+        );
+        assert!(!rect_fully_inside_lasso(bounds, &polygon));
     }
 }

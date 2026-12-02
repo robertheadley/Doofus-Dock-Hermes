@@ -1,24 +1,23 @@
 {
   "schema_version": 1,
-  "from_revision": "e3ec23b54389cddd8bb3c43a7dd0a16e850069f7",
+  "from_revision": "working-tree",
   "to_revision": "working-tree",
-  "from_manifest_sha256": "560fabf4f6f9e6d40dab238817ba33605fb8124843afd78e819d9779efd6b3de",
+  "from_manifest_sha256": "754bf2c45696af7e31575bde1d3f3adfbd7dd7f47d9e7a9f52a2e2d76702b376",
   "to_manifest_sha256": "754bf2c45696af7e31575bde1d3f3adfbd7dd7f47d9e7a9f52a2e2d76702b376",
   "added_capabilities": [],
   "modified_capabilities": [],
   "removed_or_deprecated_capabilities": [],
   "public_api_changes": [
-    "6938d47 feat(uws): unify screenshot checkbox adapter semantics",
-    "b4b11ca feat(core): add exact integer data-flow adapters"
+    "7ff0f12 feat(presentation): add revision-bound lasso selection"
   ],
   "behavioral_changes": [
-    "3403289 docs(uws): record published checkbox checkpoint"
+    "99b26c8 docs(backlog): record lasso selection checkpoint",
+    "f52d982 docs(uws): record checkbox binding verification",
+    "a673a75 test(uws): verify bound checkbox data patches"
   ],
   "bug_fixes": [],
   "performance_improvements": [],
-  "schema_changes": [
-    "A2UI v1.0 catalog changed: bf7d889b6b65 -> 14ad9e3b87a3"
-  ],
+  "schema_changes": [],
   "new_migration_requirements": [],
   "new_dependencies": [],
   "affected_consumers": [
@@ -39,9 +38,7 @@
       "recommended_actions": []
     }
   ],
-  "recommended_integration_actions": [
-    "Verify downstream persisted stores and lockfiles against schema changes."
-  ],
+  "recommended_integration_actions": [],
   "has_breaking_changes": false,
-  "change_manifest_sha256": "3a888b76bddcf2c8117ed9f02d9c2378196480c3f294f0ebca4ff55bb46d2850"
+  "change_manifest_sha256": "e2ad3b053fb5117a1d0197062466e38f992e326ddb503284532bc7d256456fab"
 }

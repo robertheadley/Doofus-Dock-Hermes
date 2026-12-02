@@ -1721,6 +1721,108 @@ mod tests {
     }
 
     #[test]
+    fn enabled_checkbox_click_emits_bound_data_patch() {
+        let egui_ctx = egui::Context::default();
+        let catalog = export_doofusdock_a2ui_catalog().unwrap();
+        let mut adapter = A2uiSurfaceAdapter::new(catalog, vec![]).unwrap();
+        let stream = [
+            json!({
+                "type": "createSurface",
+                "version": "1.0",
+                "surface_id": "enabled_checkbox",
+                "title": "Enabled checkbox",
+                "catalog_ids": ["basic_catalog"],
+                "placement": { "mode": "docked" }
+            })
+            .to_string(),
+            json!({
+                "type": "updateComponents",
+                "surface_id": "enabled_checkbox",
+                "root_id": "checkbox",
+                "components": [{
+                    "id": "checkbox",
+                    "catalog_id": "basic_catalog",
+                    "component_type": "CheckBox",
+                    "props": {
+                        "label": "Enable processing",
+                        "checked": { "@path": "/processing/enabled" },
+                        "enabled": true
+                    }
+                }]
+            })
+            .to_string(),
+            json!({
+                "type": "updateDataModel",
+                "surface_id": "enabled_checkbox",
+                "ops": [{ "op": "set", "path": "/processing/enabled", "value": false }]
+            })
+            .to_string(),
+        ]
+        .join("\n");
+        adapter.apply_jsonl_stream(&stream, None).unwrap();
+        let surface = adapter.surface("enabled_checkbox").unwrap().clone();
+        let screen = Rect::from_min_size(egui::pos2(0.0, 0.0), vec2(400.0, 200.0));
+        let mut checkbox_rect = Rect::NOTHING;
+        run_frame(
+            &egui_ctx,
+            egui::RawInput {
+                screen_rect: Some(screen),
+                focused: true,
+                ..Default::default()
+            },
+            |ui| {
+                render_a2ui_surface(ui, &surface, None, None);
+                checkbox_rect = ui.min_rect();
+            },
+        );
+
+        let click_pos = checkbox_rect.center();
+        let press = egui::RawInput {
+            screen_rect: Some(screen),
+            focused: true,
+            events: vec![
+                egui::Event::PointerMoved(click_pos),
+                egui::Event::PointerButton {
+                    pos: click_pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+            ..Default::default()
+        };
+        let release = egui::RawInput {
+            screen_rect: Some(screen),
+            focused: true,
+            events: vec![
+                egui::Event::PointerMoved(click_pos),
+                egui::Event::PointerButton {
+                    pos: click_pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+            ..Default::default()
+        };
+        run_frame(&egui_ctx, press, |ui| {
+            render_a2ui_surface(ui, &surface, None, None);
+        });
+        let mut report = A2uiRenderReport::default();
+        run_frame(&egui_ctx, release, |ui| {
+            report = render_a2ui_surface(ui, &surface, None, None);
+        });
+
+        assert_eq!(
+            report.events,
+            [A2uiWidgetEvent::DataPatch {
+                path: "/processing/enabled".into(),
+                value: Value::Bool(true),
+            }]
+        );
+    }
+
+    #[test]
     fn button_press_emits_invoke_call_event_from_bound_action() {
         let copper_dir = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("..")
