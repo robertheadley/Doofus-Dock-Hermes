@@ -232,20 +232,20 @@
       ]
     }
   ],
-  "consumed_revision": "3403289302a4b69f0ab1c56486905a63b836e734",
+  "consumed_revision": "99b26c83e3469b08784dde86f2e14bbe2d5ee99f",
   "lockfiles": {
     "Cargo.lock": {
       "has_git_source": true,
       "matches_pin": true,
       "source_revisions": [
-        "3403289302a4b69f0ab1c56486905a63b836e734"
+        "99b26c83e3469b08784dde86f2e14bbe2d5ee99f"
       ]
     },
     "apps/hermes-native-rev1/Cargo.lock": {
       "has_git_source": true,
       "matches_pin": true,
       "source_revisions": [
-        "3403289302a4b69f0ab1c56486905a63b836e734"
+        "99b26c83e3469b08784dde86f2e14bbe2d5ee99f"
       ]
     },
     "apps/hermes-native/vendor/doofus-ucm/Cargo.lock": {
@@ -270,9 +270,9 @@
     }
   },
   "manifest_pins": {
-    "Cargo.toml": "3403289302a4b69f0ab1c56486905a63b836e734",
-    "apps/hermes-native-rev1/Cargo.toml": "3403289302a4b69f0ab1c56486905a63b836e734",
-    "apps/hermes-native/Cargo.toml": "3403289302a4b69f0ab1c56486905a63b836e734"
+    "Cargo.toml": "99b26c83e3469b08784dde86f2e14bbe2d5ee99f",
+    "apps/hermes-native-rev1/Cargo.toml": "99b26c83e3469b08784dde86f2e14bbe2d5ee99f",
+    "apps/hermes-native/Cargo.toml": "99b26c83e3469b08784dde86f2e14bbe2d5ee99f"
   },
   "schema_version": 1,
   "source_changes": {
@@ -282,11 +282,19 @@
         "status": "M"
       },
       {
-        "path": "crates/doofusdock-presentation/src/selection.rs",
+        "path": "crates/doofusdock-core/src/app_package.rs",
         "status": "M"
       },
       {
-        "path": "crates/doofusdock-render-egui/src/a2ui_renderer.rs",
+        "path": "crates/doofusdock-core/src/app_runtime.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-core/src/application_ir.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs",
         "status": "M"
       },
       {
@@ -306,40 +314,19 @@
         "status": "M"
       },
       {
-        "path": "docs/GEOMETRY.md",
-        "status": "M"
-      },
-      {
-        "path": "docs/framework-evidence/interrupt-checkpoints/backlog-before-uws-priority-2026-12-02.md",
-        "status": "M"
-      },
-      {
-        "path": "docs/framework-evidence/scene-selection-lasso-2026-12-02.md",
+        "path": "docs/framework-evidence/data-flow-float-series-unit-conversions-2026-12-02.md",
         "status": "A"
       },
       {
-        "path": "docs/framework-evidence/transformed-scene-selection-2026-12-01.md",
-        "status": "M"
-      },
-      {
-        "path": "docs/framework-evidence/unified-widget-system-audit-and-migration-plan-2026-12-01.md",
-        "status": "M"
-      },
-      {
-        "path": "docs/ucm/UCM_REQUIREMENTS.csv",
+        "path": "docs/framework-evidence/interrupt-checkpoints/backlog-before-uws-priority-2026-12-02.md",
         "status": "M"
       }
     ],
     "public_declarations": [
       {
         "change": "added",
-        "declaration": "pub struct SceneLassoRequest {",
-        "path": "crates/doofusdock-presentation/src/selection.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn apply_lasso(",
-        "path": "crates/doofusdock-presentation/src/selection.rs"
+        "declaration": "pub fn adapt_value(self, value: &StateValue) -> Result<StateValue, String> {",
+        "path": "crates/doofusdock-core/src/data_flow_contracts.rs"
       }
     ],
     "review_categories": {
@@ -349,28 +336,24 @@
         "docs/BACKLOG.md",
         "docs/CHANGELOG.agent.md",
         "docs/EXECUTION_LOGS.md",
-        "docs/GEOMETRY.md",
-        "docs/framework-evidence/interrupt-checkpoints/backlog-before-uws-priority-2026-12-02.md",
-        "docs/framework-evidence/scene-selection-lasso-2026-12-02.md",
-        "docs/framework-evidence/transformed-scene-selection-2026-12-01.md"
+        "docs/framework-evidence/data-flow-float-series-unit-conversions-2026-12-02.md",
+        "docs/framework-evidence/interrupt-checkpoints/backlog-before-uws-priority-2026-12-02.md"
       ],
-      "persistence_and_migrations": [
-        "docs/framework-evidence/unified-widget-system-audit-and-migration-plan-2026-12-01.md"
-      ],
+      "persistence_and_migrations": [],
       "public_interfaces": [
-        "crates/doofusdock-presentation/src/selection.rs",
-        "crates/doofusdock-render-egui/src/a2ui_renderer.rs"
+        "crates/doofusdock-core/src/app_package.rs",
+        "crates/doofusdock-core/src/app_runtime.rs",
+        "crates/doofusdock-core/src/application_ir.rs",
+        "crates/doofusdock-core/src/data_flow_contracts.rs"
       ],
       "themes_and_rendering": [],
-      "ucm_catalogs_and_capabilities": [
-        "docs/ucm/UCM_REQUIREMENTS.csv"
-      ],
+      "ucm_catalogs_and_capabilities": [],
       "urne_and_debug_bridge": []
     }
   },
   "update_available": true,
   "upstream": {
-    "available_revision": "99b26c83e3469b08784dde86f2e14bbe2d5ee99f",
+    "available_revision": "c5608b244dd038557a4371941e00adc2a56947aa",
     "repository": "https://github.com/robertheadley/doofusdock.git"
   },
   "vendor": {
@@ -378,7 +361,7 @@
       "matches_pin": true,
       "mismatches": [],
       "preserved_hermes_overlays": [],
-      "source_revision": "3403289302a4b69f0ab1c56486905a63b836e734",
+      "source_revision": "99b26c83e3469b08784dde86f2e14bbe2d5ee99f",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 10,
       "vendored_file_count": 10
@@ -389,7 +372,7 @@
       "preserved_hermes_overlays": [
         "tests/group_minimize_contract.rs"
       ],
-      "source_revision": "3403289302a4b69f0ab1c56486905a63b836e734",
+      "source_revision": "99b26c83e3469b08784dde86f2e14bbe2d5ee99f",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 94,
       "vendored_file_count": 95
@@ -402,7 +385,7 @@
         "src/motion_blur.rs",
         "tests/group_minimize_projection.rs"
       ],
-      "source_revision": "3403289302a4b69f0ab1c56486905a63b836e734",
+      "source_revision": "99b26c83e3469b08784dde86f2e14bbe2d5ee99f",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 25,
       "vendored_file_count": 26
@@ -411,7 +394,7 @@
       "matches_pin": true,
       "mismatches": [],
       "preserved_hermes_overlays": [],
-      "source_revision": "3403289302a4b69f0ab1c56486905a63b836e734",
+      "source_revision": "99b26c83e3469b08784dde86f2e14bbe2d5ee99f",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 41,
       "vendored_file_count": 41

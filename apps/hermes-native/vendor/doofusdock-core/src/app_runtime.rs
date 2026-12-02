@@ -904,20 +904,12 @@ impl ApplicationRuntimeCore {
                 for edge in edges {
                     let edge_value =
                         if let Some(conversion) = conversion_by_edge.get(edge.id.as_str()) {
-                            let StateValue::Float(value) = &val else {
-                                return Err(RuntimeError::InvalidParameterType {
-                                    field_id: edge.id.clone(),
-                                    reason:
-                                        "Physical unit conversions accept scalar Float values only."
-                                            .into(),
-                                });
-                            };
-                            StateValue::Float(conversion.convert(*value).map_err(|reason| {
+                            conversion.adapt_value(&val).map_err(|reason| {
                                 RuntimeError::InvalidParameterType {
                                     field_id: edge.id.clone(),
                                     reason,
                                 }
-                            })?)
+                            })?
                         } else if let Some(adapter) = adapter_by_edge.get(edge.id.as_str()) {
                             adapter.adapt_value(&val).map_err(|reason| {
                                 RuntimeError::InvalidParameterType {

@@ -6,9 +6,9 @@ license = "MIT"
 rust-version = "1.95"
 
 [dependencies]
-doofusdock-core = { git = "https://github.com/robertheadley/doofusdock", rev = "99b26c83e3469b08784dde86f2e14bbe2d5ee99f" }
-doofusdock-presentation = { git = "https://github.com/robertheadley/doofusdock", rev = "99b26c83e3469b08784dde86f2e14bbe2d5ee99f" }
-doofusdock-render-egui = { git = "https://github.com/robertheadley/doofusdock", rev = "99b26c83e3469b08784dde86f2e14bbe2d5ee99f" }
+doofusdock-core = { git = "https://github.com/robertheadley/doofusdock", rev = "c5608b244dd038557a4371941e00adc2a56947aa" }
+doofusdock-presentation = { git = "https://github.com/robertheadley/doofusdock", rev = "c5608b244dd038557a4371941e00adc2a56947aa" }
+doofusdock-render-egui = { git = "https://github.com/robertheadley/doofusdock", rev = "c5608b244dd038557a4371941e00adc2a56947aa" }
 eframe = { version = "0.37", default-features = false, features = ["accesskit", "default_fonts", "glow"] }
 egui = { version = "0.37", default-features = false, features = ["default_fonts"] }
 serde = { version = "1", features = ["derive"] }

@@ -1355,6 +1355,99 @@ mod tests {
     }
 
     #[test]
+    fn runtime_dataflow_converts_float_series_units_atomically() {
+        let mut ir = minimal_app();
+        ir.data_flow_nodes = vec![
+            DataFlowNodeSpec {
+                id: "source".into(),
+                kind: DataFlowNodeKind::Source,
+                capability_id: None,
+                streaming: false,
+                max_buffer_frames: None,
+            },
+            DataFlowNodeSpec {
+                id: "sink".into(),
+                kind: DataFlowNodeKind::Sink,
+                capability_id: None,
+                streaming: false,
+                max_buffer_frames: None,
+            },
+        ];
+        ir.data_flow_edges = vec![DataFlowEdgeSpec {
+            id: "sample-times".into(),
+            from_node: "source".into(),
+            from_port: "times".into(),
+            to_node: "sink".into(),
+            to_port: "times".into(),
+            value_type: StateValueType::FloatSeries,
+            unit: SemanticUnit::Seconds,
+            target_unit: Some(SemanticUnit::Milliseconds),
+        }];
+        let conversion = DataFlowUnitConversionSpec {
+            edge_id: "sample-times".into(),
+            conversion: DataFlowUnitConversion::SecondsToMilliseconds,
+        };
+        validate_data_flow_unit_conversions(&ir, &[], std::slice::from_ref(&conversion)).unwrap();
+        let mut unadapted = ApplicationRuntimeCore::from_ir(ir.clone()).unwrap();
+        assert!(
+            unadapted
+                .propagate_dataflow(None, StateValue::FloatSeries(vec![0.25, 1.0]))
+                .is_err()
+        );
+        assert!(unadapted.dataflow_outputs.is_empty());
+
+        let mut runtime = ApplicationRuntimeCore::from_ir(ir).unwrap();
+        runtime
+            .propagate_dataflow_with_unit_conversions(
+                None,
+                StateValue::FloatSeries(vec![0.001, 1.0, -0.5]),
+                &[],
+                std::slice::from_ref(&conversion),
+            )
+            .unwrap();
+        assert_eq!(
+            runtime.dataflow_outputs.get("sink"),
+            Some(&StateValue::FloatSeries(vec![1.0, 1_000.0, -500.0]))
+        );
+        let before = runtime.dataflow_outputs.clone();
+        assert!(
+            runtime
+                .propagate_dataflow_with_unit_conversions(
+                    None,
+                    StateValue::FloatSeries(vec![1.0, f32::MAX]),
+                    &[],
+                    std::slice::from_ref(&conversion),
+                )
+                .is_err()
+        );
+        assert_eq!(runtime.dataflow_outputs, before);
+
+        let mut reverse_ir = runtime.ir.clone();
+        reverse_ir.data_flow_edges[0].unit = SemanticUnit::Milliseconds;
+        reverse_ir.data_flow_edges[0].target_unit = Some(SemanticUnit::Seconds);
+        let reverse = DataFlowUnitConversionSpec {
+            edge_id: "sample-times".into(),
+            conversion: DataFlowUnitConversion::MillisecondsToSeconds,
+        };
+        let mut reverse_runtime = ApplicationRuntimeCore::from_ir(reverse_ir).unwrap();
+        reverse_runtime
+            .propagate_dataflow_with_unit_conversions(
+                None,
+                StateValue::FloatSeries(vec![1.0, 1_000.0, -500.0]),
+                &[],
+                std::slice::from_ref(&reverse),
+            )
+            .unwrap();
+        assert_eq!(
+            reverse_runtime.dataflow_outputs.get("sink"),
+            Some(&StateValue::FloatSeries(vec![0.001, 1.0, -0.5]))
+        );
+        assert!(
+            validate_data_flow_unit_conversions(&reverse_runtime.ir, &[], &[conversion]).is_err()
+        );
+    }
+
+    #[test]
     fn runtime_dataflow_maps_float_series_samples_atomically() {
         let mut ir = minimal_app();
         ir.data_flow_nodes = vec![

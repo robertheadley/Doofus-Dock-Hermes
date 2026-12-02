@@ -124,6 +124,30 @@ impl DataFlowUnitConversion {
         }
         Ok(converted)
     }
+
+    /// Apply this explicit unit conversion to one scalar or each ordered FloatSeries sample.
+    pub fn adapt_value(self, value: &StateValue) -> Result<StateValue, String> {
+        match value {
+            StateValue::Float(value) => Ok(StateValue::Float(self.convert(*value)?)),
+            StateValue::FloatSeries(samples) => {
+                let converted = samples
+                    .iter()
+                    .map(|sample| {
+                        let converted = self.convert(f64::from(*sample))? as f32;
+                        if !converted.is_finite() {
+                            return Err(
+                                "FloatSeries unit conversion produced a non-finite Float sample."
+                                    .into(),
+                            );
+                        }
+                        Ok(converted)
+                    })
+                    .collect::<Result<Vec<_>, String>>()?;
+                Ok(StateValue::FloatSeries(converted))
+            }
+            _ => Err("Physical unit conversions accept Float or FloatSeries values only.".into()),
+        }
+    }
 }
 
 impl DataFlowNumericAdapterSpec {
@@ -471,9 +495,12 @@ pub fn validate_data_flow_unit_conversions(
                 spec.edge_id
             )
         })?;
-        if edge.value_type != StateValueType::Float {
+        if !matches!(
+            edge.value_type,
+            StateValueType::Float | StateValueType::FloatSeries
+        ) {
             return Err(format!(
-                "Data-flow unit conversion '{}' requires a Float edge.",
+                "Data-flow unit conversion '{}' requires a Float or FloatSeries edge.",
                 edge.id
             ));
         }

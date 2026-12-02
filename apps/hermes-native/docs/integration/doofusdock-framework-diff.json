@@ -8,12 +8,10 @@
   "modified_capabilities": [],
   "removed_or_deprecated_capabilities": [],
   "public_api_changes": [
-    "7ff0f12 feat(presentation): add revision-bound lasso selection"
+    "b01b0c1 feat(core): convert FloatSeries time units"
   ],
   "behavioral_changes": [
-    "99b26c8 docs(backlog): record lasso selection checkpoint",
-    "f52d982 docs(uws): record checkbox binding verification",
-    "a673a75 test(uws): verify bound checkbox data patches"
+    "c5608b2 docs(backlog): record FloatSeries conversion checkpoint"
   ],
   "bug_fixes": [],
   "performance_improvements": [],

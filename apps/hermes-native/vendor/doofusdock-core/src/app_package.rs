@@ -2155,6 +2155,16 @@ mod tests {
             target_unit: Some(SemanticUnit::Milliseconds),
         });
         ir.data_flow_edges.push(DataFlowEdgeSpec {
+            id: "series-duration-convert".into(),
+            from_node: "src".into(),
+            from_port: "durations".into(),
+            to_node: "eq".into(),
+            to_port: "durations".into(),
+            value_type: StateValueType::FloatSeries,
+            unit: SemanticUnit::Seconds,
+            target_unit: Some(SemanticUnit::Milliseconds),
+        });
+        ir.data_flow_edges.push(DataFlowEdgeSpec {
             id: "count-adapt".into(),
             from_node: "src".into(),
             from_port: "count".into(),
@@ -2237,6 +2247,20 @@ mod tests {
                 },
                 DataFlowPortContract {
                     node_id: "src".into(),
+                    port_id: "durations".into(),
+                    direction: DataFlowPortDirection::Output,
+                    value_type: StateValueType::FloatSeries,
+                    unit: SemanticUnit::Seconds,
+                },
+                DataFlowPortContract {
+                    node_id: "eq".into(),
+                    port_id: "durations".into(),
+                    direction: DataFlowPortDirection::Input,
+                    value_type: StateValueType::FloatSeries,
+                    unit: SemanticUnit::Milliseconds,
+                },
+                DataFlowPortContract {
+                    node_id: "src".into(),
                     port_id: "count".into(),
                     direction: DataFlowPortDirection::Output,
                     value_type: StateValueType::Int,
@@ -2290,10 +2314,16 @@ mod tests {
                 curve: NumericMappingCurve::Linear,
             },
         }];
-        let unit_conversions = vec![DataFlowUnitConversionSpec {
-            edge_id: "duration-convert".into(),
-            conversion: DataFlowUnitConversion::SecondsToMilliseconds,
-        }];
+        let unit_conversions = vec![
+            DataFlowUnitConversionSpec {
+                edge_id: "duration-convert".into(),
+                conversion: DataFlowUnitConversion::SecondsToMilliseconds,
+            },
+            DataFlowUnitConversionSpec {
+                edge_id: "series-duration-convert".into(),
+                conversion: DataFlowUnitConversion::SecondsToMilliseconds,
+            },
+        ];
         let series_adapters = vec![DataFlowFloatSeriesAdapterSpec {
             edge_id: "src_to_eq".into(),
             source_mapping: NumericValueMappingSpec {
