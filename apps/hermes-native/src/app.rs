@@ -9336,20 +9336,16 @@ fn render_message() -> &'static str {
                         .color(Color32::LIGHT_RED),
                 );
             }
-            let mut messages = self.transcript.clone();
-            if read_only_session {
-                for message in &mut messages {
-                    if let Some(message) = message.as_object_mut() {
-                        message.remove("retry_submission_id");
-                    }
-                }
-            }
+            let messages = transcript_messages_for_render(&self.transcript, read_only_session);
             let timeline_owner_key =
                 self.session_identity_key(session_id, self.active_session_profile.as_deref());
             let active_prompt_message_index = self
                 .session_chat_views
                 .get(&timeline_owner_key)
                 .and_then(|view| view.active_prompt_message_index);
+            let mut request_prompt_timeline_load = false;
+            let mut request_prompt_timeline_refresh = false;
+            let mut request_prompt_history_window = None;
             if let Some(target) = render_transcript_prompt_timeline(
                 ui,
                 &timeline_owner_key,
@@ -9377,17 +9373,17 @@ fn render_message() -> &'static str {
             ) {
                 match action {
                     PromptTimelineAction::Load | PromptTimelineAction::LoadMore => {
-                        self.load_prompt_timeline_page(session_id.to_owned());
+                        request_prompt_timeline_load = true;
                     }
                     PromptTimelineAction::Refresh => {
-                        self.refresh_prompt_timeline(session_id.to_owned());
+                        request_prompt_timeline_refresh = true;
                     }
                     PromptTimelineAction::SelectRow(row_id) => {
                         if let Some(index) = transcript_index_for_row_id(&messages, row_id) {
                             self.find_in_page_target = Some(index);
                             self.find_in_page_scroll_pending = true;
                         } else {
-                            self.load_prompt_history_window(session_id.to_owned(), row_id);
+                            request_prompt_history_window = Some(row_id);
                         }
                     }
                 }
@@ -9397,7 +9393,7 @@ fn render_message() -> &'static str {
                     state.stale && state.request.is_none() && state.error.is_none()
                 });
             if should_refresh_stale_timeline {
-                self.refresh_prompt_timeline(session_id.to_owned());
+                request_prompt_timeline_refresh = true;
             }
             let mut open_message_edit: Option<(u64, String, usize, bool, Option<String>, bool)> =
                 None;
@@ -9501,20 +9497,25 @@ fn render_message() -> &'static str {
                 .show(ui, |ui| {
                     apply_chat_typography(ui.style_mut());
                     ui.set_max_width(ui.available_width().min(860.0));
-                    for (index, message) in messages.iter().cloned().enumerate() {
+                    for (index, message) in messages.iter().enumerate() {
                         let tool_result = transcript_tool_result_view(&messages, index);
                         let (speaker, body) = tool_result.as_ref().map_or_else(
-                            || transcript_message(&message),
-                            |tool| (tool.speaker.clone(), tool.summary.clone()),
+                            || transcript_message_for_render(message),
+                            |tool| {
+                                (
+                                    tool.speaker.clone(),
+                                    std::borrow::Cow::Owned(tool.summary.clone()),
+                                )
+                            },
                         );
                         let is_assistant = message
                             .get("role")
                             .and_then(serde_json::Value::as_str)
                             == Some("assistant");
                         let (display_body, a2ui_stream, a2ui_streaming) = if is_assistant {
-                            split_transcript_a2ui(&body)
+                            split_transcript_a2ui(body.as_ref())
                         } else {
-                            (body.clone(), None, false)
+                            (std::borrow::Cow::Borrowed(body.as_ref()), None, false)
                         };
                         let has_a2ui_stream = a2ui_stream.is_some() || a2ui_streaming;
                         let a2ui_cache_key = format!("{transcript_scroll_key}:{index}");
@@ -9867,7 +9868,7 @@ fn render_message() -> &'static str {
                                 if edit.clicked() {
                                     open_message_edit = Some((
                                         durable_row_id.unwrap_or_default(),
-                                        body.clone(),
+                                        body.clone().into_owned(),
                                         index,
                                         failed_turn,
                                         failed_turn_submission_id,
@@ -10460,7 +10461,7 @@ fn render_message() -> &'static str {
                             egui::WidgetInfo::labeled(
                                 Role::Group,
                                 true,
-                                format!("{speaker}: {body}"),
+                                format!("{speaker} message"),
                             )
                         });
                         if message.get("role").and_then(serde_json::Value::as_str) == Some("user") {
@@ -10517,6 +10518,58 @@ fn render_message() -> &'static str {
                 open_message_edit = None;
                 open_message_regenerate = None;
                 continue_cut_off_reply = false;
+            }
+            let open_message_edit = open_message_edit.map(
+                |(
+                    row_id,
+                    original_text,
+                    index,
+                    failed_turn,
+                    failed_turn_submission_id,
+                    resolve_row_id,
+                )| {
+                    let later_user_turns = messages
+                        .iter()
+                        .skip(index + 1)
+                        .filter(|message| {
+                            message.get("role").and_then(serde_json::Value::as_str) == Some("user")
+                        })
+                        .count();
+                    (
+                        row_id,
+                        original_text,
+                        failed_turn,
+                        failed_turn_submission_id,
+                        resolve_row_id,
+                        later_user_turns,
+                        durable_row_ids_for_rebind(&messages),
+                    )
+                },
+            );
+            let open_message_regenerate = open_message_regenerate.map(|(index, row_id, prompt)| {
+                let later_user_turns = messages
+                    .iter()
+                    .skip(index + 1)
+                    .filter(|message| {
+                        message.get("role").and_then(serde_json::Value::as_str) == Some("user")
+                    })
+                    .count();
+                (
+                    row_id,
+                    prompt,
+                    later_user_turns,
+                    durable_row_ids_for_rebind(&messages),
+                )
+            });
+            drop(messages);
+            if request_prompt_timeline_load {
+                self.load_prompt_timeline_page(session_id.to_owned());
+            }
+            if request_prompt_timeline_refresh {
+                self.refresh_prompt_timeline(session_id.to_owned());
+            }
+            if let Some(row_id) = request_prompt_history_window {
+                self.load_prompt_history_window(session_id.to_owned(), row_id);
             }
             for (_, op_id, result) in connection_responses {
                 let Some(runtime_session_id) = self.active_runtime_session_id.clone() else {
@@ -10600,19 +10653,13 @@ fn render_message() -> &'static str {
             if let Some((
                 row_id,
                 original_text,
-                index,
                 failed_turn,
                 failed_turn_submission_id,
                 resolve_row_id,
+                later_user_turns,
+                rebind_survivor_row_ids,
             )) = open_message_edit
             {
-                let later_user_turns = messages
-                    .iter()
-                    .skip(index + 1)
-                    .filter(|message| {
-                        message.get("role").and_then(serde_json::Value::as_str) == Some("user")
-                    })
-                    .count();
                 self.message_edit = Some(MessageEditDraft {
                     session_id: session_id.to_owned(),
                     profile: self.active_session_profile.clone(),
@@ -10632,17 +10679,12 @@ fn render_message() -> &'static str {
                     confirm_deep_cut: false,
                     busy_retry_attempted: false,
                     is_regenerate: false,
-                    rebind_survivor_row_ids: durable_row_ids_for_rebind(&messages),
+                    rebind_survivor_row_ids,
                 });
             }
-            if let Some((index, row_id, prompt)) = open_message_regenerate {
-                let later_user_turns = messages
-                    .iter()
-                    .skip(index + 1)
-                    .filter(|message| {
-                        message.get("role").and_then(serde_json::Value::as_str) == Some("user")
-                    })
-                    .count();
+            if let Some((row_id, prompt, later_user_turns, rebind_survivor_row_ids)) =
+                open_message_regenerate
+            {
                 self.message_edit = Some(MessageEditDraft {
                     session_id: session_id.to_owned(),
                     profile: self.active_session_profile.clone(),
@@ -10662,7 +10704,7 @@ fn render_message() -> &'static str {
                     confirm_deep_cut: false,
                     busy_retry_attempted: false,
                     is_regenerate: true,
-                    rebind_survivor_row_ids: durable_row_ids_for_rebind(&messages),
+                    rebind_survivor_row_ids,
                 });
             }
             self.render_message_edit_dialog(ui.ctx());
@@ -45216,6 +45258,30 @@ fn transcript_failed_user_turn(messages: &[serde_json::Value], index: usize) -> 
 }
 
 fn transcript_message(message: &serde_json::Value) -> (String, String) {
+    let (speaker, body) = transcript_message_for_render(message);
+    (speaker, body.into_owned())
+}
+
+fn transcript_messages_for_render<'a>(
+    transcript: &'a [serde_json::Value],
+    read_only: bool,
+) -> std::borrow::Cow<'a, [serde_json::Value]> {
+    if !read_only {
+        return std::borrow::Cow::Borrowed(transcript);
+    }
+
+    let mut messages = transcript.to_vec();
+    for message in &mut messages {
+        if let Some(message) = message.as_object_mut() {
+            message.remove("retry_submission_id");
+        }
+    }
+    std::borrow::Cow::Owned(messages)
+}
+
+fn transcript_message_for_render<'a>(
+    message: &'a serde_json::Value,
+) -> (String, std::borrow::Cow<'a, str>) {
     if message.get("type").and_then(|value| value.as_str()) == Some("tool_call") {
         let name = message
             .get("name")
@@ -45243,7 +45309,10 @@ fn transcript_message(message: &serde_json::Value) -> (String, String) {
         .iter()
         .find_map(|key| message.get(*key).filter(|value| !value.is_null()))
         .unwrap_or(&serde_json::Value::Null);
-        return (speaker, bounded_transcript_value(content, 6_000));
+        return (
+            speaker,
+            std::borrow::Cow::Owned(bounded_transcript_value(content, 6_000)),
+        );
     }
     let role = message
         .get("role")
@@ -45251,8 +45320,8 @@ fn transcript_message(message: &serde_json::Value) -> (String, String) {
         .and_then(|value| value.as_str())
         .unwrap_or("Hermes");
     let content = message.get("content").unwrap_or(&serde_json::Value::Null);
-    let mut body = match content {
-        serde_json::Value::String(text) => text.clone(),
+    let body = match content {
+        serde_json::Value::String(text) => std::borrow::Cow::Borrowed(text.as_str()),
         serde_json::Value::Array(parts) => parts
             .iter()
             .filter_map(|part| {
@@ -45263,8 +45332,9 @@ fn transcript_message(message: &serde_json::Value) -> (String, String) {
                 })
             })
             .collect::<Vec<_>>()
-            .join("\n"),
-        _ => String::new(),
+            .join("\n")
+            .into(),
+        _ => std::borrow::Cow::Borrowed(""),
     };
     let error = message
         .get("error")
@@ -45275,13 +45345,15 @@ fn transcript_message(message: &serde_json::Value) -> (String, String) {
     } else {
         role.to_owned()
     };
-    if let Some(error) = error {
-        body = if body.trim().is_empty() {
+    let body = if let Some(error) = error {
+        std::borrow::Cow::Owned(if body.trim().is_empty() {
             error.to_owned()
         } else {
             format!("{error}\n\nPartial response:\n{body}")
-        };
-    }
+        })
+    } else {
+        body
+    };
     (speaker, body)
 }
 
@@ -45876,7 +45948,14 @@ const MAX_TRANSCRIPT_A2UI_BYTES: usize = 256 * 1024;
 /// Hide complete A2UI JSONL fences from the prose view while leaving incomplete
 /// fences visible during streaming. Multiple complete blocks share one ordered
 /// protocol stream so surface updates retain their message order.
-fn split_transcript_a2ui(markdown: &str) -> (String, Option<String>, bool) {
+fn split_transcript_a2ui(markdown: &str) -> (std::borrow::Cow<'_, str>, Option<String>, bool) {
+    if !markdown.lines().any(|line| {
+        let line = line.trim();
+        line.eq_ignore_ascii_case("```a2ui") || line.eq_ignore_ascii_case("```a2ui-jsonl")
+    }) {
+        return (std::borrow::Cow::Borrowed(markdown), None, false);
+    }
+
     let mut visible = Vec::new();
     let mut current_block: Option<Vec<String>> = None;
     let mut blocks = Vec::new();
@@ -45933,7 +46012,7 @@ fn split_transcript_a2ui(markdown: &str) -> (String, Option<String>, bool) {
 
     let visible = visible.join("\n");
     let stream = (!blocks.is_empty()).then(|| blocks.join("\n"));
-    (visible, stream, streaming)
+    (std::borrow::Cow::Owned(visible), stream, streaming)
 }
 
 fn new_cached_transcript_a2ui() -> CachedTranscriptA2ui {
@@ -46100,6 +46179,62 @@ mod transcript_a2ui_tests {
     use doofusdock_core::MAX_A2UI_LINE_BYTES;
 
     #[test]
+    fn ordinary_markdown_render_path_borrows_body_without_rebuilding_lines() {
+        let markdown = "# A long response\n\nordinary Markdown stays intact";
+        let (visible, stream, streaming) = split_transcript_a2ui(markdown);
+
+        assert!(
+            matches!(visible, std::borrow::Cow::Borrowed(text) if std::ptr::eq(text.as_ptr(), markdown.as_ptr()))
+        );
+        assert!(stream.is_none());
+        assert!(!streaming);
+    }
+
+    #[test]
+    fn ordinary_assistant_message_render_path_borrows_content() {
+        let content = "# A long response\n\nThe original transcript body remains borrowed.";
+        let message = serde_json::json!({"role":"assistant","content":content});
+        let (speaker, body) = transcript_message_for_render(&message);
+        let stored_content = message
+            .get("content")
+            .and_then(serde_json::Value::as_str)
+            .expect("assistant content remains a string");
+
+        assert_eq!(speaker, "assistant");
+        assert!(
+            matches!(body, std::borrow::Cow::Borrowed(text) if std::ptr::eq(text.as_ptr(), stored_content.as_ptr()))
+        );
+    }
+
+    #[test]
+    fn writable_transcript_render_path_borrows_the_message_slice() {
+        let transcript = vec![serde_json::json!({
+            "role":"assistant",
+            "content":"response",
+            "retry_submission_id":"private-retry-token"
+        })];
+        let messages = transcript_messages_for_render(&transcript, false);
+
+        assert!(
+            matches!(messages, std::borrow::Cow::Borrowed(rows) if std::ptr::eq(rows.as_ptr(), transcript.as_ptr()))
+        );
+        assert_eq!(transcript[0]["retry_submission_id"], "private-retry-token");
+    }
+
+    #[test]
+    fn read_only_transcript_render_path_strips_retry_tokens_from_its_copy() {
+        let transcript = vec![serde_json::json!({
+            "role":"assistant",
+            "content":"response",
+            "retry_submission_id":"private-retry-token"
+        })];
+        let messages = transcript_messages_for_render(&transcript, true);
+
+        assert!(messages[0].get("retry_submission_id").is_none());
+        assert_eq!(transcript[0]["retry_submission_id"], "private-retry-token");
+    }
+
+    #[test]
     fn complete_a2ui_fence_is_hidden_and_available_as_ordered_jsonl() {
         let markdown = concat!(
             "Before the surface.\n",
@@ -46135,6 +46270,18 @@ mod transcript_a2ui_tests {
         let markdown = "Still streaming.\n```a2ui\n{\\\"type\\\":\\\"createSurface\\\"}";
         let (visible, stream, streaming) = split_transcript_a2ui(markdown);
         assert_eq!(visible, markdown);
+        assert!(stream.is_none());
+        assert!(streaming);
+    }
+
+    #[test]
+    fn a2ui_fence_detection_remains_ascii_case_insensitive() {
+        let markdown = "Before.\n```A2UI-JSONL\n{\\\"type\\\":\\\"createSurface\\\"}";
+        let (visible, stream, streaming) = split_transcript_a2ui(markdown);
+        assert_eq!(
+            visible,
+            "Before.\n```a2ui\n{\\\"type\\\":\\\"createSurface\\\"}"
+        );
         assert!(stream.is_none());
         assert!(streaming);
     }

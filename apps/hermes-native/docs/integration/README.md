@@ -125,3 +125,29 @@ Read-only audit against consumed DoofusDock c3e2067. Report apps/hermes-native/d
 ## Promoted current pin — 54ce0bf (2026-12-02)
 
 Hosted run 46984513258 passed the exact source/API and URNE audits, lock refresh, sync tests, formatting, Clippy, full Hermes acceptance, and vendored framework contracts. It promoted DoofusDock 54ce0bf993ae48029ffb95c093df69be1e6e293a to Hermes main df128b5f. The post-promotion remote check reports update_available=false with all manifests, lockfiles and vendor metadata matching the current upstream. Both the skill-completion insertion and long-transcript approval viewport rendered regressions pass on this promoted pin.
+
+
+## Exact-source Markdown candidate audit — feddc7a1 (2026-12-03)
+
+Hermes consumed DoofusDock `cc98db0` when candidate `feddc7a1b124183c17bb0049211e5d06e9254eba` was audited. The deterministic report is `doofusdock-source-review-feddc7.json`: 23 changed paths, 48 added public declarations, no removed declarations, no URNE or Debug Bridge source changes, and no current vendor mismatches. The candidate adds the semantic content document/extension model, an opt-in `markdown-rushdown` feature pinned to Rushdown 0.19.0, and a bounded egui semantic-content renderer.
+
+The adapter currently accepts a limited Markdown subset up to 65,536 bytes, is not streaming, and is not wired to A2UI `MarkdownView`. The renderer is bounded to 262,144 bytes/512 nodes and lacks transcript virtualization. DoofusDock's own qualification says parser selection and incremental latency/reconciliation remain open; no Hermes speedup is established. This audit makes no pin change. The next Hermes main push will trigger the existing hosted integration workflow against current DoofusDock main; only its passing gates can promote the pin.
+
+
+## Current DoofusDock candidate — 472971c (2026-12-03)
+
+The latest remote DoofusDock main at audit time is `472971c162569b5e4cdba0b82d13b5e2402fb7e5`; exact report `doofusdock-source-review-472971c.json` records 23 changed paths and 48 added public declarations, with no vendor mismatch or URNE/Debug Bridge changes against consumed `cc98db0`. Compared with `feddc7a1`, this tip adds only framework changelog/publication documentation; the Markdown parser/model/renderer code is unchanged. It remains a candidate, not an adopted Hermes dependency. The optional Rushdown parser and static renderer are subset-limited and do not provide transcript virtualization or measured incremental speedup. The next Hermes main push will run hosted integration against current DoofusDock main.
+
+
+## Current DoofusDock Markdown candidate — 416662dd (2026-12-03)
+
+The current exact candidate is `416662dd5786d68a5926dc9da1a371e0799c3bfe`. Report `doofusdock-source-review-416662d.json` compares it to Hermes pin `cc98db0` and records 24 changed paths, 49 added public declarations, no removals, no URNE/Debug Bridge changes and no vendor mismatches. Relative to `472971c1`, the new code increment adds schema-v2 Emphasis/Strong semantic nodes, maps Rushdown inline formatting into those nodes, renders italic/strong styles, and adds parser/renderer contracts.
+
+The Rushdown adapter remains optional and parser-at-once, with a bounded Markdown subset; GFM tables, quotes, nested lists, images, streaming reconciliation, edit-stable identities, A2UI MarkdownView integration, selection/copy and transcript virtualization are still open. The candidate does not establish lower frame or scroll latency. Hermes remains on `cc98db0` pending the hosted compatibility/promotion gates; only then should its parser/renderer be considered for a separate Hermes integration slice.
+
+
+## Current DoofusDock main and Markdown cache candidate — c2d187f (2026-12-03)
+
+The exact current DoofusDock `main` revision `c2d187f78351ac37317ca495a71c8b258040440a` was audited against Hermes' consumed pin `cc98db0d48ecfcc0c6bf86ba0ed9cf502254d197`. Report `doofusdock-source-review-c2d187f.json` records 33 changed paths and 73 added public declarations, no removals, no URNE/Debug Bridge paths and no vendor mismatches. Its Markdown parser and cached A2UI MarkdownView are unchanged from `3fce866`; the intervening changes refine nested semantic extension schemas and documentation.
+
+The candidate's own release microbenchmark was run on the unchanged Markdown code at `3fce866` on Windows x64 with Rust 1.99.1 in release mode, against a 2,548-byte representative document over 50 warmups and 500 samples. Cached MarkdownView reported p50/p95 344.60/409.60 μs; parse-and-render each frame reported 562.40/711.60 μs. This is a single headless framework microbenchmark. It does not measure Hermes transcript frames, scrolling, CPU/memory, or Windows event-loop latency. Its stream API reparses the full accumulated prefix on every update, so it is not incremental parsing. Hermes remains on `cc98db0` until the hosted integration gates pass; after promotion, a separate transcript adapter must verify existing Markdown coverage, safe link/file actions, streaming behavior and accessible text before adoption.

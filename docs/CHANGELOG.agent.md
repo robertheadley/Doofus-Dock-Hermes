@@ -6855,3 +6855,97 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: No new benchmark; no performance code changed in this follow-up.
 - risks: The release goal remains incomplete. Live provider chat was blocked earlier by unavailable isolated OpenRouter environment credential; current-package live approval and broader agent workflows remain to be accepted visibly.
 - follow_up: Continue remaining agent-focused acceptance with visible app interaction by default; use headless app operation only at the owner's direct request.
+
+
+## 2026-12-03T01:57:49Z — Reduce transcript redraw copying
+
+- id: hermes-par0057-transcript-render-copy-opt-20261203
+- timestamp: 2026-12-03T01:57:49Z
+- what: Borrow ordinary string message bodies during rendering, avoid rebuilding Markdown when no A2UI fence is present, remove whole-transcript deep clones, and keep message group accessibility labels compact.
+- why: Long transcript browsing was reported as slow; reduce work repeated by the immediate-mode draw path while retaining existing transcript behavior.
+- components: Hermes Native transcript renderer, Markdown/A2UI rendering, accessibility tree, PAR-0057.
+- type: Performance-oriented rendering change.
+- validation: `cargo fmt --all -- --check`; `cargo test -p hermes-native --features agent-automation --lib transcript_a2ui_tests -- --nocapture` (14/14); `cargo test -p hermes-native --features agent-automation --lib durable_tool_results_show_named_steps_and_collapse_raw_output -- --nocapture` (1/1); `git diff --check`.
+- performance: Structural copy and line-rebuild reductions only. Visible latency, frame time, memory, CPU and event-loop lag were not measured; no speedup percentage is claimed.
+- risks: The app window is minimized so visible Windows performance acceptance is pending. Transcript rows are still rendered each frame; long-message Markdown layout and virtualization remain open. The latest audited DoofusDock candidate has an optional bounded Rushdown semantic Markdown parser and static renderer, but Hermes has not promoted or wired it into the transcript; no speedup is established.
+- follow_up: Benchmark a fixed long-transcript scenario in the visible Windows app, then prioritize measured Markdown layout/virtualization work; adopt DoofusDock content APIs only after committed main source and hosted Hermes compatibility gates.
+
+
+## 2026-12-03T02:19:13Z — Revalidated transcript optimization on current main
+
+- id: hermes-par0057-transcript-revalidate-cc98-20261203
+- timestamp: 2026-12-03T02:19:13Z
+- what: Revalidated the transcript redraw changes after fast-forwarding Hermes main to b2283cd9 / DoofusDock cc98db0.
+- why: Preserve current-main readiness while upstream framework promotion advanced during the work.
+- components: Hermes Native transcript renderer, promoted DoofusDock vendor packages, PAR-0057.
+- type: Focused current-main regression verification.
+- validation: `cargo fmt --all -- --check`; `cargo test -p hermes-native --features agent-automation --lib transcript_a2ui_tests -- --nocapture` (14/14); `cargo test -p hermes-native --features agent-automation --lib durable_tool_results_show_named_steps_and_collapse_raw_output -- --nocapture` (1/1); `git diff --check`; `doofus_task validate`.
+- performance: Visible latency and resource metrics remain unmeasured; passing tests are not a performance benchmark.
+- risks: Long-transcript virtualization and live Windows performance acceptance remain open; the optional Rushdown parser and static semantic renderer in DoofusDock feddc7a remain unpromoted to Hermes and have no proven speedup.
+- follow_up: Publish only intended Hermes files after confirming the remote main still equals b2283cd9; let the hosted integration workflow assess the exact DoofusDock Markdown candidate; continue visible agent-workflow acceptance when the window is not minimized.
+
+
+## 2026-12-03T02:46:10Z — Audited latest DoofusDock Markdown candidate
+
+- id: hermes-doofusdock-markdown-candidate-audit-feddc7-20261203
+- timestamp: 2026-12-03T02:46:10Z
+- what: Added an exact-source crosswalk for DoofusDock feddc7a1, including its optional Rushdown semantic Markdown parser, semantic model, and bounded native renderer.
+- why: The owner noted that new Markdown support may improve long-session browsing; identify its actual status and integration/performance limits before adoption.
+- components: Hermes DoofusDock integration report, semantic Markdown adapter, native renderer, integration backlog.
+- type: Read-only dependency/source audit.
+- validation: Isolated exact commit `feddc7a1b124183c17bb0049211e5d06e9254eba`; `doofusdock_sync.py` report validated with 23 changed paths, 48 added public declarations, no URNE/Debug Bridge changes, and no vendor mismatches at consumed pin `cc98db0`.
+- performance: Candidate source evidence does not demonstrate incremental latency or transcript virtualization; no speed claim is made.
+- risks: The candidate is not yet in Hermes; current Hermes pin is `cc98db0`. Hosted format/Clippy/full test/vendor/URNE gates must pass before promotion. The parser is optional, non-streaming and subset-limited.
+- follow_up: Push the current Hermes checkpoint to main, monitor the hosted integration run against current DoofusDock main, then decide whether to wire the parser/renderer into Hermes in a separate compatibility slice.
+
+
+## 2026-12-03T03:10:27Z — Refreshed latest DoofusDock candidate audit
+
+- id: hermes-doofusdock-latest-audit-472971c-20261203
+- timestamp: 2026-12-03T03:10:27Z
+- what: Audited latest DoofusDock main 472971c and recorded that its Markdown API/source matches the already reviewed feddc7a1 candidate; the delta is publication documentation only.
+- why: Keep the source report current after DoofusDock main advanced during this review.
+- components: Hermes DoofusDock source report and integration README/backlog.
+- type: Read-only exact-source re-audit.
+- validation: Isolated exact commit `472971c162569b5e4cdba0b82d13b5e2402fb7e5`; 23 changed paths, 48 additions, zero removals, no URNE/Debug Bridge changes, no vendor mismatch at Hermes pin `cc98db0`.
+- performance: Parser throughput/incremental latency and transcript virtualization remain unproven; no speed claim.
+- risks: Candidate remains unpromoted; full hosted integration gates are pending. DoofusDock main can advance again, and the hosted workflow rechecks current main.
+- follow_up: Publish Hermes checkpoint to main and monitor its automatic current-source integration workflow.
+
+
+## 2026-12-03T03:26:27Z — Audited DoofusDock inline Markdown follow-up
+
+- id: hermes-doofusdock-latest-inline-markdown-audit-416662d-20261203
+- timestamp: 2026-12-03T03:26:27Z
+- what: Updated the exact DoofusDock crosswalk to 416662dd, including schema-v2 Emphasis/Strong nodes and their parser/renderer support.
+- why: Verify the latest framework Markdown work and distinguish rendering support from transcript speed improvements.
+- components: Hermes DoofusDock integration report, Rushdown adapter, semantic content model and egui renderer.
+- type: Read-only exact-source audit.
+- validation: Isolated commit `416662dd5786d68a5926dc9da1a371e0799c3bfe`; 24 changed paths, 49 added declarations, no URNE/Debug Bridge changes and no vendor mismatches at pin `cc98db0`.
+- performance: Streaming latency and transcript virtualization are not implemented or benchmarked; no speedup is claimed.
+- risks: Candidate remains unpromoted. Its Markdown adapter is optional, parser-at-once and subset-limited; complete Hermes integration must preserve host-controlled link handling and current CommonMark behavior.
+- follow_up: Push the Hermes checkpoint to main and monitor the hosted integration workflow against current DoofusDock main; decide on parser adoption only after its compatibility gates pass.
+## 2026-12-03T04:21:06Z — Reduce transcript redraw copying and qualify DoofusDock Markdown cache
+
+- id: hermes-par0057-markdown-cache-and-borrow-20261203
+- timestamp: 2026-12-03T04:21:06Z
+- what: Removed the full transcript clone from normal writable session redraws and audited/benchmarked the latest DoofusDock semantic Markdown cache candidate.
+- why: Respond to the owner's report that browsing large Hermes sessions is slow and determine whether the new shared renderer can reduce parse work.
+- components: Hermes Native transcript renderer, DoofusDock integration review, backlog and benchmark evidence.
+- type: Performance optimization and dependency qualification.
+- validation: 16/16 focused transcript/A2UI tests pass. Current DoofusDock 3fce866 has 33 changed paths and 63 added public declarations; vendor audit is clean. Its synthetic release benchmark reports cached MarkdownView p50/p95 344.60/409.60 us versus 562.40/711.60 us for parse-and-render each frame.
+- performance: For the candidate microbenchmark only, p50 decreased 38.7% and p95 42.4%. No Hermes app or visible session speedup is claimed.
+- risks: Transcript virtualization and visible latency measurement remain open; candidate pin promotion and Markdown/link compatibility are not yet proven.
+- follow_up: Publish to main for hosted DoofusDock integration; after successful promotion, adapt parse caching to transcript rows and benchmark against a long Hermes conversation.
+## 2026-12-03T04:40:43Z — Refreshed current DoofusDock Markdown candidate audit
+
+- id: hermes-doofusdock-current-audit-c2d187f-20261203
+- timestamp: 2026-12-03T04:40:43Z
+- what: Audited DoofusDock main c2d187f after it advanced during the prior review and updated the current-source report and integration notes.
+- why: Keep the Markdown candidate and subsequent benchmark attribution tied to exact framework source.
+- components: DoofusDock integration report, backlog and integration documentation.
+- type: Read-only exact-source audit.
+- validation: 33 changed paths and 73 added declarations against consumed cc98db0; no removals, no vendor mismatches and no URNE/Debug Bridge changes. The 10-path delta from 3fce866 does not modify Markdown code.
+- performance: Existing benchmark remains valid for unchanged Markdown code at 3fce866 only; it is not a Hermes session benchmark.
+- risks: Hosted adoption gates remain pending; DoofusDock main can advance again before promotion.
+- follow_up: Publish Hermes changes to main and let the hosted workflow audit the then-current DoofusDock main.
