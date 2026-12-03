@@ -1953,7 +1953,7 @@ mod tests {
     #[cfg(feature = "markdown-rushdown")]
     #[test]
     fn markdown_view_falls_back_to_inert_source_when_parsing_rejects_constructs() {
-        let surface = markdown_surface("> unsupported block");
+        let surface = markdown_surface("<script>unsupported</script>");
         let egui_ctx = egui::Context::default();
         let input = egui::RawInput {
             screen_rect: Some(Rect::from_min_size(Default::default(), vec2(800.0, 600.0))),
@@ -1968,7 +1968,7 @@ mod tests {
             .expect("failed parse should be cached for the unchanged source");
         assert!(cache.document.is_none());
         assert!(cache.parse_error.is_some());
-        assert_eq!(cache.source, "> unsupported block");
+        assert_eq!(cache.source, "<script>unsupported</script>");
     }
 
     fn menu_bar_fixture(enabled: bool, surface_id: &str) -> (A2uiSurfaceAdapter, A2uiSurfaceState) {

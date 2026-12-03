@@ -18,7 +18,9 @@ fn append_stream_keeps_complete_prefix_ids_and_matches_final_full_parse() {
     let first_snapshot = stream.snapshot().expect("first snapshot expected");
     let stable_prefix = first_snapshot.blocks[..2].to_vec();
 
-    let second = stream.append("**").unwrap();
+    let second = stream
+        .append("**\n\n> Quoted note\n\n---\n\n![cat](cat.png)\n\n3. ordered\n   - nested\n\n- first paragraph\n\n  second paragraph\n")
+        .unwrap();
     assert!(matches!(
         second,
         SemanticMarkdownStreamStatus::SnapshotUpdated { revision: 2 }
@@ -35,7 +37,7 @@ fn rejected_prefix_retains_last_good_snapshot_and_recovers_after_reset() {
     let mut stream = SemanticMarkdownStream::new("stream-recovery").unwrap();
     stream.append("known-good").unwrap();
     let last_good = stream.snapshot().unwrap().clone();
-    let rejected = stream.append("\n\n> unsupported quote").unwrap();
+    let rejected = stream.append("\n\n<script>unsupported</script>").unwrap();
     assert!(matches!(
         rejected,
         SemanticMarkdownStreamStatus::RetainedLastGood { revision: 2, .. }
@@ -43,7 +45,7 @@ fn rejected_prefix_retains_last_good_snapshot_and_recovers_after_reset() {
     assert_eq!(stream.snapshot(), Some(&last_good));
     assert_eq!(stream.snapshot_revision(), Some(1));
     assert!(stream.last_error().is_some());
-    assert!(stream.source().ends_with("> unsupported quote"));
+    assert!(stream.source().ends_with("<script>unsupported</script>"));
 
     stream.reset().unwrap();
     assert!(stream.source().is_empty());

@@ -5,7 +5,8 @@
 
 use doofusdock_core::{
     SemanticBlock, SemanticContentDocument, SemanticContentError, SemanticInline,
-    SemanticInlineKind, SemanticTableCell, SemanticTableCellAlignment, SemanticTableRow,
+    SemanticInlineKind, SemanticLineBreakKind, SemanticTableCell, SemanticTableCellAlignment,
+    SemanticTableRow,
 };
 
 /// Maximum source size rendered in one immediate-mode frame by this adapter.
@@ -24,6 +25,7 @@ pub struct SemanticContentRenderReport {
 struct InlineStyle {
     italic: bool,
     strong: bool,
+    strikethrough: bool,
 }
 
 /// Render supported semantic content as static text after validating its bounds.
@@ -70,9 +72,13 @@ fn block_id(block: &SemanticBlock) -> &str {
         SemanticBlock::Paragraph { id, .. }
         | SemanticBlock::Heading { id, .. }
         | SemanticBlock::List { id, .. }
+        | SemanticBlock::TaskList { id, .. }
+        | SemanticBlock::StructuredList { id, .. }
         | SemanticBlock::Code { id, .. }
         | SemanticBlock::Extension { id, .. }
-        | SemanticBlock::Table { id, .. } => id,
+        | SemanticBlock::Table { id, .. }
+        | SemanticBlock::BlockQuote { id, .. }
+        | SemanticBlock::ThematicBreak { id, .. } => id,
         _ => "unsupported-semantic-block",
     }
 }
@@ -93,7 +99,41 @@ fn block_node_count(block: &SemanticBlock) -> Result<usize, SemanticContentError
                 )
                 .ok_or_else(|| SemanticContentError("semantic content node count overflow".into()))
         })?,
-        SemanticBlock::Code { .. } | SemanticBlock::Extension { .. } => 0,
+        SemanticBlock::TaskList { items, .. } => items.iter().try_fold(0usize, |total, item| {
+            total
+                .checked_add(
+                    1usize
+                        .checked_add(inline_node_count(&item.content)?)
+                        .ok_or_else(|| {
+                            SemanticContentError("semantic content node count overflow".into())
+                        })?,
+                )
+                .ok_or_else(|| SemanticContentError("semantic content node count overflow".into()))
+        })?,
+        SemanticBlock::StructuredList { items, .. } => {
+            items.iter().try_fold(0usize, |total, item| {
+                let item_nodes = item.blocks.iter().try_fold(1usize, |item_total, child| {
+                    item_total
+                        .checked_add(block_node_count(child)?)
+                        .ok_or_else(|| {
+                            SemanticContentError("semantic content node count overflow".into())
+                        })
+                })?;
+                total.checked_add(item_nodes).ok_or_else(|| {
+                    SemanticContentError("semantic content node count overflow".into())
+                })
+            })?
+        }
+        SemanticBlock::Code { .. }
+        | SemanticBlock::Extension { .. }
+        | SemanticBlock::ThematicBreak { .. } => 0,
+        SemanticBlock::BlockQuote { blocks, .. } => {
+            blocks.iter().try_fold(0usize, |total, child| {
+                total.checked_add(block_node_count(child)?).ok_or_else(|| {
+                    SemanticContentError("semantic content node count overflow".into())
+                })
+            })?
+        }
         SemanticBlock::Table { header, rows, .. } => {
             rows.iter()
                 .try_fold(table_row_node_count(header)?, |total, row| {
@@ -131,9 +171,12 @@ fn inline_node_count(inlines: &[SemanticInline]) -> Result<usize, SemanticConten
         let descendants = match &inline.content {
             SemanticInlineKind::Link { content, .. }
             | SemanticInlineKind::Emphasis { content }
-            | SemanticInlineKind::Strong { content } => inline_node_count(content)?,
+            | SemanticInlineKind::Strong { content }
+            | SemanticInlineKind::Strikethrough { content } => inline_node_count(content)?,
             SemanticInlineKind::Text { .. }
             | SemanticInlineKind::Code { .. }
+            | SemanticInlineKind::Image { .. }
+            | SemanticInlineKind::LineBreak { .. }
             | SemanticInlineKind::Extension { .. } => 0,
             _ => {
                 return Err(SemanticContentError(
@@ -190,6 +233,61 @@ fn render_block(
                 });
             }
         }
+        SemanticBlock::TaskList { ordered, items, .. } => {
+            for (index, item) in items.iter().enumerate() {
+                ui.push_id(("semantic-task-list-item", item.id.as_str()), |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        let marker = match item.task_state {
+                            Some(doofusdock_core::SemanticTaskState::Active) => "[ ] ".to_owned(),
+                            Some(doofusdock_core::SemanticTaskState::Completed) => {
+                                "[x] ".to_owned()
+                            }
+                            None if *ordered => format!("{}. ", index + 1),
+                            None => "• ".to_owned(),
+                        };
+                        add_static_text(ui, &marker, egui::RichText::new(&marker));
+                        render_inline_contents(ui, &item.content, report);
+                    });
+                });
+            }
+        }
+        SemanticBlock::StructuredList {
+            id,
+            ordered,
+            start,
+            tight,
+            items,
+            ..
+        } => {
+            ui.push_id(("semantic-structured-list", id.as_str()), |ui| {
+                ui.scope(|ui| {
+                    if *tight {
+                        ui.spacing_mut().item_spacing.y = 0.0;
+                    }
+                    for (index, item) in items.iter().enumerate() {
+                        ui.push_id(("semantic-structured-list-item", item.id.as_str()), |ui| {
+                            ui.horizontal_top(|ui| {
+                                let marker = structured_list_marker(
+                                    *ordered,
+                                    *start,
+                                    index,
+                                    item.task_state,
+                                );
+                                add_static_text(ui, &marker, egui::RichText::new(&marker));
+                                ui.vertical(|ui| {
+                                    for child in &item.blocks {
+                                        ui.push_id(
+                                            ("semantic-structured-list-block", block_id(child)),
+                                            |ui| render_block(ui, child, report),
+                                        );
+                                    }
+                                });
+                            });
+                        });
+                    }
+                });
+            });
+        }
         SemanticBlock::Code { text, .. } => {
             let response = ui.add(
                 egui::Label::new(egui::RichText::new(text).monospace())
@@ -211,10 +309,86 @@ fn render_block(
         SemanticBlock::Table {
             id, header, rows, ..
         } => render_table(ui, id, header, rows, report),
+        SemanticBlock::BlockQuote { id, blocks, .. } => {
+            render_blockquote(ui, id, blocks, report);
+        }
+        SemanticBlock::ThematicBreak { id, .. } => {
+            // AccessKit 0.25.2 does not expose a non-interactive Separator role,
+            // and Role::Splitter denotes an adjustable divider. Keep the visual
+            // rule inside a non-interactive GenericContainer instead.
+            ui.scope_builder(
+                egui::UiBuilder::new()
+                    .id_salt(("semantic-thematic-break", id.as_str()))
+                    .accessibility_role(egui::accesskit::Role::GenericContainer),
+                |ui| {
+                    ui.separator();
+                },
+            );
+        }
         _ => {
             ui.add(egui::Label::new("[unsupported content]").selectable(true));
         }
     }
+}
+
+fn structured_list_marker(
+    ordered: bool,
+    start: Option<u32>,
+    index: usize,
+    task_state: Option<doofusdock_core::SemanticTaskState>,
+) -> String {
+    match task_state {
+        Some(doofusdock_core::SemanticTaskState::Active) => "[ ] ".to_owned(),
+        Some(doofusdock_core::SemanticTaskState::Completed) => "[x] ".to_owned(),
+        None if ordered => {
+            let first = start.unwrap_or(1);
+            let number = u32::try_from(index)
+                .ok()
+                .and_then(|offset| first.checked_add(offset))
+                .unwrap_or(first);
+            format!("{number}. ")
+        }
+        None => "• ".to_owned(),
+    }
+}
+
+fn render_blockquote(
+    ui: &mut egui::Ui,
+    id: &str,
+    blocks: &[SemanticBlock],
+    report: &mut SemanticContentRenderReport,
+) {
+    let accent_color = ui.visuals().widgets.noninteractive.bg_stroke.color;
+    let scope = ui.scope_builder(
+        egui::UiBuilder::new()
+            .id_salt(("semantic-blockquote", id))
+            .accessibility_role(egui::accesskit::Role::Blockquote),
+        |ui| {
+            egui::Frame::new()
+                .inner_margin(egui::Margin {
+                    left: 12,
+                    right: 4,
+                    top: 4,
+                    bottom: 4,
+                })
+                .show(ui, |ui| {
+                    for child in blocks {
+                        ui.push_id(("semantic-block", block_id(child)), |ui| {
+                            render_block(ui, child, report);
+                        });
+                    }
+                });
+        },
+    );
+    let rect = scope.response.rect;
+    let bar = egui::Rect::from_min_max(
+        egui::pos2(rect.left() + 2.0, rect.top() + 2.0),
+        egui::pos2(
+            rect.left() + 5.0,
+            (rect.bottom() - 2.0).max(rect.top() + 2.0),
+        ),
+    );
+    ui.painter().rect_filled(bar, 1.0, accent_color);
 }
 
 fn render_table(
@@ -294,6 +468,7 @@ fn render_table_cell(
         header,
         false,
         false,
+        false,
     );
     job.wrap.max_width = SEMANTIC_TABLE_COLUMN_WIDTH;
     job.halign = egui::Align::Min;
@@ -344,26 +519,45 @@ fn append_table_inlines(
     header: bool,
     strong: bool,
     italic: bool,
+    strikethrough: bool,
 ) {
     for inline in inlines {
         match &inline.content {
             SemanticInlineKind::Text { text } => append_table_text(
                 job,
                 text,
-                text_color,
-                strong_color,
-                header || strong,
+                if header || strong {
+                    strong_color
+                } else {
+                    text_color
+                },
                 italic,
                 false,
+                strikethrough,
             ),
             SemanticInlineKind::Code { text } => append_table_text(
                 job,
                 text,
-                text_color,
-                strong_color,
-                header || strong,
+                if header || strong {
+                    strong_color
+                } else {
+                    text_color
+                },
                 italic,
                 true,
+                strikethrough,
+            ),
+            SemanticInlineKind::Image { alt, .. } => append_table_text(
+                job,
+                alt,
+                if header || strong {
+                    strong_color
+                } else {
+                    text_color
+                },
+                italic,
+                false,
+                strikethrough,
             ),
             SemanticInlineKind::Link { content, .. } => append_table_inlines(
                 job,
@@ -374,6 +568,7 @@ fn append_table_inlines(
                 header,
                 strong,
                 italic,
+                strikethrough,
             ),
             SemanticInlineKind::Emphasis { content } => append_table_inlines(
                 job,
@@ -384,6 +579,7 @@ fn append_table_inlines(
                 header,
                 strong,
                 true,
+                strikethrough,
             ),
             SemanticInlineKind::Strong { content } => append_table_inlines(
                 job,
@@ -394,27 +590,60 @@ fn append_table_inlines(
                 header,
                 true,
                 italic,
+                strikethrough,
+            ),
+            SemanticInlineKind::Strikethrough { content } => append_table_inlines(
+                job,
+                content,
+                report,
+                text_color,
+                strong_color,
+                header,
+                strong,
+                italic,
+                true,
+            ),
+            SemanticInlineKind::LineBreak { break_kind: kind } => append_table_text(
+                job,
+                match kind {
+                    SemanticLineBreakKind::Soft => " ",
+                    SemanticLineBreakKind::Hard => "\n",
+                },
+                if header || strong {
+                    strong_color
+                } else {
+                    text_color
+                },
+                italic,
+                false,
+                strikethrough,
             ),
             SemanticInlineKind::Extension { .. } => {
                 report.extension_placeholders += 1;
                 append_table_text(
                     job,
                     "[unsupported inline content]",
-                    text_color,
-                    strong_color,
-                    header || strong,
+                    if header || strong {
+                        strong_color
+                    } else {
+                        text_color
+                    },
                     italic,
                     false,
+                    strikethrough,
                 );
             }
             _ => append_table_text(
                 job,
                 "[unsupported inline content]",
-                text_color,
-                strong_color,
-                header || strong,
+                if header || strong {
+                    strong_color
+                } else {
+                    text_color
+                },
                 italic,
                 false,
+                strikethrough,
             ),
         }
     }
@@ -423,16 +652,20 @@ fn append_table_inlines(
 fn append_table_text(
     job: &mut egui::text::LayoutJob,
     text: &str,
-    text_color: egui::Color32,
-    strong_color: egui::Color32,
-    strong: bool,
+    color: egui::Color32,
     italic: bool,
     code: bool,
+    strikethrough: bool,
 ) {
     let default_font_id = egui::TextFormat::default().font_id;
     let format = egui::TextFormat {
-        color: if strong { strong_color } else { text_color },
+        color,
         italics: italic,
+        strikethrough: if strikethrough {
+            egui::Stroke::new(1.0, color)
+        } else {
+            egui::Stroke::NONE
+        },
         font_id: if code {
             egui::FontId::monospace(default_font_id.size)
         } else {
@@ -474,6 +707,17 @@ fn render_inline_contents_styled(
                 SemanticInlineKind::Code { text } => {
                     add_inline_text(ui, text, style, true);
                 }
+                SemanticInlineKind::Image { alt, .. } => {
+                    let visible = if alt.is_empty() {
+                        "[Image]".to_owned()
+                    } else {
+                        format!("[Image: {alt}]")
+                    };
+                    let response = ui.add(egui::Label::new(visible).selectable(true));
+                    response.widget_info(|| {
+                        egui::WidgetInfo::labeled(egui::Role::Image, ui.is_enabled(), alt)
+                    });
+                }
                 // Link destinations are deliberately ignored. Children are
                 // readable text but have no clickable/navigation semantics.
                 SemanticInlineKind::Link { content, .. } => {
@@ -501,6 +745,21 @@ fn render_inline_contents_styled(
                         },
                     );
                 }
+                SemanticInlineKind::Strikethrough { content } => {
+                    render_inline_contents_styled(
+                        ui,
+                        content,
+                        report,
+                        InlineStyle {
+                            strikethrough: true,
+                            ..style
+                        },
+                    );
+                }
+                SemanticInlineKind::LineBreak { break_kind: kind } => match kind {
+                    SemanticLineBreakKind::Soft => add_inline_text(ui, " ", style, false),
+                    SemanticLineBreakKind::Hard => ui.end_row(),
+                },
                 SemanticInlineKind::Extension { .. } => {
                     report.extension_placeholders += 1;
                     add_static_text(
@@ -535,6 +794,9 @@ fn add_inline_text(ui: &mut egui::Ui, text: &str, style: InlineStyle, code: bool
     if style.italic {
         rich = rich.italics();
     }
+    if style.strikethrough {
+        rich = rich.strikethrough();
+    }
     add_static_text(ui, text, rich);
 }
 
@@ -548,12 +810,19 @@ fn plain_inline_text(
             SemanticInlineKind::Text { text: value } | SemanticInlineKind::Code { text: value } => {
                 text.push_str(value)
             }
+            SemanticInlineKind::Image { alt, .. } => text.push_str(alt),
             SemanticInlineKind::Link { content, .. } => {
                 text.push_str(&plain_inline_text(content, report));
             }
-            SemanticInlineKind::Emphasis { content } | SemanticInlineKind::Strong { content } => {
+            SemanticInlineKind::Emphasis { content }
+            | SemanticInlineKind::Strong { content }
+            | SemanticInlineKind::Strikethrough { content } => {
                 text.push_str(&plain_inline_text(content, report));
             }
+            SemanticInlineKind::LineBreak { break_kind: kind } => text.push_str(match kind {
+                SemanticLineBreakKind::Soft => " ",
+                SemanticLineBreakKind::Hard => "\n",
+            }),
             SemanticInlineKind::Extension { .. } => {
                 report.extension_placeholders += 1;
                 text.push_str("[unsupported inline content]");

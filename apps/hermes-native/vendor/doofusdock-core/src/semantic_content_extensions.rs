@@ -447,6 +447,20 @@ impl SemanticExtensionRegistry {
                     }
                 }
             }
+            SemanticBlock::TaskList { items, .. } => {
+                for item in items {
+                    for inline in &item.content {
+                        self.validate_inline(&inline.content)?;
+                    }
+                }
+            }
+            SemanticBlock::StructuredList { items, .. } => {
+                for item in items {
+                    for child in &item.blocks {
+                        self.validate_block(child)?;
+                    }
+                }
+            }
             SemanticBlock::Table { header, rows, .. } => {
                 for row in std::iter::once(header).chain(rows) {
                     for cell in &row.cells {
@@ -469,7 +483,12 @@ impl SemanticExtensionRegistry {
                     SemanticExtensionLocation::Block,
                 )?;
             }
-            SemanticBlock::Code { .. } => {}
+            SemanticBlock::BlockQuote { blocks, .. } => {
+                for child in blocks {
+                    self.validate_block(child)?;
+                }
+            }
+            SemanticBlock::Code { .. } | SemanticBlock::ThematicBreak { .. } => {}
         }
         Ok(())
     }
@@ -478,7 +497,8 @@ impl SemanticExtensionRegistry {
         match inline {
             SemanticInlineKind::Link { content, .. }
             | SemanticInlineKind::Emphasis { content }
-            | SemanticInlineKind::Strong { content } => {
+            | SemanticInlineKind::Strong { content }
+            | SemanticInlineKind::Strikethrough { content } => {
                 for child in content {
                     self.validate_inline(&child.content)?;
                 }
@@ -495,7 +515,10 @@ impl SemanticExtensionRegistry {
                     SemanticExtensionLocation::Inline,
                 )?;
             }
-            SemanticInlineKind::Text { .. } | SemanticInlineKind::Code { .. } => {}
+            SemanticInlineKind::Text { .. }
+            | SemanticInlineKind::Code { .. }
+            | SemanticInlineKind::Image { .. }
+            | SemanticInlineKind::LineBreak { .. } => {}
         }
         Ok(())
     }

@@ -2,8 +2,9 @@ use doofusdock_core::{
     SemanticBlock, SemanticContentDocument, SemanticExtensionDeclaration,
     SemanticExtensionDefinition, SemanticExtensionFallbackPolicy, SemanticExtensionLocation,
     SemanticExtensionPayloadKind, SemanticExtensionPayloadSchema, SemanticExtensionRegistry,
-    SemanticInline, SemanticInlineKind, SemanticSourceRange, SemanticTableCell,
-    SemanticTableCellAlignment, SemanticTableRow, UnknownSemanticExtensionPolicy,
+    SemanticInline, SemanticInlineKind, SemanticSourceRange, SemanticStructuredListItem,
+    SemanticTableCell, SemanticTableCellAlignment, SemanticTableRow,
+    UnknownSemanticExtensionPolicy,
 };
 
 fn declaration(
@@ -190,6 +191,81 @@ fn registered_inline_extensions_are_validated_through_formatting_wrappers() {
 }
 
 #[test]
+fn registered_block_extensions_are_validated_inside_recursive_structured_lists() {
+    let nested_document = |payload| {
+        SemanticContentDocument::new(
+            "structured-list-extension",
+            4,
+            vec![SemanticBlock::StructuredList {
+                id: "list".into(),
+                range: SemanticSourceRange {
+                    start_byte: 0,
+                    end_byte: 4,
+                },
+                ordered: false,
+                start: None,
+                tight: true,
+                items: vec![SemanticStructuredListItem {
+                    id: "item".into(),
+                    range: SemanticSourceRange {
+                        start_byte: 0,
+                        end_byte: 4,
+                    },
+                    task_state: None,
+                    blocks: vec![SemanticBlock::BlockQuote {
+                        id: "quote".into(),
+                        range: SemanticSourceRange {
+                            start_byte: 0,
+                            end_byte: 4,
+                        },
+                        blocks: vec![SemanticBlock::Extension {
+                            id: "nested-extension".into(),
+                            range: SemanticSourceRange {
+                                start_byte: 0,
+                                end_byte: 4,
+                            },
+                            namespace: "example.org".into(),
+                            name: "widget".into(),
+                            payload,
+                        }],
+                    }],
+                }],
+            }],
+        )
+    };
+    let mut registry = SemanticExtensionRegistry::default();
+    registry
+        .register(declaration(
+            "example.org",
+            "widget",
+            SemanticExtensionLocation::Block,
+            SemanticExtensionPayloadKind::Object,
+        ))
+        .unwrap();
+    assert!(
+        registry
+            .validate_document(&nested_document(serde_json::json!({"valid": true})))
+            .is_ok()
+    );
+    assert!(
+        registry
+            .validate_document(&nested_document(serde_json::json!("wrong-kind")))
+            .unwrap_err()
+            .0
+            .contains("payload")
+    );
+
+    let rejecting = SemanticExtensionRegistry::new(UnknownSemanticExtensionPolicy::Reject);
+    assert!(
+        rejecting
+            .validate_document(&nested_document(serde_json::json!({"unknown": true})))
+            .unwrap_err()
+            .0
+            .contains("unregistered")
+    );
+}
+
+#[test]
 fn nested_extension_payload_schemas_validate_required_fields_types_and_array_bounds() {
     use std::collections::BTreeMap;
 
@@ -340,6 +416,59 @@ fn nested_extension_schemas_validate_inline_extensions_inside_table_cells() {
                 serde_json::json!({"label": "header"}),
                 serde_json::json!({"extra": true}),
             ))
+            .is_err()
+    );
+
+    let mut quote_registry = SemanticExtensionRegistry::default();
+    quote_registry
+        .register_definition(SemanticExtensionDefinition {
+            declaration: declaration(
+                "example.org",
+                "quote-callout",
+                SemanticExtensionLocation::Block,
+                SemanticExtensionPayloadKind::Object,
+            ),
+            payload_schema: Some(SemanticExtensionPayloadSchema::Object {
+                properties: BTreeMap::from([(
+                    "kind".into(),
+                    SemanticExtensionPayloadSchema::String,
+                )]),
+                required: vec!["kind".into()],
+                additional_properties: false,
+            }),
+        })
+        .unwrap();
+    let quoted_doc = |payload| {
+        SemanticContentDocument::new(
+            "quote-extension",
+            1,
+            vec![SemanticBlock::BlockQuote {
+                id: "outer-quote".into(),
+                range: SemanticSourceRange {
+                    start_byte: 0,
+                    end_byte: 1,
+                },
+                blocks: vec![SemanticBlock::Extension {
+                    id: "quoted-ext".into(),
+                    range: SemanticSourceRange {
+                        start_byte: 0,
+                        end_byte: 1,
+                    },
+                    namespace: "example.org".into(),
+                    name: "quote-callout".into(),
+                    payload,
+                }],
+            }],
+        )
+    };
+    assert!(
+        quote_registry
+            .validate_document(&quoted_doc(serde_json::json!({"kind": "note"})))
+            .is_ok()
+    );
+    assert!(
+        quote_registry
+            .validate_document(&quoted_doc(serde_json::json!({"kind": 42})))
             .is_err()
     );
 }

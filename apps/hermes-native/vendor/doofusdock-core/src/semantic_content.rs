@@ -9,10 +9,16 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use std::collections::{BTreeMap, HashSet};
 
-pub const SEMANTIC_CONTENT_SCHEMA_VERSION: u32 = 3;
+pub const SEMANTIC_CONTENT_SCHEMA_VERSION: u32 = 9;
 pub const LEGACY_SEMANTIC_CONTENT_SCHEMA_VERSION: u32 = 1;
 pub const SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_INLINE_FORMATTING: u32 = 2;
 pub const SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_TABLES: u32 = 3;
+pub const SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_QUOTES_AND_BREAKS: u32 = 4;
+pub const SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_STRIKETHROUGH: u32 = 5;
+pub const SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_LINE_BREAKS: u32 = 6;
+pub const SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_TASK_LISTS: u32 = 7;
+pub const SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_IMAGES: u32 = 8;
+pub const SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_STRUCTURED_LISTS: u32 = 9;
 pub const MAX_SEMANTIC_SOURCE_BYTES: usize = 1_048_576;
 pub const MAX_SEMANTIC_BLOCKS: usize = 4096;
 /// Leaves one slot for the document root within the existing URNE node cap.
@@ -22,6 +28,8 @@ pub const MAX_SEMANTIC_EXTENSION_BYTES: usize = 65_536;
 pub const MAX_SEMANTIC_CONTENT_BYTES: usize = 4_194_304;
 pub const MAX_SEMANTIC_TABLE_COLUMNS: usize = 64;
 pub const MAX_SEMANTIC_TABLE_ROWS: usize = 1024;
+/// CommonMark permits at most nine digits in an ordered-list marker.
+pub const MAX_SEMANTIC_ORDERED_LIST_VALUE: u32 = 999_999_999;
 const MAX_NODE_ID_BYTES: usize = 128;
 const MAX_NESTING_DEPTH: usize = 32;
 
@@ -63,6 +71,20 @@ pub enum SemanticBlock {
         ordered: bool,
         items: Vec<SemanticListItem>,
     },
+    TaskList {
+        id: String,
+        range: SemanticSourceRange,
+        ordered: bool,
+        items: Vec<SemanticTaskListItem>,
+    },
+    StructuredList {
+        id: String,
+        range: SemanticSourceRange,
+        ordered: bool,
+        start: Option<u32>,
+        tight: bool,
+        items: Vec<SemanticStructuredListItem>,
+    },
     Code {
         id: String,
         range: SemanticSourceRange,
@@ -82,6 +104,15 @@ pub enum SemanticBlock {
         header: SemanticTableRow,
         rows: Vec<SemanticTableRow>,
     },
+    BlockQuote {
+        id: String,
+        range: SemanticSourceRange,
+        blocks: Vec<SemanticBlock>,
+    },
+    ThematicBreak {
+        id: String,
+        range: SemanticSourceRange,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -90,6 +121,32 @@ pub struct SemanticListItem {
     pub id: String,
     pub range: SemanticSourceRange,
     pub content: Vec<SemanticInline>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SemanticTaskState {
+    Active,
+    Completed,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SemanticTaskListItem {
+    pub id: String,
+    pub range: SemanticSourceRange,
+    pub content: Vec<SemanticInline>,
+    pub task_state: Option<SemanticTaskState>,
+}
+
+/// A schema-v9 list item capable of holding paragraphs and nested blocks.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SemanticStructuredListItem {
+    pub id: String,
+    pub range: SemanticSourceRange,
+    pub task_state: Option<SemanticTaskState>,
+    pub blocks: Vec<SemanticBlock>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -108,6 +165,13 @@ pub enum SemanticTableCellAlignment {
     Right,
     #[default]
     None,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SemanticLineBreakKind {
+    Soft,
+    Hard,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -141,11 +205,22 @@ pub enum SemanticInlineKind {
         destination: String,
         content: Vec<SemanticInline>,
     },
+    Image {
+        destination: String,
+        title: Option<String>,
+        alt: String,
+    },
     Emphasis {
         content: Vec<SemanticInline>,
     },
     Strong {
         content: Vec<SemanticInline>,
+    },
+    Strikethrough {
+        content: Vec<SemanticInline>,
+    },
+    LineBreak {
+        break_kind: SemanticLineBreakKind,
     },
     Extension {
         namespace: String,
@@ -206,7 +281,13 @@ impl SemanticContentDocument {
             self.schema_version,
             LEGACY_SEMANTIC_CONTENT_SCHEMA_VERSION
                 | SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_INLINE_FORMATTING
-                | SEMANTIC_CONTENT_SCHEMA_VERSION
+                | SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_TABLES
+                | SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_QUOTES_AND_BREAKS
+                | SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_STRIKETHROUGH
+                | SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_LINE_BREAKS
+                | SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_TASK_LISTS
+                | SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_IMAGES
+                | SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_STRUCTURED_LISTS
         ) {
             return Err(error("unsupported schema_version"));
         }
@@ -275,9 +356,28 @@ impl SemanticBlock {
             Self::Paragraph { id, .. }
             | Self::Heading { id, .. }
             | Self::List { id, .. }
+            | Self::TaskList { id, .. }
+            | Self::StructuredList { id, .. }
             | Self::Code { id, .. }
             | Self::Extension { id, .. }
-            | Self::Table { id, .. } => id,
+            | Self::Table { id, .. }
+            | Self::BlockQuote { id, .. }
+            | Self::ThematicBreak { id, .. } => id,
+        }
+    }
+
+    fn range(&self) -> &SemanticSourceRange {
+        match self {
+            Self::Paragraph { range, .. }
+            | Self::Heading { range, .. }
+            | Self::List { range, .. }
+            | Self::TaskList { range, .. }
+            | Self::StructuredList { range, .. }
+            | Self::Code { range, .. }
+            | Self::Extension { range, .. }
+            | Self::Table { range, .. }
+            | Self::BlockQuote { range, .. }
+            | Self::ThematicBreak { range, .. } => range,
         }
     }
 }
@@ -331,6 +431,91 @@ fn validate_block(
                 )?;
             }
         }
+        SemanticBlock::TaskList {
+            id, range, items, ..
+        } => {
+            if schema_version < SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_TASK_LISTS {
+                return Err(error(
+                    "task lists require semantic content schema_version 7",
+                ));
+            }
+            base(id, range, source_len, ids)?;
+            if items.len() > MAX_SEMANTIC_BLOCKS {
+                return Err(error("task list item count exceeds the configured limit"));
+            }
+            for item in items {
+                bump(count)?;
+                base(&item.id, &item.range, source_len, ids)?;
+                validate_inlines(
+                    &item.content,
+                    source_len,
+                    ids,
+                    count,
+                    depth + 1,
+                    schema_version,
+                )?;
+            }
+        }
+        SemanticBlock::StructuredList {
+            id,
+            range,
+            ordered,
+            start,
+            items,
+            ..
+        } => {
+            if schema_version < SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_STRUCTURED_LISTS {
+                return Err(error(
+                    "structured lists require semantic content schema_version 9",
+                ));
+            }
+            base(id, range, source_len, ids)?;
+            if (*ordered && start.is_none()) || (!*ordered && start.is_some()) {
+                return Err(error(
+                    "ordered structured lists require a start value and unordered lists must omit it",
+                ));
+            }
+            if let Some(start) = start {
+                let last_offset = u32::try_from(items.len().saturating_sub(1))
+                    .map_err(|_| error("ordered list item count exceeds the ordinal range"))?;
+                if *start > MAX_SEMANTIC_ORDERED_LIST_VALUE
+                    || start
+                        .checked_add(last_offset)
+                        .is_none_or(|last| last > MAX_SEMANTIC_ORDERED_LIST_VALUE)
+                {
+                    return Err(error(
+                        "ordered list item values exceed the CommonMark nine-digit limit",
+                    ));
+                }
+            }
+            if items.len() > MAX_SEMANTIC_BLOCKS {
+                return Err(error(
+                    "structured list item count exceeds the configured limit",
+                ));
+            }
+            for item in items {
+                bump(count)?;
+                base(&item.id, &item.range, source_len, ids)?;
+                if !range_is_within(&item.range, range) {
+                    return Err(error(
+                        "structured list item range must be within its list range",
+                    ));
+                }
+                if item.blocks.len() > MAX_SEMANTIC_BLOCKS {
+                    return Err(error(
+                        "structured list item block count exceeds the configured limit",
+                    ));
+                }
+                for child in &item.blocks {
+                    if !range_is_within(child.range(), &item.range) {
+                        return Err(error(
+                            "structured list child range must be within its item range",
+                        ));
+                    }
+                    validate_block(child, source_len, ids, count, depth + 2, schema_version)?;
+                }
+            }
+        }
         SemanticBlock::Code {
             id,
             range,
@@ -381,6 +566,37 @@ fn validate_block(
                 validate_table_row(row, range, &mut context, Some(columns))?;
             }
         }
+        SemanticBlock::BlockQuote { id, range, blocks } => {
+            if schema_version < SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_QUOTES_AND_BREAKS {
+                return Err(error(
+                    "blockquote nodes require semantic content schema_version 4",
+                ));
+            }
+            base(id, range, source_len, ids)?;
+            if blocks.len() > MAX_SEMANTIC_BLOCKS {
+                return Err(error("blockquote block count exceeds the configured limit"));
+            }
+            for child in blocks {
+                let child_range = child.range();
+                if child_range.start_byte < range.start_byte
+                    || child_range.end_byte > range.end_byte
+                    || child_range.start_byte > child_range.end_byte
+                {
+                    return Err(error(
+                        "blockquote child range must be within its blockquote range",
+                    ));
+                }
+                validate_block(child, source_len, ids, count, depth + 1, schema_version)?;
+            }
+        }
+        SemanticBlock::ThematicBreak { id, range } => {
+            if schema_version < SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_QUOTES_AND_BREAKS {
+                return Err(error(
+                    "thematic_break nodes require semantic content schema_version 4",
+                ));
+            }
+            base(id, range, source_len, ids)?;
+        }
     }
     Ok(())
 }
@@ -410,6 +626,20 @@ fn validate_inlines(
                 bounded_text(destination, "link destination")?;
                 validate_inlines(content, source_len, ids, count, depth + 1, schema_version)?;
             }
+            SemanticInlineKind::Image {
+                destination,
+                title,
+                alt,
+            } => {
+                if schema_version < SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_IMAGES {
+                    return Err(error(
+                        "image inline nodes require semantic content schema_version 8",
+                    ));
+                }
+                validate_image_destination(destination)?;
+                bounded_text(title.as_deref().unwrap_or_default(), "image title")?;
+                bounded_text(alt, "image alt text")?;
+            }
             SemanticInlineKind::Emphasis { content } | SemanticInlineKind::Strong { content } => {
                 if schema_version < SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_INLINE_FORMATTING {
                     return Err(error(
@@ -417,6 +647,21 @@ fn validate_inlines(
                     ));
                 }
                 validate_inlines(content, source_len, ids, count, depth + 1, schema_version)?;
+            }
+            SemanticInlineKind::Strikethrough { content } => {
+                if schema_version < SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_STRIKETHROUGH {
+                    return Err(error(
+                        "strikethrough inline nodes require semantic content schema_version 5",
+                    ));
+                }
+                validate_inlines(content, source_len, ids, count, depth + 1, schema_version)?;
+            }
+            SemanticInlineKind::LineBreak { .. } => {
+                if schema_version < SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_LINE_BREAKS {
+                    return Err(error(
+                        "line_break inline nodes require semantic content schema_version 6",
+                    ));
+                }
             }
             SemanticInlineKind::Extension {
                 namespace,
@@ -506,6 +751,12 @@ fn base(
     Ok(())
 }
 
+fn range_is_within(child: &SemanticSourceRange, parent: &SemanticSourceRange) -> bool {
+    child.start_byte <= child.end_byte
+        && child.start_byte >= parent.start_byte
+        && child.end_byte <= parent.end_byte
+}
+
 fn validate_id(id: &str, field: &str) -> Result<(), SemanticContentError> {
     if id.is_empty()
         || id.len() > MAX_NODE_ID_BYTES
@@ -544,6 +795,29 @@ fn validate_extension(
     Ok(())
 }
 
+fn validate_image_destination(destination: &str) -> Result<(), SemanticContentError> {
+    if destination.is_empty()
+        || destination.chars().any(|character| {
+            character.is_control() || character.is_whitespace() || character == '\\'
+        })
+    {
+        return Err(error(
+            "image destination is empty or contains unsafe whitespace",
+        ));
+    }
+    if let Some(colon) = destination.find(':')
+        && destination
+            .find(['/', '?', '#'])
+            .is_none_or(|delimiter| colon < delimiter)
+    {
+        let scheme = destination[..colon].to_ascii_lowercase();
+        if !matches!(scheme.as_str(), "http" | "https") {
+            return Err(error("image destination uses a disallowed URL scheme"));
+        }
+    }
+    Ok(())
+}
+
 fn account_block_bytes(
     block: &SemanticBlock,
     total: &mut usize,
@@ -555,6 +829,18 @@ fn account_block_bytes(
         SemanticBlock::List { items, .. } => {
             for item in items {
                 account_inline_bytes(&item.content, total)?;
+            }
+        }
+        SemanticBlock::TaskList { items, .. } => {
+            for item in items {
+                account_inline_bytes(&item.content, total)?;
+            }
+        }
+        SemanticBlock::StructuredList { items, .. } => {
+            for item in items {
+                for child in &item.blocks {
+                    account_block_bytes(child, total)?;
+                }
             }
         }
         SemanticBlock::Code { language, text, .. } => {
@@ -578,6 +864,12 @@ fn account_block_bytes(
                 }
             }
         }
+        SemanticBlock::BlockQuote { blocks, .. } => {
+            for child in blocks {
+                account_block_bytes(child, total)?;
+            }
+        }
+        SemanticBlock::ThematicBreak { .. } => {}
     }
     Ok(())
 }
@@ -598,9 +890,23 @@ fn account_inline_bytes(
                 account_bytes(destination.len(), total)?;
                 account_inline_bytes(content, total)?;
             }
-            SemanticInlineKind::Emphasis { content } | SemanticInlineKind::Strong { content } => {
+            SemanticInlineKind::Image {
+                destination,
+                title,
+                alt,
+            } => {
+                account_bytes(destination.len(), total)?;
+                if let Some(title) = title {
+                    account_bytes(title.len(), total)?;
+                }
+                account_bytes(alt.len(), total)?;
+            }
+            SemanticInlineKind::Emphasis { content }
+            | SemanticInlineKind::Strong { content }
+            | SemanticInlineKind::Strikethrough { content } => {
                 account_inline_bytes(content, total)?;
             }
+            SemanticInlineKind::LineBreak { .. } => {}
             SemanticInlineKind::Extension {
                 namespace,
                 name,
@@ -741,6 +1047,153 @@ fn project_block(
             }
             return;
         }
+        SemanticBlock::TaskList {
+            range,
+            ordered,
+            items,
+            ..
+        } => {
+            let item_ids = items
+                .iter()
+                .map(|item| urne_id(document_id, &item.id))
+                .collect();
+            let mut metadata = json_map(serde_json::json!({"ordered": ordered, "task_list": true}));
+            metadata.extend(range_metadata(range));
+            add_node(
+                projection,
+                urne_node(
+                    "list",
+                    id.clone(),
+                    "Task list".into(),
+                    parent.into(),
+                    vec![parent.into()],
+                    item_ids,
+                    metadata,
+                ),
+                parent,
+            );
+            for item in items {
+                let item_id = urne_id(document_id, &item.id);
+                let child_ids = item
+                    .content
+                    .iter()
+                    .map(|child| urne_id(document_id, &child.id))
+                    .collect();
+                let mut item_metadata = range_metadata(&item.range);
+                if let Some(task_state) = item.task_state {
+                    item_metadata.insert(
+                        "task_state".into(),
+                        serde_json::Value::String(
+                            match task_state {
+                                SemanticTaskState::Active => "active",
+                                SemanticTaskState::Completed => "completed",
+                            }
+                            .into(),
+                        ),
+                    );
+                }
+                add_node(
+                    projection,
+                    urne_node(
+                        "list_item",
+                        item_id.clone(),
+                        "Task list item".into(),
+                        id.clone(),
+                        vec![id.clone()],
+                        child_ids,
+                        item_metadata,
+                    ),
+                    &id,
+                );
+                for inline in &item.content {
+                    project_inline(document_id, inline, &item_id, projection);
+                }
+            }
+            return;
+        }
+        SemanticBlock::StructuredList {
+            range,
+            ordered,
+            start,
+            tight,
+            items,
+            ..
+        } => {
+            let item_ids = items
+                .iter()
+                .map(|item| urne_id(document_id, &item.id))
+                .collect();
+            let mut metadata = json_map(serde_json::json!({
+                "ordered": ordered,
+                "tight": tight,
+                "task_list": items.iter().any(|item| item.task_state.is_some()),
+            }));
+            if let Some(start) = start {
+                metadata.insert("start".into(), serde_json::json!(start));
+            }
+            metadata.extend(range_metadata(range));
+            add_node(
+                projection,
+                urne_node(
+                    "list",
+                    id.clone(),
+                    if items.iter().any(|item| item.task_state.is_some()) {
+                        "Task list".into()
+                    } else if *ordered {
+                        "Ordered list".into()
+                    } else {
+                        "List".into()
+                    },
+                    parent.into(),
+                    vec![parent.into()],
+                    item_ids,
+                    metadata,
+                ),
+                parent,
+            );
+            for item in items {
+                let item_id = urne_id(document_id, &item.id);
+                let child_ids = item
+                    .blocks
+                    .iter()
+                    .map(|child| urne_id(document_id, child.id()))
+                    .collect();
+                let mut item_metadata = range_metadata(&item.range);
+                if let Some(task_state) = item.task_state {
+                    item_metadata.insert(
+                        "task_state".into(),
+                        serde_json::Value::String(
+                            match task_state {
+                                SemanticTaskState::Active => "active",
+                                SemanticTaskState::Completed => "completed",
+                            }
+                            .into(),
+                        ),
+                    );
+                }
+                add_node(
+                    projection,
+                    urne_node(
+                        "list_item",
+                        item_id.clone(),
+                        if item.task_state.is_some() {
+                            "Task list item".into()
+                        } else {
+                            "List item".into()
+                        },
+                        id.clone(),
+                        vec![id.clone()],
+                        child_ids,
+                        item_metadata,
+                    ),
+                    &id,
+                );
+                for child in &item.blocks {
+                    project_block(document_id, child, &item_id, projection);
+                }
+            }
+            return;
+        }
         SemanticBlock::Table {
             range,
             header,
@@ -838,6 +1291,40 @@ fn project_block(
             }
             return;
         }
+        SemanticBlock::BlockQuote { range, blocks, .. } => {
+            let child_ids: Vec<_> = blocks
+                .iter()
+                .map(|child| urne_id(document_id, child.id()))
+                .collect();
+            let mut metadata = json_map(serde_json::json!({
+                "block_count": blocks.len(),
+            }));
+            metadata.extend(range_metadata(range));
+            add_node(
+                projection,
+                urne_node(
+                    "blockquote",
+                    id.clone(),
+                    "Block quote".into(),
+                    parent.into(),
+                    vec![parent.into()],
+                    child_ids,
+                    metadata,
+                ),
+                parent,
+            );
+            for child in blocks {
+                project_block(document_id, child, &id, projection);
+            }
+            return;
+        }
+        SemanticBlock::ThematicBreak { range, .. } => (
+            "thematic_break",
+            "Thematic break".to_owned(),
+            range,
+            &[][..],
+            Map::new(),
+        ),
     };
     let child_ids = children
         .iter()
@@ -885,6 +1372,25 @@ fn project_inline(
                 .collect(),
             json_map(serde_json::json!({"destination": destination, "inert": true})),
         ),
+        SemanticInlineKind::Image {
+            destination,
+            title,
+            alt,
+        } => (
+            "image",
+            if alt.is_empty() {
+                "Image".into()
+            } else {
+                alt.clone()
+            },
+            vec![],
+            json_map(serde_json::json!({
+                "alt": alt,
+                "destination": destination,
+                "inert": true,
+                "title": title,
+            })),
+        ),
         SemanticInlineKind::Emphasis { content } | SemanticInlineKind::Strong { content } => {
             let (kind, label) = if matches!(&inline.content, SemanticInlineKind::Emphasis { .. }) {
                 ("emphasis", "Emphasis")
@@ -899,6 +1405,27 @@ fn project_inline(
                     .map(|part| urne_id(document_id, &part.id))
                     .collect(),
                 Map::new(),
+            )
+        }
+        SemanticInlineKind::Strikethrough { content } => (
+            "strikethrough",
+            "Strikethrough".to_owned(),
+            content
+                .iter()
+                .map(|part| urne_id(document_id, &part.id))
+                .collect(),
+            Map::new(),
+        ),
+        SemanticInlineKind::LineBreak { break_kind: kind } => {
+            let (label, break_kind) = match kind {
+                SemanticLineBreakKind::Soft => ("Soft line break", "soft"),
+                SemanticLineBreakKind::Hard => ("Hard line break", "hard"),
+            };
+            (
+                "line_break",
+                label.to_owned(),
+                vec![],
+                json_map(serde_json::json!({"break_kind": break_kind})),
             )
         }
         SemanticInlineKind::Extension {
@@ -931,7 +1458,8 @@ fn project_inline(
     let nested = match &inline.content {
         SemanticInlineKind::Link { content, .. }
         | SemanticInlineKind::Emphasis { content }
-        | SemanticInlineKind::Strong { content } => Some(content.as_slice()),
+        | SemanticInlineKind::Strong { content }
+        | SemanticInlineKind::Strikethrough { content } => Some(content.as_slice()),
         _ => None,
     };
     if let Some(content) = nested {

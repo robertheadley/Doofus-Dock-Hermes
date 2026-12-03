@@ -7,12 +7,16 @@
 
 use crate::{
     MAX_SEMANTIC_NODES, MAX_SEMANTIC_SOURCE_BYTES, SemanticBlock, SemanticContentDocument,
-    SemanticContentError, SemanticInline, SemanticInlineKind, SemanticListItem,
-    SemanticSourceRange, SemanticTableCell, SemanticTableCellAlignment, SemanticTableRow,
+    SemanticContentError, SemanticInline, SemanticInlineKind, SemanticLineBreakKind,
+    SemanticListItem, SemanticSourceRange, SemanticTableCell, SemanticTableCellAlignment,
+    SemanticTableRow, SemanticTaskListItem, SemanticTaskState,
 };
 use rushdown::{
-    ast::{Arena, KindData, NodeRef, TableCellAlignment, TypeData},
-    parser::{Options, ParseOptions, Parser, gfm_table},
+    ast::{Arena, KindData, NodeRef, TableCellAlignment, Task, TextQualifier, TypeData},
+    parser::{
+        LinkifyOptions, Options, ParseOptions, Parser, ParserExtension, gfm_linkify,
+        gfm_strikethrough, gfm_table, gfm_task_list_item,
+    },
 };
 
 /// A tighter source limit for parser-at-once Markdown than the semantic store limit.
@@ -35,7 +39,16 @@ pub fn parse_markdown_rushdown(
     // Reject invalid caller identity before invoking the parser or allocating an AST.
     SemanticContentDocument::new(document_id.clone(), source.len(), Vec::new()).validate()?;
 
-    let parser = Parser::with_extensions(Options::default(), gfm_table());
+    let parser = Parser::with_extensions(
+        Options::default(),
+        gfm_table()
+            .and(gfm_strikethrough())
+            .and(gfm_task_list_item())
+            .and(gfm_linkify(LinkifyOptions {
+                allowed_protocols: vec!["http".into(), "https".into(), "mailto".into()],
+                ..LinkifyOptions::default()
+            })),
+    );
     let (arena, root) = parser.parse(source, ParseOptions::default());
     let mut converter = Converter {
         arena: &arena,
@@ -148,55 +161,159 @@ impl Converter<'_> {
             }
             KindData::List(list) => {
                 let range = block_range(self.arena, node_ref, self.source.len(), depth)?;
-                if list.is_ordered() && list.start() != 1 {
+                let ordered = list.is_ordered();
+                let start = ordered.then_some(list.start());
+                if start.is_some_and(|value| value > 999_999_999) {
                     return Err(error(
-                        "unsupported Rushdown ordered list start; semantic list schema only represents start 1",
+                        "Rushdown ordered list start exceeds the supported bound",
                     ));
                 }
-                let mut items = Vec::new();
-                for item_ref in node.children(self.arena) {
+                let tight = list.is_tight();
+                let item_refs = node.children(self.arena).collect::<Vec<_>>();
+                let mut legacy_shape = tight && (!ordered || start == Some(1));
+                for item_ref in &item_refs {
+                    let item = &self.arena[*item_ref];
+                    if !matches!(item.kind_data(), KindData::ListItem(_)) {
+                        return Err(error("Rushdown list contains a non-item node"));
+                    }
+                    let mut content_children = 0usize;
+                    let mut only_paragraph = true;
+                    for child in item.children(self.arena) {
+                        if matches!(
+                            self.arena[child].kind_data(),
+                            KindData::LinkReferenceDefinition(_)
+                        ) {
+                            continue;
+                        }
+                        content_children += 1;
+                        only_paragraph &=
+                            matches!(self.arena[child].kind_data(), KindData::Paragraph(_));
+                    }
+                    legacy_shape &= content_children == 1 && only_paragraph;
+                }
+
+                let mut legacy_items = Vec::new();
+                let mut structured_items = Vec::new();
+                let mut has_task = false;
+                for item_ref in item_refs {
                     self.bump(depth + 1)?;
                     let item = &self.arena[item_ref];
+                    let task_state = match item.kind_data() {
+                        KindData::ListItem(list_item) => match list_item.task() {
+                            Some(Task::Active) => Some(SemanticTaskState::Active),
+                            Some(Task::Completed) => Some(SemanticTaskState::Completed),
+                            Some(_) => return Err(error("unsupported Rushdown task state")),
+                            None => None,
+                        },
+                        _ => return Err(error("Rushdown list contains a non-item node")),
+                    };
+                    has_task |= task_state.is_some();
                     let item_range =
                         block_range(self.arena, item_ref, self.source.len(), depth + 1)?;
-                    let mut content = Vec::new();
-                    let mut paragraph_count = 0;
-                    for child in item.children(self.arena) {
-                        match self.arena[child].kind_data() {
-                            KindData::Paragraph(_) => {
-                                paragraph_count += 1;
-                                if paragraph_count > 1 {
-                                    return Err(error(
-                                        "unsupported Rushdown loose list item with multiple paragraphs",
-                                    ));
-                                }
-                                content.extend(self.inlines(child, depth + 2)?)
+                    let item_id = self.id("item");
+                    if legacy_shape {
+                        let mut content = Vec::new();
+                        for child in item.children(self.arena) {
+                            if matches!(
+                                self.arena[child].kind_data(),
+                                KindData::LinkReferenceDefinition(_)
+                            ) {
+                                self.bump(depth + 2)?;
+                                continue;
                             }
-                            other => {
-                                return Err(unsupported(
-                                    other.kind_name(),
-                                    "nested or non-paragraph list content",
+                            content.extend(self.inlines(child, depth + 2)?);
+                        }
+                        legacy_items.push(SemanticTaskListItem {
+                            id: item_id,
+                            range: item_range,
+                            content,
+                            task_state,
+                        });
+                    } else {
+                        let mut blocks = Vec::new();
+                        for child in item.children(self.arena) {
+                            if matches!(
+                                self.arena[child].kind_data(),
+                                KindData::LinkReferenceDefinition(_)
+                            ) {
+                                self.bump(depth + 2)?;
+                                continue;
+                            }
+                            blocks.push(self.block(child, depth + 2)?);
+                            if blocks.len() > crate::MAX_SEMANTIC_BLOCKS {
+                                return Err(error(
+                                    "structured Markdown list item exceeds the block limit",
                                 ));
                             }
                         }
+                        structured_items.push(crate::SemanticStructuredListItem {
+                            id: item_id,
+                            range: item_range,
+                            task_state,
+                            blocks,
+                        });
                     }
-                    items.push(SemanticListItem {
-                        id: self.id("item"),
-                        range: item_range,
-                        content,
-                    });
-                    if items.len() > crate::MAX_SEMANTIC_BLOCKS {
+                    if legacy_items.len().max(structured_items.len()) > crate::MAX_SEMANTIC_BLOCKS {
                         return Err(error("Markdown list exceeds the item limit"));
                     }
                 }
-                Ok(SemanticBlock::List {
-                    id: self.id("list"),
-                    range,
-                    ordered: list.is_ordered(),
-                    items,
-                })
+
+                if !legacy_shape {
+                    Ok(SemanticBlock::StructuredList {
+                        id: self.id("structured-list"),
+                        range,
+                        ordered,
+                        start,
+                        tight,
+                        items: structured_items,
+                    })
+                } else if has_task {
+                    Ok(SemanticBlock::TaskList {
+                        id: self.id("task-list"),
+                        range,
+                        ordered,
+                        items: legacy_items,
+                    })
+                } else {
+                    Ok(SemanticBlock::List {
+                        id: self.id("list"),
+                        range,
+                        ordered,
+                        items: legacy_items
+                            .into_iter()
+                            .map(|item| SemanticListItem {
+                                id: item.id,
+                                range: item.range,
+                                content: item.content,
+                            })
+                            .collect(),
+                    })
+                }
             }
             KindData::Table(_) => self.table(node_ref, depth),
+            KindData::Blockquote(_) => {
+                let id = self.id("blockquote");
+                let range = block_range(self.arena, node_ref, self.source.len(), depth)?;
+                let mut blocks = Vec::new();
+                for child_ref in node.children(self.arena) {
+                    if matches!(
+                        self.arena[child_ref].kind_data(),
+                        KindData::LinkReferenceDefinition(_)
+                    ) {
+                        self.bump(depth + 1)?;
+                        continue;
+                    }
+                    blocks.push(self.block(child_ref, depth + 1)?);
+                    if blocks.len() > crate::MAX_SEMANTIC_BLOCKS {
+                        return Err(error("Markdown block quote exceeds the block limit"));
+                    }
+                }
+                Ok(SemanticBlock::BlockQuote { id, range, blocks })
+            }
+            KindData::ThematicBreak(_) => Ok(SemanticBlock::ThematicBreak {
+                id: self.id("thematic-break"),
+                range: block_range(self.arena, node_ref, self.source.len(), depth)?,
+            }),
             other => Err(unsupported(other.kind_name(), "block")),
         }
     }
@@ -364,7 +481,40 @@ impl Converter<'_> {
     ) -> Result<Vec<SemanticInline>, SemanticContentError> {
         let mut output = Vec::new();
         for child in self.arena[parent].children(self.arena) {
+            let line_break = match self.arena[child].kind_data() {
+                KindData::Text(text) if text.has_qualifiers(TextQualifier::HARD_LINE_BREAK) => {
+                    Some((
+                        SemanticLineBreakKind::Hard,
+                        text.index()
+                            .map(|index| index.stop())
+                            .or_else(|| self.arena[child].pos())
+                            .ok_or_else(|| error("Rushdown omitted qualified text position"))?,
+                    ))
+                }
+                KindData::Text(text) if text.has_qualifiers(TextQualifier::SOFT_LINE_BREAK) => {
+                    Some((
+                        SemanticLineBreakKind::Soft,
+                        text.index()
+                            .map(|index| index.stop())
+                            .or_else(|| self.arena[child].pos())
+                            .ok_or_else(|| error("Rushdown omitted qualified text position"))?,
+                    ))
+                }
+                _ => None,
+            };
             output.push(self.inline(child, depth)?);
+            if let Some((kind, anchor)) = line_break {
+                self.bump(depth)?;
+                let prefix = match kind {
+                    SemanticLineBreakKind::Soft => "soft-break",
+                    SemanticLineBreakKind::Hard => "hard-break",
+                };
+                output.push(SemanticInline {
+                    id: self.id(prefix),
+                    range: checked_range(anchor, anchor, self.source.len())?,
+                    content: SemanticInlineKind::LineBreak { break_kind: kind },
+                });
+            }
         }
         Ok(output)
     }
@@ -376,6 +526,7 @@ impl Converter<'_> {
     ) -> Result<SemanticInline, SemanticContentError> {
         self.bump(depth)?;
         let node = &self.arena[node_ref];
+        let mut range_override = None;
         let (kind, text) = match node.kind_data() {
             KindData::Text(text) => {
                 let mut text = text.value().str(self.source).into_owned();
@@ -394,13 +545,65 @@ impl Converter<'_> {
                 let destination = link.destination().str(self.source).into_owned();
                 validate_markdown_link_destination(&destination)?;
                 self.account_text(&destination, "link destination")?;
-                let content = self.inlines(node_ref, depth + 1)?;
+                let content = match link.link_kind() {
+                    rushdown::ast::LinkKind::Auto(auto) => {
+                        // Rushdown's linkifier stores the source-backed label
+                        // on AutoLink and attaches a synthetic, unindexed Text
+                        // child. Convert the label directly instead of
+                        // recursing into that source-less implementation node.
+                        self.bump(depth + 1)?;
+                        let (text, range) = auto_link_label(auto.text(), self.source)?;
+                        self.account_text(&text, "inline text")?;
+                        vec![SemanticInline {
+                            id: self.id("text"),
+                            range,
+                            content: SemanticInlineKind::Text { text },
+                        }]
+                    }
+                    _ => self.inlines(node_ref, depth + 1)?,
+                };
                 (
                     SemanticInlineKind::Link {
                         destination,
                         content,
                     },
                     Some("link"),
+                )
+            }
+            KindData::Image(image) => {
+                let destination = image.destination().str(self.source).into_owned();
+                validate_markdown_image_destination(&destination)?;
+                self.account_text(&destination, "image destination")?;
+                let raw_title = image.title().str(self.source).into_owned();
+                let title = if raw_title.is_empty() {
+                    None
+                } else {
+                    self.account_text(&raw_title, "image title")?;
+                    Some(raw_title)
+                };
+                let alt_content = self.inlines(node_ref, depth + 1)?;
+                let alt = semantic_inline_text(&alt_content);
+                self.account_text(&alt, "image alt text")?;
+                range_override = Some(
+                    if let (Some(start), Some(end)) = (
+                        alt_content.iter().map(|part| part.range.start_byte).min(),
+                        alt_content.iter().map(|part| part.range.end_byte).max(),
+                    ) {
+                        checked_range(start, end, self.source.len())?
+                    } else {
+                        let anchor = node
+                            .pos()
+                            .ok_or_else(|| error("Rushdown omitted empty image source anchor"))?;
+                        checked_range(anchor, anchor, self.source.len())?
+                    },
+                );
+                (
+                    SemanticInlineKind::Image {
+                        destination,
+                        title,
+                        alt,
+                    },
+                    Some("image"),
                 )
             }
             KindData::Emphasis(_) => (
@@ -415,9 +618,18 @@ impl Converter<'_> {
                 },
                 Some("strong"),
             ),
+            KindData::Strikethrough(_) => (
+                SemanticInlineKind::Strikethrough {
+                    content: self.inlines(node_ref, depth + 1)?,
+                },
+                Some("strikethrough"),
+            ),
             other => return Err(unsupported(other.kind_name(), "inline")),
         };
-        let range = inline_range(node, &kind, self.source.len())?;
+        let range = match range_override {
+            Some(range) => range,
+            None => inline_range(node, &kind, self.source.len())?,
+        };
         let id = self.id(text.expect("inline kind has an ID prefix"));
         Ok(SemanticInline {
             id,
@@ -439,6 +651,7 @@ fn block_range(
     let node = &arena[node_ref];
     let mut start = node.pos();
     let mut end = node.pos();
+    let mut recurse_children = true;
     if let TypeData::Block(block) = node.type_data() {
         for segment in block.source() {
             start = Some(start.map_or(segment.start(), |value| value.min(segment.start())));
@@ -457,6 +670,17 @@ fn block_range(
                 end = Some(end.map_or(stop, |value| value.max(stop)));
             }
         }
+        KindData::Link(link) => {
+            if let rushdown::ast::LinkKind::Auto(auto) = link.link_kind() {
+                if let Some(range) = value_source_range(auto.text(), source_len)? {
+                    start =
+                        Some(start.map_or(range.start_byte, |value| value.min(range.start_byte)));
+                    end = Some(end.map_or(range.end_byte, |value| value.max(range.end_byte)));
+                }
+                // AutoLink's child is a synthetic Text with no source index.
+                recurse_children = false;
+            }
+        }
         _ => {}
     }
     if start.is_none() && end.is_none() && matches!(node.kind_data(), KindData::TableCell(_)) {
@@ -467,14 +691,16 @@ fn block_range(
             end = Some(parent_start);
         }
     }
-    for child in node.children(arena) {
-        let child_range = block_range(arena, child, source_len, depth + 1)?;
-        start = Some(start.map_or(child_range.start_byte, |value| {
-            value.min(child_range.start_byte)
-        }));
-        end = Some(end.map_or(child_range.end_byte, |value| {
-            value.max(child_range.end_byte)
-        }));
+    if recurse_children {
+        for child in node.children(arena) {
+            let child_range = block_range(arena, child, source_len, depth + 1)?;
+            start = Some(start.map_or(child_range.start_byte, |value| {
+                value.min(child_range.start_byte)
+            }));
+            end = Some(end.map_or(child_range.end_byte, |value| {
+                value.max(child_range.end_byte)
+            }));
+        }
     }
     checked_range(
         start.ok_or_else(|| error("Rushdown omitted block source positions"))?,
@@ -488,6 +714,17 @@ fn inline_range(
     kind: &SemanticInlineKind,
     source_len: usize,
 ) -> Result<SemanticSourceRange, SemanticContentError> {
+    if let KindData::Link(link) = node.kind_data()
+        && let rushdown::ast::LinkKind::Auto(_) = link.link_kind()
+        && let SemanticInlineKind::Link { content, .. } = kind
+    {
+        let start = content.iter().map(|part| part.range.start_byte).min();
+        let end = content.iter().map(|part| part.range.end_byte).max();
+        if let (Some(start), Some(end)) = (start, end) {
+            return checked_range(start, end, source_len);
+        }
+        return Err(error("Rushdown omitted auto-link label source range"));
+    }
     let mut start = node
         .pos()
         .ok_or_else(|| error("Rushdown omitted inline source position"))?;
@@ -504,6 +741,10 @@ fn inline_range(
             // source. Their semantic range must describe this occurrence, so
             // use the source-backed label range and omit link delimiters.
             if let SemanticInlineKind::Link { content, .. } = kind {
+                if let Some(content_start) = content.iter().map(|part| part.range.start_byte).min()
+                {
+                    start = content_start;
+                }
                 end = content
                     .iter()
                     .map(|part| part.range.end_byte)
@@ -511,10 +752,11 @@ fn inline_range(
                     .unwrap_or(start);
             }
         }
-        KindData::Emphasis(_) | KindData::Strong(_) => {
+        KindData::Emphasis(_) | KindData::Strong(_) | KindData::Strikethrough(_) => {
             let children = match kind {
                 SemanticInlineKind::Emphasis { content }
-                | SemanticInlineKind::Strong { content } => content,
+                | SemanticInlineKind::Strong { content }
+                | SemanticInlineKind::Strikethrough { content } => content,
                 _ => unreachable!("Rushdown formatting kind maps to a semantic wrapper"),
             };
             // Formatting wrapper positions point to the opening delimiter.
@@ -550,6 +792,39 @@ fn value_end(
         return Err(error("Rushdown inline range exceeds source length"));
     }
     Ok(end)
+}
+
+fn value_source_range(
+    value: &rushdown::text::Value,
+    source_len: usize,
+) -> Result<Option<SemanticSourceRange>, SemanticContentError> {
+    use rushdown::text::Value;
+    let bounds = match value {
+        Value::Index(index, _) => Some((index.start(), index.stop())),
+        Value::Indices(indices, _) => {
+            let start = indices.iter().map(|index| index.start()).min();
+            let end = indices.iter().map(|index| index.stop()).max();
+            start.zip(end)
+        }
+        _ => None,
+    };
+    bounds
+        .map(|(start, end)| checked_range(start, end, source_len))
+        .transpose()
+}
+
+fn auto_link_label(
+    value: &rushdown::text::Value,
+    source: &str,
+) -> Result<(String, SemanticSourceRange), SemanticContentError> {
+    let range = value_source_range(value, source.len())?
+        .ok_or_else(|| error("Rushdown omitted auto-link label source range"))?;
+    let text = value.str(source).into_owned();
+    if text.starts_with('<') && text.ends_with('>') && text.len() >= 2 {
+        let inner = checked_range(range.start_byte + 1, range.end_byte - 1, source.len())?;
+        return Ok((source[inner.start_byte..inner.end_byte].to_owned(), inner));
+    }
+    Ok((text, range))
 }
 
 fn checked_range(
@@ -605,6 +880,55 @@ fn validate_markdown_link_destination(destination: &str) -> Result<(), SemanticC
     }
 
     Ok(())
+}
+
+fn validate_markdown_image_destination(destination: &str) -> Result<(), SemanticContentError> {
+    if destination.is_empty()
+        || destination.chars().any(|character| {
+            character.is_control() || character.is_whitespace() || character == '\\'
+        })
+    {
+        return Err(error(
+            "Markdown image destination is empty or contains unsafe whitespace",
+        ));
+    }
+    let first_delimiter = destination.find(['/', '?', '#']);
+    if let Some(colon) = destination.find(':')
+        && first_delimiter.is_none_or(|delimiter| colon < delimiter)
+        && !matches!(
+            destination[..colon].to_ascii_lowercase().as_str(),
+            "http" | "https"
+        )
+    {
+        return Err(error(
+            "Markdown image destination uses a disallowed URL scheme",
+        ));
+    }
+    Ok(())
+}
+
+fn semantic_inline_text(content: &[SemanticInline]) -> String {
+    let mut output = String::new();
+    for inline in content {
+        match &inline.content {
+            SemanticInlineKind::Text { text } | SemanticInlineKind::Code { text } => {
+                output.push_str(text);
+            }
+            SemanticInlineKind::Link { content, .. }
+            | SemanticInlineKind::Emphasis { content }
+            | SemanticInlineKind::Strong { content }
+            | SemanticInlineKind::Strikethrough { content } => {
+                output.push_str(&semantic_inline_text(content));
+            }
+            SemanticInlineKind::Image { alt, .. } => output.push_str(alt),
+            SemanticInlineKind::LineBreak { break_kind } => output.push_str(match break_kind {
+                SemanticLineBreakKind::Soft => " ",
+                SemanticLineBreakKind::Hard => "\n",
+            }),
+            SemanticInlineKind::Extension { .. } => {}
+        }
+    }
+    output
 }
 
 fn unsupported(kind: &str, context: &str) -> SemanticContentError {

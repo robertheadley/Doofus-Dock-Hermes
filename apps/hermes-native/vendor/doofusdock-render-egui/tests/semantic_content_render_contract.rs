@@ -1,6 +1,8 @@
 use doofusdock_core::{
-    SemanticBlock, SemanticContentDocument, SemanticInline, SemanticInlineKind, SemanticListItem,
-    SemanticSourceRange, SemanticTableCell, SemanticTableCellAlignment, SemanticTableRow,
+    SemanticBlock, SemanticContentDocument, SemanticInline, SemanticInlineKind,
+    SemanticLineBreakKind, SemanticListItem, SemanticSourceRange, SemanticStructuredListItem,
+    SemanticTableCell, SemanticTableCellAlignment, SemanticTableRow, SemanticTaskListItem,
+    SemanticTaskState,
 };
 use doofusdock_render_egui::semantic_content_renderer::{
     MAX_RENDERED_SEMANTIC_NODES, MAX_RENDERED_SEMANTIC_SOURCE_BYTES, render_semantic_content,
@@ -137,6 +139,311 @@ fn semantic_content_renders_accessible_headings_and_inert_unsafe_values() {
 }
 
 #[test]
+fn semantic_task_list_markers_render_as_static_selectable_labels() {
+    let source_len = 10;
+    let document = SemanticContentDocument::new(
+        "task-list-render",
+        source_len,
+        vec![SemanticBlock::TaskList {
+            id: "tasks".into(),
+            range: range(0, source_len),
+            ordered: false,
+            items: vec![
+                SemanticTaskListItem {
+                    id: "active".into(),
+                    range: range(0, 4),
+                    content: vec![text("active-text", "todo", 0, 4)],
+                    task_state: Some(SemanticTaskState::Active),
+                },
+                SemanticTaskListItem {
+                    id: "completed".into(),
+                    range: range(5, 10),
+                    content: vec![text("completed-text", "done!", 5, 10)],
+                    task_state: Some(SemanticTaskState::Completed),
+                },
+            ],
+        }],
+    );
+    document.validate().unwrap();
+
+    let context = egui::Context::default();
+    context.enable_accesskit();
+    let mut output = context.run_ui(
+        egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(400.0, 160.0),
+            )),
+            focused: true,
+            ..Default::default()
+        },
+        |ui| {
+            render_semantic_content(ui, &document).unwrap();
+        },
+    );
+    let update = output.platform_output.accesskit_update.take().unwrap();
+    output.textures_delta.clear();
+    let nodes = update
+        .nodes
+        .iter()
+        .map(|(_, node)| node)
+        .collect::<Vec<_>>();
+    let labels = nodes
+        .iter()
+        .flat_map(|node| [node.label(), node.value()])
+        .flatten()
+        .collect::<Vec<_>>()
+        .join(" ");
+    assert!(labels.contains("[ ] "));
+    assert!(labels.contains("[x] "));
+    assert!(labels.contains("todo"));
+    assert!(labels.contains("done!"));
+    assert!(!nodes.iter().any(|node| {
+        matches!(
+            node.role(),
+            accesskit::Role::CheckBox | accesskit::Role::Button
+        )
+    }));
+}
+
+#[test]
+fn structured_lists_render_start_nested_blocks_and_static_task_markers() {
+    let document = SemanticContentDocument::new(
+        "structured-list-render",
+        80,
+        vec![SemanticBlock::StructuredList {
+            id: "root-list".into(),
+            range: range(0, 80),
+            ordered: true,
+            start: Some(7),
+            tight: false,
+            items: vec![
+                SemanticStructuredListItem {
+                    id: "outer-item".into(),
+                    range: range(0, 48),
+                    task_state: None,
+                    blocks: vec![
+                        SemanticBlock::Paragraph {
+                            id: "outer-first-paragraph".into(),
+                            range: range(0, 12),
+                            content: vec![text("outer-first-text", "outer first", 0, 11)],
+                        },
+                        SemanticBlock::StructuredList {
+                            id: "nested-list".into(),
+                            range: range(14, 34),
+                            ordered: true,
+                            start: Some(2),
+                            tight: true,
+                            items: vec![
+                                SemanticStructuredListItem {
+                                    id: "nested-item-one".into(),
+                                    range: range(14, 24),
+                                    task_state: None,
+                                    blocks: vec![SemanticBlock::Paragraph {
+                                        id: "nested-paragraph-one".into(),
+                                        range: range(14, 24),
+                                        content: vec![text(
+                                            "nested-text-one",
+                                            "nested one",
+                                            14,
+                                            24,
+                                        )],
+                                    }],
+                                },
+                                SemanticStructuredListItem {
+                                    id: "nested-item-two".into(),
+                                    range: range(25, 34),
+                                    task_state: Some(SemanticTaskState::Completed),
+                                    blocks: vec![SemanticBlock::Paragraph {
+                                        id: "nested-paragraph-two".into(),
+                                        range: range(25, 34),
+                                        content: vec![text("nested-text-two", "done text", 25, 34)],
+                                    }],
+                                },
+                            ],
+                        },
+                        SemanticBlock::Paragraph {
+                            id: "outer-second-paragraph".into(),
+                            range: range(35, 48),
+                            content: vec![text("outer-second-text", "second para", 35, 46)],
+                        },
+                    ],
+                },
+                SemanticStructuredListItem {
+                    id: "outer-task-item".into(),
+                    range: range(50, 80),
+                    task_state: Some(SemanticTaskState::Active),
+                    blocks: vec![SemanticBlock::Paragraph {
+                        id: "outer-task-paragraph".into(),
+                        range: range(55, 68),
+                        content: vec![text("outer-task-text", "task child", 55, 65)],
+                    }],
+                },
+            ],
+        }],
+    );
+    document.validate().unwrap();
+
+    let context = egui::Context::default();
+    context.enable_accesskit();
+    let mut output = context.run_ui(
+        egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(600.0, 500.0),
+            )),
+            focused: true,
+            ..Default::default()
+        },
+        |ui| {
+            render_semantic_content(ui, &document).unwrap();
+        },
+    );
+    let update = output.platform_output.accesskit_update.take().unwrap();
+    output.textures_delta.clear();
+    let nodes = update
+        .nodes
+        .iter()
+        .map(|(_, node)| node)
+        .collect::<Vec<_>>();
+    let labels = nodes
+        .iter()
+        .flat_map(|node| [node.label(), node.value()])
+        .flatten()
+        .collect::<Vec<_>>();
+    for expected in [
+        "7. ",
+        "2. ",
+        "[x] ",
+        "[ ] ",
+        "outer first",
+        "nested one",
+        "done text",
+        "second para",
+        "task child",
+    ] {
+        assert!(
+            labels.contains(&expected),
+            "missing accessible label {expected:?}: {labels:?}"
+        );
+    }
+    assert!(!nodes.iter().any(|node| {
+        matches!(
+            node.role(),
+            accesskit::Role::Button | accesskit::Role::CheckBox
+        )
+    }));
+
+    let label_bounds = |label: &str| {
+        nodes
+            .iter()
+            .find(|node| node.label() == Some(label) || node.value() == Some(label))
+            .and_then(|node| node.bounds())
+            .unwrap_or_else(|| panic!("missing accessible bounds for {label:?}"))
+    };
+    let outer_marker = label_bounds("7. ");
+    let nested_marker = label_bounds("2. ");
+    assert!(
+        nested_marker.x0 > outer_marker.x0,
+        "nested list marker should be indented relative to its parent: outer={outer_marker:?}, nested={nested_marker:?}"
+    );
+}
+
+#[test]
+fn tight_structured_lists_remove_inter_item_vertical_gap() {
+    let make_items = |prefix: &str, start_byte: usize| {
+        (0..2)
+            .map(|index| {
+                let begin = start_byte + index * 8;
+                SemanticStructuredListItem {
+                    id: format!("{prefix}-item-{index}"),
+                    range: range(begin, begin + 8),
+                    task_state: None,
+                    blocks: vec![SemanticBlock::Paragraph {
+                        id: format!("{prefix}-paragraph-{index}"),
+                        range: range(begin, begin + 8),
+                        content: vec![text(
+                            &format!("{prefix}-text-{index}"),
+                            "one row!",
+                            begin,
+                            begin + 8,
+                        )],
+                    }],
+                }
+            })
+            .collect::<Vec<_>>()
+    };
+    let document = SemanticContentDocument::new(
+        "list-spacing-render",
+        48,
+        vec![
+            SemanticBlock::StructuredList {
+                id: "tight-list".into(),
+                range: range(0, 16),
+                ordered: true,
+                start: Some(2),
+                tight: true,
+                items: make_items("tight", 0),
+            },
+            SemanticBlock::StructuredList {
+                id: "loose-list".into(),
+                range: range(24, 40),
+                ordered: true,
+                start: Some(5),
+                tight: false,
+                items: make_items("loose", 24),
+            },
+        ],
+    );
+    document.validate().unwrap();
+
+    let context = egui::Context::default();
+    context.enable_accesskit();
+    let mut output = context.run_ui(
+        egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(500.0, 300.0),
+            )),
+            focused: true,
+            ..Default::default()
+        },
+        |ui| {
+            render_semantic_content(ui, &document).unwrap();
+        },
+    );
+    let update = output.platform_output.accesskit_update.take().unwrap();
+    output.textures_delta.clear();
+    let nodes = update
+        .nodes
+        .iter()
+        .map(|(_, node)| node)
+        .collect::<Vec<_>>();
+    let y0 = |label: &str| {
+        nodes
+            .iter()
+            .find(|node| node.label() == Some(label) || node.value() == Some(label))
+            .and_then(|node| node.bounds())
+            .unwrap_or_else(|| panic!("missing accessible bounds for {label:?}"))
+            .y0
+    };
+    let height = |label: &str| {
+        let bounds = nodes
+            .iter()
+            .find(|node| node.label() == Some(label) || node.value() == Some(label))
+            .and_then(|node| node.bounds())
+            .unwrap_or_else(|| panic!("missing accessible bounds for {label:?}"));
+        bounds.y1 - bounds.y0
+    };
+    let tight_gap = y0("3. ") - (y0("2. ") + height("2. "));
+    let loose_gap = y0("6. ") - (y0("5. ") + height("5. "));
+    assert!(
+        loose_gap > tight_gap + 1.0,
+        "loose spacing should exceed tight spacing: tight={tight_gap}, loose={loose_gap}"
+    );
+}
+
+#[test]
 fn semantic_content_labels_copy_text_through_egui_selection() {
     let expected = "copyable paragraph";
     let document = SemanticContentDocument::new(
@@ -145,7 +452,13 @@ fn semantic_content_labels_copy_text_through_egui_selection() {
         vec![SemanticBlock::Paragraph {
             id: "paragraph".into(),
             range: range(0, expected.len()),
-            content: vec![text("copyable-text", expected, 0, expected.len())],
+            content: vec![SemanticInline {
+                id: "copyable-strikethrough".into(),
+                range: range(0, expected.len()),
+                content: SemanticInlineKind::Strikethrough {
+                    content: vec![text("copyable-text", expected, 0, expected.len())],
+                },
+            }],
         }],
     );
     let context = egui::Context::default();
@@ -173,6 +486,17 @@ fn semantic_content_labels_copy_text_through_egui_selection() {
             _ => None,
         })
         .expect("copyable paragraph shape");
+    assert!(output.shapes.iter().any(|clipped| {
+        match &clipped.shape {
+            egui::Shape::Text(shape) if shape.galley.text() == expected => shape
+                .galley
+                .job
+                .sections
+                .iter()
+                .any(|section| section.format.strikethrough != egui::Stroke::NONE),
+            _ => false,
+        }
+    }));
     output.textures_delta.clear();
     let start = egui::pos2(shape_pos.x + 0.5, shape_pos.y + shape_size.y * 0.5);
     let end = egui::pos2(
@@ -231,6 +555,84 @@ fn semantic_content_labels_copy_text_through_egui_selection() {
             .contains(&egui::OutputCommand::CopyText(expected.to_owned()))
     );
     output.textures_delta.clear();
+}
+
+#[test]
+fn soft_break_stays_in_flow_and_hard_break_advances_to_next_row() {
+    let document = SemanticContentDocument::new(
+        "line-break-render",
+        3,
+        vec![SemanticBlock::Paragraph {
+            id: "paragraph".into(),
+            range: range(0, 3),
+            content: vec![
+                text("first", "A", 0, 1),
+                SemanticInline {
+                    id: "soft-break".into(),
+                    range: range(1, 1),
+                    content: SemanticInlineKind::LineBreak {
+                        break_kind: SemanticLineBreakKind::Soft,
+                    },
+                },
+                text("second", "B", 1, 2),
+                SemanticInline {
+                    id: "hard-break".into(),
+                    range: range(2, 2),
+                    content: SemanticInlineKind::LineBreak {
+                        break_kind: SemanticLineBreakKind::Hard,
+                    },
+                },
+                text("third", "C", 2, 3),
+            ],
+        }],
+    );
+    let context = egui::Context::default();
+    let mut output = context.run_ui(
+        egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(300.0, 160.0),
+            )),
+            ..Default::default()
+        },
+        |ui| {
+            render_semantic_content(ui, &document).unwrap();
+        },
+    );
+    let positions = output
+        .shapes
+        .iter()
+        .filter_map(|clipped| match &clipped.shape {
+            egui::Shape::Text(shape) if ["A", "B", "C", " "].contains(&shape.galley.text()) => {
+                Some((shape.galley.text().to_owned(), shape.pos))
+            }
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    output.textures_delta.clear();
+    let position = |value: &str| {
+        positions
+            .iter()
+            .find(|(text, _)| text == value)
+            .map(|(_, position)| *position)
+            .unwrap_or_else(|| panic!("missing rendered text {value:?}: {positions:?}"))
+    };
+    let a = position("A");
+    let space = position(" ");
+    let b = position("B");
+    let c = position("C");
+    assert!(
+        space.x >= a.x,
+        "soft break space should follow A: {positions:?}"
+    );
+    assert!(
+        b.x > space.x,
+        "B should follow the in-flow soft space: {positions:?}"
+    );
+    assert!(
+        c.y > b.y,
+        "hard break should advance to the next row: {positions:?}"
+    );
 }
 
 #[test]
@@ -426,6 +828,62 @@ fn semantic_table_renders_accessible_rows_cells_and_header_values() {
 }
 
 #[test]
+fn semantic_table_cells_preserve_strikethrough_text_format() {
+    let document = SemanticContentDocument::new(
+        "table-strikethrough",
+        11,
+        vec![SemanticBlock::Table {
+            id: "table".into(),
+            range: range(0, 11),
+            header: SemanticTableRow {
+                id: "header".into(),
+                range: range(0, 6),
+                cells: vec![SemanticTableCell {
+                    id: "header-cell".into(),
+                    range: range(0, 6),
+                    alignment: SemanticTableCellAlignment::Left,
+                    content: vec![text("header-text", "Header", 0, 6)],
+                }],
+            },
+            rows: vec![SemanticTableRow {
+                id: "row".into(),
+                range: range(7, 11),
+                cells: vec![SemanticTableCell {
+                    id: "cell".into(),
+                    range: range(7, 11),
+                    alignment: SemanticTableCellAlignment::Left,
+                    content: vec![SemanticInline {
+                        id: "strike".into(),
+                        range: range(7, 11),
+                        content: SemanticInlineKind::Strikethrough {
+                            content: vec![text("struck-text", "done", 7, 11)],
+                        },
+                    }],
+                }],
+            }],
+        }],
+    );
+    document.validate().unwrap();
+
+    let context = egui::Context::default();
+    let mut output = context.run_ui(egui::RawInput::default(), |ui| {
+        render_semantic_content(ui, &document).unwrap();
+    });
+    assert!(output.shapes.iter().any(|clipped| {
+        match &clipped.shape {
+            egui::Shape::Text(shape) if shape.galley.text() == "done" => shape
+                .galley
+                .job
+                .sections
+                .iter()
+                .any(|section| section.format.strikethrough != egui::Stroke::NONE),
+            _ => false,
+        }
+    }));
+    output.textures_delta.clear();
+}
+
+#[test]
 fn renderer_applies_emphasis_and_strong_styles() {
     let document = SemanticContentDocument::new(
         "formatting-render",
@@ -598,4 +1056,243 @@ fn renderer_applies_the_per_frame_node_limit_to_tables() {
             .0
             .contains("renderer node limit")
     );
+}
+
+#[test]
+fn renderer_renders_blockquotes_and_thematic_breaks_with_accessibility_selection_and_bounds() {
+    let document = SemanticContentDocument::new(
+        "blockquote-break-render",
+        30,
+        vec![
+            SemanticBlock::BlockQuote {
+                id: "quote-outer".into(),
+                range: range(0, 24),
+                blocks: vec![SemanticBlock::Paragraph {
+                    id: "quote-p".into(),
+                    range: range(2, 24),
+                    content: vec![text("quote-text", "Quoted copy target", 2, 20)],
+                }],
+            },
+            SemanticBlock::ThematicBreak {
+                id: "divider".into(),
+                range: range(26, 29),
+            },
+        ],
+    );
+    document.validate().unwrap();
+
+    let context = egui::Context::default();
+    context.enable_accesskit();
+    context.global_style_mut(|style| style.interaction.selectable_labels = false);
+    let screen_rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 200.0));
+    let mut report = None;
+    let mut output = context.run_ui(
+        egui::RawInput {
+            screen_rect: Some(screen_rect),
+            focused: true,
+            ..Default::default()
+        },
+        |ui| report = Some(render_semantic_content(ui, &document).unwrap()),
+    );
+    let update = output
+        .platform_output
+        .accesskit_update
+        .take()
+        .expect("blockquote and thematic break should publish an AccessKit update");
+    output.textures_delta.clear();
+    let nodes = update
+        .nodes
+        .iter()
+        .map(|(_, node)| node)
+        .collect::<Vec<_>>();
+    assert!(
+        nodes
+            .iter()
+            .any(|node| node.role() == accesskit::Role::Blockquote)
+    );
+    // AccessKit 0.25.2 has no non-interactive Separator role; static thematic
+    // breaks must not claim adjustable Splitter semantics.
+    assert!(
+        !nodes
+            .iter()
+            .any(|node| node.role() == accesskit::Role::Splitter)
+    );
+    assert!(
+        nodes
+            .iter()
+            .any(|node| node.role() == accesskit::Role::GenericContainer)
+    );
+    assert_eq!(report.unwrap().blocks_rendered, 2);
+
+    let quoted_shape = output
+        .shapes
+        .iter()
+        .find_map(|clipped| match &clipped.shape {
+            egui::Shape::Text(shape) if shape.galley.text() == "Quoted copy target" => {
+                Some((shape.pos, shape.galley.size()))
+            }
+            _ => None,
+        })
+        .expect("quoted paragraph text shape");
+    assert!(
+        quoted_shape.0.x >= 10.0,
+        "blockquote content should be indented: pos={:?}",
+        quoted_shape.0
+    );
+
+    let start = egui::pos2(
+        quoted_shape.0.x + 0.5,
+        quoted_shape.0.y + quoted_shape.1.y * 0.5,
+    );
+    let end = egui::pos2(
+        quoted_shape.0.x + quoted_shape.1.x - 0.5,
+        quoted_shape.0.y + quoted_shape.1.y * 0.5,
+    );
+    let render_quote = |time, events| {
+        context.run_ui(
+            egui::RawInput {
+                screen_rect: Some(screen_rect),
+                time: Some(time),
+                focused: true,
+                events,
+                ..Default::default()
+            },
+            |ui| {
+                render_semantic_content(ui, &document).unwrap();
+            },
+        )
+    };
+    let mut output = render_quote(
+        0.1,
+        vec![
+            egui::Event::PointerMoved(start),
+            egui::Event::PointerButton {
+                pos: start,
+                button: egui::PointerButton::Primary,
+                pressed: true,
+                modifiers: egui::Modifiers::default(),
+            },
+        ],
+    );
+    output.textures_delta.clear();
+    let mut output = render_quote(0.2, vec![egui::Event::PointerMoved(end)]);
+    output.textures_delta.clear();
+    let mut output = render_quote(
+        0.3,
+        vec![egui::Event::PointerButton {
+            pos: end,
+            button: egui::PointerButton::Primary,
+            pressed: false,
+            modifiers: egui::Modifiers::default(),
+        }],
+    );
+    output.textures_delta.clear();
+    let mut output = render_quote(0.4, vec![egui::Event::Copy]);
+    assert!(
+        output
+            .platform_output
+            .commands
+            .contains(&egui::OutputCommand::CopyText("Quoted copy target".into())),
+        "blockquote copy commands: {:?}",
+        output.platform_output.commands
+    );
+    output.textures_delta.clear();
+
+    let children = (0..MAX_RENDERED_SEMANTIC_NODES)
+        .map(|index| SemanticBlock::ThematicBreak {
+            id: format!("hr-{index}"),
+            range: range(0, 0),
+        })
+        .collect();
+    let oversized_quote = SemanticContentDocument::new(
+        "oversized-blockquote",
+        0,
+        vec![SemanticBlock::BlockQuote {
+            id: "quote-limit".into(),
+            range: range(0, 0),
+            blocks: children,
+        }],
+    );
+    let mut bounded_result = None;
+    let mut output = context.run_ui(egui::RawInput::default(), |ui| {
+        bounded_result = Some(render_semantic_content(ui, &oversized_quote));
+    });
+    output.textures_delta.clear();
+    assert!(
+        bounded_result
+            .unwrap()
+            .unwrap_err()
+            .0
+            .contains("renderer node limit")
+    );
+}
+
+#[test]
+fn image_alt_fallback_is_selectable_and_exposed_as_an_inert_image_role() {
+    let document = SemanticContentDocument::new(
+        "image-render",
+        16,
+        vec![SemanticBlock::Paragraph {
+            id: "paragraph".into(),
+            range: range(0, 16),
+            content: vec![
+                SemanticInline {
+                    id: "image".into(),
+                    range: range(0, 8),
+                    content: SemanticInlineKind::Image {
+                        destination: "https://img.example/photo.png".into(),
+                        title: Some("Photo".into()),
+                        alt: "mountain view".into(),
+                    },
+                },
+                SemanticInline {
+                    id: "decorative".into(),
+                    range: range(9, 9),
+                    content: SemanticInlineKind::Image {
+                        destination: "assets/divider.svg".into(),
+                        title: None,
+                        alt: String::new(),
+                    },
+                },
+            ],
+        }],
+    );
+    document.validate().unwrap();
+
+    let context = egui::Context::default();
+    context.enable_accesskit();
+    let mut report = None;
+    let mut output = context.run_ui(
+        egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(400.0, 120.0),
+            )),
+            focused: true,
+            ..Default::default()
+        },
+        |ui| report = Some(render_semantic_content(ui, &document).unwrap()),
+    );
+    let update = output
+        .platform_output
+        .accesskit_update
+        .take()
+        .expect("image fallback should publish an AccessKit update");
+    output.textures_delta.clear();
+    let nodes = update
+        .nodes
+        .iter()
+        .map(|(_, node)| node)
+        .collect::<Vec<_>>();
+    assert!(nodes.iter().any(|node| {
+        node.role() == accesskit::Role::Image && node.label() == Some("mountain view")
+    }));
+    let labels = nodes
+        .iter()
+        .filter_map(|node| node.label())
+        .collect::<Vec<_>>()
+        .join(" ");
+    assert!(labels.contains("mountain view"));
+    assert!(!labels.contains("img.example"));
+    assert_eq!(report.unwrap().blocks_rendered, 1);
 }
