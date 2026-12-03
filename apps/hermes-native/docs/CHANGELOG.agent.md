@@ -4717,3 +4717,29 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - performance: Existing benchmark remains valid for unchanged Markdown code at 3fce866 only; it is not a Hermes session benchmark.
 - risks: Hosted adoption gates remain pending; DoofusDock main can advance again before promotion.
 - follow_up: Publish Hermes changes to main and let the hosted workflow audit the then-current DoofusDock main.
+## 2026-12-03T05:33:09Z — Repair DoofusDock manifest refresh and test Markdown feature
+
+- id: hermes-par0057-dock-sync-merge-repair-20261203
+- timestamp: 2026-12-03T05:33:09Z
+- what: Fixed DoofusDock vendor refresh when upstream adds Cargo manifest features/dependencies to tables Hermes resolves locally; added explicit hosted tests for the Markdown-enabled core and renderer.
+- why: Hosted integration run 47037558164 passed the source and URNE audits but stopped at an unsafe line-based merge conflict in doofusdock-core/Cargo.toml.
+- components: DoofusDock sync tooling, vendor promotion workflow, Markdown integration docs.
+- type: Integration tooling repair and feature gate.
+- validation: 12 Python sync tests pass. An isolated Hermes clone prepared exact candidate c2d187f, passed workspace cargo check, passed DoofusDock core tests with markdown-rushdown, and passed renderer library tests with markdown-rushdown (154 tests).
+- performance: No Hermes app speed change in this slice; it unblocks safe dependency promotion and tests the new optional Markdown implementation.
+- risks: Hosted promotion has not yet been retried; additional upstream or lockfile issues may surface at later gates.
+- follow_up: Publish sync/workflow fix to main, monitor the next hosted run through terminality, then implement transcript caching only after the candidate pin passes.
+
+
+## 2026-12-03 — DoofusDock semantic Markdown candidate validated locally
+
+- **id:** `hermes-par0057-doofusdock-f654606-candidate-20261203`
+- **timestamp:** `2026-12-03T06:22:52Z`
+- **what:** Audited DoofusDock `f654606` against the consumed Hermes pin, repaired per-key Cargo TOML merge behavior for vendor refresh, and prepared the candidate directly from Hermes main in a clean isolated checkout.
+- **why:** The newly added semantic Markdown model/renderer could remove repeated Markdown parse and layout work in the Hermes transcript after the framework pin is safely promoted.
+- **components:** `tools/doofusdock_sync.py`, sync tests, DoofusDock integration workflow and source review, integration backlog and documentation.
+- **type:** Framework source audit, integration repair, and candidate validation.
+- **validation:** Exact audit: 37 changed paths, 80 added public declarations, zero removals, zero vendor mismatches, no URNE/Debug Bridge paths. Direct `cc98db0` to `f654606` isolated preparation passed; workspace/vendor checks passed; core (default and Markdown feature), renderer (default and Markdown feature), presentation, and UCM suites passed. Hosted main-push gates remain pending.
+- **performance:** No Hermes transcript latency or user-visible speedup measured. Existing cache benchmark is a synthetic DoofusDock framework comparison; stream snapshot reparses accumulated input.
+- **risks:** Candidate is not promoted; renderer is not consumed by Hermes transcript rows; full hosted Clippy/Hermes tests and visible Windows timings remain open.
+- **follow_up:** Publish the exact audit and merge repair to Hermes main, monitor hosted candidate validation/promotion, then implement and measure a compatible cached transcript renderer.

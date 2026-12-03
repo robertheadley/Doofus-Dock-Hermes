@@ -152,6 +152,59 @@ class DoofusDockSyncAuditTests(unittest.TestCase):
         self.assertIn("pub fn hermes_extension() {}", updated)
         self.assertIn(f'source_revision = "{target}"', (self.hermes / "apps/hermes-native/vendor/doofusdock-core/Cargo.toml").read_text(encoding="utf-8"))
 
+    def test_vendor_manifest_merge_keeps_resolved_dependencies_and_adds_upstream_feature(self) -> None:
+        base = b'''[package]
+name = "doofusdock-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+serde.workspace = true
+'''
+        current = b'''[package]
+name = "doofusdock-core"
+version = "0.2.0"
+edition = "2024"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[package.metadata.doofusdock-vendor]
+source_revision = "1111111111111111111111111111111111111111"
+
+[workspace]
+'''
+        target = b'''[package]
+name = "doofusdock-core"
+version.workspace = true
+edition.workspace = true
+
+[features]
+default = []
+markdown-rushdown = ["dep:rushdown"]
+
+[dependencies]
+serde.workspace = true
+rushdown = { version = "=0.19.0", optional = true }
+'''
+
+        merged = sync.merge_vendor_manifest(current, base, target, "doofusdock-core/Cargo.toml").decode("utf-8")
+
+        self.assertIn('version = "0.2.0"', merged)
+        self.assertIn('serde = { version = "1", features = ["derive"] }', merged)
+        self.assertIn('markdown-rushdown = ["dep:rushdown"]', merged)
+        self.assertIn('rushdown = { version = "=0.19.0", optional = true }', merged)
+        self.assertIn('source_revision = "1111111111111111111111111111111111111111"', merged)
+        self.assertIn("[workspace]", merged)
+
+    def test_vendor_manifest_merge_rejects_same_key_divergence(self) -> None:
+        base = b"[package]\nname = \"doofusdock-core\"\nversion = \"0.2.0\"\n"
+        current = b"[package]\nname = \"doofusdock-core\"\nversion = \"0.2.1\"\n"
+        target = b"[package]\nname = \"doofusdock-core\"\nversion = \"0.2.2\"\n"
+
+        with self.assertRaisesRegex(ValueError, "Cargo manifest conflict for package.version"):
+            sync.merge_vendor_manifest(current, base, target, "doofusdock-core/Cargo.toml")
+
     def test_prepare_update_cli_succeeds_before_following_lock_refresh_phase(self) -> None:
         source = self.upstream / "crates/doofusdock-core/src/new.rs"
         source.write_text("pub fn new_api() {}\n", encoding="utf-8")

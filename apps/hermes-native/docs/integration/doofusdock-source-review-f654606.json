@@ -1,0 +1,929 @@
+{
+  "capabilities": [
+    {
+      "framework_state": "integrated_and_contract_tested",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-core/src/a2ui/protocol.rs",
+        "apps/hermes-native/vendor/doofusdock-core/tests/a2ui_contract.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "partial",
+      "id": "a2ui-v1-protocol",
+      "name": "A2UI v1 protocol parsing and validated surface state",
+      "notes": "Assistant a2ui/a2ui-jsonl streams are bounded and parsed by the pinned adapter. Complete newline-terminated events render incrementally before the fence closes; an unterminated JSON fragment is never applied. Adapters are cached by profile/session and transcript message index, then rebuilt from persisted transcript content. Direct persisted interactive surface snapshots remain open.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-core/src/a2ui/protocol.rs",
+        "crates/doofusdock-core/src/a2ui/surface.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated_and_contract_tested",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofus-ucm/src/a2ui_catalog.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "deferred",
+      "id": "ucm-a2ui-catalog",
+      "name": "UCM-derived generative UI component catalog",
+      "notes": "The catalog is present in the pinned crate; no Hermes conversation catalog or permission UX consumes it yet.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofus-ucm/src/a2ui_catalog.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated_and_contract_tested",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-render-egui/src/a2ui_renderer.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "partial",
+      "id": "themed-interactive-surfaces",
+      "name": "Native themed A2UI rendering",
+      "notes": "Validated transcript surfaces render inline through the pinned egui renderer. Controls are disabled and no compiled Hermes theme resources are passed to the renderer yet.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-render-egui/src/a2ui_renderer.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated_and_contract_tested",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-core/src/a2ui/pointer.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "partial",
+      "id": "reactive-data-binding",
+      "name": "Reactive A2UI data binding and local calculations",
+      "notes": "The adapter applies message data-model updates and the renderer resolves bound values for display. User interaction events are not yet applied or persisted by Hermes.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-core/src/a2ui/pointer.rs",
+        "crates/doofusdock-core/src/a2ui/surface.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated_and_contract_tested",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-core/src/a2ui/surface.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "deferred",
+      "id": "permission-checked-function-dispatch",
+      "name": "Permission-checked A2UI function dispatch",
+      "notes": "Renderer events must remain data-only until Hermes binds them to its existing authorization and capability execution path.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-core/src/a2ui/surface.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-core/src/application_ir.rs",
+        "apps/hermes-native/vendor/doofusdock-core/src/app_runtime.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "deferred",
+      "id": "application-ir-runtime",
+      "name": "Application IR and compiled application runtime",
+      "notes": "Framework code is vendored; Hermes does not yet promote conversation surfaces to reusable application packages.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-core/src/application_ir.rs",
+        "crates/doofusdock-core/src/app_runtime.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated_and_upstream_contract_tested",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-core/src/app_package.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "deferred",
+      "id": "a2ui-surface-promotion",
+      "name": "Promotion of validated A2UI surfaces to application packages",
+      "notes": "Promotion remains gated on conversation ownership, validation, explicit user intent, and package tests.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-core/src/a2ui/surface.rs",
+        "crates/doofusdock-core/src/app_package.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated_and_contract_tested",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-core/src/theme_compile.rs",
+        "apps/hermes-native/vendor/doofusdock-render-egui/src/compiled_theme.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "partial",
+      "id": "theme-compiler",
+      "name": "Theme compiler and compiled renderer resources",
+      "notes": "Theme packages compile in the vendored framework; per-surface conversation theme inheritance is not connected.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-core/src/theme_compile.rs",
+        "crates/doofusdock-render-egui/src/compiled_theme.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-core/src/theme.rs",
+        "apps/hermes-native/vendor/doofusdock-render-egui/src/themed_widgets.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "partial",
+      "id": "theme-switching",
+      "name": "Theme switching and accessibility-aware styling",
+      "notes": "Hermes-level theme selection exists; accessibility and dynamic theme updates for generated surfaces still need runtime acceptance.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-core/src/theme.rs",
+        "crates/doofusdock-render-egui/src/themed_widgets.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-core/src/debug_bridge.rs",
+        "apps/hermes-native/vendor/doofusdock-core/src/urne.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "deferred",
+      "id": "debug-bridge-urne",
+      "name": "DoofusDock Debug Bridge and URNE introspection",
+      "notes": "Framework inspection APIs are present; generated conversation surface state is not yet exposed through Hermes diagnostics.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-core/src/debug_bridge.rs",
+        "crates/doofusdock-core/src/urne.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-presentation/src/animation.rs",
+        "apps/hermes-native/vendor/doofusdock-render-egui/src/transition.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "partial",
+      "id": "animation-presentation",
+      "name": "Presentation animation and reduced-motion behavior",
+      "notes": "The pinned presentation and renderer sources are available; generated UI animation has no Hermes-level acceptance evidence.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-presentation/src/animation.rs",
+        "crates/doofusdock-render-egui/src/transition.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated_and_contract_tested",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-core/src/persistence.rs",
+        "apps/hermes-native/vendor/doofusdock-core/src/migration.rs",
+        "apps/hermes-native/vendor/doofusdock-core/src/upgrade.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "partial",
+      "id": "persistence-migration-rollback",
+      "name": "Dock persistence, migration, and rollback support",
+      "notes": "Existing Hermes layouts are preserved; migrations for persistent conversational surfaces are not implemented.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-core/src/persistence.rs",
+        "crates/doofusdock-core/src/migration.rs",
+        "crates/doofusdock-core/src/upgrade.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated_and_contract_tested",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-core/src/a2ui/stream.rs",
+        "apps/hermes-native/src/app.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "partial",
+      "id": "a2ui-incremental-stream-parser",
+      "name": "Bounded incremental A2UI stream parser",
+      "notes": "Hermes now uses the pinned DoofusDock incremental parser directly for complete JSONL records, finalizes at fence close, preserves its 256 KiB transcript limit and read-only adapter boundary, and resets on transcript rewrites. Focused tests pass 11/11; live Gateway, packaged and interactive surface acceptance remain open.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-core/src/a2ui/stream.rs"
+      ]
+    },
+    {
+      "framework_state": "integrated_and_contract_tested",
+      "hermes_evidence": [
+        "apps/hermes-native/vendor/doofusdock-core/src/ucm_discovery.rs",
+        "apps/hermes-native/vendor/doofusdock-render-egui/src/compiled_theme/resources.rs"
+      ],
+      "hermes_evidence_exists": true,
+      "hermes_runtime_state": "deferred",
+      "id": "animated-material-slot-reuse",
+      "name": "In-place animated material texture slot reuse",
+      "notes": "Introduced in DoofusDock 7db5179 as render.theme.animated_slot_reuse. The capability is present in vendored UCM discovery and renderer source and passed framework package/workspace checks; Hermes has not connected animated material slot updates to its theme or conversation surfaces.",
+      "upstream_available": true,
+      "upstream_sources": [
+        "crates/doofusdock-core/src/ucm_discovery.rs",
+        "crates/doofusdock-render-egui/src/compiled_theme/resources.rs"
+      ]
+    }
+  ],
+  "consumed_revision": "cc98db0d48ecfcc0c6bf86ba0ed9cf502254d197",
+  "lockfiles": {
+    "Cargo.lock": {
+      "has_git_source": true,
+      "matches_pin": true,
+      "source_revisions": [
+        "cc98db0d48ecfcc0c6bf86ba0ed9cf502254d197"
+      ]
+    },
+    "apps/hermes-native-rev1/Cargo.lock": {
+      "has_git_source": true,
+      "matches_pin": true,
+      "source_revisions": [
+        "cc98db0d48ecfcc0c6bf86ba0ed9cf502254d197"
+      ]
+    },
+    "apps/hermes-native/vendor/doofus-ucm/Cargo.lock": {
+      "has_git_source": false,
+      "matches_pin": true,
+      "source_revisions": []
+    },
+    "apps/hermes-native/vendor/doofusdock-core/Cargo.lock": {
+      "has_git_source": false,
+      "matches_pin": true,
+      "source_revisions": []
+    },
+    "apps/hermes-native/vendor/doofusdock-presentation/Cargo.lock": {
+      "has_git_source": false,
+      "matches_pin": true,
+      "source_revisions": []
+    },
+    "apps/hermes-native/vendor/doofusdock-render-egui/Cargo.lock": {
+      "has_git_source": false,
+      "matches_pin": true,
+      "source_revisions": []
+    }
+  },
+  "manifest_pins": {
+    "Cargo.toml": "cc98db0d48ecfcc0c6bf86ba0ed9cf502254d197",
+    "apps/hermes-native-rev1/Cargo.toml": "cc98db0d48ecfcc0c6bf86ba0ed9cf502254d197",
+    "apps/hermes-native/Cargo.toml": "cc98db0d48ecfcc0c6bf86ba0ed9cf502254d197"
+  },
+  "schema_version": 1,
+  "source_changes": {
+    "changed_paths": [
+      {
+        "path": "Cargo.lock",
+        "status": "M"
+      },
+      {
+        "path": "README.md",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofus-theme-compiler/tests/application_compilation_gates_cde.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofus-ucm/src/semantics.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-core/Cargo.toml",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-core/src/lib.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-core/src/semantic_content.rs",
+        "status": "A"
+      },
+      {
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs",
+        "status": "A"
+      },
+      {
+        "path": "crates/doofusdock-core/src/semantic_markdown_rushdown.rs",
+        "status": "A"
+      },
+      {
+        "path": "crates/doofusdock-core/src/semantic_markdown_stream.rs",
+        "status": "A"
+      },
+      {
+        "path": "crates/doofusdock-core/tests/semantic_content_contract.rs",
+        "status": "A"
+      },
+      {
+        "path": "crates/doofusdock-core/tests/semantic_content_extensions_contract.rs",
+        "status": "A"
+      },
+      {
+        "path": "crates/doofusdock-core/tests/semantic_markdown_rushdown_contract.rs",
+        "status": "A"
+      },
+      {
+        "path": "crates/doofusdock-core/tests/semantic_markdown_stream_contract.rs",
+        "status": "A"
+      },
+      {
+        "path": "crates/doofusdock-render-egui/Cargo.toml",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-render-egui/examples/markdown_view_cache_bench.rs",
+        "status": "A"
+      },
+      {
+        "path": "crates/doofusdock-render-egui/src/a2ui_renderer.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-render-egui/src/lib.rs",
+        "status": "M"
+      },
+      {
+        "path": "crates/doofusdock-render-egui/src/semantic_content_renderer.rs",
+        "status": "A"
+      },
+      {
+        "path": "crates/doofusdock-render-egui/tests/semantic_content_render_contract.rs",
+        "status": "A"
+      },
+      {
+        "path": "docs/API_SDK.md",
+        "status": "M"
+      },
+      {
+        "path": "docs/ARCHITECTURE.md",
+        "status": "M"
+      },
+      {
+        "path": "docs/BACKLOG.md",
+        "status": "M"
+      },
+      {
+        "path": "docs/BENCHMARKS.md",
+        "status": "M"
+      },
+      {
+        "path": "docs/CHANGELOG.agent.md",
+        "status": "M"
+      },
+      {
+        "path": "docs/CURRENT_STATE.md",
+        "status": "M"
+      },
+      {
+        "path": "docs/EXECUTION_LOGS.md",
+        "status": "M"
+      },
+      {
+        "path": "docs/framework-evidence/markdown-engine-qualification-2026-12-03.md",
+        "status": "A"
+      },
+      {
+        "path": "docs/framework-evidence/semantic-content-extension-registry-2026-12-03.md",
+        "status": "A"
+      },
+      {
+        "path": "docs/framework-evidence/semantic-content-inline-formatting-2026-12-03.md",
+        "status": "A"
+      },
+      {
+        "path": "docs/framework-evidence/semantic-content-model-2026-12-03.md",
+        "status": "A"
+      },
+      {
+        "path": "docs/framework-evidence/semantic-content-renderer-2026-12-03.md",
+        "status": "A"
+      },
+      {
+        "path": "docs/framework-evidence/semantic-markdown-a2ui-renderer-2026-12-03.md",
+        "status": "A"
+      },
+      {
+        "path": "docs/framework-evidence/semantic-markdown-rushdown-adapter-2026-12-03.md",
+        "status": "A"
+      },
+      {
+        "path": "docs/framework-evidence/semantic-markdown-stream-snapshot-2026-12-03.md",
+        "status": "A"
+      },
+      {
+        "path": "docs/framework-evidence/semantic-markdown-tables-2026-12-03.md",
+        "status": "A"
+      },
+      {
+        "path": "docs/framework-evidence/semantic-pattern-matching-2026-12-03.md",
+        "status": "A"
+      }
+    ],
+    "public_declarations": [
+      {
+        "change": "added",
+        "declaration": "pub mod semantic_content;",
+        "path": "crates/doofusdock-core/src/lib.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub mod semantic_content_extensions;",
+        "path": "crates/doofusdock-core/src/lib.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub mod semantic_markdown_rushdown;",
+        "path": "crates/doofusdock-core/src/lib.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub mod semantic_markdown_stream;",
+        "path": "crates/doofusdock-core/src/lib.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub use semantic_content::*;",
+        "path": "crates/doofusdock-core/src/lib.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub use semantic_content_extensions::*;",
+        "path": "crates/doofusdock-core/src/lib.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub use semantic_markdown_rushdown::*;",
+        "path": "crates/doofusdock-core/src/lib.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub use semantic_markdown_stream::*;",
+        "path": "crates/doofusdock-core/src/lib.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const SEMANTIC_CONTENT_SCHEMA_VERSION: u32 = 3;",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const LEGACY_SEMANTIC_CONTENT_SCHEMA_VERSION: u32 = 1;",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_INLINE_FORMATTING: u32 = 2;",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_TABLES: u32 = 3;",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_SEMANTIC_SOURCE_BYTES: usize = 1_048_576;",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_SEMANTIC_BLOCKS: usize = 4096;",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_SEMANTIC_NODES: usize = 4_095;",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_SEMANTIC_TEXT_BYTES: usize = 65_536;",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_SEMANTIC_EXTENSION_BYTES: usize = 65_536;",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_SEMANTIC_CONTENT_BYTES: usize = 4_194_304;",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_SEMANTIC_TABLE_COLUMNS: usize = 64;",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_SEMANTIC_TABLE_ROWS: usize = 1024;",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct SemanticSourceRange {",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct SemanticContentDocument {",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum SemanticBlock {",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct SemanticListItem {",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct SemanticTableRow {",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum SemanticTableCellAlignment {",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct SemanticTableCell {",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct SemanticInline {",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum SemanticInlineKind {",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct SemanticContentError(pub String);",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn new(",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn to_json(&self) -> Result<String, SemanticContentError> {",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn from_json(raw: &str) -> Result<Self, SemanticContentError> {",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn validate(&self) -> Result<(), SemanticContentError> {",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn to_urne_projection(&self) -> Result<UrneProjection, SemanticContentError> {",
+        "path": "crates/doofusdock-core/src/semantic_content.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_SEMANTIC_EXTENSION_DECLARATIONS: usize = 256;",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_SEMANTIC_EXTENSION_DECLARATION_BYTES: usize = 65_536;",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_SEMANTIC_EXTENSION_SCHEMA_DEPTH: usize = 16;",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_SEMANTIC_EXTENSION_SCHEMA_NODES: usize = 256;",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_SEMANTIC_EXTENSION_SCHEMA_PROPERTIES: usize = 64;",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_SEMANTIC_EXTENSION_SCHEMA_ARRAY_ITEMS: usize = 4_096;",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum SemanticExtensionLocation {",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum SemanticExtensionPayloadKind {",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum SemanticExtensionFallbackPolicy {",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct SemanticExtensionDeclaration {",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum SemanticExtensionPayloadSchema {",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct SemanticExtensionDefinition {",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn new(declaration: SemanticExtensionDeclaration) -> Self {",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn id(&self) -> String {",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum UnknownSemanticExtensionPolicy {",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct SemanticExtensionRegistry {",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn new(unknown_policy: UnknownSemanticExtensionPolicy) -> Self {",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn register(",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn register_definition(",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn freeze(&mut self) {",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn is_frozen(&self) -> bool {",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn get(&self, namespace: &str, name: &str) -> Option<&SemanticExtensionDeclaration> {",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn get_definition(",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn snapshot(&self) -> Vec<SemanticExtensionDeclaration> {",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn snapshot_definitions(&self) -> Vec<SemanticExtensionDefinition> {",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn validate_document(",
+        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_RUSHDOWN_MARKDOWN_BYTES: usize = 65_536;",
+        "path": "crates/doofusdock-core/src/semantic_markdown_rushdown.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn parse_markdown_rushdown(",
+        "path": "crates/doofusdock-core/src/semantic_markdown_rushdown.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_SEMANTIC_MARKDOWN_STREAM_UPDATES: usize = 256;",
+        "path": "crates/doofusdock-core/src/semantic_markdown_stream.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub enum SemanticMarkdownStreamStatus {",
+        "path": "crates/doofusdock-core/src/semantic_markdown_stream.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct SemanticMarkdownStream {",
+        "path": "crates/doofusdock-core/src/semantic_markdown_stream.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn new(document_id: impl Into<String>) -> Result<Self, SemanticContentError> {",
+        "path": "crates/doofusdock-core/src/semantic_markdown_stream.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn append(",
+        "path": "crates/doofusdock-core/src/semantic_markdown_stream.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn snapshot(&self) -> Option<&SemanticContentDocument> {",
+        "path": "crates/doofusdock-core/src/semantic_markdown_stream.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn source(&self) -> &str {",
+        "path": "crates/doofusdock-core/src/semantic_markdown_stream.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn snapshot_revision(&self) -> Option<u64> {",
+        "path": "crates/doofusdock-core/src/semantic_markdown_stream.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn revision(&self) -> u64 {",
+        "path": "crates/doofusdock-core/src/semantic_markdown_stream.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn update_count(&self) -> usize {",
+        "path": "crates/doofusdock-core/src/semantic_markdown_stream.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn last_error(&self) -> Option<&str> {",
+        "path": "crates/doofusdock-core/src/semantic_markdown_stream.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn reset(&mut self) -> Result<(), SemanticContentError> {",
+        "path": "crates/doofusdock-core/src/semantic_markdown_stream.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub mod semantic_content_renderer;",
+        "path": "crates/doofusdock-render-egui/src/lib.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_RENDERED_SEMANTIC_SOURCE_BYTES: usize = 262_144;",
+        "path": "crates/doofusdock-render-egui/src/semantic_content_renderer.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub const MAX_RENDERED_SEMANTIC_NODES: usize = 512;",
+        "path": "crates/doofusdock-render-egui/src/semantic_content_renderer.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub struct SemanticContentRenderReport {",
+        "path": "crates/doofusdock-render-egui/src/semantic_content_renderer.rs"
+      },
+      {
+        "change": "added",
+        "declaration": "pub fn render_semantic_content(",
+        "path": "crates/doofusdock-render-egui/src/semantic_content_renderer.rs"
+      }
+    ],
+    "review_categories": {
+      "other": [
+        "Cargo.lock",
+        "README.md",
+        "crates/doofusdock-core/Cargo.toml",
+        "crates/doofusdock-core/tests/semantic_content_contract.rs",
+        "crates/doofusdock-core/tests/semantic_content_extensions_contract.rs",
+        "crates/doofusdock-core/tests/semantic_markdown_rushdown_contract.rs",
+        "crates/doofusdock-core/tests/semantic_markdown_stream_contract.rs",
+        "docs/API_SDK.md",
+        "docs/ARCHITECTURE.md",
+        "docs/BACKLOG.md",
+        "docs/BENCHMARKS.md",
+        "docs/CHANGELOG.agent.md",
+        "docs/CURRENT_STATE.md",
+        "docs/EXECUTION_LOGS.md",
+        "docs/framework-evidence/markdown-engine-qualification-2026-12-03.md",
+        "docs/framework-evidence/semantic-content-extension-registry-2026-12-03.md",
+        "docs/framework-evidence/semantic-content-inline-formatting-2026-12-03.md",
+        "docs/framework-evidence/semantic-content-model-2026-12-03.md",
+        "docs/framework-evidence/semantic-markdown-rushdown-adapter-2026-12-03.md",
+        "docs/framework-evidence/semantic-markdown-stream-snapshot-2026-12-03.md",
+        "docs/framework-evidence/semantic-markdown-tables-2026-12-03.md",
+        "docs/framework-evidence/semantic-pattern-matching-2026-12-03.md"
+      ],
+      "persistence_and_migrations": [],
+      "public_interfaces": [
+        "crates/doofus-ucm/src/semantics.rs",
+        "crates/doofusdock-core/src/lib.rs",
+        "crates/doofusdock-core/src/semantic_content.rs",
+        "crates/doofusdock-core/src/semantic_content_extensions.rs",
+        "crates/doofusdock-core/src/semantic_markdown_rushdown.rs",
+        "crates/doofusdock-core/src/semantic_markdown_stream.rs",
+        "crates/doofusdock-render-egui/src/a2ui_renderer.rs",
+        "crates/doofusdock-render-egui/src/lib.rs",
+        "crates/doofusdock-render-egui/src/semantic_content_renderer.rs"
+      ],
+      "themes_and_rendering": [
+        "crates/doofus-theme-compiler/tests/application_compilation_gates_cde.rs",
+        "crates/doofusdock-render-egui/Cargo.toml",
+        "crates/doofusdock-render-egui/examples/markdown_view_cache_bench.rs",
+        "crates/doofusdock-render-egui/tests/semantic_content_render_contract.rs",
+        "docs/framework-evidence/semantic-content-renderer-2026-12-03.md",
+        "docs/framework-evidence/semantic-markdown-a2ui-renderer-2026-12-03.md"
+      ],
+      "ucm_catalogs_and_capabilities": [],
+      "urne_and_debug_bridge": []
+    }
+  },
+  "update_available": true,
+  "upstream": {
+    "available_revision": "f65460691b3f99bf4190cade727973708173f071",
+    "repository": "https://github.com/robertheadley/doofusdock.git"
+  },
+  "vendor": {
+    "doofus-ucm": {
+      "matches_pin": true,
+      "mismatches": [],
+      "preserved_hermes_overlays": [],
+      "source_revision": "cc98db0d48ecfcc0c6bf86ba0ed9cf502254d197",
+      "upstream_comparison": "matched_with_declared_overlays",
+      "upstream_file_count": 10,
+      "vendored_file_count": 10
+    },
+    "doofusdock-core": {
+      "matches_pin": true,
+      "mismatches": [],
+      "preserved_hermes_overlays": [
+        "tests/group_minimize_contract.rs"
+      ],
+      "source_revision": "cc98db0d48ecfcc0c6bf86ba0ed9cf502254d197",
+      "upstream_comparison": "matched_with_declared_overlays",
+      "upstream_file_count": 97,
+      "vendored_file_count": 98
+    },
+    "doofusdock-presentation": {
+      "matches_pin": true,
+      "mismatches": [],
+      "preserved_hermes_overlays": [
+        "src/lib.rs",
+        "src/motion_blur.rs",
+        "tests/group_minimize_projection.rs"
+      ],
+      "source_revision": "cc98db0d48ecfcc0c6bf86ba0ed9cf502254d197",
+      "upstream_comparison": "matched_with_declared_overlays",
+      "upstream_file_count": 25,
+      "vendored_file_count": 26
+    },
+    "doofusdock-render-egui": {
+      "matches_pin": true,
+      "mismatches": [],
+      "preserved_hermes_overlays": [],
+      "source_revision": "cc98db0d48ecfcc0c6bf86ba0ed9cf502254d197",
+      "upstream_comparison": "matched_with_declared_overlays",
+      "upstream_file_count": 41,
+      "vendored_file_count": 41
+    }
+  }
+}

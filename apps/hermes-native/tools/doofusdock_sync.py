@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -148,6 +149,104 @@ def merge_file(current: bytes, base: bytes, target: bytes, label: str) -> bytes:
         return result.stdout
 
 
+def _manifest_assignment(document: str, table: str, key: str) -> str:
+    lines = document.splitlines()
+    table_header = f"[{table}]"
+    start = next((index for index, line in enumerate(lines) if line.strip() == table_header), None)
+    if start is None:
+        return ""
+    end = next(
+        (index for index in range(start + 1, len(lines)) if re.match(r"^\s*\[\[?[^]]+\]\]?\s*$", lines[index])),
+        len(lines),
+    )
+    assignment = re.compile(rf"^\s*{re.escape(key)}\s*=")
+    matches = [lines[index] for index in range(start + 1, end) if assignment.match(lines[index])]
+    if len(matches) > 1:
+        raise ValueError(f"Cargo manifest has duplicate {table}.{key} assignments")
+    if not matches:
+        return ""
+    if matches[0].rstrip().endswith("{"):
+        raise ValueError(f"multiline Cargo manifest assignment is not supported for {table}.{key}")
+    return matches[0]
+
+
+def _set_manifest_assignment(document: str, table: str, key: str, assignment: str | None) -> str:
+    lines = document.splitlines()
+    table_header = f"[{table}]"
+    start = next((index for index, line in enumerate(lines) if line.strip() == table_header), None)
+    table_pattern = re.compile(rf"^\s*{re.escape(key)}\s*=")
+    if start is None:
+        if assignment is None:
+            return document
+        if lines and lines[-1].strip():
+            lines.append("")
+        lines.extend((table_header, assignment))
+        return "\n".join(lines) + "\n"
+
+    end = next(
+        (index for index in range(start + 1, len(lines)) if re.match(r"^\s*\[\[?[^]]+\]\]?\s*$", lines[index])),
+        len(lines),
+    )
+    matches = [index for index in range(start + 1, end) if table_pattern.match(lines[index])]
+    if len(matches) > 1:
+        raise ValueError(f"Cargo manifest has duplicate {table}.{key} assignments")
+    if matches:
+        if assignment is None:
+            del lines[matches[0]]
+        else:
+            lines[matches[0]] = assignment
+    elif assignment is not None:
+        lines.insert(end, assignment)
+    return "\n".join(lines) + "\n"
+
+
+def merge_vendor_manifest(current: bytes, base: bytes, target: bytes, label: str) -> bytes:
+    """Merge upstream Cargo table edits into a standalone Hermes vendor manifest.
+
+    Vendored Cargo.toml files resolve workspace references to concrete versions,
+    local paths and an empty workspace, so line-based merges collide when the
+    upstream adds another key to an already-resolved table. Merge changed TOML
+    table entries independently and fail closed when both sides changed a key.
+    """
+    current_text = normalized(current).decode("utf-8")
+    base_text = normalized(base).decode("utf-8")
+    target_text = normalized(target).decode("utf-8")
+    current_data = tomllib.loads(current_text)
+    base_data = tomllib.loads(base_text)
+    target_data = tomllib.loads(target_text)
+    merged = current_text
+    missing = object()
+
+    for table in sorted(set(base_data) | set(target_data)):
+        base_values = base_data.get(table, {})
+        target_values = target_data.get(table, {})
+        current_values = current_data.get(table, {})
+        if not isinstance(base_values, dict) or not isinstance(target_values, dict) or not isinstance(current_values, dict):
+            if base_values != target_values:
+                raise ValueError(f"cannot safely merge non-table Cargo manifest value {table} in {label}")
+            continue
+        for key in sorted(set(base_values) | set(target_values)):
+            before = base_values.get(key, missing)
+            after = target_values.get(key, missing)
+            if before == after:
+                continue
+            local = current_values.get(key, missing)
+            if local != before and local != after:
+                raise ValueError(f"Cargo manifest conflict for {table}.{key} in {label}")
+            if after is missing:
+                assignment = None
+            else:
+                assignment = _manifest_assignment(target_text, table, key)
+                if not assignment:
+                    raise ValueError(f"cannot find single-line upstream assignment for {table}.{key} in {label}")
+            merged = _set_manifest_assignment(merged, table, key, assignment)
+            current_data = tomllib.loads(merged)
+            current_values = current_data.get(table, {})
+
+    tomllib.loads(merged)
+    return merged.encode("utf-8")
+
+
 def atomic_write(path: Path, data: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".doofusdock-sync.tmp")
@@ -186,9 +285,12 @@ def prepare_update(repo: Path, upstream_repo: Path, target_revision: str) -> dic
             raise ValueError(f"upstream package manifest missing for {package}")
         local_manifest = metadata.read_bytes()
         merged_manifest = (
-            merge_file(local_manifest, old_manifest, new_manifest, f"{package}/Cargo.toml")
-            if normalized(local_manifest) != normalized(old_manifest) and normalized(old_manifest) != normalized(new_manifest)
-            else normalized(new_manifest) if normalized(local_manifest) == normalized(old_manifest) else normalized(local_manifest)
+            merge_vendor_manifest(local_manifest, old_manifest, new_manifest, f"{package}/Cargo.toml")
+            if normalized(local_manifest) != normalized(old_manifest)
+            and normalized(old_manifest) != normalized(new_manifest)
+            else normalized(new_manifest)
+            if normalized(local_manifest) == normalized(old_manifest)
+            else normalized(local_manifest)
         )
         manifest_text = merged_manifest.decode("utf-8")
         manifest_text, revision_count = re.subn(

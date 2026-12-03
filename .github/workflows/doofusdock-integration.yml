@@ -223,9 +223,13 @@ jobs:
         run: |
           cargo test --manifest-path apps/hermes-native/vendor/doofusdock-core/Cargo.toml --locked --all-targets
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --manifest-path apps/hermes-native/vendor/doofusdock-core/Cargo.toml --locked --features markdown-rushdown --all-targets
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo test --manifest-path apps/hermes-native/vendor/doofusdock-presentation/Cargo.toml --locked --all-targets
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo test --manifest-path apps/hermes-native/vendor/doofusdock-render-egui/Cargo.toml --locked --lib
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --manifest-path apps/hermes-native/vendor/doofusdock-render-egui/Cargo.toml --locked --features markdown-rushdown --lib
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo test --manifest-path apps/hermes-native/vendor/doofus-ucm/Cargo.toml --locked --all-targets
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
