@@ -232,20 +232,20 @@
       ]
     }
   ],
-  "consumed_revision": "c3e2067ea16be26eb35b513f84a40324fc6fa883",
+  "consumed_revision": "54ce0bf993ae48029ffb95c093df69be1e6e293a",
   "lockfiles": {
     "Cargo.lock": {
       "has_git_source": true,
       "matches_pin": true,
       "source_revisions": [
-        "c3e2067ea16be26eb35b513f84a40324fc6fa883"
+        "54ce0bf993ae48029ffb95c093df69be1e6e293a"
       ]
     },
     "apps/hermes-native-rev1/Cargo.lock": {
       "has_git_source": true,
       "matches_pin": true,
       "source_revisions": [
-        "c3e2067ea16be26eb35b513f84a40324fc6fa883"
+        "54ce0bf993ae48029ffb95c093df69be1e6e293a"
       ]
     },
     "apps/hermes-native/vendor/doofus-ucm/Cargo.lock": {
@@ -270,9 +270,9 @@
     }
   },
   "manifest_pins": {
-    "Cargo.toml": "c3e2067ea16be26eb35b513f84a40324fc6fa883",
-    "apps/hermes-native-rev1/Cargo.toml": "c3e2067ea16be26eb35b513f84a40324fc6fa883",
-    "apps/hermes-native/Cargo.toml": "c3e2067ea16be26eb35b513f84a40324fc6fa883"
+    "Cargo.toml": "54ce0bf993ae48029ffb95c093df69be1e6e293a",
+    "apps/hermes-native-rev1/Cargo.toml": "54ce0bf993ae48029ffb95c093df69be1e6e293a",
+    "apps/hermes-native/Cargo.toml": "54ce0bf993ae48029ffb95c093df69be1e6e293a"
   },
   "schema_version": 1,
   "source_changes": {
@@ -282,15 +282,7 @@
         "status": "M"
       },
       {
-        "path": "crates/doofus-theme-compiler/src/a2ui_promote.rs",
-        "status": "M"
-      },
-      {
         "path": "crates/doofus-theme-compiler/src/app_compiler.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofus-theme-compiler/tests/a2ui_promotion.rs",
         "status": "M"
       },
       {
@@ -298,19 +290,11 @@
         "status": "M"
       },
       {
-        "path": "crates/doofus-ucm/src/semantics.rs",
+        "path": "crates/doofusdock-core/src/a2ui/surface.rs",
         "status": "M"
       },
       {
-        "path": "crates/doofusdock-core/src/a2ui.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-core/src/application_ir.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-core/src/ucm_discovery.rs",
+        "path": "crates/doofusdock-core/tests/a2ui_contract.rs",
         "status": "M"
       },
       {
@@ -318,15 +302,11 @@
         "status": "M"
       },
       {
+        "path": "crates/doofusdock-demo/src/main.rs",
+        "status": "M"
+      },
+      {
         "path": "crates/doofusdock-render-egui/src/a2ui_renderer.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-render-egui/src/themed_widgets.rs",
-        "status": "M"
-      },
-      {
-        "path": "docs/ACCESSIBILITY.md",
         "status": "M"
       },
       {
@@ -346,131 +326,65 @@
         "status": "M"
       },
       {
-        "path": "docs/ecosystem/framework-capability-manifest.json",
-        "status": "M"
-      },
-      {
-        "path": "docs/framework-evidence/a2ui-command-target-linkage-2026-12-02.md",
+        "path": "docs/framework-evidence/a2ui-menu-bar-keyboard-2026-12-02.md",
         "status": "A"
       },
       {
-        "path": "docs/framework-evidence/a2ui-menu-bar-2026-12-02.md",
+        "path": "docs/framework-evidence/a2ui-promoted-runtime-dispatch-2026-12-02.md",
         "status": "A"
       },
       {
-        "path": "docs/framework-evidence/a2ui-semantic-action-targets-2026-12-02.md",
+        "path": "docs/framework-evidence/application-shortcut-event-dispatch-2026-12-02.md",
         "status": "A"
       },
       {
-        "path": "docs/framework-evidence/application-ir-numeric-validation-2026-12-02.md",
+        "path": "docs/framework-evidence/duplicate-control-action-guard-2026-12-02.md",
         "status": "A"
       },
       {
-        "path": "docs/framework-evidence/egui-command-shortcut-adapter-2026-12-02.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/generic-action-command-linkage-2026-12-02.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/generic-action-sensitivity-validation-2026-12-02.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/semantic-action-target-validation-2026-12-02.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/semantic-numeric-validation-2026-12-02.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/themed-level-meter-helper-2026-12-02.md",
+        "path": "docs/framework-evidence/semantic-action-kind-lowering-2026-12-02.md",
         "status": "A"
       }
     ],
     "public_declarations": [
       {
         "change": "added",
-        "declaration": "pub fn validate_action_targets(&self, library: &CapabilityLibrary) -> Result<(), String> {",
-        "path": "crates/doofus-ucm/src/semantics.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn validate_generic_action_sensitivities(&self) -> Result<(), String> {",
-        "path": "crates/doofus-ucm/src/semantics.rs"
-      },
-      {
-        "change": "removed",
-        "declaration": "pub fn export_doofusdock_a2ui_catalog() -> Result<A2uiCatalog, DockError> {",
-        "path": "crates/doofusdock-core/src/a2ui.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn discover_doofusdock_a2ui_capability_library() -> Result<CapabilityLibrary, DockError> {",
-        "path": "crates/doofusdock-core/src/a2ui.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn export_doofusdock_a2ui_catalog() -> Result<A2uiCatalog, DockError> {",
-        "path": "crates/doofusdock-core/src/a2ui.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn resolve_shortcut_event(",
+        "declaration": "pub fn dispatch_application_shortcut_event(",
         "path": "crates/doofusdock-demo/src/app_host.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub fn themed_level_meter(",
-        "path": "crates/doofusdock-render-egui/src/themed_widgets.rs"
       }
     ],
     "review_categories": {
       "other": [
         "README.md",
-        "docs/ACCESSIBILITY.md",
+        "crates/doofusdock-core/tests/a2ui_contract.rs",
         "docs/ARCHITECTURE.md",
         "docs/BACKLOG.md",
         "docs/CHANGELOG.agent.md",
         "docs/EXECUTION_LOGS.md",
-        "docs/framework-evidence/a2ui-command-target-linkage-2026-12-02.md",
-        "docs/framework-evidence/a2ui-menu-bar-2026-12-02.md",
-        "docs/framework-evidence/a2ui-semantic-action-targets-2026-12-02.md",
-        "docs/framework-evidence/application-ir-numeric-validation-2026-12-02.md",
-        "docs/framework-evidence/egui-command-shortcut-adapter-2026-12-02.md",
-        "docs/framework-evidence/generic-action-command-linkage-2026-12-02.md",
-        "docs/framework-evidence/generic-action-sensitivity-validation-2026-12-02.md",
-        "docs/framework-evidence/semantic-action-target-validation-2026-12-02.md",
-        "docs/framework-evidence/semantic-numeric-validation-2026-12-02.md"
+        "docs/framework-evidence/a2ui-menu-bar-keyboard-2026-12-02.md",
+        "docs/framework-evidence/a2ui-promoted-runtime-dispatch-2026-12-02.md",
+        "docs/framework-evidence/application-shortcut-event-dispatch-2026-12-02.md",
+        "docs/framework-evidence/duplicate-control-action-guard-2026-12-02.md",
+        "docs/framework-evidence/semantic-action-kind-lowering-2026-12-02.md"
       ],
       "persistence_and_migrations": [],
       "public_interfaces": [
-        "crates/doofus-theme-compiler/src/a2ui_promote.rs",
         "crates/doofus-theme-compiler/src/app_compiler.rs",
-        "crates/doofus-ucm/src/semantics.rs",
-        "crates/doofusdock-core/src/a2ui.rs",
-        "crates/doofusdock-core/src/application_ir.rs",
-        "crates/doofusdock-core/src/ucm_discovery.rs",
+        "crates/doofusdock-core/src/a2ui/surface.rs",
         "crates/doofusdock-demo/src/app_host.rs",
-        "crates/doofusdock-render-egui/src/a2ui_renderer.rs",
-        "crates/doofusdock-render-egui/src/themed_widgets.rs"
+        "crates/doofusdock-demo/src/main.rs",
+        "crates/doofusdock-render-egui/src/a2ui_renderer.rs"
       ],
       "themes_and_rendering": [
-        "crates/doofus-theme-compiler/tests/a2ui_promotion.rs",
-        "crates/doofus-theme-compiler/tests/application_compilation_gates_cde.rs",
-        "docs/framework-evidence/themed-level-meter-helper-2026-12-02.md"
+        "crates/doofus-theme-compiler/tests/application_compilation_gates_cde.rs"
       ],
-      "ucm_catalogs_and_capabilities": [
-        "docs/ecosystem/framework-capability-manifest.json"
-      ],
+      "ucm_catalogs_and_capabilities": [],
       "urne_and_debug_bridge": []
     }
   },
   "update_available": true,
   "upstream": {
-    "available_revision": "54ce0bf993ae48029ffb95c093df69be1e6e293a",
+    "available_revision": "4d6a57b9aa215a8f08e52510dab7704a4d40182c",
     "repository": "https://github.com/robertheadley/doofusdock.git"
   },
   "vendor": {
@@ -478,7 +392,7 @@
       "matches_pin": true,
       "mismatches": [],
       "preserved_hermes_overlays": [],
-      "source_revision": "c3e2067ea16be26eb35b513f84a40324fc6fa883",
+      "source_revision": "54ce0bf993ae48029ffb95c093df69be1e6e293a",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 10,
       "vendored_file_count": 10
@@ -489,7 +403,7 @@
       "preserved_hermes_overlays": [
         "tests/group_minimize_contract.rs"
       ],
-      "source_revision": "c3e2067ea16be26eb35b513f84a40324fc6fa883",
+      "source_revision": "54ce0bf993ae48029ffb95c093df69be1e6e293a",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 97,
       "vendored_file_count": 98
@@ -502,7 +416,7 @@
         "src/motion_blur.rs",
         "tests/group_minimize_projection.rs"
       ],
-      "source_revision": "c3e2067ea16be26eb35b513f84a40324fc6fa883",
+      "source_revision": "54ce0bf993ae48029ffb95c093df69be1e6e293a",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 25,
       "vendored_file_count": 26
@@ -511,7 +425,7 @@
       "matches_pin": true,
       "mismatches": [],
       "preserved_hermes_overlays": [],
-      "source_revision": "c3e2067ea16be26eb35b513f84a40324fc6fa883",
+      "source_revision": "54ce0bf993ae48029ffb95c093df69be1e6e293a",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 41,
       "vendored_file_count": 41

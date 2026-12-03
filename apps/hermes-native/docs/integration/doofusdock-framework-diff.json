@@ -2,71 +2,38 @@
   "schema_version": 1,
   "from_revision": "working-tree",
   "to_revision": "working-tree",
-  "from_manifest_sha256": "51305a5d79e40bb9dd4f4fd3f51b383e0cc611cd2b11cee561c14314338cfe7a",
+  "from_manifest_sha256": "d0f080573bc9396da529dc72cbacb28830fbc0a947700b318e3a65f6363617b1",
   "to_manifest_sha256": "d0f080573bc9396da529dc72cbacb28830fbc0a947700b318e3a65f6363617b1",
   "added_capabilities": [],
-  "modified_capabilities": [
-    {
-      "capability_id": "ui.menu_bar",
-      "changed_fields": [
-        "public_interface",
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: public_interface, input_contract"
-    },
-    {
-      "capability_id": "ui.meter",
-      "changed_fields": [
-        "public_interface",
-        "input_contract"
-      ],
-      "breaking": true,
-      "summary": "Updated fields: public_interface, input_contract"
-    }
-  ],
+  "modified_capabilities": [],
   "removed_or_deprecated_capabilities": [],
   "public_api_changes": [],
   "behavioral_changes": [
-    "54ce0bf Record generic action linkage publication",
-    "80fbf94 Bind generic actions to command targets",
-    "2b75228 Record permission and state guard publication",
-    "c84a406 Harden semantic permissions and numeric state validation",
-    "b9b418e Record semantic numeric validation publication",
-    "4f1bf11 Validate semantic numeric bounds and defaults",
-    "af9ba38 Record A2UI command linkage publication",
-    "6ecb886 Link promoted A2UI commands to UCM targets",
-    "d8c96db Record A2UI validation publication",
-    "e1d3075 Validate A2UI action targets against merged UCM",
-    "3bb258e Record semantic target publication",
-    "9d7d6e0 Validate semantic action capability targets",
-    "589e418 Record shortcut adapter publication",
-    "3d934ee Resolve command shortcuts from egui events",
-    "7e7d72c Record MenuBar publication",
-    "b8077a8 Render semantic A2UI menu bar",
-    "db95ec1 Record themed meter helper publication",
-    "a494e02 Add reusable themed level meter"
+    "4d6a57b Prioritize native extensible Markdown engine (P0)",
+    "77e0c2a Record MenuBar publication",
+    "ccf6348 Add A2UI MenuBar keyboard navigation",
+    "923ea07 Record promoted A2UI dispatch publication",
+    "66ea09f Dispatch promoted A2UI runtime commands",
+    "c8fc37b Record semantic action publication",
+    "0ba2a1b Lower generic semantic action kinds",
+    "d0e213c Record duplicate control guard publication",
+    "7528f8d Reject ambiguous demo control actions",
+    "834f060 Record shortcut dispatch publication",
+    "0ca9c6f Dispatch native application shortcut commands"
   ],
   "bug_fixes": [],
   "performance_improvements": [],
-  "schema_changes": [
-    "A2UI v1.0 catalog changed: d52d6c3089b6 -> 28646f188696"
-  ],
+  "schema_changes": [],
   "new_migration_requirements": [],
   "new_dependencies": [],
   "affected_consumers": [
     {
       "consumer_id": "doofus-dock-hermes",
       "repository_url": "https://github.com/robertheadley/Doofus-Dock-Hermes",
-      "affected_required": [
-        "ui.menu_bar"
-      ],
+      "affected_required": [],
       "affected_optional": [],
-      "breaking_impact": true,
-      "recommended_actions": [
-        "Review breaking capability/contract diffs before bumping rev pin.",
-        "Run isolated consumer compatibility validation against framework revision working-tree."
-      ]
+      "breaking_impact": false,
+      "recommended_actions": []
     },
     {
       "consumer_id": "doofusimage",
@@ -77,10 +44,7 @@
       "recommended_actions": []
     }
   ],
-  "recommended_integration_actions": [
-    "Inspect breaking capability diffs and run migration dry-runs.",
-    "Verify downstream persisted stores and lockfiles against schema changes."
-  ],
-  "has_breaking_changes": true,
-  "change_manifest_sha256": "22b53cca314565e6a9f6cac289e3cb1b2545afc821ac32fa2d6d4a12d2c9cf67"
+  "recommended_integration_actions": [],
+  "has_breaking_changes": false,
+  "change_manifest_sha256": "f376aa46d17bb59f0c15ed2d563ffdec93b8eaf3151c703b00e2c638fba4012e"
 }

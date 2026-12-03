@@ -4,11 +4,11 @@ use doofus_ucm::{
 };
 use doofusdock_core::{
     A2uiError, A2uiSurfaceAdapter, APPLICATION_IR_SCHEMA_VERSION, ApplicationIr,
-    ApplicationRuntimeCore, CommandId, CommandSpec, DockingService, ErrorRecoveryPolicy,
-    LayoutDocument, LayoutId, LayoutIr, LayoutNodeSpec, LayoutSlotKind, MAX_A2UI_DATA_BYTES,
-    MAX_A2UI_LINE_BYTES, MAX_A2UI_TREE_DEPTH, Node, PanelDescriptor, PermissionManifestEntry,
-    PermissionPolicy, ResponsivePolicy, StateFieldSpec, StateValue, StateValueType, WorkspaceId,
-    canonical_themeable_components, export_doofusdock_a2ui_catalog,
+    ApplicationRuntimeCore, CommandId, CommandSpec, ControlBindingSpec, DockingService,
+    ErrorRecoveryPolicy, LayoutDocument, LayoutId, LayoutIr, LayoutNodeSpec, LayoutSlotKind,
+    MAX_A2UI_DATA_BYTES, MAX_A2UI_LINE_BYTES, MAX_A2UI_TREE_DEPTH, Node, PanelDescriptor,
+    PermissionManifestEntry, PermissionPolicy, ResponsivePolicy, StateFieldSpec, StateValue,
+    StateValueType, WorkspaceId, canonical_themeable_components, export_doofusdock_a2ui_catalog,
     load_and_validate_application_package_dir,
 };
 use serde_json::json;
@@ -122,6 +122,53 @@ fn make_sample_runtime() -> ApplicationRuntimeCore {
         provenance: vec![],
         screenshot_ir: None,
     };
+    ApplicationRuntimeCore::from_ir(ir).unwrap()
+}
+
+fn make_promoted_capture_runtime(ambiguous_target: bool) -> ApplicationRuntimeCore {
+    let mut ir = make_sample_runtime().ir;
+    ir.commands
+        .retain(|command| command.id != "audio.input.capture");
+    let candidates = if ambiguous_target {
+        vec![
+            ("cmd.a2ui.capture", "state.capture_primary"),
+            ("cmd.a2ui.capture_alt", "state.capture_alternate"),
+        ]
+    } else {
+        vec![("cmd.a2ui.capture", "state.capture_primary")]
+    };
+    for (command_id, state_field_id) in candidates {
+        ir.state_fields.push(StateFieldSpec {
+            id: state_field_id.into(),
+            value_type: StateValueType::Bool,
+            unit: SemanticUnit::None,
+            default_value: StateValue::Bool(false),
+            min_value: None,
+            max_value: None,
+            persistent: false,
+            read_only: false,
+        });
+        ir.commands.push(CommandSpec {
+            id: command_id.into(),
+            target_capability_id: Some("audio.input.capture".into()),
+            parameter_type: None,
+            required_permission: Some("audio.input.capture".into()),
+            async_execution: false,
+            cancellable: false,
+            error_recovery: ErrorRecoveryPolicy::FailVisible,
+        });
+        ir.bindings.push(ControlBindingSpec {
+            control_id: format!("control.{command_id}"),
+            panel_id: "main".into(),
+            component_kind: "button".into(),
+            label: "Capture".into(),
+            state_field_id: Some(state_field_id.into()),
+            on_trigger_command: Some(command_id.into()),
+            on_change_command: None,
+            two_way: false,
+            loop_guard_max_depth: 4,
+        });
+    }
     ApplicationRuntimeCore::from_ir(ir).unwrap()
 }
 
@@ -953,6 +1000,125 @@ fn sensitive_renderer_calls_fail_closed_until_permission_granted_and_sync_runtim
         .join("applications")
         .join("blind-telemetry-dashboard");
     assert!(load_and_validate_application_package_dir(&pkg_dir).is_ok());
+}
+
+#[test]
+fn promoted_a2ui_function_resolves_unique_runtime_command_by_ucm_target() {
+    let catalog = export_doofusdock_a2ui_catalog().unwrap();
+    let perms = vec![PermissionManifestEntry {
+        permission_id: "audio.input.capture".into(),
+        sensitivity: SensitivityClass::HardwareCapture,
+        policy: PermissionPolicy::PromptRequired,
+        justification: "Requires explicit consent".into(),
+    }];
+    let mut adapter = A2uiSurfaceAdapter::new(catalog, perms).unwrap();
+    let mut runtime = make_promoted_capture_runtime(false);
+    adapter
+        .apply_jsonl_stream(
+            &json!({
+                "type": "createSurface",
+                "version": "1.0",
+                "surface_id": "promoted",
+                "title": "Promoted action",
+                "catalog_ids": ["basic_catalog", "doofusdock_catalog"],
+                "placement": { "mode": "docked" }
+            })
+            .to_string(),
+            Some(&mut runtime),
+        )
+        .unwrap();
+
+    let call = json!({
+        "type": "callRendererFunction",
+        "surface_id": "promoted",
+        "call_id": "promoted-call",
+        "function": "audio.input.capture",
+        "args": {}
+    })
+    .to_string();
+    assert!(matches!(
+        adapter
+            .apply_jsonl_stream(&call, Some(&mut runtime))
+            .unwrap_err(),
+        A2uiError::PermissionDenied { .. }
+    ));
+
+    adapter.grant_permission("audio.input.capture").unwrap();
+    assert!(matches!(
+        adapter
+            .apply_jsonl_stream(&call, Some(&mut runtime))
+            .unwrap_err(),
+        A2uiError::RuntimeSync { .. }
+    ));
+    assert_eq!(
+        runtime.get_state("state.capture_primary"),
+        Some(&StateValue::Bool(false)),
+        "runtime permission denial must happen before state mutation"
+    );
+
+    runtime.grant_permission("audio.input.capture").unwrap();
+    let outcome = adapter
+        .apply_jsonl_stream(&call, Some(&mut runtime))
+        .unwrap();
+    assert!(outcome.renderer_calls[0].dispatched_runtime_command);
+    assert_eq!(
+        runtime.get_state("state.capture_primary"),
+        Some(&StateValue::Bool(true)),
+        "the promoted cmd.a2ui.* command should execute after both permission gates"
+    );
+}
+
+#[test]
+fn promoted_a2ui_function_rejects_ambiguous_runtime_targets() {
+    let catalog = export_doofusdock_a2ui_catalog().unwrap();
+    let perms = vec![PermissionManifestEntry {
+        permission_id: "audio.input.capture".into(),
+        sensitivity: SensitivityClass::HardwareCapture,
+        policy: PermissionPolicy::PromptRequired,
+        justification: "Requires explicit consent".into(),
+    }];
+    let mut adapter = A2uiSurfaceAdapter::new(catalog, perms).unwrap();
+    adapter.grant_permission("audio.input.capture").unwrap();
+    let mut runtime = make_promoted_capture_runtime(true);
+    runtime.grant_permission("audio.input.capture").unwrap();
+    adapter
+        .apply_jsonl_stream(
+            &json!({
+                "type": "createSurface",
+                "version": "1.0",
+                "surface_id": "ambiguous",
+                "title": "Ambiguous promoted action",
+                "catalog_ids": ["basic_catalog", "doofusdock_catalog"],
+                "placement": { "mode": "docked" }
+            })
+            .to_string(),
+            Some(&mut runtime),
+        )
+        .unwrap();
+    let error = adapter
+        .apply_jsonl_stream(
+            &json!({
+                "type": "callRendererFunction",
+                "surface_id": "ambiguous",
+                "call_id": "ambiguous-call",
+                "function": "audio.input.capture",
+                "args": {}
+            })
+            .to_string(),
+            Some(&mut runtime),
+        )
+        .unwrap_err();
+    assert!(matches!(error, A2uiError::RuntimeSync { .. }));
+    assert_eq!(
+        runtime.get_state("state.capture_primary"),
+        Some(&StateValue::Bool(false)),
+        "ambiguous target resolution must not execute the first matching command"
+    );
+    assert_eq!(
+        runtime.get_state("state.capture_alternate"),
+        Some(&StateValue::Bool(false)),
+        "ambiguous target resolution must not execute any candidate"
+    );
 }
 
 #[test]

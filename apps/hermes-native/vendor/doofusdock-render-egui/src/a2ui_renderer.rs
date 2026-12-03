@@ -17,7 +17,7 @@ use doofusdock_core::{
     A2uiSurfaceState, MAX_A2UI_TREE_DEPTH, VisualEmphasis, evaluate_bound_value,
     export_doofusdock_a2ui_catalog,
 };
-use egui::{Align, Color32, Id, Layout, Rect, Stroke, StrokeKind, Ui, vec2};
+use egui::{Align, Color32, Id, Layout, Rect, Response, Stroke, StrokeKind, Ui, vec2};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
@@ -91,6 +91,12 @@ struct RenderTraversalCtx<'a> {
     visiting: BTreeSet<String>,
     events: Vec<A2uiWidgetEvent>,
     rendered_nodes: usize,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+struct MenuBarNavigationState {
+    focused_child_index: Option<usize>,
+    focused_widget: Option<Id>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -533,6 +539,16 @@ fn apply_accessible_label(
 }
 
 fn render_button(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiComponentNode) {
+    let _ = render_button_inner(ui, ctx, node, false);
+}
+
+fn render_button_inner(
+    ui: &mut Ui,
+    ctx: &mut RenderTraversalCtx<'_>,
+    node: &A2uiComponentNode,
+
+    menu_keyboard_activation: bool,
+) -> Response {
     let label = {
         let l = prop_str(ctx, node, "label");
         if l.is_empty() { node.id.clone() } else { l }
@@ -557,10 +573,17 @@ fn render_button(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiCompo
         !disabled,
         emphasis,
     );
+    let activated_by_keyboard = menu_keyboard_activation
+        && resp.has_focus()
+        && ui.input(|input| {
+            input.key_pressed(egui::Key::Enter) || input.key_pressed(egui::Key::Space)
+        });
+
     apply_accessible_label(ui, ctx, node, &resp);
-    if resp.clicked() {
+    if resp.clicked() || activated_by_keyboard {
         emit_action_if_present(ctx, node, "action");
     }
+    resp
 }
 
 fn render_toggle_button(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiComponentNode) {
@@ -915,6 +938,47 @@ fn render_menu_bar(
 ) {
     let enabled = prop_bool(ctx, node, "enabled", true);
     let children = node.children.clone();
+    let navigation_id = ui.scope_id().with((
+        "a2ui_menu_bar_navigation",
+        ctx.surface.surface_id.as_str(),
+        node.id.as_str(),
+    ));
+    let mut navigation = ui
+        .ctx()
+        .data(|data| data.get_temp::<MenuBarNavigationState>(navigation_id))
+        .unwrap_or_default();
+    let focused_widget = ui.ctx().memory(|memory| memory.focused());
+    let menu_has_focus = navigation
+        .focused_widget
+        .is_some_and(|widget_id| Some(widget_id) == focused_widget);
+    let enabled_buttons = children
+        .iter()
+        .enumerate()
+        .filter_map(|(index, child_id)| {
+            let child = ctx.surface.components.get(child_id)?;
+            let component = ctx
+                .catalog
+                .lookup_component(&child.catalog_id, &child.component_type)?;
+            (component_renderer_kind(component) == Some(A2uiRendererKind::Button)
+                && !prop_bool(ctx, child, "disabled", false))
+            .then_some(index)
+        })
+        .collect::<Vec<_>>();
+
+    let navigation_key = if enabled && menu_has_focus {
+        ui.input_mut(|input| {
+            [egui::Key::Home, egui::Key::End]
+                .into_iter()
+                .find(|key| input.consume_key(egui::Modifiers::NONE, *key))
+        })
+    } else {
+        None
+    };
+    let focus_request = navigation_key.and_then(|key| match key {
+        egui::Key::Home => enabled_buttons.first().copied(),
+        egui::Key::End => enabled_buttons.last().copied(),
+        _ => None,
+    });
     let avail = ui.available_rect_before_wrap();
     let size = vec2(avail.width().max(40.0), 32.0);
     let rect = Rect::from_min_size(avail.min, size);
@@ -927,15 +991,56 @@ fn render_menu_bar(
         ui.visuals().widgets.inactive.bg_fill,
         ui.visuals().widgets.inactive.bg_stroke.color,
     );
+    let mut focus_target = None;
+    let mut focused_child = None;
     let response = ui.allocate_ui_with_layout(size, Layout::left_to_right(Align::Center), |ui| {
         ui.add_enabled_ui(enabled, |ui| {
             ui.horizontal(|ui| {
-                for child_id in children {
-                    render_node(ui, ctx, &child_id, depth + 1);
+                for (index, child_id) in children.iter().enumerate() {
+                    if let Some(child) = ctx.surface.components.get(child_id).cloned()
+                        && let Some(component) = ctx
+                            .catalog
+                            .lookup_component(&child.catalog_id, &child.component_type)
+                        && component_renderer_kind(component) == Some(A2uiRendererKind::Button)
+                    {
+                        if depth + 1 > MAX_A2UI_TREE_DEPTH || !ctx.visiting.insert(child_id.clone())
+                        {
+                            continue;
+                        }
+                        ctx.rendered_nodes += 1;
+                        let widget_id = ui.scope_id().with((
+                            "a2ui",
+                            ctx.surface.surface_id.as_str(),
+                            child.id.as_str(),
+                        ));
+                        let button_response =
+                            ui.push_id(widget_id, |ui| render_button_inner(ui, ctx, &child, true));
+                        if button_response.inner.has_focus() {
+                            focused_child = Some((index, button_response.inner.id));
+                        }
+                        if button_response.inner.clicked() || focus_request == Some(index) {
+                            focus_target = Some((index, button_response.inner.id));
+                        }
+                        ctx.visiting.remove(child_id);
+                    } else {
+                        render_node(ui, ctx, child_id, depth + 1);
+                    }
                 }
             });
         });
     });
+    if !enabled {
+        navigation = MenuBarNavigationState::default();
+    } else if let Some((index, widget_id)) = focus_target.or(focused_child) {
+        // Apply focus after every child has been rendered so egui traversal cannot replace
+        // the requested target later in the same frame.
+        ui.ctx()
+            .memory_mut(|memory| memory.request_focus(widget_id));
+        navigation.focused_child_index = Some(index);
+        navigation.focused_widget = Some(widget_id);
+    }
+    ui.ctx()
+        .data_mut(|data| data.insert_temp(navigation_id, navigation));
     let accessible_name = prop_str(ctx, node, "accessible_name");
     ui.ctx()
         .accesskit_node_builder(response.response.id, |builder| {
@@ -1718,7 +1823,7 @@ mod tests {
                             "enabled": enabled,
                             "accessible_name": "File menu"
                         },
-                        "children": ["open"]
+                        "children": ["open", "save", "disabled", "exit"]
                     },
                     {
                         "id": "open",
@@ -1729,6 +1834,43 @@ mod tests {
                             "action": {
                                 "@call": "audio.dsp.biquad_eq",
                                 "args": { "value": 2.0 }
+                            }
+                        }
+                    },
+                    {
+                        "id": "save",
+                        "catalog_id": "basic_catalog",
+                        "component_type": "Button",
+                        "props": {
+                            "label": "Save",
+                            "action": {
+                                "@call": "audio.dsp.biquad_eq",
+                                "args": { "value": 3.0 }
+                            }
+                        }
+                    },
+                    {
+                        "id": "disabled",
+                        "catalog_id": "basic_catalog",
+                        "component_type": "Button",
+                        "props": {
+                            "label": "Disabled",
+                            "disabled": true,
+                            "action": {
+                                "@call": "audio.dsp.biquad_eq",
+                                "args": { "value": 4.0 }
+                            }
+                        }
+                    },
+                    {
+                        "id": "exit",
+                        "catalog_id": "basic_catalog",
+                        "component_type": "Button",
+                        "props": {
+                            "label": "Exit",
+                            "action": {
+                                "@call": "audio.dsp.biquad_eq",
+                                "args": { "value": 5.0 }
                             }
                         }
                     }
@@ -1814,6 +1956,42 @@ mod tests {
         (report, update)
     }
 
+    fn render_menu_bar_with_key(
+        egui_ctx: &egui::Context,
+        adapter: &A2uiSurfaceAdapter,
+        surface: &A2uiSurfaceState,
+        key: egui::Key,
+    ) -> A2uiRenderReport {
+        let screen = Rect::from_min_size(egui::pos2(0.0, 0.0), vec2(400.0, 120.0));
+        let mut report = A2uiRenderReport::default();
+        let input = egui::RawInput {
+            screen_rect: Some(screen),
+            focused: true,
+            events: vec![
+                egui::Event::Key {
+                    key,
+                    physical_key: Some(key),
+                    pressed: true,
+                    repeat: false,
+                    modifiers: egui::Modifiers::NONE,
+                },
+                egui::Event::Key {
+                    key,
+                    physical_key: Some(key),
+                    pressed: false,
+                    repeat: false,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ],
+            ..Default::default()
+        };
+
+        run_frame(egui_ctx, input, |ui| {
+            report = render_a2ui_surface_with_catalog(ui, surface, adapter.catalog(), None, None);
+        });
+        report
+    }
+
     #[test]
     fn menu_bar_renders_accessible_rail_and_child_button_invokes_existing_call() {
         let egui_ctx = egui::Context::default();
@@ -1846,6 +2024,74 @@ mod tests {
                 && node.is_disabled()
         }));
         assert!(report.events.is_empty());
+    }
+
+    #[test]
+    fn menu_bar_keyboard_navigation_skips_disabled_children_and_activates_focused_item() {
+        let egui_ctx = egui::Context::default();
+        egui_ctx.enable_accesskit();
+        let (adapter, surface) = menu_bar_fixture(true, "menu_bar_keyboard_navigation");
+        let _ = render_menu_bar_and_click(&egui_ctx, &adapter, &surface);
+
+        assert!(
+            render_menu_bar_with_key(&egui_ctx, &adapter, &surface, egui::Key::ArrowRight,)
+                .events
+                .is_empty()
+        );
+        assert!(
+            render_menu_bar_with_key(&egui_ctx, &adapter, &surface, egui::Key::ArrowRight,)
+                .events
+                .is_empty()
+        );
+        assert!(
+            render_menu_bar_with_key(&egui_ctx, &adapter, &surface, egui::Key::ArrowLeft,)
+                .events
+                .is_empty()
+        );
+        let save = render_menu_bar_with_key(&egui_ctx, &adapter, &surface, egui::Key::Enter);
+        assert!(save.events.iter().any(|event| matches!(
+            event,
+            A2uiWidgetEvent::InvokeCall { call_id, function, args }
+                if call_id == "ui_save"
+                    && function == "audio.dsp.biquad_eq"
+                    && args.get("value") == Some(&A2uiBoundValue::Literal(json!(3.0)))
+        )));
+    }
+
+    #[test]
+    fn menu_bar_home_end_and_space_activate_focused_items() {
+        let egui_ctx = egui::Context::default();
+        egui_ctx.enable_accesskit();
+        let (adapter, surface) = menu_bar_fixture(true, "menu_bar_home_end");
+        let _ = render_menu_bar_and_click(&egui_ctx, &adapter, &surface);
+
+        assert!(
+            render_menu_bar_with_key(&egui_ctx, &adapter, &surface, egui::Key::End,)
+                .events
+                .is_empty()
+        );
+        let exit = render_menu_bar_with_key(&egui_ctx, &adapter, &surface, egui::Key::Space);
+        assert!(exit.events.iter().any(|event| matches!(
+            event,
+            A2uiWidgetEvent::InvokeCall { call_id, function, args }
+                if call_id == "ui_exit"
+                    && function == "audio.dsp.biquad_eq"
+                    && args.get("value") == Some(&A2uiBoundValue::Literal(json!(5.0)))
+        )));
+
+        assert!(
+            render_menu_bar_with_key(&egui_ctx, &adapter, &surface, egui::Key::Home,)
+                .events
+                .is_empty()
+        );
+        let open = render_menu_bar_with_key(&egui_ctx, &adapter, &surface, egui::Key::Enter);
+        assert!(open.events.iter().any(|event| matches!(
+            event,
+            A2uiWidgetEvent::InvokeCall { call_id, function, args }
+                if call_id == "ui_open"
+                    && function == "audio.dsp.biquad_eq"
+                    && args.get("value") == Some(&A2uiBoundValue::Literal(json!(2.0)))
+        )));
     }
 
     #[test]

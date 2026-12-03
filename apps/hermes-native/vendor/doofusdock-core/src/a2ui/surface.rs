@@ -713,17 +713,43 @@ impl A2uiSurfaceAdapter {
 
         let resolved_args = evaluate_bound_args(&args, &surface.data_model)?;
         let mut dispatched_runtime_command = false;
-        if let Some(rt) = runtime
-            && rt.ir.commands.iter().any(|c| c.id == fn_def.function_id)
-        {
-            let cmd_arg = resolved_args
-                .get("value")
-                .and_then(json_to_loose_state_value);
-            rt.dispatch_command(&fn_def.function_id, cmd_arg)
-                .map_err(|err| A2uiError::RuntimeSync {
-                    reason: format!("{err:?}"),
-                })?;
-            dispatched_runtime_command = true;
+        if let Some(rt) = runtime {
+            let runtime_command_id = if rt
+                .ir
+                .commands
+                .iter()
+                .any(|command| command.id == fn_def.function_id)
+            {
+                Some(fn_def.function_id.clone())
+            } else {
+                let mut candidates = rt.ir.commands.iter().filter(|command| {
+                    command.target_capability_id.as_deref() == Some(fn_def.ucm_id.as_str())
+                        && !command.async_execution
+                        && rt.ir.bindings.iter().any(|binding| {
+                            binding.on_trigger_command.as_deref() == Some(command.id.as_str())
+                        })
+                });
+                let candidate = candidates.next().map(|command| command.id.clone());
+                if candidates.next().is_some() {
+                    return Err(A2uiError::RuntimeSync {
+                        reason: format!(
+                            "Renderer function '{}' maps to multiple trigger-bound runtime commands for capability '{}'.",
+                            fn_def.function_id, fn_def.ucm_id
+                        ),
+                    });
+                }
+                candidate
+            };
+            if let Some(runtime_command_id) = runtime_command_id {
+                let cmd_arg = resolved_args
+                    .get("value")
+                    .and_then(json_to_loose_state_value);
+                rt.dispatch_command(&runtime_command_id, cmd_arg)
+                    .map_err(|err| A2uiError::RuntimeSync {
+                        reason: format!("{err:?}"),
+                    })?;
+                dispatched_runtime_command = true;
+            }
         }
 
         Ok(A2uiApplyOutcome {
