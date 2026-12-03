@@ -9,19 +9,11 @@
   "removed_or_deprecated_capabilities": [],
   "public_api_changes": [],
   "behavioral_changes": [
-    "4d6a57b Prioritize native extensible Markdown engine (P0)",
-    "77e0c2a Record MenuBar publication",
-    "ccf6348 Add A2UI MenuBar keyboard navigation",
-    "923ea07 Record promoted A2UI dispatch publication",
-    "66ea09f Dispatch promoted A2UI runtime commands",
-    "c8fc37b Record semantic action publication",
-    "0ba2a1b Lower generic semantic action kinds",
-    "d0e213c Record duplicate control guard publication",
-    "7528f8d Reject ambiguous demo control actions",
-    "834f060 Record shortcut dispatch publication",
-    "0ca9c6f Dispatch native application shortcut commands"
+    "cc98db0 Record OptionRadio backlog publication"
   ],
-  "bug_fixes": [],
+  "bug_fixes": [
+    "478c3ec Fix compiled OptionRadio typed dispatch"
+  ],
   "performance_improvements": [],
   "schema_changes": [],
   "new_migration_requirements": [],
