@@ -6,6 +6,8 @@
 //! stability across `@path` reactive updates and zero unthemed widget fallbacks.
 
 use crate::compiled_theme::CompiledThemeResources;
+#[cfg(feature = "markdown-rushdown")]
+use crate::semantic_content_renderer::render_semantic_content;
 use crate::themed_widgets::{
     themed_button, themed_button_with_emphasis, themed_checkbox, themed_dropdown,
     themed_level_meter, themed_radio, themed_rotary_dial, themed_slider, themed_statusbar,
@@ -17,10 +19,16 @@ use doofusdock_core::{
     A2uiSurfaceState, MAX_A2UI_TREE_DEPTH, VisualEmphasis, evaluate_bound_value,
     export_doofusdock_a2ui_catalog,
 };
+#[cfg(feature = "markdown-rushdown")]
+use doofusdock_core::{MAX_RUSHDOWN_MARKDOWN_BYTES, parse_markdown_rushdown};
 use egui::{Align, Color32, Id, Layout, Rect, Response, Stroke, StrokeKind, Ui, vec2};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
+#[cfg(feature = "markdown-rushdown")]
+use std::sync::Arc;
 use std::sync::OnceLock;
+#[cfg(feature = "markdown-rushdown")]
+use uuid::Uuid;
 
 /// Live high-frequency stream payload bound to A2UI components by `stream_id`
 /// (bypassing per-frame JSON patches).
@@ -91,6 +99,19 @@ struct RenderTraversalCtx<'a> {
     visiting: BTreeSet<String>,
     events: Vec<A2uiWidgetEvent>,
     rendered_nodes: usize,
+}
+
+#[cfg(feature = "markdown-rushdown")]
+#[derive(Clone, Debug, Default)]
+struct SemanticMarkdownCache {
+    source: String,
+    document: Option<Arc<doofusdock_core::SemanticContentDocument>>,
+    parse_error: Option<String>,
+}
+
+#[cfg(feature = "markdown-rushdown")]
+fn semantic_markdown_cache_id(surface_id: &str, component_id: &str) -> Id {
+    Id::unique(("a2ui-semantic-markdown", surface_id, component_id))
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -1386,6 +1407,39 @@ fn render_chat_transcript(
 
 fn render_markdown_view(ui: &mut Ui, ctx: &mut RenderTraversalCtx<'_>, node: &A2uiComponentNode) {
     let md = prop_str(ctx, node, "markdown");
+    #[cfg(feature = "markdown-rushdown")]
+    if md.len() <= MAX_RUSHDOWN_MARKDOWN_BYTES {
+        let cache_id = semantic_markdown_cache_id(&ctx.surface.surface_id, &node.id);
+        let document = ui.ctx().data_mut(|data| {
+            let cache = data.get_temp_mut_or_default::<SemanticMarkdownCache>(cache_id);
+            if cache.source != md || (cache.document.is_none() && cache.parse_error.is_none()) {
+                cache.source.clone_from(&md);
+                let identity = format!("a2ui://{}/{}", ctx.surface.surface_id, node.id);
+                let document_id = format!(
+                    "a2ui-{}",
+                    Uuid::new_v5(&Uuid::NAMESPACE_URL, identity.as_bytes())
+                );
+                match parse_markdown_rushdown(document_id, &md) {
+                    Ok(document) => {
+                        cache.document = Some(Arc::new(document));
+                        cache.parse_error = None;
+                    }
+                    Err(error) => {
+                        cache.document = None;
+                        cache.parse_error = Some(error.to_string());
+                    }
+                }
+            }
+            cache.document.clone()
+        });
+        if let Some(document) = document
+            && render_semantic_content(ui, &document).is_ok()
+        {
+            return;
+        }
+    }
+    // Keep the existing inert raw-text behavior when the optional parser is
+    // disabled, the source exceeds its cap, or a construct is unsupported.
     ui.add(egui::Label::new(egui::RichText::new(md).color(ui.visuals().text_color())).wrap());
 }
 
@@ -1442,6 +1496,8 @@ fn render_tool_status_card(
 mod tests {
     use super::*;
     use doofusdock_core::{A2uiMessage, A2uiSurfaceAdapter, export_doofusdock_a2ui_catalog};
+    #[cfg(feature = "markdown-rushdown")]
+    use doofusdock_core::{SemanticBlock, SemanticInlineKind};
     use std::path::Path;
 
     #[test]
@@ -1795,6 +1851,124 @@ mod tests {
     ) {
         let mut out = egui_ctx.run_ui(input, &mut |ui: &mut egui::Ui| body(ui));
         out.textures_delta.clear();
+    }
+
+    fn markdown_surface(markdown: &str) -> A2uiSurfaceState {
+        let catalog = export_doofusdock_a2ui_catalog().unwrap();
+        let mut adapter = A2uiSurfaceAdapter::new(catalog, vec![]).unwrap();
+        let stream = [
+            json!({
+                "type": "createSurface",
+                "version": "1.0",
+                "surface_id": "markdown_cache_test",
+                "title": "Markdown cache test",
+                "catalog_ids": ["basic_catalog", "doofusdock_catalog"],
+                "placement": { "mode": "docked" }
+            })
+            .to_string(),
+            json!({
+                "type": "updateComponents",
+                "surface_id": "markdown_cache_test",
+                "root_id": "markdown",
+                "components": [{
+                    "id": "markdown",
+                    "catalog_id": "doofusdock_catalog",
+                    "component_type": "MarkdownView",
+                    "props": { "markdown": markdown }
+                }]
+            })
+            .to_string(),
+        ]
+        .join("\n");
+        adapter.apply_jsonl_stream(&stream, None).unwrap();
+        adapter.surface("markdown_cache_test").unwrap().clone()
+    }
+
+    #[cfg(not(feature = "markdown-rushdown"))]
+    #[test]
+    fn markdown_view_preserves_inert_raw_source_by_default() {
+        let surface = markdown_surface("**literal Markdown**");
+        let egui_ctx = egui::Context::default();
+        let mut output = egui_ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(Default::default(), vec2(800.0, 600.0))),
+                ..Default::default()
+            },
+            |ui| {
+                render_a2ui_surface(ui, &surface, None, None);
+            },
+        );
+        output.textures_delta.clear();
+        assert!(output.shapes.iter().any(|clipped| match &clipped.shape {
+            egui::Shape::Text(shape) => shape.galley.job.text == "**literal Markdown**",
+            _ => false,
+        }));
+    }
+
+    #[cfg(feature = "markdown-rushdown")]
+    #[test]
+    fn markdown_view_parses_once_per_source_and_keeps_document_identity_stable() {
+        let surface = markdown_surface("*italic* and **strong**");
+        let egui_ctx = egui::Context::default();
+        let input = egui::RawInput {
+            screen_rect: Some(Rect::from_min_size(Default::default(), vec2(800.0, 600.0))),
+            ..Default::default()
+        };
+        run_frame(&egui_ctx, input.clone(), |ui| {
+            render_a2ui_surface(ui, &surface, None, None);
+        });
+
+        let cache_id = semantic_markdown_cache_id("markdown_cache_test", "markdown");
+        let first = egui_ctx
+            .data(|data| data.get_temp::<SemanticMarkdownCache>(cache_id))
+            .expect("semantic Markdown cache expected");
+        let first_document = first.document.expect("supported Markdown should parse");
+        let SemanticBlock::Paragraph { content, .. } = &first_document.blocks[0] else {
+            panic!("paragraph expected")
+        };
+        assert!(
+            content
+                .iter()
+                .any(|inline| matches!(&inline.content, SemanticInlineKind::Emphasis { .. }))
+        );
+        assert!(
+            content
+                .iter()
+                .any(|inline| matches!(&inline.content, SemanticInlineKind::Strong { .. }))
+        );
+
+        run_frame(&egui_ctx, input, |ui| {
+            render_a2ui_surface(ui, &surface, None, None);
+        });
+        let second = egui_ctx
+            .data(|data| data.get_temp::<SemanticMarkdownCache>(cache_id))
+            .expect("cache should survive an unchanged frame");
+        let second_document = second.document.expect("cached document expected");
+        assert!(
+            Arc::ptr_eq(&first_document, &second_document),
+            "unchanged Markdown should reuse the parsed semantic document"
+        );
+    }
+
+    #[cfg(feature = "markdown-rushdown")]
+    #[test]
+    fn markdown_view_falls_back_to_inert_source_when_parsing_rejects_constructs() {
+        let surface = markdown_surface("> unsupported block");
+        let egui_ctx = egui::Context::default();
+        let input = egui::RawInput {
+            screen_rect: Some(Rect::from_min_size(Default::default(), vec2(800.0, 600.0))),
+            ..Default::default()
+        };
+        run_frame(&egui_ctx, input, |ui| {
+            render_a2ui_surface(ui, &surface, None, None);
+        });
+        let cache_id = semantic_markdown_cache_id("markdown_cache_test", "markdown");
+        let cache = egui_ctx
+            .data(|data| data.get_temp::<SemanticMarkdownCache>(cache_id))
+            .expect("failed parse should be cached for the unchanged source");
+        assert!(cache.document.is_none());
+        assert!(cache.parse_error.is_some());
+        assert_eq!(cache.source, "> unsupported block");
     }
 
     fn menu_bar_fixture(enabled: bool, surface_id: &str) -> (A2uiSurfaceAdapter, A2uiSurfaceState) {

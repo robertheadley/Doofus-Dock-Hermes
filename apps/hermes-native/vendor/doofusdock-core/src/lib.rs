@@ -33,6 +33,12 @@ mod profiles;
 pub mod realtime_stream;
 mod rules;
 pub mod screenshot_ir;
+pub mod semantic_content;
+pub mod semantic_content_extensions;
+#[cfg(feature = "markdown-rushdown")]
+pub mod semantic_markdown_rushdown;
+#[cfg(feature = "markdown-rushdown")]
+pub mod semantic_markdown_stream;
 mod service;
 mod theme;
 pub mod theme_catalog;
@@ -81,6 +87,12 @@ pub use profiles::*;
 pub use realtime_stream::*;
 pub use rules::*;
 pub use screenshot_ir::*;
+pub use semantic_content::*;
+pub use semantic_content_extensions::*;
+#[cfg(feature = "markdown-rushdown")]
+pub use semantic_markdown_rushdown::*;
+#[cfg(feature = "markdown-rushdown")]
+pub use semantic_markdown_stream::*;
 pub use service::*;
 pub use theme::*;
 pub use theme_catalog::*;

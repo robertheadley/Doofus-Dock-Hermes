@@ -7,13 +7,14 @@ rust-version = "1.88"
 repository = "https://github.com/robertheadley/doofusdock"
 
 [package.metadata.doofusdock-vendor]
-source_revision = "cc98db0d48ecfcc0c6bf86ba0ed9cf502254d197"
+source_revision = "5d057938d170e216fdc94863d36086a072527ba3"
 local_changes = "None"
 
 [features]
 default = []
 wgpu-shaders = ["dep:wgpu", "dep:shaderc"]
 
+markdown-rushdown = ["doofusdock-core/markdown-rushdown"]
 [dependencies]
 accesskit = "0.25.2"
 doofus-ucm = { path = "../doofus-ucm", version = "0.2.0" }

@@ -14,6 +14,7 @@ pub mod panel_contexts;
 pub mod panel_surface;
 pub mod raster;
 pub mod scene;
+pub mod semantic_content_renderer;
 pub mod shader_validation;
 pub mod skin;
 pub mod software;

@@ -8,7 +8,7 @@ description = "Toolkit-independent docking model and transaction engine"
 repository = "https://github.com/robertheadley/doofusdock"
 
 [package.metadata.doofusdock-vendor]
-source_revision = "cc98db0d48ecfcc0c6bf86ba0ed9cf502254d197"
+source_revision = "5d057938d170e216fdc94863d36086a072527ba3"
 local_changes = "Hermes group-minimize acceptance test"
 
 [dependencies]
@@ -19,4 +19,9 @@ serde_repr = "0.1"
 roxmltree = "0.21.2"
 fs4 = { version = "1", features = ["sync"] }
 
+rushdown = { version = "=0.19.0", optional = true }
 [workspace]
+
+[features]
+default = []
+markdown-rushdown = ["dep:rushdown"]

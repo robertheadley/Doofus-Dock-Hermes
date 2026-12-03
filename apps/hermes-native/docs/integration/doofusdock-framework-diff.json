@@ -9,15 +9,47 @@
   "removed_or_deprecated_capabilities": [],
   "public_api_changes": [],
   "behavioral_changes": [
-    "cc98db0 Record OptionRadio backlog publication"
+    "5d05793 Record semantic Markdown publication",
+    "ee1f76e Add semantic Markdown text selection",
+    "2ea61d9 Record stream clock conversion publication",
+    "ac502be Add explicit stream clock conversion",
+    "f654606 Record semantic pattern publication",
+    "4cad9fe Require complete semantic pattern matches",
+    "6ed7593 Record semantic table correction publication",
+    "31602d7 Tighten semantic table bounds and URNE metadata",
+    "3981498 Record semantic Markdown table publication",
+    "632dbed Add semantic GFM table support",
+    "c2d187f Record nested extension schema publication",
+    "384a3a5 Add nested semantic extension payload schemas",
+    "3fce866 Refresh current-state report for Markdown backlog",
+    "8f64046 Log Markdown stream publication",
+    "68a0b3f Add bounded Markdown stream and link safety",
+    "17637bf Log A2UI Markdown integration publication",
+    "659b219 Connect optional semantic Markdown to A2UI",
+    "416662d Log remote verification for formatting increment",
+    "f5ab2ee Record semantic formatting publication",
+    "e506995 Add semantic Markdown inline formatting",
+    "472971c Record Markdown adapter publication",
+    "feddc7a Add optional bounded Rushdown Markdown adapter",
+    "31191ec Record semantic registry publication",
+    "0fd00c8 Add semantic content extension registry",
+    "289920c Record renderer backlog publication",
+    "831953a Add standalone semantic content renderer",
+    "0c3dd58 Keep semantic content enums extensible",
+    "9f58715 Record semantic content publication",
+    "24f7136 Add bounded semantic content model"
   ],
-  "bug_fixes": [
-    "478c3ec Fix compiled OptionRadio typed dispatch"
-  ],
+  "bug_fixes": [],
   "performance_improvements": [],
   "schema_changes": [],
   "new_migration_requirements": [],
-  "new_dependencies": [],
+  "new_dependencies": [
+    "phf",
+    "phf_codegen",
+    "phf_generator",
+    "phf_shared",
+    "rushdown"
+  ],
   "affected_consumers": [
     {
       "consumer_id": "doofus-dock-hermes",

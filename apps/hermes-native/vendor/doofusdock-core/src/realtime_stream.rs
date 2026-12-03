@@ -50,14 +50,34 @@ impl StreamClock {
         let seconds = match self {
             Self::Samples { index, rate_hz }
             | Self::Frames { index, rate_hz }
-            | Self::SimulationTicks { index, rate_hz } => index as f64 / rate_hz,
+            | Self::SimulationTicks { index, rate_hz } => {
+                if index > (1_u64 << 53) {
+                    return Err(
+                        "Stream clock coordinate exceeds the exact f64 integer range.".into(),
+                    );
+                }
+                index as f64 / rate_hz
+            }
             Self::Beats {
                 beat,
                 beats_per_minute,
-            } => beat * 60.0 / beats_per_minute,
+            } => {
+                let (beat_mantissa, beat_exponent) =
+                    crate::application_realtime_stream::f64_binary_parts(beat);
+                let (tempo_mantissa, tempo_exponent) =
+                    crate::application_realtime_stream::f64_binary_parts(beats_per_minute);
+                crate::application_realtime_stream::scaled_ratio_to_f64(
+                    u128::from(beat_mantissa) * 60,
+                    u128::from(tempo_mantissa),
+                    beat_exponent - tempo_exponent,
+                )
+            }
         };
         if !seconds.is_finite() {
             return Err("Stream clock conversion overflowed.".into());
+        }
+        if matches!(self, Self::Beats { beat, .. } if beat > 0.0) && seconds == 0.0 {
+            return Err("Stream clock conversion lost a positive coordinate.".into());
         }
         Ok(seconds)
     }
@@ -306,6 +326,367 @@ mod tests {
             }
             .validate()
             .is_err()
+        );
+        assert!(
+            StreamClock::Samples {
+                index: (1_u64 << 53) + 1,
+                rate_hz: 1.0,
+            }
+            .elapsed_seconds()
+            .unwrap_err()
+            .contains("exact f64 integer range")
+        );
+        let large_beat = StreamClock::Beats {
+            beat: 1e307,
+            beats_per_minute: 120.0,
+        }
+        .elapsed_seconds()
+        .unwrap();
+        assert!((large_beat / 5e306 - 1.0).abs() < 1e-12);
+        assert_eq!(
+            StreamClock::Beats {
+                beat: f64::MAX,
+                beats_per_minute: 60.0,
+            }
+            .elapsed_seconds()
+            .unwrap()
+            .to_bits(),
+            f64::MAX.to_bits()
+        );
+        let small_beat = StreamClock::Beats {
+            beat: 1e-300,
+            beats_per_minute: 1e25,
+        }
+        .elapsed_seconds()
+        .unwrap();
+        assert_eq!(small_beat.to_bits(), 1);
+        assert!(
+            StreamClock::Beats {
+                beat: 1e-300,
+                beats_per_minute: 1e26,
+            }
+            .elapsed_seconds()
+            .unwrap_err()
+            .contains("lost a positive coordinate")
+        );
+    }
+
+    #[test]
+    fn explicit_clock_conversion_covers_every_domain_pair() {
+        use crate::StreamClockDomain;
+
+        let domains = [
+            StreamClockDomain::Samples { rate_hz: 48_000.0 },
+            StreamClockDomain::Frames { rate_hz: 60.0 },
+            StreamClockDomain::Beats {
+                beats_per_minute: 120.0,
+            },
+            StreamClockDomain::SimulationTicks { rate_hz: 10.0 },
+        ];
+        let sources = [
+            StreamClock::Samples {
+                index: 120_000,
+                rate_hz: 48_000.0,
+            },
+            StreamClock::Frames {
+                index: 150,
+                rate_hz: 60.0,
+            },
+            StreamClock::Beats {
+                beat: 5.0,
+                beats_per_minute: 120.0,
+            },
+            StreamClock::SimulationTicks {
+                index: 25,
+                rate_hz: 10.0,
+            },
+        ];
+
+        for source in sources {
+            for target in domains {
+                let converted = target.convert(source).unwrap();
+                assert!(
+                    matches!(
+                        (target, converted),
+                        (
+                            StreamClockDomain::Samples { rate_hz: expected },
+                            StreamClock::Samples { rate_hz, .. }
+                        ) if rate_hz.to_bits() == expected.to_bits()
+                    ) || matches!(
+                        (target, converted),
+                        (
+                            StreamClockDomain::Frames { rate_hz: expected },
+                            StreamClock::Frames { rate_hz, .. }
+                        ) if rate_hz.to_bits() == expected.to_bits()
+                    ) || matches!(
+                        (target, converted),
+                        (
+                            StreamClockDomain::SimulationTicks { rate_hz: expected },
+                            StreamClock::SimulationTicks { rate_hz, .. }
+                        ) if rate_hz.to_bits() == expected.to_bits()
+                    ) || matches!(
+                        (target, converted),
+                        (
+                            StreamClockDomain::Beats { beats_per_minute: expected },
+                            StreamClock::Beats { beats_per_minute, .. }
+                        ) if beats_per_minute.to_bits() == expected.to_bits()
+                    ),
+                    "conversion must return the requested clock family and rate: {target:?} -> {converted:?}"
+                );
+                let target_seconds = converted.elapsed_seconds().unwrap();
+                let tolerance = match target {
+                    StreamClockDomain::Samples { rate_hz }
+                    | StreamClockDomain::Frames { rate_hz }
+                    | StreamClockDomain::SimulationTicks { rate_hz } => 0.5 / rate_hz + 1e-12,
+                    StreamClockDomain::Beats { .. } => 1e-12,
+                };
+                assert!(
+                    (target_seconds - 2.5).abs() <= tolerance,
+                    "{source:?} -> {target:?} produced {converted:?} ({target_seconds}s)"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn explicit_clock_conversion_rounds_and_guards_precision_and_overflow() {
+        use crate::StreamClockDomain;
+
+        let half_sample = StreamClock::Beats {
+            beat: 0.25,
+            beats_per_minute: 60.0,
+        };
+        assert_eq!(
+            StreamClockDomain::Samples { rate_hz: 2.0 }
+                .convert(half_sample)
+                .unwrap(),
+            StreamClock::Samples {
+                index: 1,
+                rate_hz: 2.0
+            }
+        );
+
+        assert_eq!(
+            StreamClockDomain::Samples { rate_hz: 24_000.0 }
+                .convert(StreamClock::Samples {
+                    index: 27,
+                    rate_hz: 48_000.0,
+                })
+                .unwrap(),
+            StreamClock::Samples {
+                index: 14,
+                rate_hz: 24_000.0,
+            }
+        );
+        assert_eq!(
+            StreamClockDomain::Samples { rate_hz: 48_000.0 }
+                .convert(StreamClock::Frames {
+                    index: u64::MAX,
+                    rate_hz: 48_000.0,
+                })
+                .unwrap(),
+            StreamClock::Samples {
+                index: u64::MAX,
+                rate_hz: 48_000.0,
+            }
+        );
+        assert_eq!(
+            StreamClockDomain::Frames { rate_hz: 24_000.0 }
+                .convert(StreamClock::Samples {
+                    index: u64::MAX,
+                    rate_hz: 48_000.0,
+                })
+                .unwrap(),
+            StreamClock::Frames {
+                index: 1_u64 << 63,
+                rate_hz: 24_000.0,
+            }
+        );
+        assert_eq!(
+            StreamClockDomain::Beats {
+                beats_per_minute: 220.0,
+            }
+            .convert(StreamClock::Beats {
+                beat: 1.0,
+                beats_per_minute: 110.0,
+            })
+            .unwrap(),
+            StreamClock::Beats {
+                beat: 2.0,
+                beats_per_minute: 220.0,
+            }
+        );
+        let near_max_beat = StreamClockDomain::Beats {
+            beats_per_minute: 200.0,
+        }
+        .convert(StreamClock::Beats {
+            beat: f64::MAX / 2.0,
+            beats_per_minute: 100.0,
+        })
+        .unwrap();
+        assert_eq!(
+            near_max_beat,
+            StreamClock::Beats {
+                beat: f64::MAX,
+                beats_per_minute: 200.0,
+            }
+        );
+        let one_ulp_sensitive_beat = StreamClockDomain::Beats {
+            beats_per_minute: 200.0,
+        }
+        .convert(StreamClock::Beats {
+            beat: f64::from_bits(2.0_f64.to_bits() - 2),
+            beats_per_minute: 100.0,
+        })
+        .unwrap();
+        assert_eq!(
+            one_ulp_sensitive_beat,
+            StreamClock::Beats {
+                beat: f64::from_bits(4.0_f64.to_bits() - 2),
+                beats_per_minute: 200.0,
+            }
+        );
+        let rescaled_beat = StreamClockDomain::Beats {
+            beats_per_minute: 2e26,
+        }
+        .convert(StreamClock::Beats {
+            beat: 1e-300,
+            beats_per_minute: 1e26,
+        })
+        .unwrap();
+        assert!(matches!(
+            rescaled_beat,
+            StreamClock::Beats { beat, .. } if (beat / 2e-300 - 1.0).abs() < 1e-12
+        ));
+        let extreme_small_rate = StreamClockDomain::Beats {
+            beats_per_minute: f64::from_bits(1),
+        }
+        .convert(StreamClock::Samples {
+            index: 1,
+            rate_hz: f64::from_bits(1),
+        })
+        .unwrap();
+        assert!(matches!(
+            extreme_small_rate,
+            StreamClock::Beats { beat, .. } if (beat - 1.0 / 60.0).abs() < 1e-12
+        ));
+
+        let large_exact_source = StreamClock::Samples {
+            index: 1_u64 << 53,
+            rate_hz: 48_000.0,
+        };
+        assert_eq!(
+            StreamClockDomain::Samples { rate_hz: 48_000.0 }
+                .convert(large_exact_source)
+                .unwrap(),
+            large_exact_source
+        );
+        let imprecise_source = StreamClock::Samples {
+            index: (1_u64 << 53) + 1,
+            rate_hz: 48_000.0,
+        };
+        let imprecise_to_beats = StreamClockDomain::Beats {
+            beats_per_minute: 60.0,
+        }
+        .convert(imprecise_source)
+        .unwrap();
+        assert!(matches!(
+            imprecise_to_beats,
+            StreamClock::Beats { beat, .. }
+                if (beat - (((1_u64 << 53) + 1) as f64 / 48_000.0)).abs() < 1e-4
+        ));
+        assert!(
+            crate::application_realtime_stream::rounded_scaled_ratio_to_u64(
+                u128::from(u64::MAX) * 2 + 1,
+                2,
+                0,
+            )
+            .unwrap_err()
+            .contains("exceeds u64")
+        );
+        assert!(
+            StreamClockDomain::Samples { rate_hz: f64::MAX }
+                .convert(StreamClock::Beats {
+                    beat: 1.0,
+                    beats_per_minute: 60.0,
+                })
+                .unwrap_err()
+                .contains("exceeds u64")
+        );
+
+        assert!(
+            StreamClockDomain::Samples { rate_hz: 0.0 }
+                .convert(StreamClock::Beats {
+                    beat: 1.0,
+                    beats_per_minute: 60.0,
+                })
+                .unwrap_err()
+                .contains("finite and positive")
+        );
+        assert!(
+            StreamClockDomain::Samples { rate_hz: 1.0 }
+                .convert(StreamClock::Beats {
+                    beat: f64::NAN,
+                    beats_per_minute: 60.0,
+                })
+                .unwrap_err()
+                .contains("finite and non-negative")
+        );
+        assert!(
+            StreamClock::Beats {
+                beat: -0.0,
+                beats_per_minute: 60.0,
+            }
+            .validate()
+            .is_ok()
+        );
+        assert_eq!(
+            StreamClockDomain::Beats {
+                beats_per_minute: 60.0,
+            }
+            .convert(StreamClock::Beats {
+                beat: -0.0,
+                beats_per_minute: 60.0,
+            })
+            .unwrap(),
+            StreamClock::Beats {
+                beat: 0.0,
+                beats_per_minute: 60.0,
+            }
+        );
+        assert!(
+            StreamClockDomain::Samples { rate_hz: 2.0 }
+                .convert(StreamClock::Beats {
+                    beat: 1e308,
+                    beats_per_minute: 60.0,
+                })
+                .unwrap_err()
+                .contains("exceeds u64")
+        );
+
+        assert_eq!(
+            StreamClockDomain::Samples { rate_hz: 2.0 }
+                .convert(StreamClock::Beats {
+                    beat: 1e308,
+                    beats_per_minute: 1e308,
+                })
+                .unwrap(),
+            StreamClock::Samples {
+                index: 120,
+                rate_hz: 2.0,
+            }
+        );
+        let lost_positive_beat = StreamClockDomain::Beats {
+            beats_per_minute: f64::MAX / 2.0,
+        }
+        .convert(StreamClock::Beats {
+            beat: f64::from_bits(1),
+            beats_per_minute: f64::MAX,
+        })
+        .unwrap_err();
+        assert!(
+            lost_positive_beat.contains("lost a positive coordinate"),
+            "{lost_positive_beat}"
         );
     }
 

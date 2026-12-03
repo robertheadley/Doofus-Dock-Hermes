@@ -791,12 +791,37 @@ pub fn infer_semantic_spec_from_hints(
     }
 }
 
-/// Match a `SemanticApplicationSpec` against reusable `default_semantic_patterns()`.
+/// Return default patterns whose domain, complete role set, and capability tags
+/// are present in the specification. Inferred and secondary domains are both
+/// eligible; results retain the deterministic catalog order.
 pub fn match_semantic_patterns(spec: &SemanticApplicationSpec) -> Vec<SemanticPattern> {
     let roles: BTreeSet<SemanticComponentRole> = spec.components.iter().map(|c| c.role).collect();
+    let domains: BTreeSet<ApplicationDomain> = std::iter::once(spec.inferred_domain)
+        .chain(spec.secondary_domains.iter().copied())
+        .collect();
+    let capabilities: BTreeSet<&str> = spec
+        .components
+        .iter()
+        .map(|component| component.capability_hint.as_str())
+        .chain(
+            spec.actions
+                .iter()
+                .map(|action| action.target_capability_tag.as_str()),
+        )
+        .collect();
     default_semantic_patterns()
         .into_iter()
-        .filter(|pat| pat.required_roles.iter().any(|r| roles.contains(r)))
+        .filter(|pattern| {
+            domains.contains(&pattern.domain)
+                && pattern
+                    .required_roles
+                    .iter()
+                    .all(|role| roles.contains(role))
+                && pattern
+                    .capability_tags
+                    .iter()
+                    .all(|tag| capabilities.contains(tag.as_str()))
+        })
         .collect()
 }
 
@@ -1418,6 +1443,79 @@ mod tests {
                 .claims
                 .values()
                 .all(|c| c.status == EvidenceStatus::Inferred)
+        );
+    }
+
+    fn transport_pattern_spec(labels: &[&str]) -> SemanticApplicationSpec {
+        let hints: Vec<_> = labels
+            .iter()
+            .enumerate()
+            .map(|(index, label)| DetectedUiRegionHint {
+                id: format!("transport-{index}"),
+                region_name: "Transport".into(),
+                label: (*label).into(),
+                widget_kind: "button".into(),
+                bounds_norm: [0.1 + index as f64 * 0.1, 0.4, 0.05, 0.05],
+                unit_hint: SemanticUnit::None,
+                range_hint: None,
+            })
+            .collect();
+        infer_semantic_spec_from_hints("pattern-test", None, &hints, "")
+    }
+
+    #[test]
+    fn semantic_patterns_require_every_role_and_capability_and_keep_catalog_order() {
+        let partial = transport_pattern_spec(&["Play"]);
+        assert!(
+            match_semantic_patterns(&partial)
+                .iter()
+                .all(|pattern| pattern.id != "pattern.audio.transport")
+        );
+
+        let complete = transport_pattern_spec(&["Play", "Pause", "Stop"]);
+        let first = match_semantic_patterns(&complete);
+        let second = match_semantic_patterns(&complete);
+        assert_eq!(first, second);
+        assert!(first.iter().any(|pattern| {
+            pattern.id == "pattern.audio.transport"
+                && pattern.required_roles.len() == 3
+                && pattern.capability_tags.len() == 1
+                && pattern.capability_tags[0] == "audio.playback"
+        }));
+    }
+
+    #[test]
+    fn semantic_patterns_respect_inferred_and_secondary_domains() {
+        let mut spec = transport_pattern_spec(&["Play", "Pause", "Stop"]);
+        spec.inferred_domain = ApplicationDomain::Image;
+        spec.secondary_domains.clear();
+        assert!(
+            match_semantic_patterns(&spec)
+                .iter()
+                .all(|pattern| pattern.domain != ApplicationDomain::Audio)
+        );
+
+        spec.secondary_domains.push(ApplicationDomain::Audio);
+        assert!(
+            match_semantic_patterns(&spec)
+                .iter()
+                .any(|pattern| pattern.id == "pattern.audio.transport")
+        );
+    }
+
+    #[test]
+    fn semantic_patterns_reject_missing_capability_tags_even_when_roles_match() {
+        let mut spec = transport_pattern_spec(&["Play", "Pause", "Stop"]);
+        for component in &mut spec.components {
+            component.capability_hint = "unrelated.capability".into();
+        }
+        for action in &mut spec.actions {
+            action.target_capability_tag = "unrelated.capability".into();
+        }
+        assert!(
+            match_semantic_patterns(&spec)
+                .iter()
+                .all(|pattern| pattern.id != "pattern.audio.transport")
         );
     }
 

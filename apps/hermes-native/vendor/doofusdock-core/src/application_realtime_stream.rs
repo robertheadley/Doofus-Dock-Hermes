@@ -45,6 +45,144 @@ impl StreamClockDomain {
         Ok(())
     }
 
+    /// Convert an explicit stream coordinate into this clock domain.
+    ///
+    /// Discrete sample/frame/tick coordinates round to the nearest integer, with ties away
+    /// from zero. Cross-domain conversions to discrete coordinates use exact integer-ratio
+    /// arithmetic over the source coordinates and binary rates, preserving the full `u64`
+    /// range or rejecting overflow. Continuous beat coordinates use a scaled `f64` result and
+    /// reject overflow or positive values lost to underflow. Matching domains/rates return the
+    /// original coordinate unchanged. This is an explicit conversion helper; stream adapters
+    /// still enforce their configured clock contract and do not convert pushed items implicitly.
+    pub fn convert(self, source: StreamClock) -> Result<StreamClock, String> {
+        self.validate()?;
+        source.validate()?;
+        if self.matches(source) {
+            if let StreamClock::Beats {
+                beat,
+                beats_per_minute,
+            } = source
+                && beat == 0.0
+            {
+                return Ok(StreamClock::Beats {
+                    beat: 0.0,
+                    beats_per_minute,
+                });
+            }
+            return Ok(source);
+        }
+
+        if let Some((target_family, target_rate)) = self.discrete_rate() {
+            let index = match source {
+                StreamClock::Samples { index, rate_hz }
+                | StreamClock::Frames { index, rate_hz }
+                | StreamClock::SimulationTicks { index, rate_hz } => {
+                    if target_rate.to_bits() == rate_hz.to_bits() {
+                        index
+                    } else {
+                        let (target_mantissa, target_exponent) = f64_binary_parts(target_rate);
+                        let (source_mantissa, source_exponent) = f64_binary_parts(rate_hz);
+                        rounded_scaled_ratio_to_u64(
+                            u128::from(index) * u128::from(target_mantissa),
+                            u128::from(source_mantissa),
+                            target_exponent - source_exponent,
+                        )?
+                    }
+                }
+                StreamClock::Beats {
+                    beat,
+                    beats_per_minute,
+                } => {
+                    let (beat_mantissa, beat_exponent) = f64_binary_parts(beat);
+                    let (target_mantissa, target_exponent) = f64_binary_parts(target_rate);
+                    let (tempo_mantissa, tempo_exponent) = f64_binary_parts(beats_per_minute);
+                    rounded_scaled_ratio_to_u64(
+                        u128::from(beat_mantissa) * u128::from(target_mantissa) * 60,
+                        u128::from(tempo_mantissa),
+                        beat_exponent + target_exponent - tempo_exponent,
+                    )?
+                }
+            };
+            return Ok(match target_family {
+                DiscreteClockFamily::Samples => StreamClock::Samples {
+                    index,
+                    rate_hz: target_rate,
+                },
+                DiscreteClockFamily::Frames => StreamClock::Frames {
+                    index,
+                    rate_hz: target_rate,
+                },
+                DiscreteClockFamily::SimulationTicks => StreamClock::SimulationTicks {
+                    index,
+                    rate_hz: target_rate,
+                },
+            });
+        }
+
+        if let Self::Beats { beats_per_minute } = self {
+            let source_is_positive = match source {
+                StreamClock::Beats { beat, .. } => beat > 0.0,
+                StreamClock::Samples { index, .. }
+                | StreamClock::Frames { index, .. }
+                | StreamClock::SimulationTicks { index, .. } => index > 0,
+            };
+            let beat = match source {
+                StreamClock::Beats {
+                    beat: source_beat,
+                    beats_per_minute: source_tempo,
+                } => {
+                    let (source_mantissa, source_exponent) = f64_binary_parts(source_beat);
+                    let (target_tempo_mantissa, target_tempo_exponent) =
+                        f64_binary_parts(beats_per_minute);
+                    let (source_tempo_mantissa, source_tempo_exponent) =
+                        f64_binary_parts(source_tempo);
+                    scaled_ratio_to_f64(
+                        u128::from(source_mantissa) * u128::from(target_tempo_mantissa),
+                        u128::from(source_tempo_mantissa),
+                        source_exponent + target_tempo_exponent - source_tempo_exponent,
+                    )
+                }
+                StreamClock::Samples { index, rate_hz }
+                | StreamClock::Frames { index, rate_hz }
+                | StreamClock::SimulationTicks { index, rate_hz } => {
+                    let (rate_mantissa, rate_exponent) = f64_binary_parts(rate_hz);
+                    let (tempo_mantissa, tempo_exponent) = f64_binary_parts(beats_per_minute);
+                    scaled_ratio_to_f64(
+                        u128::from(index) * u128::from(tempo_mantissa),
+                        u128::from(rate_mantissa) * 60,
+                        tempo_exponent - rate_exponent,
+                    )
+                }
+            };
+            if !beat.is_finite() {
+                return Err("Beat clock conversion overflowed.".into());
+            }
+            if beat < 0.0 {
+                return Err("Beat clock conversion produced an invalid coordinate.".into());
+            }
+            if source_is_positive && beat == 0.0 {
+                return Err("Beat clock conversion lost a positive coordinate.".into());
+            }
+            return Ok(StreamClock::Beats {
+                beat: if beat == 0.0 { 0.0 } else { beat },
+                beats_per_minute,
+            });
+        }
+
+        Err("Unsupported stream clock conversion.".into())
+    }
+
+    fn discrete_rate(self) -> Option<(DiscreteClockFamily, f64)> {
+        match self {
+            Self::Samples { rate_hz } => Some((DiscreteClockFamily::Samples, rate_hz)),
+            Self::Frames { rate_hz } => Some((DiscreteClockFamily::Frames, rate_hz)),
+            Self::SimulationTicks { rate_hz } => {
+                Some((DiscreteClockFamily::SimulationTicks, rate_hz))
+            }
+            Self::Beats { .. } => None,
+        }
+    }
+
     fn matches(self, clock: StreamClock) -> bool {
         match (self, clock) {
             (Self::Samples { rate_hz: a }, StreamClock::Samples { rate_hz: b, .. })
@@ -65,6 +203,176 @@ impl StreamClockDomain {
             _ => false,
         }
     }
+}
+
+#[derive(Clone, Copy)]
+enum DiscreteClockFamily {
+    Samples,
+    Frames,
+    SimulationTicks,
+}
+
+pub(crate) fn f64_binary_parts(value: f64) -> (u64, i32) {
+    let bits = value.to_bits();
+    let fraction = bits & ((1_u64 << 52) - 1);
+    let exponent = ((bits >> 52) & 0x7ff) as i32;
+    if exponent == 0 {
+        (fraction, -1074)
+    } else {
+        ((1_u64 << 52) | fraction, exponent - 1023 - 52)
+    }
+}
+
+pub(crate) fn scaled_ratio_to_f64(numerator: u128, denominator: u128, binary_exponent: i32) -> f64 {
+    if numerator == 0 {
+        return 0.0;
+    }
+    if denominator == 0 {
+        return f64::INFINITY;
+    }
+
+    let numerator_bits = (128 - numerator.leading_zeros()) as i32;
+    let denominator_bits = (128 - denominator.leading_zeros()) as i32;
+    let mut ratio_exponent = numerator_bits - denominator_bits;
+    let below_candidate_power = if ratio_exponent >= 0 {
+        numerator
+            < denominator
+                .checked_shl(ratio_exponent as u32)
+                .unwrap_or(u128::MAX)
+    } else {
+        numerator
+            .checked_shl((-ratio_exponent) as u32)
+            .unwrap_or(u128::MAX)
+            < denominator
+    };
+    if below_candidate_power {
+        ratio_exponent -= 1;
+    }
+
+    let mut exponent = ratio_exponent + binary_exponent;
+    if exponent > 1023 {
+        return f64::INFINITY;
+    }
+    if exponent >= -1022 {
+        let Some(mut significand) =
+            rounded_ratio_to_u128(numerator, denominator, 52 - ratio_exponent)
+        else {
+            return f64::INFINITY;
+        };
+        if significand >= (1_u128 << 53) {
+            significand >>= 1;
+            exponent += 1;
+            if exponent > 1023 {
+                return f64::INFINITY;
+            }
+        }
+        let exponent_bits = (exponent + 1023) as u64;
+        let fraction_bits = (significand as u64) & ((1_u64 << 52) - 1);
+        return f64::from_bits((exponent_bits << 52) | fraction_bits);
+    }
+
+    let Some(subnormal_units) =
+        rounded_ratio_to_u128(numerator, denominator, binary_exponent + 1074)
+    else {
+        return f64::INFINITY;
+    };
+    if subnormal_units >= (1_u128 << 52) {
+        f64::from_bits(1_u64 << 52)
+    } else {
+        f64::from_bits(subnormal_units as u64)
+    }
+}
+
+fn rounded_ratio_to_u128(numerator: u128, denominator: u128, binary_shift: i32) -> Option<u128> {
+    if denominator == 0 {
+        return None;
+    }
+    let (scaled_numerator, scaled_denominator) = if binary_shift >= 0 {
+        let shift = binary_shift as u32;
+        let scaled = numerator.checked_shl(shift)?;
+        if (scaled >> shift) != numerator {
+            return None;
+        }
+        (scaled, denominator)
+    } else {
+        let shift = (-binary_shift) as u32;
+        let numerator_bits = 128 - numerator.leading_zeros();
+        let denominator_bits = 128 - denominator.leading_zeros();
+        if denominator_bits + shift > numerator_bits + 1 {
+            return Some(0);
+        }
+        let scaled = denominator.checked_shl(shift)?;
+        if (scaled >> shift) != denominator {
+            return None;
+        }
+        (numerator, scaled)
+    };
+    let mut quotient = scaled_numerator / scaled_denominator;
+    let remainder = scaled_numerator % scaled_denominator;
+    let complement = scaled_denominator - remainder;
+    if remainder > complement || (remainder == complement && quotient & 1 == 1) {
+        quotient = quotient.checked_add(1)?;
+    }
+    Some(quotient)
+}
+
+pub(crate) fn rounded_scaled_ratio_to_u64(
+    numerator: u128,
+    denominator: u128,
+    binary_exponent: i32,
+) -> Result<u64, String> {
+    if denominator == 0 {
+        return Err("Stream clock conversion has an invalid rate.".into());
+    }
+
+    let (mut quotient, remainder, rounding_denominator) = if binary_exponent >= 0 {
+        let mut quotient = numerator / denominator;
+        let mut remainder = numerator % denominator;
+        if quotient > u128::from(u64::MAX) {
+            return Err("Converted stream coordinate exceeds u64.".into());
+        }
+        for _ in 0..binary_exponent {
+            quotient = quotient
+                .checked_mul(2)
+                .ok_or_else(|| "Converted stream coordinate exceeds u64.".to_string())?;
+            let doubled_remainder = remainder * 2;
+            quotient += doubled_remainder / denominator;
+            remainder = doubled_remainder % denominator;
+            if quotient > u128::from(u64::MAX) {
+                return Err("Converted stream coordinate exceeds u64.".into());
+            }
+        }
+        (quotient, remainder, denominator)
+    } else {
+        let shift = (-binary_exponent) as u32;
+        let numerator_bits = 128 - numerator.leading_zeros();
+        let denominator_bits = 128 - denominator.leading_zeros();
+        if denominator_bits + shift > numerator_bits + 1 {
+            return Ok(0);
+        }
+        let scaled_denominator = denominator
+            .checked_shl(shift)
+            .filter(|value| *value >> shift == denominator)
+            .ok_or_else(|| "Stream clock conversion denominator overflowed.".to_string())?;
+        (
+            numerator / scaled_denominator,
+            numerator % scaled_denominator,
+            scaled_denominator,
+        )
+    };
+
+    if quotient > u128::from(u64::MAX) {
+        return Err("Converted stream coordinate exceeds u64.".into());
+    }
+    // remainder >= ceil(denominator / 2) is an exact ties-away-from-zero test
+    // that avoids doubling a potentially large remainder.
+    let rounding_threshold = rounding_denominator / 2 + rounding_denominator % 2;
+    if remainder >= rounding_threshold {
+        quotient = quotient
+            .checked_add(1)
+            .ok_or_else(|| "Converted stream coordinate exceeds u64.".to_string())?;
+    }
+    u64::try_from(quotient).map_err(|_| "Converted stream coordinate exceeds u64.".into())
 }
 
 /// A scalar Float payload with its explicit coordinate in the configured stream clock.
