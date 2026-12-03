@@ -17,6 +17,14 @@ This repository uses portable, versioned records under `.doofus/`. They contain 
 
 The isolated-repository test suite exercises all six directed Codex/Antigravity/Hermes provider pairings, requiring an explicit resume after each relinquishment. It also simulates Codex → Antigravity → Hermes without conversation history. This validates the portable protocol, not delivery or takeover by a live external provider.
 
+## Use Antigravity as an interactive reviewer on Windows
+
+Use Antigravity for one bounded, read-only second opinion while Codex continues independent work. Keep Codex as the task owner; a review is not a lease transfer. Start in the intended checkout in a visible Windows Terminal tab using `agy`, or `agy -i "<bounded review prompt>"` to supply the initial prompt without closing the session. Keep the approval gate enabled and let the operator review any tool request in that terminal. See the [Antigravity CLI command reference](https://antigravity.google/docs/cli-reference).
+
+Do not use `-p`, `--print`, `--prompt`, piped input, or background execution as a substitute for the interactive terminal. Do not relax permissions or enable automatic approvals to make review run. If Codex cannot open and interact with a visible terminal, or approval is unavailable, skip the delegation and continue the primary task. Do not retry the same review in headless mode. Headless tool denials can still return exit code zero; an exit code or opening message alone is not review evidence. See [Antigravity headless permissions](https://antigravity.google/docs/cli/headless/#permissions-in-headless-mode).
+
+Ask the reviewer for findings with file and line references, and independently verify them before recording evidence or making changes. If no usable findings arrive, record the review as unavailable or inconclusive. Use the existing explicit handoff and resume steps only when transferring ownership is actually intended.
+
 ## CLI
 
 ```text
