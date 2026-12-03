@@ -10461,7 +10461,9 @@ fn render_message() -> &'static str {
                             egui::WidgetInfo::labeled(
                                 Role::Group,
                                 true,
-                                format!("{speaker} message"),
+                                // Keep the transcript body in the accessibility tree; tools and assistive
+                                // clients rely on this label while Markdown visuals render separately.
+                                format!("{speaker}: {}", display_body.as_ref()),
                             )
                         });
                         if message.get("role").and_then(serde_json::Value::as_str) == Some("user") {

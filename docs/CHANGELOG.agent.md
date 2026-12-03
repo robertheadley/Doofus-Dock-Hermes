@@ -6975,3 +6975,17 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No Hermes transcript latency or user-visible speedup measured. Existing cache benchmark is a synthetic DoofusDock framework comparison; stream snapshot reparses accumulated input.
 - **risks:** Candidate is not promoted; renderer is not consumed by Hermes transcript rows; full hosted Clippy/Hermes tests and visible Windows timings remain open.
 - **follow_up:** Publish the exact audit and merge repair to Hermes main, monitor hosted candidate validation/promotion, then implement and measure a compatible cached transcript renderer.
+
+
+## 2026-12-03 — Restore transcript accessibility text
+
+- **id:** `hermes-par0057-accessibility-regression-repair-20261203`
+- **timestamp:** `2026-12-03T07:20:48Z`
+- **what:** Restored message content to transcript row accessibility labels after hosted candidate tests exposed the generic label regression.
+- **why:** Screen readers and UI automation must receive live assistant text, tool progress and tool result summaries.
+- **components:** `apps/hermes-native/src/app.rs`; backlog, integration notes and benchmark record.
+- **type:** Correctness fix and acceptance documentation.
+- **validation:** The three failed transcript tests pass. Clean candidate suite passes 857 Hermes library tests, 17 automation protocol tests and 3 launcher tests; `cargo fmt --all -- --check` passes.
+- **performance:** Borrowed transcript slices and message bodies remain; one full body-bearing accessibility label is formatted per rendered row. No visible frame or scroll measurement exists.
+- **risks:** Hosted candidate run `47051231523` remains failed and no framework pin promotion occurred. A new hosted run must validate the fix.
+- **follow_up:** Publish fix to main and monitor the new hosted integration/promote run.

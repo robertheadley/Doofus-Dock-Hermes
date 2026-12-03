@@ -41,3 +41,8 @@
 - **CPU:** Processor model recorded; utilization and per-case CPU time not measured.
 - **Event-loop lag:** Not applicable to `egui::Context::run_ui` without a native window/event loop.
 - **Limitations:** One candidate-framework run; not Hermes transcript rendering, a long-history fixture, a visible Windows scroll test, or comparative proof for `egui_commonmark`. It indicates that parse caching is worth evaluating after the pin is promoted; it does not establish an app-level speedup. The DoofusDock stream API currently reparses the accumulated prefix on each append.
+
+
+### HUI-044 follow-up — accessibility label allocation (2026-12-03)
+
+Full candidate tests exposed that replacing transcript accessibility labels with a generic label hid assistant text and tool rows from assistive technology. The label now includes rendered message content again, which formats one accessible string per rendered row each frame. The optimization still avoids deep-cloning writable transcript JSON and reuses borrowed message text for Markdown; it does not remove every per-row allocation. The clean f654606 candidate passes 857 Hermes library, 17 automation protocol and 3 launcher tests after the fix. Visible frame and scroll timing remain unmeasured.
