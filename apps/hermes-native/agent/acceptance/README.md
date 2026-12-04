@@ -87,7 +87,7 @@ This proves parallel UI-client ownership within one profile only. It does not pr
 
 ## Portable package headless UI smoke
 
-Run **Windows portable package smoke** from the repository's GitHub Actions tab on `main` to build and verify a candidate without using a local Windows PC. The hosted job uses the existing read-only `DOOFUSDOCK_READ_KEY` deploy key and builds the exact triggering Code commit with its locked Dock revision. A successful run publishes the tested package and its run-specific smoke receipt as separate, seven-day CI artifacts. It does not publish a release or change a source pin.
+Run **Windows portable package smoke** from the repository's GitHub Actions tab on `main` to build and verify a candidate without using a local Windows PC. The hosted job uses the existing read-only `DOOFUSDOCK_READ_KEY` deploy key and builds the exact triggering Code commit with its locked Dock revision. A successful build uploads a seven-day artifact labeled `build-only` before running the off-screen UI smoke. If the graphics environment cannot start the smoke, the run still fails and the package remains downloadable for diagnosis or a later Windows test. A run-specific smoke receipt is uploaded when available, including after a failed smoke. This does not publish a release or change a source pin.
 
 This hosted check is off-screen and does not connect to Hermes or call a provider. Use the normal portable application in a visible Windows session with a disposable Gateway profile for the separate live acceptance gate.
 

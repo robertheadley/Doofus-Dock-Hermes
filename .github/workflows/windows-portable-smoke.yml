@@ -37,8 +37,8 @@ jobs:
           git config --global url."ssh://git@github.com/robertheadley/doofusdock.git".insteadOf "https://github.com/robertheadley/doofusdock"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Build the portable package and run off-screen smoke
-        id: smoke
+      - name: Build the exact portable package
+        id: build
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -55,12 +55,30 @@ jobs:
           $packageDir = Join-Path $tempRoot "HermesNative-Package-Acceptance-$shortCommit-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
           & .\apps\hermes-native\tools\package-windows-portable.ps1 -OutputDirectory $packageDir
 
-          $env:HERMES_PACKAGE_DIR = $packageDir
+          "package_dir=$packageDir" >> $env:GITHUB_OUTPUT
+
+      - name: Upload Windows package (build only)
+        uses: actions/upload-artifact@v7
+        with:
+          name: hermes-native-windows-x64-build-only-${{ github.sha }}
+          path: ${{ steps.build.outputs.package_dir }}
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Run off-screen UI smoke separately
+        id: smoke
+        shell: pwsh
+        env:
+          HERMES_PACKAGE_DIR: ${{ steps.build.outputs.package_dir }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sourceCommit = $env:GITHUB_SHA
           $summary = & node apps/hermes-native/agent/acceptance/package-ui-smoke.mjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $smokeExit = $LASTEXITCODE
+          if ($smokeExit -ne 0 -and -not $summary) { exit $smokeExit }
           $result = $summary | ConvertFrom-Json
-          if ($result.status -cne 'passed' -or $result.source_commit -cne $sourceCommit -or $result.gateway_disabled -ne $true) {
-            throw 'Smoke did not confirm a passing offline check of the exact source commit.'
+          if ($result.source_commit -cne $sourceCommit) {
+            throw 'Smoke receipt did not identify the exact source commit.'
           }
           $receiptPattern = '^apps/hermes-native/artifacts/agent-ui/portable-package-ui-smoke-' +
             $sourceCommit.Substring(0, 8) + '-[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{3}Z\.json$'
@@ -69,18 +87,14 @@ jobs:
           }
 
           $summary | Write-Output
-          "package_dir=$packageDir" >> $env:GITHUB_OUTPUT
           "receipt=$($result.receipt)" >> $env:GITHUB_OUTPUT
-
-      - name: Upload the tested Windows package
-        uses: actions/upload-artifact@v7
-        with:
-          name: hermes-native-windows-x64-${{ github.sha }}
-          path: ${{ steps.smoke.outputs.package_dir }}
-          if-no-files-found: error
-          retention-days: 7
+          if ($smokeExit -ne 0) { exit $smokeExit }
+          if ($result.status -cne 'passed' -or $result.gateway_disabled -ne $true) {
+            throw 'Smoke did not confirm a passing offline check.'
+          }
 
       - name: Upload the offline smoke receipt
+        if: ${{ (success() || failure()) && steps.smoke.outputs.receipt != '' }}
         uses: actions/upload-artifact@v7
         with:
           name: hermes-native-windows-smoke-${{ github.sha }}
