@@ -233,7 +233,7 @@ resolved. The tool never runs the indexed source.
 
 ## Doofus Code Graph: scoped call neighborhoods
 
-A Code Graph query starts at an exact Rust free function in an explicitly
+A Code Graph query starts at a named function in an explicitly
 selected, committed crate root. It includes inline modules by default and
 can opt into conventional external modules:
 
@@ -319,7 +319,7 @@ Python runtime binding.
 
 Python imports, decorators, nested callables, string interpolation,
 dynamic dispatch, and cross-file Python graphs are not analyzed.
-`follow_modules` and `follow_imports` remain Rust-only in this version.
+Neither traversal option enables a cross-file Python graph.
 
 
 ### JavaScript and TypeScript
@@ -337,8 +337,24 @@ signatures are not treated as competing implementations.
 Direct calls to unique same-file functions are syntax candidates.
 Recognized parameter or variable shadowing and dynamic member calls are
 left unresolved. Ordinary call expressions inside JSX and TSX are parsed;
-component tags do not imply a call edge. Cross-file imports, class dispatch,
-computed callees, and bundler or framework behavior are not resolved.
+component tags do not imply a call edge.
+
+Set `"follow_imports": true` to follow named ES imports (including aliases)
+with explicit relative paths and file extensions to directly exported
+functions or callable `const` bindings. For example,
+`import { render as show } from "../ui/render.tsx"` can link `show()` to
+`ui/render.tsx::render`. The graph records the import declaration and
+candidate definition with their respective committed Git blobs. Entry-file
+symbols keep their bare names; imported files use `path::name` so equal
+names stay distinct. A dependents query only searches files reachable from
+the selected entry; it does not scan unrelated consumers.
+
+Discovery is bounded to 24 files, 2 MiB, eight import hops and 512 inspected
+bindings; `import_scan` reports skipped explicit targets. The adapter does
+not resolve extensionless paths, package imports or TypeScript path aliases,
+default or namespace imports, type-only bindings, re-exports, CommonJS,
+class dispatch, computed callees or bundler/framework behavior. It does not
+search the working tree or run JavaScript.
 
 Later work can use these references from the existing role-aware Context
 Mode compiler and the legacy rebuildable FTS5 index, without changing the

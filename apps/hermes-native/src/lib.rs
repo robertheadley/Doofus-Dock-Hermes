@@ -11,6 +11,7 @@ pub mod context_output;
 mod context_packet;
 mod context_python;
 mod context_script;
+mod context_script_modules;
 mod context_rust_calls;
 mod context_rust_imports;
 mod context_rust_modules;

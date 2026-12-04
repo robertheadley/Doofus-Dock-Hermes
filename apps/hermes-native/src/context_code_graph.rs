@@ -6,6 +6,8 @@ use crate::{
     context_rust_imports::Binding,
     context_rust_modules::{self, Corpus},
     context_rust_symbols::{Symbol, SymbolKind, utf8_column},
+    context_script::NamedImport,
+    context_script_modules,
 };
 use doofusdock_core::{URNE_VERSION, UrneEdge, UrneNode, UrneProjection};
 use proc_macro2::LineColumn;
@@ -130,6 +132,7 @@ struct Site<'a> {
     call: &'a CallSite,
     candidate: Option<usize>,
     import: Option<&'a Binding>,
+    script_import: Option<&'a NamedImport>,
     reason: &'static str,
 }
 
@@ -268,6 +271,11 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
     let mut outbound = vec![BTreeSet::new(); definitions.len()];
     let mut inbound = vec![BTreeSet::new(); definitions.len()];
     let mut sites = Vec::new();
+    let files: BTreeMap<_, _> = corpus
+        .units
+        .iter()
+        .map(|unit| (unit.file.path.as_str(), unit))
+        .collect();
     for (unit_index, unit) in corpus.units.iter().enumerate() {
         for call in &unit.calls {
             let Some(caller) = call
@@ -278,9 +286,32 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
             };
             let definition = &definitions[caller];
             let mut import = None;
+            let mut script_import = None;
             let mut unresolved = "unresolved_call_syntax";
             let mut target_name = match call.dispatch {
-                Dispatch::PythonLocalName | Dispatch::ScriptLocalName => Some(call.name.clone()),
+                Dispatch::PythonLocalName => Some(call.name.clone()),
+                Dispatch::ScriptLocalName => {
+                    script_import = unit
+                        .script
+                        .as_ref()
+                        .and_then(|facts| facts.imports.get(&call.name));
+                    if let Some(binding) = script_import {
+                        unresolved = "ecmascript_explicit_import_without_indexed_named_export";
+                        context_script_modules::target_path(&unit.file.path, &binding.specifier)
+                            .and_then(|path| files.get(path.as_str()))
+                            .filter(|target| {
+                                target
+                                    .script
+                                    .as_ref()
+                                    .is_some_and(|facts| facts.exports.contains(&binding.imported))
+                            })
+                            .map(|target| {
+                                context_rust_modules::qualified(&target.module, &binding.imported)
+                            })
+                    } else {
+                        Some(context_rust_modules::qualified(&unit.module, &call.name))
+                    }
+                }
                 Dispatch::PythonPossibleShadow => {
                     unresolved = "possible_python_rebinding";
                     None
@@ -338,6 +369,9 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
                     Some([target]) if matches!(call.dispatch, Dispatch::PythonLocalName) => {
                         (Some(*target), "python_same_module_syntax_candidate")
                     }
+                    Some([target]) if script_import.is_some() => {
+                        (Some(*target), "ecmascript_explicit_import_syntax_candidate")
+                    }
                     Some([target]) if matches!(call.dispatch, Dispatch::ScriptLocalName) => {
                         (Some(*target), "ecmascript_same_module_syntax_candidate")
                     }
@@ -365,6 +399,7 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
                 call,
                 candidate,
                 import,
+                script_import,
                 reason,
             });
         }
@@ -504,6 +539,22 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
                 }),
             );
         }
+        if let Some(import) = site.script_import {
+            let line = import.declaration.line;
+            let column = lines
+                .get(line.saturating_sub(1))
+                .and_then(|(_, line)| utf8_column(import.declaration, "import", line))
+                .ok_or("code graph could not verify an ECMAScript import location")?;
+            metadata.insert(
+                "import_binding".into(),
+                json!({
+                    "alias": import.local,
+                    "imported_name": import.imported,
+                    "written_import_path": import.specifier,
+                    "provenance": source.origin(line, column),
+                }),
+            );
+        }
         let node = source.node(
             "code_call_site",
             site.call.written_path.clone(),
@@ -539,6 +590,9 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
     result["language"] = json!(corpus.language.label());
     if let Some(scan) = &corpus.scan {
         result["module_scan"] = json!(scan);
+    }
+    if let Some(scan) = &corpus.import_scan {
+        result["import_scan"] = json!(scan);
     }
     if request.follow_imports {
         result["follow_imports"] = json!(true);

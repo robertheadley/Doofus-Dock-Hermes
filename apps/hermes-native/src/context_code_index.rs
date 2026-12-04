@@ -434,13 +434,38 @@ impl CommittedSourceIndex {
                 );
             }
         };
-        index_path(crate_root.as_bytes())?;
-        let (root, hash_len, revision) = exact_commit(root, revision)?;
         let prefix = if follow_modules {
             crate_root.rsplit_once('/').map(|(directory, _)| directory)
         } else {
             Some(crate_root)
         };
+        Self::open_scoped(root, revision, crate_root, prefix, mode)
+    }
+
+    pub(crate) fn open_script(
+        root: &Path,
+        revision: &str,
+        entry: &str,
+        follow_imports: bool,
+    ) -> Result<Self, &'static str> {
+        Self::open_scoped(
+            root,
+            revision,
+            entry,
+            (!follow_imports).then_some(entry),
+            Mode::Text,
+        )
+    }
+
+    fn open_scoped(
+        root: &Path,
+        revision: &str,
+        entry: &str,
+        prefix: Option<&str>,
+        mode: Mode,
+    ) -> Result<Self, &'static str> {
+        index_path(entry.as_bytes())?;
+        let (root, hash_len, revision) = exact_commit(root, revision)?;
         let mut args = vec![
             "--literal-pathspecs",
             "ls-tree",
@@ -457,8 +482,8 @@ impl CommittedSourceIndex {
             .into_iter()
             .map(|blob| (blob.path.to_owned(), blob.oid.to_owned()))
             .collect::<BTreeMap<_, _>>();
-        if !paths.contains_key(crate_root) {
-            return Err("code graph crate-root file is unavailable");
+        if !paths.contains_key(entry) {
+            return Err("code graph entry file is unavailable");
         }
         let objects = ObjectReader::start(&root)?;
         Ok(Self {
@@ -480,18 +505,18 @@ impl CommittedSourceIndex {
         let blob = self
             .paths
             .get(path)
-            .ok_or("code graph Rust file is unavailable")?;
+            .ok_or("code graph source file is unavailable")?;
         let size = self.objects.request("info", blob)?;
         if size > MAX_FILE_BYTES || size > total_remaining {
             return Ok(None);
         }
         let text = String::from_utf8(self.objects.read_blob(blob, size)?)
-            .map_err(|_| "code graph Rust file is not UTF-8")?;
+            .map_err(|_| "code graph source file is not UTF-8")?;
         if text
             .chars()
             .any(|character| character.is_control() && !matches!(character, '\t' | '\r' | '\n'))
         {
-            return Err("code graph Rust file contains unsupported control characters");
+            return Err("code graph source file contains unsupported control characters");
         }
         Ok(Some(CommittedSourceFile {
             path: path.into(),

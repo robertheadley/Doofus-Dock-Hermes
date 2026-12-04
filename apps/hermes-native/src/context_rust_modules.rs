@@ -7,7 +7,8 @@ use crate::{
     context_rust_calls::{self, CallSite},
     context_rust_imports::Imports,
     context_rust_symbols::{self, Symbol},
-    context_script,
+    context_script::ModuleFacts,
+    context_script_modules::{self, ImportScan},
 };
 use serde::Serialize;
 use std::collections::{BTreeSet, VecDeque};
@@ -26,6 +27,7 @@ pub(crate) struct Unit {
     pub symbols: Vec<Symbol>,
     pub calls: Vec<CallSite>,
     pub imports: Option<Imports>,
+    pub script: Option<ModuleFacts>,
 }
 
 pub(crate) struct Corpus {
@@ -33,6 +35,7 @@ pub(crate) struct Corpus {
     pub language: Language,
     pub units: Vec<Unit>,
     pub scan: Option<ModuleScan>,
+    pub import_scan: Option<ImportScan>,
 }
 
 #[derive(Default, Serialize)]
@@ -133,7 +136,13 @@ pub(crate) fn load(
 ) -> Result<Corpus, &'static str> {
     let language =
         Language::for_path(crate_root).ok_or("code graph source language is not supported")?;
-    if language != Language::Rust {
+    if !matches!(language, Language::Rust | Language::Python) {
+        if follow {
+            return Err("follow_modules is supported only for Rust Code Graph sources");
+        }
+        return context_script_modules::load(root, revision, crate_root, language, follow_imports);
+    }
+    if language == Language::Python {
         if follow || follow_imports {
             return Err(
                 "module and import traversal are currently supported only for Rust Code Graph sources",
@@ -143,10 +152,7 @@ pub(crate) fn load(
         let file = git
             .read(crate_root, MAX_BYTES)?
             .ok_or("code graph entry file exceeds the source byte budget")?;
-        let (symbols, calls) = match language {
-            Language::Python => context_python::extract(&file.text)?,
-            _ => context_script::extract(&file.text, language)?,
-        };
+        let (symbols, calls) = context_python::extract(&file.text)?;
         return Ok(Corpus {
             revision: git.finish()?,
             language,
@@ -156,8 +162,10 @@ pub(crate) fn load(
                 symbols,
                 calls,
                 imports: None,
+                script: None,
             }],
             scan: None,
+            import_scan: None,
         });
     }
     let mut git = CommittedSourceIndex::open(root, revision, crate_root, follow)?;
@@ -273,6 +281,7 @@ pub(crate) fn load(
             symbols: context_rust_symbols::from_parsed(&parsed),
             calls,
             imports: follow_imports.then(|| Imports::from_parsed(&parsed)),
+            script: None,
         });
     }
     scan.indexed_files = units.len();
@@ -282,6 +291,7 @@ pub(crate) fn load(
         language,
         units,
         scan: follow.then_some(scan),
+        import_scan: None,
     })
 }
 

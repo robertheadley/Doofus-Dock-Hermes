@@ -4,7 +4,8 @@ use crate::{
     context_code_facts::{CallSite, Dispatch, Language, Symbol, SymbolKind},
     context_tree_sitter::{MAX_VISITS, Source, collect_names, parse, walk},
 };
-use std::collections::BTreeSet;
+use proc_macro2::LineColumn;
+use std::collections::{BTreeMap, BTreeSet};
 use tree_sitter::Node;
 
 const MAX_WRITTEN_PATH: usize = 512;
@@ -14,18 +15,111 @@ struct Function<'tree> {
     name: Node<'tree>,
     callable: Node<'tree>,
     region: Node<'tree>,
+    exported: bool,
+}
+
+#[derive(Debug)]
+pub(crate) struct NamedImport {
+    pub local: String,
+    pub imported: String,
+    pub specifier: String,
+    pub declaration: LineColumn,
+}
+
+#[derive(Default)]
+pub(crate) struct ModuleFacts {
+    pub exports: BTreeSet<String>,
+    pub imports: BTreeMap<String, NamedImport>,
+}
+
+struct Declarations<'tree> {
+    functions: Vec<Function<'tree>>,
+    bindings: BTreeSet<String>,
+    imports: BTreeMap<String, NamedImport>,
+}
+
+fn has_child(node: Node<'_>, kind: &str) -> bool {
+    (0..node.child_count()).any(|index| node.child(index).is_some_and(|n| n.kind() == kind))
+}
+
+fn import_clause(
+    statement: Node<'_>,
+    source: &Source<'_>,
+    budget: &mut usize,
+    bindings: &mut BTreeSet<String>,
+    imports: &mut BTreeMap<String, NamedImport>,
+) -> Result<(), &'static str> {
+    let specifier = statement
+        .child_by_field_name("source")
+        .and_then(|node| source.text(node))
+        .and_then(|s| s.get(1..s.len().saturating_sub(1)))
+        .filter(|s| crate::context_script_modules::explicit_relative(s));
+    let span = source.location(statement.start_position()).ok_or(BOUNDS)?;
+    let Some(specifier) = specifier
+        .filter(|_| !has_child(statement, "type") && !has_child(statement, "import_attribute"))
+    else {
+        return collect_names(statement, source, budget, bindings).map_err(|_| BOUNDS);
+    };
+    let mut cursor = statement.walk();
+    for clause in statement
+        .named_children(&mut cursor)
+        .filter(|node| node.kind() == "import_clause")
+    {
+        let mut cursor = clause.walk();
+        for part in clause.named_children(&mut cursor) {
+            if part.kind() != "named_imports" {
+                collect_names(part, source, budget, bindings).map_err(|_| BOUNDS)?;
+                continue;
+            }
+            let mut cursor = part.walk();
+            for spec in part.named_children(&mut cursor) {
+                *budget = budget.checked_sub(1).ok_or(BOUNDS)?;
+                let name = spec.child_by_field_name("name");
+                let binding = spec.child_by_field_name("alias").or(name);
+                if spec.kind() == "import_specifier"
+                    && !has_child(spec, "type")
+                    && let (Some(imported), Some(local)) = (name, binding)
+                    && imported.kind() == "identifier"
+                    && local.kind() == "identifier"
+                    && let (Some(imported), Some(local)) =
+                        (source.text(imported), source.text(local))
+                    && imported != "default"
+                {
+                    let item = NamedImport {
+                        local: local.into(),
+                        imported: imported.into(),
+                        specifier: specifier.into(),
+                        declaration: span,
+                    };
+                    if imports.insert(local.into(), item).is_some() {
+                        bindings.insert(local.into());
+                    }
+                } else {
+                    collect_names(spec, source, budget, bindings).map_err(|_| BOUNDS)?;
+                }
+            }
+        }
+    }
+    Ok(())
 }
 
 fn declarations<'tree>(
     root: Node<'tree>,
     source: &Source<'_>,
     budget: &mut usize,
-    module: &mut BTreeSet<String>,
-) -> Result<Vec<Function<'tree>>, &'static str> {
+    follow_imports: bool,
+) -> Result<Declarations<'tree>, &'static str> {
     let mut cursor = root.walk();
-    let mut definitions = Vec::new();
+    let mut functions = Vec::new();
+    let mut module = BTreeSet::new();
+    let mut imports = BTreeMap::new();
     for statement in root.named_children(&mut cursor) {
         *budget = budget.checked_sub(1).ok_or(BOUNDS)?;
+        if follow_imports && statement.kind() == "import_statement" {
+            import_clause(statement, source, budget, &mut module, &mut imports)?;
+            continue;
+        }
+        let exported = statement.kind() == "export_statement" && !has_child(statement, "default");
         let declaration = if statement.kind() == "export_statement" {
             if let Some(declaration) = statement.child_by_field_name("declaration") {
                 declaration
@@ -45,10 +139,11 @@ fn declarations<'tree>(
         match declaration.kind() {
             "function_declaration" | "generator_function_declaration" => {
                 if let Some(name) = declaration.child_by_field_name("name") {
-                    definitions.push(Function {
+                    functions.push(Function {
                         name,
                         callable: declaration,
                         region: declaration,
+                        exported,
                     });
                 }
             }
@@ -76,20 +171,25 @@ fn declarations<'tree>(
                             "arrow_function" | "function_expression" | "generator_function"
                         )
                     {
-                        definitions.push(Function {
+                        functions.push(Function {
                             name,
                             callable: value,
                             region: if single { declaration } else { item },
+                            exported,
                         });
                     } else {
-                        collect_names(item, source, budget, module).map_err(|_| BOUNDS)?;
+                        collect_names(item, source, budget, &mut module).map_err(|_| BOUNDS)?;
                     }
                 }
             }
-            _ => collect_names(declaration, source, budget, module).map_err(|_| BOUNDS)?,
+            _ => collect_names(declaration, source, budget, &mut module).map_err(|_| BOUNDS)?,
         }
     }
-    Ok(definitions)
+    Ok(Declarations {
+        functions,
+        bindings: module,
+        imports,
+    })
 }
 
 fn body_sites(
@@ -166,10 +266,17 @@ fn body_sites(
     Ok((calls, opaque))
 }
 
-pub(crate) fn extract(
+#[cfg(test)]
+fn extract(text: &str, dialect: Language) -> Result<(Vec<Symbol>, Vec<CallSite>), &'static str> {
+    let (symbols, calls, _) = module_facts(text, dialect, false)?;
+    Ok((symbols, calls))
+}
+
+pub(crate) fn module_facts(
     text: &str,
     dialect: Language,
-) -> Result<(Vec<Symbol>, Vec<CallSite>), &'static str> {
+    follow_imports: bool,
+) -> Result<(Vec<Symbol>, Vec<CallSite>, ModuleFacts), &'static str> {
     let grammar = match dialect {
         Language::JavaScript => tree_sitter_javascript::LANGUAGE,
         Language::TypeScript => tree_sitter_typescript::LANGUAGE_TYPESCRIPT,
@@ -178,8 +285,42 @@ pub(crate) fn extract(
     };
     let (source, tree) = parse(text, &grammar.into())?;
     let mut budget = MAX_VISITS;
-    let mut module = BTreeSet::new();
-    let functions = declarations(tree.root_node(), &source, &mut budget, &mut module)?;
+    // Raw identifier spellings cannot prove binding identity when escapes occur.
+    let mut has_escapes = false;
+    if text.contains(r"\u") {
+        walk(tree.root_node(), &mut budget, |node| {
+            if has_escapes {
+                return false;
+            }
+            match node.kind() {
+                "identifier" | "type_identifier" | "shorthand_property_identifier_pattern" => {
+                    has_escapes = source.text(node).is_some_and(|name| name.contains(r"\u"));
+                    false
+                }
+                "string" | "comment" | "regex" => false,
+                _ => true,
+            }
+        })
+        .map_err(|_| BOUNDS)?;
+    }
+    let Declarations {
+        functions,
+        mut bindings,
+        imports,
+    } = declarations(
+        tree.root_node(),
+        &source,
+        &mut budget,
+        follow_imports && !has_escapes,
+    )?;
+    let mut exports = BTreeSet::new();
+    for item in &functions {
+        if let Some(name) = source.text(item.name)
+            && imports.contains_key(name)
+        {
+            bindings.insert(name.to_owned());
+        }
+    }
     let mut symbols = Vec::new();
     let mut sites = Vec::new();
     for item in functions {
@@ -202,11 +343,17 @@ pub(crate) fn extract(
             call.enclosing_function = Some(name.into());
             call.free_function_start = Some(start);
             if matches!(call.dispatch, Dispatch::ScriptLocalName)
-                && (opaque || local.contains(&call.name) || module.contains(&call.name))
+                && (has_escapes
+                    || opaque
+                    || local.contains(&call.name)
+                    || bindings.contains(&call.name))
             {
                 call.dispatch = Dispatch::ScriptPossibleShadow;
             }
             sites.push(call);
+        }
+        if item.exported && !bindings.contains(name) && !has_escapes {
+            exports.insert(name.into());
         }
         symbols.push(Symbol {
             name: name.into(),
@@ -218,7 +365,7 @@ pub(crate) fn extract(
         });
     }
     sites.sort_by_key(|call| call.start);
-    Ok((symbols, sites))
+    Ok((symbols, sites, ModuleFacts { exports, imports }))
 }
 
 #[cfg(test)]
@@ -235,6 +382,20 @@ mod tests {
         );
         assert!(matches!(calls[0].dispatch, Dispatch::ScriptLocalName));
         assert!(matches!(calls[1].dispatch, Dispatch::ScriptPossibleShadow));
+    }
+
+    #[test]
+    fn escaped_bindings_do_not_create_guessed_import_edges() {
+        let text = r#"import { run as render } from './widget.mjs';
+            function entry(\u0072ender) { render(); }"#;
+        let (_, calls, facts) = module_facts(text, Language::JavaScript, true).unwrap();
+        assert!(facts.imports.is_empty());
+        assert!(matches!(calls[0].dispatch, Dispatch::ScriptPossibleShadow));
+        let safe = r#"import { run as render } from './widget.mjs';
+            function entry() { render(); return "\u263A"; }"#;
+        let (_, calls, facts) = module_facts(safe, Language::JavaScript, true).unwrap();
+        assert!(facts.imports.contains_key("render"));
+        assert!(matches!(calls[0].dispatch, Dispatch::ScriptLocalName));
     }
 
     #[test]

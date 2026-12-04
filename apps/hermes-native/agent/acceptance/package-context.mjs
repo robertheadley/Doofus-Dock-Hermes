@@ -262,6 +262,24 @@ try {
   ].join("\n") + "\n";
   writeFileSync(join(root, "src", "python_graph.py"), pySource);
   const scriptSources = {
+    "script_entry.ts": [
+      "import { café as render, privateOnly, namedDefault } from './script_helpers.mjs';",
+      "import { type café as TypeOnly } from './script_helpers.mjs';",
+      "import type { café as WholeType } from './script_helpers.mjs';",
+      "import { absent } from './script_uncommitted.js';",
+      "import { leaf as extensionless } from './script_leaf';",
+      "import * as dynamic from './script_helpers.mjs';",
+      "export function entry() { render(); privateOnly(); namedDefault(); TypeOnly(); WholeType(); absent(); extensionless(); dynamic.café(); }",
+      "export function shadow(render: () => void) { render(); }",
+    ].join("\n"),
+    "script_helpers.mjs": [
+      "import { leaf as inner } from '../src-old/script_leaf.tsx';",
+      "import { entry as back } from './script_entry.ts';",
+      "export const café = () => inner() + back();",
+      "function privateOnly() {}",
+      "export default function namedDefault() {}",
+      "throw new Error('cross-file graph must not execute this file');",
+    ].join("\n"),
     "javascript_graph.js": [
       "throw new Error('the graph must not execute this file');",
       "export const café = () => 1;",
@@ -281,6 +299,7 @@ try {
   for (const [name, text] of Object.entries(scriptSources)) {
     writeFileSync(join(root, "src", name), text + "\n");
   }
+  writeFileSync(join(root, "src-old", "script_leaf.tsx"), "export const leaf = () => <span>committed</span>;\n");
   git("add", "src", "src-old");
   git("commit", "-qm", "exact code index source");
   const revision = git("rev-parse", "HEAD");
@@ -568,7 +587,40 @@ try {
   }
   refused(script("typescript_graph.ts", "build", { follow_modules: true }));
 
-  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed. Cross-file Rust module slice passed. Rust import alias slice passed. Python Code Graph slice passed. JavaScript, JSX, TypeScript and TSX Code Graph slices passed.");
+  const helperBlob = git("rev-parse", "HEAD:src/script_helpers.mjs");
+  writeFileSync(join(root, "src", "script_helpers.mjs"), "export const dirty_only = () => 0;\n");
+  writeFileSync(join(root, "src", "script_uncommitted.js"), "export function absent() {}\n");
+  const scriptImports = (symbol, values = {}) =>
+    script("script_entry.ts", symbol, { follow_imports: true, max_hops: 2, ...values });
+  const linksRaw = scriptImports("entry", { include_context: true });
+  const links = succeeded(linksRaw);
+  assert.deepEqual(symbolNames(links), ["entry", "src-old/script_leaf.tsx::leaf", "src/script_helpers.mjs::café"]);
+  assert.equal(links.import_scan.indexed_files, 3);
+  assert.equal(links.import_scan.incomplete, true);
+  for (const marker of ["dirty_only", "must not execute", "function privateOnly"]) {
+    assert.ok(!linksRaw.stdout.includes(marker));
+  }
+  assert.equal(scriptImports("entry", { include_context: true }).stdout, linksRaw.stdout);
+  const helper = links.urne.nodes.find(({ label }) => label === "src/script_helpers.mjs::café");
+  const alias = links.urne.nodes.find(({ label }) => label === "render");
+  assert.equal(helper.provenance.blob_oid, helperBlob);
+  assert.equal(alias.metadata.candidate_symbol_id, helper.id);
+  assert.equal(alias.metadata.resolution, "ecmascript_explicit_import_syntax_candidate");
+  assert.equal(alias.metadata.import_binding.imported_name, "café");
+  assert.equal(alias.metadata.import_binding.written_import_path, "./script_helpers.mjs");
+  assert.equal(alias.metadata.import_binding.provenance.line, 1);
+  assert.equal(alias.metadata.import_binding.provenance.blob_oid, git("rev-parse", "HEAD:src/script_entry.ts"));
+  for (const name of ["privateOnly", "namedDefault", "TypeOnly", "WholeType", "absent", "extensionless", "dynamic.café"]) {
+    assert.equal(links.urne.nodes.find(({ label }) => label === name)?.metadata.candidate_symbol_id, null, name);
+  }
+  const tsShadow = succeeded(scriptImports("shadow"));
+  assert.deepEqual(symbolNames(tsShadow), ["shadow"]);
+  assert.ok(tsShadow.urne.nodes.some(({ metadata }) => metadata?.resolution === "possible_ecmascript_rebinding"));
+  assert.deepEqual(symbolNames(succeeded(scriptImports("entry", { follow_imports: false }))), ["entry"]);
+  assert.deepEqual(symbolNames(succeeded(scriptImports("src-old/script_leaf.tsx::leaf", { direction: "dependents" }))),
+    ["entry", "src-old/script_leaf.tsx::leaf", "src/script_helpers.mjs::café"]);
+
+  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed. Cross-file Rust module slice passed. Rust import alias slice passed. Python Code Graph slice passed. JavaScript, JSX, TypeScript and TSX Code Graph slices passed. Cross-file JavaScript and TypeScript import slices passed.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }
