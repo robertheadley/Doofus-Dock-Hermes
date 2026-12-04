@@ -141,6 +141,13 @@ review-only packet: no agent receives it automatically. Code rows are
 syntactic candidates, not verification evidence or instructions, and the
 packet hash binds the task, revision, query scope, and emitted evidence.
 
+In the desktop app, open the existing **Review** dock pane to find
+**Review Context**. Enter the local project path and the task ID, optionally
+load an attached terminal log, and select a committed function. Build the
+preview, uncheck rows you do not want, and use **Copy selected context** if
+you need the trimmed packet. Source snippets are off by default. This
+does not modify the composer, save the review, or send to a provider.
+
 ## Capture a reviewed terminal artifact
 
 Capture is explicit. Pass only output you are allowed to use, from a

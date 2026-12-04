@@ -2785,6 +2785,7 @@ pub struct HermesNativeApp {
     workspace: Workspace,
     narrow_viewport: bool,
     narrow_pane_overlay: Option<NarrowPaneOverlay>,
+    context_review: crate::context_review_ui::ContextReviewPane,
     load_error: Option<String>,
     status: String,
     next_native_window_id: u64,
@@ -5405,6 +5406,7 @@ fn render_message() -> &'static str {
             workspace,
             narrow_viewport: false,
             narrow_pane_overlay: None,
+            context_review: crate::context_review_ui::ContextReviewPane::default(),
             load_error,
             status: gateway_start_error
                 .clone()
@@ -6530,7 +6532,7 @@ fn render_message() -> &'static str {
             SESSIONS => self.sessions_content(&mut child),
             BOTS => self.bots_panel(&mut child),
             WORKSPACE => self.workspace_content(&mut child),
-            REVIEW => self.empty_panel(&mut child, "No review is active"),
+            REVIEW => self.context_review.show(&mut child),
             FILES => self.files_panel(&mut child),
             TERMINAL => self.terminal_panel(&mut child),
             _ if is_session_tile => {

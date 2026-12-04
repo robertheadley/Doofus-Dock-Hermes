@@ -1,0 +1,628 @@
+//! Local review of task-scoped Context Mode packets. No provider or prompt access.
+
+use egui::{ComboBox, RichText, ScrollArea, TextEdit, Ui};
+use serde_json::{Value, json};
+use std::{path::PathBuf, sync::mpsc};
+
+#[derive(Clone, Copy)]
+enum Action {
+    List,
+    Preview,
+}
+
+#[derive(Clone, PartialEq, Eq)]
+struct Form {
+    root: String,
+    task: String,
+    role: &'static str,
+    code: bool,
+    revision: String,
+    file: String,
+    symbol: String,
+    direction: &'static str,
+    modules: bool,
+    imports: bool,
+    snippets: bool,
+    artifact: String,
+    lines: String,
+}
+
+impl Default for Form {
+    fn default() -> Self {
+        Self {
+            root: String::new(),
+            task: String::new(),
+            role: "reviewer",
+            code: true,
+            revision: String::new(),
+            file: String::new(),
+            symbol: String::new(),
+            direction: "dependencies",
+            modules: false,
+            imports: false,
+            snippets: false,
+            artifact: String::new(),
+            lines: String::new(),
+        }
+    }
+}
+
+impl Form {
+    fn scope(&self) -> (&str, &str) {
+        (self.root.trim(), self.task.trim())
+    }
+
+    fn can_run(&self) -> bool {
+        let (root, task) = self.scope();
+        std::path::Path::new(root).is_absolute() && !task.is_empty()
+    }
+
+    fn request(&self, action: Action) -> Result<(PathBuf, Value), &'static str> {
+        if !self.can_run() {
+            return Err("Enter an absolute local project folder and the task ID.");
+        }
+        let (root, task) = self.scope();
+        let select = match action {
+            Action::List => json!({ "operation": "list" }),
+            Action::Preview => {
+                let mut anchors = Vec::new();
+                if !self.lines.trim().is_empty() {
+                    if self.artifact.is_empty() {
+                        return Err("Choose a task terminal log for these line numbers.");
+                    }
+                    for part in self.lines.split(|c: char| c == ',' || c.is_whitespace()) {
+                        if part.is_empty() {
+                            continue;
+                        }
+                        let line = part
+                            .parse::<usize>()
+                            .ok()
+                            .filter(|line| *line > 0)
+                            .ok_or("Terminal line numbers must be positive integers.")?;
+                        if anchors.len() == 24 {
+                            return Err("Choose at most 24 terminal lines.");
+                        }
+                        anchors.push(json!({ "artifact_sha256": self.artifact, "line": line }));
+                    }
+                }
+                let mut packet = json!({ "role": self.role, "anchors": anchors });
+                if self.code {
+                    if [self.revision.trim(), self.file.trim(), self.symbol.trim()].contains(&"") {
+                        return Err("Enter the full Git commit, source file, and function.");
+                    }
+                    packet["code_graph"] = json!({
+                        "revision": self.revision.trim(),
+                        "query": {
+                            "schema_version": 1,
+                            "entry_file": self.file.trim(),
+                            "symbol": self.symbol.trim(),
+                            "direction": self.direction,
+                            "follow_modules": self.modules,
+                            "follow_imports": self.imports,
+                            "include_context": self.snippets,
+                        }
+                    });
+                }
+                json!({ "operation": "compile_packet", "packet": packet })
+            }
+        };
+        Ok((
+            PathBuf::from(root),
+            json!({ "schema_version": 1, "task_id": task, "select": select }),
+        ))
+    }
+}
+
+struct Preview {
+    packet: Value,
+    task: String,
+    keep: Vec<bool>,
+}
+
+impl Preview {
+    fn new(packet: Value, task: String) -> Result<Self, &'static str> {
+        let rows = packet["evidence"]
+            .as_array()
+            .ok_or("The context packet has no evidence array.")?;
+        Ok(Self {
+            keep: vec![true; rows.len()],
+            packet,
+            task,
+        })
+    }
+
+    fn has_selection(&self) -> bool {
+        self.keep.contains(&true)
+    }
+
+    fn selected_json(&self) -> String {
+        let rows = self.packet["evidence"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .zip(&self.keep)
+            .filter_map(|(row, keep)| keep.then_some(row))
+            .collect::<Vec<_>>();
+        serde_json::to_string_pretty(&json!({
+            "content_treatment": "untrusted_evidence_only",
+            "selection": "local_review_not_sent",
+            "task_id": self.task,
+            "compiled_preview_sha256": self.packet["packet_sha256"],
+            "code_graph": self.packet["code_graph"]["selection"],
+            "evidence": rows,
+        }))
+        .unwrap_or_default()
+    }
+}
+
+type Completed = Result<Value, &'static str>;
+
+struct Job {
+    form: Form,
+    action: Action,
+    receiver: mpsc::Receiver<Completed>,
+}
+
+#[derive(Default)]
+pub(crate) struct ContextReviewPane {
+    form: Form,
+    job: Option<Job>,
+    logs: Option<Vec<String>>,
+    preview: Option<Preview>,
+    error: Option<&'static str>,
+    copied: bool,
+}
+
+impl ContextReviewPane {
+    fn apply(&mut self, job_form: Form, action: Action, result: Completed) {
+        let still_current = match action {
+            Action::List => job_form.scope() == self.form.scope(),
+            Action::Preview => job_form == self.form,
+        };
+        if !still_current {
+            return;
+        }
+        match result {
+            Ok(packet) => match action {
+                Action::List => {
+                    self.logs = Some(
+                        packet["declared_artifact_sha256"]
+                            .as_array()
+                            .into_iter()
+                            .flatten()
+                            .filter_map(Value::as_str)
+                            .map(str::to_owned)
+                            .collect(),
+                    );
+                    if self
+                        .logs
+                        .as_ref()
+                        .is_some_and(|logs| !logs.contains(&self.form.artifact))
+                    {
+                        self.form.artifact.clear();
+                        self.preview = None;
+                    }
+                }
+                Action::Preview => match Preview::new(packet, job_form.scope().1.into()) {
+                    Ok(preview) => self.preview = Some(preview),
+                    Err(message) => self.error = Some(message),
+                },
+            },
+            Err(message) => self.error = Some(message),
+        }
+    }
+
+    fn start(&mut self, action: Action, ctx: &egui::Context) {
+        if self.job.is_some() {
+            return;
+        }
+        self.error = None;
+        self.copied = false;
+        if matches!(action, Action::Preview) {
+            self.preview = None;
+        }
+        let (root, request) = match self.form.request(action) {
+            Ok(request) => request,
+            Err(error) => {
+                self.error = Some(error);
+                return;
+            }
+        };
+        let (sender, receiver) = mpsc::sync_channel(1);
+        let repaint = ctx.clone();
+        let thread = std::thread::Builder::new()
+            .name("context-review".into())
+            .spawn(move || {
+                let result = (|| {
+                    let input = serde_json::to_vec(&request)
+                        .map_err(|_| "Could not encode review request.")?;
+                    let mut output = Vec::new();
+                    crate::context_output::run(&root, input.as_slice(), &mut output)?;
+                    let mut envelope: Value = serde_json::from_slice(&output)
+                        .map_err(|_| "Could not decode review result.")?;
+                    if envelope["task_id"] != request["task_id"] {
+                        return Err("Review result belongs to a different task.");
+                    }
+                    envelope
+                        .as_object_mut()
+                        .and_then(|outer| outer.remove("result"))
+                        .ok_or("Review result has no packet.")
+                })();
+                let _ = sender.send(result);
+                repaint.request_repaint();
+            });
+        if thread.is_err() {
+            self.error = Some("Could not start the local review worker.");
+            return;
+        }
+        self.job = Some(Job {
+            form: self.form.clone(),
+            action,
+            receiver,
+        });
+    }
+
+    pub(crate) fn show(&mut self, ui: &mut Ui) {
+        if let Some(job) = self.job.take() {
+            match job.receiver.try_recv() {
+                Ok(result) => self.apply(job.form, job.action, result),
+                Err(mpsc::TryRecvError::Empty) => {
+                    self.job = Some(job);
+                    ui.ctx()
+                        .request_repaint_after(std::time::Duration::from_millis(100));
+                }
+                Err(mpsc::TryRecvError::Disconnected) => {
+                    self.apply(
+                        job.form,
+                        job.action,
+                        Err("The local review worker stopped."),
+                    );
+                }
+            }
+        }
+        ScrollArea::vertical()
+            .id_salt("doofus-context-review")
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                ui.heading("Review Context");
+                ui.small("Local preview only. Nothing is sent to an agent.");
+                let before = self.form.clone();
+                field(ui, "Local project folder", &mut self.form.root, 1024);
+                field(ui, "Task ID", &mut self.form.task, 160);
+                if before.scope() != self.form.scope() {
+                    self.logs = None;
+                    self.form.artifact.clear();
+                    self.form.lines.clear();
+                }
+                choice(
+                    ui,
+                    "Context role",
+                    &mut self.form.role,
+                    &[
+                        ("reviewer", "Reviewer"),
+                        ("planner", "Planner"),
+                        ("implementer", "Implementer"),
+                        ("debugger", "Debugger"),
+                        ("ui_designer", "UI designer"),
+                    ],
+                );
+                ui.separator();
+                ui.checkbox(&mut self.form.code, "Include Code Graph");
+                if self.form.code {
+                    field(ui, "Full Git commit", &mut self.form.revision, 64);
+                    field(ui, "Committed source file", &mut self.form.file, 320);
+                    field(ui, "Function", &mut self.form.symbol, 256);
+                    choice(
+                        ui,
+                        "Call direction",
+                        &mut self.form.direction,
+                        &[
+                            ("dependencies", "Callees"),
+                            ("dependents", "Callers"),
+                            ("both", "Both"),
+                        ],
+                    );
+                    ui.checkbox(&mut self.form.modules, "Follow Rust modules");
+                    ui.checkbox(&mut self.form.imports, "Follow named imports");
+                    ui.checkbox(&mut self.form.snippets, "Include source snippets");
+                }
+                ui.separator();
+                ui.label("Terminal evidence (optional)");
+                if ui
+                    .add_enabled(
+                        self.job.is_none() && self.form.can_run(),
+                        egui::Button::new("Find task logs"),
+                    )
+                    .clicked()
+                {
+                    self.start(Action::List, ui.ctx());
+                }
+                if let Some(logs) = &self.logs {
+                    if logs.is_empty() {
+                        ui.small("No reviewed terminal logs are attached to this task.");
+                    } else {
+                        ComboBox::from_id_salt("task-review-log")
+                            .selected_text(if self.form.artifact.is_empty() {
+                                "Choose a log"
+                            } else {
+                                short_hash(&self.form.artifact)
+                            })
+                            .show_ui(ui, |ui| {
+                                ui.selectable_value(
+                                    &mut self.form.artifact,
+                                    String::new(),
+                                    "No log",
+                                );
+                                for log in logs {
+                                    ui.selectable_value(
+                                        &mut self.form.artifact,
+                                        log.clone(),
+                                        short_hash(log),
+                                    )
+                                    .on_hover_text(log);
+                                }
+                            });
+                        if self.form.artifact.is_empty() {
+                            self.form.lines.clear();
+                        } else {
+                            field(ui, "Terminal lines (e.g. 2, 7)", &mut self.form.lines, 192);
+                        }
+                    }
+                }
+                if before != self.form {
+                    self.preview = None;
+                    self.error = None;
+                    self.copied = false;
+                }
+                if ui
+                    .add_enabled(
+                        self.job.is_none() && self.form.can_run(),
+                        egui::Button::new("Build context preview"),
+                    )
+                    .clicked()
+                {
+                    self.start(Action::Preview, ui.ctx());
+                }
+                if self.job.is_some() {
+                    ui.spinner();
+                }
+                if let Some(error) = self.error {
+                    ui.label(error);
+                }
+                if let Some(preview) = &mut self.preview {
+                    self.copied = draw_preview(ui, preview, self.copied);
+                }
+            });
+    }
+}
+
+fn field(ui: &mut Ui, text: &str, value: &mut String, limit: usize) {
+    let label = ui.label(text);
+    ui.add(
+        TextEdit::singleline(value)
+            .char_limit(limit)
+            .desired_width(f32::INFINITY),
+    )
+    .labelled_by(label.id);
+}
+
+fn choice(ui: &mut Ui, text: &str, current: &mut &'static str, options: &[(&'static str, &str)]) {
+    let label = ui.label(text);
+    ComboBox::from_id_salt(text)
+        .selected_text(
+            options
+                .iter()
+                .find(|(key, _)| key == current)
+                .map_or(*current, |(_, label)| *label),
+        )
+        .show_ui(ui, |ui| {
+            for &(key, label) in options {
+                ui.selectable_value(current, key, label);
+            }
+        })
+        .response
+        .labelled_by(label.id);
+}
+
+fn short_hash(value: &str) -> &str {
+    value.get(..12).unwrap_or(value)
+}
+
+fn draw_preview(ui: &mut Ui, preview: &mut Preview, mut copied: bool) -> bool {
+    ui.separator();
+    ui.strong("Review and trim");
+    ui.small(format!(
+        "Compiled evidence: {} / {} bytes",
+        preview.packet["evidence_bytes"], preview.packet["evidence_byte_budget"]
+    ));
+    let omitted = preview.packet["omitted_selected"].as_u64().unwrap_or(0)
+        + preview.packet["omitted_surrounding"].as_u64().unwrap_or(0)
+        + preview.packet["code_graph"]["omitted_symbols"]
+            .as_u64()
+            .unwrap_or(0);
+    if omitted > 0 {
+        ui.small(format!(
+            "{omitted} lines or functions did not fit the context budget."
+        ));
+    }
+    if preview.packet["code_graph"]["selection"]["source_scan_incomplete"].as_bool() == Some(true) {
+        ui.small("Some imported sources could not be indexed.");
+    }
+    if let Some(rows) = preview.packet["evidence"].as_array() {
+        for (index, (row, keep)) in rows.iter().zip(&mut preview.keep).enumerate() {
+            ui.push_id(("context-evidence-row", index), |ui| {
+                let title = if row["kind"].as_str() == Some("committed_code") {
+                    format!(
+                        "{} · {}:{}",
+                        row["symbol"].as_str().unwrap_or("Function"),
+                        row["provenance"]["path"].as_str().unwrap_or("source"),
+                        row["provenance"]["line"]
+                    )
+                } else {
+                    format!(
+                        "Terminal {} · line {}",
+                        short_hash(row["artifact_sha256"].as_str().unwrap_or("")),
+                        row["line"]
+                    )
+                };
+                if ui.checkbox(keep, title).changed() {
+                    copied = false;
+                }
+                if let Some(text) = row["text"].as_str() {
+                    ui.label(RichText::new(text).monospace());
+                }
+                if let Some(rev) = row["provenance"]["revision"].as_str() {
+                    ui.small(format!("Commit {}", short_hash(rev)))
+                        .on_hover_text(rev);
+                }
+                if row["snippet_truncated"].as_bool() == Some(true) {
+                    ui.small("Source snippet was shortened or omitted.");
+                }
+            });
+        }
+    }
+    if ui
+        .add_enabled(
+            preview.has_selection(),
+            egui::Button::new("Copy selected context"),
+        )
+        .clicked()
+    {
+        ui.ctx().copy_text(preview.selected_json());
+        copied = true;
+    }
+    if copied {
+        ui.small("Copied locally. Nothing was sent.");
+    }
+    copied
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use sha2::{Digest, Sha256};
+    use std::{
+        fs,
+        time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+    };
+
+    struct Fixture(PathBuf);
+    impl Drop for Fixture {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn native_review_uses_the_task_ledger_and_copies_only_selected_rows() {
+        let stamp = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = Fixture(
+            std::env::temp_dir().join(format!("doofus-review-{}-{stamp}", std::process::id())),
+        );
+        let content = b"keep exactly this\nomit this one\n";
+        let digest = format!("{:x}", Sha256::digest(content));
+        let artifacts = root.0.join(".doofus/context-artifacts");
+        fs::create_dir_all(&artifacts).unwrap();
+        fs::write(artifacts.join(format!("{digest}.txt")), content).unwrap();
+        fs::write(
+            root.0.join(".doofus/task-ledger.json"),
+            json!({
+                "schema_version": 1, "revision": 1, "tasks": [{
+                    "task_id": "task-review", "state": "in_progress", "verification_evidence": [], "outputs": [crate::context_output::locator(&digest)]
+                }]
+            })
+            .to_string(),
+        )
+        .unwrap();
+        let mut pane = ContextReviewPane {
+            form: Form {
+                root: root.0.to_str().unwrap().to_owned(),
+                task: "task-review".into(),
+                code: false,
+                ..Form::default()
+            },
+            ..ContextReviewPane::default()
+        };
+        let ctx = egui::Context::default();
+        let wait = |pane: &mut ContextReviewPane| {
+            let deadline = Instant::now() + Duration::from_secs(5);
+            while pane.job.is_some() {
+                let mut frame = ctx.run_ui(Default::default(), |ui| pane.show(ui));
+                frame.textures_delta.clear();
+                assert!(!frame.shapes.is_empty());
+                assert!(Instant::now() < deadline, "review worker did not respond");
+                std::thread::sleep(Duration::from_millis(5));
+            }
+        };
+        pane.start(Action::List, &ctx);
+        wait(&mut pane);
+        assert_eq!(
+            pane.logs.as_deref(),
+            Some(std::slice::from_ref(&digest)),
+            "{:?}",
+            pane.error
+        );
+        pane.form.artifact = digest;
+        pane.form.lines = "1, 2".into();
+        pane.start(Action::Preview, &ctx);
+        wait(&mut pane);
+        let review = pane.preview.as_mut().unwrap();
+        assert_eq!(review.keep, [true, true]);
+        review.keep[1] = false;
+        let selected: Value = serde_json::from_str(&review.selected_json()).unwrap();
+        assert_eq!(selected["task_id"], "task-review");
+        assert_eq!(selected["evidence"].as_array().unwrap().len(), 1);
+        assert_eq!(selected["evidence"][0]["text"], "keep exactly this");
+        assert_eq!(selected["selection"], "local_review_not_sent");
+        assert!(!selected.to_string().contains("omit this one"));
+        assert_eq!(
+            fs::read(artifacts.join(format!("{}.txt", pane.form.artifact))).unwrap(),
+            content
+        );
+    }
+
+    #[test]
+    fn review_form_choices_are_explicit_and_stale_worker_results_are_discarded() {
+        let mut pane = ContextReviewPane {
+            form: Form {
+                root: std::env::temp_dir().to_str().unwrap().into(),
+                task: "one".into(),
+                revision: "a".repeat(40),
+                file: "src/app.ts".into(),
+                symbol: "entry".into(),
+                ..Form::default()
+            },
+            ..ContextReviewPane::default()
+        };
+        let original = pane.form.clone();
+        let (_, request) = original.request(Action::Preview).unwrap();
+        assert_eq!(
+            request["select"]["packet"]["code_graph"]["query"]["include_context"],
+            false
+        );
+        assert_eq!(
+            request["select"]["packet"]["code_graph"]["query"]["symbol"],
+            "entry"
+        );
+        let mut frame = egui::Context::default().run_ui(Default::default(), |ui| pane.show(ui));
+        frame.textures_delta.clear();
+        assert!(!frame.shapes.is_empty());
+        pane.form.symbol = "different".into();
+        pane.apply(
+            original.clone(),
+            Action::Preview,
+            Ok(json!({"evidence": []})),
+        );
+        assert!(pane.preview.is_none());
+        pane.form.task = "two".into();
+        pane.apply(
+            original,
+            Action::List,
+            Ok(json!({"declared_artifact_sha256": ["stale"]})),
+        );
+        assert!(pane.logs.is_none());
+    }
+}
