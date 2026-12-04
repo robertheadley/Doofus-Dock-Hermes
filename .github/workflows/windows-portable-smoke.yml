@@ -104,6 +104,8 @@ jobs:
           python -m unittest discover -s apps/hermes-native/tools -p 'test_doofus_task.py' -k test_native_terminal_capture_round_trip
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Write-Output 'Packaged reviewed terminal capture and task attachment passed.'
+          python -m unittest discover -s apps/hermes-native/tools -p 'test_doofus_task.py' -k test_registered_task_checks_gate_completion_and_use_the_existing_lease
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Run off-screen UI smoke separately
         id: smoke

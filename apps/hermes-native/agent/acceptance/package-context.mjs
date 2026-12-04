@@ -797,7 +797,23 @@ try {
   refused(compilePrompt({ requirements: [canonicalRequirements[0], canonicalRequirements[0]] }));
   assert.deepEqual(readFileSync(ledger), ledgerBeforeCompile, "compile preview must not modify task authority");
 
-  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed. Cross-file Rust module slice passed. Rust import alias slice passed. Python Code Graph slice passed. JavaScript, JSX, TypeScript and TSX Code Graph slices passed. Cross-file JavaScript and TypeScript import slices passed. Cross-file Python relative import slice passed. Code Graph task context packet passed. Model-aware task prompt preview passed.");
+  const persistedChecks = [
+    ...canonicalRequirements.slice(0, 1),
+    { ...canonicalRequirements[1], blocked_reason: "The Windows test runner is unavailable." },
+  ];
+  setTasks([{ ...matcTask, acceptance_requirements: persistedChecks }, other]);
+  const blockedPlan = succeeded(compilePrompt({ requirements: undefined }));
+  assert.equal(blockedPlan.canonical.requirements_source, "task_ledger");
+  assert.deepEqual(blockedPlan.canonical.requirements, persistedChecks);
+  assert.equal(blockedPlan.verification_plan_status, "blocked");
+  assert.ok(blockedPlan.compiled_prompt.includes("Windows test runner is unavailable"));
+  refused(compilePrompt());
+  setTasks([{ ...matcTask, acceptance_requirements: canonicalRequirements }, other]);
+  const readyPlan = succeeded(compilePrompt({ requirements: undefined }));
+  assert.equal(readyPlan.verification_plan_status, "checks_defined");
+  assert.equal(readyPlan.execution_authorized, false);
+
+  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed. Cross-file Rust module slice passed. Rust import alias slice passed. Python Code Graph slice passed. JavaScript, JSX, TypeScript and TSX Code Graph slices passed. Cross-file JavaScript and TypeScript import slices passed. Cross-file Python relative import slice passed. Code Graph task context packet passed. Model-aware task prompt preview passed. Registered task requirements and blockers passed.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

@@ -44,16 +44,39 @@ example, OpenRouter can route to models from several families.
 The response keeps a canonical, model-neutral snapshot and separate
 rendered prompt. Requirement IDs, text, mandatory flags, and verification
 methods survive rendering; the canonical checksum remains the same when
-only the family changes. Requirement rows in this slice come from the
-request, so they are not durable ledger entries. The preview neither
-marks a task complete nor treats a rendered requirement as proof it passed.
+only the family changes. If checks are registered on the
+task, the compiler reads them from the ledger and rejects request-level
+overrides. On a legacy task, explicit request rows are allowed as preview
+inputs only. The preview neither marks a task complete nor treats a rendered
+requirement as proof it passed.
+
+## Register and verify checks on an existing task
+
+The existing lease-aware task writer accepts `task update --requirements-file`
+with a bounded JSON array in the same row format, plus an optional
+`blocked_reason`. Register requirements before completion. After registration,
+update the blocker notes when facts change without changing the requirement
+IDs, mandatory flags, or what is being checked. A genuinely changed success
+criterion is a scope revision, not a blocker disappearing.
+
+For a registered task, `tested`, `verified`, and `accepted` require a valid
+`--requirement-evidence REQUIREMENT_ID=relative-path#locator` for every
+mandatory check. A recorded blocker prevents completion until resolved.
+Context captures and provenance receipts are not substitutes for evidence
+of a requirement's result. The writer checks attribution and reference
+existence; it does not yet independently judge whether the referenced test
+proves the requirement. `checks_defined` means a verification method is
+recorded, not that its prerequisites have been independently established.
+Existing tasks without registered checks retain their current completion rules.
 
 ## Next vertical slices
 
 1. Port grounded requirement capture and stable root/child assignment from
    Prompt Adherence and the legacy
    [requirements domain](https://github.com/robertheadley/Hermes-Doofus/blob/main/doofus_hermes/domain/requirements.py).
-   Persist through the existing task writer, revision checks, and lease.
+   Extend the existing task writer to create the hierarchy from a validated
+   proposal under the active lease. Display it in one task tree, not separate
+   task and requirement managers.
 2. Read the selected model's explicit identity from the runtime and select a
    profile without asking the user to curate a prompt. Use the generic
    profile for unknown families, keep permissions separate, and test output

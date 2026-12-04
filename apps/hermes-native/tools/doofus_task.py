@@ -236,6 +236,20 @@ def validate_document(root: Path, kind: str, value: Any) -> None:
         for task in value.get("tasks", []):
             collect(task, None)
         for task in flattened:
+            if "acceptance_requirements" in task:
+                rows = clean_task_requirements(task["acceptance_requirements"])
+                mapped = task.get("requirement_evidence", {})
+                if (not isinstance(mapped, dict) or len(mapped) > 32
+                        or any(not isinstance(ref, str) or ref not in task["verification_evidence"]
+                               for ref in mapped.values())
+                        or set(mapped) - {row["id"] for row in rows}):
+                    raise TaskError("task requirement evidence is not attributed to registered checks")
+                if task["state"] in {"tested", "verified", "accepted"}:
+                    if any(row["mandatory"] and (row.get("blocked_reason") or row["id"] not in mapped)
+                           for row in rows):
+                        raise TaskError("completed task has blocked or unverified mandatory checks")
+            elif "requirement_evidence" in task:
+                raise TaskError("task requirement evidence requires registered checks")
             missing = set(task.get("dependencies", [])) - seen
             if missing:
                 raise TaskError(f"task {task['task_id']} references unknown dependencies: {sorted(missing)}")
@@ -985,6 +999,127 @@ def verify_reconciled_terminal_output(ledger: dict[str, Any], details: dict[str,
             raise TaskError("task ledger does not prove the recorded terminal output attachment")
 
 
+def task_requirement_text(value: Any, limit: int) -> bool:
+    return (
+        isinstance(value, str) and bool(value.strip()) and
+        not any((ord(ch) < 32 and ch not in "\r\n\t") or 127 <= ord(ch) <= 159
+                or 0xd800 <= ord(ch) <= 0xdfff or ord(ch) in (0x061c, 0x200e, 0x200f)
+                or 0x202a <= ord(ch) <= 0x202e or 0x2066 <= ord(ch) <= 0x2069 for ch in value)
+        and len(value.encode("utf-8")) <= limit and "\r" not in value.replace("\r\n", "")
+    )
+
+
+def clean_task_requirements(rows: Any) -> list[dict[str, Any]]:
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 32:
+        raise TaskError("a task requirement set must contain 1 to 32 rows")
+    seen: set[str] = set()
+    total = 0
+    for row in rows:
+        if not isinstance(row, dict) or not {"id", "text", "verification_method", "mandatory"} <= row.keys() or row.keys() - {"id", "text", "verification_method", "mandatory", "blocked_reason"}:
+            raise TaskError("invalid task requirement fields")
+        req_id = row["id"]
+        blocked = row.get("blocked_reason")
+        if (not isinstance(req_id, str) or re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}", req_id) is None
+                or not task_requirement_text(row["text"], 2048)
+                or not task_requirement_text(row["verification_method"], 256)
+                or type(row["mandatory"]) is not bool
+                or (blocked is not None and not task_requirement_text(blocked, 512))):
+            raise TaskError("each requirement needs a stable ID, check, and valid optional blocker")
+        if req_id.lower() in seen:
+            raise TaskError("duplicate task requirement ID")
+        seen.add(req_id.lower())
+        total += sum(len(value.encode("utf-8")) for value in (row["text"], row["verification_method"], blocked or ""))
+    if total > 12 * 1024 or not any(r["mandatory"] for r in rows):
+        raise TaskError("task requirements need a mandatory check and must fit the text budget")
+    return rows
+
+
+def read_task_requirements(path: Path) -> list[dict[str, Any]]:
+    def unique_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for name, value in pairs:
+            if name in result:
+                raise TaskError("duplicate field in task requirements")
+            result[name] = value
+        return result
+    try:
+        if not path.is_file() or path.is_symlink():
+            raise TaskError("task requirements input must be a regular JSON file")
+        with path.open("rb") as stream:
+            raw = stream.read(32 * 1024 + 1)
+        if len(raw) > 32 * 1024:
+            raise TaskError("task requirements input exceeds its byte budget")
+        return clean_task_requirements(json.loads(raw, object_pairs_hook=unique_pairs))
+    except (OSError, ValueError) as exc:
+        raise TaskError("cannot read task requirements JSON") from exc
+
+
+def requirement_evidence_map(root: Path, entries: list[str]) -> dict[str, str]:
+    if len(entries) > 32:
+        raise TaskError("too many requirement evidence references")
+    mapped: dict[str, str] = {}
+    for entry in entries:
+        req_id, separator, ref = entry.partition("=")
+        if (not separator or not ref or len(ref) > 1024
+                or re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}", req_id) is None or req_id in mapped):
+            raise TaskError("requirement evidence must be a unique REQUIREMENT_ID=relative-path#locator")
+        relative, pound, locator = ref.partition("#")
+        if not pound or "\\" in relative or ":" in relative or any(part in ("", ".", "..") for part in relative.split("/")):
+            raise TaskError("requirement evidence reference is unsafe")
+        def excluded(path):
+            return path.casefold().startswith((TERMINAL_CONTEXT_PREFIX, ".doofus/provenance-receipts/"))
+        if excluded(relative):
+            raise TaskError("context and provenance receipts are not requirement verification evidence")
+        candidate = root / relative
+        try:
+            resolved = candidate.resolve(strict=True)
+            if not resolved.is_relative_to(root.resolve()):
+                raise TaskError("requirement evidence is outside the project")
+            if excluded(resolved.relative_to(root.resolve()).as_posix()):
+                raise TaskError("context and provenance receipts are not requirement verification evidence")
+            if not resolved.is_file() or resolved.stat().st_size > 2 * 1024 * 1024:
+                raise TaskError("requirement evidence must be a small regular project file")
+        except OSError as exc:
+            raise TaskError("requirement evidence file is unavailable") from exc
+        validate_evidence_refs(root, [ref])
+        mapped[req_id] = ref
+    return mapped
+
+
+def check_task_requirements(target: dict[str, Any], proposed: list[dict[str, Any]] | None,
+                            mapped: dict[str, str], state: str, previous_state: str) -> None:
+    completing = state in {"tested", "verified", "accepted"}
+    existing = target.get("acceptance_requirements")
+    if existing is not None:
+        existing = clean_task_requirements(existing)
+    if proposed is not None:
+        if completing or previous_state in {"tested", "verified", "accepted"}:
+            raise TaskError("record requirements before running completion checks")
+        if existing is not None:
+            def core(rows):
+                return [{key: value for key, value in row.items() if key != "blocked_reason"} for row in rows]
+            if core(proposed) != core(existing):
+                raise TaskError("registered checks cannot be removed or rewritten in a task update")
+    if not completing and mapped:
+        raise TaskError("attach requirement evidence when marking the task tested, verified, or accepted")
+    if completing and existing:
+        required = [r["id"] for r in existing if r["mandatory"]]
+        blocked = [r["id"] for r in existing if r["mandatory"] and r.get("blocked_reason")]
+        if blocked:
+            raise TaskError(f"mandatory task checks are blocked: {', '.join(blocked)}")
+        if missing := [req_id for req_id in required if req_id not in mapped]:
+            raise TaskError(f"mandatory task checks need attributed evidence: {', '.join(missing)}")
+    if mapped and (not existing or set(mapped) - {r["id"] for r in existing}):
+        raise TaskError("requirement evidence must name checks registered on this task")
+
+
+def verify_reconciled_requirements(ledger: dict[str, Any], details: dict[str, Any]) -> None:
+    target = find_task(ledger["tasks"], details["task_id"])
+    for key in ("acceptance_requirements", "requirement_evidence"):
+        if key in details and (target is None or target.get(key) != details[key]):
+            raise TaskError("disk state does not prove the prepared task requirement update")
+
+
 def update_task(root: Path, args: argparse.Namespace) -> dict[str, Any]:
     handoff_state, ledger = load_pair(root)
     require_owner(handoff_state, args.provider, args.lease_id)
@@ -995,9 +1130,15 @@ def update_task(root: Path, args: argparse.Namespace) -> dict[str, Any]:
         raise TaskError(f"task ID not found: {args.task_id}")
     if not task_in_subtree(ledger["tasks"], handoff_state["scope_task_id"], args.task_id):
         raise TaskError("task update is outside the current owner's authorized task subtree")
+    requirements_path = getattr(args, "requirements_file", None)
+    proposed_requirements = read_task_requirements(Path(requirements_path)) if requirements_path else None
+    requirement_entries = getattr(args, "requirement_evidence", None) or []
+    mapped_evidence = requirement_evidence_map(root, requirement_entries)
+    all_evidence = list(dict.fromkeys([*args.evidence, *mapped_evidence.values()]))
+    clear_check_evidence = "requirement_evidence" in target and args.state not in {"tested", "verified", "accepted"}
     terminal_digest = getattr(args, "terminal_output", None)
     terminal_locator = terminal_output_locator(root, terminal_digest) if terminal_digest is not None else None
-    if args.state in {"tested", "verified", "accepted"} and not args.evidence:
+    if args.state in {"tested", "verified", "accepted"} and not all_evidence:
         raise TaskError(f"state {args.state} requires at least one evidence reference")
     validate_evidence_refs(root, args.evidence)
     if args.task_id.startswith("hermes-par-"):
@@ -1026,12 +1167,16 @@ def update_task(root: Path, args: argparse.Namespace) -> dict[str, Any]:
     prior = [event for event in read_events(root) if event["event_id"] == request_id and event["event_type"] == "task.state_updated"]
     if prior:
         committed = next((event for event in prior if event["phase"] == "committed"), None)
-        expected = {"task_id": args.task_id, "new_state": args.state, "evidence": args.evidence}
+        expected = {"task_id": args.task_id, "new_state": args.state, "evidence": all_evidence}
+        for key, value in (("acceptance_requirements", proposed_requirements), ("requirement_evidence", mapped_evidence or None)):
+            if value is not None or (committed and key in committed["details"]):
+                expected[key] = value
         if terminal_locator is not None or (committed and "terminal_output" in committed["details"]):
             expected["terminal_output"] = terminal_locator
         if committed and all(committed["details"].get(key) == value for key, value in expected.items()) and handoff_state.get("last_operation", {}).get("request_id") == request_id:
             return handoff_state
         raise TaskError("task update request ID is already prepared, failed, or has conflicting contents; reconcile it before retrying")
+    check_task_requirements(target, proposed_requirements, mapped_evidence, args.state, target["state"])
     old_ledger_revision = ledger["revision"]
     target_ledger_revision = old_ledger_revision + 1
     with mutation_lock(root, request_id):
@@ -1040,11 +1185,20 @@ def update_task(root: Path, args: argparse.Namespace) -> dict[str, Any]:
             raise TaskError("task state changed concurrently; reload status before retrying")
         task_to_update = find_task(current_ledger["tasks"], args.task_id)
         assert task_to_update is not None
+        if requirement_entries:
+            requirement_evidence_map(root, requirement_entries)
+        check_task_requirements(task_to_update, proposed_requirements, mapped_evidence, args.state, task_to_update["state"])
         provenance_ref = (
             task_provenance_receipt(root, task_to_update)
             if args.state in {"tested", "verified", "accepted"} else None
         )
-        details = {"task_id": args.task_id, "new_state": args.state, "old_ledger_revision": old_ledger_revision, "target_ledger_revision": target_ledger_revision, "evidence": args.evidence}
+        details = {"task_id": args.task_id, "new_state": args.state, "old_ledger_revision": old_ledger_revision, "target_ledger_revision": target_ledger_revision, "evidence": all_evidence}
+        if proposed_requirements is not None:
+            details["acceptance_requirements"] = proposed_requirements
+        if mapped_evidence:
+            details["requirement_evidence"] = mapped_evidence
+        elif clear_check_evidence:
+            details["requirement_evidence"] = None
         if terminal_locator is not None:
             # Validate again under the authoritative mutation lock before the
             # prepare event. Context is an output, never verification evidence.
@@ -1059,10 +1213,16 @@ def update_task(root: Path, args: argparse.Namespace) -> dict[str, Any]:
         task_to_update["lease_id"] = args.lease_id
         task_to_update["agent_identity"] = {"provider": args.provider, "model": args.model}
         task_to_update["verification_evidence"] = list(dict.fromkeys(
-            task_to_update["verification_evidence"] + args.evidence + ([provenance_ref] if provenance_ref else [])
+            task_to_update["verification_evidence"] + all_evidence + ([provenance_ref] if provenance_ref else [])
         ))
         if terminal_locator is not None:
             task_to_update["outputs"] = updated_outputs
+        if proposed_requirements is not None:
+            task_to_update["acceptance_requirements"] = proposed_requirements
+        if clear_check_evidence:
+            task_to_update.pop("requirement_evidence", None)
+        if mapped_evidence:
+            task_to_update["requirement_evidence"] = mapped_evidence
         task_to_update["last_updated_at"] = utc_now()
         if args.phase:
             task_to_update["phase"] = args.phase
@@ -1134,6 +1294,7 @@ def reconcile(root: Path, args: argparse.Namespace) -> dict[str, Any]:
         if ledger["revision"] != detail["target_ledger_revision"] or handoff_state["revision"] + 1 != prepared["revision"] or handoff_state["task_ledger_revision"] != detail["old_ledger_revision"]:
             raise TaskError("disk state does not prove a recoverable committed task update; manual repair is required")
         verify_reconciled_terminal_output(ledger, detail)
+        verify_reconciled_requirements(ledger, detail)
         handoff_state["revision"] = prepared["revision"]
         handoff_state["state_revision"] = prepared["revision"]
         handoff_state["task_ledger_revision"] = ledger["revision"]
@@ -1156,6 +1317,7 @@ def reconcile(root: Path, args: argparse.Namespace) -> dict[str, Any]:
             raise TaskError(f"task ledger revision {ledger['revision']} does not prove {args.outcome}; manual repair is required")
         if args.outcome == "committed":
             verify_reconciled_terminal_output(ledger, prepared["details"])
+            verify_reconciled_requirements(ledger, prepared["details"])
         if args.outcome == "committed" and handoff_state["task_ledger_revision"] != ledger["revision"]:
             raise TaskError("handoff manifest and task ledger disagree; cannot mark this operation committed")
     event = make_event(args.operation_id, prepared["event_type"], "reconciled", prepared["revision"], {"provider": args.provider, "model": args.model, "task_id": prepared["task_id"], "outcome": args.outcome, "note": args.note})
@@ -1252,6 +1414,8 @@ def parser() -> argparse.ArgumentParser:
     process = commands.add_parser("process"); process_commands = process.add_subparsers(dest="process_command", required=True); process_record = process_commands.add_parser("record"); process_record.add_argument("--provider", required=True); process_record.add_argument("--model"); process_record.add_argument("--lease-id", required=True); process_record.add_argument("--request-id"); process_record.add_argument("--process-id", required=True); process_record.add_argument("--kind", required=True); process_record.add_argument("--state", choices=["running", "stopped", "unknown"], required=True); process_record.add_argument("--pid", type=int); process_record.add_argument("--note", required=True)
     operation = commands.add_parser("operation"); operation_commands = operation.add_subparsers(dest="operation_command", required=True); operation_record = operation_commands.add_parser("record"); operation_record.add_argument("--provider", required=True); operation_record.add_argument("--model"); operation_record.add_argument("--lease-id", required=True); operation_record.add_argument("--request-id"); operation_record.add_argument("--operation-id", required=True); operation_record.add_argument("--kind", required=True); operation_record.add_argument("--state", choices=["running", "succeeded", "failed", "unknown"], required=True); operation_record.add_argument("--note", required=True); operation_record.add_argument("--evidence", action="append", default=[])
     task_parser = commands.add_parser("task"); task_commands = task_parser.add_subparsers(dest="task_command", required=True); task_update = task_commands.add_parser("update"); task_update.add_argument("--provider", required=True); task_update.add_argument("--model"); task_update.add_argument("--lease-id", required=True); task_update.add_argument("--request-id"); task_update.add_argument("--task-id", required=True); task_update.add_argument("--state", choices=STATES, required=True); task_update.add_argument("--evidence", action="append", default=[]); task_update.add_argument("--phase"); task_update.add_argument("--duration-minutes", type=float); task_update.add_argument("--size-units", type=float); task_update.add_argument("--started-at"); task_update.add_argument("--terminal-output", help="SHA-256 of explicitly reviewed terminal output (not verification evidence)")
+    task_update.add_argument("--requirements-file", help="JSON array of task checks; after registration only blocker notes may change")
+    task_update.add_argument("--requirement-evidence", action="append", default=[], help="REQUIREMENT_ID=relative-path#locator; required for mandatory checks on completion")
     task_select = task_commands.add_parser("select"); task_select.add_argument("--provider", required=True); task_select.add_argument("--model"); task_select.add_argument("--lease-id", required=True); task_select.add_argument("--request-id"); task_select.add_argument("--task-id", required=True); task_select.add_argument("--note", required=True); task_select.add_argument("--next-action")
     hand = commands.add_parser("handoff"); hand.add_argument("--provider", required=True); hand.add_argument("--lease-id", required=True); hand.add_argument("--to", required=True); hand.add_argument("--note", required=True); hand.add_argument("--request-id"); hand.add_argument("--scope-task-id"); hand.add_argument("--preview", action="store_true")
     resume_parser = commands.add_parser("resume"); resume_parser.add_argument("--as", dest="provider", required=True); resume_parser.add_argument("--model"); resume_parser.add_argument("--request-id"); resume_parser.add_argument("--reconcile", action="store_true"); resume_parser.add_argument("--reconcile-note"); resume_parser.add_argument("--takeover", action="store_true")

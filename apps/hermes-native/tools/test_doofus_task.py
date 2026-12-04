@@ -56,6 +56,59 @@ class DoofusTaskTests(unittest.TestCase):
     def resume(self, provider: str, request_id: str):
         return task.resume(self.root, SimpleNamespace(provider=provider, model=None, request_id=request_id, reconcile=False, reconcile_note=None, takeover=False))
 
+    def test_registered_task_checks_gate_completion_and_use_the_existing_lease(self) -> None:
+        requirement_file = self.root / "tests" / "checks.json"
+        base = [
+            {"id": "empty-state", "text": "Show an empty state.", "mandatory": True,
+             "verification_method": "Run the empty-state check."},
+            {"id": "old-results", "text": "Preserve existing results.", "mandatory": True,
+             "verification_method": "Run the normal-results check.",
+             "blocked_reason": "The normal-results fixture is unavailable."},
+        ]
+        requirement_file.write_text(json.dumps(base), encoding="utf-8")
+        args = SimpleNamespace(
+            provider="codex", model=None, lease_id=self.initial["current_owner"]["lease_id"],
+            request_id="register-checks", task_id="hermes-cross-provider-handoff", state="in_progress",
+            evidence=[], phase=None, duration_minutes=None, size_units=None, started_at=None,
+            requirements_file=str(requirement_file), requirement_evidence=[],
+        )
+        wrong_owner = SimpleNamespace(**{**vars(args), "lease_id": "not-the-lease"})
+        with self.assertRaises(task.TaskError):
+            task.update_task(self.root, wrong_owner)
+        recorded = task.update_task(self.root, args)
+        self.assertEqual(task.update_task(self.root, args), recorded)
+        ledger = task.load_pair(self.root)[1]
+        self.assertEqual(task.find_task(ledger["tasks"], args.task_id)["acceptance_requirements"], base)
+
+        ref = "tests/evidence.txt#SIMULATED_PASS_EVIDENCE"
+        promoted = SimpleNamespace(**{**vars(args), "requirements_file": None, "request_id": "blocked",
+                                      "state": "verified", "evidence": [ref]})
+        with self.assertRaisesRegex(task.TaskError, "checks are blocked: old-results"):
+            task.update_task(self.root, promoted)
+        edited = [{**base[0], "mandatory": False}, base[1]]
+        requirement_file.write_text(json.dumps(edited), encoding="utf-8")
+        args.request_id = "sneaky-rewrite"
+        with self.assertRaisesRegex(task.TaskError, "cannot be removed or rewritten"):
+            task.update_task(self.root, args)
+        base[1].pop("blocked_reason")
+        requirement_file.write_text(json.dumps(base), encoding="utf-8")
+        args.request_id = "resolve-fixture"
+        task.update_task(self.root, args)
+        with self.assertRaisesRegex(task.TaskError, "need attributed evidence"):
+            task.update_task(self.root, promoted)
+        promoted.requirement_evidence = ["empty-state=.DOOFUS/CONTEXT-ARTIFACTS/log.txt#PASS"]
+        with self.assertRaisesRegex(task.TaskError, "not requirement verification evidence"):
+            task.update_task(self.root, promoted)
+        promoted.requirement_evidence = [f"empty-state={ref}", f"old-results={ref}"]
+        promoted.evidence = []
+        promoted.request_id = "verify-checks"
+        updated = task.update_task(self.root, promoted)
+        self.assertEqual(task.update_task(self.root, promoted), updated)
+        verified = task.find_task(task.load_pair(self.root)[1]["tasks"], args.task_id)
+        self.assertEqual(verified["state"], "verified")
+        self.assertEqual(verified["requirement_evidence"], {"empty-state": ref, "old-results": ref})
+        self.assertIn(ref, verified["verification_evidence"])
+
     def test_opt_in_provenance_helper_blocks_existing_task_completion(self) -> None:
         ledger_path = self.root / ".doofus" / "task-ledger.json"
         ledger = task.read_json(self.root, ledger_path, "task-ledger")

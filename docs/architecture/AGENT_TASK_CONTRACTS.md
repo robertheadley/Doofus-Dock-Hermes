@@ -20,6 +20,14 @@ Schema version 1 task nodes carry `task_id`, `parent_task_id`, provider/model id
 
 Execution constraints are carried separately from task content: authorized scope, permission/approval references, resource bounds, allowed operations and expiry. Inputs and outputs use repository-relative artifact references with locators or content hashes; large transcripts are never copied into task state. Expected outputs specify artifact type, schema version, required fields and validation command. Verification criteria name the evidence and its scope. Handoff semantics include source owner/lease/revision, recipient, relinquishment, checkpoint revision, reconciliation status and failure/uncertainty state.
 
+New task compiler work uses one tree for goal, subtasks, and their
+checks. A plan generator may propose candidate decompositions; deterministic
+validation checks dependency order, declared capabilities and scope, and
+whether a mandatory check has a realistic evidence path. Preserve unresolved
+intent and missing prerequisites as blockers rather than writing impossible
+requirements or reporting completion. See [the registered checks
+contract](../DOOFUS_PROMPT_COMPILER.md#register-and-verify-checks-on-an-existing-task).
+
 ## Event and operation contract
 
 Each event has a stable event ID, event type, prepared/committed/reconciled phase, monotonically increasing state revision, timestamp, provider/model/task identity and structured details. Mutations use request IDs for idempotency, an exclusive short-lived local lock, expected-revision checks, atomic replacement and explicit recovery. A prepared event without a terminal receipt is uncertain. Recovery records a human/provider evidence-based resolution; it never assumes the attempted action succeeded. Isolated tests cover all six directed Codex/Antigravity/Hermes handoff pairs plus a no-transcript three-provider continuation chain; these are protocol simulations, not proof of live provider receipt.

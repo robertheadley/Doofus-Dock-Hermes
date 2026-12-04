@@ -44,6 +44,8 @@ struct Task {
     #[serde(default)]
     dependencies: Value,
     #[serde(default)]
+    acceptance_requirements: Option<Vec<Value>>,
+    #[serde(default)]
     outputs: Value,
     #[serde(default)]
     children: Vec<Task>,
@@ -282,6 +284,7 @@ pub(crate) fn task_outputs(root: &Path, task_id: &str) -> Result<Vec<Value>, &'s
 pub(crate) struct PromptTask {
     pub objective: String,
     pub dependencies: Vec<String>,
+    pub acceptance_requirements: Option<Vec<Value>>,
 }
 
 /// Select an exact task from one explicitly pinned ledger revision. No
@@ -327,6 +330,7 @@ pub(crate) fn prompt_task(
     Ok(PromptTask {
         objective: objective.to_owned(),
         dependencies,
+        acceptance_requirements: task.acceptance_requirements.clone(),
     })
 }
 
