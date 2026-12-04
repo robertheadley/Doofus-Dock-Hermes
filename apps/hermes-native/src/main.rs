@@ -115,6 +115,26 @@ fn main() -> eframe::Result {
         }
         return Ok(());
     }
+    if std::env::args_os().nth(1).as_deref() == Some("--doofus-code-graph".as_ref()) {
+        let args = std::env::args_os().skip(2).collect::<Vec<_>>();
+        let result = match args.as_slice() {
+            [root, revision] => match revision.to_str() {
+                Some(revision) => hermes_native::context_code_graph::run(
+                    std::path::Path::new(root),
+                    revision,
+                    std::io::stdin().lock(),
+                    std::io::stdout().lock(),
+                ),
+                None => Err("code graph revision must be valid text"),
+            },
+            _ => Err("use --doofus-code-graph ABSOLUTE_PROJECT_ROOT FULL_COMMIT_ID"),
+        };
+        if let Err(error) = result {
+            eprintln!("Doofus code graph: {error}");
+            std::process::exit(2);
+        }
+        return Ok(());
+    }
     if std::env::args_os().nth(1).as_deref() == Some("--doofus-context-code".as_ref()) {
         let args = std::env::args_os().skip(2).collect::<Vec<_>>();
         let result = match args.as_slice() {

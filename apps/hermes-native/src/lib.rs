@@ -4,6 +4,7 @@ pub mod clipboard_image;
 pub mod composer_drafts;
 pub mod connection_operation;
 pub mod context_capture;
+pub mod context_code_graph;
 pub mod context_code_index;
 pub mod context_output;
 mod context_packet;

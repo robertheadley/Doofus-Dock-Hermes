@@ -231,6 +231,48 @@ callees are not guessed. This is not a resolved call graph: aliases,
 imports, dynamic dispatch, macro-generated calls and active `cfg` are not
 resolved. The tool never runs the indexed source.
 
+## Doofus Code Graph: scoped call neighborhoods
+
+The first Code Graph query starts at an exact Rust free function in an
+explicitly selected, committed crate root and its inline modules:
+
+```powershell
+$root = (Get-Location).Path
+$commit = (git rev-parse HEAD).Trim()
+@{schema_version=1;crate_root='src/lib.rs';symbol='storage::save';
+  direction='dependencies';max_hops=2;include_context=$true} |
+  ConvertTo-Json -Compress |
+  .\hermes-native.exe --doofus-code-graph $root $commit
+```
+
+Use `dependencies` for outgoing calls, `dependents` for callers that
+might be affected by a change, or `both` for the union of those two
+traversals. `both` does not bounce between call directions to bring
+unrelated sibling functions into scope. Choose 1–4 hops and up to 48
+symbols; defaults are two hops and 24 symbols. The command refuses a
+missing or ambiguous anchor.
+
+Unique in-file matches for explicit `crate::`, `self::`, and `super::`
+calls are **syntax candidates**, not resolved edges from a Rust compiler.
+Bare names, trait dispatch, conditional duplicates, and out-of-file
+targets remain unresolved. Scope uses the caller-declared crate root and
+does not follow external modules, evaluate build configuration, or claim
+control/data-flow slicing.
+
+The URNE v2 result contains file, function and call-occurrence nodes with
+revision, Git blob, line and column. Caller and candidate target both
+point to the occurrence, under different edge types, so recursion remains
+visible without violating URNE's acyclic projection contract. The caller
+and candidate IDs are also present on the occurrence. Boundary and limit
+fields distinguish omitted candidates from included unresolved calls.
+
+With `include_context`, selected functions carry an optional preview of
+their exact committed definition regions, capped at 768 UTF-8 bytes each
+and 4,096 overall. The preview starts with the anchor, stays within the
+selected functions, and flags truncation. It is not sent to an agent.
+Capability-to-symbol bindings, cross-file resolution, test links and a
+graph explorer are later work.
+
 Later work can use these references from the existing role-aware Context
 Mode compiler and the legacy rebuildable FTS5 index, without changing the
 task ledger or Git's role as source authority.

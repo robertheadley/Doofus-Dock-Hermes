@@ -1,0 +1,494 @@
+//! A bounded, explicitly syntactic Doofus Code Graph query.
+
+use crate::{
+    context_code_index::read_exact_rust_file,
+    context_rust_calls::{self, CallSite},
+    context_rust_symbols::{self, Symbol, SymbolKind, utf8_column},
+};
+use doofusdock_core::{URNE_VERSION, UrneEdge, UrneNode, UrneProjection};
+use proc_macro2::LineColumn;
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value, json};
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::io::{Read, Write};
+use std::path::Path;
+
+const SOURCE: &str = "doofus.code_graph";
+const MAX_REQUEST_BYTES: usize = 4096;
+const MAX_FUNCTIONS: usize = 2048;
+const MAX_CALLS: usize = 8192;
+const MAX_VISIBLE_SYMBOLS: usize = 48;
+const MAX_VISIBLE_SITES: usize = 96;
+const MAX_PREVIEW_BYTES: usize = 4096;
+const MAX_FUNCTION_PREVIEW: usize = 768;
+const CANDIDATE: &str = "same_file_syntax_candidate";
+
+#[derive(Clone, Copy, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum Direction {
+    Dependencies,
+    Dependents,
+    Both,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Request {
+    schema_version: u8,
+    crate_root: String,
+    symbol: String,
+    direction: Direction,
+    max_hops: Option<usize>,
+    max_symbols: Option<usize>,
+    #[serde(default)]
+    include_context: bool,
+}
+
+struct Source<'a> {
+    revision: &'a str,
+    path: &'a str,
+    blob: &'a str,
+}
+
+impl Source<'_> {
+    fn id(&self, kind: &str, line: usize, column: usize) -> String {
+        let mut digest = Sha256::new();
+        for piece in [
+            kind,
+            self.revision,
+            self.path,
+            self.blob,
+            &line.to_string(),
+            &column.to_string(),
+        ] {
+            digest.update(piece);
+            digest.update(b"\0");
+        }
+        format!("{kind}:{:x}", digest.finalize())
+    }
+
+    fn origin(&self, line: usize, column: usize) -> Map<String, Value> {
+        Map::from_iter([
+            ("kind".into(), json!("committed_git_source")),
+            ("revision".into(), json!(self.revision)),
+            ("blob_oid".into(), json!(self.blob)),
+            ("path".into(), json!(self.path)),
+            ("line".into(), json!(line)),
+            ("column".into(), json!(column)),
+        ])
+    }
+
+    fn node(
+        &self,
+        kind: &str,
+        label: String,
+        line: usize,
+        column: usize,
+        metadata: Map<String, Value>,
+    ) -> UrneNode {
+        UrneNode {
+            id: self.id(kind, line, column),
+            node_type: kind.into(),
+            label,
+            state: "unknown".into(),
+            source: SOURCE.into(),
+            source_ref: format!("{}#L{}", self.path, line),
+            parent_ids: Vec::new(),
+            child_ids: Vec::new(),
+            metadata,
+            provenance: self.origin(line, column),
+        }
+    }
+
+    fn edge(&self, kind: &str, from: &str, to: &str, line: usize, column: usize) -> UrneEdge {
+        UrneEdge {
+            source: from.into(),
+            target: to.into(),
+            edge_type: kind.into(),
+            metadata: Map::new(),
+            provenance: self.origin(line, column),
+        }
+    }
+}
+
+struct Site<'a> {
+    caller: usize,
+    call: &'a CallSite,
+    candidate: Option<usize>,
+    reason: &'static str,
+}
+
+fn explicit_target(caller: &str, call: &CallSite) -> Option<String> {
+    if !call.is_written_path() {
+        return None;
+    }
+    if let Some(path) = call.written_path.strip_prefix("crate::") {
+        return Some(path.to_owned());
+    }
+    let parent = caller.rsplit_once("::").map_or("", |(scope, _)| scope);
+    let mut modules = if parent.is_empty() {
+        Vec::new()
+    } else {
+        parent.split("::").collect::<Vec<_>>()
+    };
+    let path = if let Some(path) = call.written_path.strip_prefix("self::") {
+        path
+    } else {
+        let mut path = call.written_path.as_str();
+        modules.pop()?;
+        path = path.strip_prefix("super::")?;
+        while let Some(rest) = path.strip_prefix("super::") {
+            modules.pop()?;
+            path = rest;
+        }
+        path
+    };
+    modules.push(path);
+    Some(modules.join("::"))
+}
+
+fn distances(
+    anchor: usize,
+    adjacency: &[BTreeSet<usize>],
+    max_hops: usize,
+) -> BTreeMap<usize, usize> {
+    let mut distance = BTreeMap::from([(anchor, 0)]);
+    let mut queue = VecDeque::from([anchor]);
+    while let Some(node) = queue.pop_front() {
+        let next = distance[&node] + 1;
+        if next > max_hops {
+            continue;
+        }
+        for &neighbor in &adjacency[node] {
+            if let std::collections::btree_map::Entry::Vacant(entry) = distance.entry(neighbor) {
+                entry.insert(next);
+                queue.push_back(neighbor);
+            }
+        }
+    }
+    distance
+}
+
+fn syntax_offset(lines: &[(usize, &str)], location: LineColumn) -> Option<usize> {
+    let &(offset, line) = lines.get(location.line.checked_sub(1)?)?;
+    let bom = usize::from(location.line == 1 && line.starts_with('\u{feff}'));
+    let column = location.column + bom;
+    let byte = line
+        .char_indices()
+        .map(|(index, _)| index)
+        .chain(std::iter::once(line.len()))
+        .nth(column)?;
+    Some(offset + byte)
+}
+
+fn source_lines(text: &str) -> Vec<(usize, &str)> {
+    let mut offset = 0;
+    text.split_inclusive('\n')
+        .map(|raw| {
+            let line = raw.strip_suffix('\n').unwrap_or(raw);
+            let line = line.strip_suffix('\r').unwrap_or(line);
+            let pair = (offset, line);
+            offset += raw.len();
+            pair
+        })
+        .collect()
+}
+
+fn source_region<'a>(
+    symbol: &Symbol,
+    lines: &[(usize, &str)],
+    text: &'a str,
+) -> Option<(LineColumn, LineColumn, &'a str)> {
+    let (start, end) = symbol.region?;
+    let bytes = text.get(syntax_offset(lines, start)?..syntax_offset(lines, end)?)?;
+    (!bytes.is_empty()).then_some((start, end, bytes))
+}
+
+fn utf8_prefix(value: &str, budget: usize) -> &str {
+    let mut end = budget.min(value.len());
+    while !value.is_char_boundary(end) {
+        end -= 1;
+    }
+    &value[..end]
+}
+
+fn compile(source: &Source<'_>, text: &str, request: &Request) -> Result<Value, &'static str> {
+    let hops = request.max_hops.unwrap_or(2);
+    let limit = request.max_symbols.unwrap_or(24);
+    if !(1..=4).contains(&hops) || !(1..=MAX_VISIBLE_SYMBOLS).contains(&limit) {
+        return Err("invalid code graph slice budget");
+    }
+    let parsed = context_rust_symbols::parse(text)
+        .map_err(|_| "code graph could not parse the selected Rust file within its bounds")?;
+    let symbols = context_rust_symbols::from_parsed(&parsed);
+    let calls = context_rust_calls::from_parsed(&parsed)
+        .map_err(|_| "code graph call walk exceeded its bounds")?;
+    let definitions: Vec<_> = symbols
+        .iter()
+        .filter(|s| s.kind == SymbolKind::Function)
+        .collect();
+    if definitions.len() > MAX_FUNCTIONS || calls.len() > MAX_CALLS {
+        return Err("code graph file exceeds its relationship budget");
+    }
+    let mut names = BTreeMap::<&str, Vec<usize>>::new();
+    let mut spans = BTreeMap::<LineColumn, usize>::new();
+    for (index, definition) in definitions.iter().enumerate() {
+        names
+            .entry(&definition.qualified_name)
+            .or_default()
+            .push(index);
+        spans.insert(definition.start, index);
+    }
+    let Some([anchor]) = names.get(request.symbol.as_str()).map(Vec::as_slice) else {
+        return Err("code graph anchor is missing or ambiguous in the selected file");
+    };
+    let anchor = *anchor;
+    let mut outbound = vec![BTreeSet::new(); definitions.len()];
+    let mut inbound = vec![BTreeSet::new(); definitions.len()];
+    let mut sites = Vec::new();
+    for call in &calls {
+        let Some(caller) = call
+            .free_function_start
+            .and_then(|start| spans.get(&start).copied())
+        else {
+            continue;
+        };
+        let (candidate, reason) = match explicit_target(&definitions[caller].qualified_name, call) {
+            Some(name) => match names.get(name.as_str()).map(Vec::as_slice) {
+                Some([target]) => (Some(*target), CANDIDATE),
+                Some(_) => (None, "ambiguous_definition"),
+                None => (None, "outside_selected_file_or_no_definition"),
+            },
+            None => (None, "unresolved_call_syntax"),
+        };
+        if let Some(target) = candidate {
+            outbound[caller].insert(target);
+            inbound[target].insert(caller);
+        }
+        sites.push(Site {
+            caller,
+            call,
+            candidate,
+            reason,
+        });
+    }
+    let mut found = match request.direction {
+        Direction::Dependencies | Direction::Both => distances(anchor, &outbound, hops),
+        Direction::Dependents => distances(anchor, &inbound, hops),
+    };
+    if matches!(request.direction, Direction::Both) {
+        for (node, distance) in distances(anchor, &inbound, hops) {
+            let existing = found.entry(node).or_insert(distance);
+            *existing = (*existing).min(distance);
+        }
+    }
+    let mut visible: Vec<_> = found.into_iter().collect();
+    visible.sort_unstable_by_key(|&(node, distance)| (distance, node));
+    let symbol_limit_reached = visible.len() > limit;
+    visible.truncate(limit);
+    let lines = source_lines(text);
+    let file_node = source.node("code_file", source.path.to_owned(), 1, 1, Map::new());
+    let mut projection = UrneProjection {
+        version: URNE_VERSION,
+        nodes: vec![file_node],
+        edges: Vec::new(),
+        diagnostics: Vec::new(),
+        sources: BTreeMap::from([(
+            SOURCE.into(),
+            "Rust syntax at an exact local Git commit".into(),
+        )]),
+    };
+    let file_id = projection.nodes[0].id.clone();
+    let mut selected = BTreeMap::<usize, String>::new();
+    let mut preview_budget = MAX_PREVIEW_BYTES;
+    for (index, distance) in visible {
+        let definition = definitions[index];
+        let line = definition.start.line;
+        let column = lines
+            .get(line.saturating_sub(1))
+            .and_then(|(_, line)| utf8_column(definition.start, &definition.name, line))
+            .ok_or("code graph could not verify a definition location")?;
+        let (start, end, region) = source_region(definition, &lines, text)
+            .ok_or("code graph could not verify a function region")?;
+        let mut metadata = Map::from_iter([
+            ("distance".into(), json!(distance)),
+            ("region_start_line".into(), json!(start.line)),
+            ("region_end_line".into(), json!(end.line)),
+        ]);
+        if request.include_context {
+            let preview = utf8_prefix(region, preview_budget.min(MAX_FUNCTION_PREVIEW));
+            preview_budget -= preview.len();
+            metadata.insert("context_text".into(), json!(preview));
+            metadata.insert(
+                "context_truncated".into(),
+                json!(preview.len() < region.len()),
+            );
+        }
+        let node = source.node(
+            "code_symbol",
+            definition.qualified_name.clone(),
+            line,
+            column,
+            metadata,
+        );
+        projection
+            .edges
+            .push(source.edge("contains", &file_id, &node.id, line, column));
+        selected.insert(index, node.id.clone());
+        projection.nodes.push(node);
+    }
+    let mut candidates = Vec::new();
+    let mut outside_slice = 0;
+    for site in sites {
+        let has_caller = selected.contains_key(&site.caller);
+        let has_target = site
+            .candidate
+            .is_some_and(|target| selected.contains_key(&target));
+        match (has_caller, has_target, site.candidate) {
+            (true, true, _) | (true, false, None) => candidates.push(site),
+            (true, false, Some(_)) | (false, true, Some(_)) => outside_slice += 1,
+            _ => {}
+        }
+    }
+    candidates.sort_by_key(|site| (site.candidate.is_none(), site.call.start));
+    let site_limit_reached = candidates.len() > MAX_VISIBLE_SITES;
+    candidates.truncate(MAX_VISIBLE_SITES);
+    for site in candidates {
+        let line = site.call.start.line;
+        let column = lines
+            .get(line.saturating_sub(1))
+            .and_then(|(_, line)| utf8_column(site.call.start, &site.call.name, line))
+            .ok_or("code graph could not verify a call location")?;
+        let caller = &selected[&site.caller];
+        let target = site.candidate.map(|target| &selected[&target]);
+        let node = source.node(
+            "code_call_site",
+            site.call.written_path.clone(),
+            line,
+            column,
+            Map::from_iter([
+                ("resolution".into(), json!(site.reason)),
+                ("caller_symbol_id".into(), json!(caller)),
+                ("candidate_symbol_id".into(), json!(target)),
+            ]),
+        );
+        projection
+            .edges
+            .push(source.edge("contains_call", caller, &node.id, line, column));
+        if let Some(target) = target {
+            // Both arrows point to the occurrence. Real recursion stays visible
+            // without turning the URNE representation into a cyclic graph.
+            projection.edges.push(source.edge(
+                "candidate_target_of",
+                target,
+                &node.id,
+                line,
+                column,
+            ));
+        }
+        projection.nodes.push(node);
+    }
+    finish_links(&mut projection)?;
+    Ok(json!({
+        "schema_version": 1, "kind": "doofus_code_call_neighborhood",
+        "authority": "syntactic_candidates_not_program_slicing",
+        "anchor_id": selected[&anchor], "direction": request.direction,
+        "max_hops": hops, "symbol_limit_reached": symbol_limit_reached,
+        "site_limit_reached": site_limit_reached, "candidate_sites_outside_slice": outside_slice,
+        "urne": projection,
+    }))
+}
+
+fn finish_links(projection: &mut UrneProjection) -> Result<(), &'static str> {
+    let lookup: BTreeMap<_, _> = projection
+        .nodes
+        .iter()
+        .enumerate()
+        .map(|(index, node)| (node.id.clone(), index))
+        .collect();
+    for edge in &projection.edges {
+        let from = *lookup
+            .get(&edge.source)
+            .ok_or("code graph source node is missing")?;
+        let to = *lookup
+            .get(&edge.target)
+            .ok_or("code graph target node is missing")?;
+        projection.nodes[from].child_ids.push(edge.target.clone());
+        projection.nodes[to].parent_ids.push(edge.source.clone());
+    }
+    for node in &mut projection.nodes {
+        node.child_ids.sort_unstable();
+        node.child_ids.dedup();
+        node.parent_ids.sort_unstable();
+        node.parent_ids.dedup();
+    }
+    Ok(())
+}
+
+pub fn run(
+    root: &Path,
+    revision: &str,
+    input: impl Read,
+    mut output: impl Write,
+) -> Result<(), &'static str> {
+    let mut bytes = Vec::new();
+    input
+        .take((MAX_REQUEST_BYTES + 1) as u64)
+        .read_to_end(&mut bytes)
+        .map_err(|_| "could not read code graph request")?;
+    if bytes.len() > MAX_REQUEST_BYTES {
+        return Err("code graph request exceeds its byte budget");
+    }
+    let request: Request =
+        serde_json::from_slice(&bytes).map_err(|_| "invalid code graph request")?;
+    if request.schema_version != 1
+        || !root.is_absolute()
+        || request.symbol.is_empty()
+        || request.symbol.len() > 256
+        || request.symbol.chars().any(char::is_control)
+    {
+        return Err("invalid code graph schema, project root, or anchor");
+    }
+    let (revision, blob, text) = read_exact_rust_file(root, revision, &request.crate_root)?;
+    let source = Source {
+        revision: &revision,
+        path: &request.crate_root,
+        blob: &blob,
+    };
+    let result = compile(&source, &text, &request)?;
+    serde_json::to_writer(&mut output, &result).map_err(|_| "could not write code graph result")?;
+    output
+        .write_all(b"\n")
+        .map_err(|_| "could not finish code graph result")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn regions_preserve_utf8_and_skip_same_line_unrelated_source() {
+        let text = "\u{feff}fn left() {} pub fn café() { café(); } fn right() {}";
+        let symbols = context_rust_symbols::extract(text).unwrap();
+        let symbol = symbols.iter().find(|symbol| symbol.name == "café").unwrap();
+        assert_eq!(
+            source_region(symbol, &source_lines(text), text).unwrap().2,
+            "pub fn café() { café(); }"
+        );
+    }
+
+    #[test]
+    fn bounded_distances_are_stable_on_recursive_and_self_edges() {
+        let graph = [
+            BTreeSet::from([0, 1]),
+            BTreeSet::from([0, 2]),
+            BTreeSet::new(),
+        ];
+        assert_eq!(
+            distances(0, &graph, 2),
+            BTreeMap::from([(0, 0), (1, 1), (2, 2)])
+        );
+        assert_eq!(distances(0, &graph, 1), BTreeMap::from([(0, 0), (1, 1)]));
+    }
+}

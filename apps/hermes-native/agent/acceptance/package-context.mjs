@@ -194,6 +194,20 @@ try {
     "}",
   ];
   writeFileSync(join(root, "src", "calls.rs"), callLines.join("\n") + "\n");
+  const graphSource = [
+    "fn root_consumer() { crate::api::focus(); crate::sidebar(); }",
+    "fn sidebar() {}",
+    "mod api {",
+    "    pub fn focus() { self::helper(); crate::bridge(); unresolved(); }",
+    "    fn helper() { super::bridge(); self::helper(); }",
+    "    #[cfg(any())] fn duplicate() {}",
+    "    #[cfg(not(any()))] fn duplicate() {}",
+    "    fn unrelated() { self::duplicate(); }",
+    "}",
+    "fn bridge() { crate::api::focus(); }",
+    "fn completely_unrelated() {}",
+  ].join("\n") + "\n";
+  writeFileSync(join(root, "src", "graph.rs"), graphSource);
   git("add", "src", "src-old");
   git("commit", "-qm", "exact code index source");
   const revision = git("rev-parse", "HEAD");
@@ -279,7 +293,57 @@ try {
   })).matches.map(({ line }) => line), [11]);
   refused(code(revision, { query: "run", enclosing_function: "callers::other" }));
 
-  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed.");
+  const graph = (values = {}, rev = revision) => invoke("--doofus-code-graph", [rev], {
+    schema_version: 1, crate_root: "src/graph.rs", symbol: "api::focus",
+    direction: "dependencies", max_hops: 1, ...values,
+  });
+  const graphBlob = git("rev-parse", "HEAD:src/graph.rs");
+  writeFileSync(join(root, "src", "graph.rs"), "fn dirty_only() {}\n");
+  const outgoingRaw = graph({ include_context: true });
+  const outgoing = succeeded(outgoingRaw);
+  assert.equal(outgoing.urne.version, 2);
+  assert.equal(outgoing.authority, "syntactic_candidates_not_program_slicing");
+  const symbolNames = (payload) => payload.urne.nodes
+    .filter(({ type }) => type === "code_symbol").map(({ label }) => label).sort();
+  assert.deepEqual(symbolNames(outgoing), ["api::focus", "api::helper", "bridge"]);
+  assert.ok(!outgoingRaw.stdout.includes("completely_unrelated"));
+  assert.ok(!outgoingRaw.stdout.includes("dirty_only"));
+  assert.equal(graph({ include_context: true }).stdout, outgoingRaw.stdout);
+  const byId = new Map(outgoing.urne.nodes.map((node) => [node.id, node]));
+  const focus = byId.get(outgoing.anchor_id);
+  assert.equal(focus.label, "api::focus");
+  assert.equal(focus.provenance.revision, revision);
+  assert.equal(focus.provenance.blob_oid, graphBlob);
+  assert.equal(focus.provenance.line, 4);
+  assert.ok(focus.metadata.context_text.startsWith("pub fn focus()"));
+  const sites = outgoing.urne.nodes.filter(({ type }) => type === "code_call_site");
+  assert.ok(sites.some(({ label, metadata }) =>
+    label === "unresolved" && metadata.resolution === "unresolved_call_syntax" && metadata.candidate_symbol_id === null));
+  assert.ok(sites.some(({ label, metadata, parent_ids }) =>
+    label === "self::helper" && metadata.resolution === "same_file_syntax_candidate"
+      && metadata.caller_symbol_id === metadata.candidate_symbol_id && parent_ids.length === 1));
+  const tier = { code_file: 0, code_symbol: 1, code_call_site: 2 };
+  for (const edge of outgoing.urne.edges) {
+    assert.ok(tier[byId.get(edge.source).type] < tier[byId.get(edge.target).type]);
+    assert.ok(byId.get(edge.source).child_ids.includes(edge.target));
+    assert.ok(byId.get(edge.target).parent_ids.includes(edge.source));
+  }
+  const incoming = succeeded(graph({ direction: "dependents" }));
+  assert.deepEqual(symbolNames(incoming), ["api::focus", "bridge", "root_consumer"]);
+  assert.ok(incoming.candidate_sites_outside_slice > 0);
+  assert.deepEqual(symbolNames(succeeded(graph({ direction: "both", max_hops: 2 }))),
+    ["api::focus", "api::helper", "bridge", "root_consumer"]);
+  const limited = succeeded(graph({ direction: "both", max_symbols: 1 }));
+  assert.equal(limited.symbol_limit_reached, true);
+  assert.deepEqual(symbolNames(limited), ["api::focus"]);
+  const ambiguousSource = succeeded(graph({ symbol: "api::unrelated" }));
+  assert.ok(ambiguousSource.urne.nodes.some(({ metadata }) => metadata?.resolution === "ambiguous_definition"));
+  refused(graph({ symbol: "api::duplicate" }));
+  refused(graph({ crate_root: "../graph.rs" }));
+  refused(graph({ max_hops: 0 }));
+  refused(graph({}, "HEAD"));
+
+  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

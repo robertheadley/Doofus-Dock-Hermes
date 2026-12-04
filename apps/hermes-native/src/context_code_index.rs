@@ -403,6 +403,54 @@ fn excerpt(line: &str, offset: usize) -> String {
     line[start..end].to_owned()
 }
 
+/// Reuse the exact-Git reader for one explicit Rust crate-root file.
+pub(crate) fn read_exact_rust_file(
+    root: &Path,
+    revision: &str,
+    path: &str,
+) -> Result<(String, String, String), &'static str> {
+    if !path.ends_with(".rs") {
+        return Err("code graph requires an explicit committed Rust crate-root file");
+    }
+    index_path(path.as_bytes())?;
+    let (root, hash_len, revision) = exact_commit(root, revision)?;
+    let tree = git(
+        &root,
+        &[
+            "--literal-pathspecs",
+            "ls-tree",
+            "-r",
+            "-z",
+            "--full-tree",
+            &revision,
+            "--",
+            path,
+        ],
+        MAX_TREE_BYTES,
+        BAD_TREE,
+    )?;
+    let blobs = tree_blobs(&tree, hash_len, Some(path), Mode::RustSymbols)?;
+    let blob = blobs
+        .iter()
+        .find(|blob| blob.path == path)
+        .ok_or("code graph crate-root file is unavailable")?;
+    let mut objects = ObjectReader::start(&root)?;
+    let size = objects.request("info", blob.oid)?;
+    if size > MAX_FILE_BYTES {
+        return Err("code graph crate-root file exceeds the source byte budget");
+    }
+    let text = String::from_utf8(objects.read_blob(blob.oid, size)?)
+        .map_err(|_| "code graph crate-root file is not UTF-8")?;
+    objects.finish()?;
+    if text
+        .chars()
+        .any(|character| character.is_control() && !matches!(character, '\t' | '\r' | '\n'))
+    {
+        return Err("code graph crate-root file contains unsupported control characters");
+    }
+    Ok((revision, blob.oid.to_owned(), text))
+}
+
 /// Search source bytes from one exact Git commit, never dirty files, refs,
 /// replacement objects, lazy fetch, or another worktree. This is an operator
 /// read operation, not a persistent catalog or permission grant.

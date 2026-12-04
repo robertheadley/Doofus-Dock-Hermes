@@ -2,7 +2,7 @@
 
 use proc_macro2::{LineColumn, TokenStream, TokenTree};
 use serde::{Deserialize, Serialize};
-use syn::{Ident, ImplItem, Item, TraitItem, Type};
+use syn::{Ident, ImplItem, Item, TraitItem, Type, spanned::Spanned};
 
 const MAX_NESTING: usize = 48;
 const MAX_TOKENS: usize = 50_000;
@@ -35,6 +35,8 @@ pub(crate) struct Symbol {
     pub declared_trait: Option<String>,
     #[serde(skip)]
     pub start: LineColumn,
+    #[serde(skip)]
+    pub region: Option<(LineColumn, LineColumn)>,
 }
 
 pub(crate) fn path_name(path: &syn::Path) -> String {
@@ -64,6 +66,7 @@ fn emit(
         kind,
         declared_trait: trait_name.map(str::to_owned),
         start: ident.span().start(),
+        region: None,
     });
 }
 
@@ -71,7 +74,15 @@ fn declarations(items: &[Item], scope: &mut Vec<String>, symbols: &mut Vec<Symbo
     use SymbolKind as Kind;
     for item in items {
         match item {
-            Item::Fn(item) => emit(symbols, scope, &item.sig.ident, Kind::Function, None),
+            Item::Fn(item) => {
+                emit(symbols, scope, &item.sig.ident, Kind::Function, None);
+                if let Some(symbol) = symbols.last_mut() {
+                    symbol.region = Some((
+                        item.span().start(),
+                        item.block.brace_token.span.close().end(),
+                    ));
+                }
+            }
             Item::Struct(item) => emit(symbols, scope, &item.ident, Kind::Struct, None),
             Item::Union(item) => emit(symbols, scope, &item.ident, Kind::Union, None),
             Item::Type(item) => emit(symbols, scope, &item.ident, Kind::TypeAlias, None),
@@ -194,12 +205,15 @@ pub(crate) fn parse(source: &str) -> Result<syn::File, ()> {
 }
 
 pub(crate) fn extract(source: &str) -> Result<Vec<Symbol>, ()> {
-    let parsed = parse(source)?;
+    Ok(from_parsed(&parse(source)?))
+}
+
+pub(crate) fn from_parsed(parsed: &syn::File) -> Vec<Symbol> {
     let mut output = Vec::new();
     declarations(&parsed.items, &mut Vec::new(), &mut output);
     // Output is deterministic even when different item types use alternate visitors.
     output.sort_by_key(|symbol| symbol.start);
-    Ok(output)
+    output
 }
 
 pub(crate) fn utf8_column(start: LineColumn, name: &str, line: &str) -> Option<usize> {

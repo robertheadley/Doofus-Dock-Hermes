@@ -30,12 +30,26 @@ pub(crate) struct CallSite {
     dispatch: Dispatch,
     #[serde(skip)]
     pub start: LineColumn,
+    #[serde(skip)]
+    pub free_function_start: Option<LineColumn>,
+}
+
+impl CallSite {
+    pub(crate) fn is_written_path(&self) -> bool {
+        matches!(self.dispatch, Dispatch::WrittenPath)
+    }
+}
+
+struct FunctionScope {
+    name: String,
+    trait_name: Option<String>,
+    free_start: Option<LineColumn>,
 }
 
 #[derive(Default)]
 struct Collector {
     scope: Vec<String>,
-    enclosing: Option<(String, Option<String>)>,
+    enclosing: Option<FunctionScope>,
     impl_trait: Option<String>,
     expr_depth: usize,
     exceeded_depth: bool,
@@ -49,11 +63,19 @@ impl Collector {
         self.scope.pop();
     }
 
-    fn in_function(&mut self, name: &Ident, trait_name: Option<String>, block: &syn::Block) {
+    fn in_function(
+        &mut self,
+        name: &Ident,
+        trait_name: Option<String>,
+        block: &syn::Block,
+        free: bool,
+    ) {
         self.in_scope(name.to_string(), |visitor| {
-            let parent = visitor
-                .enclosing
-                .replace((visitor.scope.join("::"), trait_name));
+            let parent = visitor.enclosing.replace(FunctionScope {
+                name: visitor.scope.join("::"),
+                trait_name,
+                free_start: free.then(|| name.span().start()),
+            });
             visitor.visit_block(block);
             visitor.enclosing = parent;
         });
@@ -69,14 +91,15 @@ impl Collector {
         self.calls.push(CallSite {
             name: name.to_string(),
             written_path,
-            enclosing_function: self.enclosing.as_ref().map(|(name, _)| name.clone()),
+            enclosing_function: self.enclosing.as_ref().map(|scope| scope.name.clone()),
             enclosing_impl_trait: self
                 .enclosing
                 .as_ref()
-                .and_then(|(_, trait_name)| trait_name.clone()),
+                .and_then(|scope| scope.trait_name.clone()),
             written_self_type,
             dispatch,
             start: name.span().start(),
+            free_function_start: self.enclosing.as_ref().and_then(|scope| scope.free_start),
         });
     }
 }
@@ -108,16 +131,16 @@ impl<'ast> Visit<'ast> for Collector {
     }
 
     fn visit_item_fn(&mut self, item: &'ast syn::ItemFn) {
-        self.in_function(&item.sig.ident, None, &item.block);
+        self.in_function(&item.sig.ident, None, &item.block, true);
     }
 
     fn visit_impl_item_fn(&mut self, item: &'ast syn::ImplItemFn) {
-        self.in_function(&item.sig.ident, self.impl_trait.clone(), &item.block);
+        self.in_function(&item.sig.ident, self.impl_trait.clone(), &item.block, false);
     }
 
     fn visit_trait_item_fn(&mut self, item: &'ast syn::TraitItemFn) {
         if let Some(block) = &item.default {
-            self.in_function(&item.sig.ident, None, block);
+            self.in_function(&item.sig.ident, None, block, false);
         }
     }
 
@@ -176,9 +199,12 @@ impl<'ast> Visit<'ast> for Collector {
 }
 
 pub(crate) fn extract(source: &str) -> Result<Vec<CallSite>, ()> {
-    let file = parse(source)?;
+    from_parsed(&parse(source)?)
+}
+
+pub(crate) fn from_parsed(file: &syn::File) -> Result<Vec<CallSite>, ()> {
     let mut collector = Collector::default();
-    collector.visit_file(&file);
+    collector.visit_file(file);
     if collector.exceeded_depth {
         return Err(());
     }
