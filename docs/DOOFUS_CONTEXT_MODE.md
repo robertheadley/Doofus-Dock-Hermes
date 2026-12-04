@@ -241,7 +241,7 @@ can opt into conventional external modules:
 $root = (Get-Location).Path
 $commit = (git rev-parse HEAD).Trim()
 @{schema_version=1;crate_root='src/lib.rs';symbol='storage::save';
-  direction='dependencies';max_hops=2;follow_modules=$true;include_context=$true} |
+  direction='dependencies';max_hops=2;follow_modules=$true;follow_imports=$true;include_context=$true} |
   ConvertTo-Json -Compress |
   .\hermes-native.exe --doofus-code-graph $root $commit
 ```
@@ -267,6 +267,20 @@ conditional module declarations. Missing or conflicting module paths are
 reported, not guessed. Discovery is limited to 24 files, 2 MiB of source,
 eight module levels and 512 declarations. `module_scan` reports whether
 discovery was incomplete, with up to 32 provenance-bearing diagnostics.
+
+With `follow_imports:true`, a module-level import rooted at `crate::`,
+`self::`, or `super::` can also supply a candidate for an otherwise bare
+call or an imported module alias. For example,
+`use crate::storage::{self as disk, load as open};` can explain
+`disk::read()` and `open()`. Call occurrences retain the import
+declaration's exact committed provenance as well as the call's own.
+
+The shortcut does not expand globs or macros, chase re-exports, or infer
+an import from another module's scope. Conditional imports, conflicting
+bindings, or known parameter/local/generic names leave the target
+unresolved. A block-local item or statement macro makes import lookup
+conservatively unavailable for that function. This is still a syntactic
+candidate, not compiler-backed name binding.
 
 The URNE v2 result contains file, function and call-occurrence nodes with
 revision, Git blob, line and column. Caller and candidate target both

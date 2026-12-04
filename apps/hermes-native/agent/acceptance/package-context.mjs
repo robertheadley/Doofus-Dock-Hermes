@@ -232,6 +232,17 @@ try {
     mkdirSync(join(root, "src", ...relative.slice(0, -1)), { recursive: true });
     writeFileSync(join(root, "src", ...relative), text);
   }
+  const aliasSource = [
+    "mod db;",
+    "use crate::db::{self as storage, load as open};",
+    "#[cfg(test)] use crate::db::load as conditional;",
+    "fn entry() { open(); storage::child::query(); conditional(); }",
+    "fn shadow(open: fn()) { open(); }",
+    "fn block_shadow() { let open = || {}; open(); }",
+    "mod nested { use super::db::load as reload; fn dispatch() { reload(); } }",
+    "mod uncertain { use crate::db::*; use crate::db::load as maybe; fn visit() { maybe(); } }",
+  ].join("\n") + "\n";
+  writeFileSync(join(root, "src", "alias_graph.rs"), aliasSource);
   git("add", "src", "src-old");
   git("commit", "-qm", "exact code index source");
   const revision = git("rev-parse", "HEAD");
@@ -406,7 +417,45 @@ try {
   assert.deepEqual(symbolNames(reverseCross), ["api::handlers::handle", "db::child::query", "db::load", "entrance"]);
   refused(cross({ symbol: "ignored::ignore_me" }));
 
-  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed. Cross-file Rust module slice passed.");
+  const withImports = (values = {}) => graph({
+    crate_root: "src/alias_graph.rs", symbol: "entry", max_hops: 1,
+    follow_modules: true, follow_imports: true, ...values,
+  });
+  const aliasBlob = git("rev-parse", "HEAD:src/alias_graph.rs");
+  writeFileSync(join(root, "src", "alias_graph.rs"), "fn dirty_alias() {}\n");
+  assert.deepEqual(symbolNames(succeeded(withImports({ follow_imports: false }))), ["entry"]);
+  const importRaw = withImports();
+  const imported = succeeded(importRaw);
+  assert.deepEqual(symbolNames(imported), ["db::child::query", "db::load", "entry"]);
+  assert.equal(withImports().stdout, importRaw.stdout);
+  assert.ok(!importRaw.stdout.includes("dirty_alias"));
+  const importSites = imported.urne.nodes.filter(({ type }) => type === "code_call_site");
+  const openSite = importSites.find(({ label }) => label === "open");
+  assert.equal(openSite.metadata.resolution, "explicit_import_syntax_candidate");
+  assert.deepEqual(openSite.metadata.import_binding, {
+    alias: "open", written_import_path: "crate::db::load",
+    provenance: {
+      kind: "committed_git_source", revision, blob_oid: aliasBlob,
+      path: "src/alias_graph.rs", line: 2, column: 1,
+    },
+  });
+  assert.ok(importSites.some(({ label, metadata }) =>
+    label === "storage::child::query" && metadata?.import_binding?.alias === "storage"));
+  assert.ok(importSites.some(({ label, metadata }) =>
+    label === "conditional" && metadata?.resolution === "unsupported_import_binding"));
+  for (const symbol of ["shadow", "block_shadow"]) {
+    const shadowed = succeeded(withImports({ symbol }));
+    assert.deepEqual(symbolNames(shadowed), [symbol]);
+    assert.ok(shadowed.urne.nodes.some(({ metadata }) => metadata?.resolution === "shadowed_import_binding"));
+  }
+  const ambiguousImport = succeeded(withImports({ symbol: "uncertain::visit" }));
+  assert.ok(ambiguousImport.urne.nodes.some(({ metadata }) => metadata?.resolution === "ambiguous_import_binding"));
+  assert.deepEqual(symbolNames(succeeded(withImports({ symbol: "nested::dispatch" }))),
+    ["db::load", "nested::dispatch"]);
+  assert.deepEqual(symbolNames(succeeded(withImports({ symbol: "db::load", direction: "dependents" }))),
+    ["db::child::query", "db::load", "entry", "nested::dispatch"]);
+
+  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed. Cross-file Rust module slice passed. Rust import alias slice passed.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

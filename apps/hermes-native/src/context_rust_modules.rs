@@ -3,6 +3,7 @@
 use crate::{
     context_code_index::{CommittedRustFile, RustFileIndex},
     context_rust_calls::{self, CallSite},
+    context_rust_imports::Imports,
     context_rust_symbols::{self, Symbol},
 };
 use serde::Serialize;
@@ -21,6 +22,7 @@ pub(crate) struct Unit {
     pub module: String,
     pub symbols: Vec<Symbol>,
     pub calls: Vec<CallSite>,
+    pub imports: Option<Imports>,
 }
 
 pub(crate) struct Corpus {
@@ -123,6 +125,7 @@ pub(crate) fn load(
     revision: &str,
     crate_root: &str,
     follow: bool,
+    follow_imports: bool,
 ) -> Result<Corpus, &'static str> {
     let mut git = RustFileIndex::open(root, revision, crate_root, follow)?;
     let base = crate_root
@@ -236,6 +239,7 @@ pub(crate) fn load(
             module: candidate.module,
             symbols: context_rust_symbols::from_parsed(&parsed),
             calls,
+            imports: follow_imports.then(|| Imports::from_parsed(&parsed)),
         });
     }
     scan.indexed_files = units.len();

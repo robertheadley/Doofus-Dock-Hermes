@@ -2,6 +2,7 @@
 
 use crate::{
     context_rust_calls::CallSite,
+    context_rust_imports::Binding,
     context_rust_modules::{self, Corpus},
     context_rust_symbols::{Symbol, SymbolKind, utf8_column},
 };
@@ -45,6 +46,8 @@ struct Request {
     include_context: bool,
     #[serde(default)]
     follow_modules: bool,
+    #[serde(default)]
+    follow_imports: bool,
 }
 
 struct Source<'a> {
@@ -124,14 +127,12 @@ struct Site<'a> {
     caller: usize,
     call: &'a CallSite,
     candidate: Option<usize>,
+    import: Option<&'a Binding>,
     reason: &'static str,
 }
 
-fn explicit_target(caller: &str, call: &CallSite) -> Option<String> {
-    if !call.is_written_path() {
-        return None;
-    }
-    if let Some(path) = call.written_path.strip_prefix("crate::") {
+fn rooted_target(caller: &str, written: &str) -> Option<String> {
+    if let Some(path) = written.strip_prefix("crate::") {
         return Some(path.to_owned());
     }
     let parent = caller.rsplit_once("::").map_or("", |(scope, _)| scope);
@@ -140,10 +141,10 @@ fn explicit_target(caller: &str, call: &CallSite) -> Option<String> {
     } else {
         parent.split("::").collect::<Vec<_>>()
     };
-    let path = if let Some(path) = call.written_path.strip_prefix("self::") {
+    let path = if let Some(path) = written.strip_prefix("self::") {
         path
     } else {
-        let mut path = call.written_path.as_str();
+        let mut path = written;
         modules.pop()?;
         path = path.strip_prefix("super::")?;
         while let Some(rest) = path.strip_prefix("super::") {
@@ -273,8 +274,49 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
             else {
                 continue;
             };
-            let (candidate, reason) = match explicit_target(&definitions[caller].name, call) {
+            let definition = &definitions[caller];
+            let mut import = None;
+            let mut unresolved = "unresolved_call_syntax";
+            let mut target_name = None;
+            if call.is_written_path() {
+                target_name = rooted_target(&definition.name, &call.written_path);
+                if target_name.is_none()
+                    && let Some(imports) = &unit.imports
+                {
+                    let local = definition
+                        .symbol
+                        .qualified_name
+                        .rsplit_once("::")
+                        .map_or("", |(path, _)| path);
+                    let (head, suffix) = call
+                        .written_path
+                        .split_once("::")
+                        .map_or((call.written_path.as_str(), None), |(head, tail)| {
+                            (head, Some(tail))
+                        });
+                    match imports.candidate(local, definition.symbol.start, head) {
+                        Ok(Some(binding)) => {
+                            let written = suffix.map_or_else(
+                                || binding.written_path.clone(),
+                                |tail| format!("{}::{tail}", binding.written_path),
+                            );
+                            target_name = rooted_target(&definition.name, &written);
+                            if target_name.is_some() {
+                                import = Some(binding);
+                            } else {
+                                unresolved = "unsupported_import_binding";
+                            }
+                        }
+                        Ok(None) => {}
+                        Err(reason) => unresolved = reason,
+                    }
+                }
+            }
+            let (candidate, reason) = match target_name {
                 Some(name) => match names.get(name.as_str()).map(Vec::as_slice) {
+                    Some([target]) if import.is_some() => {
+                        (Some(*target), "explicit_import_syntax_candidate")
+                    }
                     Some([target]) if definitions[*target].unit == unit_index => {
                         (Some(*target), CANDIDATE)
                     }
@@ -285,7 +327,7 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
                     }
                     None => (None, "outside_selected_file_or_no_definition"),
                 },
-                None => (None, "unresolved_call_syntax"),
+                None => (None, unresolved),
             };
             if let Some(target) = candidate {
                 outbound[caller].insert(target);
@@ -295,6 +337,7 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
                 caller,
                 call,
                 candidate,
+                import,
                 reason,
             });
         }
@@ -412,16 +455,31 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
             .ok_or("code graph could not verify a call location")?;
         let caller = &selected[&site.caller];
         let target = site.candidate.map(|target| &selected[&target]);
+        let mut metadata = Map::from_iter([
+            ("resolution".into(), json!(site.reason)),
+            ("caller_symbol_id".into(), json!(caller)),
+            ("candidate_symbol_id".into(), json!(target)),
+        ]);
+        if let Some(import) = site.import {
+            let line = import.declaration.line;
+            let column = lines
+                .get(line.saturating_sub(1))
+                .and_then(|(_, line)| utf8_column(import.declaration, "use", line))
+                .ok_or("code graph could not verify an import declaration location")?;
+            metadata.insert(
+                "import_binding".into(),
+                json!({
+                    "alias": import.alias, "written_import_path": import.written_path,
+                    "provenance": source.origin(line, column),
+                }),
+            );
+        }
         let node = source.node(
             "code_call_site",
             site.call.written_path.clone(),
             line,
             column,
-            Map::from_iter([
-                ("resolution".into(), json!(site.reason)),
-                ("caller_symbol_id".into(), json!(caller)),
-                ("candidate_symbol_id".into(), json!(target)),
-            ]),
+            metadata,
         );
         projection
             .edges
@@ -450,6 +508,9 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
     });
     if let Some(scan) = &corpus.scan {
         result["module_scan"] = json!(scan);
+    }
+    if request.follow_imports {
+        result["follow_imports"] = json!(true);
     }
     Ok(result)
 }
@@ -504,8 +565,13 @@ pub fn run(
     {
         return Err("invalid code graph schema, project root, or anchor");
     }
-    let corpus =
-        context_rust_modules::load(root, revision, &request.crate_root, request.follow_modules)?;
+    let corpus = context_rust_modules::load(
+        root,
+        revision,
+        &request.crate_root,
+        request.follow_modules,
+        request.follow_imports,
+    )?;
     let result = compile(&corpus, &request)?;
     serde_json::to_writer(&mut output, &result).map_err(|_| "could not write code graph result")?;
     output

@@ -9,6 +9,7 @@ pub mod context_code_index;
 pub mod context_output;
 mod context_packet;
 mod context_rust_calls;
+mod context_rust_imports;
 mod context_rust_modules;
 mod context_rust_symbols;
 mod context_task_search;
