@@ -1,9 +1,9 @@
 //! A bounded, explicitly syntactic Doofus Code Graph query.
 
 use crate::{
-    context_code_index::read_exact_rust_file,
-    context_rust_calls::{self, CallSite},
-    context_rust_symbols::{self, Symbol, SymbolKind, utf8_column},
+    context_rust_calls::CallSite,
+    context_rust_modules::{self, Corpus},
+    context_rust_symbols::{Symbol, SymbolKind, utf8_column},
 };
 use doofusdock_core::{URNE_VERSION, UrneEdge, UrneNode, UrneProjection};
 use proc_macro2::LineColumn;
@@ -43,6 +43,8 @@ struct Request {
     max_symbols: Option<usize>,
     #[serde(default)]
     include_context: bool,
+    #[serde(default)]
+    follow_modules: bool,
 }
 
 struct Source<'a> {
@@ -110,6 +112,12 @@ impl Source<'_> {
             provenance: self.origin(line, column),
         }
     }
+}
+
+struct Definition<'a> {
+    unit: usize,
+    name: String,
+    symbol: &'a Symbol,
 }
 
 struct Site<'a> {
@@ -213,65 +221,83 @@ fn utf8_prefix(value: &str, budget: usize) -> &str {
     &value[..end]
 }
 
-fn compile(source: &Source<'_>, text: &str, request: &Request) -> Result<Value, &'static str> {
+fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
     let hops = request.max_hops.unwrap_or(2);
     let limit = request.max_symbols.unwrap_or(24);
     if !(1..=4).contains(&hops) || !(1..=MAX_VISIBLE_SYMBOLS).contains(&limit) {
         return Err("invalid code graph slice budget");
     }
-    let parsed = context_rust_symbols::parse(text)
-        .map_err(|_| "code graph could not parse the selected Rust file within its bounds")?;
-    let symbols = context_rust_symbols::from_parsed(&parsed);
-    let calls = context_rust_calls::from_parsed(&parsed)
-        .map_err(|_| "code graph call walk exceeded its bounds")?;
-    let definitions: Vec<_> = symbols
+    let definitions: Vec<_> = corpus
+        .units
         .iter()
-        .filter(|s| s.kind == SymbolKind::Function)
+        .enumerate()
+        .flat_map(|(index, unit)| {
+            unit.symbols
+                .iter()
+                .filter(|symbol| symbol.kind == SymbolKind::Function)
+                .map(move |symbol| Definition {
+                    unit: index,
+                    name: context_rust_modules::qualified(&unit.module, &symbol.qualified_name),
+                    symbol,
+                })
+        })
         .collect();
-    if definitions.len() > MAX_FUNCTIONS || calls.len() > MAX_CALLS {
-        return Err("code graph file exceeds its relationship budget");
+    if definitions.len() > MAX_FUNCTIONS
+        || corpus
+            .units
+            .iter()
+            .map(|unit| unit.calls.len())
+            .sum::<usize>()
+            > MAX_CALLS
+    {
+        return Err("code graph source exceeds its relationship budget");
     }
     let mut names = BTreeMap::<&str, Vec<usize>>::new();
-    let mut spans = BTreeMap::<LineColumn, usize>::new();
+    let mut spans = BTreeMap::<(usize, LineColumn), usize>::new();
     for (index, definition) in definitions.iter().enumerate() {
-        names
-            .entry(&definition.qualified_name)
-            .or_default()
-            .push(index);
-        spans.insert(definition.start, index);
+        names.entry(&definition.name).or_default().push(index);
+        spans.insert((definition.unit, definition.symbol.start), index);
     }
     let Some([anchor]) = names.get(request.symbol.as_str()).map(Vec::as_slice) else {
-        return Err("code graph anchor is missing or ambiguous in the selected file");
+        return Err("code graph anchor is missing or ambiguous in the indexed source");
     };
     let anchor = *anchor;
     let mut outbound = vec![BTreeSet::new(); definitions.len()];
     let mut inbound = vec![BTreeSet::new(); definitions.len()];
     let mut sites = Vec::new();
-    for call in &calls {
-        let Some(caller) = call
-            .free_function_start
-            .and_then(|start| spans.get(&start).copied())
-        else {
-            continue;
-        };
-        let (candidate, reason) = match explicit_target(&definitions[caller].qualified_name, call) {
-            Some(name) => match names.get(name.as_str()).map(Vec::as_slice) {
-                Some([target]) => (Some(*target), CANDIDATE),
-                Some(_) => (None, "ambiguous_definition"),
-                None => (None, "outside_selected_file_or_no_definition"),
-            },
-            None => (None, "unresolved_call_syntax"),
-        };
-        if let Some(target) = candidate {
-            outbound[caller].insert(target);
-            inbound[target].insert(caller);
+    for (unit_index, unit) in corpus.units.iter().enumerate() {
+        for call in &unit.calls {
+            let Some(caller) = call
+                .free_function_start
+                .and_then(|start| spans.get(&(unit_index, start)).copied())
+            else {
+                continue;
+            };
+            let (candidate, reason) = match explicit_target(&definitions[caller].name, call) {
+                Some(name) => match names.get(name.as_str()).map(Vec::as_slice) {
+                    Some([target]) if definitions[*target].unit == unit_index => {
+                        (Some(*target), CANDIDATE)
+                    }
+                    Some([target]) => (Some(*target), "cross_file_syntax_candidate"),
+                    Some(_) => (None, "ambiguous_definition"),
+                    None if request.follow_modules => {
+                        (None, "outside_indexed_modules_or_no_definition")
+                    }
+                    None => (None, "outside_selected_file_or_no_definition"),
+                },
+                None => (None, "unresolved_call_syntax"),
+            };
+            if let Some(target) = candidate {
+                outbound[caller].insert(target);
+                inbound[target].insert(caller);
+            }
+            sites.push(Site {
+                caller,
+                call,
+                candidate,
+                reason,
+            });
         }
-        sites.push(Site {
-            caller,
-            call,
-            candidate,
-            reason,
-        });
     }
     let mut found = match request.direction {
         Direction::Dependencies | Direction::Both => distances(anchor, &outbound, hops),
@@ -287,11 +313,22 @@ fn compile(source: &Source<'_>, text: &str, request: &Request) -> Result<Value, 
     visible.sort_unstable_by_key(|&(node, distance)| (distance, node));
     let symbol_limit_reached = visible.len() > limit;
     visible.truncate(limit);
-    let lines = source_lines(text);
-    let file_node = source.node("code_file", source.path.to_owned(), 1, 1, Map::new());
+    let line_indexes = corpus
+        .units
+        .iter()
+        .map(|unit| source_lines(&unit.file.text))
+        .collect::<Vec<_>>();
+    let source_for = |index: usize| {
+        let file = &corpus.units[index].file;
+        Source {
+            revision: &corpus.revision,
+            path: &file.path,
+            blob: &file.blob,
+        }
+    };
     let mut projection = UrneProjection {
         version: URNE_VERSION,
-        nodes: vec![file_node],
+        nodes: Vec::new(),
         edges: Vec::new(),
         diagnostics: Vec::new(),
         sources: BTreeMap::from([(
@@ -299,17 +336,27 @@ fn compile(source: &Source<'_>, text: &str, request: &Request) -> Result<Value, 
             "Rust syntax at an exact local Git commit".into(),
         )]),
     };
-    let file_id = projection.nodes[0].id.clone();
+    let mut file_ids = BTreeMap::<usize, String>::new();
     let mut selected = BTreeMap::<usize, String>::new();
     let mut preview_budget = MAX_PREVIEW_BYTES;
     for (index, distance) in visible {
-        let definition = definitions[index];
+        let item = &definitions[index];
+        let definition = item.symbol;
+        let source = source_for(item.unit);
+        let lines = &line_indexes[item.unit];
+        let text = &corpus.units[item.unit].file.text;
+        let file_id = file_ids.entry(item.unit).or_insert_with(|| {
+            let file_node = source.node("code_file", source.path.to_owned(), 1, 1, Map::new());
+            let id = file_node.id.clone();
+            projection.nodes.push(file_node);
+            id
+        });
         let line = definition.start.line;
         let column = lines
             .get(line.saturating_sub(1))
             .and_then(|(_, line)| utf8_column(definition.start, &definition.name, line))
             .ok_or("code graph could not verify a definition location")?;
-        let (start, end, region) = source_region(definition, &lines, text)
+        let (start, end, region) = source_region(definition, lines, text)
             .ok_or("code graph could not verify a function region")?;
         let mut metadata = Map::from_iter([
             ("distance".into(), json!(distance)),
@@ -325,16 +372,10 @@ fn compile(source: &Source<'_>, text: &str, request: &Request) -> Result<Value, 
                 json!(preview.len() < region.len()),
             );
         }
-        let node = source.node(
-            "code_symbol",
-            definition.qualified_name.clone(),
-            line,
-            column,
-            metadata,
-        );
+        let node = source.node("code_symbol", item.name.clone(), line, column, metadata);
         projection
             .edges
-            .push(source.edge("contains", &file_id, &node.id, line, column));
+            .push(source.edge("contains", file_id, &node.id, line, column));
         selected.insert(index, node.id.clone());
         projection.nodes.push(node);
     }
@@ -351,10 +392,19 @@ fn compile(source: &Source<'_>, text: &str, request: &Request) -> Result<Value, 
             _ => {}
         }
     }
-    candidates.sort_by_key(|site| (site.candidate.is_none(), site.call.start));
+    candidates.sort_by_key(|site| {
+        (
+            site.candidate.is_none(),
+            definitions[site.caller].unit,
+            site.call.start,
+        )
+    });
     let site_limit_reached = candidates.len() > MAX_VISIBLE_SITES;
     candidates.truncate(MAX_VISIBLE_SITES);
     for site in candidates {
+        let unit = definitions[site.caller].unit;
+        let source = source_for(unit);
+        let lines = &line_indexes[unit];
         let line = site.call.start.line;
         let column = lines
             .get(line.saturating_sub(1))
@@ -390,14 +440,18 @@ fn compile(source: &Source<'_>, text: &str, request: &Request) -> Result<Value, 
         projection.nodes.push(node);
     }
     finish_links(&mut projection)?;
-    Ok(json!({
+    let mut result = json!({
         "schema_version": 1, "kind": "doofus_code_call_neighborhood",
         "authority": "syntactic_candidates_not_program_slicing",
         "anchor_id": selected[&anchor], "direction": request.direction,
         "max_hops": hops, "symbol_limit_reached": symbol_limit_reached,
         "site_limit_reached": site_limit_reached, "candidate_sites_outside_slice": outside_slice,
         "urne": projection,
-    }))
+    });
+    if let Some(scan) = &corpus.scan {
+        result["module_scan"] = json!(scan);
+    }
+    Ok(result)
 }
 
 fn finish_links(projection: &mut UrneProjection) -> Result<(), &'static str> {
@@ -450,13 +504,9 @@ pub fn run(
     {
         return Err("invalid code graph schema, project root, or anchor");
     }
-    let (revision, blob, text) = read_exact_rust_file(root, revision, &request.crate_root)?;
-    let source = Source {
-        revision: &revision,
-        path: &request.crate_root,
-        blob: &blob,
-    };
-    let result = compile(&source, &text, &request)?;
+    let corpus =
+        context_rust_modules::load(root, revision, &request.crate_root, request.follow_modules)?;
+    let result = compile(&corpus, &request)?;
     serde_json::to_writer(&mut output, &result).map_err(|_| "could not write code graph result")?;
     output
         .write_all(b"\n")
@@ -470,7 +520,7 @@ mod tests {
     #[test]
     fn regions_preserve_utf8_and_skip_same_line_unrelated_source() {
         let text = "\u{feff}fn left() {} pub fn café() { café(); } fn right() {}";
-        let symbols = context_rust_symbols::extract(text).unwrap();
+        let symbols = crate::context_rust_symbols::extract(text).unwrap();
         let symbol = symbols.iter().find(|symbol| symbol.name == "café").unwrap();
         assert_eq!(
             source_region(symbol, &source_lines(text), text).unwrap().2,

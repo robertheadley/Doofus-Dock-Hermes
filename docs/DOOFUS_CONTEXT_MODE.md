@@ -233,14 +233,15 @@ resolved. The tool never runs the indexed source.
 
 ## Doofus Code Graph: scoped call neighborhoods
 
-The first Code Graph query starts at an exact Rust free function in an
-explicitly selected, committed crate root and its inline modules:
+A Code Graph query starts at an exact Rust free function in an explicitly
+selected, committed crate root. It includes inline modules by default and
+can opt into conventional external modules:
 
 ```powershell
 $root = (Get-Location).Path
 $commit = (git rev-parse HEAD).Trim()
 @{schema_version=1;crate_root='src/lib.rs';symbol='storage::save';
-  direction='dependencies';max_hops=2;include_context=$true} |
+  direction='dependencies';max_hops=2;follow_modules=$true;include_context=$true} |
   ConvertTo-Json -Compress |
   .\hermes-native.exe --doofus-code-graph $root $commit
 ```
@@ -252,12 +253,20 @@ unrelated sibling functions into scope. Choose 1–4 hops and up to 48
 symbols; defaults are two hops and 24 symbols. The command refuses a
 missing or ambiguous anchor.
 
-Unique in-file matches for explicit `crate::`, `self::`, and `super::`
+Unique indexed matches for explicit `crate::`, `self::`, and `super::`
 calls are **syntax candidates**, not resolved edges from a Rust compiler.
-Bare names, trait dispatch, conditional duplicates, and out-of-file
-targets remain unresolved. Scope uses the caller-declared crate root and
-does not follow external modules, evaluate build configuration, or claim
-control/data-flow slicing.
+Bare names, trait dispatch, duplicate definitions and unindexed targets
+remain unresolved. The command does not evaluate build configuration or
+claim control/data-flow slicing.
+
+With `follow_modules:true`, the reader follows only declared conventional
+`mod name;` sources (`name.rs` or `name/mod.rs`) at the same exact Git
+revision. It supports nested inline and external modules. It does not
+read unrelated worktree files, arbitrary `#[path]` targets, or override or
+conditional module declarations. Missing or conflicting module paths are
+reported, not guessed. Discovery is limited to 24 files, 2 MiB of source,
+eight module levels and 512 declarations. `module_scan` reports whether
+discovery was incomplete, with up to 32 provenance-bearing diagnostics.
 
 The URNE v2 result contains file, function and call-occurrence nodes with
 revision, Git blob, line and column. Caller and candidate target both
@@ -270,8 +279,8 @@ With `include_context`, selected functions carry an optional preview of
 their exact committed definition regions, capped at 768 UTF-8 bytes each
 and 4,096 overall. The preview starts with the anchor, stays within the
 selected functions, and flags truncation. It is not sent to an agent.
-Capability-to-symbol bindings, cross-file resolution, test links and a
-graph explorer are later work.
+Capability-to-symbol bindings, compiler-backed resolution, test links and
+a graph explorer are later work.
 
 Later work can use these references from the existing role-aware Context
 Mode compiler and the legacy rebuildable FTS5 index, without changing the

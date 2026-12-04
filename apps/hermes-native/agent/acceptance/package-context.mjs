@@ -208,6 +208,30 @@ try {
     "fn completely_unrelated() {}",
   ].join("\n") + "\n";
   writeFileSync(join(root, "src", "graph.rs"), graphSource);
+  const crossFiles = {
+    "cross_graph.rs": [
+      "mod db;",
+      "mod api { mod handlers; }",
+      "#[path = \"private_override.rs\"] mod override_module;",
+      "#[cfg(feature = \"disabled_fixture\")] mod conditional;",
+      "mod ambiguous;",
+      "mod missing;",
+      "fn entrance() { crate::db::load(); crate::api::handlers::handle(); crate::ignored::ignore_me(); }",
+    ].join("\n") + "\n",
+    "db.rs": "mod child;\npub fn load() { self::child::query(); }\n",
+    "db/child.rs": "pub fn query() { super::load(); }\n",
+    "api/handlers/mod.rs": "pub fn handle() { crate::db::load(); }\n",
+    "ambiguous.rs": "pub fn should_not_read_flat() {}\n",
+    "ambiguous/mod.rs": "pub fn should_not_read_nested() {}\n",
+    "private_override.rs": "pub fn should_not_read_override() {}\n",
+    "conditional.rs": "pub fn should_not_read_conditional() {}\n",
+    "ignored.rs": "pub fn ignore_me() {}\n",
+  };
+  for (const [name, text] of Object.entries(crossFiles)) {
+    const relative = name.split("/");
+    mkdirSync(join(root, "src", ...relative.slice(0, -1)), { recursive: true });
+    writeFileSync(join(root, "src", ...relative), text);
+  }
   git("add", "src", "src-old");
   git("commit", "-qm", "exact code index source");
   const revision = git("rev-parse", "HEAD");
@@ -343,7 +367,46 @@ try {
   refused(graph({ max_hops: 0 }));
   refused(graph({}, "HEAD"));
 
-  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed.");
+  const cross = (options = {}) => graph({
+    crate_root: "src/cross_graph.rs", symbol: "entrance", max_hops: 2,
+    follow_modules: true, ...options,
+  });
+  const actualBlob = git("rev-parse", "HEAD:src/db.rs");
+  writeFileSync(join(root, "src", "db.rs"), "pub fn dirty_db() {}\n");
+  const oneFile = succeeded(cross({ follow_modules: false }));
+  assert.deepEqual(symbolNames(oneFile), ["entrance"]);
+  assert.equal(oneFile.module_scan, undefined);
+  refused(cross({ follow_modules: false, symbol: "db::load" }));
+  const crossRaw = cross({ include_context: true });
+  const expanded = succeeded(crossRaw);
+  assert.deepEqual(symbolNames(expanded), ["api::handlers::handle", "db::child::query", "db::load", "entrance"]);
+  assert.equal(cross({ include_context: true }).stdout, crossRaw.stdout);
+  assert.deepEqual(expanded.urne.nodes.filter(({ type }) => type === "code_file")
+    .map(({ provenance }) => provenance.path).sort(),
+    ["src/api/handlers/mod.rs", "src/cross_graph.rs", "src/db.rs", "src/db/child.rs"]);
+  assert.ok(!crossRaw.stdout.includes("dirty_db"));
+  assert.ok(!crossRaw.stdout.includes("should_not_read"));
+  assert.ok(!crossRaw.stdout.includes("src/ignored.rs"));
+  const loadNode = expanded.urne.nodes.find(({ label }) => label === "db::load");
+  assert.equal(loadNode.provenance.path, "src/db.rs");
+  assert.equal(loadNode.provenance.blob_oid, actualBlob);
+  assert.equal(loadNode.metadata.context_text, "pub fn load() { self::child::query(); }");
+  const crossById = new Map(expanded.urne.nodes.map((node) => [node.id, node]));
+  const matchingCall = expanded.urne.nodes.find(({ label, metadata }) =>
+    label === "crate::db::load" && metadata?.resolution === "cross_file_syntax_candidate");
+  assert.equal(crossById.get(matchingCall.metadata.candidate_symbol_id).label, "db::load");
+  assert.equal(expanded.module_scan.indexed_files, 4);
+  assert.equal(expanded.module_scan.incomplete, true);
+  assert.equal(expanded.module_scan.diagnostic_count, 4);
+  assert.deepEqual(expanded.module_scan.diagnostics.map(({ reason }) => reason).sort(), [
+    "ambiguous_module_files", "conditional_or_overridden_module",
+    "conditional_or_overridden_module", "module_file_unavailable",
+  ]);
+  const reverseCross = succeeded(cross({ symbol: "db::child::query", direction: "dependents" }));
+  assert.deepEqual(symbolNames(reverseCross), ["api::handlers::handle", "db::child::query", "db::load", "entrance"]);
+  refused(cross({ symbol: "ignored::ignore_me" }));
+
+  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed. Cross-file Rust module slice passed.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

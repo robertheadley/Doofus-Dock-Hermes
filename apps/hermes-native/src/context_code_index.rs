@@ -5,6 +5,7 @@ use crate::context_rust_symbols::{self, Symbol, SymbolKind};
 use crate::provenance_scan::{canonical_path, exact_commit, git, is_object_id, local_git_command};
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
+use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::Path;
 use std::process::{Child, ChildStdin, ChildStdout, Stdio};
@@ -403,52 +404,99 @@ fn excerpt(line: &str, offset: usize) -> String {
     line[start..end].to_owned()
 }
 
-/// Reuse the exact-Git reader for one explicit Rust crate-root file.
-pub(crate) fn read_exact_rust_file(
-    root: &Path,
-    revision: &str,
-    path: &str,
-) -> Result<(String, String, String), &'static str> {
-    if !path.ends_with(".rs") {
-        return Err("code graph requires an explicit committed Rust crate-root file");
-    }
-    index_path(path.as_bytes())?;
-    let (root, hash_len, revision) = exact_commit(root, revision)?;
-    let tree = git(
-        &root,
-        &[
+/// Catalog committed Rust files, opening source bytes only when requested.
+pub(crate) struct RustFileIndex {
+    pub revision: String,
+    paths: BTreeMap<String, String>,
+    objects: ObjectReader,
+}
+
+pub(crate) struct CommittedRustFile {
+    pub path: String,
+    pub blob: String,
+    pub text: String,
+}
+
+impl RustFileIndex {
+    pub(crate) fn open(
+        root: &Path,
+        revision: &str,
+        crate_root: &str,
+        follow_modules: bool,
+    ) -> Result<Self, &'static str> {
+        if !crate_root.ends_with(".rs") {
+            return Err("code graph requires an explicit committed Rust crate-root file");
+        }
+        index_path(crate_root.as_bytes())?;
+        let (root, hash_len, revision) = exact_commit(root, revision)?;
+        let prefix = if follow_modules {
+            crate_root.rsplit_once('/').map(|(directory, _)| directory)
+        } else {
+            Some(crate_root)
+        };
+        let mut args = vec![
             "--literal-pathspecs",
             "ls-tree",
             "-r",
             "-z",
             "--full-tree",
             &revision,
-            "--",
-            path,
-        ],
-        MAX_TREE_BYTES,
-        BAD_TREE,
-    )?;
-    let blobs = tree_blobs(&tree, hash_len, Some(path), Mode::RustSymbols)?;
-    let blob = blobs
-        .iter()
-        .find(|blob| blob.path == path)
-        .ok_or("code graph crate-root file is unavailable")?;
-    let mut objects = ObjectReader::start(&root)?;
-    let size = objects.request("info", blob.oid)?;
-    if size > MAX_FILE_BYTES {
-        return Err("code graph crate-root file exceeds the source byte budget");
+        ];
+        if let Some(prefix) = prefix {
+            args.extend(["--", prefix]);
+        }
+        let tree = git(&root, &args, MAX_TREE_BYTES, BAD_TREE)?;
+        let paths = tree_blobs(&tree, hash_len, prefix, Mode::RustSymbols)?
+            .into_iter()
+            .map(|blob| (blob.path.to_owned(), blob.oid.to_owned()))
+            .collect::<BTreeMap<_, _>>();
+        if !paths.contains_key(crate_root) {
+            return Err("code graph crate-root file is unavailable");
+        }
+        let objects = ObjectReader::start(&root)?;
+        Ok(Self {
+            revision,
+            paths,
+            objects,
+        })
     }
-    let text = String::from_utf8(objects.read_blob(blob.oid, size)?)
-        .map_err(|_| "code graph crate-root file is not UTF-8")?;
-    objects.finish()?;
-    if text
-        .chars()
-        .any(|character| character.is_control() && !matches!(character, '\t' | '\r' | '\n'))
-    {
-        return Err("code graph crate-root file contains unsupported control characters");
+
+    pub(crate) fn contains(&self, path: &str) -> bool {
+        self.paths.contains_key(path)
     }
-    Ok((revision, blob.oid.to_owned(), text))
+
+    pub(crate) fn read(
+        &mut self,
+        path: &str,
+        total_remaining: usize,
+    ) -> Result<Option<CommittedRustFile>, &'static str> {
+        let blob = self
+            .paths
+            .get(path)
+            .ok_or("code graph Rust file is unavailable")?;
+        let size = self.objects.request("info", blob)?;
+        if size > MAX_FILE_BYTES || size > total_remaining {
+            return Ok(None);
+        }
+        let text = String::from_utf8(self.objects.read_blob(blob, size)?)
+            .map_err(|_| "code graph Rust file is not UTF-8")?;
+        if text
+            .chars()
+            .any(|character| character.is_control() && !matches!(character, '\t' | '\r' | '\n'))
+        {
+            return Err("code graph Rust file contains unsupported control characters");
+        }
+        Ok(Some(CommittedRustFile {
+            path: path.into(),
+            blob: blob.clone(),
+            text,
+        }))
+    }
+
+    pub(crate) fn finish(self) -> Result<String, &'static str> {
+        self.objects.finish()?;
+        Ok(self.revision)
+    }
 }
 
 /// Search source bytes from one exact Git commit, never dirty files, refs,
