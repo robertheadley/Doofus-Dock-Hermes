@@ -38,6 +38,25 @@ try {
     ["memory:visible.one", "memory:visible.two"],
   ]);
   assert.deepEqual(out.recall_hits.map(({ record_id }) => record_id), ["visible.one"]);
+  assert.equal(out.recall_hits[0].score, 2);
+  assert.deepEqual(out.recall_hits[0].match_explanation, {
+    subject_terms: 0, content_terms: 2, recorded_authority_used_for_scoring: false,
+  });
+  assert.equal(out.declared_conflicts, undefined);
+  const conflicts = invoke({ ...request, include_conflicts: true });
+  assert.equal(conflicts.status, 0, conflicts.stderr);
+  assert.deepEqual(JSON.parse(conflicts.stdout).declared_conflicts, {
+    pairs: [{
+      record_ids: ["visible.one", "visible.two"],
+      declarations: [
+        { record_id: "visible.one", relation: "conflicts_with" },
+        { record_id: "visible.two", relation: "contradicts" },
+      ],
+    }],
+    truncated: false,
+  });
+  assert.ok(!conflicts.stdout.includes("hidden."));
+
   assert.ok(!result.stdout.includes("private fixture"));
   assert.ok(!result.stdout.includes("hidden."));
   const traced = invoke({ ...request, neighbors: { record_id: "visible.one", max_hops: 2 } });
@@ -115,7 +134,7 @@ try {
   assert.equal(tampered.status, 2, tampered.stderr);
   assert.equal(tampered.stdout, "");
   assert.ok(!tampered.stderr.includes("tampered fixture memory"));
-  console.log("Packaged project memory URNE passed legacy checksum, scoping, related memory, task receipts, and tamper checks.");
+  console.log("Packaged project memory URNE passed legacy checksum, scoping, recall explanations, scoped declared conflicts, related memory, task receipts, and tamper checks.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

@@ -66,3 +66,19 @@ evidence paths. The output exposes the identities and typed relationships,
 not the task title, raw memory, or receipt contents. Unavailable or
 corrupt referenced records fail closed. There is no new task or memory
 writer.
+
+
+## Recall explanations and declared disagreements
+
+Every lexical hit includes `match_explanation`, with the number of distinct
+query terms matched in the subject or only in the content. More weight goes
+to subject matches. No memory text is returned, and a record's authority
+labels are not used as ranking signals or promoted into current instructions.
+
+Set `include_conflicts` to true to get `declared_conflicts`. It returns
+visible pairs explicitly connected by legacy `conflicts_with` or
+`contradicts` declarations, with the direction of each declaration. It
+deduplicates pairs and returns at most 128 in stable ID order. Records
+outside the result's scope do not count or appear. These are stored
+declarations, not new semantic determinations: the preview neither chooses a
+winner nor changes memory or automatically inserts it into chat.
