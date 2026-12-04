@@ -1,7 +1,7 @@
-//! Read-only verification of the original project journal. No replay or writes.
+//! Read-only verification and record recovery preview of the original journal.
 
 use crate::memory_legacy::{CanonicalField, MemoryRecord, canonical_fields, parse_record};
-use crate::memory_store_read::read_project_json;
+use crate::memory_store_read::{is_legacy_id, read_project_json};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -10,6 +10,7 @@ use std::path::Path;
 const MAX_JOURNAL_BYTES: usize = 8 * 1024 * 1024;
 const MAX_LINE_BYTES: usize = 320 * 1024;
 const MAX_EVENTS: usize = 8192;
+const MAX_RECOVERY_CANDIDATES: usize = 128;
 
 const EVENT_KEYS: &[&str] = &[
     "by",
@@ -26,16 +27,18 @@ const EVENT_KEYS: &[&str] = &[
     "ts",
 ];
 
-/// Audit a caller-selected quiescent project's journal and only report backing
-/// for currently visible records; this is consistency evidence, not authority.
-pub fn audit(root: &Path, visible: &[MemoryRecord]) -> Result<Value, &'static str> {
+struct VerifiedJournal {
+    tip: Option<String>,
+    records: BTreeMap<String, MemoryRecord>,
+}
+
+pub(crate) fn read(root: &Path) -> Result<Vec<u8>, &'static str> {
     let path = root
         .join(".doofus")
         .join("memory")
         .join("events")
         .join("events.jsonl");
-    let bytes = read_project_json(&path, MAX_JOURNAL_BYTES)?;
-    audit_bytes(&bytes, visible)
+    read_project_json(&path, MAX_JOURNAL_BYTES)
 }
 
 fn hash(chunks: &[&[u8]]) -> String {
@@ -59,15 +62,15 @@ fn canonical_object_value<'a>(
     }
 }
 
-fn audit_bytes(bytes: &[u8], visible: &[MemoryRecord]) -> Result<Value, &'static str> {
+fn verify(
+    bytes: &[u8],
+    retain: impl Fn(&str) -> bool,
+    require_monotonic: bool,
+) -> Result<VerifiedJournal, &'static str> {
     if bytes.len() > MAX_JOURNAL_BYTES {
         return Err("legacy memory journal exceeds its byte limit");
     }
-    let visible_ids = visible
-        .iter()
-        .map(|record| record.id.as_str())
-        .collect::<BTreeSet<_>>();
-    let mut backed = BTreeMap::<String, (u64, String)>::new();
+    let mut records = BTreeMap::<String, MemoryRecord>::new();
     let mut previous: Option<String> = None;
     let mut sequence = 0_u64;
     for line in bytes.split_inclusive(|&byte| byte == b'\n') {
@@ -119,19 +122,25 @@ fn audit_bytes(bytes: &[u8], visible: &[MemoryRecord]) -> Result<Value, &'static
                 {
                     return Err("legacy memory journal record identity or version does not match");
                 }
-                if visible_ids.contains(record.id.as_str()) {
-                    match backed.get(&record.id) {
-                        Some((version, checksum))
-                            if *version == record.record_version
-                                && checksum != &record.checksum =>
+                if retain(&record.id) {
+                    match records.get(&record.id) {
+                        Some(prior)
+                            if prior.record_version == record.record_version
+                                && prior.checksum != record.checksum =>
                         {
                             return Err(
                                 "legacy memory journal carries conflicting record versions",
                             );
                         }
-                        Some((version, _)) if *version >= record.record_version => {}
+                        Some(prior)
+                            if require_monotonic
+                                && prior.record_version > record.record_version =>
+                        {
+                            return Err("legacy memory journal record version regressed");
+                        }
+                        Some(prior) if prior.record_version >= record.record_version => {}
                         _ => {
-                            backed.insert(record.id, (record.record_version, record.checksum));
+                            records.insert(record.id.clone(), record);
                         }
                     }
                 }
@@ -143,19 +152,101 @@ fn audit_bytes(bytes: &[u8], visible: &[MemoryRecord]) -> Result<Value, &'static
         previous = Some(event_hash);
     }
 
-    let mut visible = visible.iter().collect::<Vec<_>>();
+    Ok(VerifiedJournal {
+        tip: previous,
+        records,
+    })
+}
+
+pub(crate) fn audit(bytes: &[u8], visible: &[&MemoryRecord]) -> Result<Value, &'static str> {
+    let ids = visible
+        .iter()
+        .map(|record| record.id.as_str())
+        .collect::<BTreeSet<_>>();
+    let journal = verify(bytes, |id| ids.contains(id), false)?;
+    Ok(audit_summary(&journal, visible))
+}
+
+fn audit_summary(journal: &VerifiedJournal, visible: &[&MemoryRecord]) -> Value {
+    let mut visible = visible.to_vec();
     visible.sort_unstable_by(|a, b| a.id.cmp(&b.id));
-    Ok(json!({
+    json!({
         "integrity": "consistent",
         "records": visible.into_iter().map(|record| {
-            let status = match backed.get(&record.id) {
-                Some((version, checksum)) if *version == record.record_version && checksum == &record.checksum => "matched",
+            let status = match journal.records.get(&record.id) {
+                Some(prior) if prior.record_version == record.record_version && prior.checksum == record.checksum => "matched",
                 Some(_) => "different_from_recorded_write",
                 None => "no_recorded_write",
             };
             json!({"record_id": record.id, "backing": status})
         }).collect::<Vec<_>>()
-    }))
+    })
+}
+
+// Preview the record side of legacy replay, never its edge mutations. Use all
+// materialized records for the identity check, including those we cannot show.
+// Filter the latest journal payload, not historical versions (which could
+// have an earlier, less restrictive scope or status).
+pub(crate) fn recovery(
+    bytes: &[u8],
+    expected_tip: &str,
+    records: &[MemoryRecord],
+    visible: &[&MemoryRecord],
+    eligible: impl Fn(&MemoryRecord) -> bool,
+    include_audit: bool,
+) -> Result<(Value, Option<Value>), &'static str> {
+    let digest = expected_tip.strip_prefix("sha256:").unwrap_or_default();
+    if digest.len() != 64
+        || !digest
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    {
+        return Err("memory recovery requires a canonical trusted journal tip");
+    }
+    let journal = verify(bytes, |_| true, true)?;
+    if journal.tip.as_deref() != Some(expected_tip) {
+        return Err("legacy memory journal does not match the trusted tip");
+    }
+    let materialized = records
+        .iter()
+        .map(|r| (r.id.as_str(), r))
+        .collect::<BTreeMap<_, _>>();
+    let mut candidates = Vec::new();
+    let mut truncated = false;
+    for pending in journal.records.values() {
+        if !is_legacy_id(&pending.id) || !eligible(pending) {
+            continue;
+        }
+        let (status, disk_version) = match materialized.get(pending.id.as_str()) {
+            None => ("missing_record", None),
+            Some(existing) if existing.class != pending.class || !eligible(existing) => continue,
+            Some(existing) if existing.record_version < pending.record_version => {
+                ("journal_version_ahead", Some(existing.record_version))
+            }
+            Some(existing)
+                if existing.record_version == pending.record_version
+                    && existing.checksum != pending.checksum =>
+            {
+                ("same_version_conflict", Some(existing.record_version))
+            }
+            Some(_) => continue,
+        };
+        if candidates.len() == MAX_RECOVERY_CANDIDATES {
+            truncated = true;
+            break;
+        }
+        candidates.push(json!({
+            "record_id": pending.id,
+            "status": status,
+            "journal_version": pending.record_version,
+            "disk_version": disk_version,
+        }));
+    }
+    let summary = json!({ "tip_verified": true, "records": candidates, "truncated": truncated });
+    Ok((
+        summary,
+        include_audit.then(|| audit_summary(&journal, visible)),
+    ))
 }
 
 #[cfg(test)]
@@ -164,14 +255,14 @@ mod tests {
 
     #[test]
     fn empty_journal_reports_consistency_without_claiming_backing() {
-        let result = audit_bytes(b"", &[]).unwrap();
+        let result = audit(b"", &[]).unwrap();
         assert_eq!(result["integrity"], "consistent");
         assert_eq!(result["records"], json!([]));
     }
 
     #[test]
     fn refuses_torn_and_duplicate_event_input() {
-        assert!(audit_bytes(b"{}", &[]).is_err());
-        assert!(audit_bytes(b"{\"seq\":1,\"seq\":1}\n", &[]).is_err());
+        assert!(audit(b"{}", &[]).is_err());
+        assert!(audit(b"{\"seq\":1,\"seq\":1}\n", &[]).is_err());
     }
 }

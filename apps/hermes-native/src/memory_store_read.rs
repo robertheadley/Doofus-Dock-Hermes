@@ -167,7 +167,7 @@ fn record_ids(path: &Path, budget: usize) -> Result<BTreeSet<String>, &'static s
     Ok(ids)
 }
 
-fn is_legacy_id(id: &str) -> bool {
+pub(crate) fn is_legacy_id(id: &str) -> bool {
     #[cfg(windows)]
     {
         // Win32 interprets these stems as devices even with a .json suffix.

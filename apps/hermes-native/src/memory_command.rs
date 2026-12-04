@@ -29,6 +29,13 @@ struct Request {
     include_conflicts: bool,
     #[serde(default)]
     audit_journal: bool,
+    recovery_preview: Option<RecoveryRequest>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RecoveryRequest {
+    expected_tip: String,
 }
 
 #[derive(Deserialize)]
@@ -239,10 +246,34 @@ pub fn run(root: &Path, input: impl Read, mut output: impl Write) -> Result<(), 
     let terms = query_words(request.query.as_deref())?;
     let records = memory_store_read::read_store(&root.join(".doofus").join("memory"))?;
     let now = OffsetDateTime::now_utc();
-    let visible = records
-        .into_iter()
-        .filter(|record| in_scope(&record.scope, &scope) && currently_readable(record, now))
-        .collect::<Vec<_>>();
+    let eligible =
+        |record: &MemoryRecord| in_scope(&record.scope, &scope) && currently_readable(record, now);
+    let (recovery_preview, journal_audit) = if let Some(recovery) = request.recovery_preview {
+        let visible = records
+            .iter()
+            .filter(|record| eligible(record))
+            .collect::<Vec<_>>();
+        let journal = memory_journal::read(root)?;
+        let (preview, audit) = memory_journal::recovery(
+            &journal,
+            &recovery.expected_tip,
+            &records,
+            &visible,
+            eligible,
+            request.audit_journal,
+        )?;
+        (Some(preview), audit)
+    } else if request.audit_journal {
+        let visible = records
+            .iter()
+            .filter(|record| eligible(record))
+            .collect::<Vec<_>>();
+        let journal = memory_journal::read(root)?;
+        (None, Some(memory_journal::audit(&journal, &visible)?))
+    } else {
+        (None, None)
+    };
+    let visible = records.into_iter().filter(eligible).collect::<Vec<_>>();
     let mut hits = if terms.is_empty() {
         Vec::new()
     } else {
@@ -291,8 +322,11 @@ pub fn run(root: &Path, input: impl Read, mut output: impl Write) -> Result<(), 
             MAX_CONFLICT_PAIRS,
         );
     }
-    if request.audit_journal {
-        result["journal_audit"] = memory_journal::audit(root, &visible)?;
+    if let Some(preview) = recovery_preview {
+        result["recovery_preview"] = preview;
+    }
+    if let Some(audit) = journal_audit {
+        result["journal_audit"] = audit;
     }
     serde_json::to_writer(&mut output, &result)
         .map_err(|_| "cannot write project memory preview")?;

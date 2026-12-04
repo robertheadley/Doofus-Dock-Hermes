@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -102,6 +103,73 @@ try {
   writeFileSync(journalPath, journal.slice(journal.indexOf("\n") + 1));
   assert.equal(invoke(auditRequest).status, 2, "a missing first journal event must fail");
   writeFileSync(journalPath, journal);
+  const recoveryJournal = readFileSync(
+    new URL("./fixtures/legacy-memory-recovery-events.jsonl", import.meta.url), "utf8",
+  );
+  const recoveryLines = recoveryJournal.trimEnd().split("\n");
+  const trustedTip = JSON.parse(recoveryLines.at(-1)).hash;
+  const recoveryRequest = { ...auditRequest, recovery_preview: { expected_tip: trustedTip } };
+  writeFileSync(journalPath, recoveryJournal);
+  const recovery = invoke(recoveryRequest);
+  assert.equal(recovery.status, 0, recovery.stderr);
+  const preview = JSON.parse(recovery.stdout);
+  assert.deepEqual(preview.recovery_preview, {
+    tip_verified: true,
+    records: [{
+      record_id: "visible.one", status: "journal_version_ahead", journal_version: 2, disk_version: 1,
+    }],
+    truncated: false,
+  });
+  assert.deepEqual(preview.urne, out.urne, "recovery metadata must not enter the live graph");
+  assert.equal(preview.journal_audit.records[0].backing, "different_from_recorded_write");
+  for (const secret of ["hidden.branch", "restricted", "private fixture memory", trustedTip]) {
+    assert.ok(!recovery.stdout.includes(secret), `must not disclose ${secret}`);
+  }
+
+  const onePath = join(records, "visible.one.json");
+  rmSync(onePath);
+  rmSync(join(records, "visible.two.json"));
+  const missing = invoke({ ...recoveryRequest, audit_journal: false });
+  assert.equal(missing.status, 0, missing.stderr);
+  const missingOut = JSON.parse(missing.stdout);
+  assert.equal(missingOut.journal_audit, undefined);
+  assert.deepEqual(missingOut.recovery_preview.records, [{
+    record_id: "visible.one", status: "missing_record", journal_version: 2, disk_version: null,
+  }], "the prior visible version of a now-private memory must not be proposed");
+  assert.ok(!missingOut.urne.nodes.some(({ id }) => id === "memory:visible.one"));
+  assert.throws(() => readFileSync(onePath), { code: "ENOENT" });
+  writeFileSync(onePath, altered);
+  assert.deepEqual(JSON.parse(invoke(recoveryRequest).stdout).recovery_preview.records, []);
+  const rechecksum = (record) => {
+    const unsigned = record.trimEnd().replace(/"checksum":"sha256:[a-f0-9]{64}",/, "");
+    return record.replace(/sha256:[a-f0-9]{64}/, `sha256:${createHash("sha256").update(unsigned).digest("hex")}`);
+  };
+  const conflict = rechecksum(altered.replace('"type":"', '"type":"manual_'));
+  writeFileSync(onePath, conflict);
+  const divergent = invoke(recoveryRequest);
+  assert.equal(divergent.status, 0, divergent.stderr);
+  assert.deepEqual(JSON.parse(divergent.stdout).recovery_preview.records, [{
+    record_id: "visible.one", status: "same_version_conflict", journal_version: 2, disk_version: 2,
+  }]);
+  assert.equal(readFileSync(onePath, "utf8"), conflict);
+  writeFileSync(onePath, rechecksum(altered.replace('"branch":"main"', '"branch":"restricted"')));
+  assert.deepEqual(JSON.parse(invoke(recoveryRequest).stdout).recovery_preview.records, []);
+  writeFileSync(onePath, rechecksum(altered.replace('"record_version":2', '"record_version":3')));
+  assert.deepEqual(JSON.parse(invoke(recoveryRequest).stdout).recovery_preview.records, []);
+  writeFileSync(onePath, fixtures["visible.one.json"]);
+  writeFileSync(join(records, "visible.two.json"), fixtures["visible.two.json"]);
+
+  const invalidTip = invoke({ ...recoveryRequest, recovery_preview: { expected_tip: "invalid" } });
+  assert.equal(invalidTip.status, 2);
+  assert.equal(invalidTip.stdout, "");
+  // A whole-line suffix removal still has a valid hash chain but is not the trusted journal.
+  writeFileSync(journalPath, recoveryLines.slice(0, -1).join("\n") + "\n");
+  assert.equal(invoke(auditRequest).status, 0);
+  const removedSuffix = invoke(recoveryRequest);
+  assert.equal(removedSuffix.status, 2);
+  assert.equal(removedSuffix.stdout, "");
+  assert.match(removedSuffix.stderr, /does not match the trusted tip/);
+  writeFileSync(journalPath, journal);
   const repeat = invoke(request);
   assert.equal(repeat.status, 0, repeat.stderr);
   assert.equal(repeat.stdout, result.stdout);
@@ -168,7 +236,7 @@ try {
   assert.equal(tampered.status, 2, tampered.stderr);
   assert.equal(tampered.stdout, "");
   assert.ok(!tampered.stderr.includes("tampered fixture memory"));
-  console.log("Packaged project memory URNE passed legacy checksum, scoping, recall explanations, scoped declared conflicts, related memory, task receipts, journal auditing, and tamper checks.");
+  console.log("Packaged project memory URNE passed legacy checksum, scoping, recall explanations, scoped declared conflicts, related memory, task receipts, journal auditing, anchored recovery preview, and tamper checks.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

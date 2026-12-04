@@ -41,7 +41,7 @@ and [memory projection](https://github.com/robertheadley/Hermes-Doofus/blob/0278
 The packaged fixture was generated using that Python record implementation
 from synthetic values, including its exponent-form confidence checksum.
 
-This does not yet port memory writes, journal replay or recovery,
+This does not yet port memory writes, writing recovery changes or replaying edges,
 automatic cross-source session links, SQLite FTS, code indexing,
 embeddings, or automatic recall inside chat. JSON remains authoritative;
 future indexes and URNE views derive from it.
@@ -100,3 +100,32 @@ version. The audit never returns journal content, hidden record IDs, or
 writer details. Journal consistency is not authentication or an instruction
 source. It does not prove an entire valid suffix wasn't removed without an
 external trusted tip, and it does not replay or repair the journal.
+
+
+## Read-only journal recovery preview
+
+To inspect interrupted record writes, add this to the same request:
+
+```json
+{"recovery_preview":{"expected_tip":"sha256:<64 lowercase hexadecimal digits>"}}
+```
+
+Supply the exact final event hash from an independently trusted backup or
+receipt of the journal being inspected. Do not obtain it from the potentially
+damaged snapshot itself. A valid prefix without that exact tip refuses
+recovery preview; ordinary audit can still inspect the unanchored prefix.
+
+The result contains up to 128 entries in stable record-ID order, with a
+`truncated` flag. `missing_record` and `journal_version_ahead` identify
+potential record work after an interrupted write. `same_version_conflict`
+requires manual review, not an overwrite. Matching and newer disk records
+are not proposed. Scope and recall-eligibility checks apply to the newest
+journal version and any existing disk record; an older, less restricted
+payload is never substituted. Use an otherwise readable, quiescent project
+store layout. A malformed record file still refuses the command.
+
+No files are created, overwritten, or repaired. The preview returns only
+IDs and versions, does not populate recall or URNE from the journal, and
+does not apply edge events or restore from snapshots. A matching tip anchors
+the inspected journal to the caller's supplied checkpoint, not the truth or
+authority of any individual memory.
