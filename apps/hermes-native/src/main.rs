@@ -83,6 +83,20 @@ fn parse_window_launch_args(
 }
 
 fn main() -> eframe::Result {
+    if std::env::args_os().nth(1).as_deref() == Some("--doofus-provenance".as_ref()) {
+        if std::env::args_os().len() != 2 {
+            eprintln!("Doofus provenance reads one JSON request from stdin; no extra arguments");
+            std::process::exit(2);
+        }
+        if let Err(error) = hermes_native::provenance_command::run(
+            std::io::stdin().lock(),
+            std::io::stdout().lock(),
+        ) {
+            eprintln!("Doofus provenance: {error}");
+            std::process::exit(2);
+        }
+        return Ok(());
+    }
     let window = match parse_window_launch() {
         Ok(window) => window,
         Err(error) => {

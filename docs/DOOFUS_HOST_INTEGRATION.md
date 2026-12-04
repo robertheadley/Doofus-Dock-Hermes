@@ -45,6 +45,8 @@ DHI-01 must produce a subsystem relationship/ownership crosswalk (existing artif
 - Related issues #1 (URNE hierarchy/Swarm) and #2 (recursive delegation). Research basis: user-supplied report “Doofus Code: architecture and implementation strategy for a multi-agent coding harness”, 2026-12-02. The report is not independently verified here; revalidate external protocols against supported installed versions.
 - For each requirement record legacy file/symbol/test, native implementation/evidence, framework provider/version, reuse/adapt/port/new decision, owner, dependencies, acceptance tests and status. Do not infer parity from filenames.
 
+The first read-only Rust attribution slice is described in [Native Doofus provenance](DOOFUS_PROVENANCE.md). It supplies observation and conclusion behavior without activating a separate ledger, a completion gate, or a host cutover.
+
 ## Ordered delivery queue — Codex and subsequent providers (2026-12-02)
 
 This is the execution ordering for the new Doofus host workstream, not a second task ledger. Register dependency-ready items in the existing task ledger through its validated lease-aware workflow when taking ownership; do not manually alter active leases, task state, or accepted HUR-001 scope. The active app backlog is the scheduling entry point. Existing release blockers remain first priority; read-only research may proceed in parallel where it does not contend with active work. Do not require exhaustive historical Desktop pixel parity before beginning host integration.

@@ -65,6 +65,12 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Verify packaged native provenance without a window
+        shell: pwsh
+        env:
+          HERMES_PACKAGE_DIR: ${{ steps.build.outputs.package_dir }}
+        run: node apps/hermes-native/agent/acceptance/package-provenance.mjs
+
       - name: Run off-screen UI smoke separately
         id: smoke
         shell: pwsh
