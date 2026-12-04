@@ -12,6 +12,8 @@ on:
       - "apps/hermes-native/src/memory*.rs"
       - "apps/hermes-native/src/context*.rs"
       - "apps/hermes-native/src/model_picker.rs"
+      - "apps/hermes-native/src/workbench_theme.rs"
+      - "apps/hermes-native/src/workbench_palette.json"
       - "apps/hermes-native/agent/acceptance/package-context.mjs"
       - "apps/hermes-native/agent/acceptance/package-memory-urne.mjs"
       - "apps/hermes-native/agent/acceptance/fixtures/legacy-memory-*"

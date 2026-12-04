@@ -56,7 +56,15 @@ impl Picker<'_> {
             format!("Choose model for this chat session · {label}")
         };
         let (response, menu) = MenuButton::new(format!("Model · {label}"))
-            .config(MenuConfig::new().close_behavior(PopupCloseBehavior::CloseOnClickOutside))
+            .config(
+                MenuConfig::new()
+                    .close_behavior(PopupCloseBehavior::CloseOnClickOutside)
+                    .style(|style: &mut egui::Style| {
+                        if let Some(theme) = crate::workbench_theme::active() {
+                            theme.apply_paper(style);
+                        }
+                    }),
+            )
             .ui(ui, |ui| self.contents(ui, custom_input));
         (
             response.accessible_name(accessible),
@@ -69,8 +77,23 @@ impl Picker<'_> {
         ui.set_max_width(width);
         ui.set_min_width(width.min(260.0));
 
+        if let Some(theme) = crate::workbench_theme::active() {
+            egui::Frame::new()
+                .fill(theme.title)
+                .stroke(egui::Stroke::new(1.0, theme.border))
+                .inner_margin(egui::Margin::symmetric(7, 4))
+                .show(ui, |ui| {
+                    ui.set_min_width(ui.available_width());
+                    ui.label(
+                        RichText::new("Model Selector")
+                            .monospace()
+                            .strong()
+                            .color(theme.title_text),
+                    );
+                });
+        }
         if let Some(message) = self.confirmation {
-            ui.colored_label(egui::Color32::YELLOW, message);
+            ui.colored_label(ui.visuals().warn_fg_color, message);
             if ui
                 .button("Confirm model switch")
                 .accessible_name("Confirm guarded model switch")
@@ -90,7 +113,7 @@ impl Picker<'_> {
             ui.label("Loading configured models…");
         }
         if let Some(error) = self.error {
-            ui.colored_label(egui::Color32::LIGHT_RED, error);
+            ui.colored_label(ui.visuals().error_fg_color, error);
             if ui.button("Retry model list").clicked() {
                 return Some(Choice::Retry);
             }
@@ -315,6 +338,7 @@ mod tests {
         assert!(ui.query_by_label("Reasoning · High").is_none());
         ui.get_by_label(model).click();
         ui.run();
+        assert!(ui.query_by_label("Model Selector").is_some());
         assert!(ui.query_by_label("other-model").is_some());
         ui.get_by_label("Add custom model…").click();
         ui.run_steps(15);

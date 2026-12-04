@@ -40,6 +40,12 @@ cargo check --all-targets
 
 See [the implementation backlog](docs/BACKLOG.md) for the remaining bridge, application widgets, support functions, and source-paired parity work.
 
+The native workspace uses a Workbench-inspired DoofusDock theme: a cocoa
+shell and terminal, cream conversation and review surfaces, square pane
+chrome, and a matching model dropdown. The [palette recipe](apps/hermes-native/src/workbench_palette.json)
+is compiled and its readable foreground/background pairs checked by
+DoofusDock. Existing saved layouts and the controls behind them are unchanged.
+
 The chat composer's **Model** button opens one picker in both new and
 existing chats. Choose a configured model, or expand **Add custom model** or
 **Reasoning** there. Catalog retries and guarded model-switch confirmations

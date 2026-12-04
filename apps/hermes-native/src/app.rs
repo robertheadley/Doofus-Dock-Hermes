@@ -869,13 +869,13 @@ pub fn registered_ui_action_catalog() -> serde_json::Value {
     })
 }
 
-const BG: Color32 = Color32::from_rgb(22, 24, 28);
-const PANEL: Color32 = Color32::from_rgb(29, 32, 38);
-const PANEL_ALT: Color32 = Color32::from_rgb(35, 38, 45);
-const BORDER: Color32 = Color32::from_rgb(56, 60, 69);
-const TEXT: Color32 = Color32::from_rgb(225, 228, 234);
-const MUTED: Color32 = Color32::from_rgb(151, 158, 170);
-const ACCENT: Color32 = Color32::from_rgb(104, 164, 245);
+const BG: Color32 = Color32::from_rgb(39, 27, 22);
+const PANEL: Color32 = Color32::from_rgb(54, 37, 30);
+const PANEL_ALT: Color32 = Color32::from_rgb(72, 48, 38);
+const BORDER: Color32 = Color32::from_rgb(109, 76, 59);
+const TEXT: Color32 = Color32::from_rgb(248, 236, 215);
+const MUTED: Color32 = Color32::from_rgb(205, 182, 157);
+const ACCENT: Color32 = Color32::from_rgb(224, 181, 115);
 
 fn session_swatch_color(hue: u16) -> Color32 {
     let hue = f32::from(hue % 360) / 360.0;
@@ -5895,6 +5895,19 @@ fn render_message() -> &'static str {
     }
 
     fn chrome_style() -> PanelChromeStyle {
+        if let Some(theme) = crate::workbench_theme::active() {
+            return PanelChromeStyle {
+                titlebar: theme.title,
+                title: theme.title_text,
+                control: theme.sand,
+                control_hover: theme.hover,
+                control_text: theme.ink,
+                control_border: theme.border,
+                focus: theme.warning,
+                corner_radius: 0.0,
+                font: FontId::monospace(13.0),
+            };
+        }
         PanelChromeStyle {
             titlebar: PANEL_ALT,
             title: TEXT,
@@ -5915,7 +5928,7 @@ fn render_message() -> &'static str {
             |ui| {
                 ui.add_space(12.0);
                 ui.horizontal_centered(|ui| {
-                    ui.label(RichText::new("Hermes").size(17.0).strong().color(TEXT));
+                    ui.label(RichText::new("Doofus Code").monospace().size(17.0).strong().color(TEXT));
                     ui.add_space(16.0);
                     ui.label(RichText::new(&self.status).size(CAPTION_TEXT_SIZE).color(MUTED));
                     if let Some(usage) = self.active_session_usage() {
@@ -6411,6 +6424,25 @@ fn render_message() -> &'static str {
         if rect.width() < 2.0 || rect.height() < 2.0 {
             return;
         }
+        if let Some(theme) = crate::workbench_theme::active() {
+            let painter = ui.painter();
+            painter.rect_stroke(
+                rect,
+                0.0,
+                Stroke::new(2.0, theme.border),
+                egui::StrokeKind::Inside,
+            );
+            painter.hline(
+                rect.left()..=rect.right(),
+                rect.top(),
+                Stroke::new(1.0, theme.sand),
+            );
+            painter.vline(
+                rect.top()..=rect.bottom(),
+                rect.left(),
+                Stroke::new(1.0, theme.sand),
+            );
+        }
         let mut child = ui.new_child(
             egui::UiBuilder::new()
                 .max_rect(rect)
@@ -6499,6 +6531,9 @@ fn render_message() -> &'static str {
         }
         self.update_panel_drop_target(&child, id, drop_rect);
         child.add_space(8.0);
+        if matches!(id, FILES | REVIEW) {
+            crate::workbench_theme::paper_surface(&mut child);
+        }
         match id {
             SESSIONS => self.sessions_content(&mut child),
             BOTS => self.bots_panel(&mut child),
@@ -7333,7 +7368,7 @@ fn render_message() -> &'static str {
         }
 
         ui.horizontal(|ui| {
-            ui.label(RichText::new("PROJECT FILES").strong().color(TEXT));
+            ui.label(RichText::new("PROJECT FILES").monospace().strong());
             if let Some(root) = self.files.root() {
                 ui.label(
                     RichText::new(
@@ -7342,7 +7377,7 @@ fn render_message() -> &'static str {
                             .unwrap_or_else(|| root.display().to_string().into()),
                     )
                     .small()
-                    .color(MUTED),
+                    .color(ui.visuals().weak_text_color()),
                 )
                 .on_hover_text(root.display().to_string());
             }
@@ -9507,9 +9542,12 @@ fn render_message() -> &'static str {
                 transcript_scroll = transcript_scroll.stick_to_bottom(true);
             }
             let mut transcript_prompt_tops = Vec::new();
+            let workbench = crate::workbench_theme::active();
             let transcript_scroll_output = transcript_scroll
+                .auto_shrink([false, false])
                 .max_height((ui.available_height() - 76.0 - approval_card_reserve).max(120.0))
                 .show(ui, |ui| {
+                    crate::workbench_theme::paper_surface(ui);
                     apply_chat_typography(ui.style_mut());
                     ui.set_max_width(ui.available_width().min(860.0));
                     for (index, message) in messages.iter().enumerate() {
@@ -9562,24 +9600,34 @@ fn render_message() -> &'static str {
                         let selected_match = find_target == Some(index) && matched;
                         let frame = if matched {
                             egui::Frame::group(ui.style()).fill(if selected_match {
-                                Color32::from_rgb(68, 57, 28)
+                                workbench.map_or(Color32::from_rgb(68, 57, 28), |theme| theme.selection)
                             } else {
-                                Color32::from_rgb(43, 40, 31)
+                                workbench.map_or(Color32::from_rgb(43, 40, 31), |theme| theme.hover)
                             })
                         } else {
                             egui::Frame::group(ui.style())
                         };
                         let frame = if selected_match {
-                            frame.stroke(egui::Stroke::new(1.0, Color32::from_rgb(236, 190, 82)))
+                            frame.stroke(egui::Stroke::new(1.0, workbench.map_or(Color32::from_rgb(236, 190, 82), |theme| theme.warning)))
                         } else {
                             frame
                         };
                         let entry = frame.show(ui, |ui| {
-                            ui.label(
-                                RichText::new(speaker.clone())
-                                    .strong()
-                                    .color(transcript_speaker_color(&message)),
+                            let role = message.get("role").and_then(serde_json::Value::as_str);
+                            let heading = match speaker.as_str() {
+                                "user" => "User",
+                                "assistant" => "Doofus",
+                                _ => &speaker,
+                            };
+                            let speaker_color = workbench.map_or_else(
+                                || transcript_speaker_color(message),
+                                |theme| match message.get("status").and_then(serde_json::Value::as_str) {
+                                    Some("error") => theme.error,
+                                    Some("warning") => theme.warning,
+                                    _ => theme.speaker(role),
+                                },
                             );
+                            ui.label(RichText::new(heading).strong().color(speaker_color));
                             if let Some(operation) = message
                                 .get("connection_operation")
                                 .and_then(serde_json::Value::as_object)
@@ -9930,7 +9978,7 @@ fn render_message() -> &'static str {
                                     });
                             }
                             if let Some((title, explanation)) = &structured_error {
-                                ui.label(RichText::new(title).strong().color(Color32::LIGHT_RED));
+                                ui.label(RichText::new(title).strong().color(ui.visuals().error_fg_color));
                                 ui.label(explanation);
                                 if let Some(recovery_action) = failed_turn_recovery_action(&message)
                                 {
@@ -10247,7 +10295,7 @@ fn render_message() -> &'static str {
                                 }).strong());
                                 if let Some(error) = &a2ui_parse_error {
                                     ui.colored_label(
-                                        Color32::from_rgb(230, 151, 114),
+                                        ui.visuals().warn_fg_color,
                                         format!("A2UI surface unavailable · {error}"),
                                     );
                                 } else if let Some(adapter) = a2ui_adapter {
@@ -76387,7 +76435,22 @@ impl HermesNativeApp {
         visuals.widgets.inactive.fg_stroke.color = TEXT;
         visuals.widgets.hovered.bg_fill = Color32::from_rgb(52, 59, 69);
         visuals.widgets.active.bg_fill = Color32::from_rgb(60, 83, 115);
-        visuals.selection.bg_fill = Color32::from_rgb(53, 91, 141);
+        visuals.selection.bg_fill = Color32::from_rgb(111, 71, 42);
+        if let Some(theme) = crate::workbench_theme::active() {
+            visuals.window_fill = theme.console;
+            visuals.panel_fill = theme.console;
+            visuals.extreme_bg_color = theme.console;
+            visuals.widgets.inactive.bg_fill = theme.shell_raised;
+            visuals.widgets.inactive.weak_bg_fill = theme.shell_raised;
+            visuals.widgets.hovered.bg_fill = Color32::from_rgb(100, 66, 49);
+            visuals.widgets.active.bg_fill = theme.title;
+            visuals.window_stroke = Stroke::new(1.0, theme.border);
+            visuals.window_corner_radius = egui::CornerRadius::ZERO;
+            visuals.menu_corner_radius = egui::CornerRadius::ZERO;
+            visuals.widgets.inactive.corner_radius = egui::CornerRadius::ZERO;
+            visuals.widgets.hovered.corner_radius = egui::CornerRadius::ZERO;
+            visuals.widgets.active.corner_radius = egui::CornerRadius::ZERO;
+        }
         ctx.set_visuals(visuals);
 
         ui.painter().rect_filled(ui.max_rect(), 0.0, BG);

@@ -1,0 +1,19 @@
+{
+  "surface_base": "#DDC298",
+  "surface_panel": "#F1E4C7",
+  "surface_raised": "#F8EED6",
+  "accent": "#684634",
+  "ink": "#241915",
+  "on_accent": "#FFF1D3",
+  "border": "#3D281F",
+  "muted": "#655044",
+  "user": "#235869",
+  "agent": "#7C4A0A",
+  "error": "#8D302E",
+  "warning": "#78450C",
+  "selection": "#D7B580",
+  "hover": "#E8CE9F",
+  "console": "#271B16",
+  "shell_raised": "#483026",
+  "corner_radius_px": 0
+}
