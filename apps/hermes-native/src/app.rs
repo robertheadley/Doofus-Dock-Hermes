@@ -6438,8 +6438,8 @@ fn render_message() -> &'static str {
                 Stroke::new(1.0, theme.sand),
             );
             painter.vline(
-                rect.top()..=rect.bottom(),
                 rect.left(),
+                rect.top()..=rect.bottom(),
                 Stroke::new(1.0, theme.sand),
             );
         }

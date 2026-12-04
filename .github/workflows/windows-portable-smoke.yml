@@ -11,6 +11,7 @@ on:
       - "apps/hermes-native/agent/acceptance/package-provenance.mjs"
       - "apps/hermes-native/src/memory*.rs"
       - "apps/hermes-native/src/context*.rs"
+      - "apps/hermes-native/src/app.rs"
       - "apps/hermes-native/src/model_picker.rs"
       - "apps/hermes-native/src/workbench_theme.rs"
       - "apps/hermes-native/src/workbench_palette.json"
