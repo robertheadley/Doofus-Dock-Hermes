@@ -1,11 +1,16 @@
 //! Deterministic, review-only projection of task content into model-family prompts.
 
+#[path = "context_task_plan.rs"]
+mod task_plan;
+
 use crate::memory_task_links::prompt_task;
+use doofusdock_core::UrneProjection;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 use std::io::{Read, Write};
 use std::path::Path;
+use task_plan::{ProposedPlan, ValidatedPlan};
 
 const MAX_REQUEST_BYTES: usize = 32 * 1024;
 const MAX_OBJECTIVE_BYTES: usize = 8 * 1024;
@@ -80,6 +85,8 @@ struct Request {
     model_family: ModelFamily,
     #[serde(default)]
     requirements: Option<Vec<Requirement>>,
+    #[serde(default)]
+    proposed_plan: Option<ProposedPlan>,
 }
 
 #[derive(Serialize)]
@@ -91,6 +98,8 @@ struct Canonical {
     dependencies: Vec<String>,
     requirements_source: &'static str,
     requirements: Vec<Requirement>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    proposed_plan: Option<ValidatedPlan>,
 }
 
 #[derive(Serialize)]
@@ -105,6 +114,8 @@ struct Preview {
     canonical: Canonical,
     canonical_sha256: String,
     compiled_prompt: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    plan_urne: Option<UrneProjection>,
     execution_authorized: bool,
 }
 
@@ -201,6 +212,21 @@ fn compile(root: &Path, request: Request) -> Result<Preview, &'static str> {
     } else {
         "no_mandatory_checks"
     };
+    let (proposed_plan, plan_urne) = match request.proposed_plan {
+        Some(plan) => {
+            let (validated, urne) = task_plan::validate(plan, &request.task_id, &requirements)?;
+            (Some(validated), Some(urne))
+        }
+        None => (None, None),
+    };
+    let verification_plan_status = if proposed_plan
+        .as_ref()
+        .is_some_and(ValidatedPlan::is_blocked)
+    {
+        "blocked"
+    } else {
+        verification_plan_status
+    };
     let canonical = Canonical {
         task_id: request.task_id,
         ledger_revision: request.expected_ledger_revision,
@@ -209,6 +235,7 @@ fn compile(root: &Path, request: Request) -> Result<Preview, &'static str> {
         dependencies: task.dependencies,
         requirements_source: source,
         requirements,
+        proposed_plan,
     };
     let serialized =
         serde_json::to_string(&canonical).map_err(|_| "could not encode canonical prompt data")?;
@@ -238,6 +265,7 @@ fn compile(root: &Path, request: Request) -> Result<Preview, &'static str> {
         canonical,
         canonical_sha256,
         compiled_prompt: family.render(&data),
+        plan_urne,
         execution_authorized: false,
     })
 }
@@ -399,5 +427,48 @@ mod tests {
         f.write(json!({"schema_version":1,"revision":7,"tasks":[duplicate,duplicate]}));
         r["model_family"] = json!("generic");
         assert_eq!(f.call(&r), Err("duplicate task ID in project task ledger"));
+    }
+    #[test]
+    fn hierarchical_preview_keeps_the_pinned_ledger_requirements_read_only() {
+        let f = Fixture::new();
+        f.write(json!({"schema_version":1,"revision":7,"tasks":[
+            {"task_id":"task-a","state":"planned","objective":"Validate workflow","dependencies":[],
+             "verification_evidence":[],"acceptance_requirements":[
+                {"id":"LEDGER-1","text":"Run the exact fixture","verification_method":"cargo test","mandatory":true}
+             ]}
+        ]}));
+        let ledger = std::fs::read(f.0.join(".doofus/task-ledger.json")).unwrap();
+        let mut r = request();
+        r.as_object_mut().unwrap().remove("requirements");
+        let old = f.call(&r).unwrap();
+        assert!(old.get("plan_urne").is_none());
+        r["proposed_plan"] = json!({"steps":[
+            {"id":"bundle","objective":"Prepare checks"},
+            {"id":"verify","parent_id":"bundle","objective":"Verify the workflow","requirement_ids":["LEDGER-1"]},
+        ]});
+        let preview = f.call(&r).unwrap();
+        assert_eq!(preview["execution_authorized"], false);
+        assert_eq!(preview["canonical"]["requirements_source"], "task_ledger");
+        assert_eq!(
+            preview["canonical"]["requirements"],
+            old["canonical"]["requirements"]
+        );
+        assert_eq!(
+            preview["canonical"]["proposed_plan"]["assessment"],
+            "unverified"
+        );
+        assert_eq!(preview["plan_urne"]["version"], 2);
+        assert_ne!(preview["canonical_sha256"], old["canonical_sha256"]);
+        r["proposed_plan"]["steps"][1]["requirement_ids"] = json!([]);
+        assert_eq!(f.call(&r).unwrap()["verification_plan_status"], "blocked");
+        r["requirements"] = json!([]);
+        assert_eq!(
+            f.call(&r),
+            Err("registered task requirements cannot be overridden by the preview")
+        );
+        assert_eq!(
+            std::fs::read(f.0.join(".doofus/task-ledger.json")).unwrap(),
+            ledger
+        );
     }
 }

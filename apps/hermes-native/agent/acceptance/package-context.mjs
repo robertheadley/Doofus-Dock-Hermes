@@ -818,6 +818,48 @@ try {
   assert.equal(readyPlan.verification_plan_status, "checks_defined");
   assert.equal(readyPlan.execution_authorized, false);
 
+  const treeRows = [
+    { id: "ui", objective: "Deliver the empty-results UI." },
+    { id: "empty", parent_id: "ui", objective: "Show the message.", requirement_ids: ["empty-message"] },
+    { id: "normal", parent_id: "ui", objective: "Check normal results.", depends_on: ["empty"], requirement_ids: ["keep-results"] },
+  ];
+  const planLedgerBefore = readFileSync(ledger);
+  const compileTree = (steps, overrides = {}) => compilePrompt({
+    requirements: undefined, proposed_plan: { steps }, ...overrides,
+  });
+  const tree = succeeded(compileTree(treeRows));
+  assert.equal(tree.execution_authorized, false);
+  assert.equal(tree.canonical.proposed_plan.assessment, "unverified");
+  assert.deepEqual(tree.canonical.proposed_plan.completion_order, ["empty", "normal", "ui"]);
+  assert.deepEqual(tree.canonical.requirements, canonicalRequirements);
+  assert.equal(tree.plan_urne.version, 2);
+  assert.ok(tree.plan_urne.edges.some(({ source, target, type }) =>
+    source === "task:fixture-task" && target === "step:fixture-task:ui" && type === "contains"));
+  assert.ok(tree.plan_urne.edges.some(({ source, target, type }) =>
+    source === "step:fixture-task:normal" && target === "step:fixture-task:empty" && type === "depends_on"));
+  const reorderedTree = succeeded(compileTree([...treeRows].reverse(), { model_family: "gemini" }));
+  assert.equal(reorderedTree.canonical_sha256, tree.canonical_sha256);
+  assert.deepEqual(reorderedTree.plan_urne, tree.plan_urne);
+  const blockedTree = succeeded(compileTree(treeRows.map((step) =>
+    step.id === "empty" ? { ...step, blocked_reason: "No test runner is available." } : step)));
+  assert.equal(blockedTree.canonical.proposed_plan.assessment, "blocked");
+  assert.equal(blockedTree.verification_plan_status, "blocked");
+  assert.ok(blockedTree.canonical.proposed_plan.blockers.some((b) =>
+    b.step_id === "normal" && b.code === "dependency_blocked"));
+  assert.ok(blockedTree.canonical.proposed_plan.blockers.some((b) =>
+    b.step_id === "ui" && b.code === "child_blocked"));
+  const optionalOnly = succeeded(compileTree(treeRows.map((step) =>
+    step.id === "empty" ? { ...step, requirement_ids: ["short-copy"] } : step)));
+  assert.equal(optionalOnly.canonical.proposed_plan.assessment, "blocked");
+  assert.ok(optionalOnly.canonical.proposed_plan.blockers.some((b) =>
+    b.step_id === "empty" && b.code === "leaf_has_no_mandatory_check"));
+  refused(compileTree(treeRows.map((step) =>
+    step.id === "empty" ? { ...step, depends_on: ["normal"] } : step)));
+  refused(compileTree(treeRows.map((step) =>
+    step.id === "empty" ? { ...step, requirement_ids: ["invented-check"] } : step)));
+  refused(compileTree(treeRows, { expected_ledger_revision: 2 }));
+  assert.deepEqual(readFileSync(ledger), planLedgerBefore);
+
   const albers = (input, args = []) => spawnSync(exe, ["--doofus-albers-check", ...args], {
     input: JSON.stringify(input), encoding: "utf8", timeout: 15_000, windowsHide: true,
   });
@@ -840,7 +882,7 @@ try {
   refused(albers(workbenchPair, [root]));
   assert.ok(readyPlan.compiled_prompt.includes("Use the Albers color check"));
 
-  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed. Cross-file Rust module slice passed. Rust import alias slice passed. Python Code Graph slice passed. JavaScript, JSX, TypeScript and TSX Code Graph slices passed. Cross-file JavaScript and TypeScript import slices passed. Cross-file Python relative import slice passed. Code Graph task context packet passed. Model-aware task prompt preview passed. Registered task requirements and blockers passed. Built-in project UI grammar rule passed. Native Albers color checks passed.");
+  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed. Cross-file Rust module slice passed. Rust import alias slice passed. Python Code Graph slice passed. JavaScript, JSX, TypeScript and TSX Code Graph slices passed. Cross-file JavaScript and TypeScript import slices passed. Cross-file Python relative import slice passed. Code Graph task context packet passed. Model-aware task prompt preview passed. Registered task requirements and blockers passed. Built-in project UI grammar rule passed. Native Albers color checks passed. Proposed URNE task plan validation passed.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

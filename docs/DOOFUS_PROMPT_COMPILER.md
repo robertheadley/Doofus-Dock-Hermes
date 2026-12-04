@@ -90,12 +90,57 @@ proves the requirement. `checks_defined` means a verification method is
 recorded, not that its prerequisites have been independently established.
 Existing tasks without registered checks retain their current completion rules.
 
+## Check a proposed task tree
+
+Pass an optional `proposed_plan` to the same compiler command and pinned
+task revision. It can come from a model or a deterministic plan template;
+the compiler does not trust it to change registered requirements. For a
+task with the registered checks `empty-message` and `keep-results`:
+
+```json
+{
+  "schema_version": 1,
+  "task_id": "empty-results",
+  "expected_ledger_revision": 12,
+  "model_family": "gemini",
+  "proposed_plan": {
+    "steps": [
+      {"id":"ui","objective":"Deliver the empty-results UI"},
+      {"id":"empty","parent_id":"ui","objective":"Show the message","requirement_ids":["empty-message"]},
+      {"id":"regression","parent_id":"ui","objective":"Check normal results","depends_on":["empty"],"requirement_ids":["keep-results"]}
+    ]
+  }
+}
+```
+
+A step without a parent is directly under the pinned task. Parents and
+dependency targets must be step IDs within the proposal. Containment says
+what belongs under what; dependencies may cross branches. Follow only
+`contains` edges to draw the tree. Completion waits for children and
+explicit prerequisites. Cycles, unknown IDs, duplicate IDs and stale
+ledger revisions are rejected; the proposal does not replace the task's
+existing external dependencies.
+
+Each leaf needs a mandatory acceptance check, and every mandatory task
+check must reach at least one leaf. A leaf without a check, a registered
+mandatory check without a leaf, or a known blocker results in `blocked`.
+Pass an optional bounded `blocked_reason` when a prerequisite is known
+to be unavailable. A well-formed tree without known blockers is still
+`unverified`: the compiler does not prove that tools, permission, or a
+test runner are available. `completion_order` is a deterministic
+prerequisite ordering, not an execution schedule.
+
+The output includes the normalized proposal and a read-only `plan_urne`
+projection. The same plan has the same canonical identity in every model
+family. No task is created, accepted, started or completed by this command.
+
 ## Next vertical slices
 
 1. Port grounded requirement capture and stable root/child assignment from
    Prompt Adherence and the legacy
    [requirements domain](https://github.com/robertheadley/Hermes-Doofus/blob/main/doofus_hermes/domain/requirements.py).
-   Extend the existing task writer to create the hierarchy from a validated
+   Use the proposed-tree validator above, then extend the existing task
+   writer to create the hierarchy from a validated
    proposal under the active lease. Display it in one task tree, not separate
    task and requirement managers.
 2. Read the selected model's explicit identity from the runtime and select a
