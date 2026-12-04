@@ -778,10 +778,14 @@ try {
   assert.equal(chatgpt.ledger_revision, 1);
   assert.equal(chatgpt.canonical.objective, matcTask.objective);
   assert.deepEqual(chatgpt.canonical.dependencies, ["other-task"]);
+  assert.equal(chatgpt.canonical.ui_policy, "project-ui-grammar-v1");
   assert.match(chatgpt.canonical_sha256, /^[0-9a-f]{64}$/);
   for (const profile of [chatgpt, gemini, deepseek, generic]) {
     assert.deepEqual(profile.canonical, chatgpt.canonical);
     assert.equal(profile.canonical_sha256, chatgpt.canonical_sha256);
+    assert.ok(profile.compiled_prompt.includes("match the project's existing design grammar"));
+    assert.ok(profile.compiled_prompt.includes("semantic theme tokens"));
+    assert.ok(profile.compiled_prompt.includes("Record the reference and actual checks"));
     for (const spec of canonicalRequirements) {
       assert.ok(profile.compiled_prompt.includes(spec.id));
       assert.ok(profile.compiled_prompt.includes(spec.text));
@@ -794,6 +798,7 @@ try {
   refused(compilePrompt({ expected_ledger_revision: 2 }));
   refused(compilePrompt({ task_id: "unknown" }));
   refused(compilePrompt({ model_family: "invented" }));
+  refused(compilePrompt({ ui_policy: "disabled" }));
   refused(compilePrompt({ requirements: [canonicalRequirements[0], canonicalRequirements[0]] }));
   assert.deepEqual(readFileSync(ledger), ledgerBeforeCompile, "compile preview must not modify task authority");
 
@@ -813,7 +818,29 @@ try {
   assert.equal(readyPlan.verification_plan_status, "checks_defined");
   assert.equal(readyPlan.execution_authorized, false);
 
-  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed. Cross-file Rust module slice passed. Rust import alias slice passed. Python Code Graph slice passed. JavaScript, JSX, TypeScript and TSX Code Graph slices passed. Cross-file JavaScript and TypeScript import slices passed. Cross-file Python relative import slice passed. Code Graph task context packet passed. Model-aware task prompt preview passed. Registered task requirements and blockers passed.");
+  const albers = (input, args = []) => spawnSync(exe, ["--doofus-albers-check", ...args], {
+    input: JSON.stringify(input), encoding: "utf8", timeout: 15_000, windowsHide: true,
+  });
+  const workbenchPair = { foreground: "#684734", background: "#f0e2c7", distinguish_from: "#f97316" };
+  const color = succeeded(albers(workbenchPair));
+  assert.deepEqual(succeeded(albers(workbenchPair)), color);
+  assert.equal(color.kind, "doofus_albers_color_check");
+  assert.ok(Math.abs(color.report.wcag_contrast.ratio - 6.4612497309256165) < 1e-10);
+  assert.equal(color.report.wcag_contrast.normal_text_aa.meets_minimum, true);
+  assert.equal(color.report.state_distinguishability.meets_minimum, true);
+  assert.equal(color.report.state_distinguishability.minimum_delta_e_ok, 0.08);
+  assert.ok(color.report.state_distinguishability.authority.startsWith("Doofus Albers"));
+  const below = succeeded(albers({ foreground: "#777", background: "#fff", distinguish_from: "#777" }));
+  assert.equal(below.report.wcag_contrast.normal_text_aa.meets_minimum, false);
+  assert.equal(below.report.state_distinguishability.meets_minimum, false);
+  refused(albers({ ...workbenchPair, foreground: "#fffa" }));
+  refused(albers({ ...workbenchPair, foreground: "var(--accent)" }));
+  refused(albers({ ...workbenchPair, extra: true }));
+  refused(albers({ ...workbenchPair, foreground: "x".repeat(1024) }));
+  refused(albers(workbenchPair, [root]));
+  assert.ok(readyPlan.compiled_prompt.includes("Use the Albers color check"));
+
+  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed. Cross-file Rust module slice passed. Rust import alias slice passed. Python Code Graph slice passed. JavaScript, JSX, TypeScript and TSX Code Graph slices passed. Cross-file JavaScript and TypeScript import slices passed. Cross-file Python relative import slice passed. Code Graph task context packet passed. Model-aware task prompt preview passed. Registered task requirements and blockers passed. Built-in project UI grammar rule passed. Native Albers color checks passed.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

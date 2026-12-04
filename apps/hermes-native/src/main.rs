@@ -83,6 +83,21 @@ fn parse_window_launch_args(
 }
 
 fn main() -> eframe::Result {
+    if std::env::args_os().nth(1).as_deref() == Some("--doofus-albers-check".as_ref()) {
+        let result = if std::env::args_os().nth(2).is_none() {
+            hermes_native::context_albers_command::run(
+                std::io::stdin().lock(),
+                std::io::stdout().lock(),
+            )
+        } else {
+            Err("use --doofus-albers-check with JSON on stdin and no arguments")
+        };
+        if let Err(error) = result {
+            eprintln!("Doofus Albers: {error}");
+            std::process::exit(2);
+        }
+        return Ok(());
+    }
     if std::env::args_os().nth(1).as_deref() == Some("--doofus-prompt-compile".as_ref()) {
         let args = std::env::args_os().skip(2).collect::<Vec<_>>();
         let result = match args.as_slice() {

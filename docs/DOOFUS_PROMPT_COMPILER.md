@@ -50,6 +50,27 @@ overrides. On a legacy task, explicit request rows are allowed as preview
 inputs only. The preview neither marks a task complete nor treats a rendered
 requirement as proof it passed.
 
+## Built-in design grammar rule
+
+Every family profile carries the same versioned `project-ui-grammar-v1`
+rule, even if the caller supplies no requirements. It applies whenever work
+adds or changes UI. Start with the closest shipped component or documented
+variant in that project. Reuse its primitives and semantic theme tokens;
+extend its spacing, typography, icons, control states, keyboard behavior, and
+motion if the exact component does not exist. For example, adding minimize
+and maximize to a window with a close button should reuse its shared
+titlebar control rather than invent another button style.
+
+Check the new element next to its reference in relevant states and theme
+variants. Record the reference, the actual checks, and any requested,
+functional, or accessibility-driven deviations; report missing verification
+honestly. For known opaque color pairs, the compiled instructions point to
+the [native Albers check](DOOFUS_ALBERS.md). This is a compiler invariant,
+not a claim that visual verification ran. The compiler is a preview.
+The task planner and runtime still
+need to turn the rule into scoped acceptance checks and collect evidence
+against them automatically; a preview cannot enforce model behavior.
+
 ## Register and verify checks on an existing task
 
 The existing lease-aware task writer accepts `task update --requirements-file`

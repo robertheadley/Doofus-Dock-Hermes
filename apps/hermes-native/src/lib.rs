@@ -3,6 +3,8 @@ pub mod artifacts;
 pub mod clipboard_image;
 pub mod composer_drafts;
 pub mod connection_operation;
+mod context_albers;
+pub mod context_albers_command;
 pub mod context_capture;
 mod context_code_facts;
 pub mod context_code_graph;
