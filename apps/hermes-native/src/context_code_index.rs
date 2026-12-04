@@ -1,5 +1,6 @@
 //! Bounded text and syntax-only symbol search over exact committed Git code.
 
+use crate::context_code_facts::Language;
 use crate::context_rust_calls::{self, CallSite};
 use crate::context_rust_symbols::{self, Symbol, SymbolKind};
 use crate::provenance_scan::{canonical_path, exact_commit, git, is_object_id, local_git_command};
@@ -424,12 +425,14 @@ impl CommittedSourceIndex {
         crate_root: &str,
         follow_modules: bool,
     ) -> Result<Self, &'static str> {
-        let mode = if crate_root.ends_with(".rs") {
-            Mode::RustSymbols
-        } else if crate_root.ends_with(".py") && !follow_modules {
-            Mode::Text
-        } else {
-            return Err("code graph requires an explicit committed .rs or .py entry file");
+        let mode = match Language::for_path(crate_root) {
+            Some(Language::Rust) => Mode::RustSymbols,
+            Some(_) if !follow_modules => Mode::Text,
+            _ => {
+                return Err(
+                    "code graph requires an explicit committed source file in a supported language",
+                );
+            }
         };
         index_path(crate_root.as_bytes())?;
         let (root, hash_len, revision) = exact_commit(root, revision)?;

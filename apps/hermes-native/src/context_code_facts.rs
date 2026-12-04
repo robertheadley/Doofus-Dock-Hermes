@@ -3,6 +3,37 @@
 use proc_macro2::LineColumn;
 use serde::{Deserialize, Serialize};
 
+#[derive(Clone, Copy, Eq, PartialEq)]
+pub(crate) enum Language {
+    Rust,
+    Python,
+    JavaScript,
+    TypeScript,
+    Tsx,
+}
+
+impl Language {
+    pub(crate) fn for_path(path: &str) -> Option<Self> {
+        match path.rsplit_once('.')?.1 {
+            "rs" => Some(Self::Rust),
+            "py" => Some(Self::Python),
+            "js" | "cjs" | "mjs" | "jsx" => Some(Self::JavaScript),
+            "ts" | "mts" | "cts" => Some(Self::TypeScript),
+            "tsx" => Some(Self::Tsx),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn label(self) -> &'static str {
+        match self {
+            Self::Rust => "rust",
+            Self::Python => "python",
+            Self::JavaScript => "javascript",
+            Self::TypeScript | Self::Tsx => "typescript",
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum SymbolKind {
@@ -44,6 +75,9 @@ pub(crate) enum Dispatch {
     PythonLocalName,
     PythonPossibleShadow,
     PythonAttribute,
+    ScriptLocalName,
+    ScriptPossibleShadow,
+    ScriptMember,
 }
 
 #[derive(Debug, Serialize)]

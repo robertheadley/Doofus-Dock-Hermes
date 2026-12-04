@@ -320,8 +320,25 @@ Python runtime binding.
 Python imports, decorators, nested callables, string interpolation,
 dynamic dispatch, and cross-file Python graphs are not analyzed.
 `follow_modules` and `follow_imports` remain Rust-only in this version.
-JavaScript and TypeScript can be added as more syntax adapters without
-changing the shared graph shape.
+
+
+### JavaScript and TypeScript
+
+Use the same `entry_file` and `symbol` request with a committed
+`.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.mts`, `.cts`, or `.tsx` file.
+The bundled [JavaScript](https://docs.rs/tree-sitter-javascript/0.25.0/tree_sitter_javascript/)
+and [TypeScript/TSX](https://docs.rs/tree-sitter-typescript/0.23.2/tree_sitter_typescript/)
+grammars run inside the Rust CLI; neither Node.js nor the TypeScript
+compiler is required to query a graph. Supported roots include named
+top-level functions and exported functions, plus top-level `const`
+bindings to arrow functions or function expressions. TypeScript overload
+signatures are not treated as competing implementations.
+
+Direct calls to unique same-file functions are syntax candidates.
+Recognized parameter or variable shadowing and dynamic member calls are
+left unresolved. Ordinary call expressions inside JSX and TSX are parsed;
+component tags do not imply a call edge. Cross-file imports, class dispatch,
+computed callees, and bundler or framework behavior are not resolved.
 
 Later work can use these references from the existing role-aware Context
 Mode compiler and the legacy rebuildable FTS5 index, without changing the

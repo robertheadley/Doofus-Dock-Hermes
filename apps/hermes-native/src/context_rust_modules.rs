@@ -1,11 +1,13 @@
 //! Bounded conventional Rust module discovery, independent of the graph view.
 
 use crate::{
+    context_code_facts::Language,
     context_code_index::{CommittedSourceFile, CommittedSourceIndex},
     context_python,
     context_rust_calls::{self, CallSite},
     context_rust_imports::Imports,
     context_rust_symbols::{self, Symbol},
+    context_script,
 };
 use serde::Serialize;
 use std::collections::{BTreeSet, VecDeque};
@@ -28,6 +30,7 @@ pub(crate) struct Unit {
 
 pub(crate) struct Corpus {
     pub revision: String,
+    pub language: Language,
     pub units: Vec<Unit>,
     pub scan: Option<ModuleScan>,
 }
@@ -128,19 +131,25 @@ pub(crate) fn load(
     follow: bool,
     follow_imports: bool,
 ) -> Result<Corpus, &'static str> {
-    if crate_root.ends_with(".py") {
+    let language =
+        Language::for_path(crate_root).ok_or("code graph source language is not supported")?;
+    if language != Language::Rust {
         if follow || follow_imports {
             return Err(
-                "Python Code Graph currently supports one committed file, not module or import traversal",
+                "module and import traversal are currently supported only for Rust Code Graph sources",
             );
         }
         let mut git = CommittedSourceIndex::open(root, revision, crate_root, false)?;
         let file = git
             .read(crate_root, MAX_BYTES)?
-            .ok_or("code graph Python entry file exceeds the source byte budget")?;
-        let (symbols, calls) = context_python::extract(&file.text)?;
+            .ok_or("code graph entry file exceeds the source byte budget")?;
+        let (symbols, calls) = match language {
+            Language::Python => context_python::extract(&file.text)?,
+            _ => context_script::extract(&file.text, language)?,
+        };
         return Ok(Corpus {
             revision: git.finish()?,
+            language,
             units: vec![Unit {
                 file,
                 module: String::new(),
@@ -270,6 +279,7 @@ pub(crate) fn load(
     let revision = git.finish()?;
     Ok(Corpus {
         revision,
+        language,
         units,
         scan: follow.then_some(scan),
     })

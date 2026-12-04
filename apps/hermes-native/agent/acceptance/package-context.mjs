@@ -261,6 +261,26 @@ try {
     "    return 42",
   ].join("\n") + "\n";
   writeFileSync(join(root, "src", "python_graph.py"), pySource);
+  const scriptSources = {
+    "javascript_graph.js": [
+      "throw new Error('the graph must not execute this file');",
+      "export const café = () => 1;",
+      "export function run() { return café(); }",
+      "function shadow() { café(); var café = () => 2; }",
+      "function unrelated() { return 42; }",
+    ].join("\n"),
+    "javascript_graph.jsx": "const text = () => 'ok';\nexport const View = () => <span>{text()}</span>;\n",
+    "typescript_graph.ts": [
+      "function convert(x: number): number;",
+      "function convert(x: number) { return x; }",
+      "export const build = (x: number): number => convert(x);",
+      "function member(service: { convert(): number }) { return service.convert(); }",
+    ].join("\n"),
+    "typescript_graph.tsx": "const title = (): string => 'ok';\nexport const View = () => <span>{title()}</span>;\n",
+  };
+  for (const [name, text] of Object.entries(scriptSources)) {
+    writeFileSync(join(root, "src", name), text + "\n");
+  }
   git("add", "src", "src-old");
   git("commit", "-qm", "exact code index source");
   const revision = git("rev-parse", "HEAD");
@@ -507,7 +527,48 @@ try {
   refused(py({ follow_imports: true }));
   refused(py({ follow_modules: true }));
 
-  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed. Cross-file Rust module slice passed. Rust import alias slice passed. Python Code Graph slice passed.");
+  const script = (entry_file, symbol, values = {}) => invoke("--doofus-code-graph", [revision], {
+    schema_version: 1, entry_file: "src/" + entry_file, symbol,
+    direction: "dependencies", max_hops: 1, ...values,
+  });
+  const jsBlob = git("rev-parse", "HEAD:src/javascript_graph.js");
+  writeFileSync(join(root, "src", "javascript_graph.js"), "function dirty_only() {}\n");
+  const jsRaw = script("javascript_graph.js", "run", { include_context: true });
+  const js = succeeded(jsRaw);
+  assert.equal(js.language, "javascript");
+  assert.equal(js.urne.version, 2);
+  assert.deepEqual(symbolNames(js), ["café", "run"]);
+  assert.ok(!jsRaw.stdout.includes("dirty_only"));
+  assert.ok(!jsRaw.stdout.includes("must not execute"));
+  assert.ok(!jsRaw.stdout.includes("function unrelated"));
+  assert.equal(script("javascript_graph.js", "run", { include_context: true }).stdout, jsRaw.stdout);
+  const jsSite = js.urne.nodes.find(({ type }) => type === "code_call_site");
+  assert.equal(jsSite.metadata.resolution, "ecmascript_same_module_syntax_candidate");
+  assert.equal(jsSite.provenance.blob_oid, jsBlob);
+  assert.equal(jsSite.provenance.line, 3);
+  const jsShadow = succeeded(script("javascript_graph.js", "shadow"));
+  assert.deepEqual(symbolNames(jsShadow), ["shadow"]);
+  assert.ok(jsShadow.urne.nodes.some(({ metadata }) => metadata?.resolution === "possible_ecmascript_rebinding"));
+  assert.deepEqual(symbolNames(succeeded(script("javascript_graph.js", "café", { direction: "dependents" }))),
+    ["café", "run"]);
+
+  const ts = succeeded(script("typescript_graph.ts", "build"));
+  assert.equal(ts.language, "typescript");
+  assert.deepEqual(symbolNames(ts), ["build", "convert"]);
+  assert.equal(ts.urne.nodes.find(({ label }) => label === "convert").provenance.line, 2);
+  const tsMember = succeeded(script("typescript_graph.ts", "member"));
+  assert.deepEqual(symbolNames(tsMember), ["member"]);
+  assert.ok(tsMember.urne.nodes.some(({ metadata }) => metadata?.resolution === "unresolved_ecmascript_member"));
+  for (const [name, language, callee] of [
+    ["javascript_graph.jsx", "javascript", "text"], ["typescript_graph.tsx", "typescript", "title"],
+  ]) {
+    const result = succeeded(script(name, "View"));
+    assert.equal(result.language, language);
+    assert.deepEqual(symbolNames(result), ["View", callee]);
+  }
+  refused(script("typescript_graph.ts", "build", { follow_modules: true }));
+
+  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed. Cross-file Rust module slice passed. Rust import alias slice passed. Python Code Graph slice passed. JavaScript, JSX, TypeScript and TSX Code Graph slices passed.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

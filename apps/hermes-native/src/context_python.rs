@@ -1,68 +1,11 @@
 //! Tree-sitter Python syntax facts. The indexed program is never executed.
 
 use crate::context_code_facts::{CallSite, Dispatch, Symbol, SymbolKind};
-use proc_macro2::LineColumn;
-use std::{collections::BTreeSet, ops::ControlFlow};
-use tree_sitter::{Node, ParseOptions, Parser, Point};
+use crate::context_tree_sitter::{MAX_VISITS, Source, collect_names, parse, walk};
+use std::collections::BTreeSet;
+use tree_sitter::Node;
 
-const MAX_VISITS: usize = 65_536;
-const MAX_PARSE_CHECKS: usize = 100_000;
 const MAX_WRITTEN_PATH: usize = 512;
-
-struct Source<'a> {
-    input: &'a str,
-    lines: Vec<&'a str>,
-}
-
-impl<'a> Source<'a> {
-    fn text(&self, node: Node<'_>) -> Option<&'a str> {
-        node.utf8_text(self.input.as_bytes()).ok()
-    }
-
-    fn location(&self, point: Point) -> Option<LineColumn> {
-        let line = self.lines.get(point.row)?;
-        Some(LineColumn {
-            line: point.row + 1,
-            column: line.get(..point.column)?.chars().count(),
-        })
-    }
-}
-
-// Iterative traversal keeps deeply nested input away from the Rust stack.
-// A false return from the visitor skips a subtree (e.g. a nested callable).
-fn walk<'tree>(
-    root: Node<'tree>,
-    budget: &mut usize,
-    mut visit: impl FnMut(Node<'tree>) -> bool,
-) -> Result<(), ()> {
-    let mut pending = vec![root];
-    while let Some(node) = pending.pop() {
-        *budget = budget.checked_sub(1).ok_or(())?;
-        if visit(node) {
-            let mut cursor = node.walk();
-            let children = node.named_children(&mut cursor).collect::<Vec<_>>();
-            pending.extend(children.into_iter().rev());
-        }
-    }
-    Ok(())
-}
-
-fn collect_names(
-    node: Node<'_>,
-    source: &Source<'_>,
-    budget: &mut usize,
-    names: &mut BTreeSet<String>,
-) -> Result<(), ()> {
-    walk(node, budget, |node| {
-        if node.kind() == "identifier" {
-            if let Some(name) = source.text(node) {
-                names.insert(name.to_owned());
-            }
-            return false;
-        }
-        !matches!(node.kind(), "string" | "comment")
-    })
-}
 
 fn body_nodes(
     body: Node<'_>,
@@ -145,36 +88,8 @@ fn body_nodes(
 }
 
 pub(crate) fn extract(text: &str) -> Result<(Vec<Symbol>, Vec<CallSite>), &'static str> {
-    let input = text.strip_prefix('\u{feff}').unwrap_or(text);
-    let source = Source {
-        input,
-        lines: input.split('\n').collect(),
-    };
-    let mut parser = Parser::new();
-    parser
-        .set_language(&tree_sitter_python::LANGUAGE.into())
-        .map_err(|_| "could not initialize the Python syntax adapter")?;
-    let mut checks = 0;
-    let mut progress = |_: &tree_sitter::ParseState| {
-        checks += 1;
-        if checks > MAX_PARSE_CHECKS {
-            ControlFlow::Break(())
-        } else {
-            ControlFlow::Continue(())
-        }
-    };
-    let mut read = |offset, _| input.as_bytes().get(offset..).unwrap_or_default();
-    let tree = parser
-        .parse_with_options(
-            &mut read,
-            None,
-            Some(ParseOptions::new().progress_callback(&mut progress)),
-        )
-        .ok_or("could not parse the selected Python file within its bounds")?;
+    let (source, tree) = parse(text, &tree_sitter_python::LANGUAGE.into())?;
     let root = tree.root_node();
-    if root.has_error() {
-        return Err("selected Python file contains unsupported or invalid syntax");
-    }
 
     let mut budget = MAX_VISITS;
     let mut module_bindings = BTreeSet::new();

@@ -280,9 +280,17 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
             let mut import = None;
             let mut unresolved = "unresolved_call_syntax";
             let mut target_name = match call.dispatch {
-                Dispatch::PythonLocalName => Some(call.name.clone()),
+                Dispatch::PythonLocalName | Dispatch::ScriptLocalName => Some(call.name.clone()),
                 Dispatch::PythonPossibleShadow => {
                     unresolved = "possible_python_rebinding";
+                    None
+                }
+                Dispatch::ScriptPossibleShadow => {
+                    unresolved = "possible_ecmascript_rebinding";
+                    None
+                }
+                Dispatch::ScriptMember => {
+                    unresolved = "unresolved_ecmascript_member";
                     None
                 }
                 Dispatch::PythonAttribute => {
@@ -330,6 +338,9 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
                     Some([target]) if matches!(call.dispatch, Dispatch::PythonLocalName) => {
                         (Some(*target), "python_same_module_syntax_candidate")
                     }
+                    Some([target]) if matches!(call.dispatch, Dispatch::ScriptLocalName) => {
+                        (Some(*target), "ecmascript_same_module_syntax_candidate")
+                    }
                     Some([target]) if import.is_some() => {
                         (Some(*target), "explicit_import_syntax_candidate")
                     }
@@ -372,7 +383,6 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
     visible.sort_unstable_by_key(|&(node, distance)| (distance, node));
     let symbol_limit_reached = visible.len() > limit;
     visible.truncate(limit);
-    let python = request.crate_root.ends_with(".py");
     let line_indexes = corpus
         .units
         .iter()
@@ -393,12 +403,10 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
         diagnostics: Vec::new(),
         sources: BTreeMap::from([(
             SOURCE.into(),
-            if python {
-                "Python syntax at an exact local Git commit"
-            } else {
-                "Rust syntax at an exact local Git commit"
-            }
-            .into(),
+            format!(
+                "{} syntax at an exact local Git commit",
+                corpus.language.label()
+            ),
         )]),
     };
     let mut file_ids = BTreeMap::<usize, String>::new();
@@ -528,9 +536,7 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
         "site_limit_reached": site_limit_reached, "candidate_sites_outside_slice": outside_slice,
         "urne": projection,
     });
-    if python {
-        result["language"] = json!("python");
-    }
+    result["language"] = json!(corpus.language.label());
     if let Some(scan) = &corpus.scan {
         result["module_scan"] = json!(scan);
     }
