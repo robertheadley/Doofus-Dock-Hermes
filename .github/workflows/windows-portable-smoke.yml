@@ -9,6 +9,9 @@ on:
       - ".github/workflows/windows-portable-smoke.yml"
       - "apps/hermes-native/src/provenance*.rs"
       - "apps/hermes-native/agent/acceptance/package-provenance.mjs"
+      - "apps/hermes-native/src/memory*.rs"
+      - "apps/hermes-native/agent/acceptance/package-memory-urne.mjs"
+      - "apps/hermes-native/agent/acceptance/fixtures/legacy-memory-records.json"
 
 permissions:
   contents: read
@@ -77,6 +80,12 @@ jobs:
           $env:DOOFUS_PROVENANCE_EXE = Join-Path $env:HERMES_PACKAGE_DIR 'hermes-native.exe'
           python -m unittest discover -s apps/hermes-native/tools -p 'test_doofus_task.py' -k test_native_provenance_commit_retry_and_block_are_connected_to_task_ledger
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify packaged legacy memory and URNE without a window
+        shell: pwsh
+        env:
+          HERMES_PACKAGE_DIR: ${{ steps.build.outputs.package_dir }}
+        run: node apps/hermes-native/agent/acceptance/package-memory-urne.mjs
 
       - name: Run off-screen UI smoke separately
         id: smoke

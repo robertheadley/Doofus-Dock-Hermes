@@ -83,6 +83,22 @@ fn parse_window_launch_args(
 }
 
 fn main() -> eframe::Result {
+    if std::env::args_os().nth(1).as_deref() == Some("--doofus-memory-urne".as_ref()) {
+        let args = std::env::args_os().skip(2).collect::<Vec<_>>();
+        let result = match args.as_slice() {
+            [root] => hermes_native::memory_command::run(
+                std::path::Path::new(root),
+                std::io::stdin().lock(),
+                std::io::stdout().lock(),
+            ),
+            _ => Err("use --doofus-memory-urne ABSOLUTE_PROJECT_ROOT"),
+        };
+        if let Err(error) = result {
+            eprintln!("Doofus memory: {error}");
+            std::process::exit(2);
+        }
+        return Ok(());
+    }
     if std::env::args_os().nth(1).as_deref() == Some("--doofus-provenance-repo".as_ref()) {
         let args = std::env::args_os().skip(2).collect::<Vec<_>>();
         let result = match args.as_slice() {
