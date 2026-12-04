@@ -7,6 +7,7 @@ pub mod context_capture;
 pub mod context_code_index;
 pub mod context_output;
 mod context_packet;
+mod context_rust_calls;
 mod context_rust_symbols;
 mod context_task_search;
 pub mod files;

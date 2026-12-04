@@ -37,7 +37,7 @@ pub(crate) struct Symbol {
     pub start: LineColumn,
 }
 
-fn path_name(path: &syn::Path) -> String {
+pub(crate) fn path_name(path: &syn::Path) -> String {
     path.segments
         .iter()
         .map(|segment| segment.ident.to_string())
@@ -160,7 +160,7 @@ fn declarations(items: &[Item], scope: &mut Vec<String>, symbols: &mut Vec<Symbo
     }
 }
 
-pub(crate) fn extract(source: &str) -> Result<Vec<Symbol>, ()> {
+pub(crate) fn parse(source: &str) -> Result<syn::File, ()> {
     let input = source.strip_prefix('\u{feff}').unwrap_or(source);
     // Keep the original line number after a script shebang. Inner Rust
     // attributes (e.g. #![allow(...)]) are part of the syntax.
@@ -190,7 +190,11 @@ pub(crate) fn extract(source: &str) -> Result<Vec<Symbol>, ()> {
             pending.push((depth + 1, group.stream().into_iter()));
         }
     }
-    let parsed: syn::File = syn::parse2(tokens).map_err(|_| ())?;
+    syn::parse2(tokens).map_err(|_| ())
+}
+
+pub(crate) fn extract(source: &str) -> Result<Vec<Symbol>, ()> {
+    let parsed = parse(source)?;
     let mut output = Vec::new();
     declarations(&parsed.items, &mut Vec::new(), &mut output);
     // Output is deterministic even when different item types use alternate visitors.
@@ -198,13 +202,13 @@ pub(crate) fn extract(source: &str) -> Result<Vec<Symbol>, ()> {
     Ok(output)
 }
 
-pub(crate) fn utf8_column(symbol: &Symbol, line: &str) -> Option<usize> {
+pub(crate) fn utf8_column(start: LineColumn, name: &str, line: &str) -> Option<usize> {
     // proc_macro2 columns count UTF-8 characters, while the CLI reports
     // byte columns. The BOM was removed during parsing, not on disk.
-    let bom = usize::from(symbol.start.line == 1 && line.starts_with('\u{feff}'));
-    let (byte, _) = line.char_indices().nth(symbol.start.column + bom)?;
+    let bom = usize::from(start.line == 1 && line.starts_with('\u{feff}'));
+    let (byte, _) = line.char_indices().nth(start.column + bom)?;
     // Validate the parser position against the committed line before use.
-    line[byte..].starts_with(&symbol.name).then_some(byte + 1)
+    line[byte..].starts_with(name).then_some(byte + 1)
 }
 
 #[cfg(test)]
@@ -226,7 +230,7 @@ mod tests {
         assert_eq!(method.kind, SymbolKind::Method);
         assert_eq!(method.declared_trait.as_deref(), Some("Engine"));
         assert_eq!(
-            utf8_column(method, source),
+            utf8_column(method.start, &method.name, source),
             source.find("run").map(|n| n + 1)
         );
     }
@@ -235,10 +239,16 @@ mod tests {
     fn tracks_original_lines_with_bom_or_shebang_and_rejects_bad_syntax() {
         let source = "\u{feff}fn item() {}";
         let symbols = extract(source).unwrap();
-        assert_eq!(utf8_column(&symbols[0], source), Some(7));
+        assert_eq!(
+            utf8_column(symbols[0].start, &symbols[0].name, source),
+            Some(7)
+        );
         let symbols = extract("#!/usr/bin/env run\r\nfn later() {}").unwrap();
         assert_eq!(symbols[0].start.line, 2);
-        assert_eq!(utf8_column(&symbols[0], "fn later() {}"), Some(4));
+        assert_eq!(
+            utf8_column(symbols[0].start, &symbols[0].name, "fn later() {}"),
+            Some(4)
+        );
         assert!(extract("fn malformed( {").is_err());
         assert!(
             extract(&format!(

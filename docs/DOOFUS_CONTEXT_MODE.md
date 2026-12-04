@@ -202,10 +202,34 @@ can enumerate within an explicit path prefix. The optional kind filter
 uses snake_case names such as `enum_variant` and `associated_type`.
 
 This is parsing, not compilation: it does not expand macros, evaluate
-conditional compilation, follow external module ownership, resolve types
-or imports, or find callers. Qualified names describe the syntax in the
+conditional compilation, follow external module ownership, or resolve types
+or imports. Qualified names describe the syntax in the
 selected file, not guaranteed globally resolved Rust paths. Files that
 cannot be parsed within the supported limits are counted as skipped.
+
+### Find written Rust call sites
+
+```powershell
+@{schema_version=1;mode='rust_calls';query='run';path_prefix='src'} |
+  ConvertTo-Json -Compress |
+  .\hermes-native.exe --doofus-context-code $root $commit
+```
+
+This searches parsed call expressions, not comments, strings, declarations,
+or macro bodies. Returned calls give the committed file, blob, line and
+UTF-8 byte column of the callee identifier, and the nearest named
+enclosing function when one exists. The optional `enclosing_function`
+filter is an exact syntactic name such as `api::Runner::dispatch`. An empty
+query requires an explicit path prefix.
+
+The result distinguishes written paths such as `crate::worker::run()`,
+qualified syntax such as `<Worker as Service>::run()`, and receiver syntax
+such as `worker.run()`. Written paths omit type arguments; a named self
+type in qualified syntax is separate. A local function-pointer call like
+`callback()` remains an unresolved written name, and unnamed computed
+callees are not guessed. This is not a resolved call graph: aliases,
+imports, dynamic dispatch, macro-generated calls and active `cfg` are not
+resolved. The tool never runs the indexed source.
 
 Later work can use these references from the existing role-aware Context
 Mode compiler and the legacy rebuildable FTS5 index, without changing the

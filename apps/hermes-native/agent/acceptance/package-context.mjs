@@ -179,6 +179,21 @@ try {
   writeFileSync(join(root, "src", "index_definitions.rs"), definitions.join("\n") + "\n");
   writeFileSync(join(root, "src", "broken.rs"), "fn malformed( {\n");
   writeFileSync(join(root, "src", "not_rust.ts"), "fn unrelated_run() {}\n");
+  const callLines = [
+    "mod callers {",
+    "    impl Engine for Café {",
+    "        fn driver(&self) {",
+    "            crate::worker::run();",
+    "            self.run();",
+    "            <Café as Engine>::run(self);",
+    "            let _ = \"run()\";",
+    "            sample_macro!(run());",
+    "        }",
+    "    }",
+    "    fn other() { run(); }",
+    "}",
+  ];
+  writeFileSync(join(root, "src", "calls.rs"), callLines.join("\n") + "\n");
   git("add", "src", "src-old");
   git("commit", "-qm", "exact code index source");
   const revision = git("rev-parse", "HEAD");
@@ -236,7 +251,35 @@ try {
   refused(code(revision, { query: "run", symbol_kind: "method" }));
   refused(code("HEAD", { mode: "rust_symbols", query: "run" }));
 
-  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed.");
+  const callSearch = (request) => code(revision, { mode: "rust_calls", ...request });
+  const callBlob = git("rev-parse", "HEAD:src/calls.rs");
+  const callFilter = { query: "run", path_prefix: "src", enclosing_function: "callers::Café::driver" };
+  writeFileSync(join(root, "src", "calls.rs"), "fn injected_caller() { run(); }\n");
+  const callHitsRaw = callSearch(callFilter);
+  const callHits = succeeded(callHitsRaw);
+  assert.equal(callHits.mode, "rust_calls");
+  assert.equal(callHits.revision, revision);
+  assert.equal(callHits.skipped_files, 1);
+  assert.deepEqual(callHits.matches.map(({ path, blob_oid, line, column, call }) =>
+    [path, blob_oid, line, column, call.dispatch, call.written_path,
+      call.enclosing_function, call.enclosing_impl_trait, call.written_self_type]), [
+    ["src/calls.rs", callBlob, 4, Buffer.byteLength(callLines[3].split("run")[0]) + 1,
+      "written_path", "crate::worker::run", "callers::Café::driver", "Engine", undefined],
+    ["src/calls.rs", callBlob, 5, Buffer.byteLength(callLines[4].split("run")[0]) + 1,
+      "method_syntax", "run", "callers::Café::driver", "Engine", undefined],
+    ["src/calls.rs", callBlob, 6, Buffer.byteLength(callLines[5].split("run")[0]) + 1,
+      "qualified_path", "Engine::run", "callers::Café::driver", "Engine", "Café"],
+  ]);
+  assert.equal(callSearch(callFilter).stdout, callHitsRaw.stdout);
+  assert.ok(!callHitsRaw.stdout.includes("injected_caller"));
+  assert.deepEqual(succeeded(callSearch({ query: "crate::worker::run" })).matches.map(({ line }) => line), [4]);
+  assert.equal(succeeded(callSearch({ ...callFilter, query: "", limit: 1 })).results_truncated, true);
+  assert.deepEqual(succeeded(callSearch({
+    query: "run", path_prefix: "src/calls.rs", enclosing_function: "callers::other",
+  })).matches.map(({ line }) => line), [11]);
+  refused(code(revision, { query: "run", enclosing_function: "callers::other" }));
+
+  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

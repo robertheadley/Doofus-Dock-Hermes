@@ -1,5 +1,6 @@
 //! Bounded text and syntax-only symbol search over exact committed Git code.
 
+use crate::context_rust_calls::{self, CallSite};
 use crate::context_rust_symbols::{self, Symbol, SymbolKind};
 use crate::provenance_scan::{canonical_path, exact_commit, git, is_object_id, local_git_command};
 use serde::{Deserialize, Serialize};
@@ -26,6 +27,7 @@ enum Mode {
     #[default]
     Text,
     RustSymbols,
+    RustCalls,
 }
 
 #[derive(Deserialize)]
@@ -36,6 +38,7 @@ struct Request {
     #[serde(default)]
     mode: Mode,
     symbol_kind: Option<SymbolKind>,
+    enclosing_function: Option<String>,
     path_prefix: Option<String>,
     limit: Option<usize>,
     #[serde(default = "default_case_sensitive")]
@@ -57,16 +60,29 @@ impl Request {
         if self.query.trim().is_empty() {
             match self.mode {
                 Mode::Text => {
-                    return Err("committed code index requires a bounded single-line literal query");
+                    return Err(
+                        "committed code index requires a bounded single-line literal query",
+                    );
                 }
-                Mode::RustSymbols if self.path_prefix.is_none() => {
-                    return Err("empty symbol enumeration requires an explicit path prefix");
+                Mode::RustSymbols | Mode::RustCalls if self.path_prefix.is_none() => {
+                    return Err("empty structural enumeration requires an explicit path prefix");
                 }
-                Mode::RustSymbols => {}
+                Mode::RustSymbols | Mode::RustCalls => {}
             }
         }
         if self.symbol_kind.is_some() && self.mode != Mode::RustSymbols {
             return Err("symbol kind filtering requires Rust symbol search mode");
+        }
+        if let Some(name) = &self.enclosing_function {
+            if self.mode != Mode::RustCalls {
+                return Err("enclosing function filtering requires Rust call search mode");
+            }
+            if name.trim().is_empty()
+                || name.len() > MAX_QUERY_BYTES
+                || name.chars().any(char::is_control)
+            {
+                return Err("invalid enclosing function name");
+            }
         }
         if !(1..=MAX_LIMIT).contains(&self.limit.unwrap_or(DEFAULT_LIMIT)) {
             return Err("committed code index result limit must be between 1 and 100");
@@ -100,8 +116,48 @@ struct Match<'a> {
     /// One-based UTF-8 byte column, not a grapheme or UI display width.
     column: usize,
     excerpt: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    symbol: Option<Symbol>,
+    #[serde(flatten, skip_serializing_if = "Option::is_none")]
+    detail: Option<StructuralMatch>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+enum StructuralMatch {
+    Symbol(Symbol),
+    Call(CallSite),
+}
+
+impl StructuralMatch {
+    fn identity(&self) -> (proc_macro2::LineColumn, &str, &str) {
+        match self {
+            Self::Symbol(symbol) => (symbol.start, &symbol.name, &symbol.qualified_name),
+            Self::Call(call) => (call.start, &call.name, &call.written_path),
+        }
+    }
+
+    fn in_scope(&self, request: &Request) -> bool {
+        match self {
+            Self::Symbol(symbol) => request.symbol_kind.is_none_or(|kind| kind == symbol.kind),
+            Self::Call(call) => request
+                .enclosing_function
+                .as_ref()
+                .is_none_or(|name| call.enclosing_function.as_ref() == Some(name)),
+        }
+    }
+}
+
+fn structural_entries(source: &str, mode: Mode) -> Result<Vec<StructuralMatch>, ()> {
+    match mode {
+        Mode::RustSymbols => Ok(context_rust_symbols::extract(source)?
+            .into_iter()
+            .map(StructuralMatch::Symbol)
+            .collect()),
+        Mode::RustCalls => Ok(context_rust_calls::extract(source)?
+            .into_iter()
+            .map(StructuralMatch::Call)
+            .collect()),
+        Mode::Text => Err(()),
+    }
 }
 
 struct Blob<'a> {
@@ -203,7 +259,7 @@ fn tree_blobs<'a>(
         let path = &record[tab + 1..];
         let selected = match mode {
             Mode::Text => code_path(path),
-            Mode::RustSymbols => {
+            Mode::RustSymbols | Mode::RustCalls => {
                 path.len() >= 3 && path[path.len() - 3..].eq_ignore_ascii_case(b".rs")
             }
         };
@@ -405,7 +461,7 @@ pub fn run(
 
     if !blobs.is_empty() {
         let limit = request.limit.unwrap_or(DEFAULT_LIMIT);
-        let query_text = if request.mode == Mode::RustSymbols {
+        let query_text = if request.mode != Mode::Text {
             request.query.trim()
         } else {
             &request.query
@@ -437,22 +493,21 @@ pub fn run(
                 results.skipped_files += 1;
                 continue;
             }
-            if request.mode == Mode::RustSymbols {
-                let Ok(symbols) = context_rust_symbols::extract(&text) else {
+            if request.mode != Mode::Text {
+                let Ok(entries) = structural_entries(&text, request.mode) else {
                     results.skipped_files += 1;
                     continue;
                 };
                 results.files_examined += 1;
                 let lines = text.lines().collect::<Vec<_>>();
-                for symbol in symbols {
-                    if request.symbol_kind.is_some_and(|kind| symbol.kind != kind)
-                        || !for_search(&symbol.qualified_name, request.case_sensitive)
-                            .contains(query.as_ref())
+                for entry in entries {
+                    let (location, name, searchable) = entry.identity();
+                    if !entry.in_scope(&request)
+                        || !for_search(searchable, request.case_sensitive).contains(query.as_ref())
                     {
                         continue;
                     }
-                    let Some(line) = symbol
-                        .start
+                    let Some(line) = location
                         .line
                         .checked_sub(1)
                         .and_then(|index| lines.get(index))
@@ -460,7 +515,8 @@ pub fn run(
                         results.scan_truncated = true;
                         continue;
                     };
-                    let Some(column) = context_rust_symbols::utf8_column(&symbol, line) else {
+                    let Some(column) = context_rust_symbols::utf8_column(location, name, line)
+                    else {
                         results.scan_truncated = true;
                         continue;
                     };
@@ -471,10 +527,10 @@ pub fn run(
                     results.matches.push(Match {
                         path: blob.path,
                         blob_oid: blob.oid,
-                        line: symbol.start.line,
+                        line: location.line,
                         column,
                         excerpt: excerpt(line, column - 1),
-                        symbol: Some(symbol),
+                        detail: Some(entry),
                     });
                 }
                 if results.results_truncated {
@@ -499,7 +555,7 @@ pub fn run(
                     line: line_number + 1,
                     column: offset + 1,
                     excerpt: excerpt(line, offset),
-                    symbol: None,
+                    detail: None,
                 });
             }
             if results.results_truncated {
