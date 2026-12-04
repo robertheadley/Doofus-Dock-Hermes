@@ -74,6 +74,48 @@ try {
   refused(output(page));
   setTasks([own, other]);
 
+  const addLog = (text) => {
+    const sha = createHash("sha256").update(text).digest("hex");
+    const path = join(artifacts, `${sha}.txt`);
+    writeFileSync(path, text);
+    return { sha, path, ref: `.doofus/context-artifacts/${sha}.txt#terminal-redacted-v1` };
+  };
+  const second = addLog("Café warning from second log\nAll tests passed\n");
+  const foreign = addLog("warning from another private task\n");
+  const withBoth = makeTask("fixture-task", [terminalRef, second.ref, second.ref]);
+  const otherWithLog = makeTask("other-task", [foreign.ref]);
+  setTasks([withBoth, otherWithLog]);
+  const taskSearch = (query, cursor, max_hits = 1) =>
+    output({ operation: "search_task", query, cursor, max_hits });
+  const firstPageRaw = taskSearch("warning");
+  const firstPage = succeeded(firstPageRaw).result;
+  assert.equal(firstPage.engine, "fts5");
+  assert.ok(firstPage.next_cursor);
+  assert.equal(taskSearch("warning").stdout, firstPageRaw.stdout);
+  assert.ok(!firstPageRaw.stdout.includes("Café warning"));
+  const taskHits = [...firstPage.matches];
+  for (let next = firstPage.next_cursor; next;) {
+    const pageResult = succeeded(taskSearch("warning", next)).result;
+    taskHits.push(...pageResult.matches);
+    assert.ok(taskHits.length <= 3);
+    next = pageResult.next_cursor;
+  }
+  const canonical = (matches) => matches.map(({ artifact_sha256, line }) => `${artifact_sha256}:${line}`).sort();
+  assert.deepEqual(canonical(taskHits), [`${digest}:2`, `${digest}:4`, `${second.sha}:1`].sort());
+  assert.deepEqual(succeeded(taskSearch("CAFE warning")).result.matches,
+    [{ artifact_sha256: second.sha, line: 1 }]);
+  assert.deepEqual(succeeded(taskSearch("warning OR unlisted")).result.matches, []);
+  refused(taskSearch("warning", undefined, 65));
+  refused(taskSearch("changed query", firstPage.next_cursor));
+  const mismatch = { ...firstPage.next_cursor, snapshot_sha256: "0".repeat(64) };
+  refused(taskSearch("warning", mismatch));
+  setTasks([own, otherWithLog]);
+  refused(taskSearch("warning", firstPage.next_cursor));
+  setTasks([withBoth, otherWithLog]);
+  writeFileSync(second.path, "changed source");
+  refused(taskSearch("warning"));
+  setTasks([own, other]);
+
   const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
   git("init", "-q");
   git("config", "user.name", "Doofus Fixture");
@@ -107,7 +149,7 @@ try {
   refused(code("HEAD", { path_prefix: "src" }));
   refused(code(revision, { path_prefix: "../src" }));
 
-  console.log("Packaged task-bound terminal paging and committed code indexing passed.");
+  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

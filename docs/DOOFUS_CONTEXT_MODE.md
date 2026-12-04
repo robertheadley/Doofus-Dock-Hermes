@@ -52,6 +52,32 @@ Current limits: 64 declarations per task; 512 KiB, 16,384 lines and 4 KiB
 per line per artifact; 32 lines and 8 KiB of text per page; 64 matches per
 search page. Search is a literal ASCII-case-insensitive match, not regex.
 
+## Find relevant lines across a task's logs
+
+If you don't already know the artifact digest, use `search_task`:
+
+```powershell
+@{schema_version=1;task_id=$task;select=@{
+  operation='search_task';query='compiler warning';max_hits=20
+}} | ConvertTo-Json -Compress |
+  .\hermes-native.exe --doofus-context-output $root
+```
+
+This builds SQLite FTS5 **in memory** from the exact task's attached and
+hash-verified artifacts. It never opens the legacy SQLite file, creates
+an on-disk index, or searches a different task. Terms are ordinary words
+combined with AND, using FTS5's Unicode tokenizer and BM25 relevance.
+SQL/FTS operators supplied as input are not executed. Results give a
+digest and 1-based line for the existing `page` operation, not log text.
+Pass a returned `next_cursor` as `select.cursor` to continue. Changing
+the query or artifact set invalidates the cursor; every page rechecks
+artifact integrity. Missing or inconsistent artifacts fail the search
+instead of silently dropping results.
+
+A request indexes at most 8 MiB and 65,536 lines across the task's logs
+and returns up to 64 results (20 by default). This is transient search of
+working output, not a replacement for the legacy durable memory index.
+
 ## Capture a reviewed terminal artifact
 
 Capture is explicit. Pass only output you are allowed to use, from a

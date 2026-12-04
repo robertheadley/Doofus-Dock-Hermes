@@ -1,6 +1,8 @@
 //! Read-only, task-bound paging of already-redacted terminal evidence.
 
-use crate::{memory_store_read::read_project_json, memory_task_links::task_outputs};
+use crate::{
+    context_task_search, memory_store_read::read_project_json, memory_task_links::task_outputs,
+};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -32,6 +34,11 @@ struct Request {
 #[serde(tag = "operation", rename_all = "snake_case", deny_unknown_fields)]
 enum Selection {
     List,
+    SearchTask {
+        query: String,
+        max_hits: Option<usize>,
+        cursor: Option<context_task_search::Cursor>,
+    },
     Search {
         artifact_sha256: String,
         query: String,
@@ -77,7 +84,7 @@ fn declared_artifacts(outputs: &[Value]) -> Result<BTreeSet<&str>, &'static str>
     Ok(references)
 }
 
-fn read_artifact(
+pub(crate) fn read_artifact(
     root: &Path,
     digest: &str,
     declarations: &BTreeSet<&str>,
@@ -202,6 +209,18 @@ pub fn run(root: &Path, input: impl Read, mut output: impl Write) -> Result<(), 
         Selection::List => {
             json!({"operation": "list", "declared_artifact_sha256": declarations})
         }
+        Selection::SearchTask {
+            query,
+            max_hits,
+            cursor,
+        } => context_task_search::search(
+            root,
+            &request.task_id,
+            &declarations,
+            &query,
+            max_hits,
+            cursor,
+        )?,
         Selection::Search {
             artifact_sha256,
             query,
