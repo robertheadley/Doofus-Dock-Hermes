@@ -83,6 +83,42 @@ fn parse_window_launch_args(
 }
 
 fn main() -> eframe::Result {
+    if std::env::args_os().nth(1).as_deref() == Some("--doofus-context-output".as_ref()) {
+        let args = std::env::args_os().skip(2).collect::<Vec<_>>();
+        let result = match args.as_slice() {
+            [root] => hermes_native::context_output::run(
+                std::path::Path::new(root),
+                std::io::stdin().lock(),
+                std::io::stdout().lock(),
+            ),
+            _ => Err("use --doofus-context-output ABSOLUTE_PROJECT_ROOT"),
+        };
+        if let Err(error) = result {
+            eprintln!("Doofus context: {error}");
+            std::process::exit(2);
+        }
+        return Ok(());
+    }
+    if std::env::args_os().nth(1).as_deref() == Some("--doofus-context-code".as_ref()) {
+        let args = std::env::args_os().skip(2).collect::<Vec<_>>();
+        let result = match args.as_slice() {
+            [root, revision] => match revision.to_str() {
+                Some(revision) => hermes_native::context_code_index::run(
+                    std::path::Path::new(root),
+                    revision,
+                    std::io::stdin().lock(),
+                    std::io::stdout().lock(),
+                ),
+                None => Err("context code revision must be valid text"),
+            },
+            _ => Err("use --doofus-context-code ABSOLUTE_PROJECT_ROOT FULL_COMMIT_ID"),
+        };
+        if let Err(error) = result {
+            eprintln!("Doofus context: {error}");
+            std::process::exit(2);
+        }
+        return Ok(());
+    }
     if std::env::args_os().nth(1).as_deref() == Some("--doofus-memory-urne".as_ref()) {
         let args = std::env::args_os().skip(2).collect::<Vec<_>>();
         let result = match args.as_slice() {

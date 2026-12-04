@@ -1,0 +1,113 @@
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const packageDir = process.env.HERMES_PACKAGE_DIR;
+assert.ok(packageDir, "Set HERMES_PACKAGE_DIR to the freshly built package.");
+const exe = join(packageDir, "hermes-native.exe");
+const root = mkdtempSync(join(tmpdir(), "Doofus-Working-Context-"));
+const invoke = (flag, args, input) => spawnSync(exe, [flag, root, ...args], {
+  input: JSON.stringify(input), encoding: "utf8", timeout: 15_000, windowsHide: true,
+});
+const succeeded = (result) => {
+  assert.equal(result.error, undefined, result.error?.message);
+  assert.equal(result.status, 0, result.stderr);
+  return JSON.parse(result.stdout);
+};
+const refused = (result) => {
+  assert.equal(result.status, 2, result.stderr);
+  assert.equal(result.stdout, "");
+};
+
+try {
+  const artifacts = join(root, ".doofus", "context-artifacts");
+  mkdirSync(artifacts, { recursive: true });
+  const content = "Compile started\r\nWarning: unused feature\r\nDone\r\nWarning: fixture detail\r\n";
+  const digest = createHash("sha256").update(content).digest("hex");
+  const terminalPath = join(artifacts, digest + ".txt");
+  writeFileSync(terminalPath, content);
+  const makeTask = (id, outputs) => ({
+    task_id: id, state: "in_progress", verification_evidence: [],
+    title: "private task title", outputs, children: [],
+  });
+  const ledger = join(root, ".doofus", "task-ledger.json");
+  const setTasks = (tasks) => writeFileSync(ledger, JSON.stringify({ schema_version: 1, revision: 1, tasks }));
+  const terminalRef = `.doofus/context-artifacts/${digest}.txt#terminal-redacted-v1`;
+  const own = makeTask("fixture-task", [terminalRef, terminalRef, "unrelated.log"]);
+  const other = makeTask("other-task", []);
+  setTasks([own, other]);
+  const output = (select, task_id = "fixture-task") =>
+    invoke("--doofus-context-output", [], { schema_version: 1, task_id, select });
+  const listing = output({ operation: "list" });
+  assert.deepEqual(succeeded(listing).result, { operation: "list", declared_artifact_sha256: [digest] });
+  assert.ok(!listing.stdout.includes("Compile started"));
+  assert.ok(!listing.stdout.includes("private task title"));
+
+  const search = (start_line) => output({
+    operation: "search", artifact_sha256: digest, query: "warning:", max_hits: 1, start_line,
+  });
+  const matches = search();
+  assert.deepEqual(succeeded(matches).result, {
+    operation: "search", matching_lines: [2], next_line: 4, artifact_sha256: digest,
+  });
+  assert.ok(!matches.stdout.includes("unused feature"));
+  assert.deepEqual(succeeded(search(4)).result.matching_lines, [4]);
+
+  const page = { operation: "page", artifact_sha256: digest, start_line: 2, max_lines: 1 };
+  assert.deepEqual(succeeded(output(page)).result, {
+    operation: "page", lines: [{ line: 2, text: "Warning: unused feature" }],
+    next_line: 3, artifact_sha256: digest,
+  });
+  refused(output(page, "other-task"));
+  refused(output({ ...page, artifact_sha256: "../unrelated.log" }));
+  refused(output({ ...page, max_lines: 33 }));
+  assert.equal(readFileSync(terminalPath, "utf8"), content);
+  writeFileSync(terminalPath, "changed on disk\n");
+  refused(output(page));
+  // Metadata-only listing does not read an artifact, even when it has changed.
+  assert.deepEqual(succeeded(output({ operation: "list" })).result.declared_artifact_sha256, [digest]);
+  writeFileSync(terminalPath, content);
+  setTasks([own, other, own]);
+  refused(output(page));
+  setTasks([own, other]);
+
+  const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+  git("init", "-q");
+  git("config", "user.name", "Doofus Fixture");
+  git("config", "user.email", "fixture@example.invalid");
+  git("config", "core.autocrlf", "false");
+  mkdirSync(join(root, "src"));
+  mkdirSync(join(root, "src-old"));
+  writeFileSync(join(root, "src", "main.rs"), "// heading\npub fn CompileFixture() {}\n");
+  writeFileSync(join(root, "src-old", "unused.rs"), "fn CompileFixture() {}\n");
+  git("add", "src", "src-old");
+  git("commit", "-qm", "exact code index source");
+  const revision = git("rev-parse", "HEAD");
+  const blob = git("rev-parse", "HEAD:src/main.rs");
+  writeFileSync(join(root, "src", "main.rs"), "fn uncommitted_replacement() {}\n");
+  writeFileSync(join(root, "src", "untracked.rs"), "fn CompileFixture() {}\n");
+  const code = (rev, req) => invoke("--doofus-context-code", [rev], {
+    schema_version: 1, query: "compilefixture", case_sensitive: false, ...req,
+  });
+  const indexed = code(revision, { path_prefix: "src" });
+  const result = succeeded(indexed);
+  assert.equal(result.schema_version, 1);
+  assert.equal(result.revision, revision);
+  assert.deepEqual(result.matches.map(({ path, line, column, blob_oid }) =>
+    ({ path, line, column, blob_oid })), [{ path: "src/main.rs", line: 2, column: 8, blob_oid: blob }]);
+  assert.ok(result.matches[0].excerpt.includes("CompileFixture"));
+  assert.equal(code(revision, { path_prefix: "src" }).stdout, indexed.stdout);
+  assert.ok(!indexed.stdout.includes("uncommitted_replacement"));
+  assert.ok(!indexed.stdout.includes("untracked.rs"));
+  assert.ok(!indexed.stdout.includes("src-old"));
+  assert.deepEqual(succeeded(code(revision, { path_prefix: "src", case_sensitive: true })).matches, []);
+  refused(code("HEAD", { path_prefix: "src" }));
+  refused(code(revision, { path_prefix: "../src" }));
+
+  console.log("Packaged task-bound terminal paging and committed code indexing passed.");
+} finally {
+  rmSync(root, { recursive: true, force: true });
+}

@@ -10,6 +10,8 @@ on:
       - "apps/hermes-native/src/provenance*.rs"
       - "apps/hermes-native/agent/acceptance/package-provenance.mjs"
       - "apps/hermes-native/src/memory*.rs"
+      - "apps/hermes-native/src/context*.rs"
+      - "apps/hermes-native/agent/acceptance/package-context.mjs"
       - "apps/hermes-native/agent/acceptance/package-memory-urne.mjs"
       - "apps/hermes-native/agent/acceptance/fixtures/legacy-memory-*"
 
@@ -86,6 +88,13 @@ jobs:
         env:
           HERMES_PACKAGE_DIR: ${{ steps.build.outputs.package_dir }}
         run: node apps/hermes-native/agent/acceptance/package-memory-urne.mjs
+
+      - name: Verify task context and committed code indexing without a window
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: pwsh
+        env:
+          HERMES_PACKAGE_DIR: ${{ steps.build.outputs.package_dir }}
+        run: node apps/hermes-native/agent/acceptance/package-context.mjs
 
       - name: Run off-screen UI smoke separately
         id: smoke

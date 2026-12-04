@@ -40,6 +40,8 @@ struct Task {
     state: String,
     verification_evidence: Vec<String>,
     #[serde(default)]
+    outputs: Value,
+    #[serde(default)]
     children: Vec<Task>,
 }
 
@@ -105,13 +107,7 @@ pub fn attach(
     if root.as_os_str().is_empty() {
         return Err("project root was not supplied for memory URNE links");
     }
-    let ledger_path = root.join(".doofus").join("task-ledger.json");
-    let ledger = read_project_json(&ledger_path, MAX_TASK_LEDGER_BYTES)?;
-    if !ledger.trim_ascii_start().starts_with(b"{") {
-        return Err("invalid project task ledger JSON");
-    }
-    let ledger: Ledger =
-        serde_json::from_slice(&ledger).map_err(|_| "invalid project task ledger JSON")?;
+    let ledger = read_ledger(root)?;
     let task = matching_task(&ledger, task_id)?;
     let digests = receipt_digests(task)?;
     let receipts = read_receipts(root, &digests)?;
@@ -247,6 +243,35 @@ pub fn attach(
             .insert("provenance_receipts".into(), RECEIPT_SOURCE.into());
     }
     Ok(())
+}
+
+fn read_ledger(root: &Path) -> Result<Ledger, &'static str> {
+    let ledger_path = root.join(".doofus").join("task-ledger.json");
+    let ledger = read_project_json(&ledger_path, MAX_TASK_LEDGER_BYTES)?;
+    if !ledger.trim_ascii_start().starts_with(b"{") {
+        return Err("invalid project task ledger JSON");
+    }
+    let ledger: Ledger =
+        serde_json::from_slice(&ledger).map_err(|_| "invalid project task ledger JSON")?;
+    Ok(ledger)
+}
+
+/// Selected task output references from the same canonical ledger used for
+/// memory/evidence links; no fallback to mutable aliases or other task IDs.
+pub(crate) fn task_outputs(root: &Path, task_id: &str) -> Result<Vec<Value>, &'static str> {
+    if !safe_id(task_id) {
+        return Err("invalid context task ID");
+    }
+    let ledger = read_ledger(root)?;
+    let outputs = &matching_task(&ledger, task_id)?.outputs;
+    if outputs.is_null() {
+        return Ok(Vec::new());
+    }
+    let outputs = outputs.as_array().ok_or("invalid project task outputs")?;
+    if outputs.len() > MAX_TASK_REFS {
+        return Err("project task exceeds its output reference budget");
+    }
+    Ok(outputs.clone())
 }
 
 fn matching_task<'a>(ledger: &'a Ledger, id: &str) -> Result<&'a Task, &'static str> {

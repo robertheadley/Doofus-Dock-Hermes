@@ -33,9 +33,7 @@ pub struct ScanEntry {
 /// Any selected entry that cannot be read, decoded, or collected within the
 /// budgets makes the scan incomplete and returns an error, not partial evidence.
 pub fn scan(root: &Path, revision: &str) -> Result<Vec<ScanEntry>, &'static str> {
-    check_revision_syntax(revision)?;
-    let (root, hash_len) = worktree(root)?;
-    let revision = validated_commit(&root, revision, hash_len)?;
+    let (root, hash_len, revision) = exact_commit(root, revision)?;
     let tree = git(
         &root,
         &["ls-tree", "-r", "-z", "--full-tree", &revision],
@@ -140,6 +138,16 @@ pub fn changed_paths(root: &Path, base: &str, revision: &str) -> Result<Vec<Stri
     Ok(all)
 }
 
+pub(crate) fn exact_commit(
+    root: &Path,
+    revision: &str,
+) -> Result<(PathBuf, usize, String), &'static str> {
+    check_revision_syntax(revision)?;
+    let (root, hash_len) = worktree(root)?;
+    let revision = validated_commit(&root, revision, hash_len)?;
+    Ok((root, hash_len, revision))
+}
+
 fn check_revision_syntax(revision: &str) -> Result<(), &'static str> {
     if !matches!(revision.len(), 40 | 64) || !is_object_id(revision.as_bytes(), revision.len()) {
         return Err("provenance scan requires a full Git commit hash");
@@ -197,7 +205,7 @@ fn validated_commit(root: &Path, revision: &str, hash_len: usize) -> Result<Stri
     Ok(revision)
 }
 
-fn canonical_path(path: &[u8]) -> Result<&str, &'static str> {
+pub(crate) fn canonical_path(path: &[u8]) -> Result<&str, &'static str> {
     if path.len() > MAX_PATH_BYTES {
         return Err("provenance scan path exceeds its byte budget");
     }
@@ -297,7 +305,7 @@ fn classify(basename: &[u8]) -> Option<(&'static str, usize)> {
     })
 }
 
-fn is_object_id(value: &[u8], hash_len: usize) -> bool {
+pub(crate) fn is_object_id(value: &[u8], hash_len: usize) -> bool {
     value.len() == hash_len && value.iter().all(u8::is_ascii_hexdigit)
 }
 
@@ -309,12 +317,39 @@ fn git_line(bytes: &[u8]) -> Result<&str, &'static str> {
     std::str::from_utf8(bytes).map_err(|_| "provenance scan Git output is not UTF-8")
 }
 
-fn git(
+pub(crate) fn git(
     root: &Path,
     args: &[&str],
     max_output: usize,
     error: &'static str,
 ) -> Result<Vec<u8>, &'static str> {
+    let mut command = local_git_command(root, args);
+    command
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null());
+
+    let mut child = command.spawn().map_err(|_| error)?;
+    let mut bytes = Vec::new();
+    let read = child.stdout.take().ok_or(error).and_then(|stdout| {
+        stdout
+            .take((max_output + 1) as u64)
+            .read_to_end(&mut bytes)
+            .map_err(|_| error)
+    });
+    if read.is_err() || bytes.len() > max_output {
+        let _ = child.kill();
+        let _ = child.wait();
+        return Err(error);
+    }
+    if !child.wait().is_ok_and(|status| status.success()) {
+        return Err(error);
+    }
+    Ok(bytes)
+}
+
+/// Construct a Git command anchored to a separately verified local worktree.
+pub(crate) fn local_git_command(root: &Path, args: &[&str]) -> Command {
     let mut command = Command::new("git");
     // Select the repository only via its verified directory, never an
     // inherited GIT_DIR, GIT_WORK_TREE, alternate index, or config override.
@@ -345,28 +380,8 @@ fn git(
         .env("GIT_OPTIONAL_LOCKS", "0")
         .arg("-c")
         .arg("core.fsmonitor=false")
-        .args(args)
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null());
-
-    let mut child = command.spawn().map_err(|_| error)?;
-    let mut bytes = Vec::new();
-    let read = child.stdout.take().ok_or(error).and_then(|stdout| {
-        stdout
-            .take((max_output + 1) as u64)
-            .read_to_end(&mut bytes)
-            .map_err(|_| error)
-    });
-    if read.is_err() || bytes.len() > max_output {
-        let _ = child.kill();
-        let _ = child.wait();
-        return Err(error);
-    }
-    if !child.wait().is_ok_and(|status| status.success()) {
-        return Err(error);
-    }
-    Ok(bytes)
+        .args(args);
+    command
 }
 
 #[cfg(test)]

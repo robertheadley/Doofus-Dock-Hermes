@@ -3,6 +3,8 @@ pub mod artifacts;
 pub mod clipboard_image;
 pub mod composer_drafts;
 pub mod connection_operation;
+pub mod context_code_index;
+pub mod context_output;
 pub mod files;
 pub mod fonts;
 pub mod gateway;
