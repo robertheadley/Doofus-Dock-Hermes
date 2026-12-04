@@ -12,12 +12,12 @@ $root = (Get-Location).Path
   scope = @{ project = "<legacy project ID>"; repository = "<legacy repository ID>"; branch = "main" }
   query = "package evidence"
 } | ConvertTo-Json -Compress |
-  .\\hermes-native.exe --doofus-memory-urne $root
+  .\hermes-native.exe --doofus-memory-urne $root
 ```
 
-Use a quiescent project store or authorized snapshot. The command reads only
-`<root>/.doofus/memory/records/<class>/<id>.json`, never the profile store,
-journal, advisory manifest, or SQLite. The project ID is required. Every
+Use a quiescent project store or authorized snapshot. By default, the command
+reads only `<root>/.doofus/memory/records/<class>/<id>.json`. It does not open
+the profile store, journal, advisory manifest, or SQLite. The project ID is required. Every
 populated record scope dimension (including repository, workspace, branch,
 task, role, or user) must also match the operator-supplied context. There is
 no automatic discovery of the active worktree. A matching checksum detects corruption,
@@ -41,7 +41,7 @@ and [memory projection](https://github.com/robertheadley/Hermes-Doofus/blob/0278
 The packaged fixture was generated using that Python record implementation
 from synthetic values, including its exponent-form confidence checksum.
 
-This does not yet port memory writes, the hash-chained journal/recovery,
+This does not yet port memory writes, journal replay or recovery,
 automatic cross-source session links, SQLite FTS, code indexing,
 embeddings, or automatic recall inside chat. JSON remains authoritative;
 future indexes and URNE views derive from it.
@@ -82,3 +82,21 @@ deduplicates pairs and returns at most 128 in stable ID order. Records
 outside the result's scope do not count or appear. These are stored
 declarations, not new semantic determinations: the preview neither chooses a
 winner nor changes memory or automatically inserts it into chat.
+
+
+## Optional project journal audit
+
+Set `audit_journal` to true to also verify the project store's existing
+`events/events.jsonl`. It must be a quiescent snapshot of the original
+writer's canonical project journal. The Rust command checks its sequence,
+previous-event links, and both event and payload hashes without changing
+any files. A broken, truncated-line, or missing journal refuses the audit.
+Other preview requests do not open the journal.
+
+The `journal_audit` field reports only already-visible records. Each is
+`matched`, `different_from_recorded_write`, or `no_recorded_write`. A match
+compares the record version and checksum against its highest recorded
+version. The audit never returns journal content, hidden record IDs, or
+writer details. Journal consistency is not authentication or an instruction
+source. It does not prove an entire valid suffix wasn't removed without an
+external trusted tip, and it does not replay or repair the journal.

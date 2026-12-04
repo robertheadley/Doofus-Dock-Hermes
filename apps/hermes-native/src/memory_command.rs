@@ -1,7 +1,7 @@
 //! Explicit operator-only read of a single project memory store.
 
 use crate::memory_legacy::MemoryRecord;
-use crate::{memory_neighbors, memory_store_read, memory_task_links, memory_urne};
+use crate::{memory_journal, memory_neighbors, memory_store_read, memory_task_links, memory_urne};
 use serde::Deserialize;
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
@@ -27,6 +27,8 @@ struct Request {
     include_task_links: bool,
     #[serde(default)]
     include_conflicts: bool,
+    #[serde(default)]
+    audit_journal: bool,
 }
 
 #[derive(Deserialize)]
@@ -288,6 +290,9 @@ pub fn run(root: &Path, input: impl Read, mut output: impl Write) -> Result<(), 
                 .map(|record| (record.id.as_str(), record.edges.as_slice())),
             MAX_CONFLICT_PAIRS,
         );
+    }
+    if request.audit_journal {
+        result["journal_audit"] = memory_journal::audit(root, &visible)?;
     }
     serde_json::to_writer(&mut output, &result)
         .map_err(|_| "cannot write project memory preview")?;

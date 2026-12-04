@@ -121,13 +121,19 @@ pub struct MemoryRecord {
     pub scope: BTreeMap<String, Option<String>>,
     pub edges: Vec<(String, String)>,
     pub record_version: u64,
+    pub checksum: String,
     pub provenance_status: Option<String>,
+}
+
+pub(crate) struct CanonicalField {
+    pub member: Range<usize>,
+    pub value: Range<usize>,
 }
 
 struct CanonicalScan<'a> {
     bytes: &'a [u8],
     pos: usize,
-    checksum: Option<Range<usize>>,
+    fields: BTreeMap<String, CanonicalField>,
 }
 
 impl CanonicalScan<'_> {
@@ -266,14 +272,21 @@ impl CanonicalScan<'_> {
                 return Err(BAD_FORMAT);
             }
             self.expect(b':')?;
+            let value_start = self.pos;
             self.value(depth + 1)?;
-            if depth == 0 && key == "checksum" {
-                let first = previous.is_none();
-                self.checksum = Some(if first {
+            if depth == 0 {
+                let member = if previous.is_none() {
                     start..(self.pos + usize::from(self.peek() == Some(b',')))
                 } else {
                     (start - 1)..self.pos
-                });
+                };
+                self.fields.insert(
+                    key.clone(),
+                    CanonicalField {
+                        member,
+                        value: value_start..self.pos,
+                    },
+                );
             }
             previous = Some(key);
             if self.consume(b'}') {
@@ -284,6 +297,23 @@ impl CanonicalScan<'_> {
     }
 }
 
+/// Locate uniquely keyed canonical top-level member and value ranges without
+/// re-serializing any data (Python and Rust can spell the same float differently).
+pub(crate) fn canonical_fields(
+    bytes: &[u8],
+) -> Result<BTreeMap<String, CanonicalField>, &'static str> {
+    let mut scan = CanonicalScan {
+        bytes,
+        pos: 0,
+        fields: BTreeMap::new(),
+    };
+    scan.object(0)?;
+    if scan.pos != bytes.len() {
+        return Err(BAD_FORMAT);
+    }
+    Ok(scan.fields)
+}
+
 /// Validate and project legacy writer bytes. The checksum is a consistency
 /// check, not authentication. No file is rewritten and no authority is lifted.
 pub fn parse_record(bytes: &[u8]) -> Result<MemoryRecord, &'static str> {
@@ -291,18 +321,11 @@ pub fn parse_record(bytes: &[u8]) -> Result<MemoryRecord, &'static str> {
         return Err("legacy memory record exceeds supported byte bounds");
     }
     let bytes = bytes.strip_suffix(b"\n").unwrap_or(bytes);
-    let mut scan = CanonicalScan {
-        bytes,
-        pos: 0,
-        checksum: None,
-    };
-    scan.object(0)?;
-    if scan.pos != bytes.len() {
-        return Err(BAD_FORMAT);
-    }
-    let range = scan
-        .checksum
-        .ok_or("legacy memory record is missing its checksum")?;
+    let mut fields = canonical_fields(bytes)?;
+    let range = fields
+        .remove("checksum")
+        .ok_or("legacy memory record is missing its checksum")?
+        .member;
     let value: Value = serde_json::from_slice(bytes).map_err(|_| BAD_FORMAT)?;
     let data = value.as_object().ok_or(BAD_SCHEMA)?;
     let expected = text(data, "checksum", 71)?;
@@ -312,7 +335,9 @@ pub fn parse_record(bytes: &[u8]) -> Result<MemoryRecord, &'static str> {
     if expected != format!("sha256:{:x}", digest.finalize()) {
         return Err("legacy memory checksum mismatch");
     }
-    project(data)
+    let mut record = project(data)?;
+    record.checksum = expected.to_owned();
+    Ok(record)
 }
 
 fn project(data: &Map<String, Value>) -> Result<MemoryRecord, &'static str> {
@@ -456,6 +481,7 @@ fn project(data: &Map<String, Value>) -> Result<MemoryRecord, &'static str> {
     };
 
     Ok(MemoryRecord {
+        checksum: String::new(),
         id: id.to_owned(),
         record_type: text(data, "type", 256)?.to_owned(),
         class: member(data, "class", CLASSES)?.to_owned(),

@@ -325,6 +325,7 @@ mod tests {
 
     fn record(id: &str, edges: &[(&str, &str)]) -> MemoryRecord {
         MemoryRecord {
+            checksum: String::new(),
             id: id.into(),
             record_type: "PRIVATE-TYPE".into(),
             class: "operational".into(),

@@ -11,7 +11,7 @@ on:
       - "apps/hermes-native/agent/acceptance/package-provenance.mjs"
       - "apps/hermes-native/src/memory*.rs"
       - "apps/hermes-native/agent/acceptance/package-memory-urne.mjs"
-      - "apps/hermes-native/agent/acceptance/fixtures/legacy-memory-records.json"
+      - "apps/hermes-native/agent/acceptance/fixtures/legacy-memory-*"
 
 permissions:
   contents: read

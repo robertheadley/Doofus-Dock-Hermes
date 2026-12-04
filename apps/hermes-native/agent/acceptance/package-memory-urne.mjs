@@ -68,6 +68,40 @@ try {
   assert.equal(hiddenAnchor.status, 2);
   assert.equal(hiddenAnchor.stdout, "");
   assert.ok(!hiddenAnchor.stderr.includes("hidden.branch"));
+  const eventsDirectory = join(store, "events");
+  mkdirSync(eventsDirectory);
+  const journalPath = join(eventsDirectory, "events.jsonl");
+  const journal = readFileSync(new URL("./fixtures/legacy-memory-events.jsonl", import.meta.url), "utf8");
+  writeFileSync(journalPath, journal);
+  const auditRequest = { ...request, audit_journal: true };
+  const audited = invoke(auditRequest);
+  assert.equal(audited.status, 0, audited.stderr);
+  assert.deepEqual(JSON.parse(audited.stdout).journal_audit, {
+    integrity: "consistent",
+    records: [
+      { record_id: "visible.one", backing: "matched" },
+      { record_id: "visible.two", backing: "no_recorded_write" },
+    ],
+  });
+  assert.ok(!audited.stdout.includes("hidden.branch"));
+  assert.ok(!audited.stdout.includes("private fixture memory"));
+
+  const altered = readFileSync(new URL("./fixtures/legacy-memory-altered.json", import.meta.url), "utf8");
+  writeFileSync(join(records, "visible.one.json"), altered);
+  const mismatched = invoke(auditRequest);
+  assert.equal(mismatched.status, 0, mismatched.stderr);
+  assert.equal(JSON.parse(mismatched.stdout).journal_audit.records[0].backing, "different_from_recorded_write");
+  writeFileSync(join(records, "visible.one.json"), fixtures["visible.one.json"]);
+
+  writeFileSync(journalPath, journal.replace("private fixture memory", "altered fixture memory"));
+  const brokenChain = invoke(auditRequest);
+  assert.equal(brokenChain.status, 2, brokenChain.stderr);
+  assert.equal(brokenChain.stdout, "");
+  assert.ok(!brokenChain.stderr.includes("altered fixture memory"));
+  assert.equal(invoke(request).status, 0, "normal preview must not consult the journal");
+  writeFileSync(journalPath, journal.slice(journal.indexOf("\n") + 1));
+  assert.equal(invoke(auditRequest).status, 2, "a missing first journal event must fail");
+  writeFileSync(journalPath, journal);
   const repeat = invoke(request);
   assert.equal(repeat.status, 0, repeat.stderr);
   assert.equal(repeat.stdout, result.stdout);
@@ -134,7 +168,7 @@ try {
   assert.equal(tampered.status, 2, tampered.stderr);
   assert.equal(tampered.stdout, "");
   assert.ok(!tampered.stderr.includes("tampered fixture memory"));
-  console.log("Packaged project memory URNE passed legacy checksum, scoping, recall explanations, scoped declared conflicts, related memory, task receipts, and tamper checks.");
+  console.log("Packaged project memory URNE passed legacy checksum, scoping, recall explanations, scoped declared conflicts, related memory, task receipts, journal auditing, and tamper checks.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }
