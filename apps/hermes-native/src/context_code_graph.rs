@@ -1,13 +1,11 @@
 //! A bounded, explicitly syntactic Doofus Code Graph query.
 
 use crate::{
-    context_code_facts::Dispatch,
+    context_code_facts::{Dispatch, NamedImport},
     context_rust_calls::CallSite,
     context_rust_imports::Binding,
     context_rust_modules::{self, Corpus},
     context_rust_symbols::{Symbol, SymbolKind, utf8_column},
-    context_script::NamedImport,
-    context_script_modules,
 };
 use doofusdock_core::{URNE_VERSION, UrneEdge, UrneNode, UrneProjection};
 use proc_macro2::LineColumn;
@@ -132,7 +130,7 @@ struct Site<'a> {
     call: &'a CallSite,
     candidate: Option<usize>,
     import: Option<&'a Binding>,
-    script_import: Option<&'a NamedImport>,
+    named_import: Option<&'a NamedImport>,
     reason: &'static str,
 }
 
@@ -286,22 +284,27 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
             };
             let definition = &definitions[caller];
             let mut import = None;
-            let mut script_import = None;
+            let mut named_import = None;
             let mut unresolved = "unresolved_call_syntax";
             let mut target_name = match call.dispatch {
-                Dispatch::PythonLocalName => Some(call.name.clone()),
-                Dispatch::ScriptLocalName => {
-                    script_import = unit
-                        .script
+                Dispatch::PythonLocalName | Dispatch::ScriptLocalName => {
+                    named_import = unit
+                        .named
                         .as_ref()
                         .and_then(|facts| facts.imports.get(&call.name));
-                    if let Some(binding) = script_import {
-                        unresolved = "ecmascript_explicit_import_without_indexed_named_export";
-                        context_script_modules::target_path(&unit.file.path, &binding.specifier)
-                            .and_then(|path| files.get(path.as_str()))
+                    if let Some(binding) = named_import {
+                        unresolved = if matches!(call.dispatch, Dispatch::PythonLocalName) {
+                            "python_relative_import_without_indexed_definition"
+                        } else {
+                            "ecmascript_explicit_import_without_indexed_named_export"
+                        };
+                        binding
+                            .target
+                            .as_deref()
+                            .and_then(|path| files.get(path))
                             .filter(|target| {
                                 target
-                                    .script
+                                    .named
                                     .as_ref()
                                     .is_some_and(|facts| facts.exports.contains(&binding.imported))
                             })
@@ -366,10 +369,16 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
             }
             let (candidate, reason) = match target_name {
                 Some(name) => match names.get(name.as_str()).map(Vec::as_slice) {
+                    Some([target])
+                        if named_import.is_some()
+                            && matches!(call.dispatch, Dispatch::PythonLocalName) =>
+                    {
+                        (Some(*target), "python_relative_import_syntax_candidate")
+                    }
                     Some([target]) if matches!(call.dispatch, Dispatch::PythonLocalName) => {
                         (Some(*target), "python_same_module_syntax_candidate")
                     }
-                    Some([target]) if script_import.is_some() => {
+                    Some([target]) if named_import.is_some() => {
                         (Some(*target), "ecmascript_explicit_import_syntax_candidate")
                     }
                     Some([target]) if matches!(call.dispatch, Dispatch::ScriptLocalName) => {
@@ -399,7 +408,7 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
                 call,
                 candidate,
                 import,
-                script_import,
+                named_import,
                 reason,
             });
         }
@@ -539,12 +548,17 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
                 }),
             );
         }
-        if let Some(import) = site.script_import {
+        if let Some(import) = site.named_import {
+            let keyword = if matches!(site.call.dispatch, Dispatch::PythonLocalName) {
+                "from"
+            } else {
+                "import"
+            };
             let line = import.declaration.line;
             let column = lines
                 .get(line.saturating_sub(1))
-                .and_then(|(_, line)| utf8_column(import.declaration, "import", line))
-                .ok_or("code graph could not verify an ECMAScript import location")?;
+                .and_then(|(_, line)| utf8_column(import.declaration, keyword, line))
+                .ok_or("code graph could not verify an source import location")?;
             metadata.insert(
                 "import_binding".into(),
                 json!({

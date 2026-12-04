@@ -1,14 +1,12 @@
 //! Bounded conventional Rust module discovery, independent of the graph view.
 
 use crate::{
-    context_code_facts::Language,
+    context_code_facts::{Language, ModuleFacts},
     context_code_index::{CommittedSourceFile, CommittedSourceIndex},
-    context_python,
     context_rust_calls::{self, CallSite},
     context_rust_imports::Imports,
     context_rust_symbols::{self, Symbol},
-    context_script::ModuleFacts,
-    context_script_modules::{self, ImportScan},
+    context_source_modules::{self, ImportScan},
 };
 use serde::Serialize;
 use std::collections::{BTreeSet, VecDeque};
@@ -27,7 +25,7 @@ pub(crate) struct Unit {
     pub symbols: Vec<Symbol>,
     pub calls: Vec<CallSite>,
     pub imports: Option<Imports>,
-    pub script: Option<ModuleFacts>,
+    pub named: Option<ModuleFacts>,
 }
 
 pub(crate) struct Corpus {
@@ -136,37 +134,11 @@ pub(crate) fn load(
 ) -> Result<Corpus, &'static str> {
     let language =
         Language::for_path(crate_root).ok_or("code graph source language is not supported")?;
-    if !matches!(language, Language::Rust | Language::Python) {
+    if language != Language::Rust {
         if follow {
             return Err("follow_modules is supported only for Rust Code Graph sources");
         }
-        return context_script_modules::load(root, revision, crate_root, language, follow_imports);
-    }
-    if language == Language::Python {
-        if follow || follow_imports {
-            return Err(
-                "module and import traversal are currently supported only for Rust Code Graph sources",
-            );
-        }
-        let mut git = CommittedSourceIndex::open(root, revision, crate_root, false)?;
-        let file = git
-            .read(crate_root, MAX_BYTES)?
-            .ok_or("code graph entry file exceeds the source byte budget")?;
-        let (symbols, calls) = context_python::extract(&file.text)?;
-        return Ok(Corpus {
-            revision: git.finish()?,
-            language,
-            units: vec![Unit {
-                file,
-                module: String::new(),
-                symbols,
-                calls,
-                imports: None,
-                script: None,
-            }],
-            scan: None,
-            import_scan: None,
-        });
+        return context_source_modules::load(root, revision, crate_root, language, follow_imports);
     }
     let mut git = CommittedSourceIndex::open(root, revision, crate_root, follow)?;
     let base = crate_root
@@ -281,7 +253,7 @@ pub(crate) fn load(
             symbols: context_rust_symbols::from_parsed(&parsed),
             calls,
             imports: follow_imports.then(|| Imports::from_parsed(&parsed)),
-            script: None,
+            named: None,
         });
     }
     scan.indexed_files = units.len();

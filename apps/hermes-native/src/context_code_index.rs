@@ -442,7 +442,7 @@ impl CommittedSourceIndex {
         Self::open_scoped(root, revision, crate_root, prefix, mode)
     }
 
-    pub(crate) fn open_script(
+    pub(crate) fn open_relative_sources(
         root: &Path,
         revision: &str,
         entry: &str,

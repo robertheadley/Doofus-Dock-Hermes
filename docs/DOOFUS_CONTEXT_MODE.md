@@ -317,10 +317,21 @@ parameter, local or module rebinding, an ambiguous definition, or an
 attribute call stays unresolved. A lexical candidate is not proof of a
 Python runtime binding.
 
-Python imports, decorators, nested callables, string interpolation,
-dynamic dispatch, and cross-file Python graphs are not analyzed.
-Neither traversal option enables a cross-file Python graph.
+Set `"follow_imports": true` to follow explicit module-level relative
+imports such as `from ..helpers import render as show` to named top-level,
+undecorated functions in committed `.py` module files. Import paths must
+pass through regular packages with committed `__init__.py` markers,
+which the graph does not execute. Import declarations and candidate
+definitions retain their own Git location and blob. Imported functions
+use `path::name` labels; backward searches only cover the files reachable
+from the selected entry. The same 24-file, 2 MiB, eight-hop and 512-binding
+discovery limits apply.
 
+Decorators, nested functions, attribute dispatch, wildcard bindings,
+absolute imports, namespace packages, `from . import name`, package-level
+re-exports and ambiguous module layouts remain unresolved. Python's import
+machinery and package initializers are never run. `follow_modules` is for
+Rust only.
 
 ### JavaScript and TypeScript
 

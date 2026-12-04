@@ -300,6 +300,39 @@ try {
     writeFileSync(join(root, "src", name), text + "\n");
   }
   writeFileSync(join(root, "src-old", "script_leaf.tsx"), "export const leaf = () => <span>committed</span>;\n");
+  const pySources = {
+    "pkg/__init__.py": "raise RuntimeError('packages must not execute')",
+    "pkg/sub/__init__.py": "",
+    "pkg/sub/main.py": [
+      "from ..shared import (helper as render, decorated, ambiguous_name)",
+      "from .extras import local as nearest",
+      "from .uncommitted import unseen",
+      "from .both import ambiguous_path",
+      "from pkg.shared import helper as absolute",
+      "def entry():",
+      "    return render(), nearest(), decorated(), ambiguous_name(), ambiguous_path(), unseen(), absolute()",
+      "def shadow(render):",
+      "    return render()",
+    ].join("\n"),
+    "pkg/shared.py": [
+      "from .sub.extras import local as lowest",
+      "def helper():",
+      "    return lowest()",
+      "@decorate",
+      "def decorated(): pass",
+      "def ambiguous_name(): pass",
+      "def ambiguous_name(): pass",
+      "raise RuntimeError('helpers must not execute')",
+    ].join("\n"),
+    "pkg/sub/extras.py": "def local():\n    return 7",
+    "pkg/sub/both/__init__.py": "def ambiguous_path(): pass",
+    "pkg/sub/both.py": "def ambiguous_path(): pass",
+  };
+  for (const [relative, source] of Object.entries(pySources)) {
+    const parts = relative.split("/");
+    mkdirSync(join(root, "src", ...parts.slice(0, -1)), { recursive: true });
+    writeFileSync(join(root, "src", ...parts), source + "\n");
+  }
   git("add", "src", "src-old");
   git("commit", "-qm", "exact code index source");
   const revision = git("rev-parse", "HEAD");
@@ -543,8 +576,41 @@ try {
   assert.deepEqual(symbolNames(pyShadow), ["shadow"]);
   assert.ok(pyShadow.urne.nodes.some(({ metadata }) =>
     metadata?.resolution === "possible_python_rebinding"));
-  refused(py({ follow_imports: true }));
+  assert.deepEqual(symbolNames(succeeded(py({ follow_imports: true }))), ["café", "run"]);
   refused(py({ follow_modules: true }));
+
+  const pyImports = (symbol, values = {}) => py({
+    entry_file: "src/pkg/sub/main.py", symbol, follow_imports: true, max_hops: 2, ...values,
+  });
+  const sharedBlob = git("rev-parse", "HEAD:src/pkg/shared.py");
+  writeFileSync(join(root, "src", "pkg", "shared.py"), "def dirty_only(): pass\n");
+  writeFileSync(join(root, "src", "pkg", "sub", "uncommitted.py"), "def unseen(): pass\n");
+  const pyRawImports = pyImports("entry", { include_context: true });
+  const pyLinked = succeeded(pyRawImports);
+  assert.deepEqual(symbolNames(pyLinked), ["entry", "src/pkg/shared.py::helper", "src/pkg/sub/extras.py::local"]);
+  assert.equal(pyLinked.import_scan.indexed_files, 3);
+  assert.equal(pyLinked.import_scan.incomplete, true);
+  assert.equal(pyImports("entry", { include_context: true }).stdout, pyRawImports.stdout);
+  assert.ok(!pyRawImports.stdout.includes("dirty_only"));
+  assert.ok(!pyRawImports.stdout.includes("must not execute"));
+  const helperDef = pyLinked.urne.nodes.find(({ label }) => label === "src/pkg/shared.py::helper");
+  const importedCall = pyLinked.urne.nodes.find(({ label }) => label === "render");
+  assert.equal(helperDef.provenance.blob_oid, sharedBlob);
+  assert.equal(importedCall.metadata.candidate_symbol_id, helperDef.id);
+  assert.equal(importedCall.metadata.resolution, "python_relative_import_syntax_candidate");
+  assert.equal(importedCall.metadata.import_binding.imported_name, "helper");
+  assert.equal(importedCall.metadata.import_binding.written_import_path, "..shared");
+  assert.equal(importedCall.metadata.import_binding.provenance.line, 1);
+  for (const label of ["decorated", "ambiguous_name", "ambiguous_path", "unseen", "absolute"]) {
+    assert.equal(pyLinked.urne.nodes.find((node) => node.label === label)?.metadata.candidate_symbol_id, null, label);
+  }
+  assert.equal(pyLinked.urne.nodes.find(({ label }) => label === "lowest").metadata.resolution,
+    "python_relative_import_syntax_candidate");
+  assert.deepEqual(symbolNames(succeeded(pyImports("src/pkg/sub/extras.py::local", { direction: "dependents" }))),
+    ["entry", "src/pkg/shared.py::helper", "src/pkg/sub/extras.py::local"]);
+  assert.deepEqual(symbolNames(succeeded(pyImports("entry", { follow_imports: false }))), ["entry"]);
+  assert.ok(succeeded(pyImports("shadow")).urne.nodes
+    .some(({ metadata }) => metadata?.resolution === "possible_python_rebinding"));
 
   const script = (entry_file, symbol, values = {}) => invoke("--doofus-code-graph", [revision], {
     schema_version: 1, entry_file: "src/" + entry_file, symbol,
@@ -620,7 +686,7 @@ try {
   assert.deepEqual(symbolNames(succeeded(scriptImports("src-old/script_leaf.tsx::leaf", { direction: "dependents" }))),
     ["entry", "src-old/script_leaf.tsx::leaf", "src/script_helpers.mjs::café"]);
 
-  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed. Cross-file Rust module slice passed. Rust import alias slice passed. Python Code Graph slice passed. JavaScript, JSX, TypeScript and TSX Code Graph slices passed. Cross-file JavaScript and TypeScript import slices passed.");
+  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed. Cross-file Rust module slice passed. Rust import alias slice passed. Python Code Graph slice passed. JavaScript, JSX, TypeScript and TSX Code Graph slices passed. Cross-file JavaScript and TypeScript import slices passed. Cross-file Python relative import slice passed.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

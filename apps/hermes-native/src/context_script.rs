@@ -1,10 +1,11 @@
 //! JavaScript and TypeScript syntax adapters for the shared Code Graph.
 
 use crate::{
-    context_code_facts::{CallSite, Dispatch, Language, Symbol, SymbolKind},
+    context_code_facts::{
+        CallSite, Dispatch, Language, ModuleFacts, NamedImport, Symbol, SymbolKind,
+    },
     context_tree_sitter::{MAX_VISITS, Source, collect_names, parse, walk},
 };
-use proc_macro2::LineColumn;
 use std::collections::{BTreeMap, BTreeSet};
 use tree_sitter::Node;
 
@@ -16,20 +17,6 @@ struct Function<'tree> {
     callable: Node<'tree>,
     region: Node<'tree>,
     exported: bool,
-}
-
-#[derive(Debug)]
-pub(crate) struct NamedImport {
-    pub local: String,
-    pub imported: String,
-    pub specifier: String,
-    pub declaration: LineColumn,
-}
-
-#[derive(Default)]
-pub(crate) struct ModuleFacts {
-    pub exports: BTreeSet<String>,
-    pub imports: BTreeMap<String, NamedImport>,
 }
 
 struct Declarations<'tree> {
@@ -90,6 +77,7 @@ fn import_clause(
                         imported: imported.into(),
                         specifier: specifier.into(),
                         declaration: span,
+                        target: None,
                     };
                     if imports.insert(local.into(), item).is_some() {
                         bindings.insert(local.into());

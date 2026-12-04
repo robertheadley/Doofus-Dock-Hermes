@@ -2,6 +2,7 @@
 
 use proc_macro2::LineColumn;
 use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(crate) enum Language {
@@ -100,4 +101,19 @@ impl CallSite {
     pub(crate) fn is_written_path(&self) -> bool {
         matches!(self.dispatch, Dispatch::WrittenPath)
     }
+}
+
+#[derive(Debug)]
+pub(crate) struct NamedImport {
+    pub local: String,
+    pub imported: String,
+    pub specifier: String,
+    pub declaration: LineColumn,
+    pub target: Option<String>,
+}
+
+#[derive(Default)]
+pub(crate) struct ModuleFacts {
+    pub exports: BTreeSet<String>,
+    pub imports: BTreeMap<String, NamedImport>,
 }
