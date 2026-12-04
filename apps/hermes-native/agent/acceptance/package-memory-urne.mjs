@@ -45,6 +45,7 @@ try {
   });
   assert.equal(out.declared_conflicts, undefined);
   assert.equal(out.memory_history, undefined);
+  assert.equal(out.journal_backing, undefined);
   const conflicts = invoke({ ...request, include_conflicts: true });
   assert.equal(conflicts.status, 0, conflicts.stderr);
   assert.deepEqual(JSON.parse(conflicts.stdout).declared_conflicts, {
@@ -71,6 +72,10 @@ try {
   assert.equal(hiddenAnchor.stdout, "");
   assert.ok(!hiddenAnchor.stderr.includes("hidden.branch"));
   const eventsDirectory = join(store, "events");
+  const strictRequest = { ...request, journal_backing: {}, include_conflicts: true };
+  const missingJournal = invoke(strictRequest);
+  assert.equal(missingJournal.status, 2);
+  assert.equal(missingJournal.stdout, "");
   mkdirSync(eventsDirectory);
   const journalPath = join(eventsDirectory, "events.jsonl");
   const journal = readFileSync(new URL("./fixtures/legacy-memory-events.jsonl", import.meta.url), "utf8");
@@ -87,6 +92,29 @@ try {
   });
   assert.ok(!audited.stdout.includes("hidden.branch"));
   assert.ok(!audited.stdout.includes("private fixture memory"));
+
+  writeFileSync(journalPath, journal.replace(/\r?\n/g, "\r\n"));
+  const windowsFraming = invoke(auditRequest);
+  assert.equal(windowsFraming.status, 0, windowsFraming.stderr);
+  assert.equal(windowsFraming.stdout, audited.stdout);
+  writeFileSync(journalPath, journal.replace(/\r?\n/, " \r\n"));
+  const paddedFrame = invoke(auditRequest);
+  assert.equal(paddedFrame.status, 2);
+  assert.equal(paddedFrame.stdout, "");
+  writeFileSync(journalPath, journal);
+
+  const strictInitial = invoke({ ...strictRequest, audit_journal: true });
+  assert.equal(strictInitial.status, 0, strictInitial.stderr);
+  const strictInitialOut = JSON.parse(strictInitial.stdout);
+  assert.deepEqual(strictInitialOut.journal_backing, {
+    mode: "journal_backed_only", checkpoint_verified: false,
+  });
+  assert.deepEqual(strictInitialOut.urne.nodes.map(({ id }) => id), ["memory:visible.one"]);
+  assert.deepEqual(strictInitialOut.urne.edges, []);
+  assert.deepEqual(strictInitialOut.recall_hits.map(({ record_id }) => record_id), ["visible.one"]);
+  assert.deepEqual(strictInitialOut.declared_conflicts, { pairs: [], truncated: false });
+  assert.deepEqual(strictInitialOut.journal_audit.records, [{ record_id: "visible.one", backing: "matched" }]);
+  assert.ok(!strictInitial.stdout.includes("visible.two"));
 
   const altered = readFileSync(new URL("./fixtures/legacy-memory-altered.json", import.meta.url), "utf8");
   writeFileSync(join(records, "visible.one.json"), altered);
@@ -111,6 +139,30 @@ try {
   const trustedTip = JSON.parse(recoveryLines.at(-1)).hash;
   const recoveryRequest = { ...auditRequest, recovery_preview: { expected_tip: trustedTip } };
   writeFileSync(journalPath, recoveryJournal);
+  const anchoredStrict = { ...strictRequest, journal_backing: { expected_tip: trustedTip } };
+  const stale = invoke(anchoredStrict);
+  assert.equal(stale.status, 0, stale.stderr);
+  assert.deepEqual(JSON.parse(stale.stdout).journal_backing, {
+    mode: "journal_backed_only", checkpoint_verified: true,
+  });
+  assert.deepEqual(JSON.parse(stale.stdout).recall_hits, []);
+  assert.deepEqual(JSON.parse(stale.stdout).urne.nodes, []);
+  assert.ok(!stale.stdout.includes("visible.one"));
+  assert.ok(!stale.stdout.includes("visible.two"));
+  const staleNeighbor = invoke({ ...anchoredStrict, neighbors: { record_id: "visible.two" } });
+  const absentNeighbor = invoke({ ...anchoredStrict, neighbors: { record_id: "missing.record" } });
+  assert.equal(staleNeighbor.status, 2);
+  assert.equal(staleNeighbor.stderr, absentNeighbor.stderr);
+  assert.equal(staleNeighbor.stdout, "");
+  const staleHistory = invoke({ ...anchoredStrict, history: { record_id: "visible.two" } });
+  assert.equal(staleHistory.status, 2);
+  assert.equal(staleHistory.stdout, "");
+  const competingTips = invoke({
+    ...anchoredStrict, recovery_preview: { expected_tip: JSON.parse(recoveryLines[0]).hash },
+  });
+  assert.equal(competingTips.status, 2);
+  assert.equal(competingTips.stdout, "");
+
   const recovery = invoke(recoveryRequest);
   assert.equal(recovery.status, 0, recovery.stderr);
   const preview = JSON.parse(recovery.stdout);
@@ -145,6 +197,9 @@ try {
     const unsigned = record.trimEnd().replace(/"checksum":"sha256:[a-f0-9]{64}",/, "");
     return record.replace(/sha256:[a-f0-9]{64}/, `sha256:${createHash("sha256").update(unsigned).digest("hex")}`);
   };
+  const reconciled = invoke(anchoredStrict);
+  assert.equal(reconciled.status, 0, reconciled.stderr);
+  assert.deepEqual(JSON.parse(reconciled.stdout).urne.nodes.map(({ id }) => id), ["memory:visible.one"]);
   const conflict = rechecksum(altered.replace('"type":"', '"type":"manual_'));
   writeFileSync(onePath, conflict);
   const divergent = invoke(recoveryRequest);
@@ -153,6 +208,9 @@ try {
     record_id: "visible.one", status: "same_version_conflict", journal_version: 2, disk_version: 2,
   }]);
   assert.equal(readFileSync(onePath, "utf8"), conflict);
+  const conflictingDisk = invoke(anchoredStrict);
+  assert.equal(conflictingDisk.status, 0, conflictingDisk.stderr);
+  assert.deepEqual(JSON.parse(conflictingDisk.stdout).urne.nodes, []);
   writeFileSync(onePath, rechecksum(altered.replace('"branch":"main"', '"branch":"restricted"')));
   assert.deepEqual(JSON.parse(invoke(recoveryRequest).stdout).recovery_preview.records, []);
   writeFileSync(onePath, rechecksum(altered.replace('"record_version":2', '"record_version":3')));
@@ -217,6 +275,10 @@ try {
   assert.equal(removedSuffix.status, 2);
   assert.equal(removedSuffix.stdout, "");
   assert.match(removedSuffix.stderr, /does not match the trusted tip/);
+  const truncatedStrict = invoke(anchoredStrict);
+  assert.equal(truncatedStrict.status, 2);
+  assert.equal(truncatedStrict.stdout, "");
+  assert.match(truncatedStrict.stderr, /does not match the trusted tip/);
   writeFileSync(journalPath, journal);
   const repeat = invoke(request);
   assert.equal(repeat.status, 0, repeat.stderr);
@@ -277,6 +339,10 @@ try {
   assert.equal(invoke({ ...request, include_task_links: true }).status, 2);
   writeFileSync(join(receiptDirectory, digest + ".json"), "{}");
   assert.equal(invoke(linkRequest).status, 2);
+  const excludedTask = invoke({ ...linkRequest, journal_backing: {} });
+  assert.equal(excludedTask.status, 0, excludedTask.stderr);
+  assert.ok(!excludedTask.stdout.includes("task.memory"));
+  assert.ok(!excludedTask.stdout.includes(digest));
   writeFileSync(join(records, "visible.one.json"), fixtures["visible.one.json"].replace(
     "private fixture memory", "tampered fixture memory",
   ));
@@ -284,7 +350,7 @@ try {
   assert.equal(tampered.status, 2, tampered.stderr);
   assert.equal(tampered.stdout, "");
   assert.ok(!tampered.stderr.includes("tampered fixture memory"));
-  console.log("Packaged project memory URNE passed legacy checksum, scoping, recall explanations, scoped declared conflicts, related memory, task receipts, journal auditing, anchored recovery preview, scoped memory history, and tamper checks.");
+  console.log("Packaged project memory URNE passed legacy checksum, scoping, recall explanations, scoped declared conflicts, related memory, task receipts, journal auditing, anchored recovery preview, scoped memory history, journal-backed recall, Windows CRLF framing, and tamper checks.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

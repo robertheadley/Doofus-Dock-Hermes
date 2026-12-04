@@ -23,7 +23,8 @@ task, role, or user) must also match the operator-supplied context. There is
 no automatic discovery of the active worktree. A matching checksum detects corruption,
 not authorship or permission; operate only on the selected, trusted local store.
 Store inputs are bounded;
-malformed, tampered, linked, or incomplete inputs refuse the preview.
+malformed, tampered, linked, or incomplete inputs refuse the preview. A
+single LF or CRLF terminator is outside the record checksum.
 
 Only accepted or reaffirmed records inside their validity window are
 eligible. Quarantined, invalidated, or TTL-bearing records are excluded; this
@@ -90,7 +91,9 @@ Set `audit_journal` to true to also verify the project store's existing
 `events/events.jsonl`. It must be a quiescent snapshot of the original
 writer's canonical project journal. The Rust command checks its sequence,
 previous-event links, and both event and payload hashes without changing
-any files. A broken, truncated-line, or missing journal refuses the audit.
+any files. LF and Windows CRLF line endings are accepted without relaxing
+the canonical event bytes. A broken, truncated-line, or missing journal
+refuses the audit.
 Other preview requests do not open the journal.
 
 The `journal_audit` field reports only already-visible records. Each is
@@ -151,3 +154,26 @@ The history does not expose text, writer identities, raw scope data,
 checksums, or pending journal-only versions. For an anchored comparison
 with pending record writes use the recovery preview above. History never
 restores files or changes the URNE graph.
+
+
+## Journal-backed recall
+
+Add `"journal_backing":{}` to require an exact match with the latest
+journaled **record** write for each otherwise eligible disk memory. The
+Rust reader compares version and checksum before search, URNE projection,
+neighbors, conflicts, task links, or history. Missing, stale, newer, and
+divergent disk copies are omitted without an omitted-ID list or count.
+Even with `audit_journal`, the strict view reports backing only for records
+that passed the filter. Explicit recovery preview remains a separate
+diagnostic and does not put its candidates into recall or the graph.
+
+A corrupt or missing journal fails the request instead of falling back.
+Use `"journal_backing":{"expected_tip":"sha256:<64 lowercase hexadecimal digits>"}`
+if you have a final event hash from an independently trusted source.
+`journal_backing.checkpoint_verified` tells you whether it was checked.
+Without a checkpoint, a complete valid suffix could have been removed
+without detection. If also requesting recovery, both options must use
+the same checkpoint when both specify one.
+
+The mode is optional, read-only, and does not apply standalone journal
+edge events, authenticate writers, or grant authority to memory text.

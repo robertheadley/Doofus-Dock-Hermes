@@ -29,9 +29,11 @@ const EVENT_KEYS: &[&str] = &[
     "ts",
 ];
 
-struct VerifiedJournal {
+pub(crate) struct VerifiedJournal {
     tip: Option<String>,
     records: BTreeMap<String, MemoryRecord>,
+    checkpoint_verified: bool,
+    recovery_ready: bool,
 }
 
 pub(crate) fn read(root: &Path) -> Result<Vec<u8>, &'static str> {
@@ -82,6 +84,9 @@ fn scan(
         let line = line
             .strip_suffix(b"\n")
             .ok_or("legacy memory journal has a torn final line")?;
+        // Framing is outside the event digest. Accept a single CR before LF
+        // for Windows copies, but never discard whitespace within the event.
+        let line = line.strip_suffix(b"\r").unwrap_or(line);
         let fields = canonical_fields(line).map_err(|_| "malformed legacy memory journal event")?;
         if fields.len() != EVENT_KEYS.len()
             || EVENT_KEYS.iter().any(|&key| !fields.contains_key(key))
@@ -173,7 +178,12 @@ fn verify(
         records.insert(record.id.clone(), record);
         Ok(())
     })?;
-    Ok(VerifiedJournal { tip, records })
+    Ok(VerifiedJournal {
+        tip,
+        records,
+        checkpoint_verified: false,
+        recovery_ready: false,
+    })
 }
 
 /// Show eligible versions for one known, currently readable disk record.
@@ -230,95 +240,121 @@ pub(crate) fn history(
     }))
 }
 
-pub(crate) fn audit(bytes: &[u8], visible: &[&MemoryRecord]) -> Result<Value, &'static str> {
+/// Verify the one journal snapshot used by recall, audit and recovery.
+pub(crate) fn inspect(
+    bytes: &[u8],
+    visible: &[&MemoryRecord],
+    strict: bool,
+    recovery: bool,
+    expected_tip: Option<&str>,
+) -> Result<VerifiedJournal, &'static str> {
+    if let Some(tip) = expected_tip {
+        let digest = tip.strip_prefix("sha256:").unwrap_or_default();
+        if digest.len() != 64
+            || !digest
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        {
+            return Err("memory journal requires a canonical trusted tip");
+        }
+    } else if recovery {
+        return Err("memory recovery requires a trusted journal tip");
+    }
     let ids = visible
         .iter()
         .map(|record| record.id.as_str())
         .collect::<BTreeSet<_>>();
-    let journal = verify(bytes, |id| ids.contains(id), false)?;
-    Ok(audit_summary(&journal, visible))
+    let mut journal = verify(bytes, |id| recovery || ids.contains(id), strict || recovery)?;
+    if let Some(tip) = expected_tip {
+        if journal.tip.as_deref() != Some(tip) {
+            return Err("legacy memory journal does not match the trusted tip");
+        }
+        journal.checkpoint_verified = true;
+    }
+    journal.recovery_ready = recovery;
+    Ok(journal)
 }
 
-fn audit_summary(journal: &VerifiedJournal, visible: &[&MemoryRecord]) -> Value {
-    let mut visible = visible.to_vec();
-    visible.sort_unstable_by(|a, b| a.id.cmp(&b.id));
-    json!({
-        "integrity": "consistent",
-        "records": visible.into_iter().map(|record| {
-            let status = match journal.records.get(&record.id) {
-                Some(prior) if prior.record_version == record.record_version && prior.checksum == record.checksum => "matched",
-                Some(_) => "different_from_recorded_write",
-                None => "no_recorded_write",
+impl VerifiedJournal {
+    pub(crate) fn backs(&self, disk: &MemoryRecord) -> bool {
+        self.records.get(&disk.id).is_some_and(|record| {
+            record.record_version == disk.record_version && record.checksum == disk.checksum
+        })
+    }
+
+    pub(crate) fn backing_summary(&self) -> Value {
+        json!({"mode": "journal_backed_only", "checkpoint_verified": self.checkpoint_verified})
+    }
+
+    pub(crate) fn audit(&self, visible: &[&MemoryRecord]) -> Value {
+        let mut visible = visible.to_vec();
+        visible.sort_unstable_by(|a, b| a.id.cmp(&b.id));
+        json!({
+            "integrity": "consistent",
+            "records": visible.into_iter().map(|record| {
+                let status = if self.backs(record) {
+                    "matched"
+                } else if self.records.contains_key(&record.id) {
+                    "different_from_recorded_write"
+                } else {
+                    "no_recorded_write"
+                };
+                json!({"record_id": record.id, "backing": status})
+            }).collect::<Vec<_>>()
+        })
+    }
+
+    // Preview the record side of legacy replay, never its edge mutations. Use all
+    // materialized records for the identity check, including those we cannot show.
+    // Filter the latest journal payload, not historical versions (which could
+    // have an earlier, less restrictive scope or status).
+    pub(crate) fn recovery(
+        &self,
+        records: &[MemoryRecord],
+        eligible: impl Fn(&MemoryRecord) -> bool,
+    ) -> Result<Value, &'static str> {
+        if !self.recovery_ready {
+            return Err("memory recovery requires a trusted journal tip");
+        }
+        let materialized = records
+            .iter()
+            .map(|r| (r.id.as_str(), r))
+            .collect::<BTreeMap<_, _>>();
+        let mut candidates = Vec::new();
+        let mut truncated = false;
+        for pending in self.records.values() {
+            if !is_legacy_id(&pending.id) || !eligible(pending) {
+                continue;
+            }
+            let (status, disk_version) = match materialized.get(pending.id.as_str()) {
+                None => ("missing_record", None),
+                Some(existing) if existing.class != pending.class || !eligible(existing) => {
+                    continue;
+                }
+                Some(existing) if existing.record_version < pending.record_version => {
+                    ("journal_version_ahead", Some(existing.record_version))
+                }
+                Some(existing)
+                    if existing.record_version == pending.record_version
+                        && existing.checksum != pending.checksum =>
+                {
+                    ("same_version_conflict", Some(existing.record_version))
+                }
+                Some(_) => continue,
             };
-            json!({"record_id": record.id, "backing": status})
-        }).collect::<Vec<_>>()
-    })
-}
-
-// Preview the record side of legacy replay, never its edge mutations. Use all
-// materialized records for the identity check, including those we cannot show.
-// Filter the latest journal payload, not historical versions (which could
-// have an earlier, less restrictive scope or status).
-pub(crate) fn recovery(
-    bytes: &[u8],
-    expected_tip: &str,
-    records: &[MemoryRecord],
-    visible: &[&MemoryRecord],
-    eligible: impl Fn(&MemoryRecord) -> bool,
-    include_audit: bool,
-) -> Result<(Value, Option<Value>), &'static str> {
-    let digest = expected_tip.strip_prefix("sha256:").unwrap_or_default();
-    if digest.len() != 64
-        || !digest
-            .bytes()
-            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-    {
-        return Err("memory recovery requires a canonical trusted journal tip");
-    }
-    let journal = verify(bytes, |_| true, true)?;
-    if journal.tip.as_deref() != Some(expected_tip) {
-        return Err("legacy memory journal does not match the trusted tip");
-    }
-    let materialized = records
-        .iter()
-        .map(|r| (r.id.as_str(), r))
-        .collect::<BTreeMap<_, _>>();
-    let mut candidates = Vec::new();
-    let mut truncated = false;
-    for pending in journal.records.values() {
-        if !is_legacy_id(&pending.id) || !eligible(pending) {
-            continue;
-        }
-        let (status, disk_version) = match materialized.get(pending.id.as_str()) {
-            None => ("missing_record", None),
-            Some(existing) if existing.class != pending.class || !eligible(existing) => continue,
-            Some(existing) if existing.record_version < pending.record_version => {
-                ("journal_version_ahead", Some(existing.record_version))
+            if candidates.len() == MAX_RECOVERY_CANDIDATES {
+                truncated = true;
+                break;
             }
-            Some(existing)
-                if existing.record_version == pending.record_version
-                    && existing.checksum != pending.checksum =>
-            {
-                ("same_version_conflict", Some(existing.record_version))
-            }
-            Some(_) => continue,
-        };
-        if candidates.len() == MAX_RECOVERY_CANDIDATES {
-            truncated = true;
-            break;
+            candidates.push(json!({
+                "record_id": pending.id,
+                "status": status,
+                "journal_version": pending.record_version,
+                "disk_version": disk_version,
+            }));
         }
-        candidates.push(json!({
-            "record_id": pending.id,
-            "status": status,
-            "journal_version": pending.record_version,
-            "disk_version": disk_version,
-        }));
+        Ok(json!({ "tip_verified": true, "records": candidates, "truncated": truncated }))
     }
-    let summary = json!({ "tip_verified": true, "records": candidates, "truncated": truncated });
-    Ok((
-        summary,
-        include_audit.then(|| audit_summary(&journal, visible)),
-    ))
 }
 
 #[cfg(test)]
@@ -327,14 +363,14 @@ mod tests {
 
     #[test]
     fn empty_journal_reports_consistency_without_claiming_backing() {
-        let result = audit(b"", &[]).unwrap();
+        let result = inspect(b"", &[], false, false, None).unwrap().audit(&[]);
         assert_eq!(result["integrity"], "consistent");
         assert_eq!(result["records"], json!([]));
     }
 
     #[test]
     fn refuses_torn_and_duplicate_event_input() {
-        assert!(audit(b"{}", &[]).is_err());
-        assert!(audit(b"{\"seq\":1,\"seq\":1}\n", &[]).is_err());
+        assert!(inspect(b"{}", &[], false, false, None).is_err());
+        assert!(inspect(b"{\"seq\":1,\"seq\":1}\n", &[], false, false, None).is_err());
     }
 }

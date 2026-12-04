@@ -29,8 +29,15 @@ struct Request {
     include_conflicts: bool,
     #[serde(default)]
     audit_journal: bool,
+    journal_backing: Option<JournalBackingRequest>,
     recovery_preview: Option<RecoveryRequest>,
     history: Option<HistoryRequest>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct JournalBackingRequest {
+    expected_tip: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -266,44 +273,83 @@ pub fn run(root: &Path, input: impl Read, mut output: impl Write) -> Result<(), 
                 .ok_or("memory history record is unavailable")
         })
         .transpose()?;
-    let journal =
-        (request.audit_journal || request.recovery_preview.is_some() || request.history.is_some())
-            .then(|| memory_journal::read(root))
-            .transpose()?;
-    let mut recovery_preview = None;
-    let mut journal_audit = None;
-    let mut history = None;
-    if let Some(journal) = journal {
-        let visible = records
+    let strict = request.journal_backing.is_some();
+    let recovery = request.recovery_preview.is_some();
+    let strict_tip = request
+        .journal_backing
+        .as_ref()
+        .and_then(|backing| backing.expected_tip.as_deref());
+    let recovery_tip = request
+        .recovery_preview
+        .as_ref()
+        .map(|preview| preview.expected_tip.as_str());
+    if let (Some(left), Some(right)) = (strict_tip, recovery_tip)
+        && left != right
+    {
+        return Err("memory journal checkpoints disagree");
+    }
+    let journal = (strict || request.audit_journal || recovery || request.history.is_some())
+        .then(|| memory_journal::read(root))
+        .transpose()?;
+    let inspected = if let Some(journal) = &journal
+        && (strict || request.audit_journal || recovery)
+    {
+        let eligible_records = records
             .iter()
             .filter(|record| eligible(record))
             .collect::<Vec<_>>();
-        if let Some(recovery) = request.recovery_preview {
-            let (preview, audit) = memory_journal::recovery(
-                &journal,
-                &recovery.expected_tip,
-                &records,
-                &visible,
-                eligible,
-                request.audit_journal,
-            )?;
-            recovery_preview = Some(preview);
-            journal_audit = audit;
-        } else if request.audit_journal {
-            journal_audit = Some(memory_journal::audit(&journal, &visible)?);
+        Some(memory_journal::inspect(
+            journal,
+            &eligible_records,
+            strict,
+            recovery,
+            strict_tip.or(recovery_tip),
+        )?)
+    } else {
+        None
+    };
+    let visible_record = |record: &MemoryRecord| {
+        eligible(record)
+            && (!strict
+                || inspected
+                    .as_ref()
+                    .is_some_and(|journal| journal.backs(record)))
+    };
+    let recovery_preview = inspected
+        .as_ref()
+        .filter(|_| recovery)
+        .map(|journal| journal.recovery(&records, eligible))
+        .transpose()?;
+    let journal_audit = inspected
+        .as_ref()
+        .filter(|_| request.audit_journal)
+        .map(|journal| {
+            let visible = records
+                .iter()
+                .filter(|record| visible_record(record))
+                .collect::<Vec<_>>();
+            journal.audit(&visible)
+        });
+    let history = if let Some((query, anchor)) = request.history.zip(history_anchor) {
+        if !visible_record(anchor) {
+            return Err("memory history record is unavailable");
         }
-        if let Some((query, anchor)) = request.history.zip(history_anchor) {
-            history = Some(memory_journal::history(
-                &journal,
-                anchor,
-                query
-                    .limit
-                    .unwrap_or(memory_journal::DEFAULT_HISTORY_VERSIONS),
-                eligible,
-            )?);
-        }
-    }
-    let visible = records.into_iter().filter(eligible).collect::<Vec<_>>();
+        let bytes = journal.as_deref().ok_or("memory journal was not read")?;
+        Some(memory_journal::history(
+            bytes,
+            anchor,
+            query
+                .limit
+                .unwrap_or(memory_journal::DEFAULT_HISTORY_VERSIONS),
+            eligible,
+        )?)
+    } else {
+        None
+    };
+    let visible = records
+        .into_iter()
+        .filter(visible_record)
+        .collect::<Vec<_>>();
     let mut hits = if terms.is_empty() {
         Vec::new()
     } else {
@@ -351,6 +397,9 @@ pub fn run(root: &Path, input: impl Read, mut output: impl Write) -> Result<(), 
                 .map(|record| (record.id.as_str(), record.edges.as_slice())),
             MAX_CONFLICT_PAIRS,
         );
+    }
+    if let Some(journal) = inspected.filter(|_| strict) {
+        result["journal_backing"] = journal.backing_summary();
     }
     if let Some(preview) = recovery_preview {
         result["recovery_preview"] = preview;
