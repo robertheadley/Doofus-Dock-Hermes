@@ -6532,7 +6532,7 @@ fn render_message() -> &'static str {
             SESSIONS => self.sessions_content(&mut child),
             BOTS => self.bots_panel(&mut child),
             WORKSPACE => self.workspace_content(&mut child),
-            REVIEW => self.context_review.show(&mut child),
+            REVIEW => self.review_context_panel(&mut child),
             FILES => self.files_panel(&mut child),
             TERMINAL => self.terminal_panel(&mut child),
             _ if is_session_tile => {
@@ -6555,6 +6555,48 @@ fn render_message() -> &'static str {
             }
             _ => {}
         }
+    }
+
+    fn review_context_panel(&mut self, ui: &mut Ui) {
+        // Only the active owner-confirmed local workspace can accept a draft.
+        let workspace = self.review_draft_workspace();
+        let Some(stage) = self.context_review.show(ui, workspace.as_deref()) else {
+            return;
+        };
+        let result = self
+            .review_draft_workspace()
+            .ok_or("Open a writable local chat in the reviewed project.")
+            .and_then(|root| stage.append(&mut self.draft, &root));
+        if result.is_ok() {
+            self.persist_active_prepared_image_draft();
+            self.save_active_chat_view();
+            self.status = "Added reviewed context to the chat draft · not sent".into();
+            ui.ctx().request_repaint();
+        }
+        self.context_review.report_stage_result(result);
+    }
+
+    fn review_draft_workspace(&self) -> Option<String> {
+        if !self.gateway_connected
+            || !self
+                .gateway_endpoint
+                .as_ref()
+                .is_some_and(GatewayEndpoint::uses_local_loopback_gateway)
+            || self.active_session_is_read_only()
+            || self.message_edit.is_some()
+        {
+            return None;
+        }
+        let runtime = self.active_runtime_session_id.as_deref()?;
+        let key = self.session_identity_key(runtime, self.active_session_profile.as_deref());
+        if self.pending_submissions.contains_key(&key) {
+            return None;
+        }
+        let (cwd, backend) = self.active_backend_attachment_metadata(runtime)?;
+        if !backend?.trim().eq_ignore_ascii_case("local") {
+            return None;
+        }
+        cwd
     }
 
     fn terminal_panel(&mut self, ui: &mut Ui) {

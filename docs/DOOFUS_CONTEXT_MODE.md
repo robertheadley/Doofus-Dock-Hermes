@@ -145,8 +145,14 @@ In the desktop app, open the existing **Review** dock pane to find
 **Review Context**. Enter the local project path and the task ID, optionally
 load an attached terminal log, and select a committed function. Build the
 preview, uncheck rows you do not want, and use **Copy selected context** if
-you need the trimmed packet. Source snippets are off by default. This
-does not modify the composer, save the review, or send to a provider.
+you need the trimmed packet. Source snippets are off by default.
+
+In a writable local chat whose confirmed working directory matches the
+reviewed project, **Add to chat draft** appends only checked rows as
+editable, untrusted evidence. Existing draft text is preserved; the
+normal Send action is still required. Wrong-project, remote, read-only,
+and slash-command drafts are not changed by this action. Staged text is
+saved by the ordinary session draft store; no separate packet is saved.
 
 ## Capture a reviewed terminal artifact
 

@@ -19,7 +19,7 @@ const FILE_SUFFIX: &str = ".json";
 const VERSION: u8 = 1;
 const MAX_DRAFTS: usize = 50;
 const MAX_IDENTITY_BYTES: usize = 4096;
-const MAX_TEXT_BYTES: usize = 256 * 1024;
+pub(crate) const MAX_TEXT_BYTES: usize = 256 * 1024;
 const MAX_RECORD_BYTES: u64 = (MAX_TEXT_BYTES + 8192) as u64;
 static TEMP_SEQUENCE: AtomicU64 = AtomicU64::new(1);
 
@@ -266,6 +266,14 @@ mod tests {
         for index in 0..=MAX_DRAFTS {
             let identity = format!("owner-{index}");
             save(&directory, &identity, &format!("draft-{index}")).unwrap();
+            if index == 0 {
+                // Several writes can share one millisecond. Give the fixture
+                // an unambiguous oldest entry rather than rely on timing.
+                let path = entry_path(&directory, &identity).unwrap();
+                let mut oldest = read_record(&path).unwrap();
+                oldest.updated_at_unix_millis = 1;
+                fs::write(path, serde_json::to_vec(&oldest).unwrap()).unwrap();
+            }
         }
         let store = store_directory(&directory);
         let count = fs::read_dir(&store).unwrap().count();
