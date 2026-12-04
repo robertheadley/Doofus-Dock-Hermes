@@ -9,6 +9,7 @@ pub mod context_code_graph;
 pub mod context_code_index;
 pub mod context_output;
 mod context_packet;
+pub mod context_prompt_compiler;
 mod context_python;
 mod context_python_modules;
 mod context_review_ui;

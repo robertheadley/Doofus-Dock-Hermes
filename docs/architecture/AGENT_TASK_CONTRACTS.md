@@ -32,6 +32,10 @@ Provider-owned processes and external operations are explicit stable-ID records 
 
 The compiler input is `{schema_version, task_id, objective, authorized_scope, capabilities_required, execution_constraints, input_artifacts, expected_output_contract, verification_criteria, handoff_policy, failure_policy}`. A provider adapter returns `{provider, model, capability_match, unsupported_capabilities, compiled_instruction_ref, execution_settings_ref}`. Canonical task state retains provider-neutral fields and artifact references, not provider-specific prompt formatting. Capability matching is `verified`, `unverified`, `unsupported`, or `unknown`, each with evidence; no model capability is inferred from a label.
 
+The first native implementation is a [read-only prompt compiler
+preview](../DOOFUS_PROMPT_COMPILER.md). It is not yet the full adapter
+contract described above.
+
 ## Provenance contract
 
 Any future incorporated component is attributable by source repository, license identifier and evidence, dependency/package version, source commit or immutable release, local modification reference, and attribution artifact. Current pins and notices remain authoritative; no dependency may be relabeled as verified without inspecting its actual source/license evidence.

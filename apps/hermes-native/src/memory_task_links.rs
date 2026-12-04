@@ -40,6 +40,10 @@ struct Task {
     state: String,
     verification_evidence: Vec<String>,
     #[serde(default)]
+    objective: Value,
+    #[serde(default)]
+    dependencies: Value,
+    #[serde(default)]
     outputs: Value,
     #[serde(default)]
     children: Vec<Task>,
@@ -272,6 +276,58 @@ pub(crate) fn task_outputs(root: &Path, task_id: &str) -> Result<Vec<Value>, &'s
         return Err("project task exceeds its output reference budget");
     }
     Ok(outputs.clone())
+}
+
+/// Read only the provider-neutral inputs needed by a compiler preview.
+pub(crate) struct PromptTask {
+    pub objective: String,
+    pub dependencies: Vec<String>,
+}
+
+/// Select an exact task from one explicitly pinned ledger revision. No
+/// evidence or dependency files are opened, and task state is not advanced.
+pub(crate) fn prompt_task(
+    root: &Path,
+    task_id: &str,
+    expected_revision: u64,
+) -> Result<PromptTask, &'static str> {
+    if !safe_id(task_id) || expected_revision == 0 {
+        return Err("invalid prompt task ID or expected ledger revision");
+    }
+    let ledger = read_ledger(root)?;
+    if ledger.revision != expected_revision {
+        return Err("prompt task ledger revision changed");
+    }
+    let task = matching_task(&ledger, task_id)?;
+    let objective = task
+        .objective
+        .as_str()
+        .ok_or("prompt task objective is unavailable")?;
+    let dependencies = task
+        .dependencies
+        .as_array()
+        .ok_or("prompt task dependencies are unavailable")?;
+    if dependencies.len() > 64 {
+        return Err("prompt task exceeds its dependency budget");
+    }
+    let mut seen = BTreeSet::new();
+    let dependencies = dependencies
+        .iter()
+        .map(|value| {
+            let id = value
+                .as_str()
+                .filter(|id| safe_id(id))
+                .ok_or("invalid prompt task dependency ID")?;
+            if id == task_id || !seen.insert(id) {
+                return Err("duplicate or self-referential prompt task dependency");
+            }
+            Ok(id.to_owned())
+        })
+        .collect::<Result<_, _>>()?;
+    Ok(PromptTask {
+        objective: objective.to_owned(),
+        dependencies,
+    })
 }
 
 fn matching_task<'a>(ledger: &'a Ledger, id: &str) -> Result<&'a Task, &'static str> {

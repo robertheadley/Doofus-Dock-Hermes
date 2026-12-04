@@ -748,7 +748,56 @@ try {
   refused(packet({ anchors: [], code_graph: graphSelection }, "unknown-task"));
   refused(packet({ anchors: [{ artifact_sha256: foreign.sha, line: 1 }], code_graph: graphSelection }));
 
-  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed. Cross-file Rust module slice passed. Rust import alias slice passed. Python Code Graph slice passed. JavaScript, JSX, TypeScript and TSX Code Graph slices passed. Cross-file JavaScript and TypeScript import slices passed. Cross-file Python relative import slice passed. Code Graph task context packet passed.");
+  const matcTask = {
+    ...own,
+    objective: "Show an empty-results message without changing normal results.",
+    dependencies: ["other-task"],
+    outputs: ["private.log"],
+    verification_evidence: ["UNVERIFIED_TEST_CLAIM"],
+  };
+  setTasks([matcTask, other]);
+  const ledgerBeforeCompile = readFileSync(ledger);
+  const canonicalRequirements = [
+    { id: "empty-message", text: "Show a helpful empty-results message.", verification_method: "Test the empty list.", mandatory: true },
+    { id: "keep-results", text: "Keep existing results visible.", verification_method: "Run the normal-results test.", mandatory: true },
+    { id: "short-copy", text: "Prefer a single line of text.", verification_method: "Review the label.", mandatory: false },
+  ];
+  const compilePrompt = (overrides = {}) => invoke("--doofus-prompt-compile", [], {
+    schema_version: 1, task_id: "fixture-task", expected_ledger_revision: 1,
+    model_family: "chatgpt", requirements: canonicalRequirements, ...overrides,
+  });
+  const originalPrompt = compilePrompt();
+  const chatgpt = succeeded(originalPrompt);
+  const gemini = succeeded(compilePrompt({ model_family: "gemini" }));
+  const deepseek = succeeded(compilePrompt({ model_family: "deepseek" }));
+  const generic = succeeded(compilePrompt({ model_family: "generic" }));
+  assert.equal(compilePrompt().stdout, originalPrompt.stdout);
+  assert.equal(chatgpt.kind, "doofus_prompt_compile_preview");
+  assert.equal(chatgpt.execution_authorized, false);
+  assert.equal(chatgpt.task_id, "fixture-task");
+  assert.equal(chatgpt.ledger_revision, 1);
+  assert.equal(chatgpt.canonical.objective, matcTask.objective);
+  assert.deepEqual(chatgpt.canonical.dependencies, ["other-task"]);
+  assert.match(chatgpt.canonical_sha256, /^[0-9a-f]{64}$/);
+  for (const profile of [chatgpt, gemini, deepseek, generic]) {
+    assert.deepEqual(profile.canonical, chatgpt.canonical);
+    assert.equal(profile.canonical_sha256, chatgpt.canonical_sha256);
+    for (const spec of canonicalRequirements) {
+      assert.ok(profile.compiled_prompt.includes(spec.id));
+      assert.ok(profile.compiled_prompt.includes(spec.text));
+      assert.ok(profile.compiled_prompt.includes(spec.verification_method));
+    }
+    assert.ok(!JSON.stringify(profile).includes("UNVERIFIED_TEST_CLAIM"));
+    assert.ok(!JSON.stringify(profile).includes("private.log"));
+  }
+  assert.equal(new Set([chatgpt, gemini, deepseek, generic].map((p) => p.compiled_prompt)).size, 4);
+  refused(compilePrompt({ expected_ledger_revision: 2 }));
+  refused(compilePrompt({ task_id: "unknown" }));
+  refused(compilePrompt({ model_family: "invented" }));
+  refused(compilePrompt({ requirements: [canonicalRequirements[0], canonicalRequirements[0]] }));
+  assert.deepEqual(readFileSync(ledger), ledgerBeforeCompile, "compile preview must not modify task authority");
+
+  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed. Cross-file Rust module slice passed. Rust import alias slice passed. Python Code Graph slice passed. JavaScript, JSX, TypeScript and TSX Code Graph slices passed. Cross-file JavaScript and TypeScript import slices passed. Cross-file Python relative import slice passed. Code Graph task context packet passed. Model-aware task prompt preview passed.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }
