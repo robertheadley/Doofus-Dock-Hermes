@@ -87,6 +87,10 @@ This proves parallel UI-client ownership within one profile only. It does not pr
 
 ## Portable package headless UI smoke
 
+Run **Windows portable package smoke** from the repository's GitHub Actions tab on `main` to build and verify a candidate without using a local Windows PC. The hosted job uses the existing read-only `DOOFUSDOCK_READ_KEY` deploy key and builds the exact triggering Code commit with its locked Dock revision. A successful run publishes the tested package and its run-specific smoke receipt as separate, seven-day CI artifacts. It does not publish a release or change a source pin.
+
+This hosted check is off-screen and does not connect to Hermes or call a provider. Use the normal portable application in a visible Windows session with a disposable Gateway profile for the separate live acceptance gate.
+
 `package-ui-smoke.mjs` verifies the hashes and pinned sources in a freshly built Windows portable package, then launches that package's own `hermes-automation.exe` and bundled `agent/hermes-page.mjs` through the off-screen native window interface. It checks New session, Settings, Capabilities, Skills, Plugins, Connectors, Toolsets, Messaging, Artifacts, and Scheduled jobs through semantic controls and reads every resulting route/tab state back without requesting a full accessibility tree after each navigation. It requires an isolated, credential-free package directory directly under `%TEMP%` named `HermesNative-Package-Acceptance-*`; it confirms the Gateway remains isolated with zero sessions and writes a JSON receipt without a screenshot.
 
 ```powershell
