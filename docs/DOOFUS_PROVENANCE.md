@@ -171,3 +171,7 @@ invalid result leaves task state unchanged. This is an opt-in production
 path, not a change to task leases, provider permissions, or defaults for
 existing tasks. The executable and the configuration in the task ledger must
 be under operator control, as with the rest of the task tooling.
+
+The [capability reuse contract](DOOFUS_CAPABILITY_REUSE.md#reuse-and-attribution-are-one-routing-decision)
+defines how future routing should consume exact provenance receipts and
+preserve open-source credit. This is not yet automatic in the native host.
