@@ -162,27 +162,35 @@ fn sync_directory(_: &Path) -> Result<(), &'static str> {
 /// must support an atomic same-directory hard link. A repeated receipt is
 /// accepted only when the existing regular file matches byte for byte.
 pub fn persist(directory: &Path, value: &Value) -> Result<String, &'static str> {
-    let directory = checked_directory(directory)?;
     let mut bytes = BoundedBytes(Vec::new());
     serde_json::to_writer(&mut bytes, value)
         .map_err(|_| "could not encode bounded provenance receipt")?;
-    let bytes = bytes.0;
-    let digest = format!("{:x}", Sha256::digest(&bytes));
-    let destination = directory.join(format!("{digest}.json"));
-    if verify_existing(&destination, &bytes)? {
+    persist_bytes(directory, &bytes.0, "json")
+}
+
+/// Reuse the same no-clobber staging path for reviewed terminal context.
+pub(crate) fn persist_terminal(directory: &Path, bytes: &[u8]) -> Result<String, &'static str> {
+    persist_bytes(directory, bytes, "txt")
+}
+
+fn persist_bytes(directory: &Path, bytes: &[u8], extension: &str) -> Result<String, &'static str> {
+    let directory = checked_directory(directory)?;
+    let digest = format!("{:x}", Sha256::digest(bytes));
+    let destination = directory.join(format!("{digest}.{extension}"));
+    if verify_existing(&destination, bytes)? {
         sync_directory(&directory)?;
         return Ok(digest);
     }
 
     let (staged, mut file) = stage(&directory)?;
-    file.write_all(&bytes)
+    file.write_all(bytes)
         .and_then(|()| file.sync_all())
         .map_err(|_| "could not write and sync provenance receipt")?;
     drop(file);
     match fs::hard_link(&staged.0, &destination) {
         Ok(()) => {}
         Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {
-            if !verify_existing(&destination, &bytes)? {
+            if !verify_existing(&destination, bytes)? {
                 return Err("existing provenance receipt changed during publication");
             }
         }

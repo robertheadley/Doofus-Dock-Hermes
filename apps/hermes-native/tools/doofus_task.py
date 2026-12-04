@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -937,6 +938,53 @@ def task_provenance_receipt(root: Path, task: dict[str, Any]) -> str | None:
     return f".doofus/provenance-receipts/{sha}.json#completion_gate"
 
 
+TERMINAL_CONTEXT_PREFIX = ".doofus/context-artifacts/"
+TERMINAL_CONTEXT_LIMIT = 512 * 1024
+
+
+def terminal_output_locator(root: Path, digest: str) -> str:
+    if re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+        raise TaskError("terminal output requires an exact lowercase SHA-256 digest")
+    directory = root / ".doofus" / "context-artifacts"
+    artifact = directory / f"{digest}.txt"
+    try:
+        for path in (root / ".doofus", directory, artifact):
+            info = path.lstat()
+            reparse = getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+            expected = stat.S_ISREG if path == artifact else stat.S_ISDIR
+            if reparse or not expected(info.st_mode):
+                raise TaskError("terminal output path must not be linked")
+        with artifact.open("rb") as stream:
+            data = stream.read(TERMINAL_CONTEXT_LIMIT + 1)
+    except OSError as exc:
+        raise TaskError("reviewed terminal output is unavailable") from exc
+    if not data or len(data) > TERMINAL_CONTEXT_LIMIT or hashlib.sha256(data).hexdigest() != digest:
+        raise TaskError("reviewed terminal output does not match its digest or size limit")
+    return f"{TERMINAL_CONTEXT_PREFIX}{digest}.txt#terminal-redacted-v1"
+
+
+def terminal_output_list(task: dict[str, Any], locator: str) -> list[Any]:
+    outputs = task.get("outputs")
+    if not isinstance(outputs, list) or len(outputs) > 512:
+        raise TaskError("task output declarations are invalid or over budget")
+    if locator in outputs:
+        return outputs
+    terminal_count = len({value for value in outputs if isinstance(value, str)
+                          and value.startswith(TERMINAL_CONTEXT_PREFIX)})
+    if len(outputs) == 512 or terminal_count >= 64:
+        raise TaskError("task output declarations exceed the context budget")
+    return [*outputs, locator]
+
+
+def verify_reconciled_terminal_output(ledger: dict[str, Any], details: dict[str, Any]) -> None:
+    locator = details.get("terminal_output")
+    if locator is not None:
+        target = find_task(ledger["tasks"], details["task_id"])
+        outputs = target.get("outputs") if target else None
+        if not isinstance(outputs, list) or locator not in outputs:
+            raise TaskError("task ledger does not prove the recorded terminal output attachment")
+
+
 def update_task(root: Path, args: argparse.Namespace) -> dict[str, Any]:
     handoff_state, ledger = load_pair(root)
     require_owner(handoff_state, args.provider, args.lease_id)
@@ -947,6 +995,8 @@ def update_task(root: Path, args: argparse.Namespace) -> dict[str, Any]:
         raise TaskError(f"task ID not found: {args.task_id}")
     if not task_in_subtree(ledger["tasks"], handoff_state["scope_task_id"], args.task_id):
         raise TaskError("task update is outside the current owner's authorized task subtree")
+    terminal_digest = getattr(args, "terminal_output", None)
+    terminal_locator = terminal_output_locator(root, terminal_digest) if terminal_digest is not None else None
     if args.state in {"tested", "verified", "accepted"} and not args.evidence:
         raise TaskError(f"state {args.state} requires at least one evidence reference")
     validate_evidence_refs(root, args.evidence)
@@ -977,6 +1027,8 @@ def update_task(root: Path, args: argparse.Namespace) -> dict[str, Any]:
     if prior:
         committed = next((event for event in prior if event["phase"] == "committed"), None)
         expected = {"task_id": args.task_id, "new_state": args.state, "evidence": args.evidence}
+        if terminal_locator is not None or (committed and "terminal_output" in committed["details"]):
+            expected["terminal_output"] = terminal_locator
         if committed and all(committed["details"].get(key) == value for key, value in expected.items()) and handoff_state.get("last_operation", {}).get("request_id") == request_id:
             return handoff_state
         raise TaskError("task update request ID is already prepared, failed, or has conflicting contents; reconcile it before retrying")
@@ -993,6 +1045,12 @@ def update_task(root: Path, args: argparse.Namespace) -> dict[str, Any]:
             if args.state in {"tested", "verified", "accepted"} else None
         )
         details = {"task_id": args.task_id, "new_state": args.state, "old_ledger_revision": old_ledger_revision, "target_ledger_revision": target_ledger_revision, "evidence": args.evidence}
+        if terminal_locator is not None:
+            # Validate again under the authoritative mutation lock before the
+            # prepare event. Context is an output, never verification evidence.
+            terminal_output_locator(root, terminal_digest)
+            updated_outputs = terminal_output_list(task_to_update, terminal_locator)
+            details["terminal_output"] = terminal_locator
         if provenance_ref:
             details["provenance_receipt"] = provenance_ref
         append_event_idempotent(root, make_event(request_id, "task.state_updated", "prepared", current_handoff["revision"] + 1, {"provider": args.provider, "model": args.model, **details}))
@@ -1003,6 +1061,8 @@ def update_task(root: Path, args: argparse.Namespace) -> dict[str, Any]:
         task_to_update["verification_evidence"] = list(dict.fromkeys(
             task_to_update["verification_evidence"] + args.evidence + ([provenance_ref] if provenance_ref else [])
         ))
+        if terminal_locator is not None:
+            task_to_update["outputs"] = updated_outputs
         task_to_update["last_updated_at"] = utc_now()
         if args.phase:
             task_to_update["phase"] = args.phase
@@ -1073,6 +1133,7 @@ def reconcile(root: Path, args: argparse.Namespace) -> dict[str, Any]:
         detail = prepared["details"]
         if ledger["revision"] != detail["target_ledger_revision"] or handoff_state["revision"] + 1 != prepared["revision"] or handoff_state["task_ledger_revision"] != detail["old_ledger_revision"]:
             raise TaskError("disk state does not prove a recoverable committed task update; manual repair is required")
+        verify_reconciled_terminal_output(ledger, detail)
         handoff_state["revision"] = prepared["revision"]
         handoff_state["state_revision"] = prepared["revision"]
         handoff_state["task_ledger_revision"] = ledger["revision"]
@@ -1093,6 +1154,8 @@ def reconcile(root: Path, args: argparse.Namespace) -> dict[str, Any]:
         expected = prepared["details"]["target_ledger_revision"] if args.outcome == "committed" else prepared["details"]["old_ledger_revision"]
         if ledger["revision"] != expected:
             raise TaskError(f"task ledger revision {ledger['revision']} does not prove {args.outcome}; manual repair is required")
+        if args.outcome == "committed":
+            verify_reconciled_terminal_output(ledger, prepared["details"])
         if args.outcome == "committed" and handoff_state["task_ledger_revision"] != ledger["revision"]:
             raise TaskError("handoff manifest and task ledger disagree; cannot mark this operation committed")
     event = make_event(args.operation_id, prepared["event_type"], "reconciled", prepared["revision"], {"provider": args.provider, "model": args.model, "task_id": prepared["task_id"], "outcome": args.outcome, "note": args.note})
@@ -1188,7 +1251,7 @@ def parser() -> argparse.ArgumentParser:
     checkpoint_parser = commands.add_parser("checkpoint"); checkpoint_parser.add_argument("--provider", required=True); checkpoint_parser.add_argument("--lease-id", required=True); checkpoint_parser.add_argument("--request-id"); checkpoint_parser.add_argument("--state", choices=STATES, default="in_progress"); checkpoint_parser.add_argument("--summary", required=True); checkpoint_parser.add_argument("--next-action", required=True); checkpoint_parser.add_argument("--command"); checkpoint_parser.add_argument("--test", action="append", default=[]); checkpoint_parser.add_argument("--test-result", default="recorded"); checkpoint_parser.add_argument("--evidence", action="append", default=[]); checkpoint_parser.add_argument("--failure", action="append", default=[]); checkpoint_parser.add_argument("--blocker", action="append", default=[]); checkpoint_parser.add_argument("--pending-approval", action="append", default=[]); checkpoint_parser.add_argument("--owned-path", action="append", default=[])
     process = commands.add_parser("process"); process_commands = process.add_subparsers(dest="process_command", required=True); process_record = process_commands.add_parser("record"); process_record.add_argument("--provider", required=True); process_record.add_argument("--model"); process_record.add_argument("--lease-id", required=True); process_record.add_argument("--request-id"); process_record.add_argument("--process-id", required=True); process_record.add_argument("--kind", required=True); process_record.add_argument("--state", choices=["running", "stopped", "unknown"], required=True); process_record.add_argument("--pid", type=int); process_record.add_argument("--note", required=True)
     operation = commands.add_parser("operation"); operation_commands = operation.add_subparsers(dest="operation_command", required=True); operation_record = operation_commands.add_parser("record"); operation_record.add_argument("--provider", required=True); operation_record.add_argument("--model"); operation_record.add_argument("--lease-id", required=True); operation_record.add_argument("--request-id"); operation_record.add_argument("--operation-id", required=True); operation_record.add_argument("--kind", required=True); operation_record.add_argument("--state", choices=["running", "succeeded", "failed", "unknown"], required=True); operation_record.add_argument("--note", required=True); operation_record.add_argument("--evidence", action="append", default=[])
-    task_parser = commands.add_parser("task"); task_commands = task_parser.add_subparsers(dest="task_command", required=True); task_update = task_commands.add_parser("update"); task_update.add_argument("--provider", required=True); task_update.add_argument("--model"); task_update.add_argument("--lease-id", required=True); task_update.add_argument("--request-id"); task_update.add_argument("--task-id", required=True); task_update.add_argument("--state", choices=STATES, required=True); task_update.add_argument("--evidence", action="append", default=[]); task_update.add_argument("--phase"); task_update.add_argument("--duration-minutes", type=float); task_update.add_argument("--size-units", type=float); task_update.add_argument("--started-at")
+    task_parser = commands.add_parser("task"); task_commands = task_parser.add_subparsers(dest="task_command", required=True); task_update = task_commands.add_parser("update"); task_update.add_argument("--provider", required=True); task_update.add_argument("--model"); task_update.add_argument("--lease-id", required=True); task_update.add_argument("--request-id"); task_update.add_argument("--task-id", required=True); task_update.add_argument("--state", choices=STATES, required=True); task_update.add_argument("--evidence", action="append", default=[]); task_update.add_argument("--phase"); task_update.add_argument("--duration-minutes", type=float); task_update.add_argument("--size-units", type=float); task_update.add_argument("--started-at"); task_update.add_argument("--terminal-output", help="SHA-256 of explicitly reviewed terminal output (not verification evidence)")
     task_select = task_commands.add_parser("select"); task_select.add_argument("--provider", required=True); task_select.add_argument("--model"); task_select.add_argument("--lease-id", required=True); task_select.add_argument("--request-id"); task_select.add_argument("--task-id", required=True); task_select.add_argument("--note", required=True); task_select.add_argument("--next-action")
     hand = commands.add_parser("handoff"); hand.add_argument("--provider", required=True); hand.add_argument("--lease-id", required=True); hand.add_argument("--to", required=True); hand.add_argument("--note", required=True); hand.add_argument("--request-id"); hand.add_argument("--scope-task-id"); hand.add_argument("--preview", action="store_true")
     resume_parser = commands.add_parser("resume"); resume_parser.add_argument("--as", dest="provider", required=True); resume_parser.add_argument("--model"); resume_parser.add_argument("--request-id"); resume_parser.add_argument("--reconcile", action="store_true"); resume_parser.add_argument("--reconcile-note"); resume_parser.add_argument("--takeover", action="store_true")

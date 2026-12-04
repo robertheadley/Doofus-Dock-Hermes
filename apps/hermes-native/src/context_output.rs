@@ -8,11 +8,11 @@ use std::collections::BTreeSet;
 use std::io::{Read, Write};
 use std::path::Path;
 
-const DIRECTORY: &str = ".doofus/context-artifacts";
+pub(crate) const DIRECTORY: &str = ".doofus/context-artifacts";
 const PREFIX: &str = ".doofus/context-artifacts/";
 const SUFFIX: &str = ".txt#terminal-redacted-v1";
 const MAX_REQUEST: usize = 4096;
-const MAX_CONTENT: usize = 512 * 1024;
+pub(crate) const MAX_CONTENT: usize = 512 * 1024;
 const MAX_ARTIFACTS: usize = 64;
 const MAX_LINES: usize = 16384;
 const MAX_LINE_BYTES: usize = 4096;
@@ -52,6 +52,10 @@ fn canonical_digest(value: &str) -> bool {
             .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
 }
 
+pub(crate) fn locator(digest: &str) -> String {
+    format!("{PREFIX}{digest}{SUFFIX}")
+}
+
 fn declared_artifacts(outputs: &[Value]) -> Result<BTreeSet<&str>, &'static str> {
     let mut references = BTreeSet::new();
     for output in outputs {
@@ -89,7 +93,7 @@ fn read_artifact(
     String::from_utf8(bytes).map_err(|_| "task terminal context is not UTF-8")
 }
 
-fn parse_lines(text: &str) -> Result<Vec<&str>, &'static str> {
+pub(crate) fn parse_lines(text: &str) -> Result<Vec<&str>, &'static str> {
     let mut lines = Vec::new();
     for line in text.lines() {
         if lines.len() == MAX_LINES || line.len() > MAX_LINE_BYTES {

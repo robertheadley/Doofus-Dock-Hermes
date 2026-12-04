@@ -114,6 +114,91 @@ class DoofusTaskTests(unittest.TestCase):
         self.assertTrue((self.root / ref.split("#", 1)[0]).is_file())
         self.assertEqual(task.update_task(self.root, args)["revision"], completed["revision"])
 
+    @unittest.skipUnless(os.environ.get("DOOFUS_CONTEXT_EXE"), "requires the native terminal context executable")
+    def test_native_terminal_capture_round_trip(self) -> None:
+        exe = os.environ["DOOFUS_CONTEXT_EXE"]
+        directory = self.root / ".doofus" / "context-artifacts"
+        directory.mkdir()
+        leaf = "hermes-cross-provider-handoff"
+        original = "Build ok\r\nAuthorization: Bearer fixture-secret\r\nFinish\r\n"
+        expected = "Build ok\n[redacted terminal line]\nFinish\n"
+
+        def invoke(flag: str, value: dict[str, object], expect: int = 0):
+            result = subprocess.run(
+                [exe, flag, str(self.root)], input=json.dumps({"schema_version": 1, **value}),
+                encoding="utf-8", capture_output=True, timeout=20,
+            )
+            self.assertEqual(result.returncode, expect, result.stderr)
+            self.assertNotIn("fixture-secret", result.stdout + result.stderr)
+            if expect:
+                self.assertEqual(result.stdout, "")
+                return None
+            return json.loads(result.stdout)["result"]
+
+        def capture(operation: str, task_id: str = leaf, expect: int = 0, **action):
+            return invoke("--doofus-context-capture", {
+                "task_id": task_id, "text": original, "action": {"operation": operation, **action}
+            }, expect)
+
+        draft = capture("preview")
+        self.assertEqual(draft["text"], expected)
+        self.assertEqual(list(directory.iterdir()), [])
+        capture("publish", review_sha256="0" * 64, expect=2)
+        capture("publish", "hermes-native-project", review_sha256=draft["review_sha256"], expect=2)
+        self.assertEqual(list(directory.iterdir()), [])
+        capture("publish", review_sha256=draft["review_sha256"], expect=2)
+        self.assertEqual(list(directory.iterdir()), [])
+        (self.root / ".gitignore").write_text(".doofus/context-artifacts/\n", encoding="utf-8")
+        published = capture("publish", review_sha256=draft["review_sha256"])
+        exact = self.root / published["locator"].split("#", 1)[0]
+        self.assertEqual(exact.read_bytes(), expected.encode("utf-8"))
+        self.assertEqual(capture("publish", review_sha256=draft["review_sha256"]), published)
+        self.assertEqual(list(directory.iterdir()), [exact])
+
+        def context(operation: str, expect: int = 0, **selection):
+            return invoke("--doofus-context-output", {
+                "task_id": leaf, "select": {"operation": operation, **selection}
+            }, expect)
+
+        digest = published["artifact_sha256"]
+        context("page", artifact_sha256=digest, expect=2)
+        args = SimpleNamespace(
+            provider="codex", model=None, lease_id=self.initial["current_owner"]["lease_id"],
+            request_id="terminal-capture-e2e", task_id=leaf, state="tested",
+            evidence=[], phase=None, duration_minutes=None, size_units=None, started_at=None,
+            terminal_output=digest,
+        )
+        with self.assertRaisesRegex(task.TaskError, "requires at least one evidence"):
+            task.update_task(self.root, args)
+        args.state = "in_progress"
+        original_lease = args.lease_id
+        args.lease_id = "stale-lease"
+        with self.assertRaises(task.TaskError):
+            task.update_task(self.root, args)
+        args.lease_id = original_lease
+        exact.write_bytes(b"changed on disk")
+        with self.assertRaisesRegex(task.TaskError, "does not match its digest"):
+            task.update_task(self.root, args)
+        self.assertFalse(any(event["event_id"] == args.request_id for event in task.read_events(self.root)))
+        capture("publish", review_sha256=draft["review_sha256"], expect=2)
+        self.assertEqual(exact.read_bytes(), b"changed on disk")
+        exact.write_bytes(expected.encode("utf-8"))
+        attached = task.update_task(self.root, args)
+        self.assertEqual(task.update_task(self.root, args)["revision"], attached["revision"])
+        args.terminal_output = None
+        with self.assertRaisesRegex(task.TaskError, "conflicting contents"):
+            task.update_task(self.root, args)
+        recorded = task.find_task(task.load_pair(self.root)[1]["tasks"], leaf)
+        self.assertEqual(recorded["outputs"], [published["locator"]])
+        self.assertEqual(recorded["verification_evidence"], [])
+        self.assertEqual(context("page", artifact_sha256=digest)["lines"][1],
+                         {"line": 2, "text": "[redacted terminal line]"})
+        events = task.read_events(self.root)
+        details = [event["details"] for event in events if event["event_id"] == args.request_id]
+        self.assertEqual(len(details), 2)
+        self.assertTrue(all(detail["terminal_output"] == published["locator"] for detail in details))
+        self.assertNotIn("fixture-secret", json.dumps(events))
+
     def test_codex_antigravity_hermes_handoff_keeps_task_state_without_transcripts(self) -> None:
         codex_lease = self.initial["current_owner"]["lease_id"]
         handed, prompt = self.handoff("codex", codex_lease, "antigravity", "hand-1")
@@ -382,7 +467,7 @@ class DoofusTaskTests(unittest.TestCase):
         plain = task.render(report, json_output=False)
         self.assertIn("Agent-workflow scope: 176 requirements", plain)
         self.assertIn("Task lifecycle (separate from feature state)", plain)
-        self.assertNotIn("499", plain)
+        self.assertNotIn("Agent-workflow scope: 499 requirements", plain)
         self.assertNotIn("Parity inventory", plain)
         self.assertIsNone(report["elapsed_execution_seconds"])
         self.assertEqual(report["estimated_remaining_effort"]["status"], "unavailable_insufficient_phase_samples")

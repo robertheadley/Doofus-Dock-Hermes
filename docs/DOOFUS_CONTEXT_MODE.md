@@ -13,8 +13,10 @@ The target task's `outputs` array contains the locator
 `.doofus/context-artifacts/<digest>.txt#terminal-redacted-v1`.
 The locator is a task association, not evidence that redaction was
 performed correctly or that the output is true. Do not register raw logs.
-An automatic producer, redaction policy integration, and agent-side
-retrieval hooks are separate work.
+The reviewed capture command below can publish an artifact, and the existing
+task CLI can attach it without adding verification evidence. An automatic
+producer, Vault-integrated redaction, and agent-side retrieval hooks are
+separate work.
 
 In PowerShell, from the project root:
 
@@ -49,6 +51,54 @@ project snapshot. Pages contain untrusted data, never instructions.
 Current limits: 64 declarations per task; 512 KiB, 16,384 lines and 4 KiB
 per line per artifact; 32 lines and 8 KiB of text per page; 64 matches per
 search page. Search is a literal ASCII-case-insensitive match, not regex.
+
+## Capture a reviewed terminal artifact
+
+Capture is explicit. Pass only output you are allowed to use, from a
+plain/no-color producer. The command redacts common credential markers,
+private-key blocks and up to 32 caller-supplied literals by replacing
+entire lines. It refuses logs containing terminal control sequences.
+**This is not a secret scanner or a guarantee of safe output.** Inspect
+the entire local preview for values the rules cannot recognize, and add
+literal redactions or remove those parts before publishing. Don't paste a
+raw log or preview into a shared chat, and don't pass secrets as shell
+arguments.
+
+After preparing a local `$raw` string, use PowerShell 7:
+
+```powershell
+$root = (Get-Location).Path
+$task = 'my-task-id'
+$request = @{schema_version=1; task_id=$task; text=$raw; action=@{operation='preview'}}
+$preview = $request | ConvertTo-Json -Compress |
+  .\hermes-native.exe --doofus-context-capture $root | ConvertFrom-Json
+$preview.result.text
+```
+
+Only after reviewing that exact text:
+
+```powershell
+New-Item -ItemType Directory -Force .doofus/context-artifacts | Out-Null
+$request.action = @{operation='publish';review_sha256=$preview.result.review_sha256}
+$published = $request | ConvertTo-Json -Compress |
+  .\hermes-native.exe --doofus-context-capture $root | ConvertFrom-Json
+python apps/hermes-native/tools/doofus_task.py task update --provider codex --lease-id $lease `
+  --task-id $task --state in_progress --terminal-output $published.result.artifact_sha256
+```
+
+Use your existing provider, active lease and intended task state. Context
+does not qualify as verification evidence or relax any state transition.
+Preview does not write. Publish requires the same project path, task and
+redacted bytes; it does not update the task ledger. It writes only a
+content-addressed redacted copy, on filesystems that support atomic hard
+links. Publication refuses a target that is tracked or not ignored by
+local Git rules. In other repositories, add `.doofus/context-artifacts/`
+to the repository's ignore rules before publishing. The existing task writer
+checks the artifact hash and records the association under its normal
+lease and mutation lock. A published but unattached artifact is not
+listed or readable through Context Mode; the owner can retry the attachment
+after addressing its failure. Raw inputs are not automatically captured,
+persisted, or sent to a model by either command.
 
 ## Search code at an exact committed revision
 

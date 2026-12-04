@@ -155,7 +155,7 @@ fn check_revision_syntax(revision: &str) -> Result<(), &'static str> {
     Ok(())
 }
 
-fn worktree(root: &Path) -> Result<(PathBuf, usize), &'static str> {
+pub(crate) fn worktree(root: &Path) -> Result<(PathBuf, usize), &'static str> {
     if !fs::symlink_metadata(root).is_ok_and(|metadata| metadata.is_dir()) {
         return Err("provenance scan requires a real worktree root");
     }
