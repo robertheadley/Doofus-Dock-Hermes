@@ -129,3 +129,25 @@ IDs and versions, does not populate recall or URNE from the journal, and
 does not apply edge events or restore from snapshots. A matching tip anchors
 the inspected journal to the caller's supplied checkpoint, not the truth or
 authority of any individual memory.
+
+
+## Scoped memory history
+
+Add `"history":{"record_id":"known-memory-id","limit":8}` to inspect a
+currently readable record. `memory_history` contains newest-first journal
+metadata: record version, write operation, stored status and update time,
+and whether its version and checksum match the current file. The optional
+limit defaults to 16 and accepts 1–32. `truncated` reflects only eligible
+versions that did not fit; exact duplicate writes are counted once.
+
+History verifies the full journal before returning any rows. Each displayed
+version must pass current scope and recall eligibility, match the disk
+record's class and exact stored scope, and not be newer than the disk file.
+If the latest journal write is no longer eligible for this view, the
+history is empty even if an older disk version is still readable. Missing
+and out-of-scope anchors fail with the same message.
+
+The history does not expose text, writer identities, raw scope data,
+checksums, or pending journal-only versions. For an anchored comparison
+with pending record writes use the recovery preview above. History never
+restores files or changes the URNE graph.

@@ -44,6 +44,7 @@ try {
     subject_terms: 0, content_terms: 2, recorded_authority_used_for_scoring: false,
   });
   assert.equal(out.declared_conflicts, undefined);
+  assert.equal(out.memory_history, undefined);
   const conflicts = invoke({ ...request, include_conflicts: true });
   assert.equal(conflicts.status, 0, conflicts.stderr);
   assert.deepEqual(JSON.parse(conflicts.stdout).declared_conflicts, {
@@ -159,6 +160,53 @@ try {
   writeFileSync(onePath, fixtures["visible.one.json"]);
   writeFileSync(join(records, "visible.two.json"), fixtures["visible.two.json"]);
 
+  const historyRequest = { ...request, history: { record_id: "visible.one" } };
+  writeFileSync(onePath, altered);
+  const history = invoke(historyRequest);
+  assert.equal(history.status, 0, history.stderr);
+  const historyOut = JSON.parse(history.stdout);
+  assert.deepEqual(historyOut.memory_history, {
+    record_id: "visible.one",
+    versions: [
+      { record_version: 2, operation: "update", status: "accepted", updated_at: "2020-01-01T00:00:00.000Z", matches_disk: true },
+      { record_version: 1, operation: "create", status: "accepted", updated_at: "2020-01-01T00:00:00.000Z", matches_disk: false },
+    ],
+    truncated: false,
+  });
+  assert.ok(!history.stdout.includes("private fixture"));
+  assert.ok(!history.stdout.includes("hidden.branch"));
+  assert.equal(historyOut.journal_audit, undefined);
+  const limited = invoke({ ...recoveryRequest, history: { ...historyRequest.history, limit: 1 } });
+  assert.equal(limited.status, 0, limited.stderr);
+  assert.deepEqual(JSON.parse(limited.stdout).memory_history, {
+    record_id: "visible.one", versions: historyOut.memory_history.versions.slice(0, 1), truncated: true,
+  });
+  const invalidLimit = invoke({ ...request, history: { ...historyRequest.history, limit: 33 } });
+  assert.equal(invalidLimit.status, 2, invalidLimit.stderr);
+  assert.equal(invalidLimit.stdout, "");
+
+  const privateLatest = invoke({ ...request, history: { record_id: "visible.two" } });
+  assert.equal(privateLatest.status, 0, privateLatest.stderr);
+  assert.deepEqual(JSON.parse(privateLatest.stdout).memory_history, {
+    record_id: "visible.two", versions: [], truncated: false,
+  });
+  const privateHistory = invoke({ ...request, history: { record_id: "hidden.branch" } });
+  const absentHistory = invoke({ ...request, history: { record_id: "missing.record" } });
+  assert.equal(privateHistory.status, 2);
+  assert.equal(absentHistory.status, 2);
+  assert.equal(privateHistory.stderr, absentHistory.stderr);
+  assert.equal(privateHistory.stdout, "");
+  assert.equal(absentHistory.stdout, "");
+  writeFileSync(onePath, fixtures["visible.one.json"]);
+  const olderDisk = JSON.parse(invoke(historyRequest).stdout).memory_history;
+  assert.deepEqual(olderDisk.versions.map(({ record_version }) => record_version), [1]);
+
+  writeFileSync(journalPath, recoveryJournal.replace('"branch":"restricted"', '"branch":"altered"'));
+  const brokenHistory = invoke(historyRequest);
+  assert.equal(brokenHistory.status, 2);
+  assert.equal(brokenHistory.stdout, "");
+  writeFileSync(journalPath, recoveryJournal);
+
   const invalidTip = invoke({ ...recoveryRequest, recovery_preview: { expected_tip: "invalid" } });
   assert.equal(invalidTip.status, 2);
   assert.equal(invalidTip.stdout, "");
@@ -236,7 +284,7 @@ try {
   assert.equal(tampered.status, 2, tampered.stderr);
   assert.equal(tampered.stdout, "");
   assert.ok(!tampered.stderr.includes("tampered fixture memory"));
-  console.log("Packaged project memory URNE passed legacy checksum, scoping, recall explanations, scoped declared conflicts, related memory, task receipts, journal auditing, anchored recovery preview, and tamper checks.");
+  console.log("Packaged project memory URNE passed legacy checksum, scoping, recall explanations, scoped declared conflicts, related memory, task receipts, journal auditing, anchored recovery preview, scoped memory history, and tamper checks.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

@@ -30,6 +30,14 @@ struct Request {
     #[serde(default)]
     audit_journal: bool,
     recovery_preview: Option<RecoveryRequest>,
+    history: Option<HistoryRequest>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct HistoryRequest {
+    record_id: String,
+    limit: Option<usize>,
 }
 
 #[derive(Deserialize)]
@@ -248,31 +256,53 @@ pub fn run(root: &Path, input: impl Read, mut output: impl Write) -> Result<(), 
     let now = OffsetDateTime::now_utc();
     let eligible =
         |record: &MemoryRecord| in_scope(&record.scope, &scope) && currently_readable(record, now);
-    let (recovery_preview, journal_audit) = if let Some(recovery) = request.recovery_preview {
+    let history_anchor = request
+        .history
+        .as_ref()
+        .map(|history| {
+            records
+                .iter()
+                .find(|record| record.id == history.record_id && eligible(record))
+                .ok_or("memory history record is unavailable")
+        })
+        .transpose()?;
+    let journal =
+        (request.audit_journal || request.recovery_preview.is_some() || request.history.is_some())
+            .then(|| memory_journal::read(root))
+            .transpose()?;
+    let mut recovery_preview = None;
+    let mut journal_audit = None;
+    let mut history = None;
+    if let Some(journal) = journal {
         let visible = records
             .iter()
             .filter(|record| eligible(record))
             .collect::<Vec<_>>();
-        let journal = memory_journal::read(root)?;
-        let (preview, audit) = memory_journal::recovery(
-            &journal,
-            &recovery.expected_tip,
-            &records,
-            &visible,
-            eligible,
-            request.audit_journal,
-        )?;
-        (Some(preview), audit)
-    } else if request.audit_journal {
-        let visible = records
-            .iter()
-            .filter(|record| eligible(record))
-            .collect::<Vec<_>>();
-        let journal = memory_journal::read(root)?;
-        (None, Some(memory_journal::audit(&journal, &visible)?))
-    } else {
-        (None, None)
-    };
+        if let Some(recovery) = request.recovery_preview {
+            let (preview, audit) = memory_journal::recovery(
+                &journal,
+                &recovery.expected_tip,
+                &records,
+                &visible,
+                eligible,
+                request.audit_journal,
+            )?;
+            recovery_preview = Some(preview);
+            journal_audit = audit;
+        } else if request.audit_journal {
+            journal_audit = Some(memory_journal::audit(&journal, &visible)?);
+        }
+        if let Some((query, anchor)) = request.history.zip(history_anchor) {
+            history = Some(memory_journal::history(
+                &journal,
+                anchor,
+                query
+                    .limit
+                    .unwrap_or(memory_journal::DEFAULT_HISTORY_VERSIONS),
+                eligible,
+            )?);
+        }
+    }
     let visible = records.into_iter().filter(eligible).collect::<Vec<_>>();
     let mut hits = if terms.is_empty() {
         Vec::new()
@@ -327,6 +357,9 @@ pub fn run(root: &Path, input: impl Read, mut output: impl Write) -> Result<(), 
     }
     if let Some(audit) = journal_audit {
         result["journal_audit"] = audit;
+    }
+    if let Some(history) = history {
+        result["memory_history"] = history;
     }
     serde_json::to_writer(&mut output, &result)
         .map_err(|_| "cannot write project memory preview")?;

@@ -1,16 +1,18 @@
-//! Read-only verification and record recovery preview of the original journal.
+//! Read-only audit, recovery preview, and scoped history of the original journal.
 
 use crate::memory_legacy::{CanonicalField, MemoryRecord, canonical_fields, parse_record};
 use crate::memory_store_read::{is_legacy_id, read_project_json};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::Path;
 
 const MAX_JOURNAL_BYTES: usize = 8 * 1024 * 1024;
 const MAX_LINE_BYTES: usize = 320 * 1024;
 const MAX_EVENTS: usize = 8192;
 const MAX_RECOVERY_CANDIDATES: usize = 128;
+const MAX_HISTORY_VERSIONS: usize = 32;
+pub(crate) const DEFAULT_HISTORY_VERSIONS: usize = 16;
 
 const EVENT_KEYS: &[&str] = &[
     "by",
@@ -62,15 +64,15 @@ fn canonical_object_value<'a>(
     }
 }
 
-fn verify(
+// Visit only verified record payloads; no caller may expose accumulated
+// output until this walk has verified every event, including the suffix.
+fn scan(
     bytes: &[u8],
-    retain: impl Fn(&str) -> bool,
-    require_monotonic: bool,
-) -> Result<VerifiedJournal, &'static str> {
+    mut visit: impl FnMut(MemoryRecord, &'static str) -> Result<(), &'static str>,
+) -> Result<Option<String>, &'static str> {
     if bytes.len() > MAX_JOURNAL_BYTES {
         return Err("legacy memory journal exceeds its byte limit");
     }
-    let mut records = BTreeMap::<String, MemoryRecord>::new();
     let mut previous: Option<String> = None;
     let mut sequence = 0_u64;
     for line in bytes.split_inclusive(|&byte| byte == b'\n') {
@@ -113,49 +115,119 @@ fn verify(
         {
             return Err("legacy memory journal event is missing writer metadata");
         }
-        match event["kind"].as_str() {
-            Some("record.create" | "record.update" | "record.status_change") => {
-                let record = parse_record(payload)
-                    .map_err(|_| "invalid authoritative record in legacy memory journal")?;
-                if event["record_id"].as_str() != Some(record.id.as_str())
-                    || event["record_version"].as_u64() != Some(record.record_version)
-                {
-                    return Err("legacy memory journal record identity or version does not match");
-                }
-                if retain(&record.id) {
-                    match records.get(&record.id) {
-                        Some(prior)
-                            if prior.record_version == record.record_version
-                                && prior.checksum != record.checksum =>
-                        {
-                            return Err(
-                                "legacy memory journal carries conflicting record versions",
-                            );
-                        }
-                        Some(prior)
-                            if require_monotonic
-                                && prior.record_version > record.record_version =>
-                        {
-                            return Err("legacy memory journal record version regressed");
-                        }
-                        Some(prior) if prior.record_version >= record.record_version => {}
-                        _ => {
-                            records.insert(record.id.clone(), record);
-                        }
-                    }
-                }
-            }
-            Some("edge.add" | "edge.remove") if event["edge"].is_object() => {}
-            Some("snapshot") => {}
+        let operation = match event["kind"].as_str() {
+            Some("record.create") => Some("create"),
+            Some("record.update") => Some("update"),
+            Some("record.status_change") => Some("status_change"),
+            Some("edge.add" | "edge.remove") if event["edge"].is_object() => None,
+            Some("snapshot") => None,
             _ => return Err("unsupported legacy memory journal event kind"),
+        };
+        if let Some(operation) = operation {
+            let record = parse_record(payload)
+                .map_err(|_| "invalid authoritative record in legacy memory journal")?;
+            if event["record_id"].as_str() != Some(record.id.as_str())
+                || event["record_version"].as_u64() != Some(record.record_version)
+            {
+                return Err("legacy memory journal record identity or version does not match");
+            }
+            visit(record, operation)?;
         }
         previous = Some(event_hash);
     }
+    Ok(previous)
+}
 
-    Ok(VerifiedJournal {
-        tip: previous,
-        records,
-    })
+// Classify repeated legacy record writes consistently across journal views.
+fn advances(
+    prior: &MemoryRecord,
+    next: &MemoryRecord,
+    require_monotonic: bool,
+) -> Result<bool, &'static str> {
+    match next.record_version.cmp(&prior.record_version) {
+        std::cmp::Ordering::Equal if next.checksum != prior.checksum => {
+            Err("legacy memory journal carries conflicting record versions")
+        }
+        std::cmp::Ordering::Less if require_monotonic => {
+            Err("legacy memory journal record version regressed")
+        }
+        order => Ok(order.is_gt()),
+    }
+}
+
+fn verify(
+    bytes: &[u8],
+    retain: impl Fn(&str) -> bool,
+    require_monotonic: bool,
+) -> Result<VerifiedJournal, &'static str> {
+    let mut records: BTreeMap<String, MemoryRecord> = BTreeMap::new();
+    let tip = scan(bytes, |record, _| {
+        if !retain(&record.id) {
+            return Ok(());
+        }
+        if let Some(prior) = records.get(&record.id)
+            && !advances(prior, &record, require_monotonic)?
+        {
+            return Ok(());
+        }
+        records.insert(record.id.clone(), record);
+        Ok(())
+    })?;
+    Ok(VerifiedJournal { tip, records })
+}
+
+/// Show eligible versions for one known, currently readable disk record.
+pub(crate) fn history(
+    bytes: &[u8],
+    disk: &MemoryRecord,
+    limit: usize,
+    eligible: impl Fn(&MemoryRecord) -> bool,
+) -> Result<Value, &'static str> {
+    if !(1..=MAX_HISTORY_VERSIONS).contains(&limit) {
+        return Err("invalid memory history limit");
+    }
+    let permitted = |record: &MemoryRecord| {
+        record.class == disk.class && record.scope == disk.scope && eligible(record)
+    };
+    let mut latest = None::<MemoryRecord>;
+    let mut versions = VecDeque::with_capacity(limit);
+    let mut truncated = false;
+    scan(bytes, |record, operation| {
+        if record.id != disk.id {
+            return Ok(());
+        }
+        if let Some(prior) = &latest
+            && !advances(prior, &record, true)?
+        {
+            return Ok(());
+        }
+        if record.record_version <= disk.record_version && permitted(&record) {
+            if versions.len() == limit {
+                versions.pop_front();
+                truncated = true;
+            }
+            versions.push_back(json!({
+                "record_version": record.record_version,
+                "operation": operation,
+                "status": record.status,
+                "updated_at": record.updated_at,
+                "matches_disk": record.record_version == disk.record_version && record.checksum == disk.checksum,
+            }));
+        }
+        latest = Some(record);
+        Ok(())
+    })?;
+    // A newer journal write can already restrict access even if the disk
+    // still has the previous version. Suppress history without a reason.
+    if latest.as_ref().is_some_and(|record| !permitted(record)) {
+        versions.clear();
+        truncated = false;
+    }
+    Ok(json!({
+        "record_id": disk.id,
+        "versions": versions.into_iter().rev().collect::<Vec<_>>(),
+        "truncated": truncated,
+    }))
 }
 
 pub(crate) fn audit(bytes: &[u8], visible: &[&MemoryRecord]) -> Result<Value, &'static str> {
