@@ -202,6 +202,35 @@ fn read_record(path: &Path, remaining: usize) -> Result<(MemoryRecord, usize), &
         return Err("legacy memory store exceeds its total byte budget");
     }
 
+    let bytes = read_file_contents(path, &pre, size)?;
+    Ok((parse_record(&bytes)?, size))
+}
+
+/// Read one explicitly selected canonical project file with the same
+/// bounded regular-file and reparse checks as the legacy record reader.
+pub(crate) fn read_project_json(path: &Path, max_bytes: usize) -> Result<Vec<u8>, &'static str> {
+    let parent = path
+        .parent()
+        .ok_or("project evidence parent is unavailable")?;
+    let name = path
+        .file_name()
+        .ok_or("project evidence filename is unavailable")?;
+    let parent = checked_root(parent)?;
+    let parent_metadata = directory(&parent)?;
+    let selected = parent.join(name);
+    let pre = regular_file(&selected)?;
+    let size =
+        usize::try_from(pre.len()).map_err(|_| "project evidence exceeds its byte budget")?;
+    if size > max_bytes {
+        return Err("project evidence exceeds its byte budget");
+    }
+    let bytes = read_file_contents(&selected, &pre, size)?;
+    checked_root(&parent)?;
+    unchanged_directory(&parent, &parent_metadata)?;
+    Ok(bytes)
+}
+
+fn read_file_contents(path: &Path, pre: &Metadata, size: usize) -> Result<Vec<u8>, &'static str> {
     let mut options = OpenOptions::new();
     options.read(true);
     #[cfg(windows)]
@@ -217,7 +246,7 @@ fn read_record(path: &Path, remaining: usize) -> Result<(MemoryRecord, usize), &
     let opened = file
         .metadata()
         .map_err(|_| "legacy memory record metadata is unavailable")?;
-    if is_link_or_reparse(&opened) || !opened.is_file() || !same_metadata(&pre, &opened) {
+    if is_link_or_reparse(&opened) || !opened.is_file() || !same_metadata(pre, &opened) {
         return Err("legacy memory record changed during read");
     }
 
@@ -235,7 +264,7 @@ fn read_record(path: &Path, remaining: usize) -> Result<(MemoryRecord, usize), &
     {
         return Err("legacy memory record changed during read");
     }
-    Ok((parse_record(&bytes)?, size))
+    Ok(bytes)
 }
 
 fn regular_file(path: &Path) -> Result<Metadata, &'static str> {

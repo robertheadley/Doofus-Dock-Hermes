@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -40,6 +40,15 @@ try {
   assert.deepEqual(out.recall_hits.map(({ record_id }) => record_id), ["visible.one"]);
   assert.ok(!result.stdout.includes("private fixture"));
   assert.ok(!result.stdout.includes("hidden."));
+  const traced = invoke({ ...request, neighbors: { record_id: "visible.one", max_hops: 2 } });
+  assert.equal(traced.status, 0, traced.stderr);
+  const related = JSON.parse(traced.stdout).related_memory;
+  assert.deepEqual(related.neighbors, [{ record_id: "visible.two", distance: 1 }]);
+  assert.ok(!traced.stdout.includes("hidden."));
+  const hiddenAnchor = invoke({ ...request, neighbors: { record_id: "hidden.branch" } });
+  assert.equal(hiddenAnchor.status, 2);
+  assert.equal(hiddenAnchor.stdout, "");
+  assert.ok(!hiddenAnchor.stderr.includes("hidden.branch"));
   const repeat = invoke(request);
   assert.equal(repeat.status, 0, repeat.stderr);
   assert.equal(repeat.stdout, result.stdout);
@@ -49,6 +58,56 @@ try {
   for (const [name, text] of Object.entries(fixtures)) {
     assert.equal(readFileSync(join(records, name), "utf8"), text);
   }
+  // Build a real provenance receipt for the disposable project, then
+  // reference it through the existing task ledger just as a real task does.
+  const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+  git("init", "-q");
+  git("config", "user.name", "Doofus Fixture");
+  git("config", "user.email", "fixture@example.invalid");
+  writeFileSync(join(root, "package.json"), '{"license":"MIT-0"}');
+  writeFileSync(join(root, "work.txt"), "before");
+  git("add", "package.json", "work.txt");
+  git("commit", "-qm", "fixture base");
+  const base = git("rev-parse", "HEAD");
+  writeFileSync(join(root, "work.txt"), "after");
+  git("add", "work.txt");
+  git("commit", "-qm", "fixture candidate");
+  const revision = git("rev-parse", "HEAD");
+  const receiptDirectory = join(root, ".doofus", "provenance-receipts");
+  mkdirSync(receiptDirectory);
+  const generated = spawnSync(exe, ["--doofus-provenance-repo", root, revision, base], {
+    input: JSON.stringify({ schema_version: 1, receipt_directory: receiptDirectory }),
+    encoding: "utf8", timeout: 15_000, windowsHide: true,
+  });
+  assert.equal(generated.status, 0, generated.stderr);
+  const digest = JSON.parse(generated.stdout).receipt_sha256;
+  const task = {
+    task_id: "fixture-task", title: "private fixture task title", state: "verified",
+    verification_evidence: [`.doofus/provenance-receipts/${digest}.json#completion_gate`],
+    children: [],
+  };
+  writeFileSync(join(root, ".doofus", "task-ledger.json"), JSON.stringify({
+    schema_version: 1, revision: 1, tasks: [task],
+  }));
+  const linkRequest = {
+    ...request, scope: { ...request.scope, task: "fixture-task" }, include_task_links: true,
+  };
+  const linked = invoke(linkRequest);
+  assert.equal(linked.status, 0, linked.stderr);
+  const projected = JSON.parse(linked.stdout).urne;
+  const memoryNode = projected.nodes.find(({ id }) => id === "memory:task.memory");
+  const taskNode = projected.nodes.find((node) => node.type === "task");
+  const receiptNode = projected.nodes.find((node) => node.type === "evidence" || node.type === "artifact");
+  assert.ok(memoryNode && taskNode && receiptNode);
+  assert.equal(taskNode.id, "task:fixture-task");
+  assert.equal(receiptNode.id, `evidence:sha256:${digest}`);
+  assert.ok(projected.edges.some((edge) => edge.source === memoryNode.id && edge.target === taskNode.id && edge.type === "applies_to"));
+  assert.ok(projected.edges.some((edge) => edge.source === taskNode.id && edge.target === receiptNode.id && edge.type === "supported_by"));
+  assert.ok(!linked.stdout.includes(task.title));
+  assert.ok(!linked.stdout.includes("fixture task memory"));
+  assert.equal(invoke({ ...request, include_task_links: true }).status, 2);
+  writeFileSync(join(receiptDirectory, digest + ".json"), "{}");
+  assert.equal(invoke(linkRequest).status, 2);
   writeFileSync(join(records, "visible.one.json"), fixtures["visible.one.json"].replace(
     "private fixture memory", "tampered fixture memory",
   ));
@@ -56,7 +115,7 @@ try {
   assert.equal(tampered.status, 2, tampered.stderr);
   assert.equal(tampered.stdout, "");
   assert.ok(!tampered.stderr.includes("tampered fixture memory"));
-  console.log("Packaged project memory URNE passed legacy checksum, scoping, lexical preview, and tamper checks.");
+  console.log("Packaged project memory URNE passed legacy checksum, scoping, related memory, task receipts, and tamper checks.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

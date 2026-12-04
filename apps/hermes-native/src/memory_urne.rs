@@ -22,7 +22,7 @@ fn valid_id(id: &str) -> bool {
 
 // Preserve the legacy canonical relation and direction or omit it. In
 // particular, memory-only names are not guessed into new URNE edge types.
-fn relation(raw: &str) -> Option<&'static str> {
+pub(crate) fn relation(raw: &str) -> Option<&'static str> {
     Some(match raw.trim().to_ascii_lowercase().as_str() {
         "" | "related_to" => "related_to",
         "validates" | "validate" | "validated_by" => "validated_by",

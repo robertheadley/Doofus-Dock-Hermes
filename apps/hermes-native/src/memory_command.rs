@@ -1,7 +1,7 @@
 //! Explicit operator-only read of a single project memory store.
 
 use crate::memory_legacy::MemoryRecord;
-use crate::{memory_store_read, memory_urne};
+use crate::{memory_neighbors, memory_store_read, memory_task_links, memory_urne};
 use serde::Deserialize;
 use serde_json::json;
 use std::collections::BTreeMap;
@@ -21,6 +21,16 @@ struct Request {
     schema_version: u8,
     scope: Scope,
     query: Option<String>,
+    neighbors: Option<NeighborRequest>,
+    #[serde(default)]
+    include_task_links: bool,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NeighborRequest {
+    record_id: String,
+    max_hops: Option<u8>,
 }
 
 #[derive(Deserialize)]
@@ -154,6 +164,16 @@ pub fn run(root: &Path, input: impl Read, mut output: impl Write) -> Result<(), 
         return Err("unsupported operator memory schema version");
     }
     let scope = request.scope.as_map()?;
+    let task_for_links = if request.include_task_links {
+        Some(
+            scope
+                .get("task")
+                .copied()
+                .ok_or("memory task links require an explicit task scope")?,
+        )
+    } else {
+        None
+    };
     let terms = query_words(request.query.as_deref())?;
     let records = memory_store_read::read_store(&root.join(".doofus").join("memory"))?;
     let now = OffsetDateTime::now_utc();
@@ -171,8 +191,18 @@ pub fn run(root: &Path, input: impl Read, mut output: impl Write) -> Result<(), 
     };
     hits.sort_unstable_by(|(a, score_a), (b, score_b)| score_b.cmp(score_a).then(a.id.cmp(&b.id)));
     hits.truncate(MAX_HITS);
-    let graph = memory_urne::project(&visible)?;
-    let result = json!({
+    let mut graph = memory_urne::project(&visible)?;
+    let neighbors = request
+        .neighbors
+        .as_ref()
+        .map(|query| {
+            memory_neighbors::neighbors(&graph, &query.record_id, query.max_hops.unwrap_or(1))
+        })
+        .transpose()?;
+    if let Some(task_id) = task_for_links {
+        memory_task_links::attach(root, task_id, &visible, &mut graph)?;
+    }
+    let mut result = json!({
         "schema_version": 1,
         "kind": "doofus_project_memory_preview",
         "recall_hits": hits.into_iter().map(|(record, score)| json!({
@@ -181,6 +211,9 @@ pub fn run(root: &Path, input: impl Read, mut output: impl Write) -> Result<(), 
         })).collect::<Vec<_>>(),
         "urne": graph,
     });
+    if let Some(neighbors) = neighbors {
+        result["related_memory"] = neighbors;
+    }
     serde_json::to_writer(&mut output, &result)
         .map_err(|_| "cannot write project memory preview")?;
     output

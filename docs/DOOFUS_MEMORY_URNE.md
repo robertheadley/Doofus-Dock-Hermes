@@ -42,6 +42,27 @@ The packaged fixture was generated using that Python record implementation
 from synthetic values, including its exponent-form confidence checksum.
 
 This does not yet port memory writes, the hash-chained journal/recovery,
-cross-source task/session/provenance edges, SQLite FTS, code indexing,
+automatic cross-source session links, SQLite FTS, code indexing,
 embeddings, or automatic recall inside chat. JSON remains authoritative;
 future indexes and URNE views derive from it.
+
+
+## Related memory and task evidence
+
+The same request can include a `neighbors` object, for example
+`{"record_id":"known-memory-id","max_hops":2}`. The result adds
+`related_memory` with shortest distances and the original directed edges
+among the returned memory records. The default is one hop, with a maximum
+of three hops and 64 neighbors. An unknown or out-of-scope anchor receives
+the same unavailable result. The traversal never widens the supplied scope.
+
+Set `include_task_links` to true and provide an exact `scope.task` to
+project connections from task-scoped visible memories to the corresponding
+task. The task comes from the selected project's existing
+`.doofus/task-ledger.json`, not from memory text. The reader only follows
+that task's canonical provenance receipt references. It checks the receipt
+hash before attaching the evidence node and does not open arbitrary
+evidence paths. The output exposes the identities and typed relationships,
+not the task title, raw memory, or receipt contents. Unavailable or
+corrupt referenced records fail closed. There is no new task or memory
+writer.
