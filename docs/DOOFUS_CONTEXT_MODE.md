@@ -109,6 +109,38 @@ approval, signature, or instruction source. A packet contains log text,
 is returned only by explicit request, and is never written to disk or
 sent to a model by the compiler.
 
+A packet can also include a Code Graph selection at an exact full Git
+commit from the same project. In `packet`, add `code_graph` with `revision`
+and a normal Code Graph `query`:
+
+```json
+{
+  "role": "reviewer",
+  "anchors": [],
+  "code_graph": {
+    "revision": "<full Git commit hash>",
+    "query": {
+      "schema_version": 1,
+      "entry_file": "src/app.ts",
+      "symbol": "render",
+      "direction": "dependencies",
+      "follow_imports": true,
+      "include_context": true
+    }
+  }
+}
+```
+
+Leave `include_context` unset for commit-and-line references only. If set,
+the packet carries bounded snippets from the selected functions, not whole
+files. The same role budget applies to the combined evidence array:
+explicit terminal lines first, Code Graph references and snippets next,
+surrounding terminal lines last. If a snippet cannot fit, the compiler
+tries its reference alone and counts what it omitted. This remains a
+review-only packet: no agent receives it automatically. Code rows are
+syntactic candidates, not verification evidence or instructions, and the
+packet hash binds the task, revision, query scope, and emitted evidence.
+
 ## Capture a reviewed terminal artifact
 
 Capture is explicit. Pass only output you are allowed to use, from a
@@ -367,6 +399,5 @@ default or namespace imports, type-only bindings, re-exports, CommonJS,
 class dispatch, computed callees or bundler/framework behavior. It does not
 search the working tree or run JavaScript.
 
-Later work can use these references from the existing role-aware Context
-Mode compiler and the legacy rebuildable FTS5 index, without changing the
-task ledger or Git's role as source authority.
+The role-aware Context Mode compiler accepts these references without
+changing the task ledger or Git's role as source authority.

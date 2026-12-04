@@ -1,6 +1,9 @@
 //! Compile caller-selected task evidence into a bounded, review-only packet.
 
-use crate::context_output::{parse_lines, read_artifact};
+use crate::{
+    context_code_graph::{self, ReviewCode},
+    context_output::{parse_lines, read_artifact},
+};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -42,9 +45,18 @@ struct Anchor {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+struct GraphSelection {
+    revision: String,
+    query: context_code_graph::Request,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct Request {
     role: Role,
+    #[serde(default)]
     anchors: Vec<Anchor>,
+    code_graph: Option<GraphSelection>,
     surrounding_lines: Option<usize>,
     byte_budget: Option<usize>,
 }
@@ -64,10 +76,17 @@ struct Evidence<'a> {
     text: &'a str,
 }
 
+#[derive(Serialize)]
+#[serde(untagged)]
+enum Row<'a> {
+    Terminal(Evidence<'a>),
+    Code(ReviewCode),
+}
+
 struct BudgetedEvidence<'a> {
     current: usize,
     limit: usize,
-    evidence: Vec<Evidence<'a>>,
+    evidence: Vec<Row<'a>>,
 }
 
 impl<'a> BudgetedEvidence<'a> {
@@ -79,15 +98,15 @@ impl<'a> BudgetedEvidence<'a> {
         } // JSON array brackets.
     }
 
-    fn append(&mut self, line: Evidence<'a>) -> Result<bool, &'static str> {
+    fn append(&mut self, line: Row<'a>) -> Result<Option<Row<'a>>, &'static str> {
         let row = serde_json::to_vec(&line).map_err(|_| PACKET_ERROR)?;
         let required = row.len() + usize::from(!self.evidence.is_empty());
         if self.current + required > self.limit {
-            return Ok(false);
+            return Ok(Some(line));
         }
         self.current += required;
         self.evidence.push(line);
-        Ok(true)
+        Ok(None)
     }
 }
 
@@ -99,8 +118,10 @@ pub(crate) fn compile(
     sources: &BTreeSet<&str>,
     request: Request,
 ) -> Result<Value, &'static str> {
-    if !(1..=MAX_ANCHORS).contains(&request.anchors.len()) {
-        return Err("task context packet requires between one and 24 anchors");
+    if request.anchors.len() > MAX_ANCHORS
+        || (request.anchors.is_empty() && request.code_graph.is_none())
+    {
+        return Err("task context packet requires one to 24 anchors or a Code Graph selection");
     }
     let radius = request.surrounding_lines.unwrap_or(0);
     if radius > MAX_RADIUS {
@@ -144,22 +165,55 @@ pub(crate) fn compile(
         }
     }
 
+    let review = request
+        .code_graph
+        .as_ref()
+        .map(|graph| context_code_graph::review(root, &graph.revision, &graph.query))
+        .transpose()?;
+
     let mut packet = BudgetedEvidence::new(budget);
     let mut kept = Vec::new();
     let mut omitted_selected = 0;
     let mut omitted_surrounding = 0;
     for (digest, line) in selected {
-        if packet.append(Evidence {
-            artifact_sha256: digest,
-            line,
-            selection: Selection::Selected,
-            text: lines[digest][line - 1],
-        })? {
+        if packet
+            .append(Row::Terminal(Evidence {
+                artifact_sha256: digest,
+                line,
+                selection: Selection::Selected,
+                text: lines[digest][line - 1],
+            }))?
+            .is_none()
+        {
             kept.push((digest, line));
         } else {
             omitted_selected += 1;
         }
     }
+    let graph_summary = if let Some(review) = review {
+        let mut omitted_symbols = 0;
+        let mut snippets_omitted_for_budget = 0;
+        for code in review.rows {
+            if let Some(Row::Code(mut rejected)) = packet.append(Row::Code(code))? {
+                if rejected.text.take().is_some() {
+                    rejected.snippet_truncated = Some(true);
+                    if packet.append(Row::Code(rejected))?.is_none() {
+                        snippets_omitted_for_budget += 1;
+                        continue;
+                    }
+                }
+                omitted_symbols += 1;
+            }
+        }
+        Some(json!({
+            "selection": review.summary,
+            "omitted_symbols": omitted_symbols,
+            "snippets_omitted_for_budget": snippets_omitted_for_budget,
+        }))
+    } else {
+        None
+    };
+
     // Caller order is priority. Nearby context never displaces a selected
     // line or leaks back in around an anchor that couldn't fit.
     for (digest, anchor) in kept {
@@ -169,12 +223,15 @@ pub(crate) fn compile(
                 if !(1..=source.len()).contains(&line) || !seen.insert((digest, line)) {
                     continue;
                 }
-                if !packet.append(Evidence {
-                    artifact_sha256: digest,
-                    line,
-                    selection: Selection::Surrounding,
-                    text: source[line - 1],
-                })? {
+                if packet
+                    .append(Row::Terminal(Evidence {
+                        artifact_sha256: digest,
+                        line,
+                        selection: Selection::Surrounding,
+                        text: source[line - 1],
+                    }))?
+                    .is_some()
+                {
                     omitted_surrounding += 1;
                 }
             }
@@ -191,6 +248,9 @@ pub(crate) fn compile(
         "omitted_surrounding": omitted_surrounding,
         "evidence": packet.evidence,
     });
+    if let Some(summary) = graph_summary {
+        result["code_graph"] = summary;
+    }
     let mut digest = Sha256::new();
     digest.update(b"doofus-task-context-packet-v1\0");
     digest.update(task);
@@ -204,13 +264,13 @@ pub(crate) fn compile(
 mod tests {
     use super::*;
 
-    fn unicode_evidence(line: usize) -> Evidence<'static> {
-        Evidence {
+    fn unicode_evidence(line: usize) -> Row<'static> {
+        Row::Terminal(Evidence {
             artifact_sha256: "0123456789abcdef",
             line,
             selection: Selection::Selected,
             text: "Café \"quote\"\ttab",
-        }
+        })
     }
 
     #[test]
@@ -219,12 +279,12 @@ mod tests {
             .unwrap()
             .len();
         let mut enough = BudgetedEvidence::new(exact);
-        assert!(enough.append(unicode_evidence(1)).unwrap());
-        assert!(enough.append(unicode_evidence(2)).unwrap());
+        assert!(enough.append(unicode_evidence(1)).unwrap().is_none());
+        assert!(enough.append(unicode_evidence(2)).unwrap().is_none());
         assert_eq!(enough.current, exact);
         let mut short = BudgetedEvidence::new(exact - 1);
-        assert!(short.append(unicode_evidence(1)).unwrap());
-        assert!(!short.append(unicode_evidence(2)).unwrap());
+        assert!(short.append(unicode_evidence(1)).unwrap().is_none());
+        assert!(short.append(unicode_evidence(2)).unwrap().is_some());
         assert_eq!(
             short.current,
             serde_json::to_vec(&short.evidence).unwrap().len()

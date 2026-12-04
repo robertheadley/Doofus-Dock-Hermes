@@ -25,10 +25,11 @@ const MAX_VISIBLE_SITES: usize = 96;
 const MAX_PREVIEW_BYTES: usize = 4096;
 const MAX_FUNCTION_PREVIEW: usize = 768;
 const CANDIDATE: &str = "same_file_syntax_candidate";
+const AUTHORITY: &str = "syntactic_candidates_not_program_slicing";
 
 #[derive(Clone, Copy, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
-enum Direction {
+pub(crate) enum Direction {
     Dependencies,
     Dependents,
     Both,
@@ -36,7 +37,7 @@ enum Direction {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Request {
+pub(crate) struct Request {
     schema_version: u8,
     #[serde(alias = "entry_file")]
     crate_root: String,
@@ -50,6 +51,42 @@ struct Request {
     follow_modules: bool,
     #[serde(default)]
     follow_imports: bool,
+}
+
+#[derive(Serialize)]
+pub(crate) struct ReviewCode {
+    kind: &'static str,
+    symbol: String,
+    distance: usize,
+    provenance: Map<String, Value>,
+    region_start_line: usize,
+    region_end_line: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub snippet_truncated: Option<bool>,
+}
+
+#[derive(Serialize)]
+pub(crate) struct ReviewSummary {
+    revision: String,
+    entry_file: String,
+    anchor: String,
+    direction: Direction,
+    max_hops: usize,
+    authority: &'static str,
+    language: &'static str,
+    symbol_limit_reached: bool,
+    source_scan_incomplete: bool,
+    max_symbols: usize,
+    follow_modules: bool,
+    follow_imports: bool,
+    include_context: bool,
+}
+
+pub(crate) struct Review {
+    pub summary: ReviewSummary,
+    pub rows: Vec<ReviewCode>,
 }
 
 struct Source<'a> {
@@ -225,7 +262,11 @@ fn utf8_prefix(value: &str, budget: usize) -> &str {
     &value[..end]
 }
 
-fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
+fn compile(
+    corpus: &Corpus,
+    request: &Request,
+    mut review: Option<&mut Vec<ReviewCode>>,
+) -> Result<(Value, bool), &'static str> {
     let hops = request.max_hops.unwrap_or(2);
     let limit = request.max_symbols.unwrap_or(24);
     if !(1..=4).contains(&hops) || !(1..=MAX_VISIBLE_SYMBOLS).contains(&limit) {
@@ -480,14 +521,26 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
             ("region_start_line".into(), json!(start.line)),
             ("region_end_line".into(), json!(end.line)),
         ]);
-        if request.include_context {
-            let preview = utf8_prefix(region, preview_budget.min(MAX_FUNCTION_PREVIEW));
-            preview_budget -= preview.len();
-            metadata.insert("context_text".into(), json!(preview));
-            metadata.insert(
-                "context_truncated".into(),
-                json!(preview.len() < region.len()),
-            );
+        let preview = request.include_context.then(|| {
+            let text = utf8_prefix(region, preview_budget.min(MAX_FUNCTION_PREVIEW));
+            preview_budget -= text.len();
+            (text, text.len() < region.len())
+        });
+        if let Some((text, truncated)) = preview {
+            metadata.insert("context_text".into(), json!(text));
+            metadata.insert("context_truncated".into(), json!(truncated));
+        }
+        if let Some(rows) = review.as_deref_mut() {
+            rows.push(ReviewCode {
+                kind: "committed_code",
+                symbol: item.name.clone(),
+                distance,
+                provenance: source.origin(line, column),
+                region_start_line: start.line,
+                region_end_line: end.line,
+                text: preview.and_then(|(text, _)| (!text.is_empty()).then(|| text.to_owned())),
+                snippet_truncated: preview.map(|(_, truncated)| truncated),
+            });
         }
         let node = source.node("code_symbol", item.name.clone(), line, column, metadata);
         projection
@@ -595,7 +648,7 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
     finish_links(&mut projection)?;
     let mut result = json!({
         "schema_version": 1, "kind": "doofus_code_call_neighborhood",
-        "authority": "syntactic_candidates_not_program_slicing",
+        "authority": AUTHORITY,
         "anchor_id": selected[&anchor], "direction": request.direction,
         "max_hops": hops, "symbol_limit_reached": symbol_limit_reached,
         "site_limit_reached": site_limit_reached, "candidate_sites_outside_slice": outside_slice,
@@ -611,7 +664,7 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
     if request.follow_imports {
         result["follow_imports"] = json!(true);
     }
-    Ok(result)
+    Ok((result, symbol_limit_reached))
 }
 
 fn finish_links(projection: &mut UrneProjection) -> Result<(), &'static str> {
@@ -656,6 +709,15 @@ pub fn run(
     }
     let request: Request =
         serde_json::from_slice(&bytes).map_err(|_| "invalid code graph request")?;
+    let corpus = load(root, revision, &request)?;
+    let (result, _) = compile(&corpus, &request, None)?;
+    serde_json::to_writer(&mut output, &result).map_err(|_| "could not write code graph result")?;
+    output
+        .write_all(b"\n")
+        .map_err(|_| "could not finish code graph result")
+}
+
+fn load(root: &Path, revision: &str, request: &Request) -> Result<Corpus, &'static str> {
     if request.schema_version != 1
         || !root.is_absolute()
         || request.symbol.is_empty()
@@ -664,18 +726,43 @@ pub fn run(
     {
         return Err("invalid code graph schema, project root, or anchor");
     }
-    let corpus = context_rust_modules::load(
+    context_rust_modules::load(
         root,
         revision,
         &request.crate_root,
         request.follow_modules,
         request.follow_imports,
-    )?;
-    let result = compile(&corpus, &request)?;
-    serde_json::to_writer(&mut output, &result).map_err(|_| "could not write code graph result")?;
-    output
-        .write_all(b"\n")
-        .map_err(|_| "could not finish code graph result")
+    )
+}
+
+pub(crate) fn review(
+    root: &Path,
+    revision: &str,
+    request: &Request,
+) -> Result<Review, &'static str> {
+    let corpus = load(root, revision, request)?;
+    let mut rows = Vec::new();
+    let (_, symbol_limit_reached) = compile(&corpus, request, Some(&mut rows))?;
+    let summary = ReviewSummary {
+        revision: corpus.revision.clone(),
+        entry_file: request.crate_root.clone(),
+        anchor: request.symbol.clone(),
+        direction: request.direction,
+        max_hops: request.max_hops.unwrap_or(2),
+        max_symbols: request.max_symbols.unwrap_or(24),
+        follow_modules: request.follow_modules,
+        follow_imports: request.follow_imports,
+        authority: AUTHORITY,
+        language: corpus.language.label(),
+        symbol_limit_reached,
+        source_scan_incomplete: corpus.scan.as_ref().is_some_and(|scan| scan.incomplete)
+            || corpus
+                .import_scan
+                .as_ref()
+                .is_some_and(|scan| scan.incomplete),
+        include_context: request.include_context,
+    };
+    Ok(Review { summary, rows })
 }
 
 #[cfg(test)]

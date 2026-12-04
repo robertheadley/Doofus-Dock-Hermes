@@ -686,7 +686,69 @@ try {
   assert.deepEqual(symbolNames(succeeded(scriptImports("src-old/script_leaf.tsx::leaf", { direction: "dependents" }))),
     ["entry", "src-old/script_leaf.tsx::leaf", "src/script_helpers.mjs::café"]);
 
-  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed. Cross-file Rust module slice passed. Rust import alias slice passed. Python Code Graph slice passed. JavaScript, JSX, TypeScript and TSX Code Graph slices passed. Cross-file JavaScript and TypeScript import slices passed. Cross-file Python relative import slice passed.");
+  const graphSelection = {
+    revision, query: {
+      schema_version: 1, entry_file: "src/script_entry.ts", symbol: "entry",
+      direction: "dependencies", max_hops: 2, follow_imports: true, include_context: true,
+    },
+  };
+  const mixedRequest = {
+    anchors: [{ artifact_sha256: digest, line: 4 }],
+    surrounding_lines: 1, code_graph: graphSelection,
+  };
+  const reviewedRaw = packet(mixedRequest);
+  const reviewed = succeeded(reviewedRaw).result;
+  assert.equal(packet(mixedRequest).stdout, reviewedRaw.stdout);
+  assert.equal(reviewed.evidence[0].selection, "selected");
+  assert.equal(reviewed.evidence.at(-1).selection, "surrounding");
+  const codeRows = reviewed.evidence.filter(({ kind }) => kind === "committed_code");
+  assert.deepEqual(codeRows.map(({ symbol }) => symbol),
+    ["entry", "src/script_helpers.mjs::café", "src-old/script_leaf.tsx::leaf"]);
+  assert.deepEqual(codeRows.map(({ distance }) => distance), [0, 1, 2]);
+  assert.equal(codeRows[1].provenance.blob_oid, helperBlob);
+  assert.equal(codeRows[1].provenance.revision, revision);
+  assert.equal(codeRows[1].text, "const café = () => inner() + back();");
+  assert.equal(reviewed.code_graph.selection.authority, "syntactic_candidates_not_program_slicing");
+  assert.equal(reviewed.code_graph.selection.source_scan_incomplete, true);
+  assert.equal(reviewed.code_graph.omitted_symbols, 0);
+  assert.ok(!reviewedRaw.stdout.includes("dirty_only"));
+  assert.ok(!reviewedRaw.stdout.includes("must not execute"));
+  assert.ok(!reviewedRaw.stdout.includes("function privateOnly"));
+  assert.equal(reviewed.evidence_bytes, Buffer.byteLength(JSON.stringify(reviewed.evidence)));
+  const { packet_sha256: graphDigest, ...mixedUnsigned } = reviewed;
+  assert.equal(graphDigest, createHash("sha256").update(
+    "doofus-task-context-packet-v1\0fixture-task\0" + JSON.stringify(mixedUnsigned),
+  ).digest("hex"));
+  assert.notEqual(succeeded(packet(mixedRequest, "fixture-task")).result.packet_sha256,
+    succeeded(packet({ ...mixedRequest, anchors: [] }, "other-task")).result.packet_sha256);
+
+  const sameRowsNewQuery = succeeded(packet({
+    ...mixedRequest,
+    code_graph: { ...graphSelection, query: { ...graphSelection.query, max_symbols: 25 } },
+  })).result;
+  assert.deepEqual(sameRowsNewQuery.evidence, reviewed.evidence);
+  assert.notEqual(sameRowsNewQuery.packet_sha256, graphDigest);
+
+  const refsOnly = { ...graphSelection, query: { ...graphSelection.query, include_context: false } };
+  const only = succeeded(packet({ anchors: [], code_graph: refsOnly })).result;
+  assert.equal(only.evidence.length, 3);
+  assert.ok(only.evidence.every(({ text, snippet_truncated }) => text === undefined && snippet_truncated === undefined));
+  const ref = { ...only.evidence[0], snippet_truncated: true };
+  const refBudget = Buffer.byteLength(JSON.stringify([ref]));
+  const refFallback = succeeded(packet({ anchors: [], code_graph: graphSelection, byte_budget: refBudget })).result;
+  assert.deepEqual(refFallback.evidence, [ref]);
+  assert.equal(refFallback.evidence_bytes, refBudget);
+  assert.equal(refFallback.code_graph.omitted_symbols, 2);
+  assert.equal(refFallback.code_graph.snippets_omitted_for_budget, 1);
+  const zeroCode = succeeded(packet({ ...mixedRequest, byte_budget: oneRowBudget })).result;
+  assert.equal(zeroCode.evidence[0].selection, "selected");
+  assert.equal(zeroCode.code_graph.omitted_symbols, 3);
+  refused(packet({ anchors: [], code_graph: { ...graphSelection, revision: "HEAD" } }));
+  refused(packet({ anchors: [], code_graph: { ...graphSelection, query: { ...graphSelection.query, symbol: "missing" } } }));
+  refused(packet({ anchors: [], code_graph: graphSelection }, "unknown-task"));
+  refused(packet({ anchors: [{ artifact_sha256: foreign.sha, line: 1 }], code_graph: graphSelection }));
+
+  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed. Cross-file Rust module slice passed. Rust import alias slice passed. Python Code Graph slice passed. JavaScript, JSX, TypeScript and TSX Code Graph slices passed. Cross-file JavaScript and TypeScript import slices passed. Cross-file Python relative import slice passed. Code Graph task context packet passed.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

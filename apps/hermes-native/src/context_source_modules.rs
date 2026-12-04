@@ -21,7 +21,7 @@ const MAX_IMPORTS: usize = 512;
 #[derive(Default, Serialize)]
 pub(crate) struct ImportScan {
     indexed_files: usize,
-    incomplete: bool,
+    pub incomplete: bool,
     skipped: usize,
 }
 
