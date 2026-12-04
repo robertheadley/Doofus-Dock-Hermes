@@ -40,6 +40,11 @@ cargo check --all-targets
 
 See [the implementation backlog](docs/BACKLOG.md) for the remaining bridge, application widgets, support functions, and source-paired parity work.
 
+The chat composer's **Model** button opens one picker in both new and
+existing chats. Choose a configured model, or expand **Add custom model** or
+**Reasoning** there. Catalog retries and guarded model-switch confirmations
+also stay in the picker. These actions do not submit or erase the draft.
+
 Artifacts parity status: `/artifacts` now indexes up to 30 recent sessions on a background gateway worker, extracts transcript artifacts, and provides type filters, search, image previews, file/link tables, pagination, open actions and source-chat navigation. Remote file downloads use authenticated `/api/fs/download` with path, session and profile scope; gateway-local image paths use authenticated `/api/fs/read-data-url` and render as bounded thumbnails. Exact route/query-state parity, live-gateway checks and source-paired acceptance remain open.
 
 Telegram QR onboarding includes per-user allowlist editing with validated Add/Enter input, removable ID chips, detected-owner status, empty-list apply rejection and a configured-bot replacement warning. Credential lifecycle management and source-paired visual acceptance remain open.

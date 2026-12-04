@@ -3593,35 +3593,6 @@ fn reasoning_effort_label_native(effort: &str, wire: Option<&str>) -> String {
     label.into()
 }
 
-fn custom_model_slug_native(value: &str) -> Option<String> {
-    let slug = value.trim();
-    if slug.is_empty()
-        || slug.len() > 1024
-        || slug.chars().any(char::is_whitespace)
-        || slug.chars().any(char::is_control)
-    {
-        return None;
-    }
-    Some(slug.to_owned())
-}
-
-fn custom_model_candidate_native(
-    value: &str,
-    providers: &[crate::gateway::ModelOptionProvider],
-) -> Option<String> {
-    let slug = custom_model_slug_native(value)?;
-    if providers.iter().any(|provider| {
-        provider
-            .models
-            .iter()
-            .any(|model| model.eq_ignore_ascii_case(&slug))
-    }) {
-        None
-    } else {
-        Some(slug)
-    }
-}
-
 fn cron_time_parts(value: &str) -> Option<(u32, u32)> {
     let (hour, minute) = value.split_once(':')?;
     if hour.len() != 2 || minute.len() != 2 {
@@ -19555,133 +19526,34 @@ fn render_message() -> &'static str {
         let can_disable_reasoning = current_capabilities
             .and_then(|capabilities| capabilities.can_disable_reasoning)
             .unwrap_or(true);
-        let mut picked_model: Option<(String, String)> = None;
-        let mut picked_effort: Option<String> = None;
-        let mut retry = false;
-        let mut use_profile_default = false;
-
-        ui.horizontal_wrapped(|ui| {
-            let model_label = if current_provider.is_empty() {
-                current_model.clone()
-            } else {
-                format!("{current_model} · {current_provider}")
-            };
-            ui.menu_button(format!("Model · {model_label}"), |ui| {
-                if self.new_chat_model_options_pending.is_some() {
-                    ui.label("Loading configured models…");
-                }
-                if ui
-                    .selectable_label(!has_manual_selection, "Use Hermes default")
-                    .clicked()
-                {
-                    use_profile_default = true;
-                    ui.close();
-                }
-                if let Some(options) = &options {
-                    egui::ScrollArea::vertical()
-                        .max_height(320.0)
-                        .show(ui, |ui| {
-                            for provider in &options.providers {
-                                ui.label(RichText::new(&provider.name).strong());
-                                for model in &provider.models {
-                                    let active = model == &current_model
-                                        && (provider.slug == current_provider
-                                            || provider.name == current_provider);
-                                    if ui
-                                        .selectable_label(active, model)
-                                        .accessible_name(format!(
-                                            "Select model {model} from provider {}",
-                                            provider.slug
-                                        ))
-                                        .on_hover_text(format!(
-                                            "Use {model} from {}",
-                                            provider.name
-                                        ))
-                                        .clicked()
-                                    {
-                                        picked_model = Some((model.clone(), provider.slug.clone()));
-                                        ui.close();
-                                    }
-                                }
-                            }
-                        });
-                }
-                if let Some(error) = &self.new_chat_model_options_error {
-                    ui.colored_label(Color32::LIGHT_RED, error);
-                }
-            })
-            .response
-            .accessible_name("Choose model for the new Hermes chat");
-
-            ui.menu_button("Add custom model…", |ui| {
-                ui.label("Enter a model ID supported by a configured provider");
-                ui.text_edit_singleline(&mut self.chat_custom_model_input)
-                    .accessible_name("Custom model ID");
-                let candidate = options.as_ref().and_then(|options| {
-                    custom_model_candidate_native(&self.chat_custom_model_input, &options.providers)
-                });
-                if let (Some(candidate), Some(options)) = (candidate, options.as_ref()) {
-                    let mut providers: Vec<_> = options
-                        .providers
-                        .iter()
-                        .filter(|provider| !provider.models.is_empty())
-                        .collect();
-                    providers.sort_by_key(|provider| {
-                        provider.slug != current_provider && provider.name != current_provider
-                    });
-                    for provider in providers {
-                        if ui
-                            .button(format!("Use {candidate} · {}", provider.name))
-                            .clicked()
-                        {
-                            picked_model = Some((candidate.clone(), provider.slug.clone()));
-                            ui.close();
-                        }
-                    }
-                }
-            });
-
-            if self.new_chat_model_options_error.is_some()
-                && ui.button("Retry model list").clicked()
-            {
-                retry = true;
-            }
-            if supports_reasoning {
-                ui.menu_button(
-                    format!(
-                        "Reasoning · {}",
-                        reasoning_effort_label_native(selected_effort, None)
-                    ),
-                    |ui| {
-                        for (effort, label) in [
-                            ("default", "Hermes default"),
-                            ("none", "Off"),
-                            ("minimal", "Minimal"),
-                            ("low", "Low"),
-                            ("medium", "Medium"),
-                            ("high", "High"),
-                            ("xhigh", "Extra high"),
-                            ("max", "Max"),
-                            ("ultra", "Ultra"),
-                        ] {
-                            if effort == "none" && !can_disable_reasoning {
-                                continue;
-                            }
-                            if ui
-                                .selectable_label(selected_effort == effort, label)
-                                .accessible_name(format!("Set new chat reasoning to {label}"))
-                                .clicked()
-                            {
-                                picked_effort = Some(effort.to_owned());
-                                ui.close();
-                            }
-                        }
-                    },
-                )
-                .response
-                .on_hover_text("Choose reasoning for the first turn in this chat");
-            }
-        });
+        let reasoning_label = reasoning_effort_label_native(selected_effort, None);
+        let picker = crate::model_picker::Picker {
+            model: &current_model,
+            provider: &current_provider,
+            providers: options
+                .as_ref()
+                .map_or(&[], |options| options.providers.as_slice()),
+            loading: self.new_chat_model_options_pending.is_some(),
+            error: self.new_chat_model_options_error.as_deref(),
+            profile_default_selected: Some(!has_manual_selection),
+            reasoning: supports_reasoning.then_some(crate::model_picker::Reasoning {
+                effort: selected_effort,
+                label: &reasoning_label,
+                can_disable: can_disable_reasoning,
+            }),
+            confirmation: None,
+        };
+        let (_, selection) = picker.show(ui, &mut self.chat_custom_model_input);
+        use crate::model_picker::Choice;
+        let (picked_model, picked_effort, retry, use_profile_default) = match selection {
+            Some(Choice::Model {
+                model, provider, ..
+            }) => (Some((model, provider)), None, false, false),
+            Some(Choice::Reasoning(effort)) => (None, Some(effort), false, false),
+            Some(Choice::Retry) => (None, None, true, false),
+            Some(Choice::UseDefault) => (None, None, false, true),
+            _ => (None, None, false, false),
+        };
 
         if retry {
             self.new_chat_model_options_owner = None;
@@ -20190,163 +20062,61 @@ fn render_message() -> &'static str {
             let can_disable_reasoning = current_capabilities
                 .and_then(|capabilities| capabilities.can_disable_reasoning)
                 .unwrap_or(true);
-            let mut selected_model: Option<(String, String, bool)> = None;
-            let mut selected_effort = None;
-            let mut retry_model_options = false;
-            ui.horizontal_wrapped(|ui| {
-                let label = if current_provider.is_empty() {
-                    current_model.clone()
-                } else {
-                    format!("{current_model} · {current_provider}")
-                };
-                let model_picker = ui.add_enabled_ui(!mutation_pending, |ui| {
-                    ui.menu_button(format!("Model · {label}"), |ui| {
-                        if options_loading {
-                            ui.label("Loading configured models…");
-                        }
-                        if let Some(options) = &options {
-                            egui::ScrollArea::vertical()
-                                .max_height(360.0)
-                                .show(ui, |ui| {
-                                    for provider in &options.providers {
-                                        ui.label(RichText::new(&provider.name).strong());
-                                        for model in &provider.models {
-                                            let active = model == &current_model
-                                                && (provider.slug == current_provider
-                                                    || provider.name == current_provider);
-                                            let pick =
-                                                ui.selectable_label(active, model).on_hover_text(
-                                                    format!("Use {model} from {}", provider.name),
-                                                );
-                                            if pick.clicked() {
-                                                selected_model = Some((
-                                                    model.clone(),
-                                                    provider.slug.clone(),
-                                                    false,
-                                                ));
-                                                ui.close();
-                                            }
-                                        }
-                                    }
-                                });
-                        }
-                        if let Some(error) = &self.chat_model_options_error {
-                            ui.colored_label(Color32::LIGHT_RED, error);
-                        }
-                    })
-                    .response
-                });
-                let model_picker_response = model_picker
-                    .inner
-                    .accessible_name(format!("Choose model for this chat session · {label}"));
-                if self.chat_model_picker_requested && !mutation_pending {
-                    egui::Popup::open_id(
-                        ui.ctx(),
-                        egui::Popup::default_response_id(&model_picker_response),
-                    );
-                    self.chat_model_picker_requested = false;
-                }
-                if let Some(error) = &self.chat_model_options_error {
-                    ui.colored_label(Color32::LIGHT_RED, error);
-                    if ui.button("Retry model list").clicked() {
-                        retry_model_options = true;
-                    }
-                }
-                ui.add_enabled_ui(!mutation_pending, |ui| {
-                    ui.menu_button("Add custom model…", |ui| {
-                        ui.label("Enter a model ID supported by a configured provider");
-                        ui.text_edit_singleline(&mut self.chat_custom_model_input)
-                            .accessible_name("Custom model ID");
-                        let candidate = options.as_ref().and_then(|options| {
-                            custom_model_candidate_native(
-                                &self.chat_custom_model_input,
-                                &options.providers,
-                            )
-                        });
-                        if let (Some(candidate), Some(options)) = (candidate, options.as_ref()) {
-                            let mut providers: Vec<_> = options
-                                .providers
-                                .iter()
-                                .filter(|provider| !provider.models.is_empty())
-                                .collect();
-                            providers.sort_by_key(|provider| {
-                                provider.slug != current_provider
-                                    && provider.name != current_provider
-                            });
-                            for provider in providers {
-                                if ui
-                                    .button(format!("Use {candidate} · {}", provider.name))
-                                    .clicked()
-                                {
-                                    selected_model =
-                                        Some((candidate.clone(), provider.slug.clone(), true));
-                                    ui.close();
-                                }
-                            }
-                        }
-                    })
-                });
-                if supports_reasoning {
-                    ui.menu_button(
-                        format!(
-                            "Reasoning · {}",
-                            reasoning_effort_label_native(
-                                &reasoning,
-                                self.chat_reasoning_effort_wire.as_deref()
-                            )
-                        ),
-                        |ui| {
-                            for (effort, label) in [
-                                ("none", "Off"),
-                                ("minimal", "Minimal"),
-                                ("low", "Low"),
-                                ("medium", "Medium"),
-                                ("high", "High"),
-                                ("xhigh", "Extra high"),
-                                ("max", "Max"),
-                                ("ultra", "Ultra"),
-                            ] {
-                                if effort == "none" && !can_disable_reasoning {
-                                    continue;
-                                }
-                                let choice = ui
-                                    .selectable_label(reasoning == effort, label)
-                                    .accessible_name(format!("Set reasoning effort to {label}"));
-                                if choice.clicked() {
-                                    selected_effort = Some(effort.to_owned());
-                                    ui.close();
-                                }
-                            }
-                        },
-                    )
-                    .response
-                    .on_hover_text("Choose how much reasoning Hermes uses for this session");
-                }
-                if let Some(confirmation) = &self.chat_model_confirmation {
-                    ui.colored_label(Color32::YELLOW, &confirmation.message);
-                    let confirm = ui
-                        .button("Confirm model switch")
-                        .accessible_name("Confirm guarded model switch");
-                    if confirm.clicked() {
-                        self.confirm_chat_model_switch();
-                    }
-                    if ui.small_button("Cancel").clicked() {
-                        self.chat_model_confirmation = None;
-                    }
-                }
-            });
-            if retry_model_options {
-                self.retry_chat_model_options();
+            let reasoning_label = reasoning_effort_label_native(
+                &reasoning,
+                self.chat_reasoning_effort_wire.as_deref(),
+            );
+            let picker = crate::model_picker::Picker {
+                model: &current_model,
+                provider: &current_provider,
+                providers: options
+                    .as_ref()
+                    .map_or(&[], |options| options.providers.as_slice()),
+                loading: options_loading,
+                error: self.chat_model_options_error.as_deref(),
+                profile_default_selected: None,
+                reasoning: supports_reasoning.then_some(crate::model_picker::Reasoning {
+                    effort: &reasoning,
+                    label: &reasoning_label,
+                    can_disable: can_disable_reasoning,
+                }),
+                confirmation: self
+                    .chat_model_confirmation
+                    .as_ref()
+                    .map(|confirmation| confirmation.message.as_str()),
+            };
+            let (response, selection) = ui
+                .add_enabled_ui(!mutation_pending, |ui| {
+                    picker.show(ui, &mut self.chat_custom_model_input)
+                })
+                .inner;
+            if self.chat_model_picker_requested && !mutation_pending {
+                egui::Popup::open_id(ui.ctx(), egui::Popup::default_response_id(&response));
+                self.chat_model_picker_requested = false;
             }
-            if let Some((model, provider, custom)) = selected_model {
-                self.mutate_chat_policy(
+            if let Some(error) = &self.chat_model_options_error {
+                ui.colored_label(Color32::LIGHT_RED, error);
+            }
+            use crate::model_picker::Choice;
+            match selection {
+                Some(Choice::Model {
+                    model,
+                    provider,
+                    custom,
+                }) => self.mutate_chat_policy(
                     "model",
                     serde_json::json!({"model": model, "provider": provider}),
                     custom,
-                );
-            }
-            if let Some(effort) = selected_effort {
-                self.mutate_chat_policy("reasoning", serde_json::json!({"effort": effort}), false);
+                ),
+                Some(Choice::Reasoning(effort)) => self.mutate_chat_policy(
+                    "reasoning",
+                    serde_json::json!({"effort": effort}),
+                    false,
+                ),
+                Some(Choice::Retry) => self.retry_chat_model_options(),
+                Some(Choice::Confirm) => self.confirm_chat_model_switch(),
+                Some(Choice::Cancel) => self.chat_model_confirmation = None,
+                _ => {}
             }
             if let Some(error) = &self.chat_policy_error {
                 ui.colored_label(Color32::LIGHT_RED, error);
@@ -40617,6 +40387,7 @@ fn render_message() -> &'static str {
                                     remember_custom_model: pending.remember_custom_model,
                                     retry_submission_id: pending.retry_submission_id,
                                 });
+                                self.chat_model_picker_requested = true;
                                 self.chat_policy_error = None;
                             } else {
                                 self.chat_policy_error = Some(
@@ -49251,13 +49022,20 @@ mod tests {
             capabilities: Default::default(),
         }];
         assert_eq!(
-            custom_model_candidate_native("  org/model:v2 ", &providers).as_deref(),
+            crate::model_picker::custom_model_candidate_native("  org/model:v2 ", &providers)
+                .as_deref(),
             Some("org/model:v2")
         );
-        assert_eq!(custom_model_candidate_native("two words", &providers), None);
-        assert_eq!(custom_model_candidate_native("  ", &providers), None);
         assert_eq!(
-            custom_model_candidate_native("LLAMA3.2:LATEST", &providers),
+            crate::model_picker::custom_model_candidate_native("two words", &providers),
+            None
+        );
+        assert_eq!(
+            crate::model_picker::custom_model_candidate_native("  ", &providers),
+            None
+        );
+        assert_eq!(
+            crate::model_picker::custom_model_candidate_native("LLAMA3.2:LATEST", &providers),
             None
         );
     }
@@ -49294,6 +49072,10 @@ mod tests {
             .build_ui(move |ui| frame_app.borrow_mut().composer(ui));
         harness.run_steps(2);
         assert!(harness.query_by_label("catalog request failed").is_some());
+        harness
+            .get_by_label("Choose model for this chat session · profile default")
+            .click();
+        harness.run();
         harness.get_by_label("Retry model list").click();
         harness.run();
         assert!(
@@ -51626,10 +51408,16 @@ mod tests {
                 .query_by_label("Choose model for this chat session · m1 · openai")
                 .is_some()
         );
+        assert!(harness.query_by_label("Reasoning · High").is_none());
+        assert!(harness.query_by_label("Add custom model…").is_none());
+        harness
+            .get_by_label("Choose model for this chat session · m1 · openai")
+            .click();
+        harness.run();
         assert!(harness.query_by_label("Reasoning · High").is_some());
         assert!(harness.query_by_label("Add custom model…").is_some());
         harness.get_by_label("Add custom model…").click();
-        harness.run();
+        harness.run_steps(15);
         assert!(harness.query_by_label("Custom model ID").is_some());
         assert!(
             harness
@@ -51690,7 +51478,7 @@ mod tests {
                 .query_by_label("Choose model for the new Hermes chat")
                 .is_some()
         );
-        assert!(harness.query_by_label("Reasoning · Default").is_some());
+        assert!(harness.query_by_label("Reasoning · Default").is_none());
 
         harness
             .get_by_label("Choose model for the new Hermes chat")
@@ -51700,8 +51488,12 @@ mod tests {
             .get_by_label("Select model m2 from provider openai")
             .click();
         harness.run();
-        harness.get_by_label("Reasoning · Default").click();
+        harness
+            .get_by_label("Choose model for the new Hermes chat")
+            .click();
         harness.run();
+        harness.get_by_label("Reasoning · Default").click();
+        harness.run_steps(15);
         harness
             .get_by_label("Set new chat reasoning to High")
             .click();
@@ -52500,6 +52292,13 @@ mod tests {
         app.borrow_mut()
             .update_gateway_discovery(&egui::Context::default());
         assert!(app.borrow().chat_model_confirmation.is_some());
+        harness.run_steps(2);
+        assert!(
+            harness
+                .query_by_label("Confirm guarded model switch")
+                .is_some(),
+            "an async guarded switch reopens the same model picker"
+        );
         assert_eq!(app.borrow().draft, "keep this unsent prompt");
         assert_eq!(app.borrow().composer_attachments[0], original_attachment);
         assert!(app.borrow().pending_submissions.is_empty());

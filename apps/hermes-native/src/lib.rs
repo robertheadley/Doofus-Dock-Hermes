@@ -32,6 +32,7 @@ pub mod keybindings_ui;
 pub mod layout;
 pub mod mcp_import;
 pub mod memory_command;
+mod model_picker;
 mod memory_journal;
 mod memory_legacy;
 mod memory_neighbors;
