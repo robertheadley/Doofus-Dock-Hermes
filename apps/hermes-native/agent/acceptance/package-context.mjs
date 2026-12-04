@@ -243,6 +243,24 @@ try {
     "mod uncertain { use crate::db::*; use crate::db::load as maybe; fn visit() { maybe(); } }",
   ].join("\n") + "\n";
   writeFileSync(join(root, "src", "alias_graph.rs"), aliasSource);
+  const pySource = [
+    "raise RuntimeError('the graph must not execute this file')",
+    "",
+    "def café():",
+    "    return 1",
+    "",
+    "async def run():",
+    "    result = café()",
+    "    peer.read(result)",
+    "    return result",
+    "",
+    "def shadow(café):",
+    "    return café()",
+    "",
+    "def unrelated():",
+    "    return 42",
+  ].join("\n") + "\n";
+  writeFileSync(join(root, "src", "python_graph.py"), pySource);
   git("add", "src", "src-old");
   git("commit", "-qm", "exact code index source");
   const revision = git("rev-parse", "HEAD");
@@ -455,7 +473,41 @@ try {
   assert.deepEqual(symbolNames(succeeded(withImports({ symbol: "db::load", direction: "dependents" }))),
     ["db::child::query", "db::load", "entry", "nested::dispatch"]);
 
-  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed. Cross-file Rust module slice passed. Rust import alias slice passed.");
+  const py = (values = {}) => invoke("--doofus-code-graph", [revision], {
+    schema_version: 1, entry_file: "src/python_graph.py", symbol: "run",
+    direction: "dependencies", max_hops: 1, ...values,
+  });
+  const pyBlob = git("rev-parse", "HEAD:src/python_graph.py");
+  writeFileSync(join(root, "src", "python_graph.py"), "def dirty_only(): pass\n");
+  const pyRaw = py({ include_context: true });
+  const pyGraph = succeeded(pyRaw);
+  assert.equal(pyGraph.language, "python");
+  assert.equal(pyGraph.urne.version, 2);
+  assert.deepEqual(symbolNames(pyGraph), ["café", "run"]);
+  assert.ok(!pyRaw.stdout.includes("dirty_only"));
+  assert.ok(!pyRaw.stdout.includes("must not execute"));
+  assert.ok(!pyRaw.stdout.includes("def unrelated"));
+  assert.equal(py({ include_context: true }).stdout, pyRaw.stdout);
+  const pySymbols = new Map(pyGraph.urne.nodes.map((node) => [node.id, node]));
+  const pyCallee = pyGraph.urne.nodes.find(({ label, type }) => label === "café" && type === "code_call_site");
+  assert.equal(pyCallee.metadata.resolution, "python_same_module_syntax_candidate");
+  assert.equal(pyCallee.provenance.blob_oid, pyBlob);
+  assert.equal(pyCallee.provenance.line, 7);
+  assert.equal(pySymbols.get(pyCallee.metadata.candidate_symbol_id).label, "café");
+  assert.equal(pySymbols.get(pyCallee.metadata.candidate_symbol_id).metadata.context_text,
+    "def café():\n    return 1");
+  assert.ok(pyGraph.urne.nodes.some(({ label, metadata }) =>
+    label === "peer.read" && metadata?.resolution === "unresolved_python_attribute"));
+  assert.deepEqual(symbolNames(succeeded(py({ symbol: "café", direction: "dependents" }))),
+    ["café", "run"]);
+  const pyShadow = succeeded(py({ symbol: "shadow" }));
+  assert.deepEqual(symbolNames(pyShadow), ["shadow"]);
+  assert.ok(pyShadow.urne.nodes.some(({ metadata }) =>
+    metadata?.resolution === "possible_python_rebinding"));
+  refused(py({ follow_imports: true }));
+  refused(py({ follow_modules: true }));
+
+  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed. Rust call-site lookup passed. Doofus Code Graph slice passed. Cross-file Rust module slice passed. Rust import alias slice passed. Python Code Graph slice passed.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

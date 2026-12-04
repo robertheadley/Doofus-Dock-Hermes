@@ -1,6 +1,7 @@
 //! A bounded, explicitly syntactic Doofus Code Graph query.
 
 use crate::{
+    context_code_facts::Dispatch,
     context_rust_calls::CallSite,
     context_rust_imports::Binding,
     context_rust_modules::{self, Corpus},
@@ -37,6 +38,7 @@ enum Direction {
 #[serde(deny_unknown_fields)]
 struct Request {
     schema_version: u8,
+    #[serde(alias = "entry_file")]
     crate_root: String,
     symbol: String,
     direction: Direction,
@@ -277,7 +279,18 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
             let definition = &definitions[caller];
             let mut import = None;
             let mut unresolved = "unresolved_call_syntax";
-            let mut target_name = None;
+            let mut target_name = match call.dispatch {
+                Dispatch::PythonLocalName => Some(call.name.clone()),
+                Dispatch::PythonPossibleShadow => {
+                    unresolved = "possible_python_rebinding";
+                    None
+                }
+                Dispatch::PythonAttribute => {
+                    unresolved = "unresolved_python_attribute";
+                    None
+                }
+                _ => None,
+            };
             if call.is_written_path() {
                 target_name = rooted_target(&definition.name, &call.written_path);
                 if target_name.is_none()
@@ -314,6 +327,9 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
             }
             let (candidate, reason) = match target_name {
                 Some(name) => match names.get(name.as_str()).map(Vec::as_slice) {
+                    Some([target]) if matches!(call.dispatch, Dispatch::PythonLocalName) => {
+                        (Some(*target), "python_same_module_syntax_candidate")
+                    }
                     Some([target]) if import.is_some() => {
                         (Some(*target), "explicit_import_syntax_candidate")
                     }
@@ -356,6 +372,7 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
     visible.sort_unstable_by_key(|&(node, distance)| (distance, node));
     let symbol_limit_reached = visible.len() > limit;
     visible.truncate(limit);
+    let python = request.crate_root.ends_with(".py");
     let line_indexes = corpus
         .units
         .iter()
@@ -376,7 +393,12 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
         diagnostics: Vec::new(),
         sources: BTreeMap::from([(
             SOURCE.into(),
-            "Rust syntax at an exact local Git commit".into(),
+            if python {
+                "Python syntax at an exact local Git commit"
+            } else {
+                "Rust syntax at an exact local Git commit"
+            }
+            .into(),
         )]),
     };
     let mut file_ids = BTreeMap::<usize, String>::new();
@@ -506,6 +528,9 @@ fn compile(corpus: &Corpus, request: &Request) -> Result<Value, &'static str> {
         "site_limit_reached": site_limit_reached, "candidate_sites_outside_slice": outside_slice,
         "urne": projection,
     });
+    if python {
+        result["language"] = json!("python");
+    }
     if let Some(scan) = &corpus.scan {
         result["module_scan"] = json!(scan);
     }

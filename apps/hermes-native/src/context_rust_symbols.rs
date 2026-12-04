@@ -1,43 +1,11 @@
 //! Syntax-only Rust definition extraction. Never compile or expand code.
 
+pub(crate) use crate::context_code_facts::{Symbol, SymbolKind};
 use proc_macro2::{LineColumn, TokenStream, TokenTree};
-use serde::{Deserialize, Serialize};
 use syn::{Ident, ImplItem, Item, TraitItem, Type, spanned::Spanned};
 
 const MAX_NESTING: usize = 48;
 const MAX_TOKENS: usize = 50_000;
-
-#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub(crate) enum SymbolKind {
-    Function,
-    Method,
-    Struct,
-    Enum,
-    EnumVariant,
-    Union,
-    Trait,
-    TypeAlias,
-    AssociatedType,
-    Constant,
-    AssociatedConstant,
-    Static,
-    Module,
-    Macro,
-}
-
-#[derive(Debug, Serialize)]
-pub(crate) struct Symbol {
-    pub name: String,
-    pub qualified_name: String,
-    pub kind: SymbolKind,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub declared_trait: Option<String>,
-    #[serde(skip)]
-    pub start: LineColumn,
-    #[serde(skip)]
-    pub region: Option<(LineColumn, LineColumn)>,
-}
 
 pub(crate) fn path_name(path: &syn::Path) -> String {
     path.segments

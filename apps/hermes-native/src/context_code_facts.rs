@@ -1,0 +1,69 @@
+//! Shared syntax facts used by committed-source language adapters.
+
+use proc_macro2::LineColumn;
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum SymbolKind {
+    Function,
+    Method,
+    Struct,
+    Enum,
+    EnumVariant,
+    Union,
+    Trait,
+    TypeAlias,
+    AssociatedType,
+    Constant,
+    AssociatedConstant,
+    Static,
+    Module,
+    Macro,
+}
+
+#[derive(Debug, Serialize)]
+pub(crate) struct Symbol {
+    pub name: String,
+    pub qualified_name: String,
+    pub kind: SymbolKind,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub declared_trait: Option<String>,
+    #[serde(skip)]
+    pub start: LineColumn,
+    #[serde(skip)]
+    pub region: Option<(LineColumn, LineColumn)>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum Dispatch {
+    WrittenPath,
+    QualifiedPath,
+    MethodSyntax,
+    PythonLocalName,
+    PythonPossibleShadow,
+    PythonAttribute,
+}
+
+#[derive(Debug, Serialize)]
+pub(crate) struct CallSite {
+    pub name: String,
+    pub written_path: String,
+    pub enclosing_function: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub enclosing_impl_trait: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub written_self_type: Option<String>,
+    pub dispatch: Dispatch,
+    #[serde(skip)]
+    pub start: LineColumn,
+    #[serde(skip)]
+    pub free_function_start: Option<LineColumn>,
+}
+
+impl CallSite {
+    pub(crate) fn is_written_path(&self) -> bool {
+        matches!(self.dispatch, Dispatch::WrittenPath)
+    }
+}

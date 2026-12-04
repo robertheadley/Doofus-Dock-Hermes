@@ -1,44 +1,15 @@
 //! Rust call expressions as written, not a resolved runtime call graph.
 
+pub(crate) use crate::context_code_facts::CallSite;
+use crate::context_code_facts::Dispatch;
 use crate::context_rust_symbols::{parse, path_name};
 use proc_macro2::LineColumn;
-use serde::Serialize;
 use syn::{
     Expr, Ident, Type,
     visit::{self, Visit},
 };
 
 const MAX_EXPR_NESTING: usize = 96;
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "snake_case")]
-enum Dispatch {
-    WrittenPath,
-    QualifiedPath,
-    MethodSyntax,
-}
-
-#[derive(Debug, Serialize)]
-pub(crate) struct CallSite {
-    pub name: String,
-    pub written_path: String,
-    pub enclosing_function: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub enclosing_impl_trait: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub written_self_type: Option<String>,
-    dispatch: Dispatch,
-    #[serde(skip)]
-    pub start: LineColumn,
-    #[serde(skip)]
-    pub free_function_start: Option<LineColumn>,
-}
-
-impl CallSite {
-    pub(crate) fn is_written_path(&self) -> bool {
-        matches!(self.dispatch, Dispatch::WrittenPath)
-    }
-}
 
 struct FunctionScope {
     name: String,

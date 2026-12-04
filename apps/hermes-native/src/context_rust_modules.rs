@@ -1,7 +1,8 @@
 //! Bounded conventional Rust module discovery, independent of the graph view.
 
 use crate::{
-    context_code_index::{CommittedRustFile, RustFileIndex},
+    context_code_index::{CommittedSourceFile, CommittedSourceIndex},
+    context_python,
     context_rust_calls::{self, CallSite},
     context_rust_imports::Imports,
     context_rust_symbols::{self, Symbol},
@@ -18,7 +19,7 @@ const MAX_DECLARATIONS: usize = 512;
 const MAX_DIAGNOSTICS: usize = 32;
 
 pub(crate) struct Unit {
-    pub file: CommittedRustFile,
+    pub file: CommittedSourceFile,
     pub module: String,
     pub symbols: Vec<Symbol>,
     pub calls: Vec<CallSite>,
@@ -97,7 +98,7 @@ fn declarations(
 }
 
 impl ModuleScan {
-    fn note(&mut self, file: &CommittedRustFile, module: &Module, reason: &'static str) {
+    fn note(&mut self, file: &CommittedSourceFile, module: &Module, reason: &'static str) {
         self.incomplete = true;
         self.diagnostic_count += 1;
         if self.diagnostics.len() < MAX_DIAGNOSTICS {
@@ -127,7 +128,30 @@ pub(crate) fn load(
     follow: bool,
     follow_imports: bool,
 ) -> Result<Corpus, &'static str> {
-    let mut git = RustFileIndex::open(root, revision, crate_root, follow)?;
+    if crate_root.ends_with(".py") {
+        if follow || follow_imports {
+            return Err(
+                "Python Code Graph currently supports one committed file, not module or import traversal",
+            );
+        }
+        let mut git = CommittedSourceIndex::open(root, revision, crate_root, false)?;
+        let file = git
+            .read(crate_root, MAX_BYTES)?
+            .ok_or("code graph Python entry file exceeds the source byte budget")?;
+        let (symbols, calls) = context_python::extract(&file.text)?;
+        return Ok(Corpus {
+            revision: git.finish()?,
+            units: vec![Unit {
+                file,
+                module: String::new(),
+                symbols,
+                calls,
+                imports: None,
+            }],
+            scan: None,
+        });
+    }
+    let mut git = CommittedSourceIndex::open(root, revision, crate_root, follow)?;
     let base = crate_root
         .rsplit_once('/')
         .map_or("", |(directory, _)| directory);

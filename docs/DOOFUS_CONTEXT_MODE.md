@@ -296,6 +296,33 @@ selected functions, and flags truncation. It is not sent to an agent.
 Capability-to-symbol bindings, compiler-backed resolution, test links and
 a graph explorer are later work.
 
+### Python
+
+Python uses the same graph query, provenance, URNE projection, and context
+budgets. Give it the exact committed entry file:
+
+```powershell
+@{schema_version=1;entry_file='doofus_memory/provider.py';symbol='build_context';
+  direction='dependencies';max_hops=2;include_context=$true} |
+  ConvertTo-Json -Compress |
+  .\hermes-native.exe --doofus-code-graph $root $commit
+```
+
+The bundled [Tree-sitter Python grammar](https://docs.rs/tree-sitter-python/0.25.0/tree_sitter_python/)
+parses source without importing modules, executing Python, or requiring a
+Python installation. The first adapter slices undecorated top-level
+functions (including async definitions) in one committed file. A bare
+name can connect to a uniquely named local definition. A possible
+parameter, local or module rebinding, an ambiguous definition, or an
+attribute call stays unresolved. A lexical candidate is not proof of a
+Python runtime binding.
+
+Python imports, decorators, nested callables, string interpolation,
+dynamic dispatch, and cross-file Python graphs are not analyzed.
+`follow_modules` and `follow_imports` remain Rust-only in this version.
+JavaScript and TypeScript can be added as more syntax adapters without
+changing the shared graph shape.
+
 Later work can use these references from the existing role-aware Context
 Mode compiler and the legacy rebuildable FTS5 index, without changing the
 task ledger or Git's role as source authority.

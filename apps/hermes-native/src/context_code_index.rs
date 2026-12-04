@@ -405,28 +405,32 @@ fn excerpt(line: &str, offset: usize) -> String {
 }
 
 /// Catalog committed Rust files, opening source bytes only when requested.
-pub(crate) struct RustFileIndex {
+pub(crate) struct CommittedSourceIndex {
     pub revision: String,
     paths: BTreeMap<String, String>,
     objects: ObjectReader,
 }
 
-pub(crate) struct CommittedRustFile {
+pub(crate) struct CommittedSourceFile {
     pub path: String,
     pub blob: String,
     pub text: String,
 }
 
-impl RustFileIndex {
+impl CommittedSourceIndex {
     pub(crate) fn open(
         root: &Path,
         revision: &str,
         crate_root: &str,
         follow_modules: bool,
     ) -> Result<Self, &'static str> {
-        if !crate_root.ends_with(".rs") {
-            return Err("code graph requires an explicit committed Rust crate-root file");
-        }
+        let mode = if crate_root.ends_with(".rs") {
+            Mode::RustSymbols
+        } else if crate_root.ends_with(".py") && !follow_modules {
+            Mode::Text
+        } else {
+            return Err("code graph requires an explicit committed .rs or .py entry file");
+        };
         index_path(crate_root.as_bytes())?;
         let (root, hash_len, revision) = exact_commit(root, revision)?;
         let prefix = if follow_modules {
@@ -446,7 +450,7 @@ impl RustFileIndex {
             args.extend(["--", prefix]);
         }
         let tree = git(&root, &args, MAX_TREE_BYTES, BAD_TREE)?;
-        let paths = tree_blobs(&tree, hash_len, prefix, Mode::RustSymbols)?
+        let paths = tree_blobs(&tree, hash_len, prefix, mode)?
             .into_iter()
             .map(|blob| (blob.path.to_owned(), blob.oid.to_owned()))
             .collect::<BTreeMap<_, _>>();
@@ -469,7 +473,7 @@ impl RustFileIndex {
         &mut self,
         path: &str,
         total_remaining: usize,
-    ) -> Result<Option<CommittedRustFile>, &'static str> {
+    ) -> Result<Option<CommittedSourceFile>, &'static str> {
         let blob = self
             .paths
             .get(path)
@@ -486,7 +490,7 @@ impl RustFileIndex {
         {
             return Err("code graph Rust file contains unsupported control characters");
         }
-        Ok(Some(CommittedRustFile {
+        Ok(Some(CommittedSourceFile {
             path: path.into(),
             blob: blob.clone(),
             text,
