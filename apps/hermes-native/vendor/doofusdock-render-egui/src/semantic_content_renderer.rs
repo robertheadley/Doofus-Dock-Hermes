@@ -681,7 +681,7 @@ fn render_inline_row(
     content: &[SemanticInline],
     report: &mut SemanticContentRenderReport,
 ) {
-    ui.horizontal_wrapped(|ui| render_inline_contents(ui, content, report));
+    render_inline_contents(ui, content, report);
 }
 
 fn render_inline_contents(
@@ -698,92 +698,133 @@ fn render_inline_contents_styled(
     report: &mut SemanticContentRenderReport,
     style: InlineStyle,
 ) {
-    for inline in content {
-        ui.push_id(("semantic-inline", inline.id.as_str()), |ui| {
-            match &inline.content {
-                SemanticInlineKind::Text { text } => {
-                    add_inline_text(ui, text, style, false);
-                }
-                SemanticInlineKind::Code { text } => {
-                    add_inline_text(ui, text, style, true);
-                }
-                SemanticInlineKind::Image { alt, .. } => {
-                    let visible = if alt.is_empty() {
-                        "[Image]".to_owned()
-                    } else {
-                        format!("[Image: {alt}]")
-                    };
+    let mut job = egui::text::LayoutJob::default();
+    let mut plain_text = String::new();
+    let mut run_index = 0usize;
+    append_selectable_inline_run(
+        ui,
+        content,
+        report,
+        style,
+        &mut job,
+        &mut plain_text,
+        &mut run_index,
+    );
+    flush_selectable_inline_run(ui, &mut job, &mut plain_text, &mut run_index);
+}
+
+fn append_selectable_inline_run(
+    ui: &mut egui::Ui,
+    inlines: &[SemanticInline],
+    report: &mut SemanticContentRenderReport,
+    style: InlineStyle,
+    job: &mut egui::text::LayoutJob,
+    plain_text: &mut String,
+    run_index: &mut usize,
+) {
+    for inline in inlines {
+        match &inline.content {
+            SemanticInlineKind::Text { text } => {
+                append_selectable_inline_text(ui.style(), job, plain_text, text, style, false);
+            }
+            SemanticInlineKind::Code { text } => {
+                append_selectable_inline_text(ui.style(), job, plain_text, text, style, true);
+            }
+            SemanticInlineKind::Image { alt, .. } => {
+                flush_selectable_inline_run(ui, job, plain_text, run_index);
+                let visible = if alt.is_empty() {
+                    "[Image]".to_owned()
+                } else {
+                    format!("[Image: {alt}]")
+                };
+                ui.push_id(("semantic-inline-image", inline.id.as_str()), |ui| {
                     let response = ui.add(egui::Label::new(visible).selectable(true));
                     response.widget_info(|| {
                         egui::WidgetInfo::labeled(egui::Role::Image, ui.is_enabled(), alt)
                     });
-                }
-                // Link destinations are deliberately ignored. Children are
-                // readable text but have no clickable/navigation semantics.
-                SemanticInlineKind::Link { content, .. } => {
-                    render_inline_contents_styled(ui, content, report, style);
-                }
-                SemanticInlineKind::Emphasis { content } => {
-                    render_inline_contents_styled(
-                        ui,
-                        content,
-                        report,
-                        InlineStyle {
-                            italic: true,
-                            ..style
-                        },
-                    );
-                }
-                SemanticInlineKind::Strong { content } => {
-                    render_inline_contents_styled(
-                        ui,
-                        content,
-                        report,
-                        InlineStyle {
-                            strong: true,
-                            ..style
-                        },
-                    );
-                }
-                SemanticInlineKind::Strikethrough { content } => {
-                    render_inline_contents_styled(
-                        ui,
-                        content,
-                        report,
-                        InlineStyle {
-                            strikethrough: true,
-                            ..style
-                        },
-                    );
-                }
-                SemanticInlineKind::LineBreak { break_kind: kind } => match kind {
-                    SemanticLineBreakKind::Soft => add_inline_text(ui, " ", style, false),
-                    SemanticLineBreakKind::Hard => ui.end_row(),
+                });
+            }
+            // Link destinations are deliberately ignored; formatting their
+            // child text into the current galley keeps it selectable as one run.
+            SemanticInlineKind::Link { content, .. } => {
+                append_selectable_inline_run(ui, content, report, style, job, plain_text, run_index)
+            }
+            SemanticInlineKind::Emphasis { content } => append_selectable_inline_run(
+                ui,
+                content,
+                report,
+                InlineStyle {
+                    italic: true,
+                    ..style
                 },
-                SemanticInlineKind::Extension { .. } => {
-                    report.extension_placeholders += 1;
+                job,
+                plain_text,
+                run_index,
+            ),
+            SemanticInlineKind::Strong { content } => append_selectable_inline_run(
+                ui,
+                content,
+                report,
+                InlineStyle {
+                    strong: true,
+                    ..style
+                },
+                job,
+                plain_text,
+                run_index,
+            ),
+            SemanticInlineKind::Strikethrough { content } => append_selectable_inline_run(
+                ui,
+                content,
+                report,
+                InlineStyle {
+                    strikethrough: true,
+                    ..style
+                },
+                job,
+                plain_text,
+                run_index,
+            ),
+            SemanticInlineKind::LineBreak { break_kind } => {
+                let text = match break_kind {
+                    SemanticLineBreakKind::Soft => " ",
+                    SemanticLineBreakKind::Hard => "\n",
+                };
+                append_selectable_inline_text(ui.style(), job, plain_text, text, style, false);
+            }
+            SemanticInlineKind::Extension { .. } => {
+                flush_selectable_inline_run(ui, job, plain_text, run_index);
+                report.extension_placeholders += 1;
+                ui.push_id(("semantic-inline-extension", inline.id.as_str()), |ui| {
                     add_static_text(
                         ui,
                         "[unsupported inline content]",
                         egui::RichText::new("[unsupported inline content]"),
                     );
-                }
-                _ => add_static_text(
-                    ui,
-                    "[unsupported inline content]",
-                    egui::RichText::new("[unsupported inline content]"),
-                ),
+                });
             }
-        });
+            _ => {
+                flush_selectable_inline_run(ui, job, plain_text, run_index);
+                ui.push_id(("semantic-inline-unsupported", inline.id.as_str()), |ui| {
+                    add_static_text(
+                        ui,
+                        "[unsupported inline content]",
+                        egui::RichText::new("[unsupported inline content]"),
+                    );
+                });
+            }
+        }
     }
 }
 
-fn add_static_text(ui: &mut egui::Ui, label: &str, rich_text: egui::RichText) {
-    let response = ui.add(egui::Label::new(rich_text).selectable(true));
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, ui.is_enabled(), label));
-}
-
-fn add_inline_text(ui: &mut egui::Ui, text: &str, style: InlineStyle, code: bool) {
+fn append_selectable_inline_text(
+    text_style: &egui::Style,
+    job: &mut egui::text::LayoutJob,
+    plain_text: &mut String,
+    text: &str,
+    style: InlineStyle,
+    code: bool,
+) {
     let mut rich = egui::RichText::new(text);
     if code {
         rich = rich.monospace();
@@ -797,7 +838,39 @@ fn add_inline_text(ui: &mut egui::Ui, text: &str, style: InlineStyle, code: bool
     if style.strikethrough {
         rich = rich.strikethrough();
     }
-    add_static_text(ui, text, rich);
+    rich.append_to(
+        job,
+        text_style,
+        egui::FontSelection::Default,
+        egui::Align::Min,
+    );
+    plain_text.push_str(text);
+}
+
+fn flush_selectable_inline_run(
+    ui: &mut egui::Ui,
+    job: &mut egui::text::LayoutJob,
+    plain_text: &mut String,
+    run_index: &mut usize,
+) {
+    if plain_text.is_empty() {
+        return;
+    }
+    let text = std::mem::take(plain_text);
+    let job = std::mem::take(job);
+    let run_id = *run_index;
+    *run_index += 1;
+    ui.push_id(("semantic-inline-run", run_id), |ui| {
+        let response = ui.add(egui::Label::new(job).wrap().selectable(true));
+        response.widget_info(|| {
+            egui::WidgetInfo::labeled(egui::Role::Label, ui.is_enabled(), text.as_str())
+        });
+    });
+}
+
+fn add_static_text(ui: &mut egui::Ui, label: &str, rich_text: egui::RichText) {
+    let response = ui.add(egui::Label::new(rich_text).selectable(true));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, ui.is_enabled(), label));
 }
 
 fn plain_inline_text(

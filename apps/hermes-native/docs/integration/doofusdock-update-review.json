@@ -232,20 +232,20 @@
       ]
     }
   ],
-  "consumed_revision": "5d057938d170e216fdc94863d36086a072527ba3",
+  "consumed_revision": "33406b2ba7183589fc35088f180d6208a3b79730",
   "lockfiles": {
     "Cargo.lock": {
       "has_git_source": true,
       "matches_pin": true,
       "source_revisions": [
-        "5d057938d170e216fdc94863d36086a072527ba3"
+        "33406b2ba7183589fc35088f180d6208a3b79730"
       ]
     },
     "apps/hermes-native-rev1/Cargo.lock": {
       "has_git_source": true,
       "matches_pin": true,
       "source_revisions": [
-        "5d057938d170e216fdc94863d36086a072527ba3"
+        "33406b2ba7183589fc35088f180d6208a3b79730"
       ]
     },
     "apps/hermes-native/vendor/doofus-ucm/Cargo.lock": {
@@ -270,47 +270,19 @@
     }
   },
   "manifest_pins": {
-    "Cargo.toml": "5d057938d170e216fdc94863d36086a072527ba3",
-    "apps/hermes-native-rev1/Cargo.toml": "5d057938d170e216fdc94863d36086a072527ba3",
-    "apps/hermes-native/Cargo.toml": "5d057938d170e216fdc94863d36086a072527ba3"
+    "Cargo.toml": "33406b2ba7183589fc35088f180d6208a3b79730",
+    "apps/hermes-native-rev1/Cargo.toml": "33406b2ba7183589fc35088f180d6208a3b79730",
+    "apps/hermes-native/Cargo.toml": "33406b2ba7183589fc35088f180d6208a3b79730"
   },
   "schema_version": 1,
   "source_changes": {
     "changed_paths": [
       {
+        "path": ".github/workflows/rust.yml",
+        "status": "M"
+      },
+      {
         "path": "README.md",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-core/src/semantic_content.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-core/src/semantic_content_extensions.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-core/src/semantic_markdown_rushdown.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-core/tests/semantic_content_contract.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-core/tests/semantic_content_extensions_contract.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-core/tests/semantic_markdown_rushdown_contract.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-core/tests/semantic_markdown_stream_contract.rs",
-        "status": "M"
-      },
-      {
-        "path": "crates/doofusdock-render-egui/src/a2ui_renderer.rs",
         "status": "M"
       },
       {
@@ -354,116 +326,15 @@
         "status": "M"
       },
       {
-        "path": "docs/framework-evidence/github-issue-4-dedup-audit-2026-11-30.md",
-        "status": "M"
-      },
-      {
-        "path": "docs/framework-evidence/semantic-markdown-blockquotes-breaks-2026-12-03.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/semantic-markdown-images-2026-12-03.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/semantic-markdown-line-breaks-2026-12-03.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/semantic-markdown-linkification-2026-12-03.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/semantic-markdown-rushdown-adapter-2026-12-03.md",
-        "status": "M"
-      },
-      {
-        "path": "docs/framework-evidence/semantic-markdown-strikethrough-2026-12-03.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/semantic-markdown-structured-lists-2026-12-03.md",
-        "status": "A"
-      },
-      {
-        "path": "docs/framework-evidence/semantic-markdown-task-lists-2026-12-03.md",
+        "path": "docs/framework-evidence/semantic-markdown-formatted-selection-2026-12-03.md",
         "status": "A"
       }
     ],
-    "public_declarations": [
-      {
-        "change": "removed",
-        "declaration": "pub const SEMANTIC_CONTENT_SCHEMA_VERSION: u32 = 3;",
-        "path": "crates/doofusdock-core/src/semantic_content.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const SEMANTIC_CONTENT_SCHEMA_VERSION: u32 = 9;",
-        "path": "crates/doofusdock-core/src/semantic_content.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_QUOTES_AND_BREAKS: u32 = 4;",
-        "path": "crates/doofusdock-core/src/semantic_content.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_STRIKETHROUGH: u32 = 5;",
-        "path": "crates/doofusdock-core/src/semantic_content.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_LINE_BREAKS: u32 = 6;",
-        "path": "crates/doofusdock-core/src/semantic_content.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_TASK_LISTS: u32 = 7;",
-        "path": "crates/doofusdock-core/src/semantic_content.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_IMAGES: u32 = 8;",
-        "path": "crates/doofusdock-core/src/semantic_content.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const SEMANTIC_CONTENT_SCHEMA_VERSION_WITH_STRUCTURED_LISTS: u32 = 9;",
-        "path": "crates/doofusdock-core/src/semantic_content.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub const MAX_SEMANTIC_ORDERED_LIST_VALUE: u32 = 999_999_999;",
-        "path": "crates/doofusdock-core/src/semantic_content.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum SemanticTaskState {",
-        "path": "crates/doofusdock-core/src/semantic_content.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct SemanticTaskListItem {",
-        "path": "crates/doofusdock-core/src/semantic_content.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub struct SemanticStructuredListItem {",
-        "path": "crates/doofusdock-core/src/semantic_content.rs"
-      },
-      {
-        "change": "added",
-        "declaration": "pub enum SemanticLineBreakKind {",
-        "path": "crates/doofusdock-core/src/semantic_content.rs"
-      }
-    ],
+    "public_declarations": [],
     "review_categories": {
       "other": [
+        ".github/workflows/rust.yml",
         "README.md",
-        "crates/doofusdock-core/tests/semantic_content_contract.rs",
-        "crates/doofusdock-core/tests/semantic_content_extensions_contract.rs",
-        "crates/doofusdock-core/tests/semantic_markdown_rushdown_contract.rs",
-        "crates/doofusdock-core/tests/semantic_markdown_stream_contract.rs",
         "docs/API_SDK.md",
         "docs/ARCHITECTURE.md",
         "docs/BACKLOG.md",
@@ -472,22 +343,10 @@
         "docs/EXECUTION_LOGS.md",
         "docs/FRAMEWORK_REQUIREMENTS.csv",
         "docs/framework-evidence/README.md",
-        "docs/framework-evidence/github-issue-4-dedup-audit-2026-11-30.md",
-        "docs/framework-evidence/semantic-markdown-blockquotes-breaks-2026-12-03.md",
-        "docs/framework-evidence/semantic-markdown-images-2026-12-03.md",
-        "docs/framework-evidence/semantic-markdown-line-breaks-2026-12-03.md",
-        "docs/framework-evidence/semantic-markdown-linkification-2026-12-03.md",
-        "docs/framework-evidence/semantic-markdown-rushdown-adapter-2026-12-03.md",
-        "docs/framework-evidence/semantic-markdown-strikethrough-2026-12-03.md",
-        "docs/framework-evidence/semantic-markdown-structured-lists-2026-12-03.md",
-        "docs/framework-evidence/semantic-markdown-task-lists-2026-12-03.md"
+        "docs/framework-evidence/semantic-markdown-formatted-selection-2026-12-03.md"
       ],
       "persistence_and_migrations": [],
       "public_interfaces": [
-        "crates/doofusdock-core/src/semantic_content.rs",
-        "crates/doofusdock-core/src/semantic_content_extensions.rs",
-        "crates/doofusdock-core/src/semantic_markdown_rushdown.rs",
-        "crates/doofusdock-render-egui/src/a2ui_renderer.rs",
         "crates/doofusdock-render-egui/src/semantic_content_renderer.rs"
       ],
       "themes_and_rendering": [
@@ -499,7 +358,7 @@
   },
   "update_available": true,
   "upstream": {
-    "available_revision": "33406b2ba7183589fc35088f180d6208a3b79730",
+    "available_revision": "1abdf98bf0076ff00bc51e1c1fc839651b7e8579",
     "repository": "https://github.com/robertheadley/doofusdock.git"
   },
   "vendor": {
@@ -507,7 +366,7 @@
       "matches_pin": true,
       "mismatches": [],
       "preserved_hermes_overlays": [],
-      "source_revision": "5d057938d170e216fdc94863d36086a072527ba3",
+      "source_revision": "33406b2ba7183589fc35088f180d6208a3b79730",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 10,
       "vendored_file_count": 10
@@ -518,7 +377,7 @@
       "preserved_hermes_overlays": [
         "tests/group_minimize_contract.rs"
       ],
-      "source_revision": "5d057938d170e216fdc94863d36086a072527ba3",
+      "source_revision": "33406b2ba7183589fc35088f180d6208a3b79730",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 105,
       "vendored_file_count": 106
@@ -531,7 +390,7 @@
         "src/motion_blur.rs",
         "tests/group_minimize_projection.rs"
       ],
-      "source_revision": "5d057938d170e216fdc94863d36086a072527ba3",
+      "source_revision": "33406b2ba7183589fc35088f180d6208a3b79730",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 25,
       "vendored_file_count": 26
@@ -540,7 +399,7 @@
       "matches_pin": true,
       "mismatches": [],
       "preserved_hermes_overlays": [],
-      "source_revision": "5d057938d170e216fdc94863d36086a072527ba3",
+      "source_revision": "33406b2ba7183589fc35088f180d6208a3b79730",
       "upstream_comparison": "matched_with_declared_overlays",
       "upstream_file_count": 44,
       "vendored_file_count": 44

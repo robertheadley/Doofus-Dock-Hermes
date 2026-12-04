@@ -8,7 +8,7 @@ description = "Toolkit-independent docking model and transaction engine"
 repository = "https://github.com/robertheadley/doofusdock"
 
 [package.metadata.doofusdock-vendor]
-source_revision = "33406b2ba7183589fc35088f180d6208a3b79730"
+source_revision = "1abdf98bf0076ff00bc51e1c1fc839651b7e8579"
 local_changes = "Hermes group-minimize acceptance test"
 
 [dependencies]

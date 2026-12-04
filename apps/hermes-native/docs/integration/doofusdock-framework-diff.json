@@ -7,23 +7,10 @@
   "added_capabilities": [],
   "modified_capabilities": [],
   "removed_or_deprecated_capabilities": [],
-  "public_api_changes": [
-    "8ec9351 feat(markdown): support GFM strikethrough",
-    "6726cbc feat(markdown): support blockquotes and thematic breaks"
-  ],
+  "public_api_changes": [],
   "behavioral_changes": [
-    "33406b2 Record structured-list publication",
-    "b12cad3 Add recursive semantic Markdown lists",
-    "9ffa1f8 Record Markdown image publication",
-    "c4e782b Add inert Markdown image semantics",
-    "68d5284 Record GFM linkification publication",
-    "72ccb5d Add bounded GFM linkification",
-    "96ae7b5 Record semantic Markdown task list publication",
-    "e76abbb Add semantic Markdown task lists",
-    "11cf97c Record semantic Markdown line break publication",
-    "7838fe7 Add semantic Markdown line breaks",
-    "7cdd1e0 docs: record strikethrough publication",
-    "71aa946 docs: record markdown backlog publication"
+    "1abdf98 ci: cover opt-in native Markdown in Dock workspace checks",
+    "081f161 Support selection across Markdown formatting"
   ],
   "bug_fixes": [],
   "performance_improvements": [],

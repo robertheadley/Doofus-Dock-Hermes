@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "baseline_revision": "5d057938d170e216fdc94863d36086a072527ba3",
-  "candidate_revision": "33406b2ba7183589fc35088f180d6208a3b79730",
+  "baseline_revision": "33406b2ba7183589fc35088f180d6208a3b79730",
+  "candidate_revision": "1abdf98bf0076ff00bc51e1c1fc839651b7e8579",
   "baseline_projection_sha256": "e4f3401298b7623dfe0ddc0811a01780760fd375f4c343e32c312315432e1364",
   "candidate_projection_sha256": "e4f3401298b7623dfe0ddc0811a01780760fd375f4c343e32c312315432e1364",
   "changed": false,

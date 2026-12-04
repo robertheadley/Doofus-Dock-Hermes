@@ -445,25 +445,53 @@ fn tight_structured_lists_remove_inter_item_vertical_gap() {
 
 #[test]
 fn semantic_content_labels_copy_text_through_egui_selection() {
-    let expected = "copyable paragraph";
+    let expected = "plain bold italic strike link";
     let document = SemanticContentDocument::new(
         "copy-render",
         expected.len(),
         vec![SemanticBlock::Paragraph {
             id: "paragraph".into(),
             range: range(0, expected.len()),
-            content: vec![SemanticInline {
-                id: "copyable-strikethrough".into(),
-                range: range(0, expected.len()),
-                content: SemanticInlineKind::Strikethrough {
-                    content: vec![text("copyable-text", expected, 0, expected.len())],
+            content: vec![
+                text("copy-plain", "plain ", 0, 6),
+                SemanticInline {
+                    id: "copy-strong-node".into(),
+                    range: range(6, 10),
+                    content: SemanticInlineKind::Strong {
+                        content: vec![text("copy-bold", "bold", 6, 10)],
+                    },
                 },
-            }],
+                text("copy-space-one", " ", 10, 11),
+                SemanticInline {
+                    id: "copy-emphasis-node".into(),
+                    range: range(11, 17),
+                    content: SemanticInlineKind::Emphasis {
+                        content: vec![text("copy-italic", "italic", 11, 17)],
+                    },
+                },
+                text("copy-space-two", " ", 17, 18),
+                SemanticInline {
+                    id: "copy-strike-node".into(),
+                    range: range(18, 24),
+                    content: SemanticInlineKind::Strikethrough {
+                        content: vec![text("copy-strike", "strike", 18, 24)],
+                    },
+                },
+                text("copy-space-three", " ", 24, 25),
+                SemanticInline {
+                    id: "copy-link-node".into(),
+                    range: range(25, expected.len()),
+                    content: SemanticInlineKind::Link {
+                        destination: "https://example.invalid".into(),
+                        content: vec![text("copy-link-text", "link", 25, expected.len())],
+                    },
+                },
+            ],
         }],
     );
     let context = egui::Context::default();
     context.all_styles_mut(|style| style.interaction.selectable_labels = false);
-    let screen_rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(300.0, 80.0));
+    let screen_rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(500.0, 80.0));
     let render = |input| {
         context.run_ui(input, |ui| {
             render_semantic_content(ui, &document).unwrap();
@@ -476,27 +504,29 @@ fn semantic_content_labels_copy_text_through_egui_selection() {
         focused: true,
         ..Default::default()
     });
-    let (shape_pos, shape_size) = output
+    let shape = output
         .shapes
         .iter()
         .find_map(|clipped| match &clipped.shape {
-            egui::Shape::Text(shape) if shape.galley.text() == expected => {
-                Some((shape.pos, shape.galley.size()))
-            }
+            egui::Shape::Text(shape) if shape.galley.text() == expected => Some(shape),
             _ => None,
         })
-        .expect("copyable paragraph shape");
-    assert!(output.shapes.iter().any(|clipped| {
-        match &clipped.shape {
-            egui::Shape::Text(shape) if shape.galley.text() == expected => shape
-                .galley
-                .job
-                .sections
-                .iter()
-                .any(|section| section.format.strikethrough != egui::Stroke::NONE),
-            _ => false,
-        }
-    }));
+        .expect("combined styled paragraph shape");
+    let shape_pos = shape.pos;
+    let shape_size = shape.galley.size();
+    let sections = shape.galley.job.sections.clone();
+    assert!(
+        sections
+            .iter()
+            .any(|section| section.format.color
+                == egui::Style::default().visuals.strong_text_color())
+    );
+    assert!(sections.iter().any(|section| section.format.italics));
+    assert!(
+        sections
+            .iter()
+            .any(|section| section.format.strikethrough != egui::Stroke::NONE)
+    );
     output.textures_delta.clear();
     let start = egui::pos2(shape_pos.x + 0.5, shape_pos.y + shape_size.y * 0.5);
     let end = egui::pos2(
@@ -547,7 +577,6 @@ fn semantic_content_labels_copy_text_through_egui_selection() {
         events: vec![egui::Event::Copy],
         ..Default::default()
     });
-
     assert!(
         output
             .platform_output
@@ -556,7 +585,6 @@ fn semantic_content_labels_copy_text_through_egui_selection() {
     );
     output.textures_delta.clear();
 }
-
 #[test]
 fn soft_break_stays_in_flow_and_hard_break_advances_to_next_row() {
     let document = SemanticContentDocument::new(
@@ -599,40 +627,19 @@ fn soft_break_stays_in_flow_and_hard_break_advances_to_next_row() {
             render_semantic_content(ui, &document).unwrap();
         },
     );
-    let positions = output
+    let galley = output
         .shapes
         .iter()
-        .filter_map(|clipped| match &clipped.shape {
-            egui::Shape::Text(shape) if ["A", "B", "C", " "].contains(&shape.galley.text()) => {
-                Some((shape.galley.text().to_owned(), shape.pos))
-            }
+        .find_map(|clipped| match &clipped.shape {
+            egui::Shape::Text(shape) if shape.galley.text() == "A B\nC" => Some(&shape.galley),
             _ => None,
         })
-        .collect::<Vec<_>>();
+        .expect("one selectable galley contains both break kinds");
+    assert!(
+        galley.rows.len() >= 2,
+        "hard break should advance to another row"
+    );
     output.textures_delta.clear();
-    let position = |value: &str| {
-        positions
-            .iter()
-            .find(|(text, _)| text == value)
-            .map(|(_, position)| *position)
-            .unwrap_or_else(|| panic!("missing rendered text {value:?}: {positions:?}"))
-    };
-    let a = position("A");
-    let space = position(" ");
-    let b = position("B");
-    let c = position("C");
-    assert!(
-        space.x >= a.x,
-        "soft break space should follow A: {positions:?}"
-    );
-    assert!(
-        b.x > space.x,
-        "B should follow the in-flow soft space: {positions:?}"
-    );
-    assert!(
-        c.y > b.y,
-        "hard break should advance to the next row: {positions:?}"
-    );
 }
 
 #[test]
@@ -936,24 +943,26 @@ fn renderer_applies_emphasis_and_strong_styles() {
             _ => None,
         })
         .collect::<Vec<_>>();
-    assert!(text_shapes.iter().any(|shape| {
-        shape.galley.job.text == "italic"
-            && shape
-                .galley
-                .job
-                .sections
-                .iter()
-                .any(|section| section.format.italics)
-    }));
-    assert!(text_shapes.iter().any(|shape| {
-        shape.galley.job.text == "bold"
-            && shape
-                .galley
-                .job
-                .sections
-                .iter()
-                .any(|section| section.format.color == strong_color)
-    }));
+    let shape = text_shapes
+        .iter()
+        .find(|shape| shape.galley.job.text == "italic bold")
+        .expect("single selectable galley for formatted paragraph");
+    assert!(
+        shape
+            .galley
+            .job
+            .sections
+            .iter()
+            .any(|section| section.format.italics)
+    );
+    assert!(
+        shape
+            .galley
+            .job
+            .sections
+            .iter()
+            .any(|section| section.format.color == strong_color)
+    );
 }
 
 #[test]
