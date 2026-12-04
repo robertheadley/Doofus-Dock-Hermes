@@ -1,7 +1,8 @@
 //! Read-only, task-bound paging of already-redacted terminal evidence.
 
 use crate::{
-    context_task_search, memory_store_read::read_project_json, memory_task_links::task_outputs,
+    context_packet, context_task_search, memory_store_read::read_project_json,
+    memory_task_links::task_outputs,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -34,6 +35,9 @@ struct Request {
 #[serde(tag = "operation", rename_all = "snake_case", deny_unknown_fields)]
 enum Selection {
     List,
+    CompilePacket {
+        packet: context_packet::Request,
+    },
     SearchTask {
         query: String,
         max_hits: Option<usize>,
@@ -208,6 +212,9 @@ pub fn run(root: &Path, input: impl Read, mut output: impl Write) -> Result<(), 
     let result = match request.select {
         Selection::List => {
             json!({"operation": "list", "declared_artifact_sha256": declarations})
+        }
+        Selection::CompilePacket { packet } => {
+            context_packet::compile(root, &request.task_id, &declarations, packet)?
         }
         Selection::SearchTask {
             query,

@@ -78,6 +78,37 @@ A request indexes at most 8 MiB and 65,536 lines across the task's logs
 and returns up to 64 results (20 by default). This is transient search of
 working output, not a replacement for the legacy durable memory index.
 
+## Assemble a reviewable context packet
+
+Take exact references from `search_task` or your own review and pass them
+in priority order. For example:
+
+```powershell
+@{schema_version=1;task_id=$task;select=@{
+  operation='compile_packet';packet=@{
+    role='debugger';anchors=@(@{artifact_sha256=$digest;line=7});surrounding_lines=1
+  }
+}} | ConvertTo-Json -Compress -Depth 8 |
+  .\hermes-native.exe --doofus-context-output $root
+```
+
+Every anchor must identify a valid 1-based line in a hash-verified
+artifact attached to the exact task. The compiler deduplicates selections
+and fits explicitly selected lines first. It only adds nearby lines if
+requested (zero to two each side), from anchors that fit. It identifies
+which rows were selected and which are surrounding context, with digest
+and line references, exact encoded evidence bytes and omission counts.
+
+Budget presets apply to the compact JSON `evidence` array, not the entire
+response or a model token estimate. Planner and reviewer have 4,096
+bytes, implementer and debugger 6,144, and UI designer 3,072. You can
+lower this with `byte_budget` (minimum 128). A request can select up to
+24 anchors across at most 8 MiB of verified source. The packet SHA-256
+identifies the generated task-bound payload for review; it is not an
+approval, signature, or instruction source. A packet contains log text,
+is returned only by explicit request, and is never written to disk or
+sent to a model by the compiler.
+
 ## Capture a reviewed terminal artifact
 
 Capture is explicit. Pass only output you are allowed to use, from a

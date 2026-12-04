@@ -107,6 +107,48 @@ try {
   assert.deepEqual(succeeded(taskSearch("warning OR unlisted")).result.matches, []);
   refused(taskSearch("warning", undefined, 65));
   refused(taskSearch("changed query", firstPage.next_cursor));
+  const preferred = [
+    { artifact_sha256: second.sha, line: 1 },
+    { artifact_sha256: digest, line: 4 },
+  ];
+  const packet = (options = {}, task_id = "fixture-task") => output({
+    operation: "compile_packet", packet: {
+      role: "reviewer", anchors: [...preferred, preferred[0]], ...options,
+    },
+  }, task_id);
+  const initialPacketRaw = packet();
+  const initialPacket = succeeded(initialPacketRaw).result;
+  assert.equal(packet().stdout, initialPacketRaw.stdout);
+  assert.equal(initialPacket.content_treatment, "untrusted_evidence_only");
+  assert.equal(initialPacket.evidence_byte_budget, 4096);
+  assert.deepEqual(initialPacket.evidence.map(({ artifact_sha256, line, selection }) =>
+    ({ artifact_sha256, line, selection })), preferred.map((ref) => ({ ...ref, selection: "selected" })));
+  assert.equal(initialPacket.evidence[0].text, "Café warning from second log");
+  assert.ok(!initialPacketRaw.stdout.includes("All tests passed"));
+  assert.equal(initialPacket.evidence_bytes, Buffer.byteLength(JSON.stringify(initialPacket.evidence)));
+  const { packet_sha256, ...unsigned } = initialPacket;
+  assert.equal(packet_sha256, createHash("sha256").update(
+    "doofus-task-context-packet-v1\0fixture-task\0" + JSON.stringify(unsigned),
+  ).digest("hex"));
+  assert.notEqual(succeeded(packet({ role: "debugger" })).result.packet_sha256, packet_sha256);
+
+  const padded = succeeded(packet({ surrounding_lines: 1 })).result;
+  assert.deepEqual(padded.evidence.map(({ artifact_sha256, line, selection }) =>
+    [artifact_sha256, line, selection]), [
+    [second.sha, 1, "selected"], [digest, 4, "selected"],
+    [second.sha, 2, "surrounding"], [digest, 3, "surrounding"],
+  ]);
+  const oneRowBudget = Buffer.byteLength(JSON.stringify([initialPacket.evidence[0]]));
+  const tight = succeeded(packet({ byte_budget: oneRowBudget, surrounding_lines: 1 })).result;
+  assert.deepEqual(tight.evidence, initialPacket.evidence.slice(0, 1));
+  assert.equal(tight.omitted_selected, 1);
+  assert.equal(tight.omitted_surrounding, 1);
+  refused(packet({ byte_budget: 4097 }));
+  refused(packet({ surrounding_lines: 3 }));
+  refused(packet({ anchors: [{ ...preferred[0], line: 0 }] }));
+  refused(packet({ anchors: [{ ...preferred[0], line: 400 }] }));
+  refused(packet({ anchors: [{ artifact_sha256: foreign.sha, line: 1 }] }));
+  refused(packet({}, "other-task"));
   const mismatch = { ...firstPage.next_cursor, snapshot_sha256: "0".repeat(64) };
   refused(taskSearch("warning", mismatch));
   setTasks([own, otherWithLog]);
@@ -114,6 +156,7 @@ try {
   setTasks([withBoth, otherWithLog]);
   writeFileSync(second.path, "changed source");
   refused(taskSearch("warning"));
+  refused(packet({ byte_budget: oneRowBudget }));
   setTasks([own, other]);
 
   const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
@@ -149,7 +192,7 @@ try {
   refused(code("HEAD", { path_prefix: "src" }));
   refused(code(revision, { path_prefix: "../src" }));
 
-  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed.");
+  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

@@ -6,6 +6,7 @@ pub mod connection_operation;
 pub mod context_capture;
 pub mod context_code_index;
 pub mod context_output;
+mod context_packet;
 mod context_task_search;
 pub mod files;
 pub mod fonts;
