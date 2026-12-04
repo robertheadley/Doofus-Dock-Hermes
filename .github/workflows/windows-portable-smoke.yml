@@ -7,6 +7,8 @@ on:
       - main
     paths:
       - ".github/workflows/windows-portable-smoke.yml"
+      - "apps/hermes-native/src/provenance*.rs"
+      - "apps/hermes-native/agent/acceptance/package-provenance.mjs"
 
 permissions:
   contents: read

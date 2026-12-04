@@ -48,3 +48,62 @@ assert.equal(invalid.status, 2);
 assert.equal(invalid.stdout, "");
 assert.match(invalid.stderr, /unsupported provenance request schema version/);
 console.log("Packaged native provenance passed confirmation, conflict, and invalid schema checks.");
+
+const manifest = {
+  source_id: "package.json",
+  format: "package_json",
+  text: JSON.stringify({ name: "example", license: "MIT", private: true }),
+};
+const policyReport = invoke({
+  schema_version: 1,
+  subject_id: "component:manifest-test",
+  manifests: [manifest],
+  source_prefixes: input.source_prefixes,
+  evaluate_policy: true,
+});
+assert.equal(policyReport.error, undefined, policyReport.error?.message);
+assert.equal(policyReport.status, 0, policyReport.stderr);
+const withPolicy = JSON.parse(policyReport.stdout);
+assert.equal(withPolicy.conclusion.state, "confirmed");
+assert.equal(withPolicy.collected_observations.length, 2);
+assert.equal(withPolicy.collected_observations[1].kind, "manifest_declaration");
+assert.equal(withPolicy.policy_recommendation.outcome, "allow_with_obligations");
+assert.equal(withPolicy.policy_recommendation.obligations[0].kind, "retain_license");
+assert.deepEqual(withPolicy.policy_recommendation.obligations[0].evidence_ids, withPolicy.conclusion.evidence_ids);
+
+const prohibited = invoke({
+  schema_version: 1,
+  subject_id: "component:policy-test",
+  manifests: [{ ...manifest, text: JSON.stringify({ license: "MIT OR GPL-3.0-only" }) }],
+  policy: { review: ["MIT"], prohibited: ["GPL-3.0-only"] },
+});
+assert.equal(prohibited.error, undefined, prohibited.error?.message);
+assert.equal(prohibited.status, 0, prohibited.stderr);
+assert.equal(JSON.parse(prohibited.stdout).policy_recommendation.outcome, "block");
+
+const unsafePolicy = invoke({ ...input, policy: { obligations: { MIT: ["typo"] } } });
+assert.equal(unsafePolicy.error, undefined, unsafePolicy.error?.message);
+assert.equal(unsafePolicy.status, 2);
+assert.equal(unsafePolicy.stdout, "");
+console.log("Packaged manifest collection and advisory policy checks passed.");
+
+const documents = invoke({
+  schema_version: 1,
+  subject_id: "component:documents",
+  manifests: [manifest],
+  evaluate_policy: true,
+  license_documents: [
+    { source_id: "LICENSE", kind: "license_file", text: "MIT License\nPermission is hereby granted, free of charge" },
+    { source_id: "NOTICE", kind: "notice_file", text: "Private fixture notice" },
+  ],
+});
+assert.equal(documents.error, undefined, documents.error?.message);
+assert.equal(documents.status, 0, documents.stderr);
+const documentReport = JSON.parse(documents.stdout);
+assert.equal(documentReport.conclusion.state, "confirmed");
+const notice = documentReport.collected_observations.find((item) => item.kind === "notice_file");
+assert.ok(notice);
+assert.ok(documentReport.policy_recommendation.obligations
+  .find((item) => item.kind === "retain_notice").evidence_ids.includes(notice.id));
+assert.ok(!documents.stdout.includes("Private fixture notice"));
+console.log("Packaged license signature and notice evidence checks passed.");

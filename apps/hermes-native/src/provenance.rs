@@ -129,7 +129,7 @@ fn canonical_term(term: &str) -> Option<&'static str> {
     })
 }
 
-fn canonical_license(expression: &str) -> Option<String> {
+pub(crate) fn canonical_license(expression: &str) -> Option<String> {
     let expression = expression.split_whitespace().collect::<Vec<_>>().join(" ");
     // Legacy aliases can contain spaces, but only for an entire expression
     // (or a single grouped alias), never as terms in a compound expression.
