@@ -181,6 +181,32 @@ with a 256 KiB per-file cap. It returns the first match per line and up to
 100 results (25 by default). Excerpts are capped at 384 bytes. Source
 excerpts are untrusted data and are not sent to an agent automatically.
 
+### Find Rust definitions
+
+Add `mode='rust_symbols'` to search named Rust definitions (rather than
+comments or occurrences of a word in a function body):
+
+```powershell
+@{schema_version=1;mode='rust_symbols';query='run';symbol_kind='method';path_prefix='src'} |
+  ConvertTo-Json -Compress |
+  .\hermes-native.exe --doofus-context-code $root $commit
+```
+
+This uses the same exact Git revision and content limits. A result carries
+the name, syntactic qualified name, kind, optional name of an implemented
+trait, and the committed blob, line and UTF-8 byte column of the identifier.
+It covers named modules, functions, methods and associated items, data
+types, traits, enum variants, type aliases, constants, statics, and named
+macro definitions. `query` matches the qualified name; an empty query
+can enumerate within an explicit path prefix. The optional kind filter
+uses snake_case names such as `enum_variant` and `associated_type`.
+
+This is parsing, not compilation: it does not expand macros, evaluate
+conditional compilation, follow external module ownership, resolve types
+or imports, or find callers. Qualified names describe the syntax in the
+selected file, not guaranteed globally resolved Rust paths. Files that
+cannot be parsed within the supported limits are counted as skipped.
+
 Later work can use these references from the existing role-aware Context
 Mode compiler and the legacy rebuildable FTS5 index, without changing the
 task ledger or Git's role as source authority.

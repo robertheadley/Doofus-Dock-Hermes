@@ -1,5 +1,6 @@
-//! Bounded literal search of exact committed Git code, with no durable index.
+//! Bounded text and syntax-only symbol search over exact committed Git code.
 
+use crate::context_rust_symbols::{self, Symbol, SymbolKind};
 use crate::provenance_scan::{canonical_path, exact_commit, git, is_object_id, local_git_command};
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
@@ -19,11 +20,22 @@ const MAX_LIMIT: usize = 100;
 const BAD_TREE: &str = "committed code index received malformed Git tree data";
 const BAD_BLOB: &str = "committed code index could not read an exact local Git blob";
 
+#[derive(Clone, Copy, Default, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum Mode {
+    #[default]
+    Text,
+    RustSymbols,
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Request {
     schema_version: u8,
     query: String,
+    #[serde(default)]
+    mode: Mode,
+    symbol_kind: Option<SymbolKind>,
     path_prefix: Option<String>,
     limit: Option<usize>,
     #[serde(default = "default_case_sensitive")]
@@ -39,11 +51,22 @@ impl Request {
         if self.schema_version != 1 {
             return Err("unsupported committed code index request schema");
         }
-        if self.query.trim().is_empty()
-            || self.query.len() > MAX_QUERY_BYTES
-            || self.query.chars().any(char::is_control)
-        {
+        if self.query.len() > MAX_QUERY_BYTES || self.query.chars().any(char::is_control) {
             return Err("committed code index requires a bounded single-line literal query");
+        }
+        if self.query.trim().is_empty() {
+            match self.mode {
+                Mode::Text => {
+                    return Err("committed code index requires a bounded single-line literal query");
+                }
+                Mode::RustSymbols if self.path_prefix.is_none() => {
+                    return Err("empty symbol enumeration requires an explicit path prefix");
+                }
+                Mode::RustSymbols => {}
+            }
+        }
+        if self.symbol_kind.is_some() && self.mode != Mode::RustSymbols {
+            return Err("symbol kind filtering requires Rust symbol search mode");
         }
         if !(1..=MAX_LIMIT).contains(&self.limit.unwrap_or(DEFAULT_LIMIT)) {
             return Err("committed code index result limit must be between 1 and 100");
@@ -60,6 +83,8 @@ impl Request {
 struct ResultSet<'a> {
     schema_version: u8,
     revision: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    mode: Option<Mode>,
     matches: Vec<Match<'a>>,
     files_examined: usize,
     skipped_files: usize,
@@ -75,6 +100,8 @@ struct Match<'a> {
     /// One-based UTF-8 byte column, not a grapheme or UI display width.
     column: usize,
     excerpt: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    symbol: Option<Symbol>,
 }
 
 struct Blob<'a> {
@@ -161,6 +188,7 @@ fn tree_blobs<'a>(
     tree: &'a [u8],
     hash_len: usize,
     prefix: Option<&str>,
+    mode: Mode,
 ) -> Result<Vec<Blob<'a>>, &'static str> {
     if tree.is_empty() {
         return Ok(Vec::new());
@@ -173,7 +201,13 @@ fn tree_blobs<'a>(
             .position(|&byte| byte == b'\t')
             .ok_or(BAD_TREE)?;
         let path = &record[tab + 1..];
-        if !code_path(path) {
+        let selected = match mode {
+            Mode::Text => code_path(path),
+            Mode::RustSymbols => {
+                path.len() >= 3 && path[path.len() - 3..].eq_ignore_ascii_case(b".rs")
+            }
+        };
+        if !selected {
             continue;
         }
         let mut fields = record[..tab].split(|&byte| byte == b' ');
@@ -352,10 +386,16 @@ pub fn run(
         MAX_TREE_BYTES,
         "committed code index tree unavailable or over its byte budget",
     )?;
-    let blobs = tree_blobs(&tree, hash_len, request.path_prefix.as_deref())?;
+    let blobs = tree_blobs(
+        &tree,
+        hash_len,
+        request.path_prefix.as_deref(),
+        request.mode,
+    )?;
     let mut results = ResultSet {
         schema_version: 1,
         revision: &revision,
+        mode: (request.mode != Mode::Text).then_some(request.mode),
         matches: Vec::new(),
         files_examined: 0,
         skipped_files: 0,
@@ -365,7 +405,12 @@ pub fn run(
 
     if !blobs.is_empty() {
         let limit = request.limit.unwrap_or(DEFAULT_LIMIT);
-        let query = for_search(&request.query, request.case_sensitive);
+        let query_text = if request.mode == Mode::RustSymbols {
+            request.query.trim()
+        } else {
+            &request.query
+        };
+        let query = for_search(query_text, request.case_sensitive);
         let mut objects = ObjectReader::start(&root)?;
         let mut total_bytes = 0;
         for blob in blobs.iter().take(MAX_FILES) {
@@ -392,6 +437,51 @@ pub fn run(
                 results.skipped_files += 1;
                 continue;
             }
+            if request.mode == Mode::RustSymbols {
+                let Ok(symbols) = context_rust_symbols::extract(&text) else {
+                    results.skipped_files += 1;
+                    continue;
+                };
+                results.files_examined += 1;
+                let lines = text.lines().collect::<Vec<_>>();
+                for symbol in symbols {
+                    if request.symbol_kind.is_some_and(|kind| symbol.kind != kind)
+                        || !for_search(&symbol.qualified_name, request.case_sensitive)
+                            .contains(query.as_ref())
+                    {
+                        continue;
+                    }
+                    let Some(line) = symbol
+                        .start
+                        .line
+                        .checked_sub(1)
+                        .and_then(|index| lines.get(index))
+                    else {
+                        results.scan_truncated = true;
+                        continue;
+                    };
+                    let Some(column) = context_rust_symbols::utf8_column(&symbol, line) else {
+                        results.scan_truncated = true;
+                        continue;
+                    };
+                    if results.matches.len() == limit {
+                        results.results_truncated = true;
+                        break;
+                    }
+                    results.matches.push(Match {
+                        path: blob.path,
+                        blob_oid: blob.oid,
+                        line: symbol.start.line,
+                        column,
+                        excerpt: excerpt(line, column - 1),
+                        symbol: Some(symbol),
+                    });
+                }
+                if results.results_truncated {
+                    break;
+                }
+                continue;
+            }
             results.files_examined += 1;
             let searchable = for_search(&text, request.case_sensitive);
             for (line_number, (line, haystack)) in text.lines().zip(searchable.lines()).enumerate()
@@ -409,6 +499,7 @@ pub fn run(
                     line: line_number + 1,
                     column: offset + 1,
                     excerpt: excerpt(line, offset),
+                    symbol: None,
                 });
             }
             if results.results_truncated {

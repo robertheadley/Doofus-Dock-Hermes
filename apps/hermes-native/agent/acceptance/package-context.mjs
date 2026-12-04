@@ -168,6 +168,17 @@ try {
   mkdirSync(join(root, "src-old"));
   writeFileSync(join(root, "src", "main.rs"), "// heading\npub fn CompileFixture() {}\n");
   writeFileSync(join(root, "src-old", "unused.rs"), "fn CompileFixture() {}\n");
+  const definitions = [
+    "mod api {",
+    "    pub struct Café;",
+    "    pub trait Service { fn run(&self); }",
+    "    impl Service for Café { fn run(&self) {} }",
+    "    pub enum Outcome { Ready, Busy }",
+    "}",
+  ];
+  writeFileSync(join(root, "src", "index_definitions.rs"), definitions.join("\n") + "\n");
+  writeFileSync(join(root, "src", "broken.rs"), "fn malformed( {\n");
+  writeFileSync(join(root, "src", "not_rust.ts"), "fn unrelated_run() {}\n");
   git("add", "src", "src-old");
   git("commit", "-qm", "exact code index source");
   const revision = git("rev-parse", "HEAD");
@@ -192,7 +203,40 @@ try {
   refused(code("HEAD", { path_prefix: "src" }));
   refused(code(revision, { path_prefix: "../src" }));
 
-  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed.");
+  const rustSymbols = (request) => code(revision, { mode: "rust_symbols", ...request });
+  const symbolBlob = git("rev-parse", "HEAD:src/index_definitions.rs");
+  writeFileSync(join(root, "src", "index_definitions.rs"), "fn replacement_run() {}\n");
+  const symbolHitRaw = rustSymbols({ query: "run", symbol_kind: "method", path_prefix: "src" });
+  const symbolHit = succeeded(symbolHitRaw);
+  assert.equal(symbolHit.mode, "rust_symbols");
+  assert.equal(symbolHit.revision, revision);
+  assert.equal(symbolHit.skipped_files, 1);
+  assert.deepEqual(symbolHit.matches.map(({ path, blob_oid, line, column, symbol }) =>
+    ({ path, blob_oid, line, column, symbol })), [
+    {
+      path: "src/index_definitions.rs", blob_oid: symbolBlob, line: 3,
+      column: Buffer.byteLength(definitions[2].split("run")[0]) + 1,
+      symbol: { name: "run", qualified_name: "api::Service::run", kind: "method" },
+    },
+    {
+      path: "src/index_definitions.rs", blob_oid: symbolBlob, line: 4,
+      column: Buffer.byteLength(definitions[3].split("run")[0]) + 1,
+      symbol: { name: "run", qualified_name: "api::Café::run", kind: "method", declared_trait: "Service" },
+    },
+  ]);
+  assert.ok(!symbolHitRaw.stdout.includes("replacement_run"));
+  assert.equal(rustSymbols({ query: "run", symbol_kind: "method", path_prefix: "src" }).stdout, symbolHitRaw.stdout);
+  const variants = succeeded(rustSymbols({
+    query: "", symbol_kind: "enum_variant", path_prefix: "src/index_definitions.rs",
+  }));
+  assert.deepEqual(variants.matches.map(({ symbol }) => symbol.qualified_name),
+    ["api::Outcome::Ready", "api::Outcome::Busy"]);
+  assert.equal(succeeded(rustSymbols({ query: "run", symbol_kind: "method", path_prefix: "src", limit: 1 })).results_truncated, true);
+  refused(rustSymbols({ query: "" }));
+  refused(code(revision, { query: "run", symbol_kind: "method" }));
+  refused(code("HEAD", { mode: "rust_symbols", query: "run" }));
+
+  console.log("Packaged task-bound terminal paging and committed code indexing passed. Task-wide in-memory FTS5 search passed. Reviewable task context packet passed. Rust symbol lookup passed.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }
