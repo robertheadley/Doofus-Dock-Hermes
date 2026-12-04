@@ -70,6 +70,8 @@ not a claim that visual verification ran. The compiler is a preview.
 The task planner and runtime still
 need to turn the rule into scoped acceptance checks and collect evidence
 against them automatically; a preview cannot enforce model behavior.
+See [project UI grammar and design-drift checks](DOOFUS_UI_GRAMMAR.md) for
+source authority, preflight, and the first patch-verification fixture.
 
 ## Register and verify checks on an existing task
 

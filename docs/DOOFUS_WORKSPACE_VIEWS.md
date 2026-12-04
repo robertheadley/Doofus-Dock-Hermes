@@ -50,3 +50,6 @@ start was duplicated, and that the selected view persists. Repeat with a
 rapid second switch and with reduced motion. Use real samples for both
 common screen sizes and a narrow window. Add the other named views on the
 same contract after that path is proven.
+
+The [project UI grammar contract](DOOFUS_UI_GRAMMAR.md) covers consistency
+within each viewpoint; it does not own view state or Dock transitions.
