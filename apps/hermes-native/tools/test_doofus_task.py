@@ -56,6 +56,64 @@ class DoofusTaskTests(unittest.TestCase):
     def resume(self, provider: str, request_id: str):
         return task.resume(self.root, SimpleNamespace(provider=provider, model=None, request_id=request_id, reconcile=False, reconcile_note=None, takeover=False))
 
+    def test_opt_in_provenance_helper_blocks_existing_task_completion(self) -> None:
+        ledger_path = self.root / ".doofus" / "task-ledger.json"
+        ledger = task.read_json(self.root, ledger_path, "task-ledger")
+        leaf = task.find_task(ledger["tasks"], "hermes-cross-provider-handoff")
+        leaf["inputs"]["provenance_gate"] = {"base_revision": self.git("rev-parse", "HEAD")}
+        task.atomic_json(self.root, ledger_path, ledger, "task-ledger")
+        args = SimpleNamespace(
+            provider="codex", model=None, lease_id=self.initial["current_owner"]["lease_id"],
+            request_id="gated-completion", task_id=leaf["task_id"], state="verified",
+            evidence=["tests/evidence.txt#SIMULATED_PASS_EVIDENCE"], phase=None,
+            duration_minutes=None, size_units=None, started_at=None,
+        )
+        before = ledger_path.read_bytes()
+        with mock.patch.object(task, "task_provenance_receipt", side_effect=task.TaskError("blocked")):
+            with self.assertRaisesRegex(task.TaskError, "blocked"):
+                task.update_task(self.root, args)
+        self.assertEqual(ledger_path.read_bytes(), before)
+        self.assertFalse(any(row["event_id"] == args.request_id for row in task.read_events(self.root)))
+
+        ref = f".doofus/provenance-receipts/{'a' * 64}.json#completion_gate"
+        with mock.patch.object(task, "task_provenance_receipt", return_value=ref):
+            task.update_task(self.root, args)
+        recorded = task.load_pair(self.root)[1]
+        self.assertIn(ref, task.find_task(recorded["tasks"], leaf["task_id"])["verification_evidence"])
+
+    @unittest.skipUnless(os.environ.get("DOOFUS_PROVENANCE_EXE"), "requires the native provenance executable")
+    def test_native_provenance_commit_retry_and_block_are_connected_to_task_ledger(self) -> None:
+        base = self.git("rev-parse", "HEAD")
+        (self.root / "package.json").write_text('{"license":"MIT-0"}', encoding="utf-8")
+        self.git("add", "package.json")
+        self.git("commit", "-qm", "known project declaration")
+        ledger_path = self.root / ".doofus" / "task-ledger.json"
+        state = task.read_json(self.root, ledger_path, "task-ledger")
+        leaf = task.find_task(state["tasks"], "hermes-cross-provider-handoff")
+        rule = {"base_revision": base, "policy": {"prohibited": ["MIT-0"]}}
+        leaf["inputs"]["provenance_gate"] = rule
+        task.atomic_json(self.root, ledger_path, state, "task-ledger")
+        args = SimpleNamespace(
+            provider="codex", model=None, lease_id=self.initial["current_owner"]["lease_id"],
+            request_id="native-provenance-e2e", task_id=leaf["task_id"], state="verified",
+            evidence=["tests/evidence.txt#SIMULATED_PASS_EVIDENCE"], phase=None,
+            duration_minutes=None, size_units=None, started_at=None,
+        )
+        before = ledger_path.read_bytes()
+        with self.assertRaisesRegex(task.TaskError, "blocked task completion"):
+            task.update_task(self.root, args)
+        self.assertEqual(ledger_path.read_bytes(), before)
+        self.assertFalse(any(event["event_id"] == args.request_id for event in task.read_events(self.root)))
+
+        del rule["policy"]
+        task.atomic_json(self.root, ledger_path, state, "task-ledger")
+        completed = task.update_task(self.root, args)
+        verified = task.find_task(task.load_pair(self.root)[1]["tasks"], leaf["task_id"])
+        self.assertEqual(verified["state"], "verified")
+        ref = next(r for r in verified["verification_evidence"] if "#completion_gate" in r)
+        self.assertTrue((self.root / ref.split("#", 1)[0]).is_file())
+        self.assertEqual(task.update_task(self.root, args)["revision"], completed["revision"])
+
     def test_codex_antigravity_hermes_handoff_keeps_task_state_without_transcripts(self) -> None:
         codex_lease = self.initial["current_owner"]["lease_id"]
         handed, prompt = self.handoff("codex", codex_lease, "antigravity", "hand-1")

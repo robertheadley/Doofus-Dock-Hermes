@@ -1,9 +1,10 @@
-# Native Doofus provenance: first Rust slice
+# Native Doofus provenance
 
-This is the read-only attribution slice of the original Doofus Hermes plugin. It
-starts with evidence, keeps disagreement visible, and never turns an observation
-into permission or a completion claim. The native app runs it before opening a
-window, without a Gateway, Python, or a model call.
+This ports deterministic attribution from the original Doofus Hermes plugin.
+The native commands run before opening a window, without a Gateway, Python,
+or a model call. They separate evidence, conclusions, and policy. The optional
+completion check is consumed by the existing task-state command; the Rust
+commands never write task state or grant permissions.
 
 | Legacy behavior | Native implementation | Scope |
 | --- | --- | --- |
@@ -12,7 +13,8 @@ window, without a Gateway, Python, or a model call.
 | [Manifest declarations](https://github.com/robertheadley/Hermes-Doofus/blob/0278571393b0ae98fd016b67cfd32f66cee986ee/doofus_hermes/services/attribution_collect.py) | `provenance_manifests.rs` | Project license observations from caller-supplied npm and Composer JSON; no dependency walk. |
 | [License and notice observations](https://github.com/robertheadley/Hermes-Doofus/blob/0278571393b0ae98fd016b67cfd32f66cee986ee/doofus_hermes/services/attribution_collect.py) | `provenance_license_files.rs` | A bounded subset of text signatures, plus notice presence without treating a notice as the subject's license. |
 | [Policy decisions](https://github.com/robertheadley/Hermes-Doofus/blob/0278571393b0ae98fd016b67cfd32f66cee986ee/doofus_hermes/services/attribution_policy.py) | `provenance_policy.rs` | Opt-in advisory recommendations and evidence-linked obligations. No authorization or completion gate. |
-| [Durable ledger and enforcement](https://github.com/robertheadley/Hermes-Doofus/blob/0278571393b0ae98fd016b67cfd32f66cee986ee/docs/provenance.md) | Not activated | This command does not write a ledger, grant permissions, establish compliance, or replace a plugin decision. |
+| [Repository collection and durable receipts](https://github.com/robertheadley/Hermes-Doofus/blob/0278571393b0ae98fd016b67cfd32f66cee986ee/docs/provenance.md) | `provenance_scan.rs`, `provenance_receipt.rs` | Exact committed sources and content-addressed artifacts. No import of the historical SQLite store. |
+| [Completion check](https://github.com/robertheadley/Hermes-Doofus/blob/0278571393b0ae98fd016b67cfd32f66cee986ee/doofus_hermes/services/attribution_gate.py) | `provenance_gate.rs`; existing task-state adapter | Exact committed change scope and opt-in task enforcement. Not a global gate. |
 
 ## Run a read-only report
 
@@ -111,3 +113,61 @@ LICENSE and COPYING files count as one detector family. An unmatched or
 mixed license document records presence without choosing a license. NOTICE
 records presence only, and retain-notice recommendations cite the observed
 notice IDs. Document bodies and unrelated manifest fields are not returned.
+
+## Committed repository scan and completion decision
+
+The same executable can now read selected provenance files from an exact
+local Git commit. It scans regular committed npm/Composer manifests and
+LICENSE, COPYING, and NOTICE documents, grouped by their containing directory.
+It does not read working-tree versions, follow symlinks or submodules, fetch
+missing objects, or crawl source files. The single-subject command still
+accepts explicit SPDX source prefixes. Exceeding a scan budget refuses the
+report rather than silently omitting evidence.
+
+```powershell
+$root = (Get-Location).Path
+$revision = (git rev-parse HEAD).Trim()
+$base = "<full commit ID recorded at the start of the task>"
+$receipts = Join-Path $root ".doofus\\provenance-receipts"
+New-Item -ItemType Directory -Force $receipts | Out-Null
+@{ schema_version = 1; receipt_directory = $receipts } |
+  ConvertTo-Json -Compress |
+  .\\hermes-native.exe --doofus-provenance-repo $root $revision $base
+```
+
+Omit the base for just a scan. With a base, Git must prove that it is an
+ancestor and the command derives the changed paths from the two committed
+trees, including deletions. The check uses the relevant project/component
+reports and refuses missing coverage, prohibitions, reviews, and unresolved
+obligations. It returns exit **0** for a passing gate (or scan-only success),
+**3** for a blocked gate with a report, and **2** for an invalid or unavailable
+check. Exit 0 from a scan without a base is not a completion decision.
+
+Receipts are optional for standalone commands. The named directory must
+already exist on a hard-link-capable filesystem and must be controlled by the
+caller. Published content is immutable by this writer and named
+`<sha256>.json`; repeating identical input reuses the record, corruption is
+refused, and the JSON output references the digest. Payloads retain typed
+observations, conclusions, and decisions, not full manifest or legal text.
+The receipts are not an authorization token or an import of the Python
+SQLite ledger. Supersession and obligation-resolution records are not yet
+ported. Thus an applicable obligation is still unresolved; there is no
+command-line flag to bypass it.
+
+### Existing task ledger integration
+
+A task may opt in through its authoritative `inputs.provenance_gate` field:
+
+```json
+{"base_revision":"<exact Git commit at task intake>","policy":{"review":["MPL-2.0"]}}
+```
+
+An operator supplies the trusted absolute path to `hermes-native.exe` in
+`DOOFUS_PROVENANCE_EXE`. Before writing a configured task's `tested`,
+`verified`, or `accepted` transition, the existing task CLI calls the
+Rust command, requires committed project changes and the exact Git range, and
+records the matching receipt in that task's evidence. A blocked, missing, or
+invalid result leaves task state unchanged. This is an opt-in production
+path, not a change to task leases, provider permissions, or defaults for
+existing tasks. The executable and the configuration in the task ledger must
+be under operator control, as with the rest of the task tooling.

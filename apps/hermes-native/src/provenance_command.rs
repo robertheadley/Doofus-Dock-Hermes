@@ -1,15 +1,18 @@
 //! Read-only, single-subject JSON adapter for the native attribution core.
 
 use crate::provenance::{Observation, conclude};
+use crate::provenance_gate;
 use crate::provenance_headers::collect_spdx_headers;
 use crate::provenance_license_files::collect_license_file_assertion;
 use crate::provenance_manifests::collect_manifest_assertions;
 use crate::provenance_policy::{PolicyConfig, decide};
+use crate::{provenance_receipt, provenance_scan};
 use serde::{Deserialize, Deserializer, de};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
 
 const MAX_REQUEST_BYTES: usize = 1024 * 1024;
 const MAX_INPUTS: usize = 128;
@@ -30,6 +33,15 @@ struct Request {
     license_documents: Vec<LicenseDocument>,
     #[serde(default)]
     evaluate_policy: bool,
+    #[serde(default, deserialize_with = "deserialize_policy")]
+    policy: Option<PolicyConfig>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RepositoryRequest {
+    schema_version: u8,
+    receipt_directory: Option<PathBuf>,
     #[serde(default, deserialize_with = "deserialize_policy")]
     policy: Option<PolicyConfig>,
 }
@@ -134,7 +146,15 @@ fn valid_label(value: &str) -> bool {
         && !value.chars().any(char::is_control)
 }
 
-fn inspect(request: Request) -> Result<Value, &'static str> {
+fn inspect(mut request: Request) -> Result<Value, &'static str> {
+    let policy = request.policy.take();
+    inspect_with_policy(request, policy.as_ref())
+}
+
+fn inspect_with_policy(
+    request: Request,
+    policy: Option<&PolicyConfig>,
+) -> Result<Value, &'static str> {
     if request.schema_version != 1 {
         return Err("unsupported provenance request schema version");
     }
@@ -240,13 +260,13 @@ fn inspect(request: Request) -> Result<Value, &'static str> {
         assertion: &item.assertion,
     }));
     let conclusion = conclude(&observations)?;
-    let policy_recommendation = if request.evaluate_policy || request.policy.is_some() {
+    let policy_recommendation = if request.evaluate_policy || policy.is_some() {
         let notice_ids = observations
             .iter()
             .filter(|item| item.kind == "notice_file")
             .map(|item| item.id)
             .collect::<Vec<_>>();
-        let decision = decide(&conclusion, request.policy.as_ref(), &notice_ids)?;
+        let decision = decide(&conclusion, policy, &notice_ids)?;
         Some(
             serde_json::to_value(decision)
                 .map_err(|_| "could not encode provenance policy recommendation")?,
@@ -273,9 +293,7 @@ fn inspect(request: Request) -> Result<Value, &'static str> {
     Ok(report)
 }
 
-/// Read a bounded request from stdin and write one JSON report. Never opens a
-/// file, records an authorization, or modifies the canonical evidence ledger.
-pub fn run(input: impl Read, mut output: impl Write) -> Result<(), &'static str> {
+fn read_request(input: impl Read) -> Result<Vec<u8>, &'static str> {
     let mut bytes = Vec::new();
     input
         .take((MAX_REQUEST_BYTES + 1) as u64)
@@ -284,12 +302,137 @@ pub fn run(input: impl Read, mut output: impl Write) -> Result<(), &'static str>
     if bytes.len() > MAX_REQUEST_BYTES {
         return Err("provenance request exceeds byte limit");
     }
-    let request = serde_json::from_slice(&bytes).map_err(|_| "invalid provenance request JSON")?;
-    let report = inspect(request)?;
-    serde_json::to_writer(&mut output, &report).map_err(|_| "could not write provenance report")?;
+    Ok(bytes)
+}
+
+fn write_report(mut output: impl Write, report: &Value) -> Result<(), &'static str> {
+    serde_json::to_writer(&mut output, report).map_err(|_| "could not write provenance report")?;
     output
         .write_all(b"\n")
         .map_err(|_| "could not complete provenance report")
+}
+
+/// Read a bounded request and write one JSON report, without opening any file.
+pub fn run(input: impl Read, output: impl Write) -> Result<(), &'static str> {
+    let bytes = read_request(input)?;
+    let request = serde_json::from_slice(&bytes).map_err(|_| "invalid provenance request JSON")?;
+    write_report(output, &inspect(request)?)
+}
+
+/// Build reports from an exact local Git commit. A nonempty base adds a
+/// completion decision over Git-derived changed paths. Returns true if blocked.
+pub fn run_repository(
+    root: &Path,
+    revision: &str,
+    base: Option<&str>,
+    input: impl Read,
+    output: impl Write,
+) -> Result<bool, &'static str> {
+    let bytes = read_request(input)?;
+    let config: RepositoryRequest =
+        serde_json::from_slice(&bytes).map_err(|_| "invalid repository provenance request JSON")?;
+    if config.schema_version != 1 {
+        return Err("unsupported repository provenance request schema version");
+    }
+    if config
+        .receipt_directory
+        .as_ref()
+        .is_some_and(|path| !path.is_absolute())
+    {
+        return Err("receipt directory must be explicit and absolute");
+    }
+    let entries = provenance_scan::scan(root, revision)?;
+    let mut buckets: BTreeMap<String, Request> = BTreeMap::new();
+    for entry in entries {
+        let subject_id = entry.path.rsplit_once('/').map_or_else(
+            || "project:root".to_owned(),
+            |(directory, _)| format!("component:{directory}"),
+        );
+        let batch = buckets
+            .entry(subject_id.clone())
+            .or_insert_with(|| Request {
+                schema_version: 1,
+                subject_id,
+                observations: Vec::new(),
+                source_prefixes: Vec::new(),
+                manifests: Vec::new(),
+                license_documents: Vec::new(),
+                evaluate_policy: true,
+                policy: None,
+            });
+        match entry.kind {
+            "package_json" | "composer_json" => batch.manifests.push(Manifest {
+                source_id: entry.path,
+                format: entry.kind.to_owned(),
+                text: entry.text,
+            }),
+            "source_header" => batch.source_prefixes.push(SourcePrefix {
+                source_id: entry.path,
+                text: entry.text,
+            }),
+            kind => {
+                let kind = match kind {
+                    "license_file" => LicenseDocumentKind::License,
+                    "copying_file" => LicenseDocumentKind::Copying,
+                    "notice_file" => LicenseDocumentKind::Notice,
+                    _ => return Err("unexpected repository provenance source kind"),
+                };
+                batch.license_documents.push(LicenseDocument {
+                    source_id: entry.path,
+                    kind,
+                    text: entry.text,
+                });
+            }
+        }
+    }
+    // Even a tree without recognized documents yields an explicit unknown
+    // root instead of silently turning a missing scan into a pass.
+    if buckets.is_empty() {
+        buckets.insert(
+            "project:root".to_owned(),
+            Request {
+                schema_version: 1,
+                subject_id: "project:root".to_owned(),
+                observations: Vec::new(),
+                source_prefixes: Vec::new(),
+                manifests: Vec::new(),
+                license_documents: Vec::new(),
+                evaluate_policy: true,
+                policy: None,
+            },
+        );
+    }
+    let reports = buckets
+        .into_iter()
+        .map(|(subject, request)| {
+            inspect_with_policy(request, config.policy.as_ref()).map(|report| (subject, report))
+        })
+        .collect::<Result<BTreeMap<_, _>, _>>()?;
+    let paths = base
+        .map(|base| provenance_scan::changed_paths(root, base, revision))
+        .transpose()?;
+    let gate = paths
+        .as_deref()
+        .map(|paths| provenance_gate::check(paths, &reports))
+        .transpose()?;
+    let blocked = gate
+        .as_ref()
+        .is_some_and(|gate| gate["gate_state"] != "passed");
+    let mut report = json!({
+        "schema_version": 1,
+        "kind": "doofus_committed_provenance",
+        "source_revision": revision,
+        "base_revision": base,
+        "changed_paths": paths,
+        "reports": reports,
+        "completion_gate": gate,
+    });
+    if let Some(directory) = config.receipt_directory {
+        let digest = provenance_receipt::persist(&directory, &report)?;
+        report["receipt_sha256"] = json!(digest);
+    }
+    write_report(output, &report)?;
+    Ok(blocked)
 }
 
 #[cfg(test)]

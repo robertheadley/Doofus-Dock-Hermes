@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const packageDirectory = process.env.HERMES_PACKAGE_DIR;
@@ -107,3 +110,56 @@ assert.ok(documentReport.policy_recommendation.obligations
   .find((item) => item.kind === "retain_notice").evidence_ids.includes(notice.id));
 assert.ok(!documents.stdout.includes("Private fixture notice"));
 console.log("Packaged license signature and notice evidence checks passed.");
+
+const repo = mkdtempSync(join(tmpdir(), "Doofus-Provenance-Fixture-"));
+try {
+  const git = (...args) => execFileSync("git", args, { cwd: repo, encoding: "utf8" }).trim();
+  git("init", "-q");
+  git("config", "user.name", "Doofus Fixture");
+  git("config", "user.email", "fixture@example.invalid");
+  writeFileSync(join(repo, "package.json"), '{"name":"fixture","license":"MIT-0"}');
+  writeFileSync(join(repo, "work.txt"), "before");
+  git("add", ".");
+  git("commit", "-qm", "before");
+  const base = git("rev-parse", "HEAD");
+  writeFileSync(join(repo, "work.txt"), "after");
+  git("add", ".");
+  git("commit", "-qm", "after");
+  const revision = git("rev-parse", "HEAD");
+  // Dirt must not alter the evidence, and the native check must derive scope.
+  writeFileSync(join(repo, "package.json"), '{"license":"GPL-3.0-only"}');
+  const receipts = join(repo, "receipts");
+  mkdirSync(receipts);
+  const invokeRepo = (request, ...refs) => spawnSync(
+    executable, ["--doofus-provenance-repo", repo, ...refs],
+    {
+      cwd: packageDirectory, encoding: "utf8", input: JSON.stringify(request),
+      timeout: 20_000, windowsHide: true,
+    },
+  );
+  const request = { schema_version: 1, receipt_directory: receipts };
+  const pass = invokeRepo(request, revision, base);
+  assert.equal(pass.error, undefined, pass.error?.message);
+  assert.equal(pass.status, 0, pass.stderr);
+  const passed = JSON.parse(pass.stdout);
+  assert.equal(passed.completion_gate.gate_state, "passed");
+  assert.deepEqual(passed.changed_paths, ["work.txt"]);
+  assert.equal(passed.reports["project:root"].conclusion.license, "MIT-0");
+  const receipt = readFileSync(join(receipts, `${passed.receipt_sha256}.json`));
+  assert.equal(createHash("sha256").update(receipt).digest("hex"), passed.receipt_sha256);
+  const retry = invokeRepo(request, revision, base);
+  assert.equal(retry.status, 0, retry.stderr);
+  assert.equal(JSON.parse(retry.stdout).receipt_sha256, passed.receipt_sha256);
+  const fail = invokeRepo({ ...request, policy: { prohibited: ["MIT-0"] } }, revision, base);
+  assert.equal(fail.status, 3, fail.stderr);
+  const blocked = JSON.parse(fail.stdout);
+  assert.equal(blocked.completion_gate.gate_state, "blocked");
+  assert.equal(blocked.completion_gate.blockers[0].rule_id, "PR-PROV-001");
+  assert.notEqual(blocked.receipt_sha256, passed.receipt_sha256);
+  const invalid = invokeRepo(request, "HEAD", base);
+  assert.equal(invalid.status, 2);
+  assert.equal(invalid.stdout, "");
+  console.log("Committed scan, immutable receipt, and passing/blocking completion checks passed.");
+} finally {
+  rmSync(repo, { recursive: true, force: true });
+}

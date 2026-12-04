@@ -83,6 +83,36 @@ fn parse_window_launch_args(
 }
 
 fn main() -> eframe::Result {
+    if std::env::args_os().nth(1).as_deref() == Some("--doofus-provenance-repo".as_ref()) {
+        let args = std::env::args_os().skip(2).collect::<Vec<_>>();
+        let result = match args.as_slice() {
+            [root, revision] | [root, revision, _] => {
+                let revision = revision.to_str();
+                let base = args.get(2).map(|base| base.to_str());
+                match (revision, base) {
+                    (Some(revision), None | Some(Some(_))) => {
+                        hermes_native::provenance_command::run_repository(
+                            std::path::Path::new(root),
+                            revision,
+                            base.flatten(),
+                            std::io::stdin().lock(),
+                            std::io::stdout().lock(),
+                        )
+                    }
+                    _ => Err("Git revision arguments must be valid text"),
+                }
+            }
+            _ => Err("use --doofus-provenance-repo ROOT REVISION [BASE_REVISION]"),
+        };
+        match result {
+            Ok(false) => return Ok(()),
+            Ok(true) => std::process::exit(3),
+            Err(error) => {
+                eprintln!("Doofus provenance: {error}");
+                std::process::exit(2);
+            }
+        }
+    }
     if std::env::args_os().nth(1).as_deref() == Some("--doofus-provenance".as_ref()) {
         if std::env::args_os().len() != 2 {
             eprintln!("Doofus provenance reads one JSON request from stdin; no extra arguments");

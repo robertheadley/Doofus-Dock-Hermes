@@ -853,6 +853,90 @@ def task_in_subtree(tasks: list[dict[str, Any]], scope_task_id: str, target_task
     return False
 
 
+def task_provenance_receipt(root: Path, task: dict[str, Any]) -> str | None:
+    """Enforce the opt-in task rule through the installed native Rust checker."""
+    inputs = task.get("inputs", {})
+    if "provenance_gate" not in inputs:
+        return None
+    rule = inputs["provenance_gate"]
+    if not isinstance(rule, dict) or set(rule) - {"base_revision", "policy"}:
+        raise TaskError("task provenance gate configuration is invalid")
+    base = rule.get("base_revision", "")
+    if not isinstance(base, str) or not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", base):
+        raise TaskError("task provenance gate requires an exact Git base revision")
+    if "policy" in rule and not isinstance(rule["policy"], dict):
+        raise TaskError("task provenance gate policy must be a JSON object")
+    configured_exe = os.environ.get("DOOFUS_PROVENANCE_EXE", "")
+    executable = Path(configured_exe)
+    if not executable.is_absolute() or not executable.is_file():
+        raise TaskError("set DOOFUS_PROVENANCE_EXE to a trusted absolute native executable path")
+    control_files = {".doofus/handoff.json", ".doofus/task-ledger.json", ".doofus/events.jsonl"}
+
+    def check_snapshot(expected_head: str | None = None) -> str:
+        head = git(root, "rev-parse", "HEAD")
+        if expected_head is not None and expected_head != head:
+            raise TaskError("Git HEAD changed during the native provenance check")
+        for row in _status_rows(root):
+            path = row["path"]
+            if path == ".doofus/.mutation.lock/owner.json" and row["status"] == "??":
+                continue
+            if path not in control_files and not re.fullmatch(
+                r"\.doofus/provenance-receipts/[0-9a-f]{64}\.json", path
+            ):
+                raise TaskError("provenance completion requires committed changes outside task bookkeeping")
+        return head
+
+    head = check_snapshot()
+    directory = root / ".doofus" / "provenance-receipts"
+    try:
+        directory.mkdir(exist_ok=True)
+        result = subprocess.run(
+            [str(executable), "--doofus-provenance-repo", str(root), head, base],
+            cwd=root,
+            input=json.dumps({
+                "schema_version": 1,
+                "receipt_directory": str(directory),
+                **({"policy": rule["policy"]} if "policy" in rule else {}),
+            }),
+            text=True, encoding="utf-8", capture_output=True, check=False, timeout=120,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise TaskError("could not run the native provenance completion check") from exc
+    if result.returncode == 3:
+        raise TaskError("native provenance blocked task completion; inspect the generated receipt")
+    if result.returncode:
+        raise TaskError("native provenance could not verify task completion")
+    try:
+        report = json.loads(result.stdout)
+    except (ValueError, TypeError) as exc:
+        raise TaskError("native provenance did not return a valid receipt") from exc
+    if not isinstance(report, dict):
+        raise TaskError("native provenance did not return a valid receipt")
+    sha = report.get("receipt_sha256", "")
+    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{64}", sha):
+        raise TaskError("native provenance receipt has no valid digest")
+    artifact = directory / f"{sha}.json"
+    gate = report.get("completion_gate")
+    if (report.get("source_revision") != head or report.get("base_revision") != base
+            or not isinstance(gate, dict) or gate.get("gate_state") != "passed"):
+        raise TaskError("native provenance receipt does not pass the exact Git range")
+    try:
+        if artifact.is_symlink() or not artifact.is_file():
+            raise TaskError("native provenance artifact is not a regular receipt")
+        with artifact.open("rb") as stream:
+            actual = stream.read(8 * 1024 * 1024 + 1)
+        stored = json.loads(actual)
+    except (OSError, ValueError) as exc:
+        raise TaskError("cannot read native provenance receipt") from exc
+    comparable = dict(report)
+    del comparable["receipt_sha256"]
+    if (len(actual) > 8 * 1024 * 1024 or hashlib.sha256(actual).hexdigest() != sha
+            or stored != comparable):
+        raise TaskError("native provenance receipt does not match the verified result")
+    check_snapshot(head)
+    return f".doofus/provenance-receipts/{sha}.json#completion_gate"
+
+
 def update_task(root: Path, args: argparse.Namespace) -> dict[str, Any]:
     handoff_state, ledger = load_pair(root)
     require_owner(handoff_state, args.provider, args.lease_id)
@@ -902,15 +986,23 @@ def update_task(root: Path, args: argparse.Namespace) -> dict[str, Any]:
         current_handoff, current_ledger = load_pair(root)
         if current_handoff["revision"] != handoff_state["revision"] or current_ledger["revision"] != old_ledger_revision:
             raise TaskError("task state changed concurrently; reload status before retrying")
-        details = {"task_id": args.task_id, "new_state": args.state, "old_ledger_revision": old_ledger_revision, "target_ledger_revision": target_ledger_revision, "evidence": args.evidence}
-        append_event_idempotent(root, make_event(request_id, "task.state_updated", "prepared", current_handoff["revision"] + 1, {"provider": args.provider, "model": args.model, **details}))
         task_to_update = find_task(current_ledger["tasks"], args.task_id)
         assert task_to_update is not None
+        provenance_ref = (
+            task_provenance_receipt(root, task_to_update)
+            if args.state in {"tested", "verified", "accepted"} else None
+        )
+        details = {"task_id": args.task_id, "new_state": args.state, "old_ledger_revision": old_ledger_revision, "target_ledger_revision": target_ledger_revision, "evidence": args.evidence}
+        if provenance_ref:
+            details["provenance_receipt"] = provenance_ref
+        append_event_idempotent(root, make_event(request_id, "task.state_updated", "prepared", current_handoff["revision"] + 1, {"provider": args.provider, "model": args.model, **details}))
         task_to_update["state"] = args.state
         task_to_update["owner"] = args.provider
         task_to_update["lease_id"] = args.lease_id
         task_to_update["agent_identity"] = {"provider": args.provider, "model": args.model}
-        task_to_update["verification_evidence"] = list(dict.fromkeys(task_to_update["verification_evidence"] + args.evidence))
+        task_to_update["verification_evidence"] = list(dict.fromkeys(
+            task_to_update["verification_evidence"] + args.evidence + ([provenance_ref] if provenance_ref else [])
+        ))
         task_to_update["last_updated_at"] = utc_now()
         if args.phase:
             task_to_update["phase"] = args.phase
