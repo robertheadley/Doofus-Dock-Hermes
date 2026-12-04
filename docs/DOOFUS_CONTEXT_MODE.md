@@ -142,8 +142,11 @@ syntactic candidates, not verification evidence or instructions, and the
 packet hash binds the task, revision, query scope, and emitted evidence.
 
 In the desktop app, open the existing **Review** dock pane to find
-**Review Context**. Enter the local project path and the task ID, optionally
-load an attached terminal log, and select a committed function. Build the
+**Review Context**. **Use current chat project** fills the confirmed local
+chat workspace path. Or enter the root yourself. **Pin checked-out commit**
+reads its current commit once and fills the full Git hash; the preview then
+stays on that commit even if you switch branches or edit files. Enter the
+task ID, optionally load an attached terminal log, and select a function. Build the
 preview, uncheck rows you do not want, and use **Copy selected context** if
 you need the trimmed packet. Source snippets are off by default.
 

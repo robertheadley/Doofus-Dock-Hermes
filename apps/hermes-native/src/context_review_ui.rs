@@ -10,6 +10,7 @@ use std::{
 #[derive(Clone, Copy)]
 enum Action {
     List,
+    PinCommit,
     Preview,
 }
 
@@ -50,6 +51,35 @@ impl Default for Form {
     }
 }
 
+enum Work {
+    PinCommit(PathBuf),
+    Task(PathBuf, Value),
+}
+
+impl Work {
+    fn execute(self) -> Completed {
+        let (root, request) = match self {
+            Self::PinCommit(root) => {
+                let revision = crate::provenance_scan::pin_checked_out_commit(&root)?;
+                return Ok(json!({ "pinned_commit": revision }));
+            }
+            Self::Task(root, request) => (root, request),
+        };
+        let input = serde_json::to_vec(&request).map_err(|_| "Could not encode review request.")?;
+        let mut output = Vec::new();
+        crate::context_output::run(&root, input.as_slice(), &mut output)?;
+        let mut envelope: Value =
+            serde_json::from_slice(&output).map_err(|_| "Could not decode review result.")?;
+        if envelope["task_id"] != request["task_id"] {
+            return Err("Review result belongs to a different task.");
+        }
+        envelope
+            .as_object_mut()
+            .and_then(|outer| outer.remove("result"))
+            .ok_or("Review result has no packet.")
+    }
+}
+
 impl Form {
     fn scope(&self) -> (&str, &str) {
         (self.root.trim(), self.task.trim())
@@ -60,12 +90,19 @@ impl Form {
         std::path::Path::new(root).is_absolute() && !task.is_empty()
     }
 
-    fn request(&self, action: Action) -> Result<(PathBuf, Value), &'static str> {
+    fn request(&self, action: Action) -> Result<Work, &'static str> {
+        let (root, task) = self.scope();
+        if matches!(action, Action::PinCommit) {
+            if !same_project(root, root) {
+                return Err("Choose the absolute local Git worktree root.");
+            }
+            return Ok(Work::PinCommit(PathBuf::from(root)));
+        }
         if !self.can_run() {
             return Err("Enter an absolute local project folder and the task ID.");
         }
-        let (root, task) = self.scope();
         let select = match action {
+            Action::PinCommit => unreachable!("handled above"),
             Action::List => json!({ "operation": "list" }),
             Action::Preview => {
                 let mut anchors = Vec::new();
@@ -109,7 +146,7 @@ impl Form {
                 json!({ "operation": "compile_packet", "packet": packet })
             }
         };
-        Ok((
+        Ok(Work::Task(
             PathBuf::from(root),
             json!({ "schema_version": 1, "task_id": task, "select": select }),
         ))
@@ -230,6 +267,7 @@ pub(crate) struct ContextReviewPane {
     preview: Option<Preview>,
     error: Option<&'static str>,
     copied: bool,
+    pinned_revision: bool,
     stage_status: Option<&'static str>,
 }
 
@@ -237,6 +275,9 @@ impl ContextReviewPane {
     fn apply(&mut self, job_form: Form, action: Action, result: Completed) {
         let still_current = match action {
             Action::List => job_form.scope() == self.form.scope(),
+            Action::PinCommit => {
+                job_form.scope().0 == self.form.scope().0 && job_form.revision == self.form.revision
+            }
             Action::Preview => job_form == self.form,
         };
         if !still_current {
@@ -263,6 +304,14 @@ impl ContextReviewPane {
                         self.preview = None;
                     }
                 }
+                Action::PinCommit => {
+                    if let Some(revision) = packet["pinned_commit"].as_str() {
+                        self.form.revision = revision.into();
+                        self.pinned_revision = true;
+                    } else {
+                        self.error = Some("Could not read the pinned Git commit.");
+                    }
+                }
                 Action::Preview => match Preview::new(packet, job_form.scope().1.into()) {
                     Ok(preview) => self.preview = Some(preview),
                     Err(message) => self.error = Some(message),
@@ -279,11 +328,14 @@ impl ContextReviewPane {
         self.error = None;
         self.copied = false;
         self.stage_status = None;
-        if matches!(action, Action::Preview) {
+        if matches!(action, Action::PinCommit | Action::Preview) {
             self.preview = None;
         }
-        let (root, request) = match self.form.request(action) {
-            Ok(request) => request,
+        if matches!(action, Action::PinCommit) {
+            self.pinned_revision = false;
+        }
+        let work = match self.form.request(action) {
+            Ok(work) => work,
             Err(error) => {
                 self.error = Some(error);
                 return;
@@ -294,21 +346,7 @@ impl ContextReviewPane {
         let thread = std::thread::Builder::new()
             .name("context-review".into())
             .spawn(move || {
-                let result = (|| {
-                    let input = serde_json::to_vec(&request)
-                        .map_err(|_| "Could not encode review request.")?;
-                    let mut output = Vec::new();
-                    crate::context_output::run(&root, input.as_slice(), &mut output)?;
-                    let mut envelope: Value = serde_json::from_slice(&output)
-                        .map_err(|_| "Could not decode review result.")?;
-                    if envelope["task_id"] != request["task_id"] {
-                        return Err("Review result belongs to a different task.");
-                    }
-                    envelope
-                        .as_object_mut()
-                        .and_then(|outer| outer.remove("result"))
-                        .ok_or("Review result has no packet.")
-                })();
+                let result = work.execute();
                 let _ = sender.send(result);
                 repaint.request_repaint();
             });
@@ -321,6 +359,21 @@ impl ContextReviewPane {
             action,
             receiver,
         });
+    }
+
+    fn adopt_workspace(&mut self, workspace: &str) {
+        if same_project(workspace, workspace) && !same_project(&self.form.root, workspace) {
+            self.form.root = workspace.into();
+            self.reset_project_selections();
+        }
+    }
+
+    fn reset_project_selections(&mut self) {
+        self.form.task.clear();
+        self.form.revision.clear();
+        self.form.file.clear();
+        self.form.symbol.clear();
+        self.pinned_revision = false;
     }
 
     pub(crate) fn report_stage_result(&mut self, result: Result<(), &'static str>) {
@@ -357,6 +410,19 @@ impl ContextReviewPane {
                 ui.small("Local preview only. Nothing is sent to an agent.");
                 let before = self.form.clone();
                 field(ui, "Local project folder", &mut self.form.root, 1024);
+                if before.scope().0 != self.form.scope().0 {
+                    self.reset_project_selections();
+                }
+                if let Some(workspace) = workspace
+                    && ui
+                        .add_enabled(
+                            !same_project(&self.form.root, workspace),
+                            egui::Button::new("Use current chat project"),
+                        )
+                        .clicked()
+                {
+                    self.adopt_workspace(workspace);
+                }
                 field(ui, "Task ID", &mut self.form.task, 160);
                 if before.scope() != self.form.scope() {
                     self.logs = None;
@@ -379,6 +445,22 @@ impl ContextReviewPane {
                 ui.checkbox(&mut self.form.code, "Include Code Graph");
                 if self.form.code {
                     field(ui, "Full Git commit", &mut self.form.revision, 64);
+                    if before.revision != self.form.revision {
+                        self.pinned_revision = false;
+                    }
+                    if ui
+                        .add_enabled(
+                            self.job.is_none()
+                                && same_project(self.form.scope().0, self.form.scope().0),
+                            egui::Button::new("Pin checked-out commit"),
+                        )
+                        .clicked()
+                    {
+                        self.start(Action::PinCommit, ui.ctx());
+                    }
+                    if self.pinned_revision {
+                        ui.small("Pinned to this commit. Working-tree edits are excluded.");
+                    }
                     field(ui, "Committed source file", &mut self.form.file, 320);
                     field(ui, "Function", &mut self.form.symbol, 256);
                     choice(
@@ -685,6 +767,56 @@ mod tests {
     }
 
     #[test]
+    fn selecting_a_chat_project_clears_old_inputs_and_stale_pins_cannot_overwrite() {
+        let root = std::env::temp_dir();
+        let old = root.join("old");
+        let new = root.join("new");
+        let mut pane = ContextReviewPane {
+            form: Form {
+                root: old.to_str().unwrap().into(),
+                task: "old-task".into(),
+                revision: "a".repeat(40),
+                file: "old.py".into(),
+                symbol: "older".into(),
+                ..Form::default()
+            },
+            ..ContextReviewPane::default()
+        };
+        let old_form = pane.form.clone();
+        pane.adopt_workspace(new.to_str().unwrap());
+        assert_eq!(pane.form.root, new.to_str().unwrap());
+        assert!(pane.form.task.is_empty());
+        assert!(pane.form.revision.is_empty());
+        assert!(pane.form.file.is_empty());
+        assert!(pane.form.symbol.is_empty());
+        assert!(
+            matches!(pane.form.request(Action::PinCommit), Ok(Work::PinCommit(root)) if root == new)
+        );
+        pane.apply(
+            old_form,
+            Action::PinCommit,
+            Ok(json!({ "pinned_commit": "a".repeat(40) })),
+        );
+        assert!(pane.form.revision.is_empty());
+
+        let empty_revision = pane.form.clone();
+        pane.form.revision = "b".repeat(40);
+        pane.apply(
+            empty_revision,
+            Action::PinCommit,
+            Ok(json!({ "pinned_commit": "a".repeat(40) })),
+        );
+        assert_eq!(pane.form.revision, "b".repeat(40));
+        pane.apply(
+            pane.form.clone(),
+            Action::PinCommit,
+            Ok(json!({ "pinned_commit": "c".repeat(40) })),
+        );
+        assert_eq!(pane.form.revision, "c".repeat(40));
+        assert!(pane.pinned_revision);
+    }
+
+    #[test]
     fn reviewed_rows_append_once_to_the_matching_chat_draft_only() {
         let root = std::env::temp_dir().join("fixture-project");
         let root = root.to_str().unwrap();
@@ -738,7 +870,9 @@ mod tests {
             ..ContextReviewPane::default()
         };
         let original = pane.form.clone();
-        let (_, request) = original.request(Action::Preview).unwrap();
+        let Work::Task(_, request) = original.request(Action::Preview).unwrap() else {
+            panic!("preview must compile a task request");
+        };
         assert_eq!(
             request["select"]["packet"]["code_graph"]["query"]["include_context"],
             false

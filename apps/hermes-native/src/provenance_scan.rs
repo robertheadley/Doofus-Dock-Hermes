@@ -148,6 +148,24 @@ pub(crate) fn exact_commit(
     Ok((root, hash_len, revision))
 }
 
+/// Resolve the checked-out commit once for a user-initiated picker. Callers
+/// must keep the returned object ID, never pass HEAD to an evidence scan.
+pub(crate) fn pin_checked_out_commit(root: &Path) -> Result<String, &'static str> {
+    if !root.is_absolute() {
+        return Err("Choose the absolute local Git worktree root.");
+    }
+    let (root, hash_len) = worktree(root)?;
+    let output = git(
+        &root,
+        &["rev-parse", "--verify", "HEAD"],
+        66,
+        "The selected worktree has no checked-out commit.",
+    )?;
+    let revision = git_line(&output)?;
+    check_revision_syntax(revision)?;
+    validated_commit(&root, revision, hash_len)
+}
+
 fn check_revision_syntax(revision: &str) -> Result<(), &'static str> {
     if !matches!(revision.len(), 40 | 64) || !is_object_id(revision.as_bytes(), revision.len()) {
         return Err("provenance scan requires a full Git commit hash");
@@ -520,12 +538,34 @@ mod tests {
     }
 
     #[test]
+    fn pins_head_once_without_accepting_parent_worktrees_or_dirty_files() {
+        let repo = Repo::new("sha1");
+        assert!(pin_checked_out_commit(&repo.0).is_err());
+        assert!(pin_checked_out_commit(Path::new(".")).is_err());
+        repo.write("nested/package.json", "{}");
+        repo.exec(&["add", "."]);
+        let original = repo.commit();
+        let pinned = pin_checked_out_commit(&repo.0).unwrap();
+        assert_eq!(pinned, original);
+        assert!(pin_checked_out_commit(&repo.0.join("nested")).is_err());
+        repo.write("nested/package.json", r#"{"license":"ISC"}"#);
+        assert_eq!(pin_checked_out_commit(&repo.0).unwrap(), pinned);
+        repo.exec(&["add", "."]);
+        let newer = repo.commit();
+        assert_eq!(pin_checked_out_commit(&repo.0).unwrap(), newer);
+        assert_eq!(scan(&repo.0, &pinned).unwrap()[0].text, "{}");
+        repo.exec(&["checkout", "--detach", &pinned]);
+        assert_eq!(pin_checked_out_commit(&repo.0).unwrap(), original);
+    }
+
+    #[test]
     fn supports_full_sha256_commit_hashes() {
         let repo = Repo::new("sha256");
         repo.write("package.json", "{}");
         repo.exec(&["add", "."]);
         let revision = repo.commit();
         assert_eq!(revision.len(), 64);
+        assert_eq!(pin_checked_out_commit(&repo.0).unwrap(), revision);
         assert_eq!(scan(&repo.0, &revision).unwrap()[0].kind, "package_json");
     }
 
