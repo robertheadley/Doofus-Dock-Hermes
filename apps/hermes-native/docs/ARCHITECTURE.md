@@ -527,3 +527,7 @@ Consumed DoofusDock remains `9e0c1ef5a4af76e26ac51714e721ae2a630f6b3a`. Exact ca
 
 
 For redraw cost, transcript rendering borrows ordinary JSON string bodies instead of cloning them, and only scans/splits lines when an assistant body actually contains an A2UI fence. Group accessibility summaries use a short speaker label rather than copying the whole message body into a duplicate group label. This reduces repeated structural work but has not been benchmarked in the visible app. Every loaded transcript row is still submitted to egui each frame; long-message layout and virtualization remain open.
+
+## Chat Edition new-profile defaults
+
+A fresh `UiPreferences` record uses `InterfaceMode::Simple` and the `sidebar-left` simple layout, keeping the sessions sidebar and workspace visible with optional panes closed. Deserialized explicit preferences retain their stored mode and side. The native composer stays editable while Gateway is unavailable; prompt submission remains gated on a ready Gateway. Advanced mode and user layout presets remain available on explicit selection.

@@ -55,3 +55,7 @@ A clean worktree from published Hermes Native `4e3f894243c93af2f8405a5c4fc6da292
 ## Native baseline and regression repair update — 2026-12-12
 
 The initial locked serial suite had three failures in model-picker confirmation/retry and profile-pane composer targeting. Fixes now preserve the asynchronous model-switch confirmation outside the transient picker, retry the model catalog immediately without duplicate error text, and keep the offline composer editable while send remains Gateway-gated. The two-profile UI test now targets multiline AccessKit inputs by semantic focus. After repair, `cargo test --locked -p hermes-native --all-targets --features agent-automation -- --test-threads=1` passes 976 library, 17 automation-protocol and 3 launcher tests. CE-00 remains in progress; CE-01 is partial and CE-02 onward remain unaccepted. See [baseline report](../apps/hermes-native/docs/CHAT_EDITION_BASELINE.md). No live Gateway/provider run or packaged interaction was performed.
+
+## CE-01 chat-first default update — 2026-12-12
+
+Fresh preference files now default to the existing Simple interface and sidebar-left profile. Existing persisted interface-mode choices remain unchanged. Optional panes stay closed, and the offline composer remains editable while sending is still Gateway-gated. The focused default-layout test passes; CE-01 remains partial pending live Gateway, packaged Windows interaction and reference pairing.

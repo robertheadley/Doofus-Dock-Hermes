@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "request_id": "doofus-code-ce01-simple-default-20261212",
+  "captured_at_utc": "2026-12-12T23:56:16Z",
+  "source_commit": "7c8aaedf81f933ec675fd2e14f34ac7b90d198d9",
+  "working_tree": "source changes not yet committed",
+  "capture_method": "Hermes Native hermes-automation headless egui/AccessKit renderer; --inspect and --screenshot",
+  "native_window": false,
+  "gateway_enabled": false,
+  "provider_calls": 0,
+  "profile": "isolated temporary profile",
+  "viewport_px": {
+    "height": 900,
+    "width": 1440
+  },
+  "observed": {
+    "composer_semantic_role": "MultilineTextInput",
+    "layout_profile": "Sidebar Left",
+    "send_control": "present",
+    "sessions_sidebar": "visible",
+    "interface_mode": "Simple",
+    "optional_panes": "closed",
+    "route": "New session",
+    "offline_status": "Automation · gateway isolated"
+  },
+  "source_sha256": {
+    "app": "c208f42d8e2eb69fadb35527f96ee967a42ab3b5df16d42f4ee91a2f4e71549b",
+    "layout": "9a17407e7945eb1a006c0286143596d698acda9e6230e6aa0308580bbd3202df"
+  },
+  "executable_sha256": "073ac82c169f47e276d23a69566ec64dce408002c4c337c7c36cd092ed14080c",
+  "screenshot": {
+    "path": "chat-edition-ce01-simple-headless.png",
+    "sha256": "40c669ae13e32b77dfb5ec295fc8654fb79b62282f1d4f6d44ad85313c91447d",
+    "bytes": 86285
+  },
+  "limitations": [
+    "Headless rendering; does not prove visible native-window or packaged-app acceptance.",
+    "Gateway is disabled; no live model, provider, tool or session workflow was exercised.",
+    "No source-paired visual reference comparison was performed."
+  ]
+}

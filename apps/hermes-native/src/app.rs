@@ -66506,7 +66506,8 @@ mod tests {
     #[cfg(feature = "agent-automation")]
     #[test]
     fn user_layout_preset_picker_saves_and_lists_persisted_preset_headlessly() {
-        let (app, profile_dir) = isolated_app();
+        let (mut app, profile_dir) = isolated_app();
+        app.workspace.set_mode(InterfaceMode::Advanced).unwrap();
         let app = std::rc::Rc::new(std::cell::RefCell::new(app));
         let frame_app = app.clone();
         let mut harness = egui_kittest::Harness::builder()

@@ -26,8 +26,8 @@ pub const SESSION_COLOR_HUES: [u16; 12] = [0, 30, 60, 90, 120, 150, 180, 210, 24
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum InterfaceMode {
-    #[default]
     Advanced,
+    #[default]
     Simple,
 }
 
@@ -125,7 +125,7 @@ pub struct UserLayoutPreset {
 impl Default for UiPreferences {
     fn default() -> Self {
         Self {
-            mode: InterfaceMode::Advanced,
+            mode: InterfaceMode::Simple,
             advanced_profile: "default".into(),
             simple_sidebar_right: false,
             sessions_sidebar_open: true,
@@ -5008,6 +5008,7 @@ mod tests {
             std::process::id()
         ));
         let mut workspace = Workspace::load_from(directory.clone()).unwrap();
+        workspace.set_mode(InterfaceMode::Advanced).unwrap();
         let work = workspace
             .open_session_pane(Some("work"), "duplicate-id", "Work transcript")
             .unwrap();
@@ -5431,6 +5432,27 @@ mod tests {
     }
 
     #[test]
+    fn new_workspace_defaults_to_chat_focused_simple_layout() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let directory = std::env::temp_dir().join(format!(
+            "HermesNative-chat-first-default-{}-{nonce}",
+            std::process::id()
+        ));
+        let workspace = Workspace::load_from(directory.clone()).unwrap();
+        assert_eq!(workspace.preferences.mode, InterfaceMode::Simple);
+        assert_eq!(workspace.active_profile(), "sidebar-left");
+        assert!(workspace.pane_is_open(SESSIONS));
+        assert!(!workspace.pane_is_open(BOTS));
+        assert!(!workspace.pane_is_open(REVIEW));
+        assert!(!workspace.pane_is_open(FILES));
+        assert!(!workspace.pane_is_open(TERMINAL));
+        drop(workspace);
+        std::fs::remove_dir_all(directory).unwrap();
+    }
+    #[test]
     fn simple_mode_hides_optional_panes_but_keeps_advanced_preferences() {
         let profiles = source_profiles();
         let mut dock = DockingService::new(base_document(), 128).unwrap();
@@ -5542,6 +5564,7 @@ mod tests {
             std::process::id()
         ));
         let mut workspace = Workspace::load_from(directory.clone()).unwrap();
+        workspace.set_mode(InterfaceMode::Advanced).unwrap();
         if workspace.pane_is_open(FILES) {
             workspace.toggle_pane(FILES).unwrap();
         }

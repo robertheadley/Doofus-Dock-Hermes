@@ -7049,3 +7049,39 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** None measured.
 - **risks:** CE-00 and CE-01 remain incomplete; no live Gateway/provider acceptance or packaged Chat Edition acceptance is claimed.
 - **follow_up:** Continue the P0 baseline gaps and CE-01/02 vertical slice on top of the published commit.
+## 2026-12-12 — Refresh the scoped P0 crosswalk
+
+- **id:** `doofus-code-p0-crosswalk-refresh-20261212`
+- **timestamp:** `2026-12-12T23:39:37Z`
+- **what:** Regenerated the 176-row chat/tool projection, inspected three newly current packaged-runtime rows and corrected the baseline ledger path/count description.
+- **why:** The baseline had pointed at the 15-group scope selector rather than its generated 176-row progress ledger, and did not include packaged evidence added after the previous export.
+- **components:** `CHAT_TOOL_PROGRESS.csv`, `CHAT_TOOL_SCOPE.csv`, `IMPLEMENTATION_PROGRESS.csv`, completion overview and baseline report.
+- **type:** Evidence crosswalk reconciliation.
+- **validation:** Generator status `ok`; 499 source rows, 15 selector groups, 176 scoped rows, 113 mapped-evidence rows; 6 packaged-runtime verified, 170 runtime unverified; all visual pairs and source-pair acceptances remain open. PAR-0263/0264/0266 claims were checked against the isolated MCP lifecycle receipt with zero provider calls.
+- **performance:** None measured.
+- **risks:** Generated runtime evidence is synthetic-MCP package acceptance, not authenticated provider behavior. No implementation state was promoted to complete.
+- **follow_up:** Continue CE-00's remaining fixtures/metrics and CE-01/02 live workflow evidence.
+## 2026-12-12 — Set a chat-first layout for new profiles
+
+- **id:** `doofus-code-ce01-chat-first-default-20261212`
+- **timestamp:** `2026-12-12T23:50:57Z`
+- **what:** Defaulted new profile preferences to the existing Simple/sidebar-left layout, kept optional panes closed and made advanced-layout tests opt in explicitly.
+- **why:** CE-01 calls for a chat-first native shell while keeping the existing workspace controls available.
+- **components:** Hermes Native layout preferences and app tests; README, backlog, architecture, Chat Edition plan, baseline and completion overview.
+- **type:** Product default and acceptance regression test.
+- **validation:** Focused fresh-workspace default test and repaired Advanced-layout tests pass. Full locked serial native suite passes 977 library, 17 automation-protocol and 3 launcher tests. Existing persisted mode fields remain explicit and are not overwritten.
+- **performance:** No comparative timing or resource claim; this changes initial panel presentation only.
+- **risks:** The old physical screenshot predates the default change. Live Gateway, packaged visible startup, stream/stop/recovery and visual-reference acceptance remain open.
+- **follow_up:** Capture the fresh layout on the supported packaged Windows path and continue the live CE-01/02 vertical slice.
+## 2026-12-12 — Capture fresh chat-first shell state
+
+- **id:** `doofus-code-ce01-shell-capture-20261212`
+- **timestamp:** `2026-12-12T23:56:16Z`
+- **what:** Captured a source/hash-bound 1440×900 inspect and renderer screenshot for the new Simple/sidebar-left profile default.
+- **why:** The original native baseline screenshot predates the CE-01 default change.
+- **components:** Hermes Native shared renderer, baseline report and agent-ui artifacts.
+- **type:** Offline UI evidence.
+- **validation:** AccessKit tree reported Simple, Sidebar Left, Sessions, New session, MultilineTextInput composer and Send; PNG hash is in the JSON receipt and the image was visually inspected.
+- **performance:** This capture does not measure runtime performance.
+- **risks:** Headless offline evidence is not visible native-window/package or live Gateway/provider acceptance.
+- **follow_up:** Use the supported native packaged path for visible Windows proof and proceed with live chat workflows.

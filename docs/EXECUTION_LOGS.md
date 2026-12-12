@@ -1202,3 +1202,54 @@ Append-only records for this workspace.
   "affected_files": ["main: 31a96caaf1c69c63e4d426c8329a83a04bd0be5e"]
 }
 ```
+## 2026-12-12T23:39:37Z — Refresh scoped progress crosswalk
+
+```json
+{
+  "timestamp": "2026-12-12T23:39:37Z",
+  "request_id": "doofus-code-p0-crosswalk-refresh-20261212-01",
+  "intent": "Reconcile the P0 baseline to the authoritative generated 176-row chat/tool ledger and current packaged evidence.",
+  "tool/action": "Ran build_chat_tool_progress.py; inspected its source projection, three changed requirement rows, the underlying isolated MCP lifecycle receipt and generated status counts; corrected the baseline's file pointer and appended the current crosswalk snapshot.",
+  "inputs": {"source_ledger":"apps/hermes-native/docs/status/IMPLEMENTATION_PROGRESS.csv","selector_groups":"apps/hermes-native/docs/status/CHAT_TOOL_SCOPE.csv","output":"apps/hermes-native/docs/status/CHAT_TOOL_PROGRESS.csv","receipt":"portable-mcp-lifecycle-42a3ac89-2026-12-01T19-29-38-304Z.json"},
+  "preconditions": {"source_rows":499,"scope_groups":15,"prior_generated_rows":176,"source_pairs":"pending for all 176"},
+  "postconditions": {"requirements":176,"mapped_evidence":113,"implementation_states":{"implemented":1,"partial":111,"not_implemented":1,"not_reviewed":63},"packaged_runtime_verified":6,"runtime_unverified":170,"visual_unpaired":176,"source_pair_pending":176,"newly_current_rows":["PAR-0263","PAR-0264","PAR-0266"]},
+  "result": "PASS: generated projection reflects validated ledger rows; implementation remains partial and CE milestones remain unaccepted.",
+  "error": "The generator has no --help option; the initial --help invocation ran its normal generation path. Its three changed rows were then inspected against the source ledger and receipt before retaining the output. CHAT_TOOL_SCOPE.csv is the 15-group selector file, not the 176-row output; baseline reference corrected.",
+  "duration_ms": 8000,
+  "affected_files": ["apps/hermes-native/docs/status/CHAT_TOOL_PROGRESS.csv","apps/hermes-native/docs/CHAT_EDITION_BASELINE.md","apps/hermes-native/docs/COMPLETION_OVERVIEW.md","docs/EXECUTION_LOGS.md","docs/CHANGELOG.agent.md"]
+}
+```
+## 2026-12-12T23:50:57Z — Default new profiles to chat-first layout
+
+```json
+{
+  "timestamp": "2026-12-12T23:50:57Z",
+  "request_id": "doofus-code-ce01-chat-first-default-20261212-01",
+  "intent": "Implement the CE-01 chat-first default for fresh profiles while preserving user-selected layouts.",
+  "tool/action": "Changed InterfaceMode and UiPreferences defaults to Simple; added a new-workspace layout test; made Advanced-only tests explicitly select Advanced; updated baseline, README, backlog, architecture and plan status.",
+  "inputs": {"source_commit":"7c8aaedf81f933ec675fd2e14f34ac7b90d198d9","existing_layouts":["sidebar-left","sidebar-right","default","basic","focus","terminal-deck","quad"]},
+  "preconditions": {"new_default":"Advanced before change","saved_user_preferences":"loaded from profile files; explicit values must continue to control","offline_chat":"submission remains disabled without Gateway readiness"},
+  "postconditions": {"fresh_mode":"Simple","fresh_profile":"sidebar-left","optional_panes":"closed","existing_explicit_mode":"preserved by deserialization","offline_composer":"editable; send remains gated","full_suite":"977 library + 17 automation protocol + 3 launcher tests passed"},
+  "result": "PASS: chat-focused default is covered by a fresh-profile regression test and the complete serial native suite.",
+  "error": "The first full suite exposed three Advanced-mode tests that relied on the old default; they were corrected to request Advanced explicitly and then passed. An initial test-edit script inserted literal PowerShell newline markers and compilation rejected them; the source was atomically repaired before validation. No profile data or DoofusDock checkout was changed.",
+  "duration_ms": 180000,
+  "affected_files": ["apps/hermes-native/src/layout.rs","apps/hermes-native/src/app.rs","README.md","docs/BACKLOG.md","docs/CHAT_EDITION_PLAN.md","apps/hermes-native/docs/ARCHITECTURE.md","apps/hermes-native/docs/CHAT_EDITION_BASELINE.md","apps/hermes-native/docs/COMPLETION_OVERVIEW.md","docs/EXECUTION_LOGS.md","docs/CHANGELOG.agent.md"]
+}
+```
+## 2026-12-12T23:56:16Z — Capture fresh chat-first shell evidence
+
+```json
+{
+  "timestamp": "2026-12-12T23:56:16Z",
+  "request_id": "doofus-code-ce01-shell-capture-20261212-01",
+  "intent": "Verify and record the new-profile chat-first layout through the shared native renderer.",
+  "tool/action": "Ran hermes-automation with --inspect and --screenshot at 1440x900; visually inspected the PNG; captured source, executable and image SHA-256 values in an atomic JSON receipt.",
+  "inputs": {"source_commit":"7c8aaedf81f933ec675fd2e14f34ac7b90d198d9","route":"New session","gateway":"disabled","profile":"temporary isolated automation profile"},
+  "preconditions": {"default_mode":"Simple","default_layout":"Sidebar Left","provider_calls":0},
+  "postconditions": {"semantic_tree":"Interface mode Simple; Layout profile Sidebar Left; Sessions sidebar; New session; Message composer MultilineTextInput; Send control present","screenshot":"1440x900; SHA-256 bound in receipt","profile_data":"no operator profile accessed"},
+  "result": "PASS: fresh-profile state and accessible composer are visible in the shared renderer.",
+  "error": "The first --help invocation printed usage and exited without launching a service; no source or user data changed. The later inspect/screenshot runs completed normally.",
+  "duration_ms": 5000,
+  "affected_files": ["apps/hermes-native/artifacts/agent-ui/chat-edition-ce01-simple-headless.png","apps/hermes-native/artifacts/agent-ui/chat-edition-ce01-simple-headless.json","apps/hermes-native/docs/CHAT_EDITION_BASELINE.md","docs/EXECUTION_LOGS.md","docs/CHANGELOG.agent.md"]
+}
+```
