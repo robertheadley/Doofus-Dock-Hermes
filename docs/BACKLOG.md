@@ -1,5 +1,9 @@
 # Hermes DoofusDock backlog
 
+## P0 — Doofus Code native Chat Edition (active next product milestone, 2026-12-12)
+
+[Canonical implementation plan: CE-00–07](CHAT_EDITION_PLAN.md). Operator directs this work to priority. Use the existing native Hermes agent workflow as the first usable vertical slice, then make the Blue Mission Control reference app the downstream acceptance target for Doofus UI. Prioritize real chat, streaming, tools/permissions, evidence and compact optional panels, then agent-directed live UI editing and creation/registration/hot-swapping of genuinely new declarative widgets without restart. Preserve session/run state, compatible widget state, typed capabilities, validation, rollback and persistence. Coordinate immediately with [Doofus UI P0 CHATREF-01–09](https://github.com/robertheadley/doofusdock/blob/main/docs/BACKLOG.md#doofus-code-chat-edition-reference-application-acceptance--2026-12-12). Keep native release/safety requirements and existing semantic-content P0; defer full desktop parity, independent renderer replacement and nonessential polish. This section indexes the plan, not a second task ledger. All plan phases remain pending; no implementation or live acceptance claimed.
+
 ## P0 — Doofus Code native Markdown integration — 2026-12-02 (highest priority)
 
 - [ ] Coordinate with Doofus Dock's P0 reusable extensible Markdown engine; prefer Rushdown subject to benchmark and compatibility gates against Comrak. Do not introduce a competing Markdown renderer or hard-code parser-specific types into application state.
