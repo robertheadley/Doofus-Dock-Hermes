@@ -7085,3 +7085,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** This capture does not measure runtime performance.
 - **risks:** Headless offline evidence is not visible native-window/package or live Gateway/provider acceptance.
 - **follow_up:** Use the supported native packaged path for visible Windows proof and proceed with live chat workflows.
+## 2026-12-12 — Publish CE-01 chat-first default
+
+- **id:** `doofus-code-ce01-publish-20261212`
+- **timestamp:** `2026-12-12T23:58:42Z`
+- **what:** Published new-profile Simple/sidebar-left default, regression tests, refreshed scoped crosswalk and source-bound headless screenshot in `e99d370477c83a86bc667578138c76f1065fca31`.
+- **why:** Deliver a concrete CE-01 step on canonical main while preserving the wider release gates.
+- **components:** Hermes Native main; layout preferences; chat tests; baseline evidence and progress docs.
+- **type:** Publication.
+- **validation:** Origin main matched parent `7c8aaedf81f933ec675fd2e14f34ac7b90d198d9` before commit. Push fast-forward succeeded; post-push fetch verified the exact head.
+- **performance:** None claimed.
+- **risks:** CE-00, CE-01 and CE-02 acceptance remain open; screenshot is headless/offline.
+- **follow_up:** Continue against published main with native visible/package and live agent-workflow validation.

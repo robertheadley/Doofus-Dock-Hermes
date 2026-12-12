@@ -1253,3 +1253,20 @@ Append-only records for this workspace.
   "affected_files": ["apps/hermes-native/artifacts/agent-ui/chat-edition-ce01-simple-headless.png","apps/hermes-native/artifacts/agent-ui/chat-edition-ce01-simple-headless.json","apps/hermes-native/docs/CHAT_EDITION_BASELINE.md","docs/EXECUTION_LOGS.md","docs/CHANGELOG.agent.md"]
 }
 ```
+## 2026-12-12T23:58:42Z — Publish CE-01 chat-first default
+
+```json
+{
+  "timestamp": "2026-12-12T23:58:42Z",
+  "request_id": "doofus-code-ce01-publish-20261212-01",
+  "intent": "Publish the CE-01 fresh-profile chat-first layout and verified baseline crosswalk to main.",
+  "tool/action": "Fetched origin/main, confirmed it matched parent 7c8aaedf, committed the reviewed 13-file source/docs/evidence diff, pushed a fast-forward, then fetched and verified origin/main.",
+  "inputs": {"parent":"7c8aaedf81f933ec675fd2e14f34ac7b90d198d9","commit":"e99d370477c83a86bc667578138c76f1065fca31"},
+  "preconditions": {"full_native_suite":"977 library + 17 automation protocol + 3 launcher tests passed","crosswalk_generator":"status ok; 176 rows; 113 mapped; all source pairs pending","diff_check":"passed","handoff_state":"valid"},
+  "postconditions": {"origin_main":"e99d370477c83a86bc667578138c76f1065fca31","push":"fast-forward accepted","worktree":"clean before this receipt"},
+  "result": "PASS: CE-01 chat-first default, scoped progress refresh, and evidence are published.",
+  "error": null,
+  "duration_ms": 5000,
+  "affected_files": ["main: e99d370477c83a86bc667578138c76f1065fca31"]
+}
+```
