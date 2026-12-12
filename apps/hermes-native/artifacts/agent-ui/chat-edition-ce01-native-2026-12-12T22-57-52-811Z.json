@@ -1,0 +1,929 @@
+{
+  "schema_version": 1,
+  "request_id": "fad6e575-444d-47bd-9614-4af1a88979d4",
+  "captured_at_utc": "2026-12-12T22:57:57.986Z",
+  "milestone": "CE-00 baseline sample; CE-01 native shell interaction",
+  "source_commit": "4e3f894243c93af2f8405a5c4fc6da29244320e1",
+  "worktree_clean_before_evidence": false,
+  "executable": {
+    "path": "target/debug/hermes-automation.exe",
+    "sha256": "2a0386e0b296f2fc7f58ca8e149eff9abfb8ec8b38f370d156f2c80307ae4de0",
+    "features": [
+      "agent-automation"
+    ]
+  },
+  "platform": "win32",
+  "protocol": "hermes-native-window/1",
+  "profile": "temporary isolated runner profile",
+  "gateway": "disabled; no stored credentials read and no model/tool request sent",
+  "route_before": {
+    "title": "New session",
+    "path": "/"
+  },
+  "route_after": {
+    "title": "Capabilities",
+    "path": "/capabilities"
+  },
+  "window": {
+    "first_frame_ready_ms": 36.91,
+    "viewport_px": [
+      2160,
+      1350
+    ],
+    "physical_dpi": null,
+    "foreground_activation": false
+  },
+  "controls": [
+    {
+      "role": "Button",
+      "name": "Settings",
+      "enabled": true
+    },
+    {
+      "role": "Button",
+      "name": "Sessions",
+      "enabled": true
+    },
+    {
+      "role": "Group",
+      "name": "Sessions",
+      "enabled": true
+    },
+    {
+      "role": "Button",
+      "name": "Capabilities",
+      "enabled": true
+    },
+    {
+      "role": "Edit",
+      "name": "Message composer",
+      "enabled": false
+    }
+  ],
+  "interaction": {
+    "target": {
+      "role": "Button",
+      "name": "Capabilities"
+    },
+    "latency_ms": 647.811,
+    "receipt": {
+      "state_generation_before": 0,
+      "state_generation_after": 1,
+      "action": "click",
+      "target": {
+        "role": "Button",
+        "name": "Capabilities",
+        "automation_id": null,
+        "accesskit_node_id": 6707423846392106000,
+        "bounds": {
+          "y": -32462,
+          "width": 122,
+          "height": 35,
+          "x": -32757
+        }
+      },
+      "before": {
+        "route": {
+          "title": "New session",
+          "path": "/"
+        },
+        "state": {
+          "route": "/",
+          "route_title": "New session",
+          "native_window": {
+            "id": null,
+            "pending_open_requests": 0,
+            "child_readiness_pending": false,
+            "native_launch_enabled": false
+          },
+          "peer_session_sync": {
+            "enabled": false,
+            "error": null
+          },
+          "capabilities": {
+            "tab": "skills",
+            "query": "",
+            "load_pending": false,
+            "load_error": null,
+            "installed_skills_loaded": false,
+            "installed_skill_count": null,
+            "toolsets_loaded": false,
+            "toolset_count": null,
+            "gateway_api": null,
+            "plugin_catalog_pending": false,
+            "plugin_catalog_error": null,
+            "plugin_catalog_entry_count": null,
+            "selected_plugin_id": null,
+            "plugin_catalog_visible_limit": 60,
+            "plugin_catalog_filter_mode": "categories",
+            "plugin_catalog_sort": "stars",
+            "plugin_catalog_active_facets": {
+              "tiers": 0,
+              "categories": 0,
+              "tags": 0,
+              "installed_only": false,
+              "updates_only": false
+            },
+            "installed_plugins_pending": false,
+            "installed_plugins_error": null,
+            "installed_plugin_count": null,
+            "installed_plugins_user_count": null,
+            "installed_plugins_bundled_count": null,
+            "plugin_updates_pending": 0,
+            "plugin_catalog_updates_pending": 0,
+            "plugin_auto_update": null,
+            "plugin_auto_update_pending": false,
+            "plugin_update_all_pending": false,
+            "plugin_update_all_uncertain": false,
+            "plugin_update_all_report": null,
+            "plugin_update_review": null,
+            "plugin_removals_pending": 0,
+            "connectors_pending": false,
+            "connectors_error": null,
+            "connectors_available": null,
+            "connectors_catalog_count": null,
+            "connectors_account_count": null,
+            "mcp_servers_pending": false,
+            "mcp_servers_error": null,
+            "mcp_servers_count": null
+          },
+          "interface_mode": "advanced",
+          "layout_profile": "default",
+          "layout_revision": 1,
+          "layout_document": {
+            "schema_version": 2,
+            "layout_id": "hermes-native-main",
+            "workspace_id": "hermes-native-default",
+            "revision": 1,
+            "panels": [
+              {
+                "id": "sessions",
+                "title_key": "Sessions",
+                "icon_key": "",
+                "min": [
+                  180,
+                  140
+                ],
+                "max": [
+                  0,
+                  0
+                ],
+                "close_policy": 1,
+                "persistence": 0,
+                "provider": "",
+                "reparent": 0,
+                "docking": {
+                  "allow_tab": true,
+                  "allow_split": true,
+                  "allow_float": true,
+                  "allow_auto_hide": true,
+                  "allowed_edges": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              },
+              {
+                "id": "hermes-bots:pane",
+                "title_key": "Bots",
+                "icon_key": "",
+                "min": [
+                  260,
+                  140
+                ],
+                "max": [
+                  0,
+                  0
+                ],
+                "close_policy": 1,
+                "persistence": 0,
+                "provider": "",
+                "reparent": 0,
+                "docking": {
+                  "allow_tab": true,
+                  "allow_split": true,
+                  "allow_float": true,
+                  "allow_auto_hide": true,
+                  "allowed_edges": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              },
+              {
+                "id": "workspace",
+                "title_key": "New session",
+                "icon_key": "",
+                "min": [
+                  180,
+                  140
+                ],
+                "max": [
+                  0,
+                  0
+                ],
+                "close_policy": 1,
+                "persistence": 0,
+                "provider": "",
+                "reparent": 0,
+                "docking": {
+                  "allow_tab": true,
+                  "allow_split": true,
+                  "allow_float": true,
+                  "allow_auto_hide": true,
+                  "allowed_edges": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              },
+              {
+                "id": "review",
+                "title_key": "Review",
+                "icon_key": "",
+                "min": [
+                  180,
+                  140
+                ],
+                "max": [
+                  0,
+                  0
+                ],
+                "close_policy": 0,
+                "persistence": 0,
+                "provider": "",
+                "reparent": 0,
+                "docking": {
+                  "allow_tab": true,
+                  "allow_split": true,
+                  "allow_float": true,
+                  "allow_auto_hide": true,
+                  "allowed_edges": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              },
+              {
+                "id": "files",
+                "title_key": "Files",
+                "icon_key": "",
+                "min": [
+                  180,
+                  140
+                ],
+                "max": [
+                  0,
+                  0
+                ],
+                "close_policy": 0,
+                "persistence": 0,
+                "provider": "",
+                "reparent": 0,
+                "docking": {
+                  "allow_tab": true,
+                  "allow_split": true,
+                  "allow_float": true,
+                  "allow_auto_hide": true,
+                  "allowed_edges": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              },
+              {
+                "id": "terminal",
+                "title_key": "Terminal",
+                "icon_key": "",
+                "min": [
+                  180,
+                  140
+                ],
+                "max": [
+                  0,
+                  0
+                ],
+                "close_policy": 0,
+                "persistence": 0,
+                "provider": "",
+                "reparent": 0,
+                "docking": {
+                  "allow_tab": true,
+                  "allow_split": true,
+                  "allow_float": true,
+                  "allow_auto_hide": true,
+                  "allowed_edges": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              }
+            ],
+            "closed_panels": [
+              "files",
+              "hermes-bots:pane",
+              "review",
+              "terminal"
+            ],
+            "auto_hide_panels": [],
+            "maximized_panel": null,
+            "root": {
+              "id": "profile-container:64656661756c74:73706c2d726f6f74",
+              "type": "split",
+              "orientation": "horizontal",
+              "weights": [
+                0.22727272727272727,
+                0.7727272727272726
+              ],
+              "children": [
+                {
+                  "id": "profile-region:64656661756c74:73657373696f6e73:73657373696f6e73",
+                  "type": "panel",
+                  "panel": "sessions"
+                },
+                {
+                  "id": "profile-region:64656661756c74:776f726b7370616365:776f726b7370616365",
+                  "type": "panel",
+                  "panel": "workspace"
+                }
+              ]
+            },
+            "windows": []
+          },
+          "persistence_error": null,
+          "dock_tab_groups": [],
+          "recent_session_switcher": null,
+          "command_palette": {
+            "open": false,
+            "selected_index": 0,
+            "session_results": 0,
+            "session_refresh_pending": false,
+            "session_refresh_error": false
+          },
+          "available_profiles": [
+            "default",
+            "basic",
+            "focus",
+            "terminal-deck",
+            "quad"
+          ],
+          "panels": {
+            "sessions": true,
+            "bots": false,
+            "workspace": true,
+            "review": false,
+            "files": false,
+            "terminal": false
+          },
+          "bot_roster": {
+            "profile": null,
+            "pending": false,
+            "error": null,
+            "profiles": null
+          },
+          "gateway": {
+            "state": "isolated",
+            "first_run_setup_visible": false,
+            "first_run_remote_setup_open": false,
+            "first_run_setup_has_error": false,
+            "first_run_remote_probe_pending": false,
+            "first_run_remote_probe_reachable": false,
+            "first_run_remote_probe_auth_mode": null,
+            "first_run_remote_probe_error": null,
+            "first_run_remote_probe_supports_native_pkce": false,
+            "first_run_remote_test_pending": false,
+            "first_run_remote_test_passed": false,
+            "first_run_remote_test_error": null,
+            "first_run_oauth_pending": false,
+            "first_run_oauth_signed_in": false,
+            "first_run_oauth_error": null,
+            "session_count": 0,
+            "show_archived_sessions": false,
+            "archived_session_count": 0,
+            "archived_sessions_loading": false
+          },
+          "session_rename": {
+            "open": false,
+            "session_id": null,
+            "profile": null,
+            "pending_count": 0
+          },
+          "session_branch": {
+            "pending_count": 0,
+            "uncertain_count": 0
+          },
+          "chat": {
+            "active_runtime_session_id": null,
+            "transcript_visible_message_count": 0,
+            "transcript_total_message_count": 0,
+            "transcript_has_older_messages": false,
+            "transcript_page_loading": false,
+            "transcript_page_error": null,
+            "active_profile": null,
+            "new_chat_model_selection": {
+              "status": "unavailable",
+              "source": null,
+              "provider_slug": null,
+              "model": null
+            },
+            "new_chat_model_options": {
+              "load_pending": false,
+              "load_error_class": null,
+              "loaded_provider_count": null
+            },
+            "chat_model_options": {
+              "load_pending": false,
+              "load_error_class": null,
+              "loaded_provider_count": null
+            },
+            "slash_completion": {
+              "query_present": false,
+              "query_length": null,
+              "inline_anchor": null,
+              "request_pending": false,
+              "suggestion_count": 0,
+              "error_class": null,
+              "dismissed": false
+            },
+            "cached_session_view_count": 0,
+            "submission_pending": false,
+            "submission_pending_count": 0,
+            "submission_uncertain": false,
+            "admission_id": null,
+            "interrupt_pending": false,
+            "approval_pending_count": 0,
+            "sudo_pending_count": 0,
+            "vault_unlock_pending_count": 0,
+            "vault_agent_pending_count": 0,
+            "secret_pending_count": 0,
+            "clarify_pending_count": 0,
+            "can_stop": false,
+            "gateway_identity": {
+              "session_profile": null,
+              "endpoint_profile": null,
+              "runtime_profile": null,
+              "connection_id": "local",
+              "connected": false,
+              "status": "Offline",
+              "matches": false
+            }
+          },
+          "transcript_message_count": 0,
+          "load_error": null,
+          "status": "Automation · gateway isolated",
+          "create_pending": false,
+          "create_prompt_pending": false
+        }
+      },
+      "after": {
+        "route": {
+          "title": "Capabilities",
+          "path": "/capabilities"
+        },
+        "state": {
+          "route": "/capabilities?tab=skills",
+          "route_title": "Capabilities",
+          "native_window": {
+            "id": null,
+            "pending_open_requests": 0,
+            "child_readiness_pending": false,
+            "native_launch_enabled": false
+          },
+          "peer_session_sync": {
+            "enabled": false,
+            "error": null
+          },
+          "capabilities": {
+            "tab": "skills",
+            "query": "",
+            "load_pending": false,
+            "load_error": null,
+            "installed_skills_loaded": false,
+            "installed_skill_count": null,
+            "toolsets_loaded": false,
+            "toolset_count": null,
+            "gateway_api": null,
+            "plugin_catalog_pending": false,
+            "plugin_catalog_error": null,
+            "plugin_catalog_entry_count": null,
+            "selected_plugin_id": null,
+            "plugin_catalog_visible_limit": 60,
+            "plugin_catalog_filter_mode": "categories",
+            "plugin_catalog_sort": "stars",
+            "plugin_catalog_active_facets": {
+              "tiers": 0,
+              "categories": 0,
+              "tags": 0,
+              "installed_only": false,
+              "updates_only": false
+            },
+            "installed_plugins_pending": false,
+            "installed_plugins_error": null,
+            "installed_plugin_count": null,
+            "installed_plugins_user_count": null,
+            "installed_plugins_bundled_count": null,
+            "plugin_updates_pending": 0,
+            "plugin_catalog_updates_pending": 0,
+            "plugin_auto_update": null,
+            "plugin_auto_update_pending": false,
+            "plugin_update_all_pending": false,
+            "plugin_update_all_uncertain": false,
+            "plugin_update_all_report": null,
+            "plugin_update_review": null,
+            "plugin_removals_pending": 0,
+            "connectors_pending": false,
+            "connectors_error": null,
+            "connectors_available": null,
+            "connectors_catalog_count": null,
+            "connectors_account_count": null,
+            "mcp_servers_pending": false,
+            "mcp_servers_error": null,
+            "mcp_servers_count": null
+          },
+          "interface_mode": "advanced",
+          "layout_profile": "default",
+          "layout_revision": 1,
+          "layout_document": {
+            "schema_version": 2,
+            "layout_id": "hermes-native-main",
+            "workspace_id": "hermes-native-default",
+            "revision": 1,
+            "panels": [
+              {
+                "id": "sessions",
+                "title_key": "Sessions",
+                "icon_key": "",
+                "min": [
+                  180,
+                  140
+                ],
+                "max": [
+                  0,
+                  0
+                ],
+                "close_policy": 1,
+                "persistence": 0,
+                "provider": "",
+                "reparent": 0,
+                "docking": {
+                  "allow_tab": true,
+                  "allow_split": true,
+                  "allow_float": true,
+                  "allow_auto_hide": true,
+                  "allowed_edges": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              },
+              {
+                "id": "hermes-bots:pane",
+                "title_key": "Bots",
+                "icon_key": "",
+                "min": [
+                  260,
+                  140
+                ],
+                "max": [
+                  0,
+                  0
+                ],
+                "close_policy": 1,
+                "persistence": 0,
+                "provider": "",
+                "reparent": 0,
+                "docking": {
+                  "allow_tab": true,
+                  "allow_split": true,
+                  "allow_float": true,
+                  "allow_auto_hide": true,
+                  "allowed_edges": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              },
+              {
+                "id": "workspace",
+                "title_key": "New session",
+                "icon_key": "",
+                "min": [
+                  180,
+                  140
+                ],
+                "max": [
+                  0,
+                  0
+                ],
+                "close_policy": 1,
+                "persistence": 0,
+                "provider": "",
+                "reparent": 0,
+                "docking": {
+                  "allow_tab": true,
+                  "allow_split": true,
+                  "allow_float": true,
+                  "allow_auto_hide": true,
+                  "allowed_edges": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              },
+              {
+                "id": "review",
+                "title_key": "Review",
+                "icon_key": "",
+                "min": [
+                  180,
+                  140
+                ],
+                "max": [
+                  0,
+                  0
+                ],
+                "close_policy": 0,
+                "persistence": 0,
+                "provider": "",
+                "reparent": 0,
+                "docking": {
+                  "allow_tab": true,
+                  "allow_split": true,
+                  "allow_float": true,
+                  "allow_auto_hide": true,
+                  "allowed_edges": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              },
+              {
+                "id": "files",
+                "title_key": "Files",
+                "icon_key": "",
+                "min": [
+                  180,
+                  140
+                ],
+                "max": [
+                  0,
+                  0
+                ],
+                "close_policy": 0,
+                "persistence": 0,
+                "provider": "",
+                "reparent": 0,
+                "docking": {
+                  "allow_tab": true,
+                  "allow_split": true,
+                  "allow_float": true,
+                  "allow_auto_hide": true,
+                  "allowed_edges": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              },
+              {
+                "id": "terminal",
+                "title_key": "Terminal",
+                "icon_key": "",
+                "min": [
+                  180,
+                  140
+                ],
+                "max": [
+                  0,
+                  0
+                ],
+                "close_policy": 0,
+                "persistence": 0,
+                "provider": "",
+                "reparent": 0,
+                "docking": {
+                  "allow_tab": true,
+                  "allow_split": true,
+                  "allow_float": true,
+                  "allow_auto_hide": true,
+                  "allowed_edges": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              }
+            ],
+            "closed_panels": [
+              "files",
+              "hermes-bots:pane",
+              "review",
+              "terminal"
+            ],
+            "auto_hide_panels": [],
+            "maximized_panel": null,
+            "root": {
+              "id": "profile-container:64656661756c74:73706c2d726f6f74",
+              "type": "split",
+              "orientation": "horizontal",
+              "weights": [
+                0.22727272727272727,
+                0.7727272727272726
+              ],
+              "children": [
+                {
+                  "id": "profile-region:64656661756c74:73657373696f6e73:73657373696f6e73",
+                  "type": "panel",
+                  "panel": "sessions"
+                },
+                {
+                  "id": "profile-region:64656661756c74:776f726b7370616365:776f726b7370616365",
+                  "type": "panel",
+                  "panel": "workspace"
+                }
+              ]
+            },
+            "windows": []
+          },
+          "persistence_error": null,
+          "dock_tab_groups": [],
+          "recent_session_switcher": null,
+          "command_palette": {
+            "open": false,
+            "selected_index": 0,
+            "session_results": 0,
+            "session_refresh_pending": false,
+            "session_refresh_error": false
+          },
+          "available_profiles": [
+            "default",
+            "basic",
+            "focus",
+            "terminal-deck",
+            "quad"
+          ],
+          "panels": {
+            "sessions": true,
+            "bots": false,
+            "workspace": true,
+            "review": false,
+            "files": false,
+            "terminal": false
+          },
+          "bot_roster": {
+            "profile": null,
+            "pending": false,
+            "error": null,
+            "profiles": null
+          },
+          "gateway": {
+            "state": "isolated",
+            "first_run_setup_visible": false,
+            "first_run_remote_setup_open": false,
+            "first_run_setup_has_error": false,
+            "first_run_remote_probe_pending": false,
+            "first_run_remote_probe_reachable": false,
+            "first_run_remote_probe_auth_mode": null,
+            "first_run_remote_probe_error": null,
+            "first_run_remote_probe_supports_native_pkce": false,
+            "first_run_remote_test_pending": false,
+            "first_run_remote_test_passed": false,
+            "first_run_remote_test_error": null,
+            "first_run_oauth_pending": false,
+            "first_run_oauth_signed_in": false,
+            "first_run_oauth_error": null,
+            "session_count": 0,
+            "show_archived_sessions": false,
+            "archived_session_count": 0,
+            "archived_sessions_loading": false
+          },
+          "session_rename": {
+            "open": false,
+            "session_id": null,
+            "profile": null,
+            "pending_count": 0
+          },
+          "session_branch": {
+            "pending_count": 0,
+            "uncertain_count": 0
+          },
+          "chat": {
+            "active_runtime_session_id": null,
+            "transcript_visible_message_count": 0,
+            "transcript_total_message_count": 0,
+            "transcript_has_older_messages": false,
+            "transcript_page_loading": false,
+            "transcript_page_error": null,
+            "active_profile": null,
+            "new_chat_model_selection": {
+              "status": "unavailable",
+              "source": null,
+              "provider_slug": null,
+              "model": null
+            },
+            "new_chat_model_options": {
+              "load_pending": false,
+              "load_error_class": null,
+              "loaded_provider_count": null
+            },
+            "chat_model_options": {
+              "load_pending": false,
+              "load_error_class": null,
+              "loaded_provider_count": null
+            },
+            "slash_completion": {
+              "query_present": false,
+              "query_length": null,
+              "inline_anchor": null,
+              "request_pending": false,
+              "suggestion_count": 0,
+              "error_class": null,
+              "dismissed": false
+            },
+            "cached_session_view_count": 0,
+            "submission_pending": false,
+            "submission_pending_count": 0,
+            "submission_uncertain": false,
+            "admission_id": null,
+            "interrupt_pending": false,
+            "approval_pending_count": 0,
+            "sudo_pending_count": 0,
+            "vault_unlock_pending_count": 0,
+            "vault_agent_pending_count": 0,
+            "secret_pending_count": 0,
+            "clarify_pending_count": 0,
+            "can_stop": false,
+            "gateway_identity": {
+              "session_profile": null,
+              "endpoint_profile": null,
+              "runtime_profile": null,
+              "connection_id": "local",
+              "connected": false,
+              "status": "Offline",
+              "matches": false
+            }
+          },
+          "transcript_message_count": 0,
+          "load_error": null,
+          "status": "Opened Capabilities",
+          "create_pending": false,
+          "create_prompt_pending": false,
+          "state_generation": 1
+        }
+      },
+      "outcome": "target_accesskit_action_handled",
+      "window_foreground_requested": false
+    }
+  },
+  "measurements": {
+    "first_state_read_ms": 400.65,
+    "first_screenshot_capture_ms": 1909.1,
+    "capabilities_screenshot_capture_ms": 2156.052,
+    "working_set_bytes": 152383488,
+    "private_bytes": 155656192,
+    "process_io_read_bytes": null,
+    "process_io_write_bytes": null,
+    "frame_latency_ms": null,
+    "frame_latency_note": "not sampled; first-frame readiness is measured from native runner handshake",
+    "streaming_latency_ms": null,
+    "streaming_latency_note": "not measured; offline isolated profile intentionally sends no prompt",
+    "physical_dpi": null
+  },
+  "screenshots": [
+    {
+      "path": "apps/hermes-native/artifacts/agent-ui/chat-edition-ce01-native-2026-12-12T22-57-52-811Z-initial.png",
+      "sha256": "69507d58165da67c82cc88213fa0b62c349a407f24b341429b0a5eea880e6b8e",
+      "width": 2160,
+      "height": 1350
+    },
+    {
+      "path": "apps/hermes-native/artifacts/agent-ui/chat-edition-ce01-native-2026-12-12T22-57-52-811Z-capabilities.png",
+      "sha256": "ff9e8079c18f37d557beab39350f8b7e682141743b9f474838f0fdd70e872858",
+      "width": 2160,
+      "height": 1350
+    }
+  ],
+  "result": "PASS first native frame, visible controls, and real Windows UIA navigation; live provider/stream acceptance not covered"
+}

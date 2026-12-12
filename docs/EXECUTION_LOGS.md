@@ -1080,3 +1080,108 @@ Append-only records for this workspace.
 {"timestamp":"2026-12-03T07:20:48Z","request_id":"hermes-par0057-accessibility-regression-repair-20261203","intent":"Repair the hosted candidate failure affecting accessible streaming text and tool cards while validating the DoofusDock Markdown update.","tool/action":"Inspected failed Actions logs, reproduced the full candidate suite locally, A/B tested prior versus optimized app.rs in an isolated candidate, restored body-bearing transcript WidgetInfo labels atomically, reran focused tests and the full candidate workspace tests, and updated backlog/benchmark/integration records.","inputs":{"failed_run":"47051231523","hermes_candidate_parent":"db53d1720fb7490919bf2d7764734726c5f2a3b4","doofusdock_candidate":"f65460691b3f99bf4190cade727973708173f071","hosted_tests_passed":854,"hosted_tests_failed":3},"preconditions":"Hosted source preparation, lock refresh, sync tests, formatting and Clippy had passed. Candidate failed only during full Hermes tests before promotion.","postconditions":"Three focused transcript accessibility tests pass; full clean candidate suite passes 857 Hermes library, 17 automation protocol and 3 launcher tests. Accessible message bodies and tool labels are retained. Backlog and benchmark notes disclose the remaining per-row accessibility string allocation and unmeasured UI timings.","result":"PASS: candidate test regression repaired locally; hosted retry still required.","error":"Hosted failure traced by A/B to the generic WidgetInfo label introduced in 0179dc0, which suppressed transcript body text and tool progress/card names from AccessKit. Pre-optimization app.rs passed the three tests; restored body-bearing label passes them and the complete suite.","duration_ms":null,"affected_files":["apps/hermes-native/src/app.rs","apps/hermes-native/docs/BACKLOG.md","apps/hermes-native/docs/integration/README.md","docs/BENCHMARKS.md"]}
 {"timestamp":"2026-12-03T07:20:48Z","request_id":"hermes-par0057-doc-append-retry-20261203","intent":"Append benchmark, execution and change journal records for the accessibility regression repair.","tool/action":"Atomically appended records to benchmark, execution-log and change-journal files; initial append helper mixed string and byte EOL prefix and was corrected before these appends.","inputs":{"record_id":"hermes-par0057-accessibility-regression-repair-20261203"},"preconditions":"Backlog and integration README replacement succeeded atomically; benchmark/log/journal append steps had not been written when helper error occurred.","postconditions":"Appended benchmark caveat, repair execution record and changelog entry to project and app-level docs.","result":"PASS after helper correction.","error":"Initial Python append helper attempted to concatenate a string EOL prefix to bytes and exited before writing the append targets; corrected helper encodes the prefix and was rerun. No partial files were written.","duration_ms":null,"affected_files":["docs/BENCHMARKS.md","apps/hermes-native/docs/EXECUTION_LOGS.md","docs/EXECUTION_LOGS.md","apps/hermes-native/docs/CHANGELOG.agent.md","docs/CHANGELOG.agent.md"]}
 {"timestamp":"2026-12-03T07:20:48Z","request_id":"hermes-par0057-validation-retry-notes-20261203","intent":"Record bounded retries while updating the backlog and validating the transcript accessibility fix.","tool/action":"Corrected a stale paragraph match target and corrected an over-specific test filter; reran the updates/tests with exact existing text and test-name substrings.","inputs":{"initial_backlog_replace":"expected one, found zero","initial_test_filter":"0 tests matched due --exact without module path"},"preconditions":"No source mutation occurred from the failed paragraph match. The zero-match test run exited successfully but provided no behavioral evidence.","postconditions":"Backlog and README status text updated; actual focused tests executed and passed; full exact candidate suite passed separately.","result":"PASS after correcting both selectors.","error":"Initial content replacement targeted stale wording and changed nothing; the first focused Cargo filter used --exact against a shortened name and ran zero tests. Both conditions were inspected, corrected, and rerun; neither changed source or produced false positive test claims.","duration_ms":null,"affected_files":["apps/hermes-native/docs/BACKLOG.md","apps/hermes-native/docs/integration/README.md"]}
+
+
+## 2026-12-12T22:57:57Z — Doofus Code P0 baseline
+
+```json
+{
+  "timestamp": "2026-12-12T22:57:57.986Z",
+  "request_id": "fad6e575-444d-47bd-9614-4af1a88979d4",
+  "intent": "Start the active P0 milestones from published main by reconciling CE-00 and collecting isolated CE-01 Windows native evidence.",
+  "tool/action": "Fetched origin/main; created clean worktree; built Hermes Native native-window automation helper; launched isolated Windows native runner; captured screen state, UIA route action and process sample; added baseline and plan documentation.",
+  "inputs": {
+    "repo": "robertheadley/Doofus-Dock-Hermes",
+    "source_commit": "4e3f894243c93af2f8405a5c4fc6da29244320e1",
+    "doofusdock_pin": "1abdf98bf0076ff00bc51e1c1fc839651b7e8579",
+    "hermes_reference": "8783054ef6cbafd86f10892241436862c1171a66",
+    "preserved_dirty_checkout": {
+      "head": "3bde63e7016106babf8b4880ce1d7d5d73d68d57",
+      "changed_paths": 146
+    }
+  },
+  "preconditions": {
+    "worktree": "isolated worktree from exact published main",
+    "gateway": "disabled",
+    "profile": "temporary automation profile",
+    "credentials_read": false,
+    "network_model_calls": 0
+  },
+  "postconditions": {
+    "build": "cargo build --locked --features agent-automation -p hermes-native --bin hermes-automation passed in 225s",
+    "native_frame": "first-frame readiness 36.91 ms; 2160x1350 rendered capture",
+    "ui_automation": "Capabilities click moved / to /capabilities with generation receipt",
+    "user_data": "no saved profiles or credentials touched",
+    "milestone_status": "CE-00 in progress; CE-01 partial; no phase accepted"
+  },
+  "result": "PASS for baseline/build/native-shell smoke; P0 phase gates remain open",
+  "error": "An initial smoke assertion expected New session to navigate offline; the native app instead returned Hermes gateway is unavailable. An initial documentation-generation script failed at parsing before changing files; the PowerShell atomic-write retry succeeded. git diff --check then caught malformed closing code fences/trailing whitespace in the appended logs; the same-turn entries were corrected and will be revalidated. No model/tool request was sent.",
+  "duration_ms": 260000,
+  "affected_files": [
+    "apps/hermes-native/docs/CHAT_EDITION_BASELINE.md",
+    "docs/CHAT_EDITION_PLAN.md",
+    "docs/EXECUTION_LOGS.md",
+    "docs/CHANGELOG.agent.md",
+    "apps/hermes-native/artifacts/agent-ui/chat-edition-ce01-native-2026-12-12T22-57-52-811Z.json",
+    "apps/hermes-native/artifacts/agent-ui/chat-edition-ce01-native-2026-12-12T22-57-52-811Z-initial.png",
+    "apps/hermes-native/artifacts/agent-ui/chat-edition-ce01-native-2026-12-12T22-57-52-811Z-capabilities.png"
+  ]
+}
+```
+
+## 2026-12-12T23:33:42Z — P0 native baseline validation and regression repairs
+
+```json
+{
+  "timestamp": "2026-12-12T23:33:42Z",
+  "request_id": "doofus-code-p0-suite-20261212-01",
+  "intent": "Reconcile the P0 native test baseline and repair regressions discovered in model selection and profile-scoped composer interaction.",
+  "tool/action": "Inspected failing test states; atomically updated Hermes Native source; ran focused regressions and the complete locked native all-target suite serially; checked Rust formatting and whitespace.",
+  "inputs": {
+    "repo": "robertheadley/Doofus-Dock-Hermes",
+    "worktree": "C:/Users/orphe/.codex/worktrees/codex/doofus-code-p0/Doofus-Dock-Hermes",
+    "base_commit": "4e3f894243c93af2f8405a5c4fc6da29244320e1",
+    "feature": "agent-automation"
+  },
+  "preconditions": {
+    "dirty_original_checkout_preserved": true,
+    "workspace_profile": "temporary test/native automation profiles only",
+    "gateway_and_provider": "not connected; no credentials, prompts, tool actions, or network model calls",
+    "expected_initial_failure": "973/976 library tests passed; three interaction/model-picker failures reproduced serially"
+  },
+  "postconditions": {
+    "focused_tests": "model-picker confirmation, retry catalog, and side-by-side profile composer tests passed",
+    "full_suite": "976 library + 17 automation protocol + 3 launcher tests passed; 0 failed",
+    "formatting": "rustfmt --edition 2024 --check apps/hermes-native/src/app.rs passed; cargo fmt --all -- --check still reports only pre-existing lib.rs module ordering",
+    "whitespace": "git diff --check passed",
+    "milestone_status": "CE-00 in progress; CE-01 partial; no CE phase accepted"
+  },
+  "result": "PASS: repaired three regressions and established a green locked all-target test baseline.",
+  "error": "The side-by-side test initially remained blocked because pointer clicks did not focus the intended overlapping semantic composer. Inspection showed one enabled MultilineTextInput candidate; using AccessKit Focus made the target deterministic. An attempted whole-workspace format check also exposed pre-existing module ordering in untouched src/lib.rs; the changed source file passes rustfmt check.",
+  "duration_ms": 145000,
+  "affected_files": [
+    "apps/hermes-native/src/app.rs",
+    "apps/hermes-native/docs/CHAT_EDITION_BASELINE.md",
+    "docs/CHAT_EDITION_PLAN.md",
+    "docs/EXECUTION_LOGS.md",
+    "docs/CHANGELOG.agent.md"
+  ]
+}
+```
+## 2026-12-12T23:34:00Z — Align P0 backlog and README status
+
+```json
+{
+  "timestamp": "2026-12-12T23:34:00Z",
+  "request_id": "doofus-code-p0-docs-20261212-01",
+  "intent": "Keep the plan, backlog, README, and evidence status aligned with active P0 implementation.",
+  "tool/action": "Atomically updated the plan continuity statement, backlog milestone summary, README baseline links, and appended this execution receipt.",
+  "inputs": {"source_commit":"4e3f894243c93af2f8405a5c4fc6da29244320e1","verified_suite":"976 library + 17 protocol + 3 launcher tests passed"},
+  "preconditions": {"P0_status":"baseline repair complete as a code slice; CE-00 still open","live_acceptance":"not performed"},
+  "postconditions": {"docs":"all link to the current baseline report and correctly state no CE phase is accepted","history":"prior entries preserved"},
+  "result": "PASS: stale planning-only wording replaced with current implementation and acceptance state.",
+  "error": null,
+  "duration_ms": 3000,
+  "affected_files": ["README.md","docs/BACKLOG.md","docs/CHAT_EDITION_PLAN.md","docs/EXECUTION_LOGS.md"]
+}
+```

@@ -6989,3 +6989,51 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Borrowed transcript slices and message bodies remain; one full body-bearing accessibility label is formatted per rendered row. No visible frame or scroll measurement exists.
 - **risks:** Hosted candidate run `47051231523` remains failed and no framework pin promotion occurred. A new hosted run must validate the fix.
 - **follow_up:** Publish fix to main and monitor the new hosted integration/promote run.
+
+
+## Doofus Code P0 baseline — 2026-12-12
+
+```json
+{
+  "id": "doofus-code-p0-baseline-fad6e575-20261212",
+  "timestamp": "2026-12-12T22:57:57.986Z",
+  "what": "Recorded exact Hermes/DoofusDock pins, CE-00 remaining baseline fields, and source-bound Windows native-window smoke with first-frame, screen, process and UIA evidence.",
+  "why": "The native Chat Edition plan was newly prioritized but the app completion snapshot and acceptance evidence predated current main; implementation must start from a trustworthy baseline.",
+  "components": [
+    "apps/hermes-native/docs/CHAT_EDITION_BASELINE.md",
+    "docs/CHAT_EDITION_PLAN.md",
+    "apps/hermes-native/artifacts/agent-ui/chat-edition-ce01-native-2026-12-12T22-57-52-811Z.json",
+    "Hermes Native native-window automation"
+  ],
+  "type": "P0 baseline reconciliation and Windows acceptance evidence",
+  "validation": "Locked native-window helper build passed; actual Windows native process reached first frame and accessible Capabilities click changed route / to /capabilities. Screenshot hashes and process sample are in the source-bound receipt. No Gateway, credentials, model or tool were used.",
+  "performance": "One off-screen sample: first-frame readiness 36.91 ms; state read 400.65 ms; UIA click 647.811 ms; screenshots 1909.10/2156.05 ms; working set 152383488 bytes; private memory 155656192 bytes. Not a representative product benchmark; streaming, frame latency and disk writes remain unmeasured.",
+  "risks": "CE-00 is not complete; exact blue HTML/image reference and comparable stream/frame/write measures are missing. Offline helper evidence does not establish live Gateway, packaged visible startup or provider-backed coding.",
+  "follow_up": "Run the locked current-main suite; import the exact rights-cleared reference fixture; then execute CE-01/02 live packaged workflow against a disposable Gateway profile and continue CE-03 before CE-04–06."
+}
+```
+
+## 2026-12-12 — Repair native chat interaction baseline
+
+- **id:** `doofus-code-p0-native-regressions-20261212`
+- **timestamp:** `2026-12-12T23:33:42Z`
+- **what:** Kept model-switch confirmation visible outside the dismissible model picker, triggered the model catalog request immediately on retry with one visible error, and allowed draft editing while disconnected. Corrected the two-profile composer acceptance test to target multiline inputs and focus each profile pane through AccessKit.
+- **why:** The fresh serial P0 baseline exposed three regressions that prevented reliable confirmation/retry and profile-scoped editing.
+- **components:** `apps/hermes-native/src/app.rs`; Chat Edition baseline and plan; execution log.
+- **type:** Native interaction correctness and testability fix.
+- **validation:** Focused tests for model confirmation, model retry, and side-by-side profile composers pass. Full locked serial all-target suite passes: 976 library, 17 automation-protocol, and 3 launcher tests. Changed file passes rustfmt check and `git diff --check` passes. Full workspace rustfmt check reports only an unrelated pre-existing module ordering difference in untouched `src/lib.rs`.
+- **performance:** No comparative runtime performance claim. The offline composer stays editable without a Gateway; stream, input-to-paint and profile-write performance are unmeasured.
+- **risks:** No authenticated live Gateway/provider or packaged acceptance was run; CE-00 remains incomplete and no CE phase was accepted.
+- **follow_up:** Complete the requirements/evidence crosswalk and baseline metric gaps; obtain the reference fixtures; proceed through CE-01/02 with a disposable live Gateway profile.
+## 2026-12-12 — Align P0 status and evidence links
+
+- **id:** `doofus-code-p0-docs-20261212`
+- **timestamp:** `2026-12-12T23:34:00Z`
+- **what:** Updated the plan continuity, active backlog summary and README to link the source-bound baseline and state current acceptance gates.
+- **why:** The docs still described P0 as planning-only after implementation and validation had begun.
+- **components:** `README.md`, `docs/BACKLOG.md`, `docs/CHAT_EDITION_PLAN.md`, `apps/hermes-native/docs/CHAT_EDITION_BASELINE.md`.
+- **type:** Milestone status and documentation consistency.
+- **validation:** Verified target links exist, statuses retain CE-00 in progress/CE-01 partial and other CE phases unaccepted; atomic readback; `git diff --check`.
+- **performance:** None measured or claimed.
+- **risks:** Baseline fields and live/product acceptance remain incomplete.
+- **follow_up:** Continue the baseline crosswalk and CE-01/02 vertical slice.

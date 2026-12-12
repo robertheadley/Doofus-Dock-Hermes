@@ -1,7 +1,7 @@
 # Doofus Code — Native Chat Edition implementation plan
 
 **Priority: P0 — active next product milestone (operator direction, 2026-12-12).**
-**Status: pending implementation; planning recorded.** The first usable native Hermes agent remains the immediate foundation. Chat Edition is its product-facing reference application and drives the required Doofus UI P0 slices, rather than waiting for full desktop parity or an independent renderer. Preserve existing release/safety gates and in-flight changes.
+**Status: P0 implementation active; baseline reconciliation is in progress.** The first usable native Hermes agent remains the immediate foundation. See the [fresh P0 baseline and acceptance map](../apps/hermes-native/docs/CHAT_EDITION_BASELINE.md); no CE phase is accepted from that baseline alone. Chat Edition is its product-facing reference application and drives the required Doofus UI P0 slices, rather than waiting for full desktop parity or an independent renderer. Preserve existing release/safety gates and in-flight changes.
 
 ## Objective and scope
 
@@ -46,4 +46,12 @@ Start with repository-supported Windows commands (`cargo check --all-targets`, `
 
 ## Continuity
 
-Planning only: no code, provider configuration, Gateway, branch migration, implementation tests or native release performed by this plan. The next action is CE-00: reconcile current native work and pinned dependencies, then make a narrowly scoped CE-01/02 working chat slice. Use existing `.doofus/` checkpoints and [handoff instructions](AGENT_HANDOFF.md); update the plan and canonical evidence before handoff/commit. Only mark phases complete with required acceptance and evidence. Publish on main per existing operator policy; do not publish disposable branches.
+Implementation active: CE-00 baseline reconciliation and native regression repair are underway in an isolated worktree from published main. The locked native all-target suite is green; no CE phase is accepted yet. Next, finish the evidence crosswalk and missing baseline fields, then make a narrowly scoped CE-01/02 working chat slice. Use existing `.doofus/` checkpoints and [handoff instructions](AGENT_HANDOFF.md); update the plan and canonical evidence before handoff/commit. Only mark phases complete with required acceptance and evidence. Publish on main per existing operator policy; do not publish disposable branches.
+
+## Baseline reconciliation update — 2026-12-12
+
+A clean worktree from published Hermes Native `4e3f894243c93af2f8405a5c4fc6da29244320e1` now has a fresh Windows native-window build and offline UI Automation route receipt. It verifies first-frame readiness and the `New session` → `Capabilities` route action; Gateway is disabled, so it does not satisfy live-chat or CE-02 acceptance. The [baseline report](../apps/hermes-native/docs/CHAT_EDITION_BASELINE.md) records source pins, measured fields, the inspected shell, existing implementation map and remaining gates. CE-00 remains open because the exact prototype fixture, full acceptance crosswalk and comparable streaming/frame/write metrics are still missing. CE-01 remains partial; CE-02/03 remain unaccepted; CE-04–07 remain open.
+
+## Native baseline and regression repair update — 2026-12-12
+
+The initial locked serial suite had three failures in model-picker confirmation/retry and profile-pane composer targeting. Fixes now preserve the asynchronous model-switch confirmation outside the transient picker, retry the model catalog immediately without duplicate error text, and keep the offline composer editable while send remains Gateway-gated. The two-profile UI test now targets multiline AccessKit inputs by semantic focus. After repair, `cargo test --locked -p hermes-native --all-targets --features agent-automation -- --test-threads=1` passes 976 library, 17 automation-protocol and 3 launcher tests. CE-00 remains in progress; CE-01 is partial and CE-02 onward remain unaccepted. See [baseline report](../apps/hermes-native/docs/CHAT_EDITION_BASELINE.md). No live Gateway/provider run or packaged interaction was performed.

@@ -19453,9 +19453,10 @@ fn render_message() -> &'static str {
     }
 
     fn retry_chat_model_options(&mut self) {
-        // The retry affordance only invalidates the cache owner. The composer draft,
-        // attachments, session scope, and selected policy remain user-owned state.
+        // Re-query immediately so an offline/refused retry has a visible, current
+        // error in this frame. Draft, attachments, session and model policy stay owned.
         self.chat_model_options_owner = None;
+        self.request_chat_model_options();
     }
 
     fn request_new_chat_model_options(&mut self) {
@@ -20128,25 +20129,44 @@ fn render_message() -> &'static str {
                     label: &reasoning_label,
                     can_disable: can_disable_reasoning,
                 }),
-                confirmation: self
-                    .chat_model_confirmation
-                    .as_ref()
-                    .map(|confirmation| confirmation.message.as_str()),
+                // Confirmations are rendered in the persistent composer card below,
+                // not inside the transient close-on-outside picker.
+                confirmation: None,
             };
             let (response, selection) = ui
-                .add_enabled_ui(!mutation_pending, |ui| {
-                    picker.show(ui, &mut self.chat_custom_model_input)
-                })
+                .add_enabled_ui(
+                    !mutation_pending && self.chat_model_confirmation.is_none(),
+                    |ui| picker.show(ui, &mut self.chat_custom_model_input),
+                )
                 .inner;
             if self.chat_model_picker_requested && !mutation_pending {
                 egui::Popup::open_id(ui.ctx(), egui::Popup::default_response_id(&response));
                 self.chat_model_picker_requested = false;
             }
-            if let Some(error) = &self.chat_model_options_error {
-                ui.colored_label(Color32::LIGHT_RED, error);
-            }
+            let confirmation_selection =
+                self.chat_model_confirmation
+                    .as_ref()
+                    .and_then(|confirmation| {
+                        let mut choice = None;
+                        ui.group(|ui| {
+                            ui.colored_label(ui.visuals().warn_fg_color, &confirmation.message);
+                            ui.horizontal(|ui| {
+                                if ui
+                                    .button("Confirm model switch")
+                                    .accessible_name("Confirm guarded model switch")
+                                    .clicked()
+                                {
+                                    choice = Some(crate::model_picker::Choice::Confirm);
+                                }
+                                if ui.button("Cancel").clicked() {
+                                    choice = Some(crate::model_picker::Choice::Cancel);
+                                }
+                            });
+                        });
+                        choice
+                    });
             use crate::model_picker::Choice;
-            match selection {
+            match selection.or(confirmation_selection) {
                 Some(Choice::Model {
                     model,
                     provider,
@@ -20165,6 +20185,11 @@ fn render_message() -> &'static str {
                 Some(Choice::Confirm) => self.confirm_chat_model_switch(),
                 Some(Choice::Cancel) => self.chat_model_confirmation = None,
                 _ => {}
+            }
+            if !egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&response)) {
+                if let Some(error) = &self.chat_model_options_error {
+                    ui.colored_label(Color32::LIGHT_RED, error);
+                }
             }
             if let Some(error) = &self.chat_policy_error {
                 ui.colored_label(Color32::LIGHT_RED, error);
@@ -20258,7 +20283,7 @@ fn render_message() -> &'static str {
             }
             let input = ui
                 .add_enabled(
-                    self.gateway_connected && !waiting_for_new_session,
+                    !read_only && !waiting_for_new_session,
                     egui::TextEdit::multiline(&mut self.draft)
                         .id(composer_id)
                         .font(chat_composer_font())
@@ -40435,7 +40460,10 @@ fn render_message() -> &'static str {
                                     remember_custom_model: pending.remember_custom_model,
                                     retry_submission_id: pending.retry_submission_id,
                                 });
-                                self.chat_model_picker_requested = true;
+                                // Keep the exact-revision confirmation visible inline.
+                                // Reopening the close-on-outside popup after an async reply
+                                // can dismiss it under a stationary pointer.
+                                self.chat_model_picker_requested = false;
                                 self.chat_policy_error = None;
                             } else {
                                 self.chat_policy_error = Some(
@@ -61841,25 +61869,48 @@ mod tests {
             "personal profile composer preserves its own draft: {rendered_values:?}"
         );
         harness
-            .query_all_by(|node| node.value().as_deref() == Some("Work-only draft"))
+            .query_all_by(|node| {
+                node.role() == Role::MultilineTextInput
+                    && node.value().as_deref() == Some("Work-only draft")
+            })
             .next()
             .expect("work profile composer")
-            .click();
+            .focus();
         harness.run();
+        assert!(
+            harness
+                .query_all_by(|node| {
+                    node.role() == Role::MultilineTextInput
+                        && node.value().as_deref() == Some("Work-only draft")
+                })
+                .next()
+                .expect("focused work profile composer")
+                .is_focused(),
+            "the targeted work composer receives focus"
+        );
         harness
-            .query_all_by(|node| node.value().as_deref() == Some("Work-only draft"))
+            .query_all_by(|node| {
+                node.role() == Role::MultilineTextInput
+                    && node.value().as_deref() == Some("Work-only draft")
+            })
             .next()
             .expect("focused work profile composer")
             .type_text("work edit");
         harness.run();
         harness
-            .query_all_by(|node| node.value().as_deref() == Some("Personal-only draft"))
+            .query_all_by(|node| {
+                node.role() == Role::MultilineTextInput
+                    && node.value().as_deref() == Some("Personal-only draft")
+            })
             .next()
             .expect("personal profile composer")
-            .click();
+            .focus();
         harness.run();
         harness
-            .query_all_by(|node| node.value().as_deref() == Some("Personal-only draft"))
+            .query_all_by(|node| {
+                node.role() == Role::MultilineTextInput
+                    && node.value().as_deref() == Some("Personal-only draft")
+            })
             .next()
             .expect("focused personal profile composer")
             .type_text("personal edit");
@@ -61887,17 +61938,21 @@ mod tests {
 
         harness
             .query_all_by(|node| {
-                node.value()
-                    .is_some_and(|value| value.contains("Work-only draft"))
+                node.role() == Role::MultilineTextInput
+                    && node
+                        .value()
+                        .is_some_and(|value| value.contains("Work-only draft"))
             })
             .next()
             .expect("work composer for inline skill suggestions")
-            .click();
+            .focus();
         harness.run();
         harness
             .query_all_by(|node| {
-                node.value()
-                    .is_some_and(|value| value.contains("Work-only draft"))
+                node.role() == Role::MultilineTextInput
+                    && node
+                        .value()
+                        .is_some_and(|value| value.contains("Work-only draft"))
             })
             .next()
             .expect("focused work composer")
@@ -61930,12 +61985,14 @@ mod tests {
 
         harness
             .query_all_by(|node| {
-                node.value()
-                    .is_some_and(|value| value.contains("Personal-only draft"))
+                node.role() == Role::MultilineTextInput
+                    && node
+                        .value()
+                        .is_some_and(|value| value.contains("Personal-only draft"))
             })
             .next()
             .expect("personal composer for completion focus switch")
-            .click();
+            .focus();
         harness.run();
         let personal_completion_owner = {
             let mut app = app.borrow_mut();
@@ -61961,8 +62018,10 @@ mod tests {
         );
         harness
             .query_all_by(|node| {
-                node.value()
-                    .is_some_and(|value| value.contains("Personal-only draft"))
+                node.role() == Role::MultilineTextInput
+                    && node
+                        .value()
+                        .is_some_and(|value| value.contains("Personal-only draft"))
             })
             .next()
             .expect("focused personal composer")
