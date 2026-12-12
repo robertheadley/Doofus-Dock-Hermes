@@ -1185,3 +1185,20 @@ Append-only records for this workspace.
   "affected_files": ["README.md","docs/BACKLOG.md","docs/CHAT_EDITION_PLAN.md","docs/EXECUTION_LOGS.md"]
 }
 ```
+## 2026-12-12T23:38:00Z — Publish verified baseline slice
+
+```json
+{
+  "timestamp": "2026-12-12T23:38:00Z",
+  "request_id": "doofus-code-p0-publish-20261212-01",
+  "intent": "Publish the verified P0 baseline and native interaction fixes to the repository main branch.",
+  "tool/action": "Confirmed origin/main matched the source base, committed the reviewed isolated diff, pushed the fast-forward, fetched main again, and verified the published commit.",
+  "inputs": {"base_commit":"4e3f894243c93af2f8405a5c4fc6da29244320e1","commit":"31a96caaf1c69c63e4d426c8329a83a04bd0be5e"},
+  "preconditions": {"diff":"only 10 reviewed native source, baseline evidence, README/backlog/plan and required journal/log files","tests":"976 + 17 + 3 passed","remote_main":"equal to source base immediately before push"},
+  "postconditions": {"origin_main":"31a96caaf1c69c63e4d426c8329a83a04bd0be5e","push":"fast-forward accepted","worktree":"clean before this publication receipt"},
+  "result": "PASS: verified P0 baseline/fix commit is published on main.",
+  "error": null,
+  "duration_ms": 5000,
+  "affected_files": ["main: 31a96caaf1c69c63e4d426c8329a83a04bd0be5e"]
+}
+```

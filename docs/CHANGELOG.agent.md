@@ -7037,3 +7037,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** None measured or claimed.
 - **risks:** Baseline fields and live/product acceptance remain incomplete.
 - **follow_up:** Continue the baseline crosswalk and CE-01/02 vertical slice.
+## 2026-12-12 — Publish P0 baseline slice
+
+- **id:** `doofus-code-p0-publish-20261212`
+- **timestamp:** `2026-12-12T23:38:00Z`
+- **what:** Published verified baseline evidence and native interaction repairs to `main` in commit `31a96caaf1c69c63e4d426c8329a83a04bd0be5e`.
+- **why:** Keep the active P0 implementation anchored on the shared canonical branch after review and validation.
+- **components:** Hermes Native main branch, baseline report and evidence, app source, plan/backlog/status docs.
+- **type:** Publication.
+- **validation:** Origin main was checked against base `4e3f894243c93af2f8405a5c4fc6da29244320e1`; the fast-forward push succeeded; a post-push fetch verified the exact new head.
+- **performance:** None measured.
+- **risks:** CE-00 and CE-01 remain incomplete; no live Gateway/provider acceptance or packaged Chat Edition acceptance is claimed.
+- **follow_up:** Continue the P0 baseline gaps and CE-01/02 vertical slice on top of the published commit.
