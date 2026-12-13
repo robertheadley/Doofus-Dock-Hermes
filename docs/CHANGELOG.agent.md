@@ -8017,3 +8017,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark run; no performance claim.
 - **risks:** Live model-driven update, explicit migration approval workflow, persistent instance data, second generated widget, canonical UWS/URNE/inspector discovery, and packaged Windows acceptance remain open. Existing dead-code warning remains.
 - **follow_up:** Complete source-paired live model generation/update acceptance, test state-preserving hot-swap in UI, and finish the CE-05/06 inventory/discovery gates.
+
+
+- **id:** doofus-code-p0-widget-versioned-update-rollback-publication-20261213
+- **timestamp:** 2026-12-13T16:21:45Z
+- **what:** Published commit 18589ed647f405222d2e4df226cfcf7658381dbe to Doofus Code `main` and verified the remote reference.
+- **why:** Deliver the validated CE-06 widget package update, rollback, and schema migration slice.
+- **components:** Doofus Code `main`, Hermes Native WidgetPackageRegistry, CE-05/06 plan and validation records.
+- **type:** publication
+- **validation:** Fast-forward push succeeded; `git ls-remote` returned 18589ed647f405222d2e4df226cfcf7658381dbe.
+- **performance:** No benchmark run.
+- **risks:** CE-06 remains unaccepted; live generated update, UI state migration, second widget, discovery and packaged acceptance remain open. `artifacts/releases/` was excluded and preserved.
+- **follow_up:** Continue remaining P0 acceptance gates on current `main`.
