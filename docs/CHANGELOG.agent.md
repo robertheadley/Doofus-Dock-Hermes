@@ -7750,6 +7750,19 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **risks:** Registry identity is checked at compile time, but there is no live provider generation, preview, atomic install or runtime registry update yet; CE-05/P0 remain open.
 - **follow_up:** Connect model generation to the active owner/provider, then add preview, authorization, atomic canonical UCM registration and live instantiation.
 
+## 2026-12-13 — Add durable widget package registration
+
+- **id:** doofus-code-p0-widget-registry-20261213
+- **timestamp:** 2026-12-13T13:25:37Z
+- **what:** Added a profile-scoped SQLite widget package store that revalidates candidate packages inside an immediate transaction, stores the UCM capability and A2UI surface together, advances a registry revision and reconstructs installed capabilities into the canonical UCM library on reopen.
+- **why:** Provide durable installation/restart foundations for CE-05 and later live widget discovery/hot-swap.
+- **components:** Hermes Native `widget_compiler::WidgetPackageRegistry`, CE-05 plan, baseline and backlog.
+- **type:** Product capability and persistence regression coverage.
+- **validation:** Eight focused registry/compiler tests; locked all-target suite 1018 library + 17 automation-protocol + 3 launcher; locked all-target cargo check, rustfmt, Markdown local-link and `git diff --check` passed. One existing `RuntimeDescription::supports` dead-code warning remains.
+- **performance:** No benchmark performed; no runtime performance claim.
+- **risks:** This is a validated storage API only; the running app does not open the registry, and there is no live model call, preview/authorization UI, GPU source, UWS/URNE/inspector exposure or widget instantiation. CE-05/P0 remain open.
+- **follow_up:** Wire the registry to profile startup and the review/authorization flow; instantiate installed surfaces in chat and verify restart behavior in the packaged client.
+
 ## 2026-12-13 — Publish the CE-05 compiler boundary
 
 - **id:** doofus-code-p0-widget-compiler-boundary-publication-20261213
