@@ -7853,3 +7853,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Candidate parsing/validation is cached by message key, package SHA-256 and registry revision; cache is limited to 64 entries. No runtime latency or memory benchmark was run.
 - **risks:** Candidate response behavior has compile-only validation in this slice. Preview, owner-scoped authorization, install, discovery, truthful data binding and instantiation remain open; CE-05/P0 remain incomplete.
 - **follow_up:** Add an isolated preview/review flow, then exact-owner scoped install action and canonical registry discovery; obtain an observed model response before claiming generation acceptance.
+
+## 2026-12-13 — Publish bounded widget response validation
+
+- **id:** doofus-code-p0-widget-response-validation-publication-20261213
+- **timestamp:** 2026-12-13T14:14:32Z
+- **what:** Published `1225ba9` to Doofus Code `main` and verified the remote branch.
+- **why:** Deliver the compiled CE-05 response-parsing and validation-card increment on the active product branch.
+- **components:** Doofus Code main, Hermes Native transcript/widget compiler and CE-05 evidence.
+- **type:** Publication.
+- **validation:** Fast-forward push succeeded; `git ls-remote` confirmed `main` at `1225ba9f6d9afa60834561b8aa96f137cc8450d8`. Locked all-target cargo check, rustfmt, diff hygiene and changed-document local-link checks passed before publication.
+- **performance:** No runtime benchmark was run.
+- **risks:** Response behavior has compile-only evidence; no model response fixture, live provider, preview, scoped authorization, install or widget execution was exercised. CE-05/P0 remain open; `artifacts/releases/` remains untracked and untouched.
+- **follow_up:** Continue with isolated widget preview and exact-owner authorization/install flow; preserve source-only claims until runtime evidence exists.
