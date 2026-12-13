@@ -7209,3 +7209,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No new measurement; the live assignment duration and usage counters are recorded in its execution log.
 - **risks:** CE-02 remains partial and unaccepted; CE-00 metrics/reference and CE-01 interaction gates remain open.
 - **follow_up:** Continue the unmet P0 acceptance gates; do not mark the milestone complete prematurely.
+
+## Reconcile DoofusDock framework candidate for Doofus Code P0 — 2026-12-13
+
+- **id:** doofus-code-p0-framework-candidate-3024b426-20261213
+- **timestamp:** 2026-12-13T03:04:52Z
+- **what:** Integrated DoofusDock source `3024b426` into the isolated Doofus Code worktree, resolved new upstream Cargo workspace dependencies for standalone vendoring, refreshed manifests/locks/vendors, and recorded exact capability and URNE diffs. The supplied live widget/UI-editing mockup remains an acceptance target, not completed behavior.
+- **why:** Reconcile the framework/UI capability source needed for the first usable Doofus Code while preserving app ownership, current P0 gates and the separate DoofusDock repository.
+- **components:** Hermes Native Cargo consumers, vendored DoofusDock/UCM crates, sync helper/tests, capability and URNE baselines, Chat Edition P0 plan/baseline, source fixtures.
+- **type:** Framework source integration and evidence update.
+- **validation:** Exact pin audit passed across three manifests and six lockfiles; all four vendored trees match. DoofusDock `refs/heads/main` still equals candidate `3024b426`. Hermes isolated all-features consumer suite 998/998; workspace 978 library + 17 automation + 3 launcher; vendored core 464, core with Markdown 481, presentation 141, renderer 233, renderer with Markdown 234, UCM 29; sync tests 14/14; consumer contracts 0 warnings; locked Clippy, rustfmt, task validation, chat progress, implementation progress and requirement crosswalk generators passed. URNE diff: 354 added nodes, 32 changed, 1,126 added edges, none removed.
+- **performance:** No product performance claim or benchmark was made. CI/test durations are recorded in execution logs; startup, interaction latency, streaming and write metrics remain open under CE-00.
+- **risks:** Framework capability diff is marked breaking: 366 additions, 34 modifications, zero removals, A2UI catalog hash change, and a migration-preview requirement before future application-store writes. Hermes and DoofusImage contracts validate with zero warnings; only Hermes consumer tests ran. Live Gateway/widget editing, UI patch preview/apply/rollback, packaged interaction and migration execution remain unverified. Existing Clippy warnings remain. The generator source fixtures are attached by read-only junctions under ignored `.staging/` in this worktree.
+- **follow_up:** Finish CE-00 measures/crosswalk and visible packaged/live acceptance. Implement agent-addressable semantic UI patch preview/apply/cancel/rollback, reusable widget build/install, and state-preserving hot-swap/rollback against approved framework APIs. Keep the migration guard before any future application-store writes; do not mark the P0 goal complete from source tests.

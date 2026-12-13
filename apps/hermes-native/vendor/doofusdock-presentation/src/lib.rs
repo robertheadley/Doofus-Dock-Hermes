@@ -1,6 +1,10 @@
 //! Deterministic, toolkit-neutral presentation. Frames never mutate canonical layouts.
 mod animation;
 pub use animation::*;
+pub mod box_layout;
+pub use box_layout::*;
+pub mod inverse_layout;
+pub use inverse_layout::*;
 mod camera;
 mod cube;
 pub use camera::*;
@@ -8,13 +12,17 @@ pub use cube::*;
 mod motion_blur;
 pub use motion_blur::*;
 mod scene;
+pub mod sdf_morph;
 mod selection;
 mod shape;
 mod spatial;
+pub mod text_engine;
+pub use text_engine::*;
 mod theme_transition;
 mod visualization;
 use doofusdock_core::*;
 pub use scene::*;
+pub use sdf_morph::*;
 pub use selection::*;
 use serde::{Deserialize, Serialize};
 pub use shape::*;

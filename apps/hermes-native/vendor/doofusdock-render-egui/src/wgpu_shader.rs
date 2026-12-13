@@ -70,6 +70,8 @@ pub enum WgpuBuiltinEffect {
     /// Sample the center of four-source-texel blocks for a pixelated image.
     /// For stable block geometry, source and target dimensions should match.
     Pixelate,
+    /// Single-pass 4-tap Kawase diagonal blur over `source_texture` and `source_sampler`.
+    KawaseBlur,
 }
 
 impl WgpuBuiltinEffect {
@@ -79,6 +81,7 @@ impl WgpuBuiltinEffect {
             Self::Sepia => SEPIA_FRAGMENT_WGSL,
             Self::Scanlines => SCANLINES_FRAGMENT_WGSL,
             Self::Pixelate => PIXELATE_FRAGMENT_WGSL,
+            Self::KawaseBlur => KAWASE_BLUR_FRAGMENT_WGSL,
         }
     }
 }
@@ -143,6 +146,24 @@ fn fs_main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
     let texel = vec2<i32>(position.xy);
     let sample_texel = min(vec2<i32>((texel.x / 4) * 4 + 2, (texel.y / 4) * 4 + 2), last);
     return textureLoad(source_texture, sample_texel, 0);
+}
+"#;
+
+const KAWASE_BLUR_FRAGMENT_WGSL: &str = r#"
+@group(0) @binding(0) var source_texture: texture_2d<f32>;
+@group(0) @binding(1) var source_sampler: sampler;
+
+@fragment
+fn fs_main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
+    let dims = vec2<f32>(textureDimensions(source_texture));
+    let uv = position.xy / max(dims, vec2<f32>(1.0));
+    let off = vec2<f32>(1.5) / max(dims, vec2<f32>(1.0));
+    let c = textureSample(source_texture, source_sampler, uv);
+    let tl = textureSample(source_texture, source_sampler, uv + vec2<f32>(-off.x, -off.y));
+    let tr = textureSample(source_texture, source_sampler, uv + vec2<f32>(off.x, -off.y));
+    let bl = textureSample(source_texture, source_sampler, uv + vec2<f32>(-off.x, off.y));
+    let br = textureSample(source_texture, source_sampler, uv + vec2<f32>(off.x, off.y));
+    return c * 0.2 + (tl + tr + bl + br) * 0.2;
 }
 "#;
 
@@ -390,9 +411,31 @@ impl WgpuShaderBackend {
         width: u32,
         height: u32,
     ) -> Result<Vec<[u8; 4]>, WgpuShaderError> {
-        if width == 0 || height == 0 || width > 256 || height > 256 {
+        self.render_procedural_surface_inner(wgsl_source, width, height, None)
+    }
+
+    /// Compile and execute a standalone `@fragment` WGSL procedural shader offscreen
+    /// with a 64-byte uniform buffer bound at `@group(0) @binding(0)` (`array<vec4<f32>, 4>`).
+    pub fn render_procedural_surface_with_uniforms(
+        &self,
+        wgsl_source: &str,
+        width: u32,
+        height: u32,
+        uniforms: &[f32; 16],
+    ) -> Result<Vec<[u8; 4]>, WgpuShaderError> {
+        self.render_procedural_surface_inner(wgsl_source, width, height, Some(uniforms))
+    }
+
+    fn render_procedural_surface_inner(
+        &self,
+        wgsl_source: &str,
+        width: u32,
+        height: u32,
+        uniforms: Option<&[f32; 16]>,
+    ) -> Result<Vec<[u8; 4]>, WgpuShaderError> {
+        if width == 0 || height == 0 || width > 1024 || height > 1024 {
             return Err(WgpuShaderError::Pipeline(
-                "Procedural shader surface dimensions must be 1..=256.".into(),
+                "Procedural shader surface dimensions must be 1..=1024.".into(),
             ));
         }
 
@@ -424,11 +467,49 @@ impl WgpuShaderBackend {
                 label: Some("DoofusDock procedural surface fragment"),
                 source: wgpu::ShaderSource::SpirV(Cow::Owned(fragment.words)),
             });
+        let uniform_bgl = uniforms.map(|_| {
+            self.device
+                .create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+                    label: Some("DoofusDock procedural uniform bgl"),
+                    entries: &[wgpu::BindGroupLayoutEntry {
+                        binding: 0,
+                        visibility: wgpu::ShaderStages::FRAGMENT,
+                        ty: wgpu::BindingType::Buffer {
+                            ty: wgpu::BufferBindingType::Uniform,
+                            has_dynamic_offset: false,
+                            min_binding_size: std::num::NonZeroU64::new(64),
+                        },
+                        count: None,
+                    }],
+                })
+        });
+        let uniform_bind_group = uniform_bgl.as_ref().zip(uniforms).map(|(bgl, vals)| {
+            let mut bytes = [0u8; 64];
+            for (i, val) in vals.iter().enumerate() {
+                bytes[i * 4..(i + 1) * 4].copy_from_slice(&val.to_le_bytes());
+            }
+            let buf = self.device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("DoofusDock procedural uniforms"),
+                size: 64,
+                usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+                mapped_at_creation: false,
+            });
+            self.queue.write_buffer(&buf, 0, &bytes);
+            self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+                label: Some("DoofusDock procedural uniform bg"),
+                layout: bgl,
+                entries: &[wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: buf.as_entire_binding(),
+                }],
+            })
+        });
+        let bgl_refs: Vec<&wgpu::BindGroupLayout> = uniform_bgl.iter().collect();
         let layout = self
             .device
             .create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
                 label: Some("DoofusDock procedural surface layout"),
-                bind_group_layouts: &[],
+                bind_group_layouts: &bgl_refs,
                 push_constant_ranges: &[],
             });
         let target_format = wgpu::TextureFormat::Rgba8Unorm;
@@ -511,6 +592,9 @@ impl WgpuShaderBackend {
                 occlusion_query_set: None,
             });
             pass.set_pipeline(&pipeline);
+            if let Some(bg) = uniform_bind_group.as_ref() {
+                pass.set_bind_group(0, bg, &[]);
+            }
             pass.draw(0..3, 0..1);
         }
         encoder.copy_texture_to_buffer(
@@ -978,6 +1062,31 @@ float4 fs_main(float2 uv : TEXCOORD0) : SV_Target0 {
             assert_eq!(pixelated[7], [0, 255, 0, 255]);
             assert_eq!(pixelated[4 * 8], [0, 0, 255, 255]);
             assert_eq!(pixelated[7 * 8 + 7], [255, 255, 0, 255]);
+
+            let blurred =
+                render_builtin_rgba8(&backend, WgpuBuiltinEffect::KawaseBlur, 8, 8, &blocks).await;
+            assert_eq!(blurred.len(), 64);
+
+            let uniform_wgsl = r#"
+@group(0) @binding(0) var<uniform> params: array<vec4<f32>, 4>;
+@fragment
+fn fs_main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
+    return vec4<f32>(params[1].x, params[1].y, params[1].z, 1.0);
+}
+"#;
+            let mut u = [0.0_f32; 16];
+            u[4] = 0.25;
+            u[5] = 0.5;
+            u[6] = 0.75;
+            let px = backend
+                .render_procedural_surface_with_uniforms(uniform_wgsl, 2, 2, &u)
+                .expect("procedural surface with uniforms");
+            assert_eq!(px.len(), 4);
+            assert!(
+                px[0][0].abs_diff(64) <= 1
+                    && px[0][1].abs_diff(128) <= 1
+                    && px[0][2].abs_diff(191) <= 1
+            );
 
             eprintln!(
                 "headless built-in shader adapter: {:?}",

@@ -860,3 +860,238 @@ fn fs_main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     }
     assert_eq!(resources.animated_texture_slot_count(), 1);
 }
+
+#[test]
+fn effect_action_layers_render_and_hit_texture_cache_across_all_cuivre_presets() {
+    let presets = doofusdock_core::builtin_effect_action_presets();
+    assert_eq!(presets.len(), 5);
+
+    let mut components = BTreeMap::new();
+    for preset in &presets {
+        components.insert(
+            preset.id.clone(),
+            CompiledComponentSpec {
+                component_id: preset.id.clone(),
+                ucm_id: "ui.panel".into(),
+                role: "panel".into(),
+                min_size_px: [64.0, 32.0],
+                padding_px: [4.0; 4],
+                layers: vec![GraphicalLayer {
+                    id: "action-fx".into(),
+                    anatomy_slot: "background".into(),
+                    method: RenderingMethod::HybridLayered,
+                    z_order: 0,
+                    corner_radius_px: 6.0,
+                    effect_action_id: Some(preset.id.clone()),
+                    ..Default::default()
+                }],
+                ..Default::default()
+            },
+        );
+    }
+
+    let ir = ThemeIr {
+        schema_version: THEME_IR_SCHEMA_VERSION,
+        theme_id: "cuivre-effect-test".into(),
+        name: "Cuivre Effect Test".into(),
+        mode: ThemeCompilationMode::Hybrid,
+        source_sha256: "0".repeat(64),
+        reference_dimensions: [128, 64],
+        materials: BTreeMap::new(),
+        components,
+        ..Default::default()
+    };
+    ir.validate().unwrap();
+
+    let ctx = egui::Context::default();
+    let rect = Rect::from_min_size(Pos2::ZERO, egui::vec2(96.0, 36.0));
+    let mut resources =
+        CompiledThemeResources::from_in_memory(ir, BTreeMap::new(), BTreeMap::new());
+
+    for pass in 0..2 {
+        let mut out = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(rect),
+                ..Default::default()
+            },
+            &mut |ui: &mut egui::Ui| {
+                for preset in &presets {
+                    let (_, rep) = paint_compiled_component_with_resources(
+                        ui.painter(),
+                        rect,
+                        &mut resources,
+                        &preset.id,
+                        None,
+                    )
+                    .expect("effect action component paints cleanly");
+                    assert_eq!(rep.effect_action_layers_painted, 1);
+                    if pass == 0 {
+                        assert_eq!(rep.texture_cache_misses, 1);
+                    } else {
+                        assert_eq!(rep.texture_cache_hits, 1);
+                    }
+                }
+            },
+        );
+        out.textures_delta.clear();
+    }
+}
+
+#[test]
+fn paint_with_attribution_matches_pixels_bit_for_bit_and_tracks_overlapping_sources() {
+    use crate::raster::Rasterizer;
+    use crate::visual_attribution::{DeterministicRenderConfig, VisualAttributionMap};
+
+    let preset =
+        doofusdock_core::find_builtin_effect_action("action.cuivre.obsidian_card").unwrap();
+    let overlay_preset =
+        doofusdock_core::find_builtin_effect_action("action.cuivre.amber_metal_active").unwrap();
+    let mut components = BTreeMap::new();
+    components.insert(
+        "panel".into(),
+        CompiledComponentSpec {
+            component_id: "panel".into(),
+            ucm_id: "ui.docking.panel".into(),
+            role: "group".into(),
+            min_size_px: [64.0, 48.0],
+            padding_px: [4.0; 4],
+            layers: vec![GraphicalLayer {
+                id: "panel-fx".into(),
+                anatomy_slot: "background".into(),
+                method: RenderingMethod::HybridLayered,
+                z_order: 0,
+                corner_radius_px: 6.0,
+                effect_action_id: Some(preset.id.clone()),
+                ..Default::default()
+            }],
+            ..Default::default()
+        },
+    );
+    components.insert(
+        "badge".into(),
+        CompiledComponentSpec {
+            component_id: "badge".into(),
+            ucm_id: "ui.button".into(),
+            role: "button".into(),
+            min_size_px: [24.0, 20.0],
+            padding_px: [2.0; 4],
+            layers: vec![GraphicalLayer {
+                id: "badge-fx".into(),
+                anatomy_slot: "background".into(),
+                method: RenderingMethod::HybridLayered,
+                z_order: 1,
+                corner_radius_px: 4.0,
+                effect_action_id: Some(overlay_preset.id.clone()),
+                ..Default::default()
+            }],
+            ..Default::default()
+        },
+    );
+
+    let ir = ThemeIr {
+        schema_version: THEME_IR_SCHEMA_VERSION,
+        theme_id: "vr02-attribution-test".into(),
+        name: "VR02 Attribution Test".into(),
+        mode: ThemeCompilationMode::Hybrid,
+        source_sha256: "0".repeat(64),
+        reference_dimensions: [128, 64],
+        materials: BTreeMap::new(),
+        components,
+        ..Default::default()
+    };
+    ir.validate().unwrap();
+
+    let render_once = |with_attr: bool| -> (Vec<u32>, Option<VisualAttributionMap>) {
+        let mut resources =
+            CompiledThemeResources::from_in_memory(ir.clone(), BTreeMap::new(), BTreeMap::new());
+        let ctx = egui::Context::default();
+        let panel_rect = Rect::from_min_size(Pos2::ZERO, egui::vec2(128.0, 64.0));
+        let badge_rect = Rect::from_min_size(Pos2::new(24.0, 12.0), egui::vec2(64.0, 28.0));
+        let mut attr_opt = with_attr.then(|| {
+            VisualAttributionMap::with_config(&DeterministicRenderConfig {
+                viewport_px: [128, 64],
+                ..Default::default()
+            })
+            .unwrap()
+        });
+        let mut out = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(panel_rect),
+                ..Default::default()
+            },
+            &mut |ui: &mut egui::Ui| {
+                if let Some(attr) = attr_opt.as_mut() {
+                    paint_compiled_component_with_attribution(
+                        ui.painter(),
+                        panel_rect,
+                        &mut resources,
+                        "panel",
+                        None,
+                        &ComponentCompositionContext::standalone(),
+                        Some("root-panel"),
+                        attr,
+                    )
+                    .unwrap();
+                    paint_compiled_component_with_attribution(
+                        ui.painter(),
+                        badge_rect,
+                        &mut resources,
+                        "badge",
+                        Some("hover"),
+                        &ComponentCompositionContext::standalone(),
+                        Some("action-btn"),
+                        attr,
+                    )
+                    .unwrap();
+                } else {
+                    paint_compiled_component_in_context(
+                        ui.painter(),
+                        panel_rect,
+                        &mut resources,
+                        "panel",
+                        None,
+                        &ComponentCompositionContext::standalone(),
+                    )
+                    .unwrap();
+                    paint_compiled_component_in_context(
+                        ui.painter(),
+                        badge_rect,
+                        &mut resources,
+                        "badge",
+                        Some("hover"),
+                        &ComponentCompositionContext::standalone(),
+                    )
+                    .unwrap();
+                }
+            },
+        );
+        let mut raster = Rasterizer::default();
+        raster.update(&out.textures_delta).unwrap();
+        let jobs = ctx.tessellate(std::mem::take(&mut out.shapes), 1.0);
+        let mut pixels = vec![0u32; 128 * 64];
+        raster.paint(&jobs, 1.0, [128, 64], &mut pixels).unwrap();
+        raster.free(&out.textures_delta);
+        out.textures_delta.clear();
+        (pixels, attr_opt)
+    };
+
+    let (pixels_plain, _) = render_once(false);
+    let (pixels_attr, attr) = render_once(true);
+    assert_eq!(
+        pixels_plain, pixels_attr,
+        "attribution must not alter pixels"
+    );
+
+    let map = attr.unwrap();
+    let hits = map.contributors_at_point(40.0, 20.0);
+    assert_eq!(hits.len(), 2);
+    assert_eq!(hits[0].component_id, "badge");
+    assert_eq!(hits[0].node_id.as_deref(), Some("action-btn"));
+    assert_eq!(hits[1].component_id, "panel");
+    assert_eq!(hits[1].node_id.as_deref(), Some("root-panel"));
+    assert_eq!(
+        map.entries_for_effect_action("action.cuivre.obsidian_card")
+            .len(),
+        1
+    );
+}

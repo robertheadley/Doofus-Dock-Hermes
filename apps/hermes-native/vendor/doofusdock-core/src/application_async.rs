@@ -377,6 +377,8 @@ mod tests {
                 schema_version: 1,
                 app_id: "async-test".into(),
                 inferred_domain: ApplicationDomain::Audio,
+                declared_domain: None,
+                subdomain: None,
                 secondary_domains: vec![],
                 domain_confidence: 1.0,
                 purpose: "Async lifecycle contract".into(),

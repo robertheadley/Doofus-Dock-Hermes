@@ -289,6 +289,75 @@ fn standard_basic_catalog_seeds(library: &CapabilityLibrary) -> Vec<A2uiComponen
             &["press"],
         ),
         seed(
+            "SplitButton",
+            &resolve_lineage(library, &["ui.split_button"], "ucm.a2ui.basic.split_button"),
+            Some("button"),
+            "Split button composition: main half invokes an @call action like Button, arrow half selects from options and patches the bound value like Dropdown.",
+            false,
+            vec![
+                prop(
+                    "label",
+                    "string",
+                    true,
+                    true,
+                    "Accessible label for the main half (or @path binding).",
+                ),
+                prop(
+                    "action",
+                    "call",
+                    false,
+                    true,
+                    "Bound @call invocation emitted when the main half is pressed.",
+                ),
+                prop(
+                    "options",
+                    "array",
+                    false,
+                    true,
+                    "Option strings offered by the arrow half.",
+                ),
+                prop(
+                    "value",
+                    "string",
+                    false,
+                    true,
+                    "Bound selected option (@path recommended).",
+                ),
+                prop(
+                    "disabled",
+                    "boolean",
+                    false,
+                    true,
+                    "A2UI compatibility alias for the canonical `enabled` property; true disables both halves.",
+                ),
+            ],
+            &["press", "select"],
+        ),
+        seed(
+            "MenuButton",
+            &resolve_lineage(library, &["ui.menu_button"], "ucm.a2ui.basic.menu_button"),
+            Some("button"),
+            "Menu button composition: a button that opens a flat popup menu; menu items are Button child nodes, each with its own @call action. Flat menu only — no nested submenus.",
+            true,
+            vec![
+                prop(
+                    "label",
+                    "string",
+                    true,
+                    true,
+                    "Accessible button label (or @path binding).",
+                ),
+                prop(
+                    "disabled",
+                    "boolean",
+                    false,
+                    true,
+                    "A2UI compatibility alias for the canonical `enabled` property; true disables the button and keeps the menu closed.",
+                ),
+            ],
+            &["press", "select"],
+        ),
+        seed(
             "TextField",
             &resolve_lineage(library, &["ui.text_input"], "ucm.a2ui.basic.text_field"),
             Some("text_input"),
@@ -315,6 +384,62 @@ fn standard_basic_catalog_seeds(library: &CapabilityLibrary) -> Vec<A2uiComponen
                     false,
                     false,
                     "Allow multiple lines.",
+                ),
+                prop(
+                    "input_type",
+                    "string",
+                    false,
+                    true,
+                    "Typed input kind: text, number, decimal, currency, percent, unit, scientific, phone, email, or url; spinbox adds step up/down buttons (default text).",
+                ),
+                prop(
+                    "min",
+                    "number",
+                    false,
+                    true,
+                    "Optional lower bound for numeric kinds.",
+                ),
+                prop(
+                    "max",
+                    "number",
+                    false,
+                    true,
+                    "Optional upper bound for numeric kinds.",
+                ),
+                prop(
+                    "step",
+                    "number",
+                    false,
+                    true,
+                    "Step for the spinbox up/down buttons.",
+                ),
+                prop(
+                    "decimal_places",
+                    "number",
+                    false,
+                    true,
+                    "Maximum fractional digits for decimal, currency, and percent kinds (default 2).",
+                ),
+                prop(
+                    "currency",
+                    "string",
+                    false,
+                    true,
+                    "Currency symbol or code; the bound value holds the plain amount.",
+                ),
+                prop(
+                    "unit",
+                    "string",
+                    false,
+                    true,
+                    "Unit suffix for unit-aware input (for example kg, px).",
+                ),
+                prop(
+                    "password",
+                    "boolean",
+                    false,
+                    false,
+                    "Mask the entered value (password entry); the bound value itself is unchanged.",
                 ),
             ],
             &["change", "submit"],
@@ -348,6 +473,13 @@ fn standard_basic_catalog_seeds(library: &CapabilityLibrary) -> Vec<A2uiComponen
                     "Maximum finite value (default 1.0).",
                 ),
                 prop("label", "string", false, true, "Accessible label."),
+                prop(
+                    "orientation",
+                    "string",
+                    false,
+                    false,
+                    "Layout orientation: 'horizontal' (default) or 'vertical'.",
+                ),
             ],
             &["change"],
         ),
@@ -366,6 +498,91 @@ fn standard_basic_catalog_seeds(library: &CapabilityLibrary) -> Vec<A2uiComponen
                     "Checked state (@path recommended).",
                 ),
                 prop("label", "string", true, true, "Accessible toggle label."),
+                prop(
+                    "indeterminate",
+                    "boolean",
+                    false,
+                    true,
+                    "Tri-state: true renders the indeterminate (dash) state instead of the checked state.",
+                ),
+                prop(
+                    "disabled",
+                    "boolean",
+                    false,
+                    true,
+                    "A2UI compatibility alias for the canonical `enabled` property; true disables interaction.",
+                ),
+            ],
+            &["change"],
+        ),
+        seed(
+            "Switch",
+            &resolve_lineage(library, &["ui.switch"], "ucm.a2ui.basic.switch"),
+            Some("switch"),
+            "On/off switch toggle bound to a @path boolean.",
+            false,
+            vec![
+                prop(
+                    "checked",
+                    "boolean",
+                    true,
+                    true,
+                    "Checked (on) state (@path recommended).",
+                ),
+                prop("label", "string", true, true, "Accessible switch label."),
+                prop(
+                    "disabled",
+                    "boolean",
+                    false,
+                    true,
+                    "A2UI compatibility alias for the canonical `enabled` property; true disables interaction.",
+                ),
+            ],
+            &["change"],
+        ),
+        seed(
+            "RangeSlider",
+            &resolve_lineage(library, &["ui.range_slider"], "ucm.a2ui.basic.range_slider"),
+            Some("slider"),
+            "Two-thumb range slider with low/high bounds on a finite min/max range.",
+            false,
+            vec![
+                prop(
+                    "low",
+                    "number",
+                    true,
+                    true,
+                    "Bound lower value (@path recommended).",
+                ),
+                prop(
+                    "high",
+                    "number",
+                    true,
+                    true,
+                    "Bound upper value (@path recommended).",
+                ),
+                prop(
+                    "min",
+                    "number",
+                    false,
+                    false,
+                    "Minimum finite value (default 0.0).",
+                ),
+                prop(
+                    "max",
+                    "number",
+                    false,
+                    false,
+                    "Maximum finite value (default 1.0).",
+                ),
+                prop("label", "string", false, true, "Accessible label."),
+                prop(
+                    "discrete",
+                    "boolean",
+                    false,
+                    true,
+                    "Snap low/high to the step grid when true; continuous otherwise.",
+                ),
                 prop(
                     "disabled",
                     "boolean",
@@ -478,15 +695,20 @@ fn pascal_component_name_from_ui_id(ucm_id: &str) -> String {
         "ui.button" => "ThemedButton".into(),
         "ui.window_control" => "WindowControl".into(),
         "ui.checkbox" => "ThemedCheckBox".into(),
+        "ui.switch" => "ThemedSwitch".into(),
         "ui.radio" => "RadioGroup".into(),
         "ui.dropdown" => "Dropdown".into(),
         "ui.text_input" => "ThemedTextInput".into(),
         "ui.slider" => "ThemedSlider".into(),
+        "ui.range_slider" => "ThemedRangeSlider".into(),
         "ui.rotary_dial" => "RotaryDial".into(),
         "ui.meter" => "LevelMeter".into(),
         "ui.toolbar" => "Toolbar".into(),
         "ui.statusbar" => "StatusBar".into(),
         "ui.menu_bar" => "MenuBar".into(),
+        "ui.context_menu" => "ContextMenu".into(),
+        "ui.split_button" => "SplitButton".into(),
+        "ui.menu_button" => "MenuButton".into(),
         "ui.scroll_bar" => "ScrollBar".into(),
         other => {
             let trimmed = other.strip_prefix("ui.").unwrap_or(other);
@@ -624,6 +846,7 @@ pub(crate) fn classify_capability_sensitivity(spec: &CapabilitySpec) -> Sensitiv
     {
         SensitivityClass::LocalWrite
     } else if id.contains("telemetry")
+        || id.contains("chooser")
         || id.contains("file.")
         || id.contains("read")
         || id.contains("host")
@@ -645,6 +868,10 @@ fn canonical_function_id(spec: &CapabilitySpec) -> String {
 fn protocol_property_alias_target(component_type: &str, property: &str) -> Option<&'static str> {
     match (component_type, property) {
         ("CheckBox", "disabled") => Some("enabled"),
+        ("SplitButton", "disabled") => Some("enabled"),
+        ("MenuButton", "disabled") => Some("enabled"),
+        ("Switch", "disabled") => Some("enabled"),
+        ("RangeSlider", "disabled") => Some("enabled"),
         _ => None,
     }
 }
@@ -774,6 +1001,13 @@ pub fn export_a2ui_catalog(
                 | "ui.docking.splitter"
                 | "ui.toolbar"
                 | "ui.menu_bar"
+                // Menu items nest under `ui.button` parents (a submenu parent
+                // is a button with button children), and under
+                // `ui.context_menu`; the adapter rejects those graphs unless
+                // the projection allows children here.
+                | "ui.button"
+                | "ui.context_menu"
+                | "ui.menu_button"
                 | "ui.column"
                 | "ui.list"
         );
@@ -1078,6 +1312,7 @@ mod tests {
             }],
             maturity: WidgetImplementationMaturity::Implemented,
             migrations: Vec::new(),
+            production_readiness: Default::default(),
         })
         .unwrap();
         library.register(spec).unwrap();

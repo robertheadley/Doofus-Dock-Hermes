@@ -30,6 +30,10 @@ class DoofusDockSyncAuditTests(unittest.TestCase):
         run_git(self.upstream, "init", "-b", "main")
         run_git(self.upstream, "config", "user.email", "sync-test@example.invalid")
         run_git(self.upstream, "config", "user.name", "Sync Test")
+        (self.upstream / "Cargo.toml").write_text(
+            '[workspace.dependencies]\ndoofusdock-core = { path = "crates/doofusdock-core", version = "0.2.0" }\n',
+            encoding="utf-8",
+        )
         for package, source_prefix in sync.PACKAGES.items():
             package_root = self.upstream / source_prefix
             source = package_root / "src" / "lib.rs"
@@ -196,6 +200,72 @@ rushdown = { version = "=0.19.0", optional = true }
         self.assertIn('rushdown = { version = "=0.19.0", optional = true }', merged)
         self.assertIn('source_revision = "1111111111111111111111111111111111111111"', merged)
         self.assertIn("[workspace]", merged)
+
+    def test_vendor_manifest_merge_resolves_new_workspace_dependencies(self) -> None:
+        base = b'''[package]
+name = "doofusdock-presentation"
+
+[dependencies]
+serde.workspace = true
+'''
+        current = b'''[package]
+name = "doofusdock-presentation"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[workspace]
+'''
+        target = b'''[package]
+name = "doofusdock-presentation"
+
+[dependencies]
+serde.workspace = true
+taffy.workspace = true
+egui-wgpu = { workspace = true, optional = true }
+'''
+        workspace = b'''[workspace.dependencies]
+taffy = { version = "0.16.1", default-features = false, features = ["std", "grid"] }
+egui-wgpu = { version = "0.37", default-features = false }
+'''
+
+        merged = sync.merge_vendor_manifest(
+            current,
+            base,
+            target,
+            "doofusdock-presentation/Cargo.toml",
+            workspace,
+        ).decode("utf-8")
+
+        self.assertIn(
+            'taffy = { version = "0.16.1", default-features = false, features = ["std", "grid"] }',
+            merged,
+        )
+        self.assertIn(
+            'egui-wgpu = { version = "0.37", default-features = false, optional = true }',
+            merged,
+        )
+        self.assertNotIn("workspace = true", merged)
+        import tomllib
+
+        parsed = tomllib.loads(merged)
+        self.assertEqual(parsed["dependencies"]["taffy"]["features"], ["std", "grid"])
+        self.assertTrue(parsed["dependencies"]["egui-wgpu"]["optional"])
+
+    def test_vendor_manifest_merge_fails_closed_for_unresolved_workspace_dependency(self) -> None:
+        base = b"[package]\nname = \"doofusdock-presentation\"\n"
+        current = base + b"[workspace]\n"
+        target = base + b"[dependencies]\nmissing.workspace = true\n"
+        workspace = b"[workspace.dependencies]\n"
+
+        with self.assertRaisesRegex(ValueError, "missing workspace.dependencies.missing"):
+            sync.merge_vendor_manifest(
+                current,
+                base,
+                target,
+                "doofusdock-presentation/Cargo.toml",
+                workspace,
+            )
 
     def test_vendor_manifest_merge_rejects_same_key_divergence(self) -> None:
         base = b"[package]\nname = \"doofusdock-core\"\nversion = \"0.2.0\"\n"

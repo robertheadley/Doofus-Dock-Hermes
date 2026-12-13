@@ -372,6 +372,168 @@ impl UrneProjection {
         normalize_links(&mut projection);
         Ok(projection)
     }
+
+    /// Project a validated `ThemeIr` (procedural materials, lighting scopes, reflection sources,
+    /// SDF library entries, and `EffectActionSpec` chains) into deterministic read-only URNE v2 nodes.
+    pub fn from_theme_ir(ir: &crate::ThemeIr) -> Result<Self, String> {
+        ir.validate()?;
+        let root_id = format!("theme-ir:{}", hex_key(&ir.theme_id));
+        let mut projection = Self {
+            version: URNE_VERSION,
+            nodes: Vec::new(),
+            edges: Vec::new(),
+            diagnostics: Vec::new(),
+            sources: BTreeMap::from([(
+                "doofusdock.theme_ir".into(),
+                "validated ThemeIr procedural material, lighting, and effect graph".into(),
+            )]),
+        };
+
+        let mut root_meta = Map::new();
+        root_meta.insert("theme_id".into(), Value::String(ir.theme_id.clone()));
+        root_meta.insert("schema_version".into(), Value::from(ir.schema_version));
+        root_meta.insert("component_count".into(), Value::from(ir.components.len()));
+        projection.nodes.push(theme_urne_node(
+            "theme_ir",
+            root_id.clone(),
+            ir.name.clone(),
+            ir.theme_id.clone(),
+            root_meta,
+        ));
+
+        if let Some(ref lighting) = ir.procedural_lighting {
+            let light_env_id = format!("lighting-env:{}", hex_key(&ir.theme_id));
+            let mut env_meta = Map::new();
+            env_meta.insert(
+                "scope".into(),
+                serde_json::to_value(lighting.scope).unwrap_or(Value::Null),
+            );
+            env_meta.insert(
+                "ambient_intensity".into(),
+                Value::from(lighting.ambient_intensity),
+            );
+            env_meta.insert(
+                "environment".into(),
+                serde_json::to_value(&lighting.environment).unwrap_or(Value::Null),
+            );
+            projection.nodes.push(theme_urne_node(
+                "lighting_environment",
+                light_env_id.clone(),
+                "Procedural Lighting Environment".into(),
+                ir.theme_id.clone(),
+                env_meta,
+            ));
+            projection
+                .edges
+                .push(edge(&root_id, &light_env_id, Map::new()));
+
+            for (idx, light) in lighting.lights.iter().enumerate() {
+                let lid = format!(
+                    "light-source:{}:{}:{}",
+                    hex_key(&ir.theme_id),
+                    idx,
+                    hex_key(&light.id)
+                );
+                let lmeta = serde_json::to_value(light)
+                    .ok()
+                    .and_then(|v| v.as_object().cloned())
+                    .unwrap_or_default();
+                projection.nodes.push(theme_urne_node(
+                    "light_source",
+                    lid.clone(),
+                    light.id.clone(),
+                    light.id.clone(),
+                    lmeta,
+                ));
+                projection.edges.push(edge(&light_env_id, &lid, Map::new()));
+            }
+        }
+
+        for (mat_id, mat) in &ir.procedural_materials {
+            let mid = format!(
+                "procedural-material:{}:{}",
+                hex_key(&ir.theme_id),
+                hex_key(mat_id)
+            );
+            let mmeta = serde_json::to_value(mat)
+                .ok()
+                .and_then(|v| v.as_object().cloned())
+                .unwrap_or_default();
+            projection.nodes.push(theme_urne_node(
+                "procedural_material",
+                mid.clone(),
+                mat.id.clone(),
+                mat_id.clone(),
+                mmeta,
+            ));
+            projection.edges.push(edge(&root_id, &mid, Map::new()));
+
+            if let Some(ref refl) = mat.reflection_source {
+                let rid = format!(
+                    "reflection-source:{}:{}:{}",
+                    hex_key(&ir.theme_id),
+                    hex_key(mat_id),
+                    hex_key(&refl.source_surface_id)
+                );
+                let rmeta = serde_json::to_value(refl)
+                    .ok()
+                    .and_then(|v| v.as_object().cloned())
+                    .unwrap_or_default();
+                projection.nodes.push(theme_urne_node(
+                    "reflection_source",
+                    rid.clone(),
+                    refl.source_surface_id.clone(),
+                    refl.source_surface_id.clone(),
+                    rmeta,
+                ));
+                projection.edges.push(edge(&mid, &rid, Map::new()));
+            }
+        }
+
+        for (action_id, action) in &ir.effect_actions {
+            let aid = format!(
+                "effect-action:{}:{}",
+                hex_key(&ir.theme_id),
+                hex_key(action_id)
+            );
+            let mut ameta = Map::new();
+            ameta.insert("action_id".into(), Value::String(action.id.clone()));
+            ameta.insert("step_count".into(), Value::from(action.steps.len()));
+            ameta.insert("param_count".into(), Value::from(action.params.len()));
+            projection.nodes.push(theme_urne_node(
+                "effect_action",
+                aid.clone(),
+                action.name.clone(),
+                action.id.clone(),
+                ameta,
+            ));
+            projection.edges.push(edge(&root_id, &aid, Map::new()));
+        }
+
+        for sdf_id in ir.sdf_library.keys() {
+            let sid = format!("sdf-def:{}:{}", hex_key(&ir.theme_id), hex_key(sdf_id));
+            let mut smeta = Map::new();
+            smeta.insert("sdf_id".into(), Value::String(sdf_id.clone()));
+            projection.nodes.push(theme_urne_node(
+                "sdf_definition",
+                sid.clone(),
+                sdf_id.clone(),
+                sdf_id.clone(),
+                smeta,
+            ));
+            projection.edges.push(edge(&root_id, &sid, Map::new()));
+        }
+
+        projection.edges.sort_by(|a, b| {
+            (a.edge_type.as_str(), a.source.as_str(), a.target.as_str()).cmp(&(
+                b.edge_type.as_str(),
+                b.source.as_str(),
+                b.target.as_str(),
+            ))
+        });
+        normalize_links(&mut projection);
+        Ok(projection)
+    }
 }
 
 fn theme_urne_error(message: String, context: &str) -> crate::ThemeError {
@@ -421,4 +583,90 @@ fn add_theme_states(
         projection.edges.push(edge(parent_id, &id, Map::new()));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod theme_ir_urne_tests {
+    use super::*;
+    use crate::{
+        CompiledComponentSpec, ContourSpec, GraphicalLayer, LightingEnvironment,
+        LiveReflectionSourceSpec, MaterialKind, MaterialSpec, ProceduralMaterialSpec, SdfNode,
+        SdfPrimitive, ThemeCompilationMode, ThemeIr, builtin_effect_action_presets,
+    };
+
+    #[test]
+    fn from_theme_ir_projects_materials_lighting_reflections_effects_and_sdfs_deterministically() {
+        let mut ir = ThemeIr {
+            schema_version: crate::THEME_IR_SCHEMA_VERSION,
+            theme_id: "pbr_urne_test".into(),
+            name: "PBR URNE Test".into(),
+            mode: ThemeCompilationMode::Hybrid,
+            materials: BTreeMap::from([(
+                "base_flat".into(),
+                MaterialSpec {
+                    id: "base_flat".into(),
+                    material: MaterialKind::Flat {
+                        color: "#1B2029".into(),
+                    },
+                    ..Default::default()
+                },
+            )]),
+            components: BTreeMap::from([(
+                "panel".into(),
+                CompiledComponentSpec {
+                    component_id: "panel".into(),
+                    role: "panel".into(),
+                    layers: vec![GraphicalLayer {
+                        id: "bg".into(),
+                        contour: Some(ContourSpec::Rect {
+                            corner_radii_px: [6.0; 4],
+                        }),
+                        material_id: Some("base_flat".into()),
+                        ..Default::default()
+                    }],
+                    ..Default::default()
+                },
+            )]),
+            effect_actions: builtin_effect_action_presets()
+                .into_iter()
+                .take(1)
+                .map(|a| (a.id.clone(), a))
+                .collect(),
+            sdf_library: BTreeMap::from([(
+                "knob_ring".into(),
+                SdfNode::Primitive(SdfPrimitive::Circle { radius: 24.0 }),
+            )]),
+            procedural_lighting: Some(LightingEnvironment::default()),
+            procedural_materials: BTreeMap::from([(
+                "chrome_glass".into(),
+                ProceduralMaterialSpec {
+                    id: "chrome_glass".into(),
+                    reflection_source: Some(LiveReflectionSourceSpec::default()),
+                    ..Default::default()
+                },
+            )]),
+            ..Default::default()
+        };
+
+        let p1 = UrneProjection::from_theme_ir(&ir).expect("valid ThemeIr projects");
+        let p2 = UrneProjection::from_theme_ir(&ir).expect("projection is deterministic");
+        assert_eq!(p1, p2);
+        assert!(
+            p1.nodes
+                .iter()
+                .any(|n| n.node_type == "lighting_environment")
+        );
+        assert!(p1.nodes.iter().any(|n| n.node_type == "light_source"));
+        assert!(
+            p1.nodes
+                .iter()
+                .any(|n| n.node_type == "procedural_material")
+        );
+        assert!(p1.nodes.iter().any(|n| n.node_type == "reflection_source"));
+        assert!(p1.nodes.iter().any(|n| n.node_type == "effect_action"));
+        assert!(p1.nodes.iter().any(|n| n.node_type == "sdf_definition"));
+
+        ir.theme_id.clear();
+        assert!(UrneProjection::from_theme_ir(&ir).is_err());
+    }
 }

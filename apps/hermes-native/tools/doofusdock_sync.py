@@ -170,6 +170,61 @@ def _manifest_assignment(document: str, table: str, key: str) -> str:
     return matches[0]
 
 
+def _toml_value(value: object) -> str:
+    if isinstance(value, str):
+        return json.dumps(value, ensure_ascii=False)
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, float):
+        if not value.is_integer():
+            return repr(value)
+        return str(int(value))
+    if isinstance(value, list):
+        return "[" + ", ".join(_toml_value(item) for item in value) + "]"
+    if isinstance(value, dict):
+        entries = []
+        for key, item in value.items():
+            name = key if re.fullmatch(r"[A-Za-z0-9_-]+", key) else json.dumps(key, ensure_ascii=False)
+            entries.append(f"{name} = {_toml_value(item)}")
+        return "{ " + ", ".join(entries) + " }"
+    raise ValueError(f"unsupported TOML value type: {type(value).__name__}")
+
+
+def _resolved_workspace_dependency(
+    key: str,
+    target_value: object,
+    workspace_dependencies: dict,
+    label: str,
+) -> str:
+    if not isinstance(target_value, dict) or target_value.get("workspace") is not True:
+        raise ValueError(f"invalid workspace dependency declaration for {key} in {label}")
+    workspace_value = workspace_dependencies.get(key)
+    if isinstance(workspace_value, str):
+        resolved: dict = {"version": workspace_value}
+    elif isinstance(workspace_value, dict):
+        resolved = dict(workspace_value)
+    else:
+        raise ValueError(f"missing workspace.dependencies.{key} in upstream root manifest for {label}")
+
+    for override, value in target_value.items():
+        if override == "workspace":
+            continue
+        if override == "features" and isinstance(value, list) and isinstance(resolved.get(override), list):
+            resolved[override] = list(dict.fromkeys([*resolved[override], *value]))
+        else:
+            resolved[override] = value
+
+    path = resolved.get("path")
+    if path is not None:
+        crate = Path(path).name
+        if crate not in PACKAGES:
+            raise ValueError(f"unmapped workspace path dependency {path!r} in {label}")
+        resolved["path"] = f"../{crate}"
+    return f"{key} = {_toml_value(resolved)}"
+
+
 def _set_manifest_assignment(document: str, table: str, key: str, assignment: str | None) -> str:
     lines = document.splitlines()
     table_header = f"[{table}]"
@@ -200,7 +255,13 @@ def _set_manifest_assignment(document: str, table: str, key: str, assignment: st
     return "\n".join(lines) + "\n"
 
 
-def merge_vendor_manifest(current: bytes, base: bytes, target: bytes, label: str) -> bytes:
+def merge_vendor_manifest(
+    current: bytes,
+    base: bytes,
+    target: bytes,
+    label: str,
+    workspace_manifest: bytes | None = None,
+) -> bytes:
     """Merge upstream Cargo table edits into a standalone Hermes vendor manifest.
 
     Vendored Cargo.toml files resolve workspace references to concrete versions,
@@ -214,6 +275,10 @@ def merge_vendor_manifest(current: bytes, base: bytes, target: bytes, label: str
     current_data = tomllib.loads(current_text)
     base_data = tomllib.loads(base_text)
     target_data = tomllib.loads(target_text)
+    workspace_dependencies = {}
+    if workspace_manifest is not None:
+        workspace_data = tomllib.loads(normalized(workspace_manifest).decode("utf-8"))
+        workspace_dependencies = workspace_data.get("workspace", {}).get("dependencies", {})
     merged = current_text
     missing = object()
 
@@ -235,6 +300,12 @@ def merge_vendor_manifest(current: bytes, base: bytes, target: bytes, label: str
                 raise ValueError(f"Cargo manifest conflict for {table}.{key} in {label}")
             if after is missing:
                 assignment = None
+            elif (
+                table in {"dependencies", "dev-dependencies", "build-dependencies"}
+                and isinstance(after, dict)
+                and after.get("workspace") is True
+            ):
+                assignment = _resolved_workspace_dependency(key, after, workspace_dependencies, label)
             else:
                 assignment = _manifest_assignment(target_text, table, key)
                 if not assignment:
@@ -281,11 +352,20 @@ def prepare_update(repo: Path, upstream_repo: Path, target_revision: str) -> dic
         manifest_rel = f"{source_prefix}/Cargo.toml"
         old_manifest = upstream_file(upstream_repo, base_revision, manifest_rel)
         new_manifest = upstream_file(upstream_repo, target_revision, manifest_rel)
+        workspace_manifest = upstream_file(upstream_repo, target_revision, "Cargo.toml")
         if old_manifest is None or new_manifest is None:
             raise ValueError(f"upstream package manifest missing for {package}")
+        if workspace_manifest is None:
+            raise ValueError("upstream root Cargo.toml missing")
         local_manifest = metadata.read_bytes()
         merged_manifest = (
-            merge_vendor_manifest(local_manifest, old_manifest, new_manifest, f"{package}/Cargo.toml")
+            merge_vendor_manifest(
+                local_manifest,
+                old_manifest,
+                new_manifest,
+                f"{package}/Cargo.toml",
+                workspace_manifest,
+            )
             if normalized(local_manifest) != normalized(old_manifest)
             and normalized(old_manifest) != normalized(new_manifest)
             else normalized(new_manifest)

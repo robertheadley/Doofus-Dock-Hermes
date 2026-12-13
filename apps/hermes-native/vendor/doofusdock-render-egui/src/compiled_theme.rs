@@ -6,7 +6,7 @@
 //! Executes directly through `egui::Painter` so live desktop hosts and headless
 //! CPU `Rasterizer` verification share one authoritative rendering path.
 
-mod contour;
+pub(crate) mod contour;
 mod paint;
 mod resources;
 #[cfg(test)]
@@ -22,7 +22,7 @@ use doofusdock_presentation::{FlattenedPath2D, PathBooleanOp2D};
 use egui::{Rect, pos2};
 use paint::{
     paint_bevel, paint_contour_stroke_lit, paint_direct_asset_layer, paint_edge_border_lit,
-    paint_material_in_contour, paint_shadow_or_glow, paint_text_slot,
+    paint_effect_action_layer, paint_material_in_contour, paint_shadow_or_glow, paint_text_slot,
 };
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -236,6 +236,36 @@ pub fn paint_compiled_component_in_context(
         state,
         comp_ctx,
         Some(&mut report),
+        None,
+        None,
+    )?;
+    Ok((offset, report))
+}
+
+/// Optional attribution-recording variant capturing every painted layer's source
+/// identity and screen-space bounds without changing rendered pixels (`VR-02`).
+#[allow(clippy::too_many_arguments)]
+pub fn paint_compiled_component_with_attribution(
+    painter: &egui::Painter,
+    rect: Rect,
+    resources: &mut CompiledThemeResources,
+    component_id: &str,
+    state: Option<&str>,
+    comp_ctx: &ComponentCompositionContext,
+    node_id: Option<&str>,
+    attribution: &mut crate::visual_attribution::VisualAttributionMap,
+) -> Result<([f32; 2], RenderExecutionReport), String> {
+    let mut report = RenderExecutionReport::default();
+    let offset = paint_compiled_component_inner(
+        painter,
+        rect,
+        resources,
+        component_id,
+        state,
+        comp_ctx,
+        Some(&mut report),
+        node_id,
+        Some(attribution),
     )?;
     Ok((offset, report))
 }
@@ -258,9 +288,12 @@ pub fn paint_compiled_component_in_context_fast(
         state,
         comp_ctx,
         None,
+        None,
+        None,
     )
 }
 
+#[allow(clippy::too_many_arguments)]
 fn paint_compiled_component_inner(
     painter: &egui::Painter,
     rect: Rect,
@@ -269,10 +302,22 @@ fn paint_compiled_component_inner(
     state: Option<&str>,
     comp_ctx: &ComponentCompositionContext,
     mut report: Option<&mut RenderExecutionReport>,
+    node_id: Option<&str>,
+    mut attribution: Option<&mut crate::visual_attribution::VisualAttributionMap>,
 ) -> Result<[f32; 2], String> {
     let layers = resources
         .precomputed_layers(component_id, state)
         .ok_or_else(|| format!("Component '{component_id}' not found in ThemeIr."))?;
+    let (comp_ucm_id, comp_role) = if attribution.is_some() {
+        resources
+            .ir
+            .components
+            .get(component_id)
+            .map(|c| (c.ucm_id.clone(), c.role.clone()))
+            .unwrap_or_default()
+    } else {
+        (String::new(), String::new())
+    };
     let lighting = Arc::clone(&resources.lighting_arc);
     let comp_rules = Arc::clone(&resources.composition_arc);
 
@@ -327,12 +372,68 @@ fn paint_compiled_component_inner(
                 rep.non_rect_contours_painted += 1;
             }
         }
+        if let Some(attr) = attribution.as_deref_mut() {
+            let mut token_refs = Vec::new();
+            if let Some(mat_id) = &layer.material_id {
+                token_refs.push(mat_id.clone());
+            }
+            if let Some(action_id) = &layer.effect_action_id {
+                token_refs.push(action_id.clone());
+            }
+            attr.push(crate::visual_attribution::AttributionContribution {
+                paint_order: 0,
+                node_id: node_id.map(str::to_owned),
+                component_id: component_id.to_owned(),
+                ucm_id: comp_ucm_id.clone(),
+                role: comp_role.clone(),
+                state_key: state_key.to_owned(),
+                layer_id: layer.id.clone(),
+                anatomy_slot: layer.anatomy_slot.clone(),
+                material_id: layer.material_id.clone(),
+                effect_action_id: layer.effect_action_id.clone(),
+                bounds_px: [
+                    layer_rect.min.x,
+                    layer_rect.min.y,
+                    layer_rect.max.x,
+                    layer_rect.max.y,
+                ],
+                z_order: layer.z_order,
+                opacity: layer.opacity,
+                token_refs,
+            });
+        }
 
         let mut lazy_path = LazyLayerPath::new(&pre.effective_contour, layer_rect, layer);
         let is_quiet = comp_ctx.emphasis == VisualEmphasis::Quiet && !is_interactive_highlight;
 
         // 1. Outer shadows / outer luminous glows (drawn before layer surface fill).
-        for shadow in &layer.shadows {
+        let resolved_proc_shadows: Vec<doofusdock_core::ShadowSpec> = layer
+            .procedural_shadow
+            .as_ref()
+            .map(|ps| {
+                doofusdock_core::generate_layered_shadows(
+                    &resources.procedural_lighting_arc,
+                    ps,
+                    [0.2, 0.22, 0.26],
+                )
+                .into_iter()
+                .map(|r| doofusdock_core::ShadowSpec {
+                    inset: r.inset,
+                    offset_px: r.offset_px,
+                    blur_px: r.blur_px,
+                    spread_px: r.spread_px,
+                    color: format!(
+                        "#{:02X}{:02X}{:02X}{:02X}",
+                        (r.color_rgba[0] * 255.0).round() as u8,
+                        (r.color_rgba[1] * 255.0).round() as u8,
+                        (r.color_rgba[2] * 255.0).round() as u8,
+                        (r.opacity * 255.0).round() as u8,
+                    ),
+                })
+                .collect()
+            })
+            .unwrap_or_default();
+        for shadow in layer.shadows.iter().chain(resolved_proc_shadows.iter()) {
             if !shadow.inset && !(is_quiet && layer.blend_mode == BlendMode::Additive) {
                 paint_shadow_or_glow(
                     active_painter,
@@ -350,6 +451,22 @@ fn paint_compiled_component_inner(
                     report.as_deref_mut(),
                 )?;
             }
+        }
+
+        // 1b. Composable Photoshop-Action multi-pass effect stack.
+        if let Some(action_id) = &layer.effect_action_id {
+            paint_effect_action_layer(
+                active_painter,
+                resources,
+                component_id,
+                state_key,
+                layer,
+                &pre.effective_contour,
+                pre.contour_hash,
+                layer_rect,
+                action_id,
+                report.as_deref_mut(),
+            )?;
         }
 
         // 2. Material surface fill (Flat, LinearGradient, RadialGradient, ProceduralPattern, Texture, Shader).
@@ -392,7 +509,7 @@ fn paint_compiled_component_inner(
         }
 
         // 4. Inner shadows / inner recessed glow (drawn over surface fill).
-        for shadow in &layer.shadows {
+        for shadow in layer.shadows.iter().chain(resolved_proc_shadows.iter()) {
             if shadow.inset {
                 paint_shadow_or_glow(
                     active_painter,

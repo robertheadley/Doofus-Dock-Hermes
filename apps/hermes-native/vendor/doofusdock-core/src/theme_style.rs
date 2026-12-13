@@ -33,6 +33,11 @@ pub enum ThemeStyleProperty {
     FontSize,
     FontFamily,
     Opacity,
+    LetterSpacing,
+    LineHeight,
+    FontWeight,
+    MixBlendMode,
+    EffectAction,
 }
 
 /// CSS-inspired easing keywords accepted by the bounded `transition` subset.
@@ -757,11 +762,14 @@ fn parse_transition_specs(source: &str) -> Result<Vec<ThemeStyleTransitionSpec>,
         let property = ThemeStyleProperty::parse(property_name)?;
         if matches!(
             property,
-            ThemeStyleProperty::FontFamily | ThemeStyleProperty::BevelStyle
+            ThemeStyleProperty::FontFamily
+                | ThemeStyleProperty::BevelStyle
+                | ThemeStyleProperty::MixBlendMode
+                | ThemeStyleProperty::EffectAction
         ) {
             return Err(style_error(
                 ThemeErrorCode::InvalidParameter,
-                "Discrete font-family or bevel-style values cannot be interpolated by theme transitions.",
+                "Discrete font-family, bevel-style, mix-blend-mode, or effect-action values cannot be interpolated by theme transitions.",
                 property_name,
             ));
         }
@@ -858,6 +866,11 @@ impl ThemeStyleProperty {
             "font-size" => Self::FontSize,
             "font-family" => Self::FontFamily,
             "opacity" => Self::Opacity,
+            "letter-spacing" => Self::LetterSpacing,
+            "line-height" => Self::LineHeight,
+            "font-weight" => Self::FontWeight,
+            "mix-blend-mode" => Self::MixBlendMode,
+            "effect-action" => Self::EffectAction,
             _ => {
                 return Err(style_error(
                     ThemeErrorCode::InvalidParameter,
@@ -885,6 +898,11 @@ impl ThemeStyleProperty {
             Self::FontSize => "font-size",
             Self::FontFamily => "font-family",
             Self::Opacity => "opacity",
+            Self::LetterSpacing => "letter-spacing",
+            Self::LineHeight => "line-height",
+            Self::FontWeight => "font-weight",
+            Self::MixBlendMode => "mix-blend-mode",
+            Self::EffectAction => "effect-action",
         }
     }
 }
@@ -922,31 +940,49 @@ fn parse_literal(property: ThemeStyleProperty, source: &str) -> Result<ThemeValu
             )),
         };
     }
-    if property == ThemeStyleProperty::FontFamily {
+    if matches!(
+        property,
+        ThemeStyleProperty::FontFamily | ThemeStyleProperty::EffectAction
+    ) {
         let value = source
             .strip_prefix('"')
             .and_then(|value| value.strip_suffix('"'))
             .ok_or_else(|| {
                 style_error(
                     ThemeErrorCode::TypeMismatch,
-                    "Font family must be a quoted text value.",
+                    "Text identifier style value must be a quoted string.",
                     source,
                 )
             })?;
         if value.is_empty() || value.len() > 128 || value.chars().any(char::is_control) {
             return Err(style_error(
                 ThemeErrorCode::InvalidParameter,
-                "Font family is empty or outside its bounds.",
+                "Text identifier style value is empty or outside its bounds.",
                 source,
             ));
         }
         return Ok(ThemeValue::Text(value.to_owned()));
     }
-    if property == ThemeStyleProperty::Opacity {
+    if property == ThemeStyleProperty::MixBlendMode {
+        if is_valid_mix_blend_mode(source) {
+            return Ok(ThemeValue::Text(source.to_owned()));
+        }
+        return Err(style_error(
+            ThemeErrorCode::InvalidParameter,
+            "Mix blend mode must be a supported CSS/Photoshop blend keyword.",
+            source,
+        ));
+    }
+    if matches!(
+        property,
+        ThemeStyleProperty::Opacity
+            | ThemeStyleProperty::LineHeight
+            | ThemeStyleProperty::FontWeight
+    ) {
         let value = source.parse::<f64>().map_err(|_| {
             style_error(
                 ThemeErrorCode::TypeMismatch,
-                "Opacity must be a finite number in 0..=1.",
+                "Numeric style value must be a finite number.",
                 source,
             )
         })?;
@@ -989,8 +1025,19 @@ fn validate_property_value(
         (ThemeStyleProperty::Opacity, ThemeValue::Number(number)) => {
             number.is_finite() && (0.0..=1.0).contains(number)
         }
-        (ThemeStyleProperty::FontFamily, ThemeValue::Text(text)) => {
-            !text.is_empty() && text.len() <= 128 && !text.chars().any(char::is_control)
+        (ThemeStyleProperty::LineHeight, ThemeValue::Number(number)) => {
+            number.is_finite() && (0.5..=8.0).contains(number)
+        }
+        (ThemeStyleProperty::FontWeight, ThemeValue::Number(number)) => {
+            number.is_finite() && (1.0..=1000.0).contains(number)
+        }
+        (
+            ThemeStyleProperty::FontFamily | ThemeStyleProperty::EffectAction,
+            ThemeValue::Text(text),
+        ) => !text.is_empty() && text.len() <= 128 && !text.chars().any(char::is_control),
+        (ThemeStyleProperty::MixBlendMode, ThemeValue::Text(text)) => is_valid_mix_blend_mode(text),
+        (ThemeStyleProperty::LetterSpacing, ThemeValue::Metric(metric)) => {
+            metric.amount.is_finite() && (-64.0..=256.0).contains(&metric.amount)
         }
         (
             ThemeStyleProperty::Padding
@@ -1015,6 +1062,29 @@ fn validate_property_value(
             property.name(),
         ))
     }
+}
+
+pub fn is_valid_mix_blend_mode(value: &str) -> bool {
+    matches!(
+        value,
+        "normal"
+            | "multiply"
+            | "screen"
+            | "overlay"
+            | "soft-light"
+            | "hard-light"
+            | "color-dodge"
+            | "color-burn"
+            | "darken"
+            | "lighten"
+            | "difference"
+            | "exclusion"
+            | "hue"
+            | "saturation"
+            | "color"
+            | "luminosity"
+            | "plus-lighter"
+    )
 }
 
 fn valid_color(value: &str) -> bool {
@@ -1296,6 +1366,64 @@ mod tests {
         assert_eq!(
             ThemeStyleSheet::parse(&oversized_sheet).unwrap_err().code,
             ThemeErrorCode::ResourceLimit
+        );
+    }
+
+    #[test]
+    fn stylesheet_supports_typography_blend_mode_and_effect_action_properties() {
+        let sheet = ThemeStyleSheet::parse(
+            "button { letter-spacing: 1.5px; line-height: 1.4; font-weight: 650; mix-blend-mode: soft-light; effect-action: \"cuivre-gold-pill\"; transition: letter-spacing 0.2s ease, line-height 0.2s linear, font-weight 0.2s ease-out; }",
+        )
+        .expect("extended typography and effect properties parse");
+
+        let ctx = ThemeStyleContext::new("button").unwrap();
+        let resolved = sheet.resolve(&ctx, &BTreeMap::new()).unwrap();
+        assert_eq!(
+            resolved.get(&ThemeStyleProperty::LetterSpacing),
+            Some(&ThemeValue::Metric(ThemeMetric {
+                amount: 1.5,
+                unit: ThemeMetricUnit::LogicalPx,
+            }))
+        );
+        assert_eq!(
+            resolved.get(&ThemeStyleProperty::LineHeight),
+            Some(&ThemeValue::Number(1.4))
+        );
+        assert_eq!(
+            resolved.get(&ThemeStyleProperty::FontWeight),
+            Some(&ThemeValue::Number(650.0))
+        );
+        assert_eq!(
+            resolved.get(&ThemeStyleProperty::MixBlendMode),
+            Some(&ThemeValue::Text("soft-light".into()))
+        );
+        assert_eq!(
+            resolved.get(&ThemeStyleProperty::EffectAction),
+            Some(&ThemeValue::Text("cuivre-gold-pill".into()))
+        );
+
+        let transitions = sheet.resolve_transitions(&ctx).unwrap();
+        assert!(transitions.contains_key(&ThemeStyleProperty::LetterSpacing));
+        assert!(transitions.contains_key(&ThemeStyleProperty::LineHeight));
+        assert!(transitions.contains_key(&ThemeStyleProperty::FontWeight));
+
+        assert!(
+            ThemeStyleSheet::parse("button { mix-blend-mode: invalid-mode; }").is_err(),
+            "unknown blend keyword must fail validation"
+        );
+        assert!(
+            ThemeStyleSheet::parse(
+                "button { mix-blend-mode: screen; transition: mix-blend-mode 0.2s ease; }",
+            )
+            .is_err(),
+            "discrete mix-blend-mode must reject transition"
+        );
+        assert!(
+            ThemeStyleSheet::parse(
+                "button { effect-action: \"bezel\"; transition: effect-action 0.2s ease; }",
+            )
+            .is_err(),
+            "discrete effect-action must reject transition"
         );
     }
 }

@@ -20,6 +20,7 @@ pub const SEMANTIC_SPEC_SCHEMA_VERSION: u32 = 1;
 #[serde(rename_all = "snake_case")]
 pub enum ApplicationDomain {
     Audio,
+    MusicInstrument,
     Image,
     FileManagement,
     Dashboard,
@@ -27,6 +28,21 @@ pub enum ApplicationDomain {
     #[default]
     Utility,
     Mixed,
+}
+
+impl ApplicationDomain {
+    pub fn canonical_tag(self) -> &'static str {
+        match self {
+            Self::Audio => "audio",
+            Self::MusicInstrument => "music_instrument",
+            Self::Image => "image",
+            Self::FileManagement => "file_management",
+            Self::Dashboard => "dashboard",
+            Self::CodeEditor => "code_editor",
+            Self::Utility => "utility",
+            Self::Mixed => "mixed",
+        }
+    }
 }
 
 /// Functional semantic role assigned to an interactive or display control.
@@ -59,6 +75,27 @@ pub enum SemanticComponentRole {
     NavigationTree,
     StatusReadout,
     TelemetryMeter,
+    TempoControl,
+    TempoCurveSelector,
+    TimeSignatureSelector,
+    SwingRatioControl,
+    GroovePresetSelector,
+    PocketOffsetControl,
+    MetricAccentControl,
+    MidiKeyboard,
+    PitchBendControl,
+    ModWheelControl,
+    InstrumentSelector,
+    PresetSelector,
+    VoicingModeSelector,
+    SynthesisEngineSelector,
+    ArticulationControl,
+    BreathControl,
+    VibratoControl,
+    PerformanceDirectionToggle,
+    DemoPlaybackTrigger,
+    AcousticVisualizer,
+    WorkspaceTabSelector,
     #[default]
     GenericAction,
     GenericDisplay,
@@ -83,6 +120,23 @@ impl SemanticComponentRole {
             Self::ThemeSelector | Self::AccentPicker | Self::IntensitySlider => "theme.runtime",
             Self::NavigationTree => "files.explorer",
             Self::TelemetryMeter | Self::StatusReadout => "telemetry.host",
+            Self::TempoControl | Self::TempoCurveSelector => "music.tempo",
+            Self::TimeSignatureSelector
+            | Self::SwingRatioControl
+            | Self::GroovePresetSelector
+            | Self::PocketOffsetControl
+            | Self::MetricAccentControl => "music.rhythm",
+            Self::MidiKeyboard | Self::PitchBendControl => "music.midi",
+            Self::InstrumentSelector | Self::PresetSelector => "music.instrument",
+            Self::VoicingModeSelector => "audio.synthesis.voice",
+            Self::SynthesisEngineSelector => "audio.synthesis",
+            Self::ArticulationControl => "audio.performance.articulation",
+            Self::ModWheelControl | Self::BreathControl | Self::VibratoControl => {
+                "music.expression"
+            }
+            Self::PerformanceDirectionToggle | Self::DemoPlaybackTrigger => "audio.performance",
+            Self::AcousticVisualizer => "audio.analysis",
+            Self::WorkspaceTabSelector => "ui.navigation",
             Self::GenericDisplay => "view.display",
             Self::GenericInput => "data.input",
             Self::OptionCheckbox | Self::OptionRadio | Self::ModeSelector | Self::GenericAction => {
@@ -144,11 +198,26 @@ pub enum SemanticUnit {
     Pixels,
     Degrees,
     Ratio,
+    Bpm,
+    Semitones,
+    Cents,
+    MidiNote,
+    Beats,
+    Normalized,
 }
 
 impl SemanticUnit {
     pub fn is_compatible_with(self, other: Self) -> bool {
-        self == other || self == Self::None || other == Self::None
+        if self == other || self == Self::None || other == Self::None {
+            return true;
+        }
+        matches!(
+            (self, other),
+            (
+                Self::Percent | Self::Ratio | Self::Normalized,
+                Self::Percent | Self::Ratio | Self::Normalized
+            )
+        )
     }
 }
 
@@ -242,6 +311,10 @@ pub struct SemanticApplicationSpec {
     pub schema_version: u32,
     pub app_id: String,
     pub inferred_domain: ApplicationDomain,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub declared_domain: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subdomain: Option<String>,
     #[serde(default)]
     pub secondary_domains: Vec<ApplicationDomain>,
     pub domain_confidence: f64,
@@ -611,7 +684,72 @@ pub fn default_semantic_patterns() -> Vec<SemanticPattern> {
             description: "Operational dashboard combining live metric cards and mode filters."
                 .into(),
         },
+        SemanticPattern {
+            id: "pattern.music.synthesizer".into(),
+            domain: ApplicationDomain::MusicInstrument,
+            required_roles: vec![
+                SemanticComponentRole::InstrumentSelector,
+                SemanticComponentRole::MidiKeyboard,
+            ],
+            capability_tags: vec!["music.instrument".into(), "music.midi".into()],
+            description: "Synthesizer instrument selector and MIDI performance keyboard.".into(),
+        },
+        SemanticPattern {
+            id: "pattern.music.rhythm_director".into(),
+            domain: ApplicationDomain::MusicInstrument,
+            required_roles: vec![
+                SemanticComponentRole::TempoControl,
+                SemanticComponentRole::SwingRatioControl,
+            ],
+            capability_tags: vec!["music.tempo".into(), "music.rhythm".into()],
+            description: "Musical tempo engine and rhythmic swing/groove timing director.".into(),
+        },
+        SemanticPattern {
+            id: "pattern.music.midi_performance".into(),
+            domain: ApplicationDomain::MusicInstrument,
+            required_roles: vec![
+                SemanticComponentRole::MidiKeyboard,
+                SemanticComponentRole::PitchBendControl,
+                SemanticComponentRole::ModWheelControl,
+            ],
+            capability_tags: vec!["music.midi".into(), "music.expression".into()],
+            description: "Live MIDI keyboard with pitch bend and expression wheel modulation."
+                .into(),
+        },
     ]
+}
+
+/// Authoritative source-domain context declared by the originating IR or manifest.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DomainAuthorityContext {
+    pub declared_domain: ApplicationDomain,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub declared_subdomain: Option<String>,
+    pub source_label: String,
+    pub authoritative: bool,
+}
+
+/// Context-enriched UI observation carrying optional structured binding keys and widget IDs.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ContextualUiRegionHint {
+    pub hint: DetectedUiRegionHint,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub binding_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub widget_capability_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub domain_hint: Option<String>,
+}
+
+impl From<DetectedUiRegionHint> for ContextualUiRegionHint {
+    fn from(hint: DetectedUiRegionHint) -> Self {
+        Self {
+            hint,
+            binding_key: None,
+            widget_capability_id: None,
+            domain_hint: None,
+        }
+    }
 }
 
 /// Input observation emitted by visual decomposition or declarative UI inspection.
@@ -637,6 +775,19 @@ pub fn infer_semantic_spec_from_hints(
     hints: &[DetectedUiRegionHint],
     source_sha256: &str,
 ) -> SemanticApplicationSpec {
+    let contextual: Vec<ContextualUiRegionHint> = hints.iter().cloned().map(Into::into).collect();
+    infer_semantic_spec_with_context(app_id, purpose_hint, None, &contextual, source_sha256)
+}
+
+/// Deterministically infer a validated `SemanticApplicationSpec` with optional authoritative
+/// source-domain context and structured widget/binding metadata.
+pub fn infer_semantic_spec_with_context(
+    app_id: &str,
+    purpose_hint: Option<&str>,
+    authority: Option<&DomainAuthorityContext>,
+    hints: &[ContextualUiRegionHint],
+    source_sha256: &str,
+) -> SemanticApplicationSpec {
     let mut regions_map: BTreeMap<String, SemanticRegionSpec> = BTreeMap::new();
     let mut components = Vec::with_capacity(hints.len());
     let mut actions = Vec::new();
@@ -644,11 +795,18 @@ pub fn infer_semantic_spec_from_hints(
     let mut ledger = EvidenceLedger::default();
     let mut domain_votes: BTreeMap<ApplicationDomain, usize> = BTreeMap::new();
 
-    for (idx, hint) in hints.iter().enumerate() {
-        let lower = format!("{} {} {}", hint.label, hint.widget_kind, hint.region_name)
-            .to_ascii_lowercase();
+    for (idx, ctx_hint) in hints.iter().enumerate() {
+        let hint = &ctx_hint.hint;
+        let lower = format!(
+            "{} {} {} {}",
+            hint.label,
+            hint.widget_kind,
+            hint.region_name,
+            ctx_hint.binding_key.as_deref().unwrap_or("")
+        )
+        .to_ascii_lowercase();
         let (role, data_type, unit, action_kind, domain_vote, conf, ambiguous_alts) =
-            classify_hint(&lower, &hint.widget_kind, hint.unit_hint);
+            classify_hint_in_context(ctx_hint, &lower, authority);
         *domain_votes.entry(domain_vote).or_insert(0) += 1;
 
         let region_key = sanitize_id(&hint.region_name);
@@ -677,8 +835,10 @@ pub fn infer_semantic_spec_from_hints(
                 detector_version: Some(env!("CARGO_PKG_VERSION").into()),
                 license: Some("MIT".into()),
                 detail: format!(
-                    "label='{}' kind='{}' -> {role:?}",
-                    hint.label, hint.widget_kind
+                    "label='{}' kind='{}' binding='{}' -> {role:?}",
+                    hint.label,
+                    hint.widget_kind,
+                    ctx_hint.binding_key.as_deref().unwrap_or("")
                 ),
             }],
         };
@@ -703,7 +863,7 @@ pub fn infer_semantic_spec_from_hints(
             max_value: max_val,
             default_value: def_val,
             capability_hint: cap_tag.clone(),
-            widget_capability_id: None,
+            widget_capability_id: ctx_hint.widget_capability_id.clone(),
             widget_properties: BTreeMap::new(),
             confidence: conf,
             evidence: vec![claim],
@@ -721,6 +881,7 @@ pub fn infer_semantic_spec_from_hints(
                 | SemanticComponentRole::LevelMeter
                 | SemanticComponentRole::TelemetryMeter
                 | SemanticComponentRole::StatusReadout
+                | SemanticComponentRole::AcousticVisualizer
                 | SemanticComponentRole::GenericDisplay
         ) {
             actions.push(SemanticActionSpec {
@@ -746,21 +907,66 @@ pub fn infer_semantic_spec_from_hints(
 
     let mut ranked_domains: Vec<(ApplicationDomain, usize)> = domain_votes.into_iter().collect();
     ranked_domains.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
-    let inferred_domain = ranked_domains
-        .first()
-        .map_or(ApplicationDomain::Utility, |(d, _)| *d);
     let total_votes: usize = ranked_domains.iter().map(|(_, c)| *c).sum();
-    let domain_confidence = if total_votes == 0 {
-        0.5
-    } else {
-        (ranked_domains[0].1 as f64 / total_votes as f64).clamp(0.35, 0.96)
-    };
-    let secondary_domains: Vec<ApplicationDomain> = ranked_domains
-        .iter()
-        .skip(1)
-        .filter(|(d, _)| *d != inferred_domain)
-        .map(|(d, _)| *d)
-        .collect();
+
+    let (inferred_domain, declared_domain, subdomain, domain_confidence, secondary_domains) =
+        if let Some(auth) = authority.filter(|a| a.authoritative) {
+            let aligned_votes = ranked_domains
+                .iter()
+                .find(|(d, _)| *d == auth.declared_domain)
+                .map_or(0, |(_, c)| *c);
+            let conf = if total_votes == 0 {
+                0.96
+            } else {
+                (0.70 + 0.28 * (aligned_votes as f64 / total_votes as f64)).clamp(0.70, 0.99)
+            };
+            let secondary: Vec<ApplicationDomain> = ranked_domains
+                .iter()
+                .filter(|(d, _)| *d != auth.declared_domain)
+                .map(|(d, _)| *d)
+                .collect();
+            let claim = EvidenceClaim {
+                claim: format!("semantic.domain.{}", auth.declared_domain.canonical_tag()),
+                status: EvidenceStatus::Inferred,
+                confidence: Some(conf),
+                evidence: vec![EvidenceRecord {
+                    kind: EvidenceSourceKind::StaticAnalyzer,
+                    asset_digest: (!source_sha256.is_empty()).then(|| source_sha256.to_owned()),
+                    bounds: None,
+                    detector: Some("doofus-ucm::domain_authority".into()),
+                    detector_version: Some(env!("CARGO_PKG_VERSION").into()),
+                    license: Some("MIT".into()),
+                    detail: format!(
+                        "Authoritative source declaration '{}' -> {:?}",
+                        auth.source_label, auth.declared_domain
+                    ),
+                }],
+            };
+            let _ = ledger.record(claim);
+            (
+                auth.declared_domain,
+                Some(auth.source_label.clone()),
+                auth.declared_subdomain.clone(),
+                conf,
+                secondary,
+            )
+        } else {
+            let primary = ranked_domains
+                .first()
+                .map_or(ApplicationDomain::Utility, |(d, _)| *d);
+            let conf = if total_votes == 0 {
+                0.5
+            } else {
+                (ranked_domains[0].1 as f64 / total_votes as f64).clamp(0.35, 0.96)
+            };
+            let secondary = ranked_domains
+                .iter()
+                .skip(1)
+                .filter(|(d, _)| *d != primary)
+                .map(|(d, _)| *d)
+                .collect();
+            (primary, None, None, conf, secondary)
+        };
 
     let regions: Vec<SemanticRegionSpec> = regions_map.into_values().collect();
     let workflows = build_default_workflows(inferred_domain, &regions);
@@ -779,6 +985,8 @@ pub fn infer_semantic_spec_from_hints(
         schema_version: SEMANTIC_SPEC_SCHEMA_VERSION,
         app_id: app_id.to_owned(),
         inferred_domain,
+        declared_domain,
+        subdomain,
         secondary_domains,
         domain_confidence,
         purpose,
@@ -826,10 +1034,10 @@ pub fn match_semantic_patterns(spec: &SemanticApplicationSpec) -> Vec<SemanticPa
 }
 
 #[allow(clippy::type_complexity)]
-fn classify_hint(
+fn classify_hint_in_context(
+    ctx_hint: &ContextualUiRegionHint,
     lower: &str,
-    widget_kind: &str,
-    unit_hint: SemanticUnit,
+    authority: Option<&DomainAuthorityContext>,
 ) -> (
     SemanticComponentRole,
     &'static str,
@@ -839,11 +1047,546 @@ fn classify_hint(
     f64,
     Option<Vec<String>>,
 ) {
+    let hint = &ctx_hint.hint;
+    let widget_kind = hint.widget_kind.as_str();
+    let unit_hint = hint.unit_hint;
+    let binding_lower = ctx_hint
+        .binding_key
+        .as_deref()
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    let widget_cap = ctx_hint.widget_capability_id.as_deref().unwrap_or("");
+    let auth_domain = authority.map(|a| a.declared_domain);
     let has_tok = |tok: &str| {
         lower
             .split(|c: char| !c.is_ascii_alphanumeric())
             .any(|w| w == tok)
     };
+    let is_musical_context = auth_domain == Some(ApplicationDomain::MusicInstrument)
+        || ctx_hint.domain_hint.as_deref() == Some("music_instrument")
+        || binding_lower.starts_with("music.")
+        || binding_lower.starts_with("rhythm.")
+        || binding_lower.starts_with("midi.")
+        || binding_lower.starts_with("expr.")
+        || binding_lower.starts_with("instrument.")
+        || binding_lower.starts_with("groove.")
+        || binding_lower.starts_with("direction.")
+        || binding_lower.starts_with("synth.")
+        || matches!(
+            unit_hint,
+            SemanticUnit::Bpm
+                | SemanticUnit::Semitones
+                | SemanticUnit::Cents
+                | SemanticUnit::MidiNote
+                | SemanticUnit::Beats
+        )
+        || widget_cap == "ui.piano_keyboard";
+
+    // 1. Structured binding_key namespace classification (highest precision, zero substring confusion).
+    if binding_lower.starts_with("nav.")
+        || binding_lower.starts_with("ui.nav.")
+        || binding_lower == "ui.tabs"
+        || binding_lower == "view.visualizer"
+        || (binding_lower.ends_with(".tab") || binding_lower.ends_with(".tabs"))
+    {
+        return (
+            SemanticComponentRole::WorkspaceTabSelector,
+            "string",
+            SemanticUnit::None,
+            ActionKind::Selection,
+            auth_domain.unwrap_or(ApplicationDomain::Utility),
+            0.94,
+            None,
+        );
+    }
+    if widget_kind == "display_surface"
+        && (is_musical_context
+            || binding_lower.starts_with("acoustics.")
+            || binding_lower.starts_with("audio.fft.")
+            || binding_lower.starts_with("audio.scope."))
+    {
+        return (
+            SemanticComponentRole::AcousticVisualizer,
+            "float_series",
+            unit_hint,
+            ActionKind::Trigger,
+            ApplicationDomain::MusicInstrument,
+            0.94,
+            None,
+        );
+    }
+    if binding_lower == "rhythm.tempo"
+        || binding_lower == "music.tempo"
+        || unit_hint == SemanticUnit::Bpm
+    {
+        return (
+            SemanticComponentRole::TempoControl,
+            "f64",
+            SemanticUnit::Bpm,
+            ActionKind::ValueChange,
+            ApplicationDomain::MusicInstrument,
+            0.97,
+            None,
+        );
+    }
+    if binding_lower == "rhythm.tempo_mod" || binding_lower == "music.tempo_curve" {
+        return (
+            SemanticComponentRole::TempoCurveSelector,
+            "string",
+            SemanticUnit::None,
+            ActionKind::Selection,
+            ApplicationDomain::MusicInstrument,
+            0.95,
+            None,
+        );
+    }
+    if binding_lower == "rhythm.time_sig" || binding_lower == "rhythm.meter" {
+        return (
+            SemanticComponentRole::TimeSignatureSelector,
+            "string",
+            SemanticUnit::None,
+            ActionKind::Selection,
+            ApplicationDomain::MusicInstrument,
+            0.96,
+            None,
+        );
+    }
+    if binding_lower.starts_with("groove.")
+        || binding_lower == "rhythm.grid"
+        || binding_lower == "rhythm.groove"
+    {
+        return (
+            SemanticComponentRole::GroovePresetSelector,
+            "string",
+            SemanticUnit::None,
+            ActionKind::Selection,
+            ApplicationDomain::MusicInstrument,
+            0.95,
+            None,
+        );
+    }
+    if binding_lower == "rhythm.swing_ratio" || binding_lower == "rhythm.swing" {
+        let u = if unit_hint == SemanticUnit::None {
+            SemanticUnit::Percent
+        } else {
+            unit_hint
+        };
+        return (
+            SemanticComponentRole::SwingRatioControl,
+            "f64",
+            u,
+            ActionKind::ValueChange,
+            ApplicationDomain::MusicInstrument,
+            0.96,
+            None,
+        );
+    }
+    if binding_lower.starts_with("rhythm.pocket") {
+        return (
+            SemanticComponentRole::PocketOffsetControl,
+            "f64",
+            if unit_hint == SemanticUnit::None {
+                SemanticUnit::Milliseconds
+            } else {
+                unit_hint
+            },
+            ActionKind::ValueChange,
+            ApplicationDomain::MusicInstrument,
+            0.95,
+            None,
+        );
+    }
+    if binding_lower.starts_with("rhythm.accent")
+        || binding_lower.starts_with("rhythm.curve")
+        || binding_lower.starts_with("rhythm.metric")
+        || binding_lower == "rhythm.groove_balance"
+    {
+        return (
+            SemanticComponentRole::MetricAccentControl,
+            "f64",
+            if unit_hint == SemanticUnit::None {
+                SemanticUnit::Percent
+            } else {
+                unit_hint
+            },
+            ActionKind::ValueChange,
+            ApplicationDomain::MusicInstrument,
+            0.94,
+            None,
+        );
+    }
+    if binding_lower == "midi.keyboard" || widget_cap == "ui.piano_keyboard" {
+        return (
+            SemanticComponentRole::MidiKeyboard,
+            "string",
+            SemanticUnit::MidiNote,
+            ActionKind::Selection,
+            ApplicationDomain::MusicInstrument,
+            0.97,
+            None,
+        );
+    }
+    if binding_lower == "midi.pitch_bend"
+        || binding_lower == "midi.pitch"
+        || unit_hint == SemanticUnit::Semitones
+    {
+        return (
+            SemanticComponentRole::PitchBendControl,
+            "f64",
+            SemanticUnit::Semitones,
+            ActionKind::ValueChange,
+            ApplicationDomain::MusicInstrument,
+            0.96,
+            None,
+        );
+    }
+    if binding_lower == "midi.mod_wheel" || binding_lower == "midi.mod" {
+        return (
+            SemanticComponentRole::ModWheelControl,
+            "f64",
+            if unit_hint == SemanticUnit::None {
+                SemanticUnit::Normalized
+            } else {
+                unit_hint
+            },
+            ActionKind::ValueChange,
+            ApplicationDomain::MusicInstrument,
+            0.96,
+            None,
+        );
+    }
+    if binding_lower == "instrument.model" {
+        return (
+            SemanticComponentRole::InstrumentSelector,
+            "string",
+            SemanticUnit::None,
+            ActionKind::Selection,
+            ApplicationDomain::MusicInstrument,
+            0.97,
+            None,
+        );
+    }
+    if binding_lower == "instrument.preset" || binding_lower == "midi.preset" {
+        return (
+            SemanticComponentRole::PresetSelector,
+            "string",
+            SemanticUnit::None,
+            ActionKind::Selection,
+            ApplicationDomain::MusicInstrument,
+            0.95,
+            None,
+        );
+    }
+    if binding_lower == "synth.voicing" || binding_lower == "synth.voice" {
+        return (
+            SemanticComponentRole::VoicingModeSelector,
+            "string",
+            SemanticUnit::None,
+            ActionKind::Selection,
+            ApplicationDomain::MusicInstrument,
+            0.95,
+            None,
+        );
+    }
+    if binding_lower == "synth.engine" {
+        return (
+            SemanticComponentRole::SynthesisEngineSelector,
+            "string",
+            SemanticUnit::None,
+            ActionKind::Selection,
+            ApplicationDomain::MusicInstrument,
+            0.95,
+            None,
+        );
+    }
+    if binding_lower == "expr.vibrato" {
+        return (
+            SemanticComponentRole::VibratoControl,
+            "f64",
+            if unit_hint == SemanticUnit::None {
+                SemanticUnit::Percent
+            } else {
+                unit_hint
+            },
+            ActionKind::ValueChange,
+            ApplicationDomain::MusicInstrument,
+            0.96,
+            None,
+        );
+    }
+    if binding_lower == "expr.breath"
+        || binding_lower.starts_with("expr.breath_")
+        || binding_lower == "expr.cc2_mode"
+    {
+        return (
+            SemanticComponentRole::BreathControl,
+            if widget_kind == "button" || widget_kind == "checkbox" {
+                "bool"
+            } else {
+                "f64"
+            },
+            unit_hint,
+            if widget_kind == "button" || widget_kind == "checkbox" {
+                ActionKind::StateMutation
+            } else {
+                ActionKind::ValueChange
+            },
+            ApplicationDomain::MusicInstrument,
+            0.95,
+            None,
+        );
+    }
+    if binding_lower == "expr.growl"
+        || binding_lower == "expr.bite"
+        || binding_lower == "synth.legato"
+    {
+        return (
+            SemanticComponentRole::ArticulationControl,
+            if widget_kind == "dropdown" || widget_kind == "radio" {
+                "string"
+            } else {
+                "f64"
+            },
+            unit_hint,
+            if widget_kind == "dropdown" || widget_kind == "radio" {
+                ActionKind::Selection
+            } else {
+                ActionKind::ValueChange
+            },
+            ApplicationDomain::MusicInstrument,
+            0.95,
+            None,
+        );
+    }
+    if binding_lower.starts_with("direction.") || binding_lower.starts_with("directions.") {
+        return (
+            SemanticComponentRole::PerformanceDirectionToggle,
+            if widget_cap == "ui.chip_filter" {
+                "string"
+            } else {
+                "bool"
+            },
+            SemanticUnit::None,
+            ActionKind::StateMutation,
+            ApplicationDomain::MusicInstrument,
+            0.94,
+            None,
+        );
+    }
+    if binding_lower == "synth.demo"
+        || (is_musical_context && binding_lower == "audio.transport.play")
+    {
+        return (
+            SemanticComponentRole::DemoPlaybackTrigger,
+            "bool",
+            SemanticUnit::None,
+            ActionKind::Trigger,
+            ApplicationDomain::MusicInstrument,
+            0.95,
+            None,
+        );
+    }
+    if binding_lower == "viz.mode"
+        || (is_musical_context
+            && (binding_lower.starts_with("viz.")
+                || binding_lower.contains("bore")
+                || binding_lower == "expr.breath_meter"))
+    {
+        if widget_kind == "dropdown" || binding_lower == "viz.mode" {
+            return (
+                SemanticComponentRole::WorkspaceTabSelector,
+                "string",
+                SemanticUnit::None,
+                ActionKind::Selection,
+                ApplicationDomain::MusicInstrument,
+                0.94,
+                None,
+            );
+        }
+        return (
+            SemanticComponentRole::AcousticVisualizer,
+            "float_series",
+            unit_hint,
+            ActionKind::Trigger,
+            ApplicationDomain::MusicInstrument,
+            0.94,
+            None,
+        );
+    }
+    if binding_lower.starts_with("midi.") {
+        return (
+            SemanticComponentRole::MidiKeyboard,
+            if widget_kind == "slider" {
+                "f64"
+            } else {
+                "string"
+            },
+            unit_hint,
+            if widget_kind == "slider" {
+                ActionKind::ValueChange
+            } else {
+                ActionKind::Selection
+            },
+            ApplicationDomain::MusicInstrument,
+            0.92,
+            None,
+        );
+    }
+
+    // 2. Context-sensitive token & keyword classification.
+    if is_musical_context {
+        if has_tok("tempo") || has_tok("bpm") {
+            return (
+                SemanticComponentRole::TempoControl,
+                "f64",
+                SemanticUnit::Bpm,
+                ActionKind::ValueChange,
+                ApplicationDomain::MusicInstrument,
+                0.94,
+                None,
+            );
+        }
+        if has_tok("swing") && (widget_kind == "slider" || lower.contains("ratio")) {
+            return (
+                SemanticComponentRole::SwingRatioControl,
+                "f64",
+                SemanticUnit::Percent,
+                ActionKind::ValueChange,
+                ApplicationDomain::MusicInstrument,
+                0.93,
+                None,
+            );
+        }
+        if has_tok("shuffle")
+            || has_tok("funk")
+            || has_tok("groove")
+            || has_tok("swing")
+            || has_tok("bebop")
+            || has_tok("stride")
+        {
+            return (
+                SemanticComponentRole::GroovePresetSelector,
+                "string",
+                SemanticUnit::None,
+                ActionKind::Selection,
+                ApplicationDomain::MusicInstrument,
+                0.93,
+                None,
+            );
+        }
+        if has_tok("vibrato") {
+            return (
+                SemanticComponentRole::VibratoControl,
+                "f64",
+                SemanticUnit::Percent,
+                ActionKind::ValueChange,
+                ApplicationDomain::MusicInstrument,
+                0.93,
+                None,
+            );
+        }
+        if has_tok("breath") || has_tok("embouchure") {
+            return (
+                SemanticComponentRole::BreathControl,
+                if widget_kind == "button" || widget_kind == "checkbox" {
+                    "bool"
+                } else {
+                    "f64"
+                },
+                unit_hint,
+                if widget_kind == "button" || widget_kind == "checkbox" {
+                    ActionKind::StateMutation
+                } else {
+                    ActionKind::ValueChange
+                },
+                ApplicationDomain::MusicInstrument,
+                0.92,
+                None,
+            );
+        }
+        if has_tok("growl") || has_tok("bite") || has_tok("legato") || has_tok("articulation") {
+            return (
+                SemanticComponentRole::ArticulationControl,
+                if widget_kind == "dropdown" || widget_kind == "radio" {
+                    "string"
+                } else {
+                    "f64"
+                },
+                unit_hint,
+                if widget_kind == "dropdown" || widget_kind == "radio" {
+                    ActionKind::Selection
+                } else {
+                    ActionKind::ValueChange
+                },
+                ApplicationDomain::MusicInstrument,
+                0.92,
+                None,
+            );
+        }
+        if lower.contains("pitch bend") || has_tok("bend") {
+            return (
+                SemanticComponentRole::PitchBendControl,
+                "f64",
+                SemanticUnit::Semitones,
+                ActionKind::ValueChange,
+                ApplicationDomain::MusicInstrument,
+                0.93,
+                None,
+            );
+        }
+        if has_tok("modulation") || lower.contains("mod wheel") {
+            return (
+                SemanticComponentRole::ModWheelControl,
+                "f64",
+                SemanticUnit::Normalized,
+                ActionKind::ValueChange,
+                ApplicationDomain::MusicInstrument,
+                0.92,
+                None,
+            );
+        }
+        if (has_tok("instrument") && widget_kind == "list_surface")
+            || widget_cap == "ui.grouped_list"
+        {
+            return (
+                SemanticComponentRole::InstrumentSelector,
+                "string",
+                SemanticUnit::None,
+                ActionKind::Selection,
+                ApplicationDomain::MusicInstrument,
+                0.94,
+                None,
+            );
+        }
+        if has_tok("play") && !lower.contains("display") {
+            return (
+                SemanticComponentRole::DemoPlaybackTrigger,
+                "bool",
+                SemanticUnit::None,
+                ActionKind::Trigger,
+                ApplicationDomain::MusicInstrument,
+                0.93,
+                None,
+            );
+        }
+        if widget_kind == "display_surface"
+            || lower.contains("spectrum")
+            || lower.contains("scope")
+            || lower.contains("bore")
+            || lower.contains("waveform")
+        {
+            return (
+                SemanticComponentRole::AcousticVisualizer,
+                "float_series",
+                unit_hint,
+                ActionKind::Trigger,
+                ApplicationDomain::MusicInstrument,
+                0.90,
+                None,
+            );
+        }
+    }
+
     if (has_tok("play") || has_tok("playback"))
         && !lower.contains("playlist")
         && !lower.contains("display")
@@ -1199,6 +1942,10 @@ fn default_bounds_for_role(role: SemanticComponentRole) -> (Option<f64>, Option<
         SemanticComponentRole::IntensitySlider => (Some(0.0), Some(100.0), Some(75.0)),
         SemanticComponentRole::SeekSlider => (Some(0.0), Some(1.0), Some(0.0)),
         SemanticComponentRole::TelemetryMeter => (Some(0.0), Some(100.0), Some(0.0)),
+        SemanticComponentRole::TempoControl => (Some(40.0), Some(240.0), Some(112.0)),
+        SemanticComponentRole::SwingRatioControl => (Some(50.0), Some(75.0), Some(50.0)),
+        SemanticComponentRole::PocketOffsetControl => (Some(-15.0), Some(35.0), Some(0.0)),
+        SemanticComponentRole::PitchBendControl => (Some(-2.0), Some(2.0), Some(0.0)),
         _ => (None, None, None),
     }
 }
@@ -1209,6 +1956,19 @@ fn build_default_workflows(
 ) -> Vec<SemanticWorkflowSpec> {
     let involved: Vec<String> = regions.iter().map(|r| r.id.clone()).collect();
     match domain {
+        ApplicationDomain::MusicInstrument => vec![SemanticWorkflowSpec {
+            id: "workflow.music_instrument_performance".into(),
+            name:
+                "Select instrument, configure expression & timing, and perform MIDI or demo phrases"
+                    .into(),
+            steps: vec![
+                "Select physical instrument model and preset".into(),
+                "Configure tempo, time signature, swing feel, and breath/articulation controls"
+                    .into(),
+                "Trigger MIDI notes or demo playback and inspect live acoustic output".into(),
+            ],
+            involved_regions: involved,
+        }],
         ApplicationDomain::Audio => vec![SemanticWorkflowSpec {
             id: "workflow.audio_playback_and_analysis".into(),
             name: "Select track, adjust EQ/gain, inspect live spectrum".into(),
@@ -1549,5 +2309,102 @@ mod tests {
         let restored: SemanticApplicationSpec =
             serde_json::from_value(value).expect("legacy semantic JSON without optional field");
         assert_eq!(restored.components[0].widget_capability_id, None);
+    }
+
+    #[test]
+    fn music_instrument_authority_disambiguates_rhythm_shuffle_and_midi_from_media_player() {
+        let authority = DomainAuthorityContext {
+            declared_domain: ApplicationDomain::MusicInstrument,
+            declared_subdomain: Some("audio.synthesis.physical_model".into()),
+            source_label: "synth-instrument".into(),
+            authoritative: true,
+        };
+        let hints = vec![
+            ContextualUiRegionHint {
+                hint: DetectedUiRegionHint {
+                    id: "tempo-bpm".into(),
+                    region_name: "swing-card".into(),
+                    label: "Tempo (BPM)".into(),
+                    widget_kind: "slider".into(),
+                    bounds_norm: [0.1, 0.2, 0.2, 0.05],
+                    unit_hint: SemanticUnit::Bpm,
+                    range_hint: Some([40.0, 240.0]),
+                },
+                binding_key: Some("rhythm.tempo".into()),
+                widget_capability_id: Some("ui.slider_bar".into()),
+                domain_hint: Some("music_instrument".into()),
+            },
+            ContextualUiRegionHint {
+                hint: DetectedUiRegionHint {
+                    id: "swing-funk".into(),
+                    region_name: "swing-card".into(),
+                    label: "Late Funk Shuffle".into(),
+                    widget_kind: "button".into(),
+                    bounds_norm: [0.1, 0.3, 0.1, 0.08],
+                    unit_hint: SemanticUnit::None,
+                    range_hint: None,
+                },
+                binding_key: Some("groove.funk".into()),
+                widget_capability_id: Some("ui.sparkline_card".into()),
+                domain_hint: Some("music_instrument".into()),
+            },
+            ContextualUiRegionHint {
+                hint: DetectedUiRegionHint {
+                    id: "midi-keyboard".into(),
+                    region_name: "midi-card".into(),
+                    label: "Keyboard".into(),
+                    widget_kind: "button".into(),
+                    bounds_norm: [0.1, 0.7, 0.7, 0.2],
+                    unit_hint: SemanticUnit::MidiNote,
+                    range_hint: None,
+                },
+                binding_key: Some("midi.keyboard".into()),
+                widget_capability_id: Some("ui.piano_keyboard".into()),
+                domain_hint: Some("music_instrument".into()),
+            },
+            ContextualUiRegionHint {
+                hint: DetectedUiRegionHint {
+                    id: "instrument-list".into(),
+                    region_name: "sidebar-panel".into(),
+                    label: "Instrument Family".into(),
+                    widget_kind: "list_surface".into(),
+                    bounds_norm: [0.0, 0.1, 0.15, 0.8],
+                    unit_hint: SemanticUnit::None,
+                    range_hint: None,
+                },
+                binding_key: Some("instrument.model".into()),
+                widget_capability_id: Some("ui.grouped_list".into()),
+                domain_hint: Some("music_instrument".into()),
+            },
+        ];
+
+        let spec = infer_semantic_spec_with_context(
+            "brass-synth",
+            Some("Synthesizer Instrument"),
+            Some(&authority),
+            &hints,
+            "",
+        );
+        assert_eq!(spec.inferred_domain, ApplicationDomain::MusicInstrument);
+        assert_eq!(
+            spec.subdomain.as_deref(),
+            Some("audio.synthesis.physical_model")
+        );
+        assert_eq!(spec.components[0].role, SemanticComponentRole::TempoControl);
+        assert_eq!(spec.components[0].unit, SemanticUnit::Bpm);
+        assert_eq!(spec.components[0].capability_hint, "music.tempo");
+        assert_eq!(
+            spec.components[1].role,
+            SemanticComponentRole::GroovePresetSelector
+        );
+        assert_eq!(spec.components[1].capability_hint, "music.rhythm");
+        assert_eq!(spec.components[2].role, SemanticComponentRole::MidiKeyboard);
+        assert_eq!(spec.components[2].capability_hint, "music.midi");
+        assert_eq!(
+            spec.components[3].role,
+            SemanticComponentRole::InstrumentSelector
+        );
+        assert_eq!(spec.components[3].capability_hint, "music.instrument");
+        assert!(spec.ambiguities.is_empty());
     }
 }

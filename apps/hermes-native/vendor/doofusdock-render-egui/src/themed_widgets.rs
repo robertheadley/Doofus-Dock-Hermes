@@ -644,13 +644,34 @@ pub fn themed_window_control(
 /// Interactive compiled theme checkbox preserving AccessKit checkbox semantics.
 pub fn themed_checkbox(
     ui: &mut Ui,
-    mut res: Option<&mut CompiledThemeResources>,
+    res: Option<&mut CompiledThemeResources>,
     checked: &mut bool,
     label: &str,
 ) -> Response {
+    let mut indeterminate = false;
+    themed_checkbox_with_state(ui, res, checked, &mut indeterminate, label)
+}
+
+/// Interactive compiled theme checkbox with an explicit indeterminate state.
+///
+/// `indeterminate` renders the dash (mixed-selection) state instead of the
+/// checked state and takes visual precedence over `checked`, following
+/// `egui::Checkbox::indeterminate`. Clicking an indeterminate box activates
+/// it to checked and clears the indeterminate flag; clicking otherwise
+/// toggles `checked`. AccessKit reports no selected state while
+/// indeterminate, so a screen reader never misreports it as checked or
+/// unchecked.
+pub fn themed_checkbox_with_state(
+    ui: &mut Ui,
+    mut res: Option<&mut CompiledThemeResources>,
+    checked: &mut bool,
+    indeterminate: &mut bool,
+    label: &str,
+) -> Response {
     let enabled = ui.is_enabled();
+    let active = *checked || *indeterminate;
     let (font, text_col, shadow) =
-        resolve_text_appearance(ui, res.as_deref(), "label", 12.5, *checked, enabled);
+        resolve_text_appearance(ui, res.as_deref(), "label", 12.5, active, enabled);
     let galley = ui
         .painter()
         .layout_no_wrap(label.to_owned(), font.clone(), text_col);
@@ -667,17 +688,26 @@ pub fn themed_checkbox(
     };
     let (rect, mut response) = ui.allocate_exact_size(total_size, sense);
     if enabled && response.clicked() {
-        *checked = !*checked;
+        if *indeterminate {
+            *indeterminate = false;
+            *checked = true;
+        } else {
+            *checked = !*checked;
+        }
         response.mark_changed();
     }
-    response.widget_info(|| WidgetInfo::selected(Role::CheckBox, enabled, *checked, label));
+    if *indeterminate {
+        response.widget_info(|| WidgetInfo::labeled(Role::CheckBox, enabled, label));
+    } else {
+        response.widget_info(|| WidgetInfo::selected(Role::CheckBox, enabled, *checked, label));
+    }
 
     let box_rect = Rect::from_center_size(
         pos2(rect.min.x + box_size * 0.5, rect.center().y),
         vec2(box_size, box_size),
     );
-    let state = interaction_state_key(&response, *checked, enabled);
-    let cb_ctx = if *checked || response.hovered() {
+    let state = interaction_state_key(&response, active, enabled);
+    let cb_ctx = if active || response.hovered() {
         ComponentCompositionContext::prominent_control()
     } else {
         ComponentCompositionContext::quiet_control()
@@ -700,24 +730,125 @@ pub fn themed_checkbox(
             .rect_stroke(box_rect, 2.0, vis.bg_stroke, StrokeKind::Inside);
     }
 
-    if *checked {
-        let check_col = res
-            .as_deref()
-            .and_then(|r| r.resolve_typography_role("accent_label"))
-            .and_then(|t| parse_hex(&t.color))
-            .unwrap_or_else(|| ui.visuals().selection.stroke.color);
+    let mark_col = res
+        .as_deref()
+        .and_then(|r| r.resolve_typography_role("accent_label"))
+        .and_then(|t| parse_hex(&t.color))
+        .unwrap_or_else(|| ui.visuals().selection.stroke.color);
+    if *indeterminate {
+        ui.painter().line_segment(
+            [
+                pos2(box_rect.min.x + 4.0, box_rect.center().y),
+                pos2(box_rect.max.x - 4.0, box_rect.center().y),
+            ],
+            Stroke::new(2.0, mark_col),
+        );
+    } else if *checked {
         let p1 = pos2(box_rect.min.x + 4.0, box_rect.center().y);
         let p2 = pos2(box_rect.center().x - 1.0, box_rect.max.y - 4.5);
         let p3 = pos2(box_rect.max.x - 3.5, box_rect.min.y + 4.0);
         ui.painter()
-            .line_segment([p1, p2], Stroke::new(2.0, check_col));
+            .line_segment([p1, p2], Stroke::new(2.0, mark_col));
         ui.painter()
-            .line_segment([p2, p3], Stroke::new(2.0, check_col));
+            .line_segment([p2, p3], Stroke::new(2.0, mark_col));
     }
 
     paint_themed_text(
         ui.painter(),
         pos2(box_rect.max.x + spacing, rect.center().y),
+        Align2::LEFT_CENTER,
+        label,
+        font,
+        text_col,
+        shadow,
+    );
+    response
+}
+
+/// Interactive compiled theme on/off switch preserving AccessKit `Switch`
+/// semantics.
+///
+/// egui has no built-in switch widget, so the track and thumb are painted
+/// here, following `themed_checkbox`: a 36x20 rounded track with a 16px
+/// thumb that slides end to end. Click toggles `checked`.
+pub fn themed_switch(
+    ui: &mut Ui,
+    res: Option<&mut CompiledThemeResources>,
+    checked: &mut bool,
+    label: &str,
+) -> Response {
+    let enabled = ui.is_enabled();
+    let (font, text_col, shadow) =
+        resolve_text_appearance(ui, res.as_deref(), "label", 12.5, *checked, enabled);
+    let galley = ui
+        .painter()
+        .layout_no_wrap(label.to_owned(), font.clone(), text_col);
+    let track_size = vec2(36.0, 20.0);
+    let spacing = 6.0_f32;
+    let total_size = vec2(
+        track_size.x + spacing + galley.size().x + 4.0,
+        track_size.y.max(galley.size().y + 2.0),
+    );
+    let sense = if enabled {
+        Sense::click()
+    } else {
+        Sense::hover()
+    };
+    let (rect, mut response) = ui.allocate_exact_size(total_size, sense);
+    if enabled && response.clicked() {
+        *checked = !*checked;
+        response.mark_changed();
+    }
+    response.widget_info(|| WidgetInfo::selected(Role::Switch, enabled, *checked, label));
+
+    let track_rect = Rect::from_center_size(
+        pos2(rect.min.x + track_size.x * 0.5, rect.center().y),
+        track_size,
+    );
+    let state = interaction_state_key(&response, *checked, enabled);
+    let sw_ctx = if *checked || response.hovered() {
+        ComponentCompositionContext::prominent_control()
+    } else {
+        ComponentCompositionContext::quiet_control()
+    };
+    let painted = paint_target_or_record(
+        ui.painter(),
+        track_rect,
+        res,
+        "switch",
+        &["button"],
+        state,
+        &sw_ctx,
+    )
+    .is_some();
+
+    if !painted {
+        let vis = ui.visuals().widgets.style(&response);
+        let track_fill = if *checked {
+            ui.visuals().selection.bg_fill
+        } else {
+            vis.bg_fill
+        };
+        ui.painter().rect_filled(track_rect, 10.0, track_fill);
+        ui.painter()
+            .rect_stroke(track_rect, 10.0, vis.bg_stroke, StrokeKind::Inside);
+    }
+
+    let thumb_r = 8.0_f32;
+    let thumb_x = if *checked {
+        track_rect.max.x - 2.0 - thumb_r
+    } else {
+        track_rect.min.x + 2.0 + thumb_r
+    };
+    ui.painter().circle_filled(
+        pos2(thumb_x, track_rect.center().y),
+        thumb_r,
+        ui.visuals().text_color(),
+    );
+
+    paint_themed_text(
+        ui.painter(),
+        pos2(track_rect.max.x + spacing, rect.center().y),
         Align2::LEFT_CENTER,
         label,
         font,
@@ -963,9 +1094,45 @@ pub fn themed_text_input(
     hint: &str,
     desired_width: f32,
 ) -> Response {
+    themed_text_input_with_options(ui, res, text, hint, desired_width, false, false)
+}
+
+/// Interactive compiled theme text input field.
+///
+/// `multiline` renders a multi-line editor (three lines tall) instead of a
+/// single line; `password` masks the entered value. Both default to `false`
+/// in [`themed_text_input`], so existing single-line callers are unchanged.
+/// The persistent edit id is unchanged from `themed_text_input`, so existing
+/// fields keep their focus state.
+pub fn themed_text_input_with_options(
+    ui: &mut Ui,
+    res: Option<&mut CompiledThemeResources>,
+    text: &mut String,
+    hint: &str,
+    desired_width: f32,
+    multiline: bool,
+    password: bool,
+) -> Response {
+    themed_text_input_with_rows(ui, res, text, hint, desired_width, multiline, password, 3)
+}
+
+/// As [`themed_text_input_with_options`] with configurable multiline rows.
+#[allow(clippy::too_many_arguments)]
+pub fn themed_text_input_with_rows(
+    ui: &mut Ui,
+    res: Option<&mut CompiledThemeResources>,
+    text: &mut String,
+    hint: &str,
+    desired_width: f32,
+    multiline: bool,
+    password: bool,
+    rows: usize,
+) -> Response {
     let rect_width = desired_width.max(64.0);
+    let rows = rows.clamp(1, 40);
+    let height = if multiline { 24.0 * rows as f32 } else { 24.0 };
     let avail = ui.available_rect_before_wrap();
-    let expected_rect = Rect::from_min_size(avail.min, vec2(rect_width, 24.0));
+    let expected_rect = Rect::from_min_size(avail.min, vec2(rect_width, height));
     let edit_id = ui.make_persistent_id(("themed_text_input", hint, rect_width.to_bits()));
     let enabled = ui.is_enabled();
     let has_focus = enabled && ui.memory(|m| m.has_focus(edit_id));
@@ -1003,14 +1170,19 @@ pub fn themed_text_input(
             ui.visuals_mut().widgets.hovered.bg_stroke = Stroke::NONE;
             ui.visuals_mut().widgets.active.bg_stroke = Stroke::NONE;
         }
-        let mut edit = egui::TextEdit::singleline(text)
-            .id(edit_id)
-            .hint_text(hint)
-            .desired_width(rect_width - 12.0);
+        let mut edit = if multiline {
+            egui::TextEdit::multiline(text).desired_rows(rows)
+        } else {
+            egui::TextEdit::singleline(text)
+        }
+        .id(edit_id)
+        .hint_text(hint)
+        .password(password)
+        .desired_width(rect_width - 12.0);
         if bg_painted {
             edit = edit.frame(egui::Frame::NONE);
         }
-        ui.add_sized(vec2(rect_width, 24.0), edit)
+        ui.add_sized(vec2(rect_width, height), edit)
     })
     .inner
 }
@@ -1166,6 +1338,115 @@ pub fn themed_slider(
     };
     ui.painter()
         .rect_filled(thumb_rect, 2.0, ui.visuals().selection.stroke.color);
+    response
+}
+
+/// Interactive compiled theme two-thumb range slider (`0.0..=1.0` per thumb).
+///
+/// Follows `themed_slider`: pointer drag/click moves the nearer thumb, the
+/// thumbs never cross, and the track maps by rect aspect so vertical sizes
+/// render vertically. The fill between the thumbs is painted in the
+/// selection colour. Keyboard adjustment is not implemented yet (see the
+/// batch PR); pointer interaction is the supported path.
+pub fn themed_range_slider(
+    ui: &mut Ui,
+    res: Option<&mut CompiledThemeResources>,
+    id: Id,
+    low: &mut f32,
+    high: &mut f32,
+    accessible_label: &str,
+    size: Vec2,
+) -> Response {
+    let enabled = ui.is_enabled();
+    let sense = if enabled {
+        Sense::click_and_drag()
+    } else {
+        Sense::hover()
+    };
+    let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
+    let mut response = ui.interact(rect, id, sense);
+    if enabled
+        && (response.dragged() || response.clicked())
+        && let Some(pos) = response.interact_pointer_pos()
+    {
+        let t = if rect.width() >= rect.height() {
+            ((pos.x - rect.min.x) / rect.width().max(1.0)).clamp(0.0, 1.0)
+        } else {
+            (1.0 - (pos.y - rect.min.y) / rect.height().max(1.0)).clamp(0.0, 1.0)
+        };
+        if (t - *low).abs() <= (t - *high).abs() {
+            *low = t.min(*high);
+        } else {
+            *high = t.max(*low);
+        }
+        response.mark_changed();
+    }
+    // AccessKit exposes a single slider value; report the low thumb and
+    // keep the full range in the bound data model (see render_range_slider).
+    response.widget_info(|| WidgetInfo::slider(enabled, f64::from(*low), accessible_label));
+
+    let state = interaction_state_key(&response, false, enabled);
+    if paint_target_or_record(
+        ui.painter(),
+        rect,
+        res,
+        "range_slider",
+        &["panel"],
+        state,
+        &ComponentCompositionContext::quiet_control(),
+    )
+    .is_none()
+    {
+        ui.painter()
+            .rect_filled(rect, 3.0, ui.visuals().extreme_bg_color);
+    }
+
+    let lo = low.clamp(0.0, 1.0);
+    let hi = high.clamp(0.0, 1.0);
+    let thumb_col = ui.visuals().selection.stroke.color;
+    if rect.width() >= rect.height() {
+        let lx = rect.min.x + 6.0 + (rect.width() - 12.0).max(1.0) * lo;
+        let hx = rect.min.x + 6.0 + (rect.width() - 12.0).max(1.0) * hi;
+        ui.painter().rect_filled(
+            Rect::from_min_max(
+                pos2(lx, rect.center().y - 3.0),
+                pos2(hx, rect.center().y + 3.0),
+            ),
+            3.0,
+            ui.visuals().selection.bg_fill,
+        );
+        for tx in [lx, hx] {
+            ui.painter().rect_filled(
+                Rect::from_center_size(
+                    pos2(tx, rect.center().y),
+                    vec2(12.0, rect.height().min(20.0)),
+                ),
+                2.0,
+                thumb_col,
+            );
+        }
+    } else {
+        let ly = rect.max.y - 6.0 - (rect.height() - 12.0).max(1.0) * lo;
+        let hy = rect.max.y - 6.0 - (rect.height() - 12.0).max(1.0) * hi;
+        ui.painter().rect_filled(
+            Rect::from_min_max(
+                pos2(rect.center().x - 3.0, hy),
+                pos2(rect.center().x + 3.0, ly),
+            ),
+            3.0,
+            ui.visuals().selection.bg_fill,
+        );
+        for ty in [ly, hy] {
+            ui.painter().rect_filled(
+                Rect::from_center_size(
+                    pos2(rect.center().x, ty),
+                    vec2(rect.width().min(20.0), 12.0),
+                ),
+                2.0,
+                thumb_col,
+            );
+        }
+    }
     response
 }
 
@@ -1413,6 +1694,163 @@ mod tests {
         assert!(cov.themed_components.contains(&"button".to_string()));
         assert!(cov.fallback_components.contains(&"checkbox".to_string()));
         assert!(cov.unthemed_components.is_empty());
+    }
+
+    /// Run themed widgets headlessly once and return the painted shapes.
+    fn run_themed_once(mut render: impl FnMut(&mut egui::Ui)) -> Vec<egui::Shape> {
+        let ctx = egui::Context::default();
+        let mut out = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(260.0, 120.0))),
+                ..Default::default()
+            },
+            &mut |ui: &mut egui::Ui| render(ui),
+        );
+        let shapes: Vec<egui::Shape> = out
+            .shapes
+            .into_iter()
+            .map(|clipped| clipped.shape)
+            .collect();
+        out.textures_delta.clear();
+        shapes
+    }
+
+    #[test]
+    fn themed_switch_thumb_slides_end_to_end() {
+        let off = run_themed_once(|ui| {
+            let mut checked = false;
+            let _ = themed_switch(ui, None, &mut checked, "Power");
+        });
+        let on = run_themed_once(|ui| {
+            let mut checked = true;
+            let _ = themed_switch(ui, None, &mut checked, "Power");
+        });
+        let thumb_x = |shapes: &[egui::Shape]| {
+            shapes
+                .iter()
+                .find_map(|shape| match shape {
+                    egui::Shape::Circle(circle) => Some(circle.center.x),
+                    _ => None,
+                })
+                .expect("switch paints a thumb circle")
+        };
+        assert!(
+            thumb_x(&off) < thumb_x(&on),
+            "off thumb ({}) must sit left of on thumb ({})",
+            thumb_x(&off),
+            thumb_x(&on)
+        );
+        for shapes in [&off, &on] {
+            assert!(
+                shapes.iter().any(|shape| matches!(
+                    shape,
+                    egui::Shape::Rect(rect)
+                        if (rect.rect.width() - 36.0).abs() < 1.0
+                            && (rect.rect.height() - 20.0).abs() < 1.0
+                )),
+                "switch paints a 36x20 track, got {shapes:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn themed_checkbox_indeterminate_paints_dash_not_check() {
+        let dash = run_themed_once(|ui| {
+            let mut checked = false;
+            let mut indeterminate = true;
+            let _ = themed_checkbox_with_state(ui, None, &mut checked, &mut indeterminate, "All");
+        });
+        let segments: Vec<_> = dash
+            .iter()
+            .filter_map(|shape| match shape {
+                egui::Shape::LineSegment { points, .. } => Some(points),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            segments.len(),
+            1,
+            "indeterminate paints exactly one dash segment, got {segments:?}"
+        );
+        let points = segments[0];
+        assert!(
+            (points[0].y - points[1].y).abs() < 0.01,
+            "indeterminate dash is horizontal, got {points:?}"
+        );
+        assert!(
+            (points[1].x - points[0].x).abs() > 8.0,
+            "indeterminate dash spans the box, got {points:?}"
+        );
+
+        let check = run_themed_once(|ui| {
+            let mut checked = true;
+            let _ = themed_checkbox(ui, None, &mut checked, "All");
+        });
+        let check_segments = check
+            .iter()
+            .filter(|shape| matches!(shape, egui::Shape::LineSegment { .. }))
+            .count();
+        assert_eq!(
+            check_segments, 2,
+            "checked paints the two-segment check mark, got {check_segments}"
+        );
+    }
+
+    #[test]
+    fn themed_range_slider_paints_two_thumbs_with_fill_between() {
+        let shapes = run_themed_once(|ui| {
+            let mut low = 0.25_f32;
+            let mut high = 0.75_f32;
+            let _ = themed_range_slider(
+                ui,
+                None,
+                Id::unique("range"),
+                &mut low,
+                &mut high,
+                "Gain",
+                vec2(150.0, 22.0),
+            );
+        });
+        let rects: Vec<Rect> = shapes
+            .iter()
+            .filter_map(|shape| match shape {
+                egui::Shape::Rect(rect) => Some(rect.rect),
+                _ => None,
+            })
+            .collect();
+        let track = rects
+            .iter()
+            .find(|rect| (rect.width() - 150.0).abs() < 1.0 && (rect.height() - 22.0).abs() < 1.0)
+            .expect("range slider paints a 150x22 track");
+        let mut thumbs: Vec<Rect> = rects
+            .iter()
+            .copied()
+            .filter(|rect| (rect.width() - 12.0).abs() < 1.0 && (rect.height() - 20.0).abs() < 1.0)
+            .collect();
+        thumbs.sort_by(|a, b| a.center().x.partial_cmp(&b.center().x).unwrap());
+        assert_eq!(
+            thumbs.len(),
+            2,
+            "range slider paints two thumbs, got {rects:?}"
+        );
+        let expected_low = track.min.x + 6.0 + (track.width() - 12.0) * 0.25;
+        let expected_high = track.min.x + 6.0 + (track.width() - 12.0) * 0.75;
+        assert!(
+            (thumbs[0].center().x - expected_low).abs() < 1.0,
+            "low thumb sits at 25% of the track, got {}",
+            thumbs[0].center().x
+        );
+        assert!(
+            (thumbs[1].center().x - expected_high).abs() < 1.0,
+            "high thumb sits at 75% of the track, got {}",
+            thumbs[1].center().x
+        );
+        assert!(
+            rects
+                .iter()
+                .any(|rect| (rect.height() - 6.0).abs() < 1.0 && (rect.width() - 69.0).abs() < 1.0),
+            "range slider paints a fill between the thumbs, got {rects:?}"
+        );
     }
 
     #[test]
@@ -1702,5 +2140,73 @@ mod tests {
         );
         out.textures_delta.clear();
         assert!((slider_val - 0.55).abs() < 1e-5);
+    }
+
+    #[test]
+    fn themed_text_input_multiline_is_taller_and_password_masks_value() {
+        let ctx = egui::Context::default();
+        let mut single = String::from("alpha");
+        let mut multi = String::from("one\ntwo");
+        let mut secret = String::from("hunter2");
+        let mut single_rect = Rect::NOTHING;
+        let mut multi_rect = Rect::NOTHING;
+        let mut secret_rect = Rect::NOTHING;
+        let mut out = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(400.0, 300.0))),
+                ..Default::default()
+            },
+            &mut |ui: &mut egui::Ui| {
+                single_rect = themed_text_input(ui, None, &mut single, "Single", 200.0).rect;
+                multi_rect = themed_text_input_with_options(
+                    ui, None, &mut multi, "Multi", 200.0, true, false,
+                )
+                .rect;
+                secret_rect = themed_text_input_with_options(
+                    ui,
+                    None,
+                    &mut secret,
+                    "Secret",
+                    200.0,
+                    false,
+                    true,
+                )
+                .rect;
+            },
+        );
+        assert!(
+            (single_rect.height() - 24.0).abs() < 0.01,
+            "single-line field should stay 24px tall, got {:?}",
+            single_rect
+        );
+        assert!(
+            (multi_rect.height() - 72.0).abs() < 0.01,
+            "multiline field should be three lines tall, got {:?}",
+            multi_rect
+        );
+        assert!(
+            (secret_rect.height() - 24.0).abs() < 0.01,
+            "password field should keep single-line geometry, got {:?}",
+            secret_rect
+        );
+        // Masking: the literal secret must never appear as painted text,
+        // while the plain single-line value does.
+        let texts: Vec<String> = out
+            .shapes
+            .iter()
+            .filter_map(|clipped| match &clipped.shape {
+                egui::Shape::Text(shape) => Some(shape.galley.job.text.clone()),
+                _ => None,
+            })
+            .collect();
+        assert!(
+            texts.iter().any(|text| text.contains("alpha")),
+            "single-line value should be painted, got {texts:?}"
+        );
+        assert!(
+            !texts.iter().any(|text| text.contains("hunter2")),
+            "password value must be masked, got {texts:?}"
+        );
+        out.textures_delta.clear();
     }
 }

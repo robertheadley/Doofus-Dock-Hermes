@@ -87,6 +87,7 @@ pub enum DebugHostQuery {
     FocusAndInputRouting,
     PerformanceCounters,
     ValidationFailures,
+    ProceduralSceneInspection,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -121,6 +122,43 @@ pub enum DebugBridgePayload {
     Layout(DebugLayoutSnapshot),
     Mutation(DebugMutationReceipt),
     A2uiSurfaces(DebugA2uiSnapshot),
+    ProceduralInspection(DebugProceduralSnapshot),
+}
+
+/// Runtime Debug Bridge snapshot of active SDF geometry, lighting, materials,
+/// shadow layers, UDE reactive graph edges, and rendering/cache telemetry.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DebugProceduralSnapshot {
+    pub sdf_tree_count: usize,
+    pub total_sdf_ops: usize,
+    pub bounds_px: [f32; 4],
+    pub light_count: usize,
+    pub shadow_layer_count: usize,
+    pub material_ids: Vec<String>,
+    pub ude_node_count: usize,
+    pub ude_edge_count: usize,
+    pub last_dirty_chain: Vec<String>,
+    pub last_eval_us: u64,
+    pub cache_hits: u64,
+    pub cache_misses: u64,
+    pub provenance_notes: Vec<String>,
+    #[serde(default)]
+    pub active_backend: String,
+    #[serde(default)]
+    pub reflection_sources: Vec<String>,
+    #[serde(default)]
+    pub render_pass_count: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gpu_eval_us: Option<u64>,
+    #[serde(default)]
+    pub estimated_resource_bytes: u64,
+    #[serde(default)]
+    pub fallback_reasons: Vec<String>,
+    #[serde(default)]
+    pub validation_failures: Vec<String>,
+    #[serde(default)]
+    pub resolved_material_summaries: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

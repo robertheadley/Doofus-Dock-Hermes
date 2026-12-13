@@ -2,9 +2,9 @@
 //! acyclic dependency planning over `SemanticApplicationSpec` (P13-11..P13-15).
 
 use crate::{
-    CapabilityContracts, CapabilityDomain, CapabilityImplementation, CapabilityKind,
-    CapabilityLibrary, CapabilitySpec, SemanticApplicationSpec, SemanticComponentRole,
-    SemanticUnit, SensitivityClass, UCM_SCHEMA_VERSION,
+    ApplicationDomain, CapabilityContracts, CapabilityDomain, CapabilityImplementation,
+    CapabilityKind, CapabilityLibrary, CapabilitySpec, SemanticApplicationSpec,
+    SemanticComponentRole, SemanticUnit, SensitivityClass, UCM_SCHEMA_VERSION,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -17,6 +17,12 @@ pub struct FunctionalContractRequirement {
     pub required_tag: String,
     #[serde(default)]
     pub expected_unit: SemanticUnit,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_domain: Option<ApplicationDomain>,
+    #[serde(default)]
+    pub data_type: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub widget_capability_id: Option<String>,
     #[serde(default)]
     pub streaming: bool,
     #[serde(default)]
@@ -95,61 +101,91 @@ pub struct CapabilityResolutionPlan {
     pub restricted_requirements: Vec<String>,
 }
 
-/// Canonical UCM functional capability library spanning audio, telemetry, UI, files, image, editor, dashboard.
+/// Canonical UCM functional capability library spanning audio, synthesis, music,
+/// telemetry, UI navigation, files, image, editor, and dashboard domains.
 pub fn default_functional_capability_library() -> CapabilityLibrary {
     let mut lib = CapabilityLibrary::new();
-    let specs = [
-        cap(
-            "audio.playback.engine",
-            CapabilityDomain::Software,
-            CapabilityKind::Provider,
-            "Deterministic Multi-Format Audio Playback & Transport Clock",
-            Some("transport"),
-            &["audio.playback", "audio.decode", "audio.clock"],
+    let mut specs = vec![
+        with_contracts(
+            cap(
+                "audio.playback.engine",
+                CapabilityDomain::Software,
+                CapabilityKind::Provider,
+                "Deterministic Multi-Format Audio Playback & Transport Clock",
+                Some("transport"),
+                &["audio.playback", "audio.decode", "audio.clock"],
+                &[],
+                "egui",
+                "doofusdock-audio",
+                Some("audio::Player"),
+                true,
+            ),
+            &["audio", "music_instrument", "mixed", "utility"],
             &[],
-            "egui",
-            "doofusdock-audio",
-            Some("audio::Player"),
-            true,
+            &[],
         ),
-        cap(
-            "audio.dsp.biquad_eq",
-            CapabilityDomain::Algorithm,
-            CapabilityKind::Strategy,
-            "Multi-Band Parametric Biquad EQ & Gain Processor",
-            Some("equalizer"),
-            &["audio.dsp", "dsp.biquad_iir_cascade"],
-            &["audio.playback.engine"],
-            "egui",
-            "doofusdock-audio",
-            Some("audio::BiquadEqualizer"),
-            true,
+        with_contracts(
+            cap(
+                "audio.dsp.biquad_eq",
+                CapabilityDomain::Algorithm,
+                CapabilityKind::Strategy,
+                "Multi-Band Parametric Biquad EQ & Gain Processor",
+                Some("equalizer"),
+                &["audio.dsp", "dsp.biquad_iir_cascade"],
+                &["audio.playback.engine"],
+                "egui",
+                "doofusdock-audio",
+                Some("audio::BiquadEqualizer"),
+                true,
+            ),
+            &["audio", "music_instrument", "mixed"],
+            &[],
+            &[
+                SemanticUnit::None,
+                SemanticUnit::Decibel,
+                SemanticUnit::Hertz,
+            ],
         ),
-        cap(
-            "audio.analysis.windowed_fft",
-            CapabilityDomain::Algorithm,
-            CapabilityKind::Strategy,
-            "Hann-Windowed Radix-2 FFT Spectrum & RMS Meter",
-            Some("spectrum"),
-            &["audio.fft", "fft.radix2_hann_window"],
-            &["audio.playback.engine"],
-            "egui",
-            "doofusdock-audio",
-            Some("audio::WindowedSpectrumAnalyzer"),
-            true,
+        with_contracts(
+            cap(
+                "audio.analysis.windowed_fft",
+                CapabilityDomain::Algorithm,
+                CapabilityKind::Strategy,
+                "Hann-Windowed Radix-2 FFT Spectrum & RMS Meter",
+                Some("spectrum"),
+                &["audio.fft", "fft.radix2_hann_window"],
+                &["audio.playback.engine"],
+                "egui",
+                "doofusdock-audio",
+                Some("audio::WindowedSpectrumAnalyzer"),
+                true,
+            ),
+            &["audio", "music_instrument", "mixed"],
+            &[],
+            &[
+                SemanticUnit::None,
+                SemanticUnit::Decibel,
+                SemanticUnit::Hertz,
+                SemanticUnit::Percent,
+            ],
         ),
-        cap(
-            "audio.playlist.manager",
-            CapabilityDomain::Software,
-            CapabilityKind::Operation,
-            "Ordered Audio Playlist Selection & Queue Manager",
-            Some("playlist"),
-            &["audio.playlist", "app.control"],
-            &["audio.playback.engine"],
-            "egui",
-            "doofusdock-demo",
-            Some("host::PlaylistService"),
-            true,
+        with_contracts(
+            cap(
+                "audio.playlist.manager",
+                CapabilityDomain::Software,
+                CapabilityKind::Operation,
+                "Ordered Audio Playlist Selection & Queue Manager",
+                Some("playlist"),
+                &["audio.playlist"],
+                &["audio.playback.engine"],
+                "egui",
+                "doofusdock-demo",
+                Some("host::PlaylistService"),
+                true,
+            ),
+            &["audio", "mixed"],
+            &["music_instrument"],
+            &[SemanticUnit::None],
         ),
         cap(
             "audio.input.capture",
@@ -177,18 +213,27 @@ pub fn default_functional_capability_library() -> CapabilityLibrary {
             Some("telemetry::HostSampler"),
             true,
         ),
-        cap(
-            "theme.runtime.switcher",
-            CapabilityDomain::Software,
-            CapabilityKind::Operation,
-            "Atomic Compiled Theme Package & Accent Switcher",
-            Some("appearance"),
-            &["theme.runtime", "app.control"],
+        with_contracts(
+            cap(
+                "theme.runtime.switcher",
+                CapabilityDomain::Software,
+                CapabilityKind::Operation,
+                "Atomic Compiled Theme Package & Accent Switcher",
+                Some("appearance"),
+                &["theme.runtime"],
+                &[],
+                "egui",
+                "doofusdock-demo",
+                Some("Demo::activate_theme"),
+                true,
+            ),
             &[],
-            "egui",
-            "doofusdock-demo",
-            Some("Demo::activate_theme"),
-            true,
+            &[],
+            &[
+                SemanticUnit::None,
+                SemanticUnit::Percent,
+                SemanticUnit::Normalized,
+            ],
         ),
         cap(
             "files.workspace.explorer",
@@ -196,25 +241,30 @@ pub fn default_functional_capability_library() -> CapabilityLibrary {
             CapabilityKind::Provider,
             "Bounded Read-Only Workspace Directory Explorer",
             Some("explorer"),
-            &["files.explorer", "app.control"],
+            &["files.explorer"],
             &[],
             "egui",
             "doofusdock-demo",
             Some("host::WorkspaceExplorer"),
             true,
         ),
-        cap(
-            "image.canvas.viewer",
-            CapabilityDomain::Software,
-            CapabilityKind::Provider,
-            "RGBA Image Inspector, Zoom & Histogram Viewport",
-            Some("image_viewer"),
-            &["image.viewer", "view.display"],
+        with_contracts(
+            cap(
+                "image.canvas.viewer",
+                CapabilityDomain::Software,
+                CapabilityKind::Provider,
+                "RGBA Image Inspector, Zoom & Histogram Viewport",
+                Some("image_viewer"),
+                &["image.viewer", "view.display"],
+                &[],
+                "egui",
+                "doofus-assets",
+                Some("image::InspectorCanvas"),
+                true,
+            ),
+            &["image", "utility", "mixed"],
+            &["music_instrument"],
             &[],
-            "egui",
-            "doofus-assets",
-            Some("image::InspectorCanvas"),
-            true,
         ),
         cap(
             "document.text.buffer",
@@ -229,24 +279,293 @@ pub fn default_functional_capability_library() -> CapabilityLibrary {
             Some("host::DocumentBuffer"),
             true,
         ),
-        cap(
-            "dashboard.metrics.feed",
-            CapabilityDomain::Software,
-            CapabilityKind::Provider,
-            "Live Time-Series KPI & Gauge Aggregator",
-            Some("dashboard"),
-            &["dashboard.metrics", "view.display"],
-            &["telemetry.host.metrics"],
-            "egui",
-            "doofusdock-demo",
-            Some("host::KpiFeed"),
-            true,
+        with_contracts(
+            cap(
+                "dashboard.metrics.feed",
+                CapabilityDomain::Software,
+                CapabilityKind::Provider,
+                "Live Time-Series KPI & Gauge Aggregator",
+                Some("dashboard"),
+                &["dashboard.metrics", "view.display"],
+                &["telemetry.host.metrics"],
+                "egui",
+                "doofusdock-demo",
+                Some("host::KpiFeed"),
+                true,
+            ),
+            &["dashboard", "utility", "mixed", "audio"],
+            &["music_instrument"],
+            &[],
+        ),
+        with_contracts(
+            cap(
+                "ui.control.navigation",
+                CapabilityDomain::Software,
+                CapabilityKind::Operation,
+                "Declarative Panel Tab & Generic UI Control State Manager",
+                Some("ui_control"),
+                &["ui.navigation", "ui.state", "app.control"],
+                &[],
+                "egui",
+                "doofusdock-demo",
+                Some("host::UiStateRouter"),
+                true,
+            ),
+            &[],
+            &[],
+            &[],
+        ),
+        // Domain-specific physical synthesis, rhythm, notation, MIDI & performance capabilities
+        with_contracts(
+            cap(
+                "audio.synthesis.physical_model",
+                CapabilityDomain::Software,
+                CapabilityKind::Provider,
+                "Physical Brass Waveguide & Phase-Modulation Synthesis Core",
+                Some("synth_core"),
+                &["audio.synthesis.physical_model", "audio.synthesis"],
+                &[],
+                "egui",
+                "doofusdock-audio",
+                Some("synth::BrassDspCore"),
+                true,
+            ),
+            &["music_instrument", "mixed"],
+            &[],
+            &[],
+        ),
+        with_contracts(
+            cap(
+                "audio.synthesis.voice",
+                CapabilityDomain::Software,
+                CapabilityKind::Provider,
+                "Polyphonic Synth Voice Allocator & Smart Divisi Router",
+                Some("voice_allocator"),
+                &["audio.synthesis.voice"],
+                &["audio.synthesis.physical_model"],
+                "egui",
+                "doofusdock-audio",
+                Some("synth::VoiceAllocator"),
+                true,
+            ),
+            &["music_instrument", "mixed"],
+            &[],
+            &[],
+        ),
+        with_contracts(
+            cap(
+                "music.tempo.engine",
+                CapabilityDomain::Software,
+                CapabilityKind::Provider,
+                "Authoring-Aware Tempo Map, BPM & Tempo Curve Engine",
+                Some("tempo"),
+                &["music.tempo"],
+                &[],
+                "egui",
+                "doofusdock-audio",
+                Some("synth::TempoEngine"),
+                true,
+            ),
+            &["music_instrument", "audio", "mixed"],
+            &[],
+            &[
+                SemanticUnit::None,
+                SemanticUnit::Bpm,
+                SemanticUnit::Beats,
+                SemanticUnit::Normalized,
+            ],
+        ),
+        with_contracts(
+            cap(
+                "music.rhythm.engine",
+                CapabilityDomain::Software,
+                CapabilityKind::Provider,
+                "Swing Warp, Shuffle Groove, Meter & Pocket Timing Engine",
+                Some("rhythm"),
+                &["music.rhythm"],
+                &["music.tempo.engine"],
+                "egui",
+                "doofusdock-audio",
+                Some("synth::RhythmEngine"),
+                true,
+            ),
+            &["music_instrument", "audio", "mixed"],
+            &[],
+            &[
+                SemanticUnit::None,
+                SemanticUnit::Ratio,
+                SemanticUnit::Percent,
+                SemanticUnit::Milliseconds,
+                SemanticUnit::Normalized,
+            ],
+        ),
+        with_contracts(
+            cap(
+                "music.notation.score",
+                CapabilityDomain::Software,
+                CapabilityKind::Provider,
+                "MusicXML & Score Direction Timeline Resolver",
+                Some("notation"),
+                &["music.notation"],
+                &["music.tempo.engine"],
+                "egui",
+                "doofusdock-audio",
+                Some("synth::NotationScoreResolver"),
+                true,
+            ),
+            &["music_instrument", "mixed"],
+            &[],
+            &[],
+        ),
+        with_contracts(
+            cap(
+                "music.midi.controller",
+                CapabilityDomain::Software,
+                CapabilityKind::Provider,
+                "MIDI Note Event, Pitch Bend & Continuous Controller Engine",
+                Some("midi"),
+                &["music.midi"],
+                &["audio.synthesis.voice"],
+                "egui",
+                "doofusdock-audio",
+                Some("synth::MidiController"),
+                true,
+            ),
+            &["music_instrument", "audio", "mixed"],
+            &[],
+            &[
+                SemanticUnit::None,
+                SemanticUnit::MidiNote,
+                SemanticUnit::Semitones,
+                SemanticUnit::Cents,
+                SemanticUnit::Normalized,
+            ],
+        ),
+        with_contracts(
+            cap(
+                "music.instrument.catalog",
+                CapabilityDomain::Software,
+                CapabilityKind::Provider,
+                "Physical Acoustic Instrument Profile & Preset Catalog",
+                Some("instrument_catalog"),
+                &["music.instrument"],
+                &["audio.synthesis.physical_model"],
+                "egui",
+                "doofusdock-audio",
+                Some("synth::InstrumentCatalog"),
+                true,
+            ),
+            &["music_instrument", "mixed"],
+            &["audio"],
+            &[SemanticUnit::None],
+        ),
+        with_contracts(
+            cap(
+                "music.expression.controller",
+                CapabilityDomain::Software,
+                CapabilityKind::Provider,
+                "Breath Pressure, Vibrato & Expressive Controller Matrix",
+                Some("expression"),
+                &["music.expression"],
+                &["audio.synthesis.physical_model"],
+                "egui",
+                "doofusdock-audio",
+                Some("synth::ExpressionController"),
+                true,
+            ),
+            &["music_instrument", "mixed"],
+            &[],
+            &[
+                SemanticUnit::None,
+                SemanticUnit::Percent,
+                SemanticUnit::Normalized,
+                SemanticUnit::Semitones,
+                SemanticUnit::Cents,
+            ],
+        ),
+        with_contracts(
+            cap(
+                "audio.performance.articulation",
+                CapabilityDomain::Software,
+                CapabilityKind::Provider,
+                "Brass Articulation & Transition Parameter Engine",
+                Some("articulation"),
+                &["audio.performance.articulation"],
+                &["audio.synthesis.physical_model"],
+                "egui",
+                "doofusdock-audio",
+                Some("synth::ArticulationEngine"),
+                true,
+            ),
+            &["music_instrument", "mixed"],
+            &[],
+            &[
+                SemanticUnit::None,
+                SemanticUnit::Percent,
+                SemanticUnit::Normalized,
+            ],
+        ),
+        with_contracts(
+            cap(
+                "audio.performance.director",
+                CapabilityDomain::Software,
+                CapabilityKind::Provider,
+                "Musical Performance & Sample-Accurate Demo Director",
+                Some("performance_director"),
+                &["audio.performance", "audio.performance.director"],
+                &[
+                    "music.tempo.engine",
+                    "music.rhythm.engine",
+                    "audio.synthesis.voice",
+                ],
+                "egui",
+                "doofusdock-audio",
+                Some("synth::PerformanceDirector"),
+                true,
+            ),
+            &["music_instrument", "mixed"],
+            &[],
+            &[],
+        ),
+        with_contracts(
+            cap(
+                "audio.analysis.acoustic_stage",
+                CapabilityDomain::Algorithm,
+                CapabilityKind::Strategy,
+                "Live Waveguide Acoustic Stage & Bore Resonance Telemetry",
+                Some("acoustic_stage"),
+                &["audio.analysis", "view.display"],
+                &["audio.synthesis.physical_model"],
+                "egui",
+                "doofusdock-audio",
+                Some("synth::AcousticStageAnalyzer"),
+                true,
+            ),
+            &["music_instrument", "mixed"],
+            &[],
+            &[
+                SemanticUnit::None,
+                SemanticUnit::Percent,
+                SemanticUnit::Decibel,
+            ],
         ),
     ];
-    for spec in specs {
+    for spec in specs.drain(..) {
         let _ = lib.register(spec);
     }
     lib
+}
+
+fn with_contracts(
+    mut spec: CapabilitySpec,
+    accepted_domains: &[&str],
+    rejected_domains: &[&str],
+    accepted_units: &[SemanticUnit],
+) -> CapabilitySpec {
+    spec.contracts.accepted_domains = accepted_domains.iter().map(|s| (*s).to_owned()).collect();
+    spec.contracts.rejected_domains = rejected_domains.iter().map(|s| (*s).to_owned()).collect();
+    spec.contracts.accepted_units = accepted_units.to_vec();
+    spec
 }
 
 /// Register a compiled application package and its resolved capabilities inside UCM (`P15-10`, `P17-15`).
@@ -337,12 +656,16 @@ pub fn resolve_semantic_capabilities(
             requirement_id: format!("req.{tag}"),
             required_tag: tag.to_owned(),
             expected_unit: comp.unit,
+            source_domain: Some(spec.inferred_domain),
+            data_type: comp.data_type.clone(),
+            widget_capability_id: comp.widget_capability_id.clone(),
             streaming: matches!(
                 comp.role,
                 SemanticComponentRole::SpectrumDisplay
                     | SemanticComponentRole::LevelMeter
                     | SemanticComponentRole::TelemetryMeter
                     | SemanticComponentRole::SeekSlider
+                    | SemanticComponentRole::AcousticVisualizer
             ),
             deterministic: true,
             max_latency_ms: Some(16.0),
@@ -350,6 +673,7 @@ pub fn resolve_semantic_capabilities(
         });
     }
 
+    let domain_tag = spec.inferred_domain.canonical_tag();
     let mut resolutions = Vec::with_capacity(reqs.len());
     let mut matched_cap_ids: BTreeSet<String> = BTreeSet::new();
     let mut unresolved_gaps = Vec::new();
@@ -376,12 +700,44 @@ pub fn resolve_semantic_capabilities(
             continue;
         }
 
+        let mut rejected_reasons = Vec::new();
         let mut candidates: Vec<(&CapabilitySpec, f64)> = library
             .capabilities
             .values()
             .filter(|c| c.provides.iter().any(|p| p == &req.required_tag))
-            .map(|c| {
-                let mut score = 0.60;
+            .filter_map(|c| {
+                if c.contracts.rejected_domains.iter().any(|d| d == domain_tag) {
+                    rejected_reasons.push(format!("{}: rejected domain '{}'", c.id, domain_tag));
+                    return None;
+                }
+                if !c.contracts.accepted_domains.is_empty()
+                    && domain_tag != "mixed"
+                    && !c.contracts.accepted_domains.iter().any(|d| d == domain_tag)
+                {
+                    rejected_reasons.push(format!(
+                        "{}: outside accepted domains {:?}",
+                        c.id, c.contracts.accepted_domains
+                    ));
+                    return None;
+                }
+                if !c.contracts.accepted_units.is_empty() {
+                    let unit_ok = if req.expected_unit == SemanticUnit::None {
+                        c.contracts.accepted_units.contains(&SemanticUnit::None)
+                    } else {
+                        c.contracts.accepted_units.iter().any(|u| {
+                            *u != SemanticUnit::None && u.is_compatible_with(req.expected_unit)
+                        })
+                    };
+                    if !unit_ok {
+                        rejected_reasons.push(format!(
+                            "{}: incompatible unit {:?}",
+                            c.id, req.expected_unit
+                        ));
+                        return None;
+                    }
+                }
+
+                let mut score = 0.50;
                 if c.implementations
                     .iter()
                     .any(|i| i.toolkit == target_toolkit)
@@ -391,17 +747,50 @@ pub fn resolve_semantic_capabilities(
                 if c.implementations.iter().any(|i| i.deterministic) {
                     score += 0.10;
                 }
-                if c.domain == CapabilityDomain::Algorithm
-                    && req.expected_unit != SemanticUnit::None
+                if c.contracts.accepted_domains.iter().any(|d| d == domain_tag) {
+                    score += 0.10;
+                }
+                if (req.expected_unit != SemanticUnit::None
+                    && c.contracts.accepted_units.contains(&req.expected_unit))
+                    || (c.domain == CapabilityDomain::Algorithm
+                        && req.expected_unit != SemanticUnit::None)
                 {
                     score += 0.05;
                 }
-                (c, score)
+                Some((c, score))
             })
             .collect();
         candidates.sort_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.id.cmp(&b.0.id)));
 
-        if let Some((best, score)) = candidates.first() {
+        let ambiguous_conflict = if candidates.len() >= 2 {
+            let (first, s1) = candidates[0];
+            let (second, s2) = candidates[1];
+            let close_scores = (s1 - s2).abs() <= 0.01;
+            let same_family = first.id.split('.').next() == second.id.split('.').next()
+                && first.contracts.accepted_domains == second.contracts.accepted_domains;
+            close_scores && !same_family
+        } else {
+            false
+        };
+
+        if ambiguous_conflict {
+            let candidate_ids: Vec<String> = candidates.iter().map(|(c, _)| c.id.clone()).collect();
+            let rec = CapabilityResolutionRecord {
+                requirement_id: req.requirement_id.clone(),
+                status: ResolutionStatus::AdapterRequired,
+                matched_capability_ids: Vec::new(),
+                selected_algorithm: None,
+                compatibility_score: candidates[0].1,
+                rationale: format!(
+                    "Ambiguous candidates [{}] require explicit disambiguation for domain '{}'.",
+                    candidate_ids.join(", "),
+                    domain_tag
+                ),
+                missing_tags: vec![req.required_tag.clone()],
+            };
+            unresolved_gaps.push(rec.clone());
+            resolutions.push(rec);
+        } else if let Some((best, score)) = candidates.first() {
             let deps = library.resolve_dependencies(&best.id)?;
             for d in &deps {
                 matched_cap_ids.insert(d.clone());
@@ -419,19 +808,28 @@ pub fn resolve_semantic_capabilities(
                 selected_algorithm: algo,
                 compatibility_score: *score,
                 rationale: format!(
-                    "Matched '{}' ({}) at compatibility score {:.2}.",
-                    best.id, best.name, score
+                    "Matched '{}' ({}) for domain '{}' at compatibility score {:.2}.",
+                    best.id, best.name, domain_tag, score
                 ),
                 missing_tags: Vec::new(),
             });
         } else {
+            let detail = if rejected_reasons.is_empty() {
+                format!("No registered capability provides '{}'.", req.required_tag)
+            } else {
+                format!(
+                    "No compatible capability provides '{}' (rejected: {}).",
+                    req.required_tag,
+                    rejected_reasons.join("; ")
+                )
+            };
             let gap = CapabilityResolutionRecord {
                 requirement_id: req.requirement_id.clone(),
                 status: ResolutionStatus::Missing,
                 matched_capability_ids: Vec::new(),
                 selected_algorithm: None,
                 compatibility_score: 0.0,
-                rationale: format!("No registered capability provides '{}'.", req.required_tag),
+                rationale: detail,
                 missing_tags: vec![req.required_tag.clone()],
             };
             unresolved_gaps.push(gap.clone());
@@ -643,5 +1041,74 @@ mod tests {
             .position(|id| *id == "audio.analysis.windowed_fft")
             .unwrap();
         assert!(engine_pos < eq_pos && engine_pos < fft_pos);
+    }
+
+    #[test]
+    fn planner_rejects_domain_and_unit_mismatches_and_resolves_synth_graph() {
+        let mut bad_lib = default_functional_capability_library();
+        // Force an incompatible BPM requirement onto theme.runtime
+        let bad_spec = SemanticApplicationSpec {
+            schema_version: crate::SEMANTIC_SPEC_SCHEMA_VERSION,
+            app_id: "unit-mismatch".into(),
+            inferred_domain: ApplicationDomain::MusicInstrument,
+            declared_domain: Some("synth-instrument".into()),
+            subdomain: Some("audio.synthesis.physical_model".into()),
+            secondary_domains: vec![],
+            domain_confidence: 0.95,
+            purpose: "Unit mismatch probe".into(),
+            regions: vec![crate::SemanticRegionSpec {
+                id: "main".into(),
+                name: "Main".into(),
+                purpose: "Main".into(),
+                component_ids: vec!["bpm".into(), "pl".into()],
+                bounds_norm: [0.0, 0.0, 1.0, 1.0],
+            }],
+            components: vec![
+                crate::SemanticComponentSpec {
+                    id: "bpm".into(),
+                    label: "Tempo".into(),
+                    role: SemanticComponentRole::TempoControl,
+                    region_id: "main".into(),
+                    data_type: "f64".into(),
+                    unit: SemanticUnit::Bpm,
+                    min_value: Some(40.0),
+                    max_value: Some(240.0),
+                    default_value: Some(120.0),
+                    capability_hint: "theme.runtime".into(),
+                    widget_capability_id: None,
+                    widget_properties: BTreeMap::new(),
+                    confidence: 0.9,
+                    evidence: vec![],
+                },
+                crate::SemanticComponentSpec {
+                    id: "pl".into(),
+                    label: "Instrument".into(),
+                    role: SemanticComponentRole::InstrumentSelector,
+                    region_id: "main".into(),
+                    data_type: "string".into(),
+                    unit: SemanticUnit::None,
+                    min_value: None,
+                    max_value: None,
+                    default_value: None,
+                    capability_hint: "audio.playlist".into(),
+                    widget_capability_id: None,
+                    widget_properties: BTreeMap::new(),
+                    confidence: 0.9,
+                    evidence: vec![],
+                },
+            ],
+            actions: vec![],
+            workflows: vec![],
+            ambiguities: vec![],
+            evidence_ledger: crate::EvidenceLedger::default(),
+        };
+        let plan = resolve_semantic_capabilities(&bad_spec, &bad_lib, "egui").expect("plan");
+        assert_eq!(plan.unresolved_gaps.len(), 2);
+        assert!(
+            plan.unresolved_gaps
+                .iter()
+                .all(|g| g.status == ResolutionStatus::Missing)
+        );
+        let _ = &mut bad_lib;
     }
 }

@@ -1,8 +1,8 @@
 #![cfg(feature = "markdown-rushdown")]
 
 use doofusdock_core::{
-    MAX_SEMANTIC_MARKDOWN_STREAM_UPDATES, SemanticMarkdownStream, SemanticMarkdownStreamStatus,
-    parse_markdown_rushdown,
+    MAX_SEMANTIC_MARKDOWN_STREAM_UPDATES, MarkdownScrollAnchor, MarkdownSelectionAnchor,
+    SemanticBlock, SemanticMarkdownStream, SemanticMarkdownStreamStatus, parse_markdown_rushdown,
 };
 
 #[test]
@@ -79,4 +79,66 @@ fn append_policy_limits_reject_without_mutating_the_stream() {
     assert!(oversized.append(&too_large).is_err());
     assert!(oversized.source().is_empty());
     assert_eq!(oversized.revision(), 0);
+}
+
+#[test]
+fn streaming_reconciles_unclosed_fence_preserves_prefix_ids_anchors_and_final_equivalence() {
+    let mut stream = SemanticMarkdownStream::new("stream-reconcile").unwrap();
+
+    // Chunk 1: completed heading + intro + unclosed fenced code block.
+    let (s1, d1) = stream
+        .append_and_reconcile("# Audio Engine\n\nSignal graph overview.\n\n```rust\nlet sr = 48_")
+        .unwrap();
+    assert!(matches!(
+        s1,
+        SemanticMarkdownStreamStatus::SnapshotUpdated { revision: 1 }
+    ));
+    assert!(d1.incomplete_tail_repaired);
+    assert_eq!(d1.side_effects_emitted, 0);
+    let snap1 = stream.snapshot().unwrap().clone();
+    assert_eq!(snap1.blocks.len(), 3);
+    assert!(matches!(snap1.blocks[2], SemanticBlock::Code { .. }));
+
+    let SemanticBlock::Paragraph {
+        id: intro_id,
+        range: intro_range,
+        ..
+    } = &snap1.blocks[1]
+    else {
+        panic!("expected intro paragraph");
+    };
+    let sel_anchor = MarkdownSelectionAnchor {
+        anchor_block_id: intro_id.clone(),
+        start_byte_in_source: intro_range.start_byte,
+        end_byte_in_source: intro_range.end_byte,
+    };
+    let scroll_anchor = MarkdownScrollAnchor {
+        anchor_block_id: intro_id.clone(),
+        offset_within_block_px: 12.5,
+    };
+
+    // Chunk 2: finishes code block line, closes fence, and adds trailing paragraph.
+    let (s2, d2) = stream
+        .append_and_reconcile("000;\n```\n\nFinal status line.\n")
+        .unwrap();
+    assert!(matches!(
+        s2,
+        SemanticMarkdownStreamStatus::SnapshotUpdated { revision: 2 }
+    ));
+    assert!(!d2.incomplete_tail_repaired);
+    assert_eq!(d2.side_effects_emitted, 0);
+    assert_eq!(d2.preserved_block_ids.len(), 2);
+    assert_eq!(d2.updated_block_ids.len(), 1);
+    assert!(d2.preserved_block_ids.contains(intro_id));
+    assert_eq!(d2.appended_block_ids.len(), 1);
+
+    let remapped_sel = stream.remap_selection_anchor(&sel_anchor).unwrap();
+    assert_eq!(remapped_sel.anchor_block_id, *intro_id);
+    assert_eq!(remapped_sel.end_byte_in_source, intro_range.end_byte);
+    let remapped_scroll = stream.remap_scroll_anchor(&scroll_anchor).unwrap();
+    assert_eq!(remapped_scroll.anchor_block_id, *intro_id);
+
+    assert!(stream.verify_final_equivalence().unwrap());
+    let fresh = parse_markdown_rushdown("stream-reconcile", stream.source()).unwrap();
+    assert_eq!(stream.snapshot(), Some(&fresh));
 }

@@ -42,6 +42,8 @@ fn main() -> Result<(), String> {
             schema_version: 1,
             app_id: app_id.into(),
             inferred_domain: ApplicationDomain::Utility,
+            declared_domain: None,
+            subdomain: None,
             secondary_domains: vec![],
             domain_confidence: 1.0,
             purpose: "Demonstrate an application-owned display brightness setting.".into(),

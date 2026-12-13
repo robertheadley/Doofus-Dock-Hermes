@@ -971,6 +971,8 @@ mod tests {
                 schema_version: 1,
                 app_id: "test-app".into(),
                 inferred_domain: ApplicationDomain::Audio,
+                declared_domain: None,
+                subdomain: None,
                 secondary_domains: vec![],
                 domain_confidence: 0.9,
                 purpose: "Test audio player".into(),

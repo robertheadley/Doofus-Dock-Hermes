@@ -610,6 +610,8 @@ mod tests {
                 schema_version: 1,
                 app_id: "portable-test-app".into(),
                 inferred_domain: ApplicationDomain::Dashboard,
+                declared_domain: None,
+                subdomain: None,
                 secondary_domains: vec![],
                 domain_confidence: 0.9,
                 purpose: "Test".into(),

@@ -3,9 +3,9 @@
 use crate::naga_eval::CompiledWgslFragment;
 use crate::themed_widgets::{ThemeCoverageReport, ThemeCoverageTracker};
 use doofusdock_core::{
-    CompositionRules, ContourPathCommand, ContourSpec, GraphicalLayer, LightingContext,
-    MAX_THEME_RESOURCE_BYTES, MaterialKind, MaterialSpec, ShadowSpec, ThemeIr, ThemeManifest,
-    TypographyRoleSpec, validate_safe_relative_path,
+    CompositionRules, ContourPathCommand, ContourSpec, EffectActionSpec, GraphicalLayer,
+    LightingContext, LightingEnvironment, MAX_THEME_RESOURCE_BYTES, MaterialKind, MaterialSpec,
+    ShadowSpec, ThemeIr, ThemeManifest, TypographyRoleSpec, validate_safe_relative_path,
 };
 use egui::{ColorImage, TextureHandle, TextureOptions};
 use image::RgbaImage;
@@ -47,6 +47,8 @@ pub struct RenderExecutionReport {
     pub shadow_layers_painted: usize,
     pub bevel_layers_painted: usize,
     pub text_slots_painted: usize,
+    #[serde(default)]
+    pub effect_action_layers_painted: usize,
     pub shader_backend_used: ShaderExecutionBackend,
     pub texture_cache_hits: usize,
     pub texture_cache_misses: usize,
@@ -140,6 +142,12 @@ pub(super) fn hash_contour_spec<H: Hasher>(contour: &ContourSpec, hasher: &mut H
                 }
             }
         }
+        ContourSpec::Sdf { tree } => {
+            5_u8.hash(hasher);
+            if let Ok(js) = serde_json::to_string(tree) {
+                js.hash(hasher);
+            }
+        }
     }
 }
 
@@ -217,6 +225,13 @@ pub(super) fn hash_material_kind<H: Hasher>(material: &MaterialKind, hasher: &mu
             fallback_color.hash(hasher);
             wgsl_source.hash(hasher);
         }
+        MaterialKind::ProceduralSurface { preset_id, spec } => {
+            6_u8.hash(hasher);
+            preset_id.hash(hasher);
+            if let Ok(js) = serde_json::to_string(spec) {
+                js.hash(hasher);
+            }
+        }
     }
 }
 
@@ -227,6 +242,24 @@ pub(super) fn hash_shadow_spec<H: Hasher>(shadow: &ShadowSpec, hasher: &mut H) {
     shadow.blur_px.to_bits().hash(hasher);
     shadow.spread_px.to_bits().hash(hasher);
     shadow.color.hash(hasher);
+}
+
+pub(super) fn hash_effect_action<H: Hasher>(
+    action: &EffectActionSpec,
+    params: &BTreeMap<String, f32>,
+    hasher: &mut H,
+) {
+    action.schema_version.hash(hasher);
+    action.id.hash(hasher);
+    action.steps.len().hash(hasher);
+    if let Ok(json) = serde_json::to_string(&action.steps) {
+        json.hash(hasher);
+    }
+    params.len().hash(hasher);
+    for (k, v) in params {
+        k.hash(hasher);
+        v.to_bits().hash(hasher);
+    }
 }
 
 fn precompute_layer_stack(
@@ -325,6 +358,7 @@ pub struct CompiledThemeResources {
     pub(super) animated_texture_slots: HashMap<u64, (u64, TextureHandle)>,
     pub(super) shader_cache: HashMap<u64, CompiledWgslFragment>,
     pub(super) lighting_arc: Arc<LightingContext>,
+    pub(super) procedural_lighting_arc: Arc<LightingEnvironment>,
     pub(super) composition_arc: Arc<CompositionRules>,
     precomputed_components: HashMap<String, PrecomputedComponentEntry>,
     #[cfg(feature = "wgpu-shaders")]
@@ -339,6 +373,16 @@ impl CompiledThemeResources {
     ) -> Self {
         let theme_id = ir.theme_id.clone();
         let lighting_arc = Arc::new(ir.lighting.clone());
+        let procedural_lighting_arc =
+            Arc::new(ir.procedural_lighting.clone().unwrap_or_else(|| {
+                let mut env = LightingEnvironment::default();
+                if let Some(first) = env.lights.first_mut() {
+                    first.azimuth_deg = ir.lighting.light_angle_deg;
+                    first.specular_weight = ir.lighting.specular_strength;
+                }
+                env.ambient_intensity = ir.lighting.ambient_strength;
+                env
+            }));
         let composition_arc = Arc::new(ir.composition.clone());
         let precomputed_components = build_precomputed_components(&ir);
         Self {
@@ -353,6 +397,7 @@ impl CompiledThemeResources {
             animated_texture_slots: HashMap::new(),
             shader_cache: HashMap::new(),
             lighting_arc,
+            procedural_lighting_arc,
             composition_arc,
             precomputed_components,
             #[cfg(feature = "wgpu-shaders")]

@@ -256,14 +256,23 @@ fn compatible_value_pair(property: ThemeStyleProperty, from: &ThemeValue, to: &T
         (
             ThemeStyleProperty::Color
             | ThemeStyleProperty::BackgroundColor
-            | ThemeStyleProperty::BorderColor,
+            | ThemeStyleProperty::BorderColor
+            | ThemeStyleProperty::BorderTopColor
+            | ThemeStyleProperty::BorderRightColor
+            | ThemeStyleProperty::BorderBottomColor
+            | ThemeStyleProperty::BorderLeftColor,
             ThemeValue::Color(from),
             ThemeValue::Color(to),
         ) => parse_rgba(from).is_some() && parse_rgba(to).is_some(),
         (_, ThemeValue::Metric(from), ThemeValue::Metric(to)) => from.unit == to.unit,
-        (ThemeStyleProperty::Opacity, ThemeValue::Number(_), ThemeValue::Number(_)) => true,
-        // Font-family changes and any future discrete values intentionally step
-        // outside this transition API instead of inventing interpolation rules.
+        (
+            ThemeStyleProperty::Opacity
+            | ThemeStyleProperty::LineHeight
+            | ThemeStyleProperty::FontWeight,
+            ThemeValue::Number(_),
+            ThemeValue::Number(_),
+        ) => true,
+        // Discrete values intentionally step outside this transition API.
         _ => false,
     }
 }
@@ -278,7 +287,11 @@ fn interpolate_value(
         (
             ThemeStyleProperty::Color
             | ThemeStyleProperty::BackgroundColor
-            | ThemeStyleProperty::BorderColor,
+            | ThemeStyleProperty::BorderColor
+            | ThemeStyleProperty::BorderTopColor
+            | ThemeStyleProperty::BorderRightColor
+            | ThemeStyleProperty::BorderBottomColor
+            | ThemeStyleProperty::BorderLeftColor,
             ThemeValue::Color(from),
             ThemeValue::Color(to),
         ) => {
@@ -289,18 +302,24 @@ fn interpolate_value(
             ))))
         }
         (_, ThemeValue::Metric(from), ThemeValue::Metric(to)) if from.unit == to.unit => {
-            let minimum = if property == ThemeStyleProperty::FontSize {
-                1.0
-            } else {
-                0.0
+            let (minimum, maximum) = match property {
+                ThemeStyleProperty::FontSize => (1.0, 4096.0),
+                ThemeStyleProperty::LetterSpacing => (-64.0, 256.0),
+                _ => (0.0, 4096.0),
             };
             Some(ThemeValue::Metric(ThemeMetric {
-                amount: (from.amount + (to.amount - from.amount) * amount).clamp(minimum, 4096.0),
+                amount: (from.amount + (to.amount - from.amount) * amount).clamp(minimum, maximum),
                 unit: from.unit,
             }))
         }
         (ThemeStyleProperty::Opacity, ThemeValue::Number(from), ThemeValue::Number(to)) => Some(
             ThemeValue::Number((from + (to - from) * amount).clamp(0.0, 1.0)),
+        ),
+        (ThemeStyleProperty::LineHeight, ThemeValue::Number(from), ThemeValue::Number(to)) => Some(
+            ThemeValue::Number((from + (to - from) * amount).clamp(0.5, 8.0)),
+        ),
+        (ThemeStyleProperty::FontWeight, ThemeValue::Number(from), ThemeValue::Number(to)) => Some(
+            ThemeValue::Number((from + (to - from) * amount).clamp(1.0, 1000.0)),
         ),
         _ => None,
     }
@@ -311,14 +330,35 @@ fn valid_style_value(property: ThemeStyleProperty, value: &ThemeValue) -> bool {
         (
             ThemeStyleProperty::Color
             | ThemeStyleProperty::BackgroundColor
-            | ThemeStyleProperty::BorderColor,
+            | ThemeStyleProperty::BorderColor
+            | ThemeStyleProperty::BorderTopColor
+            | ThemeStyleProperty::BorderRightColor
+            | ThemeStyleProperty::BorderBottomColor
+            | ThemeStyleProperty::BorderLeftColor,
             ThemeValue::Color(color),
         ) => parse_rgba(color).is_some(),
         (ThemeStyleProperty::Opacity, ThemeValue::Number(value)) => {
             value.is_finite() && (0.0..=1.0).contains(value)
         }
-        (ThemeStyleProperty::FontFamily, ThemeValue::Text(value)) => {
-            !value.is_empty() && value.len() <= 128 && !value.chars().any(char::is_control)
+        (ThemeStyleProperty::LineHeight, ThemeValue::Number(value)) => {
+            value.is_finite() && (0.5..=8.0).contains(value)
+        }
+        (ThemeStyleProperty::FontWeight, ThemeValue::Number(value)) => {
+            value.is_finite() && (1.0..=1000.0).contains(value)
+        }
+        (
+            ThemeStyleProperty::FontFamily | ThemeStyleProperty::EffectAction,
+            ThemeValue::Text(value),
+        ) => !value.is_empty() && value.len() <= 128 && !value.chars().any(char::is_control),
+        (ThemeStyleProperty::BevelStyle, ThemeValue::Text(value)) => matches!(
+            value.as_str(),
+            "flat" | "raised" | "recessed" | "double-raised" | "double-recessed"
+        ),
+        (ThemeStyleProperty::MixBlendMode, ThemeValue::Text(value)) => {
+            doofusdock_core::is_valid_mix_blend_mode(value)
+        }
+        (ThemeStyleProperty::LetterSpacing, ThemeValue::Metric(metric)) => {
+            metric.amount.is_finite() && (-64.0..=256.0).contains(&metric.amount)
         }
         (
             ThemeStyleProperty::Padding

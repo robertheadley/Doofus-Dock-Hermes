@@ -416,6 +416,76 @@ pub enum WidgetImplementationMaturity {
     Simulated,
     Partial,
     Implemented,
+    /// Meets every Production Ready acceptance criterion across rendering,
+    /// interaction, accessibility, theming, parametric editing, A2UI,
+    /// compiler support, native (egui-independent) rendering, and
+    /// verification, with test evidence. See
+    /// [`WidgetProductionReadiness`]. Additive: existing serialized
+    /// maturities are unchanged.
+    ProductionReady,
+}
+
+/// Explicit, testable Production Ready acceptance criteria, assessed per
+/// dimension independently of maturity. A widget is Production Ready only
+/// when every dimension is true with test evidence; a functioning widget
+/// that fails any dimension (commonly native rendering independence or
+/// live assistive-technology verification) is not Production Ready.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WidgetProductionReadiness {
+    #[serde(default)]
+    pub rendering: bool,
+    #[serde(default)]
+    pub interaction: bool,
+    #[serde(default)]
+    pub accessibility: bool,
+    #[serde(default)]
+    pub theming: bool,
+    #[serde(default)]
+    pub parametric_editing: bool,
+    #[serde(default)]
+    pub a2ui: bool,
+    #[serde(default)]
+    pub compiler_support: bool,
+    #[serde(default)]
+    pub native_rendering: bool,
+    #[serde(default)]
+    pub verification: bool,
+}
+
+impl WidgetProductionReadiness {
+    pub fn is_production_ready(&self) -> bool {
+        self.rendering
+            && self.interaction
+            && self.accessibility
+            && self.theming
+            && self.parametric_editing
+            && self.a2ui
+            && self.compiler_support
+            && self.native_rendering
+            && self.verification
+    }
+
+    /// Names of dimensions not yet meeting the criterion, in spec order.
+    pub fn blockers(&self) -> Vec<&'static str> {
+        let mut out = Vec::new();
+        for (name, ok) in [
+            ("rendering", self.rendering),
+            ("interaction", self.interaction),
+            ("accessibility", self.accessibility),
+            ("theming", self.theming),
+            ("parametric_editing", self.parametric_editing),
+            ("a2ui", self.a2ui),
+            ("compiler_support", self.compiler_support),
+            ("native_rendering", self.native_rendering),
+            ("verification", self.verification),
+        ] {
+            if !ok {
+                out.push(name);
+            }
+        }
+        out
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -457,6 +527,8 @@ pub struct WidgetContractMetadata {
     pub maturity: WidgetImplementationMaturity,
     #[serde(default)]
     pub migrations: Vec<WidgetMigrationContract>,
+    #[serde(default)]
+    pub production_readiness: WidgetProductionReadiness,
 }
 
 /// Fully resolved canonical widget contract. Properties are decoded from the
@@ -478,6 +550,8 @@ pub struct WidgetContract {
     pub renderers: Vec<WidgetRendererCompatibility>,
     pub maturity: WidgetImplementationMaturity,
     pub migrations: Vec<WidgetMigrationContract>,
+    #[serde(default)]
+    pub production_readiness: WidgetProductionReadiness,
 }
 
 fn valid_widget_key(value: &str) -> bool {
@@ -561,15 +635,28 @@ impl WidgetContractMetadata {
                 return Err("Widget renderer exceeds its limitation count bound.".into());
             }
         }
-        if self.maturity == WidgetImplementationMaturity::Implemented
-            && !self
-                .renderers
-                .iter()
-                .any(|r| r.maturity == WidgetImplementationMaturity::Implemented)
-        {
+        if matches!(
+            self.maturity,
+            WidgetImplementationMaturity::Implemented
+                | WidgetImplementationMaturity::ProductionReady
+        ) && !self.renderers.iter().any(|r| {
+            matches!(
+                r.maturity,
+                WidgetImplementationMaturity::Implemented
+                    | WidgetImplementationMaturity::ProductionReady
+            )
+        }) {
             return Err(
                 "Implemented widget maturity requires an implemented renderer entry.".into(),
             );
+        }
+        if self.maturity == WidgetImplementationMaturity::ProductionReady
+            && !self.production_readiness.is_production_ready()
+        {
+            return Err(format!(
+                "ProductionReady maturity requires every production-readiness dimension; blockers: {}.",
+                self.production_readiness.blockers().join(", ")
+            ));
         }
         for migration in &self.migrations {
             if !valid_widget_key(&migration.from_version)
@@ -689,6 +776,7 @@ impl CapabilitySpec {
             renderers: metadata.renderers,
             maturity: metadata.maturity,
             migrations: metadata.migrations,
+            production_readiness: metadata.production_readiness,
         };
         Ok(Some(contract))
     }
@@ -727,6 +815,7 @@ impl CapabilitySpec {
             renderers: contract.renderers.clone(),
             maturity: contract.maturity.clone(),
             migrations: contract.migrations.clone(),
+            production_readiness: contract.production_readiness.clone(),
         };
         metadata.validate()?;
         if contract.properties.len() > MAX_WIDGET_PROPERTIES {
@@ -899,6 +988,7 @@ mod tests {
             }],
             maturity: WidgetImplementationMaturity::Implemented,
             migrations: vec![],
+            production_readiness: WidgetProductionReadiness::default(),
         }
     }
 

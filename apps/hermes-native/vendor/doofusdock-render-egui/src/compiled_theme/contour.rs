@@ -3,7 +3,7 @@
 use super::ComponentCompositionContext;
 use doofusdock_core::{
     AnchorEdge, BlendMode, ContourCoordSpace, ContourPathCommand, ContourSpec,
-    CornerOrnamentPolicy, FixedAnchorSpec, LayerTransformSpec,
+    CornerOrnamentPolicy, FixedAnchorSpec, LayerTransformSpec, SdfLibrary,
 };
 use doofusdock_presentation::{Affine2, FlattenedPath2D, Path2D, PathCommand2D};
 use egui::{Color32, Rect, pos2};
@@ -36,7 +36,7 @@ pub(super) fn corner_ornament_allowed(
     }
 }
 
-pub(super) fn build_contour_path(
+pub(crate) fn build_contour_path(
     contour: &ContourSpec,
     rect: Rect,
     transform: Option<&LayerTransformSpec>,
@@ -215,6 +215,48 @@ pub(super) fn build_contour_path(
                 });
             }
         }
+        ContourSpec::Sdf { tree } => {
+            let lib = SdfLibrary::new();
+            let cx = x0 + w * 0.5;
+            let cy = y0 + h * 0.5;
+            let hw = (w * 0.5) as f32;
+            let hh = (h * 0.5) as f32;
+            let max_r = hw.hypot(hh).max(1.0);
+            let steps = 48usize;
+            for i in 0..steps {
+                let theta = std::f32::consts::TAU * (i as f32) / (steps as f32);
+                let dir = [theta.cos(), theta.sin()];
+                let mut lo = 0.0_f32;
+                let mut hi = max_r * 1.1;
+                // Binary-march outward/inward to zero-crossing along radial ray
+                if tree.eval_at([0.0, 0.0], &lib) > 0.0 {
+                    // Find an interior sample if origin is outside
+                    for step in 1..=16 {
+                        let r = max_r * (step as f32 / 16.0);
+                        if tree.eval_at([dir[0] * r, dir[1] * r], &lib) <= 0.0 {
+                            lo = r;
+                            break;
+                        }
+                    }
+                }
+                for _ in 0..14 {
+                    let mid = 0.5 * (lo + hi);
+                    if tree.eval_at([dir[0] * mid, dir[1] * mid], &lib) <= 0.0 {
+                        lo = mid;
+                    } else {
+                        hi = mid;
+                    }
+                }
+                let r = lo.clamp(0.5, max_r);
+                let pt = [cx + f64::from(dir[0] * r), cy + f64::from(dir[1] * r)];
+                if i == 0 {
+                    commands.push(PathCommand2D::MoveTo { point: pt });
+                } else {
+                    commands.push(PathCommand2D::LineTo { point: pt });
+                }
+            }
+            commands.push(PathCommand2D::Close);
+        }
     }
 
     let mut path = Path2D { commands }
@@ -309,7 +351,7 @@ pub(super) fn sample_contour_coverage(
     f32::from(hits) * 0.25
 }
 
-pub(super) fn min_edge_distance(path: &FlattenedPath2D, pt: [f64; 2]) -> f64 {
+pub(crate) fn min_edge_distance(path: &FlattenedPath2D, pt: [f64; 2]) -> f64 {
     let mut best_sq = f64::INFINITY;
     for contour in path.contours() {
         let n = contour.len();
@@ -420,7 +462,7 @@ pub(super) fn sample_gradient_stops(stops: &[(f32, Color32)], t: f32) -> Color32
     stops.last().map_or(Color32::TRANSPARENT, |s| s.1)
 }
 
-pub(super) fn parse_hex_color(value: &str, opacity: f32) -> Option<Color32> {
+pub(crate) fn parse_hex_color(value: &str, opacity: f32) -> Option<Color32> {
     if !value.is_ascii() || !matches!(value.len(), 7 | 9) || !value.starts_with('#') {
         return None;
     }

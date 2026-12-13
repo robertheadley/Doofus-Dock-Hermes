@@ -690,6 +690,7 @@ fn material_representative_hex(material: &MaterialKind) -> Option<String> {
         }
         MaterialKind::ProceduralPattern { primary_color, .. } => Some(primary_color.clone()),
         MaterialKind::Shader { fallback_color, .. } => Some(fallback_color.clone()),
+        MaterialKind::ProceduralSurface { spec, .. } => Some(spec.base_color.clone()),
         MaterialKind::Texture { .. } => None,
     }
 }

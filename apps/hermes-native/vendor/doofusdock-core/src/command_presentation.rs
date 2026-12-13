@@ -420,6 +420,8 @@ mod tests {
                 schema_version: 1,
                 app_id: "commands".into(),
                 inferred_domain: ApplicationDomain::Utility,
+                declared_domain: None,
+                subdomain: None,
                 secondary_domains: vec![],
                 domain_confidence: 1.0,
                 purpose: "Command presentation tests".into(),

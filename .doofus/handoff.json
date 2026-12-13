@@ -1040,13 +1040,11 @@
     }
   ],
   "checkpoint": {
-    "command": null,
-    "evidence": [
-      "apps/hermes-native/docs/integration/doofusdock-validation.json#upstream_revision"
-    ],
-    "state": "tested",
-    "summary": "Published skill-completion and approval-viewport slice as e35bada8. Hosted integration run 46984513258 succeeded and promoted DoofusDock 2b75228, producing Hermes main df128b5f. Fetched that exact main. Current pin, Cargo locks, vendor metadata/source match upstream 54ce0bf, with update_available=false. Revalidated task state and reran both focused rendered UI regressions on the promoted 54ce pin; each passed 1/1.",
-    "verified_at": "2026-12-02T22:42:29Z"
+    "command": "resume",
+    "evidence": [],
+    "state": "in_progress",
+    "summary": "Verified no cargo/rustc processes remained; source audit and candidate integration are complete with evidence recorded. Reacquired the expired same-agent lease before continuing task ledger mutations.",
+    "verified_at": "2026-12-13T03:09:49Z"
   },
   "completed_subtasks": [
     "hermes-par-0017",
@@ -1142,8 +1140,8 @@
   ],
   "created_at": "2026-11-17T01:04:31Z",
   "current_owner": {
-    "lease_expires_at": "2026-12-02T23:42:29Z",
-    "lease_id": "5d08a39b-2bdd-4d17-aaed-fbf418977bc2",
+    "lease_expires_at": "2026-12-13T04:09:49Z",
+    "lease_id": "3183f9a4-0b06-4e30-90c5-55f35617b304",
     "model": null,
     "ownership_state": "active",
     "provider": "codex",
@@ -1306,6 +1304,32 @@
       "note": "Headless readback attached successfully. New-session model state is ready with profile default qwen3:8b; the menu lists CognitiveComputations/dolphin-mistral-nemo:latest under custom and deepseek-flash under deepseek. No prompt was sent. OpenRouter is not present in this test profile's cached provider list.",
       "observed_at": "2026-11-26T20:31:11Z",
       "operation_id": "dolphin-model-menu-retry-readback-20261126",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
+        "docs/EXECUTION_LOGS.md#doofus-code-p0-framework-candidate-3024b426-20261213"
+      ],
+      "kind": "isolated_framework_candidate_integration",
+      "note": "Candidate pin, vendor and lock audits passed; Hermes 998/998 consumer suite, 978+17+3 workspace suite and all vendored contract suites passed. Exact capability/URNE reports and plan logs are recorded; CE-00 and live editing gates remain open.",
+      "observed_at": "2026-12-13T03:10:47Z",
+      "operation_id": "doofusdock-candidate-integration-3024b426-20261213",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [],
+      "kind": "isolated_consumer_validation",
+      "note": "Exact DoofusDock candidate 3024b426 passed the supported all-features isolated Doofus Code consumer test suite: 998 passed, 0 failed; isolated Cargo lock refresh required by the candidate path/rev change, and original consumer Cargo.toml/Cargo.lock hashes remained unchanged. An earlier default-feature attempt failed because agent-automation/egui_kittest was disabled; no source defect was inferred.",
+      "observed_at": "2026-12-13T02:13:08Z",
+      "operation_id": "doofusdock-consumer-validate-3024b426-20261213",
       "owner": {
         "model": null,
         "provider": "codex"
@@ -1484,6 +1508,20 @@
       "note": "Workflow 46949880712 passed source access, API/UCM/URNE audit, isolated vendor prep, lockfile/manifest refresh, format, Clippy, Hermes acceptance and DoofusDock/UCM contracts, and promotion; fetch main to verify exact promoted SHA/pin.",
       "observed_at": "2026-12-02T19:45:51Z",
       "operation_id": "doofusdock-refresh-8cfb41a0-20261202",
+      "owner": {
+        "model": null,
+        "provider": "codex"
+      },
+      "state": "succeeded"
+    },
+    {
+      "evidence": [
+        "apps/hermes-native/docs/integration/doofusdock-status.json#consumed_revision"
+      ],
+      "kind": "isolated_framework_source_audit",
+      "note": "Full-history source audit passed for exact candidate 3024b426. Reviewed capability and URNE deltas; no source writes in separate DoofusDock checkout.",
+      "observed_at": "2026-12-13T03:10:38Z",
+      "operation_id": "doofusdock-source-audit-3024b426-20261213",
       "owner": {
         "model": null,
         "provider": "codex"
@@ -4417,11 +4455,11 @@
       "state": "failed"
     }
   ],
-  "last_event_id": "hermes-par0263-checkpoint-promoted-dock-20261202",
+  "last_event_id": "doofus-code-p0-integration-3024b426-20261213",
   "last_operation": {
-    "request_id": "hermes-par0263-checkpoint-promoted-dock-20261202",
+    "request_id": "doofus-code-p0-integration-3024b426-20261213",
     "state": "committed",
-    "type": "task.checkpointed"
+    "type": "external_operation.state_changed"
   },
   "legacy_checklist_measurement": {
     "comparable_to_parity": false,
@@ -4871,8 +4909,8 @@
     "hermes-par-0565"
   ],
   "repository": {
-    "branch": "detached",
-    "change_fingerprint": "eba0eb4b18bd67f5a50b55c4a988a0fb673498e8a1522236bbc42b408a552339",
+    "branch": "codex/doofus-code-p0",
+    "change_fingerprint": "44a844c259cf15ba9df2d67d9884f9836db0864379c60203bf082b2b827d51f9",
     "changed_files": [
       {
         "path": ".doofus/events.jsonl",
@@ -4881,16 +4919,500 @@
       {
         "path": ".doofus/handoff.json",
         "status": " M"
+      },
+      {
+        "path": "Cargo.lock",
+        "status": " M"
+      },
+      {
+        "path": "Cargo.toml",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native-rev1/Cargo.lock",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native-rev1/Cargo.toml",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/Cargo.toml",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/docs/CHAT_EDITION_BASELINE.md",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/docs/ecosystem/framework-capability-manifest.json",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/docs/integration/doofusdock-status.json",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/docs/integration/doofusdock-urne-baseline.json",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/docs/integration/doofusdock-urne-diff.json",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/src/lib.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/tools/doofusdock_sync.py",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/tools/test_doofusdock_sync.py",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofus-ucm/Cargo.toml",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofus-ucm/VENDOR_NOTES.md",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofus-ucm/src/a2ui_catalog.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofus-ucm/src/capability_planner.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofus-ucm/src/lib.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofus-ucm/src/semantics.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofus-ucm/src/widget.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/Cargo.toml",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/VENDOR_NOTES.md",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/examples/brightness_automation.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/app_package.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/application_async.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/application_ir.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/command_presentation.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/debug_bridge.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/lib.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/numeric_automation.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/portable_exe.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/screenshot_ir.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/semantic_markdown_stream.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/theme_catalog.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/theme_ir.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/theme_style.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/ucm_discovery.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/urne/theme.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/tests/a2ui_contract.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/tests/semantic_markdown_stream_contract.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-presentation/Cargo.lock",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-presentation/Cargo.toml",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-presentation/VENDOR_NOTES.md",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-presentation/src/lib.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-presentation/src/theme_transition.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-render-egui/Cargo.lock",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-render-egui/Cargo.toml",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-render-egui/VENDOR_NOTES.md",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-render-egui/src/a2ui_renderer.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-render-egui/src/compiled_theme.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-render-egui/src/compiled_theme/contour.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-render-egui/src/compiled_theme/paint.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-render-egui/src/compiled_theme/resources.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-render-egui/src/compiled_theme/tests.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-render-egui/src/lib.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-render-egui/src/skin.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-render-egui/src/theme_style.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-render-egui/src/themed_widgets.rs",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-render-egui/src/wgpu_shader.rs",
+        "status": " M"
+      },
+      {
+        "path": "docs/CHANGELOG.agent.md",
+        "status": " M"
+      },
+      {
+        "path": "docs/CHAT_EDITION_PLAN.md",
+        "status": " M"
+      },
+      {
+        "path": "docs/EXECUTION_LOGS.md",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/docs/integration/doofusdock-capability-diff-1abdf98-to-3024b426.json",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/docs/reference/doofus-code-live-widget-editing-mockup-2026-12-13.png",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/box_layout.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/effect_action.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/lighting.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/msdf.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/pbr_shading.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/procedural_texture.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/reactive_material.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/sdf.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/text_engine.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/ude_procedural.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/ui_definitions_export.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/vector_canvas.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-core/src/widget_anatomy.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-presentation/src/box_layout.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-presentation/src/inverse_layout.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-presentation/src/sdf_morph.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-presentation/src/text_engine.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-render-egui/src/cuivre_widgets.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-render-egui/src/effect_pipeline.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-render-egui/src/sdf_render.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-render-egui/src/vector_canvas.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-render-egui/src/visual_attribution.rs",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/vendor/doofusdock-render-egui/src/wgpu_compositor.rs",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/PACKAGE.json",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/README.txt",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/DoofusDock/core-LICENSE",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/DoofusDock/presentation-LICENSE",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/DoofusDock/render-egui-LICENSE",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/DoofusDock/ucm-LICENSE",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/FiraCode/LICENSE.txt",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/Hermes-Native-license-status.txt",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/JetBrainsMono/OFL.txt",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/PDFium-chromium-8125/LICENSE",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/abseil.txt",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/agg23.txt",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/dragonbox-Apache2-LLVM.txt",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/dragonbox-Boost.txt",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/fast_float.txt",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/freetype.txt",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/harfbuzz.txt",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/highway.txt",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/icu.txt",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/lcms.txt",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/libjpeg_turbo.ijg",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/libjpeg_turbo.md",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/libopenjpeg.txt",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/libpng.txt",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/llvm-libc.txt",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/pdfium.txt",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/simdutf.txt",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/PDFium-chromium-8125/licenses/zlib.txt",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/egui-commonmark-backend/LICENSE-APACHE",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/THIRD_PARTY_NOTICES/egui-commonmark-backend/LICENSE-MIT",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/agent/hermes-page.mjs",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/hermes-automation.exe",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/hermes-native.exe",
+        "status": "??"
+      },
+      {
+        "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/pdfium-8125.dll",
+        "status": "??"
       }
     ],
-    "head_commit": "df128b5f0af5d864931a11108d728ed806101a69",
+    "head_commit": "15560369f36783cf110ed2fff988595398f9dc12",
     "repository_identity": "https://github.com/robertheadley/Doofus-Dock-Hermes.git",
-    "worktree_id": "0e93a885aed2eb526ab99202"
+    "worktree_id": "fcfba3f735686c59b5917cda"
   },
-  "revision": 1458,
+  "revision": 1469,
   "schema_version": 1,
   "scope_task_id": "hermes-native-project",
-  "state_revision": 1458,
+  "state_revision": 1469,
   "task_description": "Deliver a first usable native Hermes agent-workflow UI on DoofusDock against pinned downloaded source 8783054ef6cbafd86f10892241436862c1171a66, covering model/provider connection, chat and prompt lifecycle, tools, skills, plugins/MCP and required supporting context/attachments. Visual polish and unrelated Desktop administration are deferred.",
   "task_id": "hermes-par-0263",
   "task_ledger_revision": 209,
@@ -7708,5 +8230,5 @@
   ],
   "uncertain_operations": [],
   "unresolved_questions": [],
-  "updated_at": "2026-12-02T22:42:29Z"
+  "updated_at": "2026-12-13T03:10:47Z"
 }

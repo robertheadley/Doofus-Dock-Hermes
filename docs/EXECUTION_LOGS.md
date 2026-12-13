@@ -1581,6 +1581,52 @@ Append-only records for this workspace.
   ]
 }
 ~~~
+
+~~~json
+{
+  "timestamp": "2026-12-13T03:04:52Z",
+  "request_id": "doofus-code-p0-framework-candidate-3024b426-20261213",
+  "intent": "Reconcile and validate the DoofusDock source baseline for the active Doofus Code P0 plan while preserving the separate DoofusDock checkout and keeping live widget-editing gates open.",
+  "tool/action": "Audited exact upstream source; repaired workspace dependency resolution in the sync helper; prepared the pinned and vendored candidate; refreshed Cargo locks; generated exact-source capability and URNE diffs; ran consumer, workspace, vendored contract, docs and formatting validations; appended plan and evidence records.",
+  "inputs": {
+    "from_revision": "1abdf98bf0076ff00bc51e1c1fc839651b7e8579",
+    "candidate_revision": "3024b426483460d029e9d737e5c5b01d11f9e3a0",
+    "consumer_checkout": "isolated Hermes checkout at the request base",
+    "user_visual_target": "apps/hermes-native/docs/reference/doofus-code-live-widget-editing-mockup-2026-12-13.png",
+    "separate_doofusdock_checkout": "D:\\AI\\AIProjects\\DoofusDock (read-only; not modified)"
+  },
+  "preconditions": "Active P0 task lease and exact main-based isolated checkout were validated. Existing artifacts/releases/ and unrelated operator work were preserved. The candidate source audit passed before preparation; its API diff was reviewed before updating generated baselines.",
+  "postconditions": "Three app manifests and six lockfiles match the candidate pin; all vendored source trees match declared overlays; capability and URNE baselines and diffs are generated from exact source; consumer contracts have zero warnings; CE-00 and live UI-editing acceptance remain open.",
+  "result": "PASS: isolated Hermes consumer 998/998; workspace 978 library + 17 automation + 3 launcher; vendored core 464, core Markdown 481, presentation 141, renderer 233, renderer Markdown 234, UCM 29; sync helper 14/14; locked Clippy; exact pin audit; docs progress/crosswalk generators; rustfmt and task ledger validation.",
+  "error": "Initial core contract run exposed the stale consumer capability manifest (107 versus 473); the exact-source manifest was regenerated and installed atomically, after which the core suite passed. Initial rustfmt check found module declaration order in apps/hermes-native/src/lib.rs and cargo fmt corrected it. The first docs progress generation lacked the documented staged source fixtures; read-only junctions to the existing pinned/upstream fixtures were added in this worktree only, and both progress and crosswalk generation then passed. The first remote check abbreviated the ref as main and returned no revision; retry with refs/heads/main passed and matched 3024b426. No source write occurred in the separate DoofusDock checkout.",
+  "duration_ms": 2477000,
+  "affected_files": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "apps/hermes-native-rev1/Cargo.toml",
+    "apps/hermes-native-rev1/Cargo.lock",
+    "apps/hermes-native/Cargo.toml",
+    "apps/hermes-native/src/lib.rs",
+    "apps/hermes-native/tools/doofusdock_sync.py",
+    "apps/hermes-native/tools/test_doofusdock_sync.py",
+    "apps/hermes-native/vendor/doofus-ucm",
+    "apps/hermes-native/vendor/doofusdock-core",
+    "apps/hermes-native/vendor/doofusdock-presentation",
+    "apps/hermes-native/vendor/doofusdock-render-egui",
+    "apps/hermes-native/docs/ecosystem/framework-capability-manifest.json",
+    "apps/hermes-native/docs/integration/doofusdock-status.json",
+    "apps/hermes-native/docs/integration/doofusdock-capability-diff-1abdf98-to-3024b426.json",
+    "apps/hermes-native/docs/integration/doofusdock-urne-baseline.json",
+    "apps/hermes-native/docs/integration/doofusdock-urne-diff.json",
+    "apps/hermes-native/docs/CHAT_EDITION_BASELINE.md",
+    "docs/CHAT_EDITION_PLAN.md",
+    "docs/EXECUTION_LOGS.md",
+    "docs/CHANGELOG.agent.md",
+    ".staging/hermes-pinned-878305",
+    ".staging/hermes-upstream-8358fc"
+  ]
+}
+~~~
 ## 2026-12-13T01:43:23Z — Complete isolated live-provider coding acceptance
 
 ~~~json

@@ -60,6 +60,8 @@ fn make_sample_runtime() -> ApplicationRuntimeCore {
             schema_version: 1,
             app_id: "a2ui-runtime-test".into(),
             inferred_domain: ApplicationDomain::Audio,
+            declared_domain: None,
+            subdomain: None,
             secondary_domains: vec![],
             domain_confidence: 0.9,
             purpose: "A2UI contract test runtime".into(),
@@ -341,7 +343,7 @@ fn exported_catalog_is_deterministic_and_covers_canonical_ui_components() {
     );
     assert_eq!(
         telemetry_contract.maturity,
-        doofus_ucm::WidgetImplementationMaturity::Partial
+        doofus_ucm::WidgetImplementationMaturity::Implemented
     );
     assert_eq!(
         telemetry_card.properties.len(),

@@ -41,6 +41,43 @@ pub enum State {
 fn installed_skin_id() -> egui::Id {
     egui::Id::unique("doofusdock-installed-raster-skin")
 }
+
+/// Decode a bounded PNG image (<= 8 MiB, <= 2048x2048) into an `egui::TextureHandle`.
+pub fn load_bounded_png_texture(
+    ctx: &egui::Context,
+    cache_key: &str,
+    path: &Path,
+) -> Result<TextureHandle, String> {
+    if path.components().any(|c| matches!(c, Component::ParentDir)) {
+        return Err("Refusing parent-traversal asset path.".into());
+    }
+    let file =
+        std::fs::File::open(path).map_err(|e| format!("Asset open {}: {e}", path.display()))?;
+    let mut bytes = Vec::new();
+    file.take(8 * 1024 * 1024 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|e| e.to_string())?;
+    if bytes.len() > 8 * 1024 * 1024 {
+        return Err("Asset PNG exceeds 8 MiB limit.".into());
+    }
+    let mut reader =
+        image::ImageReader::with_format(std::io::Cursor::new(bytes), image::ImageFormat::Png);
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(2048);
+    limits.max_image_height = Some(2048);
+    limits.max_alloc = Some(32 * 1024 * 1024);
+    reader.limits(limits);
+    let img = reader
+        .decode()
+        .map_err(|e| format!("Asset PNG decode {}: {e}", path.display()))?
+        .to_rgba8();
+    let size = [img.width() as usize, img.height() as usize];
+    Ok(ctx.load_texture(
+        cache_key,
+        egui::ColorImage::from_rgba_unmultiplied(size, img.as_raw()),
+        egui::TextureOptions::LINEAR,
+    ))
+}
 impl Skin {
     /// Load a unified `ResolvedThemeAsset` PNG through the shared nine-slice pipeline.
     pub fn from_resolved_asset(
@@ -144,6 +181,7 @@ impl Skin {
             center_tiling,
         })
     }
+
     /// Original 12x12 raster art generated from integer colors; no third-party assets.
     pub fn builtin(ctx: &egui::Context) -> Self {
         let mut pixels = vec![Color32::from_rgb(28, 43, 62); 144];

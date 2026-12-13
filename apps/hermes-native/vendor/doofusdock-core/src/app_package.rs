@@ -1808,6 +1808,8 @@ mod tests {
                 schema_version: 1,
                 app_id: "sample-audio".into(),
                 inferred_domain: ApplicationDomain::Audio,
+                declared_domain: None,
+                subdomain: None,
                 secondary_domains: vec![],
                 domain_confidence: 0.92,
                 purpose: "Sample runtime verification".into(),

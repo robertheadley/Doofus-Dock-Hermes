@@ -7,8 +7,9 @@ use super::contour::{
 };
 use super::resources::{
     CompiledThemeResources, MAX_SURFACE_DIM, RenderExecutionReport, ShaderExecutionBackend,
-    hash_shadow_spec,
+    hash_effect_action, hash_shadow_spec,
 };
+use crate::effect_pipeline::evaluate_effect_action;
 use crate::naga_eval::CompiledWgslFragment;
 use crate::svg::{SvgRenderOptions, rasterize_svg};
 use crate::vector_path;
@@ -126,6 +127,9 @@ pub(super) fn paint_material_in_contour(
                 } else {
                     rep.shader_fallbacks += 1;
                 }
+            }
+            MaterialKind::ProceduralSurface { .. } => {
+                rep.procedural_patterns_painted += 1;
             }
         }
     }
@@ -365,6 +369,42 @@ pub(super) fn paint_material_in_contour(
                         rep.shader_layers_executed = rep.shader_layers_executed.saturating_sub(1);
                         rep.shader_fallbacks += 1;
                     }
+                }
+            }
+            MaterialKind::ProceduralSurface { spec, .. } => {
+                let sdf_node = match contour {
+                    ContourSpec::Sdf { tree } => (**tree).clone(),
+                    ContourSpec::Ellipse => doofusdock_core::SdfNode::Primitive(
+                        doofusdock_core::SdfPrimitive::Ellipse {
+                            radii: [rect.width() * 0.5, rect.height() * 0.5],
+                        },
+                    ),
+                    ContourSpec::Rect { corner_radii_px } => doofusdock_core::SdfNode::Primitive(
+                        doofusdock_core::SdfPrimitive::IndependentRoundedRect {
+                            half_extents: [rect.width() * 0.5, rect.height() * 0.5],
+                            radii: *corner_radii_px,
+                        },
+                    ),
+                    _ => doofusdock_core::SdfNode::Primitive(
+                        doofusdock_core::SdfPrimitive::RoundedRect {
+                            half_extents: [rect.width() * 0.5, rect.height() * 0.5],
+                            radius: corner_radius.max(0.0),
+                        },
+                    ),
+                };
+                if let Ok((sdf_pixels, _)) = crate::sdf_render::render_sdf_surface_rgba(
+                    target_w,
+                    target_h,
+                    scale_x.max(scale_y) as f32,
+                    &sdf_node,
+                    &resources.ir.sdf_library,
+                    spec,
+                    &resources.procedural_lighting_arc,
+                    None,
+                    crate::sdf_render::SdfRenderQuality::Medium,
+                    [rect.width().max(1.0), rect.height().max(1.0)],
+                ) {
+                    pixels = sdf_pixels;
                 }
             }
             MaterialKind::Flat { .. } => unreachable!(),
@@ -899,4 +939,84 @@ pub(super) fn paint_text_slot(
         FontId::proportional(slot.font_size_px.clamp(6.0, 48.0)),
         col,
     );
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(super) fn paint_effect_action_layer(
+    painter: &egui::Painter,
+    resources: &mut CompiledThemeResources,
+    component_id: &str,
+    state_key: &str,
+    layer: &GraphicalLayer,
+    effective_contour: &ContourSpec,
+    contour_hash: u64,
+    rect: Rect,
+    action_id: &str,
+    mut report: Option<&mut RenderExecutionReport>,
+) -> Result<(), String> {
+    let action = resources
+        .ir
+        .effect_actions
+        .get(action_id)
+        .cloned()
+        .or_else(|| doofusdock_core::find_builtin_effect_action(action_id))
+        .ok_or_else(|| format!("EffectAction '{action_id}' not found in ThemeIr or builtins."))?;
+
+    let base_w =
+        (rect.width().ceil() as u32).clamp(1, crate::effect_pipeline::MAX_EFFECT_SURFACE_DIM);
+    let base_h =
+        (rect.height().ceil() as u32).clamp(1, crate::effect_pipeline::MAX_EFFECT_SURFACE_DIM);
+    let requested_pad = action.outer_padding_px().ceil().max(0.0) as u32;
+    let max_pad_x = crate::effect_pipeline::MAX_EFFECT_SURFACE_DIM.saturating_sub(base_w) / 2;
+    let max_pad_y = crate::effect_pipeline::MAX_EFFECT_SURFACE_DIM.saturating_sub(base_h) / 2;
+    let effective_pad = requested_pad.min(max_pad_x).min(max_pad_y);
+
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    "effect_action".hash(&mut hasher);
+    component_id.hash(&mut hasher);
+    state_key.hash(&mut hasher);
+    layer.id.hash(&mut hasher);
+    base_w.hash(&mut hasher);
+    base_h.hash(&mut hasher);
+    layer.opacity.to_bits().hash(&mut hasher);
+    contour_hash.hash(&mut hasher);
+    hash_effect_action(&action, &layer.effect_action_params, &mut hasher);
+    let cache_key = hasher.finish();
+
+    let handle = if let Some(existing) = resources.texture_cache.get(&cache_key) {
+        if let Some(rep) = report.as_deref_mut() {
+            rep.texture_cache_hits += 1;
+        }
+        existing.clone()
+    } else {
+        if let Some(rep) = report.as_deref_mut() {
+            rep.texture_cache_misses += 1;
+        }
+        let mut params = layer.effect_action_params.clone();
+        if (layer.opacity - 1.0).abs() > 1e-4 && !params.contains_key("opacity_scale") {
+            params.insert("opacity_scale".into(), layer.opacity);
+        }
+        let out = evaluate_effect_action(&action, effective_contour, rect, &params, None)?;
+        let img = ColorImage::new([out.width as usize, out.height as usize], out.pixels);
+        resources.get_or_upload_texture(
+            painter.ctx(),
+            cache_key,
+            &format!("doofus-action-{component_id}-{}", layer.id),
+            img,
+            false,
+        )
+    };
+
+    if let Some(rep) = report {
+        rep.effect_action_layers_painted += 1;
+    }
+
+    let dest_rect = rect.expand(effective_pad as f32);
+    painter.image(
+        handle.id(),
+        dest_rect,
+        Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)),
+        Color32::WHITE,
+    );
+    Ok(())
 }

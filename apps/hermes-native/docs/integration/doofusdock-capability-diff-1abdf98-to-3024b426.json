@@ -1,0 +1,720 @@
+{
+  "schema_version": 1,
+  "from_revision": "1abdf98bf0076ff00bc51e1c1fc839651b7e8579",
+  "to_revision": "3024b426483460d029e9d737e5c5b01d11f9e3a0",
+  "from_manifest_sha256": "b639ddb61769303c2e805150f17d1a66e07c1983a1c1ea250f133851765bbe1a",
+  "to_manifest_sha256": "657be8761e36ca7427163b4bfa55e7c4d09ae68e52805d5eb8a90b81a986427b",
+  "added_capabilities": [
+    "audio.analysis.acoustic_stage",
+    "audio.performance.articulation",
+    "audio.performance.director",
+    "audio.synthesis.physical_model",
+    "audio.synthesis.voice",
+    "music.expression.controller",
+    "music.instrument.catalog",
+    "music.midi.controller",
+    "music.notation.score",
+    "music.rhythm.engine",
+    "music.tempo.engine",
+    "render.lighting.environment",
+    "render.lighting.environment_ibl",
+    "render.material.pbr",
+    "render.material.procedural",
+    "render.optical.refraction_glass",
+    "render.reflection.live_compositor",
+    "render.sdf.geometry",
+    "render.sdf.morph",
+    "render.sdf.msdf_icons",
+    "render.shadows.layered",
+    "render.texture.procedural_library",
+    "render.widget.anatomy",
+    "ui.absolute_canvas",
+    "ui.accordion",
+    "ui.activity_feed",
+    "ui.address_form",
+    "ui.adsr_envelope_editor",
+    "ui.agent_roster",
+    "ui.album_artwork_display",
+    "ui.alert_banner",
+    "ui.altitude_tape",
+    "ui.anchor_navigation",
+    "ui.anchor_point_editor",
+    "ui.animation_timeline",
+    "ui.annotation_sidebar",
+    "ui.approval_request_card",
+    "ui.area_chart",
+    "ui.artifact_panel",
+    "ui.artificial_horizon",
+    "ui.audio_player",
+    "ui.audio_track_selector",
+    "ui.audit_log_viewer",
+    "ui.autocomplete_input",
+    "ui.avatar_group",
+    "ui.back_forward_navigation",
+    "ui.badge",
+    "ui.bar_chart",
+    "ui.barcode_display",
+    "ui.bezier_handle",
+    "ui.box_plot",
+    "ui.breadcrumb",
+    "ui.breakpoint_gutter",
+    "ui.brush_cursor",
+    "ui.brush_settings_panel",
+    "ui.bubble_chart",
+    "ui.buffered_seek_bar",
+    "ui.bullet_chart",
+    "ui.button_group",
+    "ui.calendar_agenda",
+    "ui.calendar_month_view",
+    "ui.camera_orbit_control",
+    "ui.cancellation_control",
+    "ui.candlestick_chart",
+    "ui.card_container",
+    "ui.carousel",
+    "ui.cart_item_editor",
+    "ui.chapter_navigation",
+    "ui.character_stats_panel",
+    "ui.chat_composer",
+    "ui.checklist_selector",
+    "ui.chip_filter",
+    "ui.chord_diagram",
+    "ui.circuit_schematic_editor",
+    "ui.circular_progress",
+    "ui.citation_chip",
+    "ui.code_editor",
+    "ui.code_folding_gutter",
+    "ui.collapsible_panel",
+    "ui.color_curves_editor",
+    "ui.color_picker",
+    "ui.column_chooser",
+    "ui.combobox",
+    "ui.command_link",
+    "ui.command_palette",
+    "ui.comment_thread",
+    "ui.comparison_table",
+    "ui.compass_rose",
+    "ui.confirmation_dialog",
+    "ui.conflict_resolution_dialog",
+    "ui.connection_edge",
+    "ui.constraint_layout",
+    "ui.contact_editor",
+    "ui.contact_picker",
+    "ui.context_action_strip",
+    "ui.context_budget_indicator",
+    "ui.context_menu",
+    "ui.contour_plot",
+    "ui.control.navigation",
+    "ui.controller_button_prompt",
+    "ui.conversation_branch_navigator",
+    "ui.conversation_history_browser",
+    "ui.cooldown_indicator",
+    "ui.coordinate_readout",
+    "ui.crop_frame",
+    "ui.crosshair_reticle",
+    "ui.damage_number_overlay",
+    "ui.dashboard_kpi_tile",
+    "ui.data_acquisition_channel_panel",
+    "ui.data_pagination",
+    "ui.data_table",
+    "ui.date_picker",
+    "ui.date_range_picker",
+    "ui.date_time_picker",
+    "ui.density_plot",
+    "ui.diagnostics_panel",
+    "ui.dialogue_choice_panel",
+    "ui.digital_multimeter_display",
+    "ui.digital_numeric_display",
+    "ui.directory_chooser",
+    "ui.discrete_slider",
+    "ui.divider",
+    "ui.docking_zone_selector",
+    "ui.document.minimap",
+    "ui.document_outline",
+    "ui.donut_chart",
+    "ui.drag_reorder_list",
+    "ui.drawer",
+    "ui.drum_pad_grid",
+    "ui.emoji_picker",
+    "ui.empty_state",
+    "ui.eq_curve_editor",
+    "ui.equation_editor",
+    "ui.equipment_panel",
+    "ui.error_bar_chart",
+    "ui.error_state",
+    "ui.evidence_inspector",
+    "ui.experience_bar",
+    "ui.file_chooser",
+    "ui.file_transfer_queue",
+    "ui.filmstrip",
+    "ui.filter_builder",
+    "ui.find_replace_panel",
+    "ui.floating_tool_window",
+    "ui.flow_layout",
+    "ui.font_picker",
+    "ui.footnote_editor",
+    "ui.form_validation_summary",
+    "ui.formula_input",
+    "ui.funnel_chart",
+    "ui.game.minimap_display",
+    "ui.gantt_editor",
+    "ui.geographic_choropleth",
+    "ui.gradient_picker",
+    "ui.gradient_stop_editor",
+    "ui.grid_layout",
+    "ui.group_box",
+    "ui.grouped_bar_chart",
+    "ui.grouped_list",
+    "ui.guide_line",
+    "ui.health_bar",
+    "ui.heatmap",
+    "ui.help_bubble",
+    "ui.hex_editor",
+    "ui.histogram",
+    "ui.hold_to_confirm_button",
+    "ui.hotbar",
+    "ui.html_preview",
+    "ui.icon_picker",
+    "ui.image_viewer",
+    "ui.image_zoom_navigator",
+    "ui.indeterminate_progress",
+    "ui.inline_interactive_artifact_host",
+    "ui.inline_validation_message",
+    "ui.inventory_grid",
+    "ui.inventory_slot",
+    "ui.invoice_line_editor",
+    "ui.jump_list",
+    "ui.kanban_board",
+    "ui.keyframe_editor",
+    "ui.lasso_selection",
+    "ui.layer_blend_mode_selector",
+    "ui.layer_stack",
+    "ui.layer_visibility_control",
+    "ui.lfo_editor",
+    "ui.line_chart",
+    "ui.line_number_gutter",
+    "ui.link",
+    "ui.logic_analyzer",
+    "ui.markdown_editor",
+    "ui.marquee_selection",
+    "ui.mask_editor",
+    "ui.masonry_layout",
+    "ui.master_detail_view",
+    "ui.material_inspector",
+    "ui.media_thumbnail_strip",
+    "ui.media_transport_bar",
+    "ui.menu_button",
+    "ui.merge_conflict_editor",
+    "ui.message_bubble",
+    "ui.meter_gauge",
+    "ui.midi_learn_indicator",
+    "ui.mixer_channel_strip",
+    "ui.mixer_console",
+    "ui.modal_dialog",
+    "ui.model_selector",
+    "ui.modeless_dialog",
+    "ui.modulation_matrix",
+    "ui.modulation_wheel",
+    "ui.multi_select_dropdown",
+    "ui.multistage_envelope_editor",
+    "ui.multitrack_audio_editor",
+    "ui.navigation_rail",
+    "ui.navigation_sidebar",
+    "ui.network_graph",
+    "ui.node_graph_editor",
+    "ui.node_port",
+    "ui.notification_center",
+    "ui.objective_marker",
+    "ui.offline_state",
+    "ui.one_time_code_input",
+    "ui.onion_skin_overlay",
+    "ui.order_status_tracker",
+    "ui.overflow_action_menu",
+    "ui.overflow_tabs",
+    "ui.overlay_layer",
+    "ui.paginated_document_viewer",
+    "ui.pagination",
+    "ui.parallel_coordinates",
+    "ui.patch_bay",
+    "ui.patch_cable",
+    "ui.pdf_viewer",
+    "ui.peak_hold_meter",
+    "ui.pen_tool_cursor",
+    "ui.permission_matrix",
+    "ui.piano_keyboard",
+    "ui.piano_roll",
+    "ui.picture_in_picture_overlay",
+    "ui.pie_chart",
+    "ui.pitch_bend_wheel",
+    "ui.pivot_table",
+    "ui.plain_text_editor",
+    "ui.plan_viewer",
+    "ui.playback_queue",
+    "ui.playback_scrubber",
+    "ui.playback_speed_selector",
+    "ui.point_map",
+    "ui.polar_chart",
+    "ui.polar_instrument_display",
+    "ui.popover",
+    "ui.precision_measurement_caliper",
+    "ui.preferences_search",
+    "ui.presence_indicator",
+    "ui.preset_browser",
+    "ui.progress_bar",
+    "ui.prompt_template_editor",
+    "ui.property_grid",
+    "ui.qr_code_display",
+    "ui.quantity_stepper",
+    "ui.quest_tracker",
+    "ui.quick_switcher",
+    "ui.radar_chart",
+    "ui.radial_action_menu",
+    "ui.range_slider",
+    "ui.range_text_input",
+    "ui.rating_selector",
+    "ui.repeat_button",
+    "ui.repeat_mode_selector",
+    "ui.resizable_pane",
+    "ui.resize_handle",
+    "ui.responsive_breakpoint_container",
+    "ui.reticle",
+    "ui.review_summary",
+    "ui.rich_text_editor",
+    "ui.rich_text_inline_field",
+    "ui.role_selector",
+    "ui.rotation_handle",
+    "ui.route_map",
+    "ui.row_layout",
+    "ui.ruler",
+    "ui.run_timeline",
+    "ui.sankey_diagram",
+    "ui.scatter_plot",
+    "ui.scene_hierarchy",
+    "ui.schedule_planner",
+    "ui.scientific_calculator_keypad",
+    "ui.scoreboard",
+    "ui.scrollable_region",
+    "ui.search_input",
+    "ui.search_results_navigator",
+    "ui.segmented_control",
+    "ui.selectable_item_grid",
+    "ui.settings_form",
+    "ui.shortcut_recorder",
+    "ui.shuffle_mode_control",
+    "ui.signal_trace",
+    "ui.signature_pad",
+    "ui.skeleton_placeholder",
+    "ui.skill_tree",
+    "ui.slider_bar",
+    "ui.snap_indicator",
+    "ui.sort_builder",
+    "ui.source_preview_card",
+    "ui.spacer",
+    "ui.sparkline_card",
+    "ui.spectrogram",
+    "ui.speed_tape",
+    "ui.spinner",
+    "ui.split_button",
+    "ui.spreadsheet_grid",
+    "ui.stack_layout",
+    "ui.stacked_bar_chart",
+    "ui.stamina_bar",
+    "ui.status_indicator",
+    "ui.step_sequencer",
+    "ui.stereo_balance_control",
+    "ui.streaming_response_block",
+    "ui.strip_chart",
+    "ui.subtitle_selector",
+    "ui.sunburst_chart",
+    "ui.surface_plot",
+    "ui.switch",
+    "ui.tag_editor",
+    "ui.task_dependency_tree",
+    "ui.task_progress_card",
+    "ui.terminal_emulator",
+    "ui.thumbnail_gallery",
+    "ui.time_picker",
+    "ui.timeline_chart",
+    "ui.timing_diagram",
+    "ui.toast_notification",
+    "ui.token_input",
+    "ui.token_usage_display",
+    "ui.tolerance_band_indicator",
+    "ui.tool_input_output_inspector",
+    "ui.tooltip",
+    "ui.transfer_list",
+    "ui.transform_gizmo",
+    "ui.transport_controls",
+    "ui.tree_navigation",
+    "ui.tree_table",
+    "ui.tree_view",
+    "ui.treemap",
+    "ui.two_step_confirmation",
+    "ui.undo_redo_controls",
+    "ui.undo_snackbar",
+    "ui.user_avatar",
+    "ui.vector_crt_display",
+    "ui.vector_field_plot",
+    "ui.vector_path_editor",
+    "ui.video_player",
+    "ui.video_quality_selector",
+    "ui.viewport_3d",
+    "ui.violin_plot",
+    "ui.virtualized_list",
+    "ui.volume_control",
+    "ui.vu_meter",
+    "ui.waterfall_chart",
+    "ui.waveform_generator_editor",
+    "ui.wavetable_editor",
+    "ui.wheel_control",
+    "ui.window_shell",
+    "ui.wizard_stepper",
+    "ui.world_map_panel",
+    "ui.wrap_layout",
+    "ui.xy_pad"
+  ],
+  "modified_capabilities": [
+    {
+      "capability_id": "audio.playlist.manager",
+      "changed_fields": [
+        "public_interface"
+      ],
+      "breaking": false,
+      "summary": "Updated fields: public_interface"
+    },
+    {
+      "capability_id": "files.workspace.explorer",
+      "changed_fields": [
+        "public_interface"
+      ],
+      "breaking": false,
+      "summary": "Updated fields: public_interface"
+    },
+    {
+      "capability_id": "theme.runtime.switcher",
+      "changed_fields": [
+        "public_interface"
+      ],
+      "breaking": false,
+      "summary": "Updated fields: public_interface"
+    },
+    {
+      "capability_id": "ui.agent.chat_transcript",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.agent.tool_status",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.audio.oscilloscope",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.audio.playlist",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.audio.spectrum",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.button",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.checkbox",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.clock.readout",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.column",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.docking.container",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.docking.panel",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.docking.splitter",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.docking.tab",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.document.code_diff",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.document.markdown",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.dropdown",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.file.tree",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.list",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.menu_bar",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.meter",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.radio",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.rotary_dial",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.scroll_bar",
+      "changed_fields": [
+        "public_interface",
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: public_interface, input_contract"
+    },
+    {
+      "capability_id": "ui.slider",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.statusbar",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.telemetry.card",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.text",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.text.marquee",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.text_input",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.toolbar",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    },
+    {
+      "capability_id": "ui.window_control",
+      "changed_fields": [
+        "input_contract"
+      ],
+      "breaking": true,
+      "summary": "Updated fields: input_contract"
+    }
+  ],
+  "removed_or_deprecated_capabilities": [],
+  "public_api_changes": [],
+  "behavioral_changes": [],
+  "bug_fixes": [],
+  "performance_improvements": [],
+  "schema_changes": [
+    "A2UI v1.0 catalog changed: 28646f188696 -> 63d8b01f79c1"
+  ],
+  "new_migration_requirements": [
+    "Acquire UpgradeWriterLease and apply checksummed migration preview before store writes."
+  ],
+  "new_dependencies": [],
+  "affected_consumers": [
+    {
+      "consumer_id": "doofus-dock-hermes",
+      "repository_url": "https://github.com/robertheadley/Doofus-Dock-Hermes",
+      "affected_required": [
+        "ui.docking.container",
+        "ui.docking.panel",
+        "ui.docking.splitter",
+        "ui.docking.tab",
+        "ui.button",
+        "ui.text_input",
+        "ui.scroll_bar",
+        "ui.menu_bar",
+        "ui.statusbar",
+        "ui.toolbar",
+        "ui.window_control"
+      ],
+      "affected_optional": [
+        "theme.runtime.switcher"
+      ],
+      "breaking_impact": true,
+      "recommended_actions": [
+        "Review breaking capability/contract diffs before bumping rev pin.",
+        "Run isolated consumer compatibility validation against framework revision 3024b426483460d029e9d737e5c5b01d11f9e3a0."
+      ]
+    },
+    {
+      "consumer_id": "doofusimage",
+      "repository_url": "https://github.com/robertheadley/doofusimage",
+      "affected_required": [
+        "ui.docking.container",
+        "ui.docking.panel",
+        "ui.docking.splitter",
+        "ui.docking.tab",
+        "ui.button",
+        "ui.slider",
+        "ui.scroll_bar",
+        "ui.toolbar",
+        "ui.statusbar",
+        "ui.window_control"
+      ],
+      "affected_optional": [
+        "theme.runtime.switcher"
+      ],
+      "breaking_impact": true,
+      "recommended_actions": [
+        "Review breaking capability/contract diffs before bumping rev pin.",
+        "Run isolated consumer compatibility validation against framework revision 3024b426483460d029e9d737e5c5b01d11f9e3a0."
+      ]
+    }
+  ],
+  "recommended_integration_actions": [
+    "Inspect breaking capability diffs and run migration dry-runs.",
+    "Review 366 newly exposed framework capabilities in docs/ecosystem/framework-capability-manifest.json.",
+    "Verify downstream persisted stores and lockfiles against schema changes."
+  ],
+  "has_breaking_changes": true,
+  "change_manifest_sha256": "1b343b9c4b2abd815fb02407f42bedcb833f5ae4fceb02965229bd2fe5407128"
+}

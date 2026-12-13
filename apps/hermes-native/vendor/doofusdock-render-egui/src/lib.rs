@@ -5,6 +5,8 @@ pub mod automation_editor;
 pub mod chrome;
 pub mod compiled_theme;
 pub mod cube_transition;
+pub mod cuivre_widgets;
+pub mod effect_pipeline;
 #[cfg(feature = "wgpu-shaders")]
 pub mod hlsl;
 pub mod input;
@@ -14,6 +16,7 @@ pub mod panel_contexts;
 pub mod panel_surface;
 pub mod raster;
 pub mod scene;
+pub mod sdf_render;
 pub mod semantic_content_renderer;
 pub mod shader_validation;
 pub mod skin;
@@ -26,8 +29,12 @@ pub mod topology;
 pub mod transient;
 pub mod transition;
 pub mod ucm_contract;
+pub mod vector_canvas;
 pub mod vector_path;
+pub mod visual_attribution;
 pub mod visualization;
+#[cfg(feature = "wgpu-compositor")]
+pub mod wgpu_compositor;
 #[cfg(feature = "wgpu-shaders")]
 pub mod wgpu_shader;
 
@@ -70,6 +77,11 @@ impl Capabilities {
         software: false,
         raster_skin: true,
         shaders: false,
+    };
+    pub const WGPU: Self = Self {
+        software: false,
+        raster_skin: true,
+        shaders: true,
     };
     /// Describe implemented rendering paths without probing or invoking UI callbacks.
     pub fn capability_report(self) -> RendererCapabilityReport {
@@ -130,6 +142,21 @@ impl Capabilities {
                         "An optional initialized WGPU backend supports caller-owned offscreen fullscreen effects; shader chrome and automatic theme integration are not implemented.".into()
                     } else {
                         "No initialized optional WGPU shader backend is present.".into()
+                    },
+                },
+                RendererCapabilityObservation {
+                    capability_id: "wgpu_direct_compositor".into(),
+                    availability: if cfg!(feature = "wgpu-compositor") && self.shaders {
+                        Available
+                    } else if cfg!(feature = "wgpu-compositor") {
+                        Unavailable
+                    } else {
+                        NotImplemented
+                    },
+                    details: if cfg!(feature = "wgpu-compositor") && self.shaders {
+                        "Zero-readback egui-wgpu direct GPU effect compositor is available.".into()
+                    } else {
+                        "Direct egui-wgpu compositor requires the wgpu-compositor feature on a WGPU host.".into()
                     },
                 },
             ],

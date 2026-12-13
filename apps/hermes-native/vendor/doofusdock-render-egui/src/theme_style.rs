@@ -154,6 +154,40 @@ pub fn apply_theme_style(
                     visual.fg_stroke.color = visual.fg_stroke.color.gamma_multiply(opacity);
                 });
             }
+            (ThemeStyleProperty::LetterSpacing, ThemeValue::Metric(metric)) => {
+                if !metric.amount.is_finite() {
+                    return Err(ThemeStyleApplyError::NonFinite(*property));
+                }
+                if !(-64.0..=256.0).contains(&metric.amount) {
+                    return Err(ThemeStyleApplyError::OutOfRange(*property));
+                }
+            }
+            (ThemeStyleProperty::LineHeight, ThemeValue::Number(value)) => {
+                if !value.is_finite() {
+                    return Err(ThemeStyleApplyError::NonFinite(*property));
+                }
+                if !(0.5..=8.0).contains(value) {
+                    return Err(ThemeStyleApplyError::OutOfRange(*property));
+                }
+            }
+            (ThemeStyleProperty::FontWeight, ThemeValue::Number(value)) => {
+                if !value.is_finite() {
+                    return Err(ThemeStyleApplyError::NonFinite(*property));
+                }
+                if !(1.0..=1000.0).contains(value) {
+                    return Err(ThemeStyleApplyError::OutOfRange(*property));
+                }
+            }
+            (ThemeStyleProperty::MixBlendMode, ThemeValue::Text(value)) => {
+                if !doofusdock_core::is_valid_mix_blend_mode(value) {
+                    return Err(ThemeStyleApplyError::TypeMismatch(*property));
+                }
+            }
+            (ThemeStyleProperty::EffectAction, ThemeValue::Text(value)) => {
+                if value.is_empty() || value.len() > 128 || value.chars().any(char::is_control) {
+                    return Err(ThemeStyleApplyError::TypeMismatch(*property));
+                }
+            }
             _ => return Err(ThemeStyleApplyError::TypeMismatch(*property)),
         }
     }
@@ -296,6 +330,51 @@ mod tests {
         assert_eq!(
             style.visuals.widgets.inactive.fg_stroke.color,
             Color32::from_rgb(240, 224, 208)
+        );
+    }
+
+    #[test]
+    fn validates_extended_typography_blend_mode_and_effect_action_properties() {
+        let mut style = Style::default();
+        let valid = BTreeMap::from([
+            (
+                ThemeStyleProperty::LetterSpacing,
+                ThemeValue::Metric(ThemeMetric {
+                    amount: 1.5,
+                    unit: ThemeMetricUnit::LogicalPx,
+                }),
+            ),
+            (ThemeStyleProperty::LineHeight, ThemeValue::Number(1.35)),
+            (ThemeStyleProperty::FontWeight, ThemeValue::Number(600.0)),
+            (
+                ThemeStyleProperty::MixBlendMode,
+                ThemeValue::Text("overlay".into()),
+            ),
+            (
+                ThemeStyleProperty::EffectAction,
+                ThemeValue::Text("cuivre-gold-pill".into()),
+            ),
+        ]);
+        apply_theme_style(&mut style, &valid).unwrap();
+
+        let bad_weight =
+            BTreeMap::from([(ThemeStyleProperty::FontWeight, ThemeValue::Number(1200.0))]);
+        assert_eq!(
+            apply_theme_style(&mut style, &bad_weight),
+            Err(ThemeStyleApplyError::OutOfRange(
+                ThemeStyleProperty::FontWeight
+            ))
+        );
+
+        let bad_blend = BTreeMap::from([(
+            ThemeStyleProperty::MixBlendMode,
+            ThemeValue::Text("bogus".into()),
+        )]);
+        assert_eq!(
+            apply_theme_style(&mut style, &bad_blend),
+            Err(ThemeStyleApplyError::TypeMismatch(
+                ThemeStyleProperty::MixBlendMode
+            ))
         );
     }
 }

@@ -6,6 +6,7 @@
 //! state, and domain engine bindings. Pass 2 lowers it deterministically into
 //! native `ThemeIr`, `LayoutIr`, `ApplicationIr`, and `CompiledApplicationHost`.
 
+use crate::lighting::{LightingEnvironment, ProceduralMaterialSpec};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -122,6 +123,10 @@ pub struct MaterialShader {
     pub grain_opacity: Option<f32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub metallic_sheen: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub texture_asset_path: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub texture_opacity: Option<f32>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -148,6 +153,15 @@ pub struct MicroTextures {
     pub led_matrix_mask: bool,
 }
 
+/// Compiler inference provenance entry preserving source method and calibration confidence.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct InferredVisualProperty {
+    pub property: String,
+    pub source: String,
+    pub confidence: f32,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct DesignTokens {
@@ -164,6 +178,12 @@ pub struct DesignTokens {
     pub panel_gap_px: Option<f32>,
     #[serde(default)]
     pub measured_from_reference: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lighting: Option<LightingEnvironment>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub sdf_materials: BTreeMap<String, ProceduralMaterialSpec>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub inferred_provenance: Vec<InferredVisualProperty>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -171,6 +191,21 @@ pub struct DesignTokens {
 pub struct SelectOption {
     pub label: String,
     pub value: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct GroupedListItem {
+    pub label: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub meta: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct GroupedListSection {
+    pub header: String,
+    pub items: Vec<GroupedListItem>,
 }
 
 fn default_hundred_f64() -> f64 {
@@ -210,6 +245,10 @@ pub enum WidgetControl {
         width_px: Option<f32>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         height_px: Option<f32>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        style_variant: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        accent_hex: Option<String>,
     },
     #[serde(rename_all = "camelCase")]
     ToggleButton {
@@ -289,6 +328,12 @@ pub enum WidgetControl {
         falloff_speed: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         bar_cap_color: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        style_variant: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        secondary_color: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        subtitle: Option<String>,
     },
     #[serde(rename_all = "camelCase")]
     OscilloscopeSpline {
@@ -298,6 +343,12 @@ pub enum WidgetControl {
         #[serde(default = "default_two_f64")]
         line_width_px: f64,
         line_color: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        style_variant: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        secondary_color: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        subtitle: Option<String>,
     },
     #[serde(rename_all = "camelCase")]
     PlaylistTable {
@@ -322,6 +373,157 @@ pub enum WidgetControl {
         #[serde(default = "default_twenty_f64")]
         scroll_speed_px: f64,
     },
+    #[serde(rename_all = "camelCase")]
+    Viewport3d {
+        id: String,
+        label: String,
+        binding_key: String,
+        preset: String,
+        #[serde(default)]
+        turntable_angle_deg: f32,
+        background_hex: String,
+        accent_hex: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        secondary_hex: Option<String>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        overlay_labels: Vec<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        backdrop_asset_path: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        backdrop_opacity: Option<f32>,
+    },
+    #[serde(rename_all = "camelCase")]
+    SegmentedControl {
+        id: String,
+        label: String,
+        binding_key: String,
+        options: Vec<String>,
+        #[serde(default)]
+        selected_index: usize,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        style_variant: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        accent_hex: Option<String>,
+    },
+    #[serde(rename_all = "camelCase")]
+    ChipFilter {
+        id: String,
+        label: String,
+        binding_key: String,
+        chips: Vec<String>,
+        #[serde(default)]
+        active_chips: Vec<String>,
+        #[serde(default = "default_true")]
+        multi_select: bool,
+    },
+    #[serde(rename_all = "camelCase")]
+    SliderBar {
+        id: String,
+        label: String,
+        binding_key: String,
+        min: f64,
+        max: f64,
+        initial_value: f64,
+        #[serde(default)]
+        unit: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        style_variant: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        accent_hex: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        secondary_hex: Option<String>,
+    },
+    #[serde(rename_all = "camelCase")]
+    MeterGauge {
+        id: String,
+        label: String,
+        binding_key: String,
+        initial_value: f64,
+        peak_value: f64,
+        #[serde(default = "default_sixteen_u32")]
+        segments: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        orientation: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        readout_text: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        accent_hex: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        secondary_hex: Option<String>,
+    },
+    #[serde(rename_all = "camelCase")]
+    SparklineCard {
+        id: String,
+        label: String,
+        binding_key: String,
+        title: String,
+        value_label: String,
+        samples: Vec<f32>,
+        #[serde(default)]
+        selected: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        group_key: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        accent_hex: Option<String>,
+    },
+    #[serde(rename_all = "camelCase")]
+    PianoKeyboard {
+        id: String,
+        label: String,
+        binding_key: String,
+        start_midi: u8,
+        octaves: u8,
+        #[serde(default)]
+        active_notes: Vec<u8>,
+        #[serde(default = "default_true")]
+        show_octave_labels: bool,
+    },
+    #[serde(rename_all = "camelCase")]
+    WheelControl {
+        id: String,
+        label: String,
+        binding_key: String,
+        initial_value: f64,
+        #[serde(default)]
+        spring_return: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        readout_text: Option<String>,
+    },
+    #[serde(rename_all = "camelCase")]
+    GroupedList {
+        id: String,
+        label: String,
+        binding_key: String,
+        groups: Vec<GroupedListSection>,
+        selected_item: String,
+    },
+    #[serde(rename_all = "camelCase")]
+    ComboBox {
+        id: String,
+        label: String,
+        binding_key: String,
+        options: Vec<String>,
+        initial_value: String,
+        #[serde(default)]
+        filter_text: String,
+    },
+    /// Generic canonical-widget control: screenshot-compiler mapping for any
+    /// canonical UCM widget ID (pickers, compositions, extended widgets)
+    /// without a bespoke IR variant per widget. Properties are the canonical
+    /// contract properties, validated against the contract by consumers.
+    #[serde(rename_all = "camelCase")]
+    CanonicalWidget {
+        id: String,
+        label: String,
+        binding_key: String,
+        widget_id: String,
+        #[serde(default)]
+        properties: std::collections::BTreeMap<String, serde_json::Value>,
+    },
+}
+
+fn default_sixteen_u32() -> u32 {
+    16
 }
 
 impl WidgetControl {
@@ -341,6 +543,42 @@ impl WidgetControl {
             Self::PlaylistTable { .. } => Some("ui.audio.playlist"),
             Self::LedClock { .. } => Some("ui.clock.readout"),
             Self::TextMarquee { .. } => Some("ui.text.marquee"),
+            Self::Viewport3d { .. } => Some("ui.viewport_3d"),
+            Self::SegmentedControl { .. } => Some("ui.segmented_control"),
+            Self::ChipFilter { .. } => Some("ui.chip_filter"),
+            Self::SliderBar { .. } => Some("ui.slider_bar"),
+            Self::MeterGauge { .. } => Some("ui.meter_gauge"),
+            Self::SparklineCard { .. } => Some("ui.sparkline_card"),
+            Self::PianoKeyboard { .. } => Some("ui.piano_keyboard"),
+            Self::WheelControl { .. } => Some("ui.wheel_control"),
+            Self::GroupedList { .. } => Some("ui.grouped_list"),
+            Self::ComboBox { .. } => Some("ui.combobox"),
+            Self::CanonicalWidget { .. } => None,
+        }
+    }
+
+    /// Owned canonical ID, including the generic `CanonicalWidget` variant.
+    pub fn canonical_widget_capability_id_owned(&self) -> Option<String> {
+        match self {
+            Self::CanonicalWidget { widget_id, .. } => Some(widget_id.clone()),
+            other => other.canonical_widget_capability_id().map(str::to_owned),
+        }
+    }
+
+    /// Screenshot-compiler control for any canonical widget ID.
+    pub fn canonical_widget(
+        id: impl Into<String>,
+        label: impl Into<String>,
+        binding_key: impl Into<String>,
+        widget_id: impl Into<String>,
+        properties: std::collections::BTreeMap<String, serde_json::Value>,
+    ) -> Self {
+        Self::CanonicalWidget {
+            id: id.into(),
+            label: label.into(),
+            binding_key: binding_key.into(),
+            widget_id: widget_id.into(),
+            properties,
         }
     }
 
@@ -502,6 +740,132 @@ impl WidgetControl {
                 insert("text", json!(initial_text));
                 insert("scroll_speed_px", json!(scroll_speed_px));
             }
+            Self::Viewport3d {
+                preset,
+                turntable_angle_deg,
+                background_hex,
+                accent_hex,
+                ..
+            } => {
+                insert("preset", json!(preset));
+                insert("turntable_angle_deg", json!(turntable_angle_deg));
+                insert("background_hex", json!(background_hex));
+                insert("accent_hex", json!(accent_hex));
+            }
+            Self::SegmentedControl {
+                label,
+                options,
+                selected_index,
+                ..
+            } => {
+                // The IR label is the widget's accessible name; the render
+                // itself only receives the option texts.
+                insert("accessible_name", json!(label));
+                insert("options", json!(options));
+                insert("selected_index", json!(selected_index));
+                insert("enabled", json!(true));
+            }
+            Self::ChipFilter {
+                label,
+                chips,
+                active_chips,
+                multi_select,
+                ..
+            } => {
+                insert("accessible_name", json!(label));
+                insert("chips", json!(chips));
+                insert("active_chips", json!(active_chips));
+                insert("multi_select", json!(multi_select));
+            }
+            Self::SliderBar {
+                label,
+                min,
+                max,
+                initial_value,
+                unit,
+                ..
+            } => {
+                insert("label", json!(label));
+                insert("value", json!(initial_value));
+                insert("min", json!(min));
+                insert("max", json!(max));
+                insert("unit", json!(unit));
+            }
+            Self::MeterGauge {
+                label,
+                initial_value,
+                peak_value,
+                segments,
+                ..
+            } => {
+                insert("label", json!(label));
+                insert("value", json!(initial_value));
+                insert("peak_value", json!(peak_value));
+                insert("segments", json!(segments));
+            }
+            Self::SparklineCard {
+                title,
+                value_label,
+                samples,
+                ..
+            } => {
+                insert("title", json!(title));
+                insert("value_label", json!(value_label));
+                insert("samples", json!(samples));
+            }
+            Self::PianoKeyboard {
+                start_midi,
+                octaves,
+                active_notes,
+                ..
+            } => {
+                insert("start_midi", json!(start_midi));
+                insert("octaves", json!(octaves));
+                insert("active_notes", json!(active_notes));
+            }
+            Self::WheelControl {
+                label,
+                initial_value,
+                spring_return,
+                ..
+            } => {
+                insert("accessible_name", json!(label));
+                insert("label", json!(label));
+                insert("value", json!(initial_value));
+                insert("spring_return", json!(spring_return));
+            }
+            Self::GroupedList {
+                groups,
+                selected_item,
+                ..
+            } => {
+                insert("groups", json!(groups));
+                insert("selected_item", json!(selected_item));
+            }
+            Self::ComboBox {
+                label,
+                options,
+                initial_value,
+                filter_text,
+                ..
+            } => {
+                insert("accessible_name", json!(label));
+                insert("label", json!(label));
+                insert("value", json!(initial_value));
+                insert("options", json!(options));
+                insert("filter_text", json!(filter_text));
+            }
+            Self::CanonicalWidget {
+                label,
+                properties: declared,
+                ..
+            } => {
+                insert("accessible_name", json!(label));
+                insert("label", json!(label));
+                for (name, value) in declared {
+                    insert(name, value.clone());
+                }
+            }
         }
         properties
     }
@@ -517,7 +881,18 @@ impl WidgetControl {
             | Self::SpectrumAnalyzer { id, .. }
             | Self::OscilloscopeSpline { id, .. }
             | Self::PlaylistTable { id, .. }
-            | Self::TextMarquee { id, .. } => id,
+            | Self::TextMarquee { id, .. }
+            | Self::Viewport3d { id, .. }
+            | Self::SegmentedControl { id, .. }
+            | Self::ChipFilter { id, .. }
+            | Self::SliderBar { id, .. }
+            | Self::MeterGauge { id, .. }
+            | Self::SparklineCard { id, .. }
+            | Self::PianoKeyboard { id, .. }
+            | Self::WheelControl { id, .. }
+            | Self::GroupedList { id, .. }
+            | Self::ComboBox { id, .. }
+            | Self::CanonicalWidget { id, .. } => id,
         }
     }
 
@@ -532,7 +907,18 @@ impl WidgetControl {
             | Self::SpectrumAnalyzer { label, .. }
             | Self::OscilloscopeSpline { label, .. }
             | Self::PlaylistTable { label, .. }
-            | Self::TextMarquee { label, .. } => label,
+            | Self::TextMarquee { label, .. }
+            | Self::Viewport3d { label, .. }
+            | Self::SegmentedControl { label, .. }
+            | Self::ChipFilter { label, .. }
+            | Self::SliderBar { label, .. }
+            | Self::MeterGauge { label, .. }
+            | Self::SparklineCard { label, .. }
+            | Self::PianoKeyboard { label, .. }
+            | Self::WheelControl { label, .. }
+            | Self::GroupedList { label, .. }
+            | Self::ComboBox { label, .. }
+            | Self::CanonicalWidget { label, .. } => label,
         }
     }
 
@@ -547,7 +933,18 @@ impl WidgetControl {
             | Self::SpectrumAnalyzer { binding_key, .. }
             | Self::OscilloscopeSpline { binding_key, .. }
             | Self::PlaylistTable { binding_key, .. }
-            | Self::TextMarquee { binding_key, .. } => binding_key,
+            | Self::TextMarquee { binding_key, .. }
+            | Self::Viewport3d { binding_key, .. }
+            | Self::SegmentedControl { binding_key, .. }
+            | Self::ChipFilter { binding_key, .. }
+            | Self::SliderBar { binding_key, .. }
+            | Self::MeterGauge { binding_key, .. }
+            | Self::SparklineCard { binding_key, .. }
+            | Self::PianoKeyboard { binding_key, .. }
+            | Self::WheelControl { binding_key, .. }
+            | Self::GroupedList { binding_key, .. }
+            | Self::ComboBox { binding_key, .. }
+            | Self::CanonicalWidget { binding_key, .. } => binding_key,
         }
     }
 }
@@ -607,6 +1004,16 @@ pub enum CompilerLayoutNode {
         footer_widgets: Vec<WidgetControl>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         footer_status: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        style_variant: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        subtitle: Option<String>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        header_badges: Vec<String>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        header_widgets: Vec<WidgetControl>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        brand_glow_hex: Option<String>,
         children: Vec<CompilerLayoutNode>,
     },
     #[serde(rename_all = "camelCase")]
@@ -772,6 +1179,20 @@ impl ScreenshotCompilerIr {
                     mat.id
                 ));
             }
+            if let Some(ref tex_path) = mat.texture_asset_path {
+                validate_relative_asset_path(
+                    &format!("surfaceMaterial '{}'.textureAssetPath", mat.id),
+                    tex_path,
+                )?;
+            }
+            if let Some(op) = mat.texture_opacity
+                && (!op.is_finite() || !(0.0..=1.0).contains(&op))
+            {
+                return Err(format!(
+                    "surfaceMaterial '{}' textureOpacity must be within 0.0..=1.0.",
+                    mat.id
+                ));
+            }
         }
         for (key, style) in &self.design_tokens.typography {
             if !style.base_size_px.is_finite() || style.base_size_px < 1.0 {
@@ -829,6 +1250,27 @@ impl ScreenshotCompilerIr {
 fn is_hex_rgb(hex: &str) -> bool {
     let bytes = hex.as_bytes();
     bytes.len() == 7 && bytes[0] == b'#' && bytes[1..].iter().all(|b| b.is_ascii_hexdigit())
+}
+
+fn validate_relative_asset_path(field: &str, path: &str) -> Result<(), String> {
+    let trimmed = path.trim();
+    if trimmed.is_empty() {
+        return Err(format!("{field} cannot be empty."));
+    }
+    if trimmed.starts_with('/') || trimmed.starts_with('\\') || trimmed.contains(':') {
+        return Err(format!(
+            "{field} '{trimmed}' must be a package-relative path."
+        ));
+    }
+    if trimmed
+        .split(['/', '\\'])
+        .any(|seg| seg == ".." || seg.is_empty())
+    {
+        return Err(format!(
+            "{field} '{trimmed}' cannot contain parent traversal or empty path segments."
+        ));
+    }
+    Ok(())
 }
 
 fn validate_widget(
@@ -902,6 +1344,112 @@ fn validate_widget(
                 widget.id()
             ));
         }
+        WidgetControl::Viewport3d {
+            background_hex,
+            accent_hex,
+            turntable_angle_deg,
+            backdrop_asset_path,
+            backdrop_opacity,
+            ..
+        } => {
+            if !is_hex_rgb(background_hex) || !is_hex_rgb(accent_hex) {
+                return Err(format!(
+                    "Viewport3d '{}' colors must be #RRGGBB.",
+                    widget.id()
+                ));
+            }
+            if !turntable_angle_deg.is_finite() || !(-3600.0..=3600.0).contains(turntable_angle_deg)
+            {
+                return Err(format!(
+                    "Viewport3d '{}' turntableAngleDeg out of range.",
+                    widget.id()
+                ));
+            }
+            if let Some(rel) = backdrop_asset_path {
+                validate_relative_asset_path(
+                    &format!("Viewport3d '{}'.backdropAssetPath", widget.id()),
+                    rel,
+                )?;
+            }
+            if let Some(op) = backdrop_opacity
+                && (!op.is_finite() || !(0.0..=1.0).contains(op))
+            {
+                return Err(format!(
+                    "Viewport3d '{}' backdropOpacity must be within 0.0..=1.0.",
+                    widget.id()
+                ));
+            }
+        }
+        WidgetControl::SegmentedControl {
+            options,
+            selected_index,
+            ..
+        } => {
+            if options.is_empty() || options.len() > 64 {
+                return Err(format!(
+                    "SegmentedControl '{}' options count must be 1..=64.",
+                    widget.id()
+                ));
+            }
+            if *selected_index >= options.len() {
+                return Err(format!(
+                    "SegmentedControl '{}' selectedIndex ({selected_index}) out of bounds.",
+                    widget.id()
+                ));
+            }
+        }
+        WidgetControl::SliderBar {
+            min,
+            max,
+            initial_value,
+            ..
+        } => {
+            if !min.is_finite() || !max.is_finite() || !initial_value.is_finite() || min >= max {
+                return Err(format!(
+                    "SliderBar '{}' has invalid range [{min}, {max}].",
+                    widget.id()
+                ));
+            }
+        }
+        WidgetControl::MeterGauge {
+            initial_value,
+            peak_value,
+            segments,
+            ..
+        } => {
+            if !(0.0..=1.0).contains(initial_value) || !(0.0..=1.0).contains(peak_value) {
+                return Err(format!(
+                    "MeterGauge '{}' values must be within 0.0..=1.0.",
+                    widget.id()
+                ));
+            }
+            if !(4..=32).contains(segments) {
+                return Err(format!(
+                    "MeterGauge '{}' segments ({segments}) must be within 4..=32.",
+                    widget.id()
+                ));
+            }
+        }
+        WidgetControl::PianoKeyboard {
+            start_midi,
+            octaves,
+            ..
+        } => {
+            if *start_midi > 127 || !(1..=3).contains(octaves) {
+                return Err(format!(
+                    "PianoKeyboard '{}' startMidi/octaves out of UCM range.",
+                    widget.id()
+                ));
+            }
+        }
+        WidgetControl::WheelControl { initial_value, .. }
+            if !(-1.0..=1.0).contains(initial_value) =>
+        {
+            return Err(format!(
+                "WheelControl '{}' initialValue must be within -1.0..=1.0.",
+                widget.id()
+            ));
+        }
         _ => {}
     }
     Ok(())
@@ -925,6 +1473,7 @@ fn validate_node(
             surface_material_id,
             min_width,
             min_height,
+            header_widgets,
             footer_widgets,
             children,
             ..
@@ -943,6 +1492,9 @@ fn validate_node(
                 || *min_height < 0.0
             {
                 return Err(format!("Panel '{id}' has invalid min dimensions."));
+            }
+            for w in header_widgets {
+                validate_widget(w, seen_widgets)?;
             }
             for w in footer_widgets {
                 validate_widget(w, seen_widgets)?;
@@ -1075,10 +1627,14 @@ fn validate_node(
 fn collect_node_widgets<'a>(node: &'a CompilerLayoutNode, out: &mut Vec<&'a WidgetControl>) {
     match node {
         CompilerLayoutNode::Panel {
+            header_widgets,
             footer_widgets,
             children,
             ..
         } => {
+            for w in header_widgets {
+                out.push(w);
+            }
             for ch in children {
                 collect_node_widgets(ch, out);
             }
@@ -1141,5 +1697,14 @@ mod widget_control_tests {
             .into_iter()
             .collect()
         );
+    }
+
+    #[test]
+    fn asset_paths_reject_traversal_and_accept_relative_paths() {
+        assert!(super::validate_relative_asset_path("test", "assets/horn.png").is_ok());
+        assert!(super::validate_relative_asset_path("test", "../secret.png").is_err());
+        assert!(super::validate_relative_asset_path("test", "/etc/passwd").is_err());
+        assert!(super::validate_relative_asset_path("test", r"C:\temp\a.png").is_err());
+        assert!(super::validate_relative_asset_path("test", "").is_err());
     }
 }

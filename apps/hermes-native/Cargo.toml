@@ -10,10 +10,10 @@ default = []
 agent-automation = ["dep:egui_kittest"]
 
 [dependencies]
-doofusdock-core = { git = "https://github.com/robertheadley/doofusdock", rev = "1abdf98bf0076ff00bc51e1c1fc839651b7e8579" }
-doofusdock-host-egui = { git = "https://github.com/robertheadley/doofusdock", rev = "1abdf98bf0076ff00bc51e1c1fc839651b7e8579" }
-doofusdock-presentation = { git = "https://github.com/robertheadley/doofusdock", rev = "1abdf98bf0076ff00bc51e1c1fc839651b7e8579" }
-doofusdock-render-egui = { git = "https://github.com/robertheadley/doofusdock", rev = "1abdf98bf0076ff00bc51e1c1fc839651b7e8579" }
+doofusdock-core = { git = "https://github.com/robertheadley/doofusdock", rev = "3024b426483460d029e9d737e5c5b01d11f9e3a0" }
+doofusdock-host-egui = { git = "https://github.com/robertheadley/doofusdock", rev = "3024b426483460d029e9d737e5c5b01d11f9e3a0" }
+doofusdock-presentation = { git = "https://github.com/robertheadley/doofusdock", rev = "3024b426483460d029e9d737e5c5b01d11f9e3a0" }
+doofusdock-render-egui = { git = "https://github.com/robertheadley/doofusdock", rev = "3024b426483460d029e9d737e5c5b01d11f9e3a0" }
 eframe = { version = "0.37", default-features = false, features = ["accesskit", "default_fonts", "glow"] }
 egui_kittest = { version = "0.37", features = ["wgpu", "snapshot"], optional = true }
 egui = { version = "0.37", default-features = false, features = ["default_fonts"] }

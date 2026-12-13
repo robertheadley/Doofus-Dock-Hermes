@@ -4,6 +4,12 @@
 //!
 //! Pure data contracts with zero GUI, GPU, or image-decoding dependencies.
 
+use crate::LayoutIr;
+use crate::box_layout::BoxLayoutSpec;
+use crate::effect_action::{EffectActionSpec, MAX_EFFECT_ACTIONS, find_builtin_effect_action};
+use crate::lighting::{LightingEnvironment, ProceduralMaterialSpec, ProceduralShadowSpec};
+use crate::sdf::{SdfLibrary, SdfNode};
+use crate::widget_anatomy::WidgetAnatomySpec;
 use doofus_ucm::{EvidenceClaim, ProvenanceRecord};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -108,6 +114,10 @@ pub enum ContourSpec {
         #[serde(default)]
         space: ContourCoordSpace,
         commands: Vec<ContourPathCommand>,
+    },
+    /// Resolution-independent Signed Distance Field expression tree.
+    Sdf {
+        tree: Box<SdfNode>,
     },
 }
 
@@ -259,6 +269,12 @@ pub enum MaterialKind {
         fallback_color: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         wgsl_source: Option<String>,
+    },
+    /// Parameterized 2.5D procedural surface material driven by active lighting.
+    ProceduralSurface {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        preset_id: Option<String>,
+        spec: Box<ProceduralMaterialSpec>,
     },
 }
 
@@ -418,6 +434,12 @@ pub struct GraphicalLayer {
     pub svg_style_overrides: BTreeMap<String, String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub text_slot: Option<TextSlotSpec>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub effect_action_id: Option<String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub effect_action_params: BTreeMap<String, f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub procedural_shadow: Option<ProceduralShadowSpec>,
 }
 
 impl Default for GraphicalLayer {
@@ -446,6 +468,9 @@ impl Default for GraphicalLayer {
             fixed_anchor: None,
             svg_style_overrides: BTreeMap::new(),
             text_slot: None,
+            effect_action_id: None,
+            effect_action_params: BTreeMap::new(),
+            procedural_shadow: None,
         }
     }
 }
@@ -751,6 +776,18 @@ impl Default for TypographyHierarchySpec {
     }
 }
 
+/// Optional freeform layout blueprint carried by `VisualDesignSpec` and `ThemeIr`.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ThemeLayoutBlueprint {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub layout_ir: Option<LayoutIr>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub box_layout: Option<BoxLayoutSpec>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub region_bounds_px: BTreeMap<String, [f32; 4]>,
+}
+
 /// Expressive visual design specification separating AI/designer interpretation
 /// from deterministic compilation (P11 Corrective Architecture).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -772,6 +809,18 @@ pub struct VisualDesignSpec {
     pub composition: CompositionRules,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub typography_hierarchy: Option<TypographyHierarchySpec>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub effect_actions: BTreeMap<String, EffectActionSpec>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub layout: Option<ThemeLayoutBlueprint>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub sdf_library: SdfLibrary,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub procedural_lighting: Option<LightingEnvironment>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub procedural_materials: BTreeMap<String, ProceduralMaterialSpec>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub widget_anatomies: BTreeMap<String, WidgetAnatomySpec>,
 }
 
 impl VisualDesignSpec {
@@ -807,7 +856,15 @@ impl VisualDesignSpec {
             validate_typography_role(role_name, role_spec)?;
         }
         validate_lighting_and_composition(&self.lighting, &self.composition)?;
-        validate_materials_and_components(&materials, &self.components)
+        validate_materials_and_components(&materials, &self.components, &self.sdf_library)?;
+        validate_effect_actions(&self.effect_actions, &self.components)?;
+        validate_procedural_extensions(
+            &self.sdf_library,
+            self.procedural_lighting.as_ref(),
+            &self.procedural_materials,
+            &self.widget_anatomies,
+        )?;
+        validate_theme_layout(self.layout.as_ref())
     }
 }
 
@@ -837,6 +894,18 @@ pub struct ThemeIr {
     pub composition: CompositionRules,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub typography_hierarchy: Option<TypographyHierarchySpec>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub effect_actions: BTreeMap<String, EffectActionSpec>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub layout: Option<ThemeLayoutBlueprint>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub sdf_library: SdfLibrary,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub procedural_lighting: Option<LightingEnvironment>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub procedural_materials: BTreeMap<String, ProceduralMaterialSpec>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub widget_anatomies: BTreeMap<String, WidgetAnatomySpec>,
 }
 
 impl ThemeIr {
@@ -857,8 +926,39 @@ impl ThemeIr {
             validate_typography_role(role_name, role_spec)?;
         }
         validate_lighting_and_composition(&self.lighting, &self.composition)?;
-        validate_materials_and_components(&self.materials, &self.components)
+        validate_materials_and_components(&self.materials, &self.components, &self.sdf_library)?;
+        validate_effect_actions(&self.effect_actions, &self.components)?;
+        validate_procedural_extensions(
+            &self.sdf_library,
+            self.procedural_lighting.as_ref(),
+            &self.procedural_materials,
+            &self.widget_anatomies,
+        )?;
+        validate_theme_layout(self.layout.as_ref())
     }
+}
+
+fn validate_theme_layout(layout: Option<&ThemeLayoutBlueprint>) -> Result<(), String> {
+    let Some(bp) = layout else {
+        return Ok(());
+    };
+    if let Some(ref ir) = bp.layout_ir {
+        ir.validate()?;
+    }
+    if let Some(ref box_layout) = bp.box_layout {
+        box_layout.validate()?;
+    }
+    for (region_id, bounds) in &bp.region_bounds_px {
+        if region_id.trim().is_empty() {
+            return Err("ThemeLayoutBlueprint region_bounds_px key cannot be empty.".into());
+        }
+        if !bounds.iter().all(|v| v.is_finite()) || bounds[2] <= 0.0 || bounds[3] <= 0.0 {
+            return Err(format!(
+                "ThemeLayoutBlueprint region '{region_id}' bounds must be finite with positive width and height."
+            ));
+        }
+    }
+    Ok(())
 }
 
 fn validate_lighting_and_composition(
@@ -907,6 +1007,7 @@ fn validate_typography_role(role_name: &str, role: &TypographyRoleSpec) -> Resul
 fn validate_materials_and_components(
     materials: &BTreeMap<String, MaterialSpec>,
     components: &BTreeMap<String, CompiledComponentSpec>,
+    sdf_library: &SdfLibrary,
 ) -> Result<(), String> {
     for (mat_id, mat) in materials {
         match &mat.material {
@@ -943,6 +1044,9 @@ fn validate_materials_and_components(
                     ));
                 }
             }
+            MaterialKind::ProceduralSurface { spec, .. } => {
+                spec.validate()?;
+            }
             MaterialKind::Flat { .. }
             | MaterialKind::ProceduralPattern { .. }
             | MaterialKind::Texture { .. } => {}
@@ -978,7 +1082,7 @@ fn validate_materials_and_components(
                 .into_iter()
                 .flatten()
             {
-                validate_contour(contour, id, &layer.id)?;
+                validate_contour(contour, id, &layer.id, sdf_library)?;
             }
             if let Some(anchor) = layer.anchor_rect
                 && (!anchor.iter().all(|v| v.is_finite()) || anchor[2] <= 0.0 || anchor[3] <= 0.0)
@@ -1015,10 +1119,57 @@ fn validate_materials_and_components(
     Ok(())
 }
 
+fn validate_effect_actions(
+    effect_actions: &BTreeMap<String, EffectActionSpec>,
+    components: &BTreeMap<String, CompiledComponentSpec>,
+) -> Result<(), String> {
+    if effect_actions.len() > MAX_EFFECT_ACTIONS {
+        return Err(format!(
+            "Theme exceeds MAX_EFFECT_ACTIONS ({MAX_EFFECT_ACTIONS})."
+        ));
+    }
+    for (key, action) in effect_actions {
+        if key != &action.id {
+            return Err(format!(
+                "EffectAction map key '{key}' does not match spec id '{}'.",
+                action.id
+            ));
+        }
+        action.validate()?;
+    }
+    for (id, comp) in components {
+        for layer in comp
+            .layers
+            .iter()
+            .chain(comp.state_layers.values().flatten())
+        {
+            if let Some(action_id) = &layer.effect_action_id
+                && !effect_actions.contains_key(action_id)
+                && find_builtin_effect_action(action_id).is_none()
+            {
+                return Err(format!(
+                    "Layer '{}' in component '{id}' references unknown effect_action_id '{action_id}'.",
+                    layer.id
+                ));
+            }
+            for (param_name, value) in &layer.effect_action_params {
+                if !value.is_finite() {
+                    return Err(format!(
+                        "Layer '{}' in component '{id}' has non-finite effect_action_params['{param_name}'].",
+                        layer.id
+                    ));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 fn validate_contour(
     contour: &ContourSpec,
     component_id: &str,
     layer_id: &str,
+    sdf_library: &SdfLibrary,
 ) -> Result<(), String> {
     match contour {
         ContourSpec::Rect { corner_radii_px } => {
@@ -1054,6 +1205,47 @@ fn validate_contour(
                 ));
             }
         }
+        ContourSpec::Sdf { tree } => {
+            tree.validate(sdf_library).map_err(|e| {
+                format!("Layer '{layer_id}' in '{component_id}' invalid SDF contour: {e}")
+            })?;
+        }
+    }
+    Ok(())
+}
+
+fn validate_procedural_extensions(
+    sdf_library: &SdfLibrary,
+    lighting: Option<&LightingEnvironment>,
+    materials: &BTreeMap<String, ProceduralMaterialSpec>,
+    anatomies: &BTreeMap<String, WidgetAnatomySpec>,
+) -> Result<(), String> {
+    if let Some(env) = lighting {
+        env.validate()?;
+    }
+    for (id, node) in sdf_library {
+        node.validate(sdf_library)
+            .map_err(|e| format!("SDF library entry '{id}' invalid: {e}"))?;
+    }
+    for (id, mat) in materials {
+        if id != &mat.id {
+            return Err(format!(
+                "ProceduralMaterialSpec key '{id}' does not match spec id '{}'.",
+                mat.id
+            ));
+        }
+        mat.validate()?;
+    }
+    for (id, anatomy) in anatomies {
+        if id != &anatomy.id {
+            return Err(format!(
+                "WidgetAnatomySpec key '{id}' does not match spec id '{}'.",
+                anatomy.id
+            ));
+        }
+        anatomy
+            .validate(sdf_library)
+            .map_err(|e| format!("WidgetAnatomySpec '{id}' invalid: {e}"))?;
     }
     Ok(())
 }
@@ -1303,6 +1495,122 @@ mod tests {
                 ..Default::default()
             },
         )]);
-        assert!(validate_materials_and_components(&materials, &components).is_err());
+        assert!(
+            validate_materials_and_components(&materials, &components, &SdfLibrary::new()).is_err()
+        );
+    }
+
+    #[test]
+    fn theme_ir_and_design_spec_validate_effect_actions_and_preserve_legacy_json() {
+        let mut comp = CompiledComponentSpec {
+            component_id: "card".into(),
+            ucm_id: "ui.panel".into(),
+            role: "panel".into(),
+            min_size_px: [80.0, 48.0],
+            padding_px: [8.0; 4],
+            layers: vec![GraphicalLayer {
+                id: "fx".into(),
+                effect_action_id: Some("action.cuivre.obsidian_card".into()),
+                effect_action_params: BTreeMap::from([("light_angle_deg".into(), 120.0)]),
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        let ir = ThemeIr {
+            schema_version: THEME_IR_SCHEMA_VERSION,
+            theme_id: "cuivre-test".into(),
+            name: "Cuivre Test".into(),
+            components: BTreeMap::from([("card".into(), comp.clone())]),
+            ..Default::default()
+        };
+        ir.validate().expect("builtin preset action validates");
+        let encoded = serde_json::to_string(&ir).unwrap();
+        let decoded: ThemeIr = serde_json::from_str(&encoded).unwrap();
+        assert_eq!(ir, decoded);
+
+        comp.layers[0].effect_action_id = Some("action.does_not_exist".into());
+        let bad_ir = ThemeIr {
+            schema_version: THEME_IR_SCHEMA_VERSION,
+            theme_id: "cuivre-bad".into(),
+            name: "Cuivre Bad".into(),
+            components: BTreeMap::from([("card".into(), comp)]),
+            ..Default::default()
+        };
+        assert!(bad_ir.validate().is_err());
+    }
+
+    #[test]
+    fn theme_layout_blueprint_validates_and_preserves_legacy_json() {
+        use crate::{
+            BOX_LAYOUT_SCHEMA_VERSION, BoxLayoutSpec, BoxNodeSpec, LAYOUT_IR_SCHEMA_VERSION,
+            LayoutIr, LayoutNodeSpec, LayoutSlotKind, ResponsivePolicy,
+        };
+
+        let legacy_json = r#"{
+            "schema_version": 2,
+            "theme_id": "legacy-theme",
+            "name": "Legacy",
+            "mode": "hybrid",
+            "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "reference_dimensions": [800, 600],
+            "materials": {},
+            "components": {
+                "panel": {
+                    "component_id": "panel",
+                    "ucm_id": "ui.panel",
+                    "role": "panel",
+                    "min_size_px": [80.0, 40.0],
+                    "padding_px": [4.0, 4.0, 4.0, 4.0],
+                    "layers": [
+                        {
+                            "id": "bg",
+                            "anatomy_slot": "background",
+                            "method": "css_style",
+                            "z_order": 0
+                        }
+                    ]
+                }
+            },
+            "strategy_decisions": []
+        }"#;
+        let legacy: ThemeIr = serde_json::from_str(legacy_json).expect("legacy json parses");
+        legacy.validate().expect("legacy json validates");
+        assert!(legacy.layout.is_none());
+
+        let mut ir = legacy;
+        ir.layout = Some(ThemeLayoutBlueprint {
+            layout_ir: Some(LayoutIr {
+                schema_version: LAYOUT_IR_SCHEMA_VERSION,
+                layout_id: "freeform-layout".into(),
+                workspace_title: "Freeform".into(),
+                reference_dimensions: [1024, 571],
+                source_sha256: "abc".into(),
+                evidence: vec![],
+                root: LayoutNodeSpec {
+                    id: "root".into(),
+                    kind: LayoutSlotKind::Panel,
+                    orientation: None,
+                    weights: vec![],
+                    title: Some("Main".into()),
+                    panel_id: Some("main".into()),
+                    semantic_region_id: Some("main".into()),
+                    responsive: ResponsivePolicy::default(),
+                    children: vec![],
+                },
+            }),
+            box_layout: Some(BoxLayoutSpec {
+                schema_version: BOX_LAYOUT_SCHEMA_VERSION,
+                id: "freeform-box".into(),
+                root: BoxNodeSpec {
+                    id: "root".into(),
+                    ..Default::default()
+                },
+            }),
+            region_bounds_px: BTreeMap::from([("main".into(), [0.0, 0.0, 1024.0, 571.0])]),
+        });
+        ir.validate().expect("layout blueprint validates");
+        let encoded = serde_json::to_string(&ir).unwrap();
+        let decoded: ThemeIr = serde_json::from_str(&encoded).unwrap();
+        assert_eq!(ir, decoded);
     }
 }

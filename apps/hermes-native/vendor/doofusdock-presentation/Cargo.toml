@@ -8,7 +8,7 @@ description = "Deterministic toolkit-neutral presentation"
 repository = "https://github.com/robertheadley/doofusdock"
 
 [package.metadata.doofusdock-vendor]
-source_revision = "1abdf98bf0076ff00bc51e1c1fc839651b7e8579"
+source_revision = "3024b426483460d029e9d737e5c5b01d11f9e3a0"
 local_changes = "Hermes GroupRail restore-rail projection extension; motion_blur test fixture initializes the Hermes snapshot extension"
 
 [dependencies]
@@ -18,4 +18,6 @@ rand_pcg = "0.10.2"
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
 
+parley = { version = "0.14.0" }
+taffy = { version = "0.16.1", default-features = false, features = ["std", "taffy_tree", "flexbox", "flexbox_balance", "grid", "block_layout", "calc", "content_size"] }
 [workspace]

@@ -130,6 +130,21 @@ pub struct CapabilityContracts {
     pub accessibility: AccessibilityContract,
     #[serde(default)]
     pub required_operations: Vec<String>,
+    /// Domains explicitly supported by this capability (empty = domain-agnostic).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub accepted_domains: Vec<String>,
+    /// Domains explicitly incompatible with this capability (negative constraint).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rejected_domains: Vec<String>,
+    /// Physical or UI units accepted by this capability's parameters/outputs.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub accepted_units: Vec<SemanticUnit>,
+    /// Semantic input type contracts (e.g. `"midi_note_event"`, `"bpm_scalar"`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub input_types: Vec<String>,
+    /// Semantic output type contracts (e.g. `"pcm_audio_stream"`, `"fft_spectrum"`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub output_types: Vec<String>,
 }
 
 /// Authoritative universal capability specification.
