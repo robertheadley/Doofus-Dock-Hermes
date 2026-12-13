@@ -2903,6 +2903,7 @@ pub struct HermesNativeApp {
     widget_package_registry_error: Option<String>,
     installed_widget_ids: Vec<String>,
     widget_package_registry_revision: Option<u64>,
+    widget_generation_request_draft: String,
     installed_profile_roster: Option<CachedHermesProfiles>,
     sessions: Vec<SessionSummary>,
     project_session_colors: BTreeMap<(String, String), Option<String>>,
@@ -5529,6 +5530,7 @@ fn render_message() -> &'static str {
             widget_package_registry_error,
             installed_widget_ids,
             widget_package_registry_revision,
+            widget_generation_request_draft: String::new(),
             installed_profile_roster: None,
             sessions: Vec::new(),
             project_session_colors: BTreeMap::new(),
@@ -6487,7 +6489,13 @@ fn render_message() -> &'static str {
         }
     }
 
-    fn mockup_task_panel(&self, ui: &mut Ui, rect: Rect) {
+    fn mockup_task_panel(&mut self, ui: &mut Ui, rect: Rect) {
+        let registry = self.widget_package_registry.as_ref();
+        let registry_error = self.widget_package_registry_error.as_deref();
+        let installed_widget_ids = &self.installed_widget_ids;
+        let registry_revision = self.widget_package_registry_revision.unwrap_or_default();
+        let generation_request = &mut self.widget_generation_request_draft;
+        let mut generation_prompt_result = None;
         let mut panel = ui.new_child(
             egui::UiBuilder::new()
                 .max_rect(rect)
@@ -6508,7 +6516,7 @@ fn render_message() -> &'static str {
                 egui::CollapsingHeader::new("Reusable widgets")
                     .id_salt("mockup-reusable-widgets")
                     .show(panel, |panel| {
-                        if let Some(error) = &self.widget_package_registry_error {
+                        if let Some(error) = registry_error {
                             panel.colored_label(
                                 Color32::from_rgb(248, 113, 113),
                                 format!("Profile widget store unavailable: {error}"),
@@ -6519,24 +6527,48 @@ fn render_message() -> &'static str {
                             panel.label("Profile widget store is not open.");
                             return;
                         }
-                        let revision = self.widget_package_registry_revision.unwrap_or_default();
                         panel.label(
                             RichText::new(format!(
-                                "Profile store ready · revision {revision}"
+                                "Profile store ready · revision {registry_revision}"
                             ))
                             .size(CAPTION_TEXT_SIZE)
                             .color(MUTED),
                         );
-                        if self.installed_widget_ids.is_empty() {
+                        if installed_widget_ids.is_empty() {
                             panel.label(
                                 RichText::new("No installed reusable widgets")
                                     .size(CAPTION_TEXT_SIZE)
                                     .color(MUTED),
                             );
                         } else {
-                            for id in &self.installed_widget_ids {
+                            for id in installed_widget_ids {
                                 panel.label(id);
                             }
+                        }
+                        panel.add_space(6.0);
+                        panel.label(
+                            RichText::new("Describe a widget to generate with the selected chat model.")
+                                .size(CAPTION_TEXT_SIZE)
+                                .color(MUTED),
+                        );
+                        panel.add(
+                            egui::TextEdit::multiline(generation_request)
+                                .desired_rows(3)
+                                .hint_text("Example: a reusable GPU monitor with utilization, VRAM, a sparkline and a threshold slider")
+                                .desired_width(f32::INFINITY),
+                        )
+                        .accessible_name("Reusable widget request");
+                        let prepare = panel.add_enabled(
+                            registry.is_some() && !generation_request.trim().is_empty(),
+                            egui::Button::new("Prepare widget request"),
+                        );
+                        if prepare
+                            .on_hover_text("Adds a catalog-grounded prompt to the normal chat composer; review and send it there.")
+                            .clicked()
+                            && let Some(registry) = registry
+                        {
+                            generation_prompt_result =
+                                Some(registry.generation_prompt(generation_request));
                         }
                     });
                 panel.add_space(6.0);
@@ -6651,6 +6683,22 @@ fn render_message() -> &'static str {
                         });
                 }
             });
+        if let Some(result) = generation_prompt_result {
+            match result {
+                Ok(prompt) => {
+                    if self.draft.trim().is_empty() {
+                        self.draft = prompt;
+                    } else {
+                        self.draft = format!("{}\n\n{prompt}", self.draft.trim_end());
+                    }
+                    self.status =
+                        "Widget request added to the chat draft · review and send when ready"
+                            .into();
+                    ui.ctx().request_repaint();
+                }
+                Err(error) => self.status = format!("Could not prepare widget request · {error}"),
+            }
+        }
     }
 
     fn session_gateway_indicator(&self, ui: &mut Ui) {

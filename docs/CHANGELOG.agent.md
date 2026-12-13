@@ -7814,3 +7814,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed.
 - **risks:** Live generation, review/authorization, preview, UWS/URNE/A2UI/native inspector discovery and widget instantiation remain open; `artifacts/releases/` remains untracked and untouched.
 - **follow_up:** Implement provider-backed candidate generation and review through the selected chat session, then connect accepted packages to canonical discovery/rendering paths.
+
+## 2026-12-13 — Prepare reusable widget requests in chat
+
+- **id:** doofus-code-p0-widget-chat-handoff-20261213
+- **timestamp:** 2026-12-13T13:55:40Z
+- **what:** Added a Task Manager description field and Prepare widget request action. The active profile registry now builds the prompt from the current canonical UCM library and A2UI catalog, restricted to reusable `basic_catalog` primitives and installed `user.widget.*` IDs; the prepared request is placed into the existing chat draft.
+- **why:** Connect CE-05 widget generation to the app's selected model/session and existing Gateway/permission flow while requiring the user to inspect and send the prompt through the normal composer.
+- **components:** Hermes Native Task Manager, composer draft, widget compiler/registry.
+- **type:** Product integration and prompt-size correction.
+- **validation:** Locked all-target cargo check and format/diff checks passed. Isolated offline automation typed a description, clicked Prepare widget request, and confirmed the composer contains the user request, canonical digest and basic catalog primitives; final prompt size is 2,635 characters. No model call or tests were run. Existing `RuntimeDescription::supports` warning remains.
+- **performance:** Prompt decreased from 139,797 to 2,635 characters in the same automated scenario; no model latency or cost benchmark was run.
+- **risks:** Candidate response parsing, preview, authorization, installation, discovery, live data binding and instantiation remain absent; no model-backed generation acceptance is claimed.
+- **follow_up:** Parse only bounded assistant output from the owning session, validate it against current catalog/library, and present a reviewable isolated preview before any scoped install action.

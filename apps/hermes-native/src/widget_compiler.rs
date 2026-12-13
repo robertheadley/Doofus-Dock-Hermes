@@ -111,6 +111,13 @@ impl WidgetPackageRegistry {
         load_widget_library(&self.connection, &self.base_library, &self.catalog)
     }
 
+    /// Ground a user request in the current installed UCM library and the same
+    /// catalog this registry validates against.
+    pub fn generation_prompt(&self, request: &str) -> Result<String, String> {
+        let library = self.library()?;
+        generation_prompt(request, &library, &self.catalog)
+    }
+
     /// Revalidates the candidate under a write transaction, stores its UCM
     /// capability and surface together, then advances one registry revision.
     pub fn install(
@@ -372,7 +379,11 @@ pub fn generation_prompt(
     catalog.validate()?;
 
     let mut components = Vec::new();
-    for component in catalog.components.values() {
+    for component in catalog
+        .components
+        .values()
+        .filter(|component| component.catalog_id == "basic_catalog")
+    {
         let properties = component
             .properties
             .values()
@@ -400,6 +411,7 @@ pub fn generation_prompt(
         .filter(|capability| {
             capability.domain == doofusdock_core::ucm::CapabilityDomain::Ui
                 && capability.kind == doofusdock_core::ucm::CapabilityKind::Component
+                && capability.id.starts_with("user.widget.")
         })
         .map(|capability| capability.id.as_str())
         .collect::<Vec<_>>();
