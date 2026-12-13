@@ -4835,3 +4835,16 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No performance change.
 - **risks:** Canonical requirement verification and merge readiness remain unavailable; CE-03 and P0 remain open.
 - **follow_up:** Continue P0 integration work from published main.
+
+## 2026-12-13 — Revalidate the full native-app suite
+
+- **id:** doofus-code-p0-native-full-suite-20261213
+- **timestamp:** 2026-12-13T23:43:22Z
+- **what:** Ran the locked serial all-target Hermes Native suite after the Task Manager output summary and earlier profile-cleanup repair.
+- **why:** Confirm the full local regression baseline and detect cleanup failures outside the focused CE-03 tests.
+- **components:** hermes-native library, agent-automation test binary, launcher, P0 baseline and execution records.
+- **type:** P0 validation follow-up.
+- **validation:** Passed 1,027 library tests, 17 automation tests and 3 launcher tests; the HTML-preview target has no tests. Full command exited 0.
+- **performance:** Test execution took about 27 minutes; no product performance claim.
+- **risks:** This does not establish live Hermes Gateway, canonical Doofus task/requirement data, packaged Windows or visual source-pair acceptance.
+- **follow_up:** Keep CE-01 through CE-07 statuses open until their own evidence gates pass.
