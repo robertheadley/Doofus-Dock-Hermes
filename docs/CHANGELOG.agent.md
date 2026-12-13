@@ -8211,3 +8211,14 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark or performance claim.
 - **risks:** Offline synthetic registry race only. Raw SQLite I/O failure is not fault-injected. The fixture screenshot also shows a separate candidate rejected because its version equals the newly installed version. CE-05/06 and P0 remain open.
 - **follow_up:** Add direct SQLite write-failure injection. Continue live model-generated widget preview/install/update acceptance, second-widget discovery, production telemetry, and packaged Windows validation.
+
+- **id:** doofus-code-p0-widget-stale-input-publication-20261213
+- **timestamp:** 2026-12-13T20:40:02Z
+- **what:** Published validated commit 24b470c9674e039bd2fd772eacd596dae12101ff to Doofus Code main and verified the remote SHA.
+- **why:** Deliver stale widget input recovery and its source-bound offline evidence to the canonical branch.
+- **components:** Doofus Code main, Hermes Native widget registry and Task Manager, CE-05/06 acceptance records.
+- **type:** publication
+- **validation:** Fast-forward push accepted; \`git ls-remote origin refs/heads/main\` matched local HEAD at 24b470c9674e039bd2fd772eacd596dae12101ff.
+- **performance:** No benchmark or performance claim.
+- **risks:** Evidence is synthetic/offline. CE-05/06 and P0 remain open; unrelated operator residue was excluded.
+- **follow_up:** Add direct SQLite write-failure injection and continue live model-generated widget acceptance and remaining P0 gates.
