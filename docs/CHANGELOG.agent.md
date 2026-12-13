@@ -7995,3 +7995,13 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark run; no performance claim.
 - **risks:** The fixture proves local package validation, rendering and transient event dispatch only. It does not prove live model generation/install, production telemetry, persistent interaction state, UWS/URNE discovery or hot-swap. Existing dead-code warning remains.
 - **follow_up:** Exercise an observed model-produced widget through preview, revision-bound install and automatic open; then bind truthful telemetry and complete persistence/discovery/hot-swap gates.
+- **id:** doofus-code-p0-widget-fixture-runtime-publication-20261213
+- **timestamp:** 2026-12-13T15:44:51Z
+- **what:** Published 908786904801d8a743c6d9d42d87a45abb9e5372 to Doofus Code main.
+- **why:** Deliver verified installed-widget opening/rendering and fixture-backed local interaction after compilation and UI inspection.
+- **components:** Doofus Code main, Hermes Native widget workflow, CE-05 evidence artifacts and execution records.
+- **type:** publication
+- **validation:** Fast-forward push succeeded; git ls-remote confirmed the exact implementation SHA. The isolated fixture profile was removed by the automation runner; rtifacts/releases/ was excluded.
+- **performance:** No benchmark run.
+- **risks:** Model-generated package preview/install, production telemetry, persisted state, discovery and hot-swap remain open; P0 is incomplete.
+- **follow_up:** Exercise live model output through candidate review, explicit install and automatic open, then continue remaining P0 requirements.
