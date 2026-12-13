@@ -52,7 +52,8 @@ use crate::skill_catalog::{
     SkillCatalogEntry, SkillCatalogWorker, SkillHubScanResult, parse_skill_hub_install_block,
 };
 use crate::ui_patch::{
-    UiPatchCardAction, UiPatchParameters, UiPatchPreview, UiPatchProposal, proposal_id,
+    AgentUiPatchProposal, UiPatchCardAction, UiPatchOwner, UiPatchParameters, UiPatchPreview,
+    UiPatchProposal, proposal_id,
 };
 use doofusdock_core::{
     A2uiDataPatchOp, A2uiIncrementalStreamParser, A2uiMessage, A2uiSurfaceAdapter, CommandId,
@@ -104,6 +105,10 @@ pub enum RegisteredUiAction {
     },
     SelectLayoutProfile {
         profile_id: String,
+    },
+    ProposeUiPatch {
+        owner: UiPatchOwner,
+        proposal: UiPatchProposal,
     },
     SelectCapabilitiesTab {
         tab: CapabilitiesTab,
@@ -845,7 +850,8 @@ pub fn registered_ui_action_catalog() -> serde_json::Value {
             {"type":"open_session","permission":"ui_interaction","mutates":true,"schema":{"session_id":"string, max 512 bytes","profile":"string, max 128 bytes, or null for the default profile"}},
             {"type":"toggle_pane","permission":"ui_interaction","mutates":true,"schema":{"panel":[SESSIONS,BOTS,REVIEW,FILES,TERMINAL,"chat-sidebar","file-browser","bots"]}},
             {"type":"set_interface_mode","permission":"ui_interaction","mutates":true,"schema":{"mode":["advanced","simple"]}},
-            {"type":"select_layout_profile","permission":"ui_interaction","mutates":true,"schema":{"profile_id":"one of the profiles available in the selected interface mode"}}
+            {"type":"select_layout_profile","permission":"ui_interaction","mutates":true,"schema":{"profile_id":"one of the profiles available in the selected interface mode"}},
+            {"type":"propose_ui_patch","permission":"ui_interaction","mutates":true,"schema":{"owner":"exact object from state.get.ui_patch_context; connection_id, profile, stored_session_id, runtime_session_id must match the live active view","proposal":{"schema_version":1,"title":"1-96 printable characters","summary":"1-320 printable characters","parameters":{"compact_spacing_px":"integer 2..24","widget_radius_px":"integer 0..16"}}},"effect":"stages a review card only; it never previews or applies the patch"}
             ,{"type":"select_capabilities_tab","permission":"ui_interaction","mutates":true,"schema":{"tab":["skills","plugins","connectors","toolsets","doofusdock"]}}
             ,{"type":"refresh_capabilities","permission":"ui_interaction","mutates":false,"schema":{}}
             ,{"type":"refresh_plugin_catalog","permission":"ui_interaction","mutates":false,"schema":{}}
@@ -3231,6 +3237,7 @@ pub struct HermesNativeApp {
     a2ui_render_cache: BTreeMap<String, CachedTranscriptA2ui>,
     ui_patch_preview: Option<UiPatchPreview>,
     ui_patch_base_style: Option<egui::Style>,
+    agent_ui_patch_proposals: BTreeMap<String, AgentUiPatchProposal>,
     active_runtime_session_id: Option<String>,
     active_session_profile: Option<String>,
     draft: String,
@@ -5840,6 +5847,7 @@ fn render_message() -> &'static str {
             a2ui_render_cache: BTreeMap::new(),
             ui_patch_preview: None,
             ui_patch_base_style: None,
+            agent_ui_patch_proposals: BTreeMap::new(),
             active_runtime_session_id: None,
             active_session_profile: None,
             draft: String::new(),
@@ -9529,6 +9537,15 @@ fn render_message() -> &'static str {
                 .collect::<BTreeMap<_, _>>();
             let transcript_scroll_key =
                 self.session_identity_key(session_id, self.active_session_profile.as_deref());
+            let agent_ui_patch = self
+                .agent_ui_patch_proposals
+                .get(&transcript_scroll_key)
+                .map(|pending| {
+                    (
+                        proposal_id(&transcript_scroll_key, &pending.proposal),
+                        pending.proposal.clone(),
+                    )
+                });
             let transcript_scroll_position = self
                 .session_chat_views
                 .get(&transcript_scroll_key)
@@ -10607,6 +10624,34 @@ fn render_message() -> &'static str {
                             .and_then(|previous_index| messages.get(previous_index));
                         ui.add_space(transcript_message_gap(previous, &message));
                     }
+                    if let Some((id, proposal)) = &agent_ui_patch {
+                        ui.separator();
+                        ui.strong("UI patch proposed by the connected agent");
+                        let preview_active = self.ui_patch_preview.as_ref().is_some_and(
+                            |preview| {
+                                preview.source_key == transcript_scroll_key
+                                    && preview.proposal_id == *id
+                            },
+                        );
+                        let receipt = self
+                            .workspace
+                            .preferences
+                            .ui_patch
+                            .last_receipt
+                            .as_ref()
+                            .filter(|receipt| receipt.proposal_id == *id);
+                        render_ui_patch_card(
+                            ui,
+                            &transcript_scroll_key,
+                            id,
+                            proposal,
+                            self.workspace.preferences.ui_patch.current,
+                            self.workspace.preferences.ui_patch.revision,
+                            preview_active,
+                            receipt,
+                            &mut pending_ui_patch_actions,
+                        );
+                    }
                 });
             for (source_key, id, proposal, expected_revision, action) in pending_ui_patch_actions {
                 match action {
@@ -10624,8 +10669,17 @@ fn render_message() -> &'static str {
                             preview.source_key == source_key && preview.proposal_id == id
                         }) {
                             self.ui_patch_preview = None;
-                            self.status = "UI patch preview cancelled".into();
                         }
+                        if self
+                            .agent_ui_patch_proposals
+                            .get(&source_key)
+                            .is_some_and(|pending| {
+                                proposal_id(&source_key, &pending.proposal) == id
+                            })
+                        {
+                            self.agent_ui_patch_proposals.remove(&source_key);
+                        }
+                        self.status = "UI patch proposal cancelled".into();
                     }
                     UiPatchCardAction::Apply => {
                         let Some(preview) = self.ui_patch_preview.as_ref().filter(|preview| {
@@ -29097,6 +29151,58 @@ fn render_message() -> &'static str {
             RegisteredUiAction::SelectLayoutProfile { profile_id } => {
                 self.workspace.set_profile(&profile_id)?;
                 self.status = format!("{} layout", self.workspace.profile_title(&profile_id));
+            }
+            RegisteredUiAction::ProposeUiPatch { owner, proposal } => {
+                owner.validate()?;
+                proposal.validate()?;
+                if !self.gateway_connected
+                    || self.active_gateway_connection_id() != owner.connection_id
+                    || self.active_session_profile.as_deref() != owner.profile.as_deref()
+                    || self.active_runtime_session_id.as_deref()
+                        != Some(owner.runtime_session_id.as_str())
+                    || !matches!(&self.route, AppRoute::Session(id) if id == &owner.stored_session_id)
+                {
+                    return Err(
+                        "UI patch proposal owner does not match the live active session".into(),
+                    );
+                }
+                if self.active_session_is_read_only() {
+                    return Err(
+                        "UI patch proposals are unavailable for unresolved read-only transcripts"
+                            .into(),
+                    );
+                }
+                let source_key = self.session_identity_key_for_connection(
+                    Some(&owner.connection_id),
+                    &owner.stored_session_id,
+                    owner.profile.as_deref(),
+                );
+                if let Some(existing) = self.agent_ui_patch_proposals.get(&source_key) {
+                    let existing_id = proposal_id(&source_key, &existing.proposal);
+                    let new_id = proposal_id(&source_key, &proposal);
+                    if existing_id == new_id {
+                        return Ok(());
+                    }
+                    let prior_was_rolled_back = self
+                        .workspace
+                        .preferences
+                        .ui_patch
+                        .last_receipt
+                        .as_ref()
+                        .is_some_and(|receipt| {
+                            receipt.proposal_id == existing_id
+                                && receipt.rollback_revision.is_some()
+                        });
+                    if !prior_was_rolled_back {
+                        return Err(
+                            "Resolve the existing UI patch proposal before staging another one"
+                                .into(),
+                        );
+                    }
+                }
+                self.agent_ui_patch_proposals
+                    .insert(source_key, AgentUiPatchProposal { owner, proposal });
+                self.status = "Agent proposed a UI patch · review required".into();
             }
             RegisteredUiAction::SelectCapabilitiesTab { tab } => {
                 self.navigate_path(&format!("/capabilities?tab={}", tab.as_str()))?;
@@ -52334,6 +52440,43 @@ mod tests {
 
     #[cfg(feature = "agent-automation")]
     #[test]
+    fn automation_state_exposes_exact_owner_and_review_only_ui_patch_context() {
+        let (mut app, profile_dir) = isolated_app();
+        app.gateway_connected = true;
+        app.gateway_connection_id = Some("ui-patch-connection".into());
+        app.active_session_profile = Some("ui-patch-profile".into());
+        app.active_runtime_session_id = Some("ui-patch-runtime".into());
+        app.route = AppRoute::Session("ui-patch-stored".into());
+
+        let state = app.automation_state();
+        let context = &state["chat"]["ui_patch_context"];
+        assert_eq!(context["available"], true);
+        assert_eq!(context["owner"]["connection_id"], "ui-patch-connection");
+        assert_eq!(context["owner"]["profile"], "ui-patch-profile");
+        assert_eq!(context["owner"]["stored_session_id"], "ui-patch-stored");
+        assert_eq!(context["owner"]["runtime_session_id"], "ui-patch-runtime");
+        assert_eq!(
+            context["revision"],
+            app.workspace.preferences.ui_patch.revision
+        );
+        assert_eq!(context["approval_required"], true);
+        assert_eq!(
+            context["effects_of_proposal_action"],
+            "stages a review card only"
+        );
+
+        app.gateway_connected = false;
+        let disconnected_state = app.automation_state();
+        let disconnected = &disconnected_state["chat"]["ui_patch_context"];
+        assert_eq!(disconnected["available"], false);
+        assert!(disconnected["owner"].is_null());
+
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[cfg(feature = "agent-automation")]
+    #[test]
     fn automation_state_exposes_capability_load_diagnostics_without_remote_origin_secrets() {
         let (mut app, profile_dir) = isolated_app();
         app.capabilities_pending = true;
@@ -58921,6 +59064,163 @@ mod tests {
                 "bots"
             ])
         );
+        let propose_ui_patch = catalog["actions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|action| action["type"] == "propose_ui_patch")
+            .expect("owner-scoped UI patch proposal action is registered");
+        assert_eq!(propose_ui_patch["permission"], "ui_interaction");
+        assert!(
+            propose_ui_patch["effect"]
+                .as_str()
+                .unwrap()
+                .contains("stages a review card only")
+        );
+    }
+
+    #[test]
+    fn agent_ui_patch_proposal_requires_exact_active_owner_and_preserves_session_state() {
+        let (mut app, profile_dir) = isolated_app();
+        app.gateway_connected = true;
+        app.gateway_connection_id = Some("connection-ui-patch".into());
+        app.active_session_profile = Some("profile-ui-patch".into());
+        app.active_runtime_session_id = Some("runtime-ui-patch".into());
+        app.route = AppRoute::Session("stored-ui-patch".into());
+        app.draft = "preserve this active draft".into();
+        let proposal = UiPatchProposal {
+            schema_version: 1,
+            title: "Compact transcript spacing".into(),
+            summary: "Reduce chat spacing while retaining current colors.".into(),
+            parameters: UiPatchParameters {
+                compact_spacing_px: 8,
+                widget_radius_px: 6,
+            },
+        };
+        let owner = UiPatchOwner {
+            connection_id: "connection-ui-patch".into(),
+            profile: Some("profile-ui-patch".into()),
+            stored_session_id: "stored-ui-patch".into(),
+            runtime_session_id: "runtime-ui-patch".into(),
+        };
+        let layout_revision = app.workspace.dock.snapshot().revision;
+        let appearance_revision = app.workspace.preferences.ui_patch.revision;
+        let transcript_count = app.transcript.len();
+        let pending_submission_count = app.pending_submissions.len();
+        let proposal_key = app.session_identity_key_for_connection(
+            Some(&owner.connection_id),
+            &owner.stored_session_id,
+            owner.profile.as_deref(),
+        );
+
+        app.execute_registered_action(RegisteredUiAction::ProposeUiPatch {
+            owner: owner.clone(),
+            proposal: proposal.clone(),
+        })
+        .expect("exact live owner may stage a review-only proposal");
+        assert_eq!(
+            app.agent_ui_patch_proposals.get(&proposal_key),
+            Some(&AgentUiPatchProposal {
+                owner: owner.clone(),
+                proposal: proposal.clone(),
+            })
+        );
+        assert_eq!(
+            app.active_runtime_session_id.as_deref(),
+            Some("runtime-ui-patch")
+        );
+        assert_eq!(app.draft, "preserve this active draft");
+        assert_eq!(app.transcript.len(), transcript_count);
+        assert_eq!(app.pending_submissions.len(), pending_submission_count);
+        assert_eq!(app.workspace.dock.snapshot().revision, layout_revision);
+        assert_eq!(
+            app.workspace.preferences.ui_patch.revision,
+            appearance_revision
+        );
+
+        let mut wrong_owners = Vec::new();
+        let mut wrong = owner.clone();
+        wrong.connection_id.push_str("-other");
+        wrong_owners.push(wrong);
+        let mut wrong = owner.clone();
+        wrong.profile = Some("profile-other".into());
+        wrong_owners.push(wrong);
+        let mut wrong = owner.clone();
+        wrong.stored_session_id.push_str("-other");
+        wrong_owners.push(wrong);
+        let mut wrong = owner;
+        wrong.runtime_session_id.push_str("-other");
+        wrong_owners.push(wrong);
+        for wrong_owner in wrong_owners {
+            let result = app.execute_registered_action(RegisteredUiAction::ProposeUiPatch {
+                owner: wrong_owner,
+                proposal: proposal.clone(),
+            });
+            assert!(result.is_err(), "mismatched owner must fail closed");
+            assert_eq!(
+                app.agent_ui_patch_proposals
+                    .get(&proposal_key)
+                    .unwrap()
+                    .proposal,
+                proposal
+            );
+            assert_eq!(app.draft, "preserve this active draft");
+            assert_eq!(
+                app.active_runtime_session_id.as_deref(),
+                Some("runtime-ui-patch")
+            );
+            assert_eq!(app.workspace.dock.snapshot().revision, layout_revision);
+            assert_eq!(
+                app.workspace.preferences.ui_patch.revision,
+                appearance_revision
+            );
+        }
+        let mut invalid_proposal = proposal.clone();
+        invalid_proposal.parameters.compact_spacing_px = 1;
+        let exact_owner = app
+            .agent_ui_patch_proposals
+            .get(&proposal_key)
+            .unwrap()
+            .owner
+            .clone();
+        assert!(
+            app.execute_registered_action(RegisteredUiAction::ProposeUiPatch {
+                owner: exact_owner,
+                proposal: invalid_proposal,
+            })
+            .is_err()
+        );
+        assert_eq!(
+            app.agent_ui_patch_proposals
+                .get(&proposal_key)
+                .unwrap()
+                .proposal,
+            proposal
+        );
+        let second_owner = UiPatchOwner {
+            connection_id: "connection-ui-patch".into(),
+            profile: Some("profile-ui-patch".into()),
+            stored_session_id: "stored-ui-patch-second".into(),
+            runtime_session_id: "runtime-ui-patch-second".into(),
+        };
+        app.route = AppRoute::Session(second_owner.stored_session_id.clone());
+        app.active_runtime_session_id = Some(second_owner.runtime_session_id.clone());
+        app.execute_registered_action(RegisteredUiAction::ProposeUiPatch {
+            owner: second_owner.clone(),
+            proposal: proposal.clone(),
+        })
+        .expect("another active session can stage an independent proposal");
+        let second_key = app.session_identity_key_for_connection(
+            Some(&second_owner.connection_id),
+            &second_owner.stored_session_id,
+            second_owner.profile.as_deref(),
+        );
+        assert_eq!(app.agent_ui_patch_proposals.len(), 2);
+        assert!(app.agent_ui_patch_proposals.contains_key(&proposal_key));
+        assert!(app.agent_ui_patch_proposals.contains_key(&second_key));
+
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
     }
 
     #[test]
@@ -77776,7 +78076,48 @@ impl HermesNativeApp {
                     "other"
                 }
             });
+        let ui_patch_owner = match (&self.route, self.active_runtime_session_id.as_deref()) {
+            (AppRoute::Session(stored_session_id), Some(runtime_session_id))
+                if self.gateway_connected =>
+            {
+                Some(UiPatchOwner {
+                    connection_id: self.active_gateway_connection_id().to_owned(),
+                    profile: self.active_session_profile.clone(),
+                    stored_session_id: stored_session_id.clone(),
+                    runtime_session_id: runtime_session_id.to_owned(),
+                })
+            }
+            _ => None,
+        };
+        let ui_patch_pending_proposal = ui_patch_owner.as_ref().and_then(|owner| {
+            let owner_key = self.session_identity_key_for_connection(
+                Some(&owner.connection_id),
+                &owner.stored_session_id,
+                owner.profile.as_deref(),
+            );
+            self.agent_ui_patch_proposals
+                .get(&owner_key)
+                .map(|pending| (owner_key, pending))
+        });
+        let ui_patch_context = serde_json::json!({
+            "available": ui_patch_owner.is_some() && !self.active_session_is_read_only(),
+            "owner": ui_patch_owner,
+            "read_only": self.active_session_is_read_only(),
+            "revision": self.workspace.preferences.ui_patch.revision,
+            "current": self.workspace.preferences.ui_patch.current,
+            "last_receipt": self.workspace.preferences.ui_patch.last_receipt,
+            "pending_agent_proposal": ui_patch_pending_proposal.map(|(owner_key, pending)| {
+                serde_json::json!({
+                    "proposal_id": proposal_id(&owner_key, &pending.proposal),
+                    "title": pending.proposal.title,
+                    "summary": pending.proposal.summary,
+                })
+            }),
+            "approval_required": true,
+            "effects_of_proposal_action": "stages a review card only",
+        });
         let chat_state = serde_json::json!({
+        "ui_patch_context": ui_patch_context,
         "active_runtime_session_id": self.active_runtime_session_id.as_deref(),
         "transcript_visible_message_count": self.transcript.len(),
         "transcript_total_message_count": self.transcript_message_count,

@@ -46,6 +46,48 @@ pub struct UiPatchPreview {
     pub expected_revision: u64,
 }
 
+/// Exact live conversation owner required when an agent asks the host to stage
+/// a UI patch. The host validates every field against its active Gateway view.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UiPatchOwner {
+    pub connection_id: String,
+    pub profile: Option<String>,
+    pub stored_session_id: String,
+    pub runtime_session_id: String,
+}
+
+impl UiPatchOwner {
+    pub fn validate(&self) -> Result<(), String> {
+        if self.connection_id.is_empty()
+            || self.connection_id.len() > 512
+            || self.connection_id.chars().any(char::is_control)
+        {
+            return Err("UI patch connection owner is invalid".into());
+        }
+        if self.profile.as_ref().is_some_and(|profile| {
+            profile.is_empty() || profile.len() > 128 || profile.chars().any(char::is_control)
+        }) {
+            return Err("UI patch profile owner is invalid".into());
+        }
+        for (name, value) in [
+            ("stored session", &self.stored_session_id),
+            ("runtime session", &self.runtime_session_id),
+        ] {
+            if value.is_empty() || value.len() > 512 || value.chars().any(char::is_control) {
+                return Err(format!("UI patch {name} owner is invalid"));
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AgentUiPatchProposal {
+    pub owner: UiPatchOwner,
+    pub proposal: UiPatchProposal,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum UiPatchCardAction {
     Preview,
@@ -150,5 +192,24 @@ mod tests {
             proposal_id("profile-a/session/message", &proposal),
             proposal_id("profile-b/session/message", &proposal)
         );
+    }
+
+    #[test]
+    fn ui_patch_owner_requires_bounded_exact_session_identity() {
+        let owner = UiPatchOwner {
+            connection_id: "gateway-a".into(),
+            profile: Some("work".into()),
+            stored_session_id: "stored-1".into(),
+            runtime_session_id: "runtime-1".into(),
+        };
+        assert!(owner.validate().is_ok());
+
+        let mut invalid = owner.clone();
+        invalid.profile = Some("bad\nprofile".into());
+        assert!(invalid.validate().is_err());
+
+        let mut invalid = owner;
+        invalid.runtime_session_id = "x".repeat(513);
+        assert!(invalid.validate().is_err());
     }
 }

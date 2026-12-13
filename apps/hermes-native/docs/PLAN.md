@@ -2989,3 +2989,12 @@ Added a rendered egui interaction regression that clicks Preview, Cancel, Apply 
 Validation: the interaction test passes 1/1; the full locked Hermes Native suite passes 987 library, 17 automation-protocol and 3 launcher tests. Formatting, task-ledger validation and diff checks pass.
 
 Next: expose a permission-aware, owner-scoped agent-addressable UI inspect/patch command; prove unchanged active run/session/draft/tool receipts during live streaming; then continue remaining CE-04 scope and CE-05–07 acceptance.
+
+
+## Working revision 464 — owner-scoped agent UI patch proposal — 2026-12-13
+
+Registered `propose_ui_patch` as a typed native automation action. The host requires an exact connected active owner (Gateway connection, profile, stored session and runtime session), validates the bounded spacing/radius schema, and stages a transcript review card without applying it. Proposals are isolated per session and rendered only in their owner's active transcript. `state.get` exposes owner and current appearance revision/receipt context while a session is connected; the action remains unavailable for a read-only transcript. Cancel removes the staged proposal; Preview/Apply/Rollback continue to use the existing explicit review transaction.
+
+Validation: focused ownership/state tests pass 2/2, including fail-closed mismatched owner and invalid-value checks and preservation of draft, transcript count, active runtime session, Dock revision and appearance revision. This is native automation protocol evidence only. No model-facing Gateway tool invocation, live stream, package or visual acceptance is claimed.
+
+Next: connect a permission-aware model tool path; add inspect and validated layout/widget actions; verify live run/session/draft/tool-receipt continuity and visible packaged interaction. Keep CE-04 and later P0 milestones open.

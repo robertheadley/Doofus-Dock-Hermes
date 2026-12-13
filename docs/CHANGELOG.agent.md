@@ -7288,3 +7288,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance change measured.
 - **risks:** Agent-addressable generation, structural edits, live-stream preservation and packaged visible acceptance remain open.
 - **follow_up:** Implement the owner-scoped UI inspect/patch action contract and keep CE-04–07 open until their acceptance evidence passes.
+
+## 2026-12-13 — Owner-scoped UI patch proposal action
+
+- **id:** doofus-code-p0-agent-ui-patch-20261213
+- **timestamp:** $now
+- **what:** Added a typed native automation action that validates the active Gateway connection, profile, stored session and runtime session before staging a bounded spacing/radius proposal. Exposed owner, appearance revision and receipt context for connected sessions; isolated staged proposals by session and made Cancel remove the matching staged proposal.
+- **why:** Let an agent-addressable local action surface present the operator with a reviewable UI-edit proposal while preserving session ownership and keeping apply behind explicit user controls.
+- **components:** Hermes Native semantic action registry, transcript UI patch card, automation state, CE-04 plan and backlog.
+- **type:** Feature slice and regression coverage.
+- **validation:** Focused owner/state tests pass; full locked all-targets suite passes 990 library, 17 automation-protocol and 3 launcher tests; formatting, diff, task-ledger and relative Markdown-link checks pass.
+- **performance:** No performance change measured.
+- **risks:** The action is not connected to the chat model's Gateway tool catalog; no live model invocation, active-stream continuity, packaged visual acceptance or CE-04 completion is claimed. CE-04–07 remain open.
+- **follow_up:** Connect the permission-aware model tool path, implement inspect and validated structural widget/layout changes, then prove live run/session/draft/tool receipt continuity and packaged visible acceptance.
