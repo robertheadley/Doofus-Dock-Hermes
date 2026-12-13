@@ -4770,3 +4770,16 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No product performance change; suite completion time was 74.79 seconds.
 - **risks:** Full all-target post-fix confirmation and publication remain outstanding.
 - **follow_up:** Rerun the full locked all-target suite, then review and publish the scoped test fix with its logs.
+
+## 2026-12-13 — Publish automation profile cleanup fix
+
+- **id:** `doofus-code-p0-automation-harness-publication-20261213`
+- **timestamp:** `2026-12-13T22:24:57Z`
+- **what:** Published commit `e7e32c4cd6602321a5709352216becad844c0a8b` to Doofus Code `main` and verified the remote ref.
+- **why:** Keep the test reliability repair and its validation trace available on the canonical branch.
+- **components:** `automation_protocol.rs`; execution and change journals.
+- **type:** Publication record.
+- **validation:** `git ls-remote origin refs/heads/main` matched local HEAD exactly.
+- **performance:** No product performance change.
+- **risks:** The full all-target suite was not rerun after this test-only correction; the whole automation binary suite passed 17/17.
+- **follow_up:** Continue CE-03/P0 work from published main; keep unrelated profile receipt and release artifacts untouched.
