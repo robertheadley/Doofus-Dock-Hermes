@@ -58,6 +58,8 @@ PAR-0064 now displays a dedicated `agent_init_failed` recovery card and opens th
 
 **P0 CE-01 update (2026-12-13):** New Chat now exposes a profile/connection-scoped workspace path picker and applies it through the pinned session.cwd.set contract before sending the first prompt. Hermes confirmation must match the requested path; stale, rejected or different-path results keep the prompt unsent. Headless picker, create-order, and refusal/fencing regressions pass. Live Gateway, visible packaged Windows, and reference-paired acceptance remain open.
 
+**P0 CE-03 update (2026-12-13):** The Task Manager parses observed Rust harness counts from matching `cargo test` terminal output and labels the counts as command-reported, not requirement verification. Multi-harness, failure-count, unstructured-output and rendered-state regressions pass. Canonical requirements and plan progress remain unavailable while the Hermes/Doofus bridge is offline; CE-03 and P0 remain open.
+
 
 PAR-0053's deep-rewind confirmation now has rendered headless evidence: a deep-cut Send action stays disabled before consent, becomes available only after explicit checkbox consent and edited text, and existing request tests prove the confirmed Gateway truncation. Live Gateway, packaged Windows and formal source-paired acceptance remain open. PAR-0066 now has a real local PTY and selectable output that can be appended to the unsent chat draft. The Terminal Dock also has a collapsed-by-default Agent output section that loads bounded `process.list` snapshots on expansion, refreshes every five seconds, and merges them with session-scoped Hermes background-process streams. Authenticated live Gateway, packaged Windows, and formal source-paired acceptance remain open.
 

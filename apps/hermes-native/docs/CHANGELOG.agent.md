@@ -4809,3 +4809,16 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No performance change.
 - **risks:** CE-01 remains partial; live Hermes Gateway, visible packaged Windows, and source-paired acceptance are still open.
 - **follow_up:** Continue remaining P0 milestones from canonical main.
+
+## 2026-12-13 — Report observed Rust test output in Task Manager
+
+- **id:** doofus-code-p0-ce03-rust-test-output-summary-20261213
+- **timestamp:** 2026-12-13T23:12:02Z
+- **what:** Added bounded aggregation of standard Rust test harness summaries from matched cargo test terminal results and rendered the reported counts in the Task Manager.
+- **why:** Move the verification area of the target mockup toward real data while making clear that terminal output does not verify canonical requirements.
+- **components:** Transcript result projection, Task Manager, CE-03 baseline and plan documentation.
+- **type:** P0 CE-03 user-visible capability.
+- **validation:** Three focused parser/rejection/rendering tests passed; locked all-target cargo check passed with the existing unused RuntimeDescription::supports warning; rustfmt and diff checks passed.
+- **performance:** No performance change or benchmark claim.
+- **risks:** The Hermes/Doofus Bridge is currently unavailable with tunnel_client_not_seen; canonical plan and requirement counts remain unavailable. Output-derived counts are not formal acceptance evidence.
+- **follow_up:** Connect the canonical task and evidence source when the Hermes tunnel is available; keep CE-03/P0 open.

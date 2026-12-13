@@ -6974,6 +6974,33 @@ fn render_message() -> &'static str {
                     });
                     panel.add_space(8.0);
                 }
+                if let Some(test_summary) = transcript_rust_test_output_summary(&self.transcript, 128)
+                {
+                    let harness_label = if test_summary.harnesses == 1 {
+                        "1 Rust test harness".to_owned()
+                    } else {
+                        format!("{} Rust test harnesses", test_summary.harnesses)
+                    };
+                    panel.group(|panel| {
+                        panel.label(
+                            RichText::new("Verification · observed Rust test output").strong(),
+                        );
+                        panel.label(format!(
+                            "{harness_label} · {} passed · {} failed · {} ignored",
+                            test_summary.passed,
+                            test_summary.failed,
+                            test_summary.ignored
+                        ));
+                        panel.label(
+                            RichText::new(
+                                "Counts reported by cargo test output only · task requirements remain unverified here.",
+                            )
+                            .size(MICRO_TEXT_SIZE)
+                            .color(MUTED),
+                        );
+                    });
+                    panel.add_space(8.0);
+                }
                 panel.label(RichText::new("Session activity").strong());
 
                 let activity = transcript_tool_activity(&self.transcript, 8);
@@ -47829,6 +47856,16 @@ struct TranscriptCommandOutcomes {
     pending: usize,
 }
 
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+struct TranscriptRustTestOutputSummary {
+    harnesses: usize,
+    passed: usize,
+    failed: usize,
+    ignored: usize,
+    measured: usize,
+    filtered: usize,
+}
+
 fn mockup_task_panel_width(
     content_width: f32,
     rail_width: f32,
@@ -47934,6 +47971,111 @@ fn transcript_command_outcomes(
         }
     }
     outcomes
+}
+
+fn transcript_rust_test_output_summary(
+    messages: &[serde_json::Value],
+    limit: usize,
+) -> Option<TranscriptRustTestOutputSummary> {
+    let mut summary = TranscriptRustTestOutputSummary::default();
+    for activity in transcript_tool_activity(messages, limit) {
+        if activity.name != "terminal" {
+            continue;
+        }
+        let Some(arguments) = activity.arguments.as_deref() else {
+            continue;
+        };
+        let Ok(arguments) = serde_json::from_str::<serde_json::Value>(arguments) else {
+            continue;
+        };
+        let Some(command) = arguments.get("command").and_then(serde_json::Value::as_str) else {
+            continue;
+        };
+        let mut command_parts = command.split_whitespace();
+        if command_parts.next() != Some("cargo") || command_parts.next() != Some("test") {
+            continue;
+        }
+        let Some(result) = activity.result.as_ref() else {
+            continue;
+        };
+        for output in terminal_result_output_text(&result.details) {
+            for line in output.lines() {
+                let Some((passed, failed, ignored, measured, filtered)) =
+                    parse_rust_test_result_line(line)
+                else {
+                    continue;
+                };
+                summary.harnesses += 1;
+                summary.passed = summary.passed.saturating_add(passed);
+                summary.failed = summary.failed.saturating_add(failed);
+                summary.ignored = summary.ignored.saturating_add(ignored);
+                summary.measured = summary.measured.saturating_add(measured);
+                summary.filtered = summary.filtered.saturating_add(filtered);
+            }
+        }
+    }
+    (summary.harnesses > 0).then_some(summary)
+}
+
+fn terminal_result_output_text(details: &str) -> Vec<String> {
+    fn collect(value: &serde_json::Value, output: &mut Vec<String>, depth: usize) {
+        if depth > 8 {
+            return;
+        }
+        let Some(object) = value.as_object() else {
+            return;
+        };
+        for (key, value) in object {
+            match (key.as_str(), value) {
+                ("stdout" | "stderr" | "output", serde_json::Value::String(text)) => {
+                    output.push(text.clone());
+                }
+                ("result", nested) => collect(nested, output, depth + 1),
+                _ => {}
+            }
+        }
+    }
+
+    let Ok(value) = serde_json::from_str::<serde_json::Value>(details) else {
+        return vec![details.to_owned()];
+    };
+    let mut output = Vec::new();
+    collect(&value, &mut output, 0);
+    if output.is_empty() {
+        vec![details.to_owned()]
+    } else {
+        output.sort();
+        output.dedup();
+        output
+    }
+}
+
+fn parse_rust_test_result_line(line: &str) -> Option<(usize, usize, usize, usize, usize)> {
+    let (_, counts) = line.split_once("test result:")?;
+    let (_, counts) = counts.trim_start().split_once('.')?;
+    let mut passed = None;
+    let mut failed = None;
+    let mut ignored = 0usize;
+    let mut measured = 0usize;
+    let mut filtered = 0usize;
+    for count in counts.split(';') {
+        let mut parts = count.split_whitespace();
+        let (Some(raw_amount), Some(label)) = (parts.next(), parts.next()) else {
+            continue;
+        };
+        let Ok(amount) = raw_amount.parse::<usize>() else {
+            continue;
+        };
+        match label {
+            "passed" => passed = Some(amount),
+            "failed" => failed = Some(amount),
+            "ignored" => ignored = amount,
+            "measured" => measured = amount,
+            "filtered" => filtered = amount,
+            _ => {}
+        }
+    }
+    Some((passed?, failed?, ignored, measured, filtered))
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -81073,6 +81215,117 @@ mod tests {
                 pending: 0,
             }
         );
+    }
+
+    #[test]
+    fn task_panel_rust_test_output_summary_aggregates_only_cargo_test_harness_lines() {
+        let messages = vec![
+            json!({
+                "role":"assistant",
+                "tool_calls":[{
+                    "id":"cargo-test-summary",
+                    "function":{"name":"terminal","arguments":r#"{"command":"cargo test --locked -p hermes-native"}"#}
+                }]
+            }),
+            json!({
+                "type":"tool_call",
+                "tool_call_id":"cargo-test-summary",
+                "name":"terminal",
+                "status":"complete"
+            }),
+            json!({
+                "role":"tool",
+                "tool_call_id":"cargo-test-summary",
+                "content":json!({
+                    "exit_code":101,
+                    "stdout":"test result: ok. 146 passed; 0 failed; 2 ignored; 0 measured; 1 filtered out; finished in 2.4s\ntest result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.2s"
+                }).to_string()
+            }),
+        ];
+
+        assert_eq!(
+            transcript_rust_test_output_summary(&messages, 128),
+            Some(TranscriptRustTestOutputSummary {
+                harnesses: 2,
+                passed: 150,
+                failed: 2,
+                ignored: 2,
+                measured: 0,
+                filtered: 1,
+            })
+        );
+    }
+
+    #[test]
+    fn task_panel_rust_test_output_summary_ignores_other_commands_and_unstructured_claims() {
+        let messages = vec![
+            json!({
+                "role":"assistant",
+                "tool_calls":[{
+                    "id":"other-command",
+                    "function":{"name":"terminal","arguments":r#"{"command":"echo cargo test result: ok. 99 passed; 0 failed"}"#}
+                }]
+            }),
+            json!({"type":"tool_call","tool_call_id":"other-command","name":"terminal","status":"complete"}),
+            json!({"role":"tool","tool_call_id":"other-command","content":"test result: ok. 99 passed; 0 failed"}),
+            json!({
+                "role":"assistant",
+                "tool_calls":[{
+                    "id":"unstructured-cargo-output",
+                    "function":{"name":"terminal","arguments":r#"{"command":"cargo test"}"#}
+                }]
+            }),
+            json!({"type":"tool_call","tool_call_id":"unstructured-cargo-output","name":"terminal","status":"complete"}),
+            json!({"role":"tool","tool_call_id":"unstructured-cargo-output","content":"The tests passed: 99 passed; 0 failed"}),
+        ];
+
+        assert_eq!(transcript_rust_test_output_summary(&messages, 128), None);
+    }
+
+    #[test]
+    fn rendered_task_panel_labels_test_output_as_observed_not_requirement_verification() {
+        let (mut app, profile_dir) = isolated_app();
+        app.transcript = vec![
+            json!({
+                "role":"assistant",
+                "tool_calls":[{
+                    "id":"rendered-cargo-test-summary",
+                    "function":{"name":"terminal","arguments":r#"{"command":"cargo test --locked"}"#}
+                }]
+            }),
+            json!({"type":"tool_call","tool_call_id":"rendered-cargo-test-summary","name":"terminal","status":"complete"}),
+            json!({
+                "role":"tool",
+                "tool_call_id":"rendered-cargo-test-summary",
+                "content":json!({
+                    "exit_code":0,
+                    "stdout":"test result: ok. 146 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 1.0s"
+                }).to_string()
+            }),
+        ];
+        let harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(420.0, 620.0))
+            .build_ui(move |ui| {
+                let rect = ui.max_rect();
+                app.mockup_task_panel(ui, rect);
+            });
+
+        assert!(
+            harness
+                .query_by_label("Verification · observed Rust test output")
+                .is_some()
+        );
+        assert!(
+            harness
+                .query_by_label("1 Rust test harness · 146 passed · 0 failed · 2 ignored")
+                .is_some()
+        );
+        assert!(harness
+            .query_by_label("Counts reported by cargo test output only · task requirements remain unverified here.")
+            .is_some());
+
+        drop(harness);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
     }
 
     #[test]
