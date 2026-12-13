@@ -118,6 +118,13 @@ impl WidgetPackageRegistry {
         generation_prompt(request, &library, &self.catalog)
     }
 
+    /// Validates a model response against the current profile registry and the
+    /// exact canonical catalog used to build its generation prompt.
+    pub fn validate_candidate_json(&self, raw: &str) -> Result<ValidatedWidgetCandidate, String> {
+        let library = self.library()?;
+        validate_generated_widget(raw, &library, &self.catalog)
+    }
+
     /// Revalidates the candidate under a write transaction, stores its UCM
     /// capability and surface together, then advances one registry revision.
     pub fn install(

@@ -2822,6 +2822,13 @@ struct CachedTranscriptA2ui {
     finished: bool,
 }
 
+#[derive(Clone)]
+struct CachedWidgetCandidateValidation {
+    raw_sha256: String,
+    registry_revision: u64,
+    result: Result<crate::widget_compiler::ValidatedWidgetCandidate, String>,
+}
+
 #[derive(Clone, Debug)]
 struct PendingA2uiUiPatchCall {
     call_id: String,
@@ -3285,6 +3292,7 @@ pub struct HermesNativeApp {
     peer_transcript_refreshes: BTreeMap<String, PendingPeerTranscriptRefresh>,
     markdown_cache: CommonMarkCache,
     a2ui_render_cache: BTreeMap<String, CachedTranscriptA2ui>,
+    widget_candidate_validation_cache: BTreeMap<String, CachedWidgetCandidateValidation>,
     pending_a2ui_ui_patch_calls: VecDeque<QueuedA2uiUiPatchCall>,
     ui_patch_preview: Option<UiPatchPreview>,
     ui_patch_base_style: Option<egui::Style>,
@@ -5914,6 +5922,7 @@ fn render_message() -> &'static str {
             peer_transcript_refreshes: BTreeMap::new(),
             markdown_cache: CommonMarkCache::default(),
             a2ui_render_cache: BTreeMap::new(),
+            widget_candidate_validation_cache: BTreeMap::new(),
             pending_a2ui_ui_patch_calls: VecDeque::new(),
             ui_patch_preview: None,
             ui_patch_base_style: None,
@@ -10174,6 +10183,7 @@ fn render_message() -> &'static str {
             let markdown_cache = &mut self.markdown_cache;
             let a2ui_render_cache = &mut self.a2ui_render_cache;
             let mut active_a2ui_cache_keys = BTreeSet::new();
+            let mut active_widget_candidate_cache_keys = BTreeSet::new();
             let mut open_tool_image = None;
             let mut open_transcript_file = None;
             let mut request_tool_image_previews = Vec::new();
@@ -10222,8 +10232,43 @@ fn render_message() -> &'static str {
                             } else {
                                 (std::borrow::Cow::Borrowed(display_body_base.as_ref()), None, false)
                             };
+                        let (display_body, widget_candidate_json, widget_candidate_streaming) =
+                            if is_assistant {
+                                split_transcript_widget_package(display_body.as_ref())
+                            } else {
+                                (std::borrow::Cow::Borrowed(display_body.as_ref()), None, false)
+                            };
                         let has_a2ui_stream = a2ui_stream.is_some() || a2ui_streaming;
                         let a2ui_cache_key = format!("{transcript_scroll_key}:{index}");
+                        let widget_candidate_validation = match widget_candidate_json {
+                            Some(Ok(raw)) => {
+                                active_widget_candidate_cache_keys.insert(a2ui_cache_key.clone());
+                                let raw_sha256 = format!("{:x}", Sha256::digest(raw.as_bytes()));
+                                let registry_revision =
+                                    self.widget_package_registry_revision.unwrap_or_default();
+                                let cached = self.widget_candidate_validation_cache
+                                    .entry(a2ui_cache_key.clone())
+                                    .or_insert_with(|| CachedWidgetCandidateValidation {
+                                        raw_sha256: String::new(),
+                                        registry_revision: u64::MAX,
+                                        result: Err("Validation has not run".into()),
+                                    });
+                                if cached.raw_sha256 != raw_sha256
+                                    || cached.registry_revision != registry_revision
+                                {
+                                    cached.raw_sha256 = raw_sha256;
+                                    cached.registry_revision = registry_revision;
+                                    cached.result = self.widget_package_registry.as_ref().map_or_else(
+                                        || Err(self.widget_package_registry_error.clone()
+                                            .unwrap_or_else(|| "Widget registry is unavailable".into())),
+                                        |registry| registry.validate_candidate_json(&raw),
+                                    );
+                                }
+                                Some(cached.result.clone())
+                            }
+                            Some(Err(error)) => Some(Err(error)),
+                            None => None,
+                        };
                         let mut a2ui_parse_error = None;
                         let mut a2ui_host_session = None;
                         let mut a2ui_interaction_notice = None;
@@ -10940,6 +10985,13 @@ fn render_message() -> &'static str {
                                 open_transcript_file =
                                     render_transcript_markdown(ui, markdown_cache, &display_body);
                             }
+                            if widget_candidate_streaming {
+                                ui.weak("Widget package is still streaming; validation waits for the closing fence.");
+                            }
+                            if let Some(result) = &widget_candidate_validation {
+                                ui.separator();
+                                render_widget_candidate_card(ui, result);
+                            }
                             if has_a2ui_stream {
                                 ui.separator();
                                 ui.label(RichText::new(if a2ui_streaming {
@@ -11374,6 +11426,19 @@ fn render_message() -> &'static str {
                 }
             }
             a2ui_render_cache.retain(|key, _| active_a2ui_cache_keys.contains(key));
+            self.widget_candidate_validation_cache
+                .retain(|key, _| active_widget_candidate_cache_keys.contains(key));
+            while self.widget_candidate_validation_cache.len() > 64 {
+                let Some(oldest_key) = self
+                    .widget_candidate_validation_cache
+                    .keys()
+                    .next()
+                    .cloned()
+                else {
+                    break;
+                };
+                self.widget_candidate_validation_cache.remove(&oldest_key);
+            }
             let max_offset = (transcript_scroll_output.content_size.y
                 - transcript_scroll_output.inner_rect.height())
             .max(0.0);
@@ -47474,6 +47539,7 @@ fn safe_transcript_preview_path(
 const MAX_TRANSCRIPT_A2UI_BYTES: usize = 256 * 1024;
 const A2UI_UI_PATCH_PROPOSE_FUNCTION: &str = "doofus.propose-ui-patch";
 const UI_PATCH_FENCE: &str = "```doofus-ui-patch-json";
+const WIDGET_PACKAGE_FENCE: &str = "```doofus-widget-package-json";
 
 /// Hide complete A2UI JSONL fences from the prose view while leaving incomplete
 /// fences visible during streaming. Multiple complete blocks share one ordered
@@ -47603,6 +47669,115 @@ fn split_transcript_ui_patch(
         visible.push('\n');
     }
     (std::borrow::Cow::Owned(visible), proposal, streaming)
+}
+
+/// Hide one bounded model-generated widget package from prose and surface its
+/// strict JSON for validation. Streaming or incomplete packages are never
+/// eligible for validation; multiple packages in one message are rejected.
+fn split_transcript_widget_package(
+    markdown: &str,
+) -> (
+    std::borrow::Cow<'_, str>,
+    Option<Result<String, String>>,
+    bool,
+) {
+    if !markdown
+        .lines()
+        .any(|line| line.trim().eq_ignore_ascii_case(WIDGET_PACKAGE_FENCE))
+    {
+        return (std::borrow::Cow::Borrowed(markdown), None, false);
+    }
+
+    let lines = markdown
+        .split_terminator('\n')
+        .map(|line| line.strip_suffix('\r').unwrap_or(line))
+        .collect::<Vec<_>>();
+    let mut visible = Vec::new();
+    let mut candidate = None;
+    let mut streaming = false;
+    let mut index = 0;
+    while index < lines.len() {
+        if !lines[index]
+            .trim()
+            .eq_ignore_ascii_case(WIDGET_PACKAGE_FENCE)
+        {
+            visible.push(lines[index].to_owned());
+            index += 1;
+            continue;
+        }
+        let start = index;
+        index += 1;
+        let body_start = index;
+        while index < lines.len() && lines[index].trim() != "```" {
+            index += 1;
+        }
+        if index == lines.len() {
+            streaming = true;
+            visible.extend(lines[start..].iter().map(|line| (*line).to_owned()));
+            break;
+        }
+
+        let body_lines = &lines[body_start..index];
+        let body_bytes = body_lines
+            .iter()
+            .try_fold(0usize, |total, line| total.checked_add(line.len()))
+            .and_then(|total| total.checked_add(body_lines.len().saturating_sub(1)))
+            .unwrap_or(usize::MAX);
+        let extracted = if body_bytes > crate::widget_compiler::MAX_GENERATED_WIDGET_PACKAGE_BYTES {
+            Err(format!(
+                "Widget package exceeds the {} KiB message limit",
+                crate::widget_compiler::MAX_GENERATED_WIDGET_PACKAGE_BYTES / 1024
+            ))
+        } else {
+            Ok(body_lines.join("\n"))
+        };
+        if candidate.is_some() {
+            candidate = Some(Err(
+                "Only one widget package is allowed per assistant message".into(),
+            ));
+        } else {
+            candidate = Some(extracted);
+        }
+        index += 1;
+    }
+
+    let mut visible = visible.join("\n");
+    if markdown.ends_with('\n') && !visible.is_empty() {
+        visible.push('\n');
+    }
+    if streaming {
+        candidate = None;
+    }
+    (std::borrow::Cow::Owned(visible), candidate, streaming)
+}
+
+fn render_widget_candidate_card(
+    ui: &mut Ui,
+    result: &Result<crate::widget_compiler::ValidatedWidgetCandidate, String>,
+) {
+    ui.group(|ui| {
+        ui.strong("Generated widget candidate");
+        match result {
+            Ok(candidate) => {
+                let capability = &candidate.package.capability;
+                ui.heading(&capability.name);
+                ui.label(format!("{} · version {}", capability.id, capability.version));
+                ui.weak(format!(
+                    "Validated against the current profile registry and catalog · {} referenced primitives · SHA-256 {}",
+                    candidate.referenced_components.len(),
+                    candidate.package_sha256.chars().take(12).collect::<String>()
+                ));
+                ui.colored_label(
+                    ui.visuals().warn_fg_color,
+                    "Validated only · not previewed, authorized, or installed.",
+                );
+            }
+            Err(error) => {
+                ui.colored_label(ui.visuals().error_fg_color, format!("Rejected · {error}"));
+                ui.weak("No widget was installed or executed.");
+            }
+        }
+    });
 }
 
 fn render_ui_patch_card(

@@ -7840,3 +7840,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Same scenario's generated draft was reduced from 139,797 to 2,635 characters; no provider latency/cost benchmark.
 - **risks:** Candidate parsing, model response validation, preview, scoped install, discovery and runtime instantiation remain open; `artifacts/releases/` remains untracked and untouched.
 - **follow_up:** Consume bounded model output from the owning chat, validate against current UCM/catalog, then present isolated preview and scoped install authorization.
+
+## 2026-12-13 — Validate generated widget responses in chat
+
+- **id:** doofus-code-p0-widget-response-validation-20261213
+- **timestamp:** 2026-12-13T14:10:37Z
+- **what:** Added a strict assistant transcript fence for one bounded declarative widget package, current profile/catalog validation, a validation-only candidate card, and a 64-message revision/hash-keyed result cache.
+- **why:** Advance CE-05 from preparing a model request to safely recognizing and validating a returned widget definition without treating model output as executable or installed state.
+- **components:** Hermes Native transcript parser/rendering, widget compiler registry API, Chat Edition plan/backlog/baseline.
+- **type:** Product integration and input validation.
+- **validation:** `cargo fmt --all -- --check`, `git diff --check`, and `cargo check --locked -p hermes-native --all-targets --features agent-automation` passed. No tests, provider calls or live Gateway interaction were run. Existing `RuntimeDescription::supports` dead-code warning remains.
+- **performance:** Candidate parsing/validation is cached by message key, package SHA-256 and registry revision; cache is limited to 64 entries. No runtime latency or memory benchmark was run.
+- **risks:** Candidate response behavior has compile-only validation in this slice. Preview, owner-scoped authorization, install, discovery, truthful data binding and instantiation remain open; CE-05/P0 remain incomplete.
+- **follow_up:** Add an isolated preview/review flow, then exact-owner scoped install action and canonical registry discovery; obtain an observed model response before claiming generation acceptance.
