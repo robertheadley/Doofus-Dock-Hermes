@@ -7711,3 +7711,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed; no performance claim.
 - **risks:** Source/headless evidence only. The activity rail is not yet model-addressable through a Gateway tool, and live-turn continuity, runtime widget creation/hot-swap and packaged acceptance remain open. CE-04/P0 remain active.
 - **follow_up:** Implement permission-aware model-addressable semantic inspect/patch and prove active session/run/draft/tool-receipt continuity; continue into CE-05/06.
+## 2026-12-13 — Publish reviewable activity-rail visibility
+
+- **id:** doofus-code-p0-reviewable-activity-rail-publication-20261213
+- **timestamp:** 2026-12-13T12:08:56Z
+- **what:** Published commit 390d12f9da9defb79a6390c760be46c23ed81c84 to Doofus Code main and verified the remote SHA.
+- **why:** Deliver the validated mockup activity-rail edit to the product branch.
+- **components:** Doofus Code main, Hermes Native CE-04 appearance patch.
+- **type:** Publication.
+- **validation:** Fast-forward push and remote-ref checks passed; implementation validation is recorded in docs/EXECUTION_LOGS.md.
+- **performance:** No benchmark performed.
+- **risks:** This source/headless increment does not close CE-04 or P0; operator-owned release artifacts were not staged.
+- **follow_up:** Continue with agent-addressable inspect/patch and live-turn continuity, then runtime widget creation and hot-swap.
