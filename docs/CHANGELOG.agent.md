@@ -7354,3 +7354,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance change measured.
 - **risks:** CE milestones and live task cards remain incomplete; the Hermes task handoff could not be advanced because the bridge tunnel client was not seen.
 - **follow_up:** Continue P0 from this main revision and update the canonical task handoff when the bridge is reachable.
+
+## 2026-12-13 — Show session tool activity in the Task Manager
+
+- **id:** `doofus-code-p0-session-tool-activity-20261213`
+- **timestamp:** `2026-12-13T06:39:00Z`
+- **what:** The wide Task Manager now shows up to eight recent tool actions from the active transcript, their observed status, and bounded progress messages supplied by Gateway events. It continues to state that canonical plan progress is unavailable.
+- **why:** Move the live mockup panel from an empty frame to real session activity without inferring task-plan completion from tool calls.
+- **components:** Hermes Native chat UI, transcript projection, Chat Edition P0 plan/baseline, README and backlog.
+- **type:** UI implementation and evidence update.
+- **validation:** Focused activity tests passed (2/2); locked all-target check passed; locked all-target test suite passed (992 library, 17 automation protocol, 3 launcher); `cargo fmt --check` and `git diff --check` passed.
+- **performance:** No benchmark run; rendering is bounded to the latest eight activity rows.
+- **risks:** This is session activity only. It does not connect canonical task/plan state, provide task hierarchy or verify visible packaged behavior.
+- **follow_up:** Connect Hermes-Doofus task/plan state using its supported authenticated source, then add data-backed task hierarchy and verification cards; retry canonical task checkpoint when the bridge tunnel is available.

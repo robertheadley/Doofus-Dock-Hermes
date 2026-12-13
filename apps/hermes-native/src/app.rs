@@ -6392,14 +6392,85 @@ fn render_message() -> &'static str {
                 panel.set_min_size(available);
                 panel.heading("Task Manager");
                 panel.separator();
-                panel.add_space(8.0);
-                panel.label(RichText::new("Task details are unavailable in this view.").color(MUTED));
-                panel.add_space(8.0);
+                panel.add_space(6.0);
                 panel.label(
-                    RichText::new("Live task steps and progress will appear when a connected task source is available.")
+                    RichText::new("Plan progress unavailable · no connected task plan")
                         .size(CAPTION_TEXT_SIZE)
                         .color(MUTED),
                 );
+                panel.add_space(10.0);
+                panel.label(RichText::new("Session activity").strong());
+
+                let activity = transcript_tool_activity(&self.transcript, 8);
+                if activity.is_empty() {
+                    panel.add_space(5.0);
+                    panel.label(
+                        RichText::new("Tool activity will appear here when this session runs tools.")
+                            .size(CAPTION_TEXT_SIZE)
+                            .color(MUTED),
+                    );
+                } else {
+                    let completed = activity
+                        .iter()
+                        .filter(|item| matches!(item.status.as_str(), "complete" | "success"))
+                        .count();
+                    let running = activity
+                        .iter()
+                        .filter(|item| item.status == "running")
+                        .count();
+                    let failed = activity
+                        .iter()
+                        .filter(|item| item.status == "error")
+                        .count();
+                    panel.label(
+                        RichText::new(format!(
+                            "{} recent tool actions · {completed} complete · {running} active · {failed} failed",
+                            activity.len()
+                        ))
+                        .size(CAPTION_TEXT_SIZE)
+                        .color(MUTED),
+                    );
+                    panel.add_space(5.0);
+                    egui::ScrollArea::vertical()
+                        .id_salt("mockup-session-activity")
+                        .auto_shrink([false, false])
+                        .show(panel, |panel| {
+                            for item in &activity {
+                                let status_color = match item.status.as_str() {
+                                    "running" => ACCENT,
+                                    "complete" | "success" => Color32::from_rgb(52, 211, 153),
+                                    "error" => Color32::from_rgb(248, 113, 113),
+                                    _ => MUTED,
+                                };
+                                panel.horizontal(|panel| {
+                                    panel.colored_label(status_color, item.status_symbol());
+                                    panel.label(
+                                        RichText::new(&item.name)
+                                            .size(CAPTION_TEXT_SIZE)
+                                            .strong(),
+                                    );
+                                    panel.with_layout(
+                                        Layout::right_to_left(Align::Center),
+                                        |panel| {
+                                            panel.label(
+                                                RichText::new(&item.status)
+                                                    .size(CAPTION_TEXT_SIZE)
+                                                    .color(status_color),
+                                            );
+                                        },
+                                    );
+                                });
+                                if let Some(progress) = &item.progress {
+                                    panel.label(
+                                        RichText::new(progress)
+                                            .size(CAPTION_TEXT_SIZE)
+                                            .color(MUTED),
+                                    );
+                                }
+                                panel.separator();
+                            }
+                        });
+                }
             });
     }
 
@@ -45785,6 +45856,144 @@ struct TranscriptToolResultView {
     details: String,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct TranscriptToolActivity {
+    name: String,
+    status: String,
+    progress: Option<String>,
+}
+
+impl TranscriptToolActivity {
+    fn status_symbol(&self) -> &'static str {
+        match self.status.as_str() {
+            "running" => ">",
+            "complete" | "success" => "+",
+            "error" => "!",
+            _ => "-",
+        }
+    }
+}
+
+fn transcript_tool_activity(
+    messages: &[serde_json::Value],
+    limit: usize,
+) -> Vec<TranscriptToolActivity> {
+    if limit == 0 {
+        return Vec::new();
+    }
+
+    let mut activity = Vec::<(String, TranscriptToolActivity)>::new();
+    for (index, message) in messages.iter().enumerate() {
+        if message.get("type").and_then(serde_json::Value::as_str) == Some("tool_call") {
+            let call_id = message
+                .get("tool_call_id")
+                .and_then(serde_json::Value::as_str)
+                .filter(|call_id| !call_id.trim().is_empty());
+            let name = message
+                .get("name")
+                .or_else(|| message.get("tool_name"))
+                .and_then(serde_json::Value::as_str)
+                .or_else(|| {
+                    let call_id = call_id?;
+                    messages.get(..index)?.iter().rev().find_map(|row| {
+                        let calls = row.get("tool_calls")?.as_array()?;
+                        calls.iter().find_map(|call| {
+                            (call.get("id").and_then(serde_json::Value::as_str) == Some(call_id))
+                                .then(|| {
+                                    call.get("function")
+                                        .and_then(|function| function.get("name"))
+                                        .or_else(|| call.get("name"))
+                                        .and_then(serde_json::Value::as_str)
+                                })
+                                .flatten()
+                        })
+                    })
+                })
+                .map(|name| bounded_status_text(name.trim(), 120))
+                .filter(|name| !name.is_empty())
+                .unwrap_or_else(|| "Tool".into());
+            let status = match message
+                .get("status")
+                .and_then(serde_json::Value::as_str)
+                .map(str::trim)
+                .map(str::to_ascii_lowercase)
+                .as_deref()
+            {
+                Some("running") => "running",
+                Some("complete") => "complete",
+                Some("success") => "success",
+                Some("error" | "failed" | "failure") => "error",
+                _ => "status unavailable",
+            }
+            .to_owned();
+            let progress = (status == "running")
+                .then(|| message.get("tool_progress"))
+                .flatten()
+                .and_then(|value| {
+                    let text = value
+                        .get("message")
+                        .and_then(serde_json::Value::as_str)
+                        .map(str::trim)
+                        .filter(|text| !text.is_empty())
+                        .map(|text| bounded_status_text(text, 120));
+                    let percent = value
+                        .get("percent")
+                        .and_then(serde_json::Value::as_f64)
+                        .filter(|percent| (0.0..=100.0).contains(percent))
+                        .map(|percent| format!("{percent:.0}%"));
+                    match (text, percent) {
+                        (Some(text), Some(percent)) => Some(format!("{text} · {percent}")),
+                        (Some(text), None) => Some(text),
+                        (None, Some(percent)) => Some(percent),
+                        (None, None) => None,
+                    }
+                });
+            activity.push((
+                call_id.unwrap_or_default().to_owned(),
+                TranscriptToolActivity {
+                    name,
+                    status,
+                    progress,
+                },
+            ));
+        } else if message.get("role").and_then(serde_json::Value::as_str) == Some("tool") {
+            let Some(call_id) = message
+                .get("tool_call_id")
+                .and_then(serde_json::Value::as_str)
+                .filter(|call_id| !call_id.trim().is_empty())
+            else {
+                continue;
+            };
+            if activity.iter().any(|(existing, _)| existing == call_id) {
+                continue;
+            }
+            let Some(view) = transcript_tool_result_view(messages, index) else {
+                continue;
+            };
+            let (name, status) = view
+                .speaker
+                .split_once(" · ")
+                .map(|(name, status)| (name.to_owned(), status.to_owned()))
+                .unwrap_or_else(|| (view.speaker, "status unavailable".into()));
+            activity.push((
+                call_id.to_owned(),
+                TranscriptToolActivity {
+                    name,
+                    status,
+                    progress: None,
+                },
+            ));
+        }
+    }
+
+    activity
+        .into_iter()
+        .rev()
+        .take(limit)
+        .map(|(_, item)| item)
+        .collect()
+}
+
 fn transcript_tool_result_view(
     messages: &[serde_json::Value],
     index: usize,
@@ -76589,6 +76798,68 @@ mod tests {
             ),
             "complete"
         );
+    }
+
+    #[test]
+    fn task_panel_activity_uses_real_tool_rows_without_inventing_plan_progress() {
+        let messages = vec![
+            json!({
+                "role":"assistant",
+                "tool_calls":[
+                    {"id":"call-read","function":{"name":"read_file","arguments":"{}"}},
+                    {"id":"call-result","function":{"name":"patch_file","arguments":"{}"}}
+                ]
+            }),
+            json!({
+                "type":"tool_call",
+                "tool_call_id":"call-read",
+                "name":"read_file",
+                "status":"complete"
+            }),
+            json!({
+                "type":"tool_call",
+                "tool_call_id":"call-running",
+                "name":"cargo test",
+                "status":"running",
+                "tool_progress":{"message":"Running focused checks","percent":42.5}
+            }),
+            json!({
+                "role":"tool",
+                "tool_call_id":"call-result",
+                "content":"{\"success\":true}"
+            }),
+        ];
+
+        let activity = transcript_tool_activity(&messages, 8);
+        assert_eq!(activity.len(), 3);
+        assert_eq!(activity[0].name, "patch_file");
+        assert_eq!(activity[0].status, "complete");
+        assert_eq!(activity[1].name, "cargo test");
+        assert_eq!(activity[1].status, "running");
+        assert_eq!(
+            activity[1].progress.as_deref(),
+            Some("Running focused checks · 42%")
+        );
+        assert_eq!(activity[2].name, "read_file");
+        assert_eq!(activity[2].status, "complete");
+        assert!(transcript_tool_activity(&messages, 0).is_empty());
+        assert_eq!(transcript_tool_activity(&messages, 1), activity[..1]);
+    }
+
+    #[test]
+    fn task_panel_activity_rejects_unbounded_or_unknown_progress_values() {
+        let messages = vec![json!({
+            "type":"tool_call",
+            "tool_call_id":"call-unknown",
+            "name":"build",
+            "status":"waiting",
+            "tool_progress":{"message":"Preparing", "percent": 101}
+        })];
+
+        let activity = transcript_tool_activity(&messages, 8);
+        assert_eq!(activity.len(), 1);
+        assert_eq!(activity[0].status, "status unavailable");
+        assert_eq!(activity[0].progress, None);
     }
 
     #[test]
