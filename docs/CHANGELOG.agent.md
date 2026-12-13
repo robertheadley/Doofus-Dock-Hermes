@@ -7571,3 +7571,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed.
 - **risks:** Packaged visible acceptance and full P0 criteria remain open; operator-owned `artifacts/releases/` was excluded.
 - **follow_up:** Continue the data-backed mockup transition with canonical task progress, permission and verification cards.
+
+## 2026-12-13 — Add observed command outcomes to Task Manager
+
+- **id:** doofus-code-p0-command-outcomes-20261213
+- **timestamp:** 2026-12-13T10:06:21Z
+- **what:** Added bounded Task Manager counts for recent terminal tool results: exit 0, nonzero exit, tool error, outcome unavailable, and pending. The rendered summary explicitly says process results do not verify task requirements.
+- **why:** Add an evidence-backed verification-adjacent surface from the live session transcript without inventing canonical task progress or requirement status.
+- **components:** Hermes Native Task Manager, CE-03 transcript projection, mockup-facing task panel.
+- **type:** Feature and validation.
+- **validation:** Focused aggregation and rendered-card tests passed; locked serial all-target suite passed 1005 library, 17 automation-protocol and 3 launcher. `cargo fmt --check` and `git diff --check` passed.
+- **performance:** No benchmark performed.
+- **risks:** These are process exit outcomes only; they do not prove requirements, test coverage, or task completion. Canonical Hermes-Doofus reads remain unavailable while the bridge reports `tunnel_client_not_seen`.
+- **follow_up:** Connect the canonical task/evidence source and keep terminal outcomes distinct from requirement verification.

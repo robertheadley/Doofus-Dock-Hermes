@@ -6491,6 +6491,29 @@ fn render_message() -> &'static str {
                         .color(MUTED),
                 );
                 panel.add_space(10.0);
+                let command_outcomes = transcript_command_outcomes(&self.transcript, 128);
+                if command_outcomes.actions > 0 {
+                    panel.group(|panel| {
+                        panel.label(RichText::new("Command results").strong());
+                        panel.label(format!(
+                            "{} recent terminal actions · {} exit 0 · {} nonzero · {} tool error · {} outcome unavailable · {} pending",
+                            command_outcomes.actions,
+                            command_outcomes.passed,
+                            command_outcomes.nonzero,
+                            command_outcomes.tool_errors,
+                            command_outcomes.unavailable,
+                            command_outcomes.pending
+                        ));
+                        panel.label(
+                            RichText::new(
+                                "Observed process results only · task requirements are not verified here.",
+                            )
+                            .size(MICRO_TEXT_SIZE)
+                            .color(MUTED),
+                        );
+                    });
+                    panel.add_space(8.0);
+                }
                 panel.label(RichText::new("Session activity").strong());
 
                 let activity = transcript_tool_activity(&self.transcript, 8);
@@ -46448,6 +46471,41 @@ struct TranscriptToolResultView {
     summary: String,
     accessible_summary: String,
     details: String,
+    exit_code: Option<i64>,
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+struct TranscriptCommandOutcomes {
+    actions: usize,
+    passed: usize,
+    nonzero: usize,
+    tool_errors: usize,
+    unavailable: usize,
+    pending: usize,
+}
+
+fn transcript_command_outcomes(
+    messages: &[serde_json::Value],
+    limit: usize,
+) -> TranscriptCommandOutcomes {
+    let mut outcomes = TranscriptCommandOutcomes::default();
+    for activity in transcript_tool_activity(messages, limit) {
+        if activity.name != "terminal" {
+            continue;
+        }
+        outcomes.actions += 1;
+        match activity.result.as_ref() {
+            None => outcomes.pending += 1,
+            Some(result) => match result.exit_code {
+                Some(0) if activity.status == "error" => outcomes.tool_errors += 1,
+                Some(0) => outcomes.passed += 1,
+                Some(_) => outcomes.nonzero += 1,
+                None if activity.status == "error" => outcomes.tool_errors += 1,
+                None => outcomes.unavailable += 1,
+            },
+        }
+    }
+    outcomes
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -46687,6 +46745,16 @@ fn transcript_tool_result_view(
     let failed = message.get("error").is_some_and(|error| {
         !error.is_null() && error.as_str().is_none_or(|text| !text.trim().is_empty())
     }) || parsed_result.as_ref().is_some_and(tool_result_has_error);
+    let exit_code = parsed_result.as_ref().and_then(|result| {
+        result
+            .get("exit_code")
+            .or_else(|| {
+                result
+                    .get("result")
+                    .and_then(|result| result.get("exit_code"))
+            })
+            .and_then(serde_json::Value::as_i64)
+    });
     let status = if failed { "error" } else { "complete" };
     let speaker = format!("{name} · {status}");
     let summary = transcript_tool_result_summary(&name, &arguments, parsed_result.as_ref(), failed);
@@ -46701,6 +46769,7 @@ fn transcript_tool_result_view(
         summary,
         accessible_summary,
         details: bounded_status_text(&details, 24_000),
+        exit_code,
     })
 }
 
@@ -78339,7 +78408,51 @@ mod tests {
         assert_eq!(activity[0].status, "error");
         let result = activity[0].result.as_ref().expect("tool result details");
         assert_eq!(result.summary, "Failed command (exit 2)");
+        assert_eq!(result.exit_code, Some(2));
         assert!(result.details.contains("two tests failed"));
+    }
+
+    #[test]
+    fn task_panel_command_outcomes_count_only_observed_terminal_results() {
+        let messages = vec![
+            json!({"type":"tool_call","tool_call_id":"pass","name":"terminal","status":"complete"}),
+            json!({"role":"assistant","tool_calls":[{"id":"pass","function":{"name":"terminal","arguments":r#"{"command":"cargo test"}"#}}]}),
+            json!({"role":"tool","tool_call_id":"pass","content":r#"{"exit_code":0}"#}),
+            json!({"type":"tool_call","tool_call_id":"fail","name":"terminal","status":"running"}),
+            json!({"role":"assistant","tool_calls":[{"id":"fail","function":{"name":"terminal","arguments":r#"{"command":"cargo test"}"#}}]}),
+            json!({"role":"tool","tool_call_id":"fail","content":r#"{"exit_code":2}"#}),
+            json!({"type":"tool_call","tool_call_id":"unknown","name":"terminal","status":"complete"}),
+            json!({"role":"assistant","tool_calls":[{"id":"unknown","function":{"name":"terminal","arguments":"{}"}}]}),
+            json!({"role":"tool","tool_call_id":"unknown","content":"output only"}),
+            json!({"type":"tool_call","tool_call_id":"pending","name":"terminal","status":"running"}),
+            json!({"type":"tool_call","tool_call_id":"tool-error","name":"terminal","status":"running"}),
+            json!({"role":"assistant","tool_calls":[{"id":"tool-error","function":{"name":"terminal","arguments":"{}"}}]}),
+            json!({"role":"tool","tool_call_id":"tool-error","content":r#"{"error":"runner failed"}"#}),
+            json!({"type":"tool_call","tool_call_id":"read","name":"read_file","status":"complete"}),
+        ];
+
+        assert_eq!(
+            transcript_command_outcomes(&messages, 128),
+            TranscriptCommandOutcomes {
+                actions: 5,
+                passed: 1,
+                nonzero: 1,
+                tool_errors: 1,
+                unavailable: 1,
+                pending: 1,
+            }
+        );
+        assert_eq!(
+            transcript_command_outcomes(&messages, 2),
+            TranscriptCommandOutcomes {
+                actions: 1,
+                passed: 0,
+                nonzero: 0,
+                tool_errors: 1,
+                unavailable: 0,
+                pending: 0,
+            }
+        );
     }
 
     #[test]
@@ -78374,6 +78487,10 @@ mod tests {
 
         let result_header = "Result · Failed command (exit 2)";
         assert!(harness.query_by_label(result_header).is_some());
+        assert!(harness.query_by_label("Command results").is_some());
+        assert!(harness
+            .query_by_label("1 recent terminal actions · 0 exit 0 · 1 nonzero · 0 tool error · 0 outcome unavailable · 0 pending")
+            .is_some());
 
         drop(harness);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
@@ -78393,6 +78510,7 @@ mod tests {
                 summary: "Failed command (exit 2)".into(),
                 accessible_summary: "terminal · error: Failed command (exit 2)".into(),
                 details: "two tests failed".into(),
+                exit_code: Some(2),
             }),
         };
         let expanded = Rc::new(Cell::new(false));

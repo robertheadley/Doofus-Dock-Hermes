@@ -3066,3 +3066,11 @@ The mockup-facing workspace bar now opens the existing owner-scoped model/reason
 Validation: focused bar interaction tests passed 2/2; locked serial all-target tests passed 1004 library, 17 automation-protocol and 3 launcher tests. `cargo fmt --check` and `git diff --check` are pending the documentation and publication pass. One pre-existing `RuntimeDescription::supports` dead-code warning remains.
 
 Next: continue adding real-source task/evidence and permission cards to the mockup-facing shell; keep CE-01/03 and P0 open pending full acceptance.
+
+## Working revision 473 — summarize observed command outcomes — 2026-12-13
+
+The Task Manager now derives a compact command-results summary from selected-session terminal tool calls. It counts only matching terminal results and keeps explicit exit 0, nonzero exit, tool error, missing exit outcome, and pending result states separate. The card states that observed process outcomes do not certify task requirements; canonical task progress remains unavailable until the authenticated Hermes-Doofus source is connected.
+
+Validation: focused outcome aggregation test passed; rendered Task Manager test confirms the count appears beside an observed failed command. Locked serial all-target tests passed 1005 library, 17 automation-protocol and 3 launcher tests. Bridge health/list calls returned `tunnel_client_not_seen`; no canonical task or requirement evidence was read or claimed. One pre-existing `RuntimeDescription::supports` dead-code warning remains.
+
+Next: connect the authenticated canonical task/plan/evidence source when it is available, then bind requirement-backed verification to real receipts. Keep CE-03 and P0 open.
