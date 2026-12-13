@@ -1361,3 +1361,37 @@ Append-only records for this workspace.
   ]
 }
 ```
+
+## 2026-12-13T00:31:49Z — Publish packaged chat-first shell
+
+```json
+{
+  "timestamp": "2026-12-13T00:31:49Z",
+  "request_id": "doofus-code-ce01-packaged-shell-publish-20261213-01",
+  "intent": "Publish the verified packaged chat-first shell receipt and P0 status updates on canonical main.",
+  "tool/action": "Fetched origin/main at expected parent  d9508138df80c64ceeed66d8bbdb5bbb27857323, committed the source-bound screenshots/receipts and docs, pushed fast-forward, fetched again and verified exact heads.",
+  "inputs": {
+    "parent": "d9508138df80c64ceeed66d8bbdb5bbb27857323",
+    "source_commit": "9fca220b8b9d8fb7ad88acdb91682d0f8ddc131f",
+    "remote": "origin/main"
+  },
+  "preconditions": {
+    "package_smoke": "passed; 11 routes/tabs; four package hashes",
+    "packaged_state": "Simple/sidebar-left; New session; composer present; gateway isolated",
+    "diff_check": "passed",
+    "task_ledger": "valid at revision 1458"
+  },
+  "postconditions": {
+    "origin_main": "9fca220b8b9d8fb7ad88acdb91682d0f8ddc131f",
+    "push": "fast-forward accepted",
+    "post_push_fetch": "origin/main equals source commit",
+    "worktree": "tracked changes committed; local portable package output remains untracked"
+  },
+  "result": "PASS: packaged off-screen chat-first evidence and updated P0 status are published on main; no CE phase was marked complete.",
+  "error": null,
+  "duration_ms": 5000,
+  "affected_files": [
+    "main: 9fca220b8b9d8fb7ad88acdb91682d0f8ddc131f"
+  ]
+}
+```

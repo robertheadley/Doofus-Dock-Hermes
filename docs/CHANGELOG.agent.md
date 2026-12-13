@@ -7123,3 +7123,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Release build duration is not a startup or interaction benchmark; no performance claim made.
 - **risks:** The helper is off-screen and Gateway-disabled. Visible cold launch, live Gateway/provider workflow and source-paired visual acceptance remain open.
 - **follow_up:** Continue CE-01/02 live chat acceptance in a disposable authorized test profile and keep the milestone partial until verified.
+
+## 2026-12-13 — Publish packaged chat-first evidence
+
+- **id:** `doofus-code-ce01-packaged-shell-publish-20261213`
+- **timestamp:** `2026-12-13T00:31:49Z`
+- **what:** Published packaged chat-first shell evidence, its 11-route smoke receipt, and current partial acceptance status.
+- **why:** Keep canonical main current with validated release-package behavior and evidence.
+- **components:** Hermes Native main; CE-01 baseline, plan and backlog.
+- **type:** Publication.
+- **validation:** Origin main matched the expected parent before commit; push was fast-forward; post-push fetch matched the exact source commit.
+- **performance:** None claimed.
+- **risks:** CE-01/CE-02 live and visible packaged acceptance remain open; build output stays local and untracked.
+- **follow_up:** Continue the P0 chat workflow toward authenticated isolated acceptance.
