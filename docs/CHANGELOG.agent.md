@@ -7545,3 +7545,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed.
 - **risks:** Packaged Windows interaction, canonical task hierarchy and P0 release acceptance remain open; operator-owned `artifacts/releases/` was excluded.
 - **follow_up:** Continue canonical task/evidence integration and complete the remaining P0 milestones.
+
+## 2026-12-13 — Add reasoning control to compact chat shell
+
+- **id:** doofus-code-p0-reasoning-shell-control-20261213
+- **timestamp:** 2026-12-13T09:51:37Z
+- **what:** Added an accessible reasoning button to the mockup-facing workspace bar, routed to the existing owner-scoped model/reasoning picker. Models that explicitly lack reasoning support show a disabled unavailable state.
+- **why:** Advance the visual and interaction transition toward the operator's mockup while reusing the existing session policy path.
+- **components:** Hermes Native workspace bar, model/reasoning picker, CE-01 baseline, CE-03 shell progression.
+- **type:** Feature and validation.
+- **validation:** Focused rendered interaction tests passed 2/2; locked serial all-target suite passed 1004 library, 17 automation-protocol and 3 launcher tests. Formatting and diff checks pending final publication validation.
+- **performance:** No benchmark performed.
+- **risks:** Headless behavior is verified; packaged visible interaction and live Gateway acceptance remain open. CE-01 and P0 remain incomplete.
+- **follow_up:** Add real-source task, permission and verification cards incrementally while preserving scoped ownership and P0 acceptance gates.

@@ -130,3 +130,9 @@ Validation: isolated all-features Hermes consumer suite 998/998; Hermes workspac
 ## Current mockup-facing shell checkpoint — 2026-12-13
 
 The source now renders a compact session context bar, an accessible activity rail using existing registered route/pane actions, and a full-height right Task Manager frame on wide chat views. The 1440×900 empty offline capture is [doofus-code-mockup-shell-2026-12-13-v4.png](../artifacts/agent-ui/doofus-code-mockup-shell-2026-12-13-v4.png), with [hash-bound receipt](../artifacts/agent-ui/doofus-code-mockup-shell-2026-12-13-v4.json). The automation tree exposes the rail and task frame; a separate click of Files reports `Files shown`. Below 640 px, the existing narrow layout remains active. This is headless source-rendered evidence only: the task frame says its data is unavailable, no Gateway/provider calls or live task cards are present, and packaged-window interaction, visual tolerance and source-paired acceptance remain open. CE-01/03 and CE-07 remain unaccepted.
+
+## Reasoning control in the mockup-facing shell — 2026-12-13
+
+The compact workspace bar now exposes an accessible reasoning control backed by the same existing owner-scoped model/reasoning picker used by the composer. For an active session it routes through the session picker request; for New chat it routes through the new-chat picker request. When the selected model advertises `reasoning=false`, the control is disabled and reports “Reasoning unavailable for the selected model.” Unknown capability data preserves the existing enabled behavior.
+
+Validation: focused bar interaction tests passed 2/2, covering active-session picker routing and unsupported-model disabling. The locked serial all-target native suite passed 1004 library, 17 automation-protocol and 3 launcher tests. This remains headless interaction proof; packaged visible behavior and live Gateway acceptance are still open. CE-01 remains partial and P0 acceptance is not claimed.

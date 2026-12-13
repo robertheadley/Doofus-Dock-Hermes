@@ -6311,6 +6311,21 @@ fn render_message() -> &'static str {
                 .map(|selection| selection.effort.clone())
                 .unwrap_or_else(|| "default".into())
         };
+        let selected_options = if is_session {
+            session_options
+        } else {
+            new_chat_options
+        };
+        let supports_reasoning = selected_options
+            .and_then(|options| {
+                options
+                    .providers
+                    .iter()
+                    .find(|candidate| candidate.slug == provider || candidate.name == provider)
+            })
+            .and_then(|candidate| candidate.capabilities.get(&model))
+            .map(|capabilities| capabilities.reasoning)
+            .unwrap_or(true);
         ui.allocate_ui_with_layout(
             Vec2::new(ui.available_width(), 38.0),
             Layout::left_to_right(Align::Center),
@@ -6351,14 +6366,38 @@ fn render_message() -> &'static str {
                     "Connect to Hermes to change the chat model"
                 });
                 ui.separator();
-                ui.label(
-                    RichText::new(format!(
+                let reasoning_label = if supports_reasoning {
+                    format!(
                         "Reasoning: {}",
                         reasoning_effort_label_native(&reasoning, None)
-                    ))
-                    .size(CAPTION_TEXT_SIZE)
-                    .color(MUTED),
+                    )
+                } else {
+                    "Reasoning: Unavailable".into()
+                };
+                let reasoning_button = ui.add_enabled(
+                    can_change_model && supports_reasoning,
+                    egui::Button::new(RichText::new(reasoning_label).size(CAPTION_TEXT_SIZE)),
                 );
+                let reasoning_button = reasoning_button
+                    .accessible_name(if supports_reasoning {
+                        "Choose model or reasoning for this chat"
+                    } else {
+                        "Reasoning unavailable for the selected model"
+                    })
+                    .on_hover_text(if can_change_model && supports_reasoning {
+                        "Choose the model or reasoning setting for this chat"
+                    } else if !supports_reasoning {
+                        "The selected model does not support reasoning controls"
+                    } else {
+                        "Connect to Hermes to change chat settings"
+                    });
+                if reasoning_button.clicked() {
+                    if is_session {
+                        self.chat_model_picker_requested = true;
+                    } else {
+                        self.new_chat_model_picker_requested = true;
+                    }
+                }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     let color = if gateway_connected {
                         Color32::from_rgb(52, 211, 153)
@@ -53380,6 +53419,117 @@ mod tests {
                 .query_by_label("Use org/model:v2 · OpenAI")
                 .is_some()
         );
+        drop(harness);
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn workspace_model_bar_reasoning_control_opens_the_active_chat_picker() {
+        let (mut app, profile_dir) = isolated_app();
+        app.route = AppRoute::Session("stored-session".into());
+        app.active_runtime_session_id = Some("runtime-session".into());
+        app.active_session_profile = Some("work".into());
+        app.gateway_connected = true;
+        let connection_id = app.active_gateway_connection_id().to_owned();
+        app.chat_model_options_owner =
+            Some(("runtime-session".into(), Some("work".into()), connection_id));
+        app.chat_model_options = Some(ModelOptionsSnapshot {
+            providers: vec![crate::gateway::ModelOptionProvider {
+                slug: "openai".into(),
+                name: "OpenAI".into(),
+                api_url: None,
+                authenticated: Some(true),
+                models: vec!["m1".into()],
+                capabilities: BTreeMap::from([(
+                    "m1".into(),
+                    crate::gateway::ModelCapabilities {
+                        fast: false,
+                        ultrafast: false,
+                        daybreak: false,
+                        reasoning: true,
+                        can_disable_reasoning: Some(true),
+                    },
+                )]),
+            }],
+            model: Some("m1".into()),
+            provider: Some("openai".into()),
+        });
+        app.chat_reasoning_effort = Some("high".into());
+        let app = Rc::new(RefCell::new(app));
+        let frame_app = app.clone();
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1500.0, 96.0))
+            .build_ui(move |ui| frame_app.borrow_mut().chat_workspace_model_bar(ui));
+        harness.run_steps(2);
+
+        let control = "Choose model or reasoning for this chat";
+        assert!(harness.query_by_label(control).is_some());
+        harness.get_by_label(control).click();
+        harness.run();
+        assert!(app.borrow().chat_model_picker_requested);
+
+        drop(harness);
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn workspace_model_bar_disables_reasoning_for_models_without_support() {
+        let (mut app, profile_dir) = isolated_app();
+        app.route = AppRoute::NewChat;
+        app.gateway_connected = true;
+        app.gateway_endpoint = Some(GatewayEndpoint {
+            profile_id: "work".into(),
+            instance_id: "gateway-work".into(),
+            authority_epoch: 1,
+            runtime_protocol: 1,
+            api_origin: "http://127.0.0.1:8765".into(),
+            capabilities: Vec::new(),
+            control_home: None,
+            remote_auth: None,
+        });
+        let connection_id = app.active_gateway_connection_id().to_owned();
+        app.new_chat_model_options_owner = Some((connection_id, "work".into()));
+        app.new_chat_model_options = Some(ModelOptionsSnapshot {
+            providers: vec![crate::gateway::ModelOptionProvider {
+                slug: "local".into(),
+                name: "Local".into(),
+                api_url: None,
+                authenticated: Some(true),
+                models: vec!["plain-model".into()],
+                capabilities: BTreeMap::from([(
+                    "plain-model".into(),
+                    crate::gateway::ModelCapabilities {
+                        fast: false,
+                        ultrafast: false,
+                        daybreak: false,
+                        reasoning: false,
+                        can_disable_reasoning: None,
+                    },
+                )]),
+            }],
+            model: Some("plain-model".into()),
+            provider: Some("local".into()),
+        });
+        let app = Rc::new(RefCell::new(app));
+        let frame_app = app.clone();
+        let harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1500.0, 96.0))
+            .build_ui(move |ui| frame_app.borrow_mut().chat_workspace_model_bar(ui));
+
+        assert!(
+            harness
+                .query_by_label("Reasoning unavailable for the selected model")
+                .is_some()
+        );
+        assert!(
+            harness
+                .query_by_label("Choose model or reasoning for this chat")
+                .is_none()
+        );
+        assert!(!app.borrow().new_chat_model_picker_requested);
+
         drop(harness);
         drop(app);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");

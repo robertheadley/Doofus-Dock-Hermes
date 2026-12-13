@@ -3058,3 +3058,11 @@ Extracted the result disclosure renderer into a testable shared function used di
 Validation: disclosure click test passed; locked serial all-target suite passed 1002 library, 17 automation-protocol and 3 launcher tests; `cargo fmt --check` and `git diff --check` passed. One pre-existing `RuntimeDescription::supports` dead-code warning remains.
 
 Next: continue with canonical task/evidence data integration and mockup-backed verification cards when the Hermes bridge is available. Keep CE-03 and P0 open.
+
+## Working revision 472 — expose reasoning control in the compact shell — 2026-12-13
+
+The mockup-facing workspace bar now opens the existing owner-scoped model/reasoning picker for an active session or new chat. It disables the control when the selected model reports no reasoning support and exposes an accessible unavailable label. This brings the shell one interaction closer to the reference while reusing the existing picker and session policy path.
+
+Validation: focused bar interaction tests passed 2/2; locked serial all-target tests passed 1004 library, 17 automation-protocol and 3 launcher tests. `cargo fmt --check` and `git diff --check` are pending the documentation and publication pass. One pre-existing `RuntimeDescription::supports` dead-code warning remains.
+
+Next: continue adding real-source task/evidence and permission cards to the mockup-facing shell; keep CE-01/03 and P0 open pending full acceptance.
