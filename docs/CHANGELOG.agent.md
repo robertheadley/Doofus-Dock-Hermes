@@ -7723,3 +7723,29 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed.
 - **risks:** This source/headless increment does not close CE-04 or P0; operator-owned release artifacts were not staged.
 - **follow_up:** Continue with agent-addressable inspect/patch and live-turn continuity, then runtime widget creation and hot-swap.
+
+## 2026-12-13 — Add declarative widget compiler boundary
+
+- **id:** doofus-code-p0-widget-compiler-boundary-20261213
+- **timestamp:** 2026-12-13T12:45:23Z
+- **what:** Added catalog-grounded widget generation instructions and strict candidate validation for UCM widget metadata, current A2UI catalog digest and surface structure; rejected permissions, executable calls, implementation/evidence/provenance claims and maturity claims beyond Declared/Experimental; assigned deterministic package hashes.
+- **why:** Establish a safe, typed CE-05 compilation gate before connecting live model generation, preview, authorization and installation.
+- **components:** Hermes Native `widget_compiler`, CE-05 plan, baseline and backlog.
+- **type:** Product capability and regression coverage.
+- **validation:** Focused widget compiler tests 4/4; locked all-target suite 1014 library + 17 automation-protocol + 3 launcher; locked all-target cargo check and rustfmt check passed; `git diff --check` passed. One existing `RuntimeDescription::supports` dead-code warning remains.
+- **performance:** No benchmark performed; no runtime or performance claim.
+- **risks:** Source/headless compiler boundary only; no live provider call, preview, scoped approval, canonical registry persistence, GPU data source, discovery, instantiation or hot-swap. CE-05/P0 remain open.
+- **follow_up:** Implement owner-scoped model generation and isolated preview, then permissioned atomic UCM installation and live instantiation; retain CE-04 continuity and CE-06/07 gates.
+
+## 2026-12-13 — Bind widget generation to canonical UCM identity
+
+- **id:** doofus-code-p0-widget-compiler-ucm-identity-20261213
+- **timestamp:** 2026-12-13T13:05:28Z
+- **what:** Bound generation context and candidate validation to the canonical UCM capability library; added duplicate capability ID rejection and regression coverage.
+- **why:** Prevent model-generated packages from shadowing an installed/shared widget when the CE-05 installation workflow is connected.
+- **components:** Hermes Native `widget_compiler`, CE-05 documentation and validation.
+- **type:** Safety hardening and regression coverage.
+- **validation:** Focused widget compiler tests 5/5; locked all-target suite 1015 library + 17 automation-protocol + 3 launcher; all-target cargo check, rustfmt, local Markdown link check and `git diff --check` passed. The existing `RuntimeDescription::supports` dead-code warning remains.
+- **performance:** No benchmark performed; no performance claim.
+- **risks:** Registry identity is checked at compile time, but there is no live provider generation, preview, atomic install or runtime registry update yet; CE-05/P0 remain open.
+- **follow_up:** Connect model generation to the active owner/provider, then add preview, authorization, atomic canonical UCM registration and live instantiation.
