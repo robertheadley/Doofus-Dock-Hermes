@@ -7404,3 +7404,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed.
 - **risks:** The proposal action remains review-only and is not a model-facing Gateway tool; CE-04 and P0 remain open.
 - **follow_up:** Implement a supported Gateway permission-checked tool route and continue live UI editing toward the mockup.
+
+## 2026-12-13 — Register and render the CE-04 A2UI review action
+
+- **id:** `doofus-code-p0-a2ui-catalog-renderer-20261213`
+- **timestamp:** `2026-12-13T07:43:39Z`
+- **what:** Added a host-capability extension to the canonical UCM-backed A2UI catalog export, registered `doofus.propose-ui-patch` with a strict proposal input shape, passed the same catalog through surface validation and rendering, and changed the focused acceptance test to click the rendered button and assert its review-only permission classification. Updated current CE-04 docs and the vendor local-change record; prior execution history remains intact.
+- **why:** The action handler existed, but the A2UI parser rejected the function before creating a renderable surface because the function was missing from the canonical catalog.
+- **components:** DoofusDock vendored core A2UI catalog export, Hermes Native transcript surface adapter and renderer, CE-04 implementation plan, backlog, README and architecture note.
+- **type:** Catalog integration, UI interaction validation and documentation correction.
+- **validation:** Focused rendered-button test passed (1/1); `cargo check --locked -p hermes-native --all-targets --features agent-automation` passed; full all-target tests passed (993 library, 17 automation-protocol and 3 launcher); `cargo fmt --check` and `git diff --check` passed.
+- **performance:** No benchmark run; catalog projection remains deterministic and occurs when transcript A2UI state is initialized.
+- **risks:** The action remains review-only and human-clicked. It does not provide model Gateway invocation, arbitrary A2UI dispatch, structural widget edits or hot-swap; CE-04/P0 remain open.
+- **follow_up:** Connect a supported Gateway permission-checked tool route, then implement and validate inspect, semantic edits, preview/apply/undo and live-stream state preservation.

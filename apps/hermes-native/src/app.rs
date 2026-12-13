@@ -61,7 +61,7 @@ use doofusdock_core::{
 };
 use doofusdock_presentation::{Box2, project};
 use doofusdock_render_egui::{
-    a2ui_renderer::{A2uiWidgetEvent, render_a2ui_surface},
+    a2ui_renderer::{A2uiWidgetEvent, render_a2ui_surface_with_catalog},
     chrome::{
         PanelChromeControl, PanelChromeStyle, ResizeAxis, ResizeHandleStyle, panel_title_bar,
         resize_handle,
@@ -10712,9 +10712,10 @@ fn render_message() -> &'static str {
                                     }
                                     for surface in adapter.surfaces().values() {
                                         ui.heading(&surface.title);
-                                        let report = render_a2ui_surface(
+                                        let report = render_a2ui_surface_with_catalog(
                                             ui,
                                             surface,
+                                            adapter.catalog(),
                                             None,
                                             None,
                                         );
@@ -46643,7 +46644,7 @@ fn safe_transcript_preview_path(
 }
 
 const MAX_TRANSCRIPT_A2UI_BYTES: usize = 256 * 1024;
-const A2UI_UI_PATCH_PROPOSE_FUNCTION: &str = "doofus.propose_ui_patch";
+const A2UI_UI_PATCH_PROPOSE_FUNCTION: &str = "doofus.propose-ui-patch";
 const UI_PATCH_FENCE: &str = "```doofus-ui-patch-json";
 
 /// Hide complete A2UI JSONL fences from the prose view while leaving incomplete
@@ -46844,15 +46845,45 @@ fn render_ui_patch_card(
 }
 
 fn new_cached_transcript_a2ui() -> CachedTranscriptA2ui {
-    let (adapter, error) = match doofusdock_core::export_doofusdock_a2ui_catalog()
-        .map_err(|error| format!("Could not load the DoofusDock A2UI catalog: {error}"))
-        .and_then(|catalog| {
-            A2uiSurfaceAdapter::new(catalog, Vec::new())
-                .map_err(|error| format!("Could not initialize the A2UI surface adapter: {error}"))
-        }) {
-        Ok(adapter) => (Some(adapter), None),
-        Err(error) => (None, Some(error)),
+    let proposal_action = doofusdock_core::ucm::CapabilitySpec {
+        schema_version: doofusdock_core::ucm::UCM_SCHEMA_VERSION,
+        id: A2UI_UI_PATCH_PROPOSE_FUNCTION.into(),
+        version: env!("CARGO_PKG_VERSION").into(),
+        domain: doofusdock_core::ucm::CapabilityDomain::Ui,
+        kind: doofusdock_core::ucm::CapabilityKind::Operation,
+        name: "Stage a UI patch proposal for human review".into(),
+        role: Some("ui_patch_review".into()),
+        provides: vec!["ui.patch.review_proposal".into()],
+        requires: Vec::new(),
+        implementations: vec![doofusdock_core::ucm::CapabilityImplementation {
+            toolkit: "hermes-native".into(),
+            provider: "chat-edition-ui-patch".into(),
+            symbol: Some("stage_review_proposal".into()),
+            deterministic: true,
+        }],
+        contracts: doofusdock_core::ucm::CapabilityContracts {
+            input_schema: Some(json!({
+                "type":"object",
+                "properties":{"proposal":{"type":"object"}},
+                "required":["proposal"],
+                "additionalProperties":false
+            })),
+            ..Default::default()
+        },
+        evidence: Vec::new(),
+        provenance: None,
     };
+    let (adapter, error) =
+        match doofusdock_core::export_doofusdock_a2ui_catalog_with_capabilities(&[proposal_action])
+            .map_err(|error| format!("Could not load the DoofusDock A2UI catalog: {error}"))
+            .and_then(|catalog| {
+                A2uiSurfaceAdapter::new(catalog, Vec::new()).map_err(|error| {
+                    format!("Could not initialize the A2UI surface adapter: {error}")
+                })
+            }) {
+            Ok(adapter) => (Some(adapter), None),
+            Err(error) => (None, Some(error)),
+        };
     CachedTranscriptA2ui {
         stream: String::new(),
         parser: A2uiIncrementalStreamParser::new(),
@@ -59838,31 +59869,79 @@ mod tests {
         });
         let args = BTreeMap::from([(
             "proposal".to_owned(),
-            A2uiBoundValue::Literal(proposal_value),
+            A2uiBoundValue::Literal(proposal_value.clone()),
         )]);
+        let stream = [
+            json!({
+                "type":"createSurface",
+                "version":"1.0",
+                "surface_id":"live",
+                "title":"Live",
+                "catalog_ids":["basic_catalog"],
+                "placement":{"mode":"docked"}
+            })
+            .to_string(),
+            json!({
+                "type":"updateComponents",
+                "surface_id":"live",
+                "root_id":"propose",
+                "components":[{
+                    "id":"propose",
+                    "catalog_id":"basic_catalog",
+                    "component_type":"Button",
+                    "props":{
+                        "label":"Stage compact UI review",
+                        "action":{
+                            "@call":A2UI_UI_PATCH_PROPOSE_FUNCTION,
+                            "args":{"proposal":proposal_value}
+                        }
+                    }
+                }]
+            })
+            .to_string(),
+        ]
+        .join("\n");
         let mut cached = new_cached_transcript_a2ui();
-        update_cached_transcript_a2ui(
-            &mut cached,
-            concat!(
-                "{\"type\":\"createSurface\",\"version\":\"1.0\",",
-                "\"surface_id\":\"live\",\"title\":\"Live\",",
-                "\"catalog_ids\":[\"basic_catalog\"],",
-                "\"placement\":{\"mode\":\"docked\"}}"
-            ),
-            false,
+        update_cached_transcript_a2ui(&mut cached, &stream, false);
+        assert!(
+            cached.adapter.is_some(),
+            "A2UI parse failed: {:?}",
+            cached.error
         );
-        let mut calls = apply_transcript_a2ui_widget_events(
-            &mut cached,
-            "live",
-            vec![A2uiWidgetEvent::InvokeCall {
-                call_id: "stage-ui-review".into(),
-                function: A2UI_UI_PATCH_PROPOSE_FUNCTION.into(),
-                args: args.clone(),
-            }],
+        let function = cached
+            .adapter
+            .as_ref()
+            .unwrap()
+            .catalog()
+            .lookup_function(A2UI_UI_PATCH_PROPOSE_FUNCTION)
+            .expect("review-only host action is registered in the canonical catalog");
+        assert!(
+            !function.requires_permission,
+            "staging a review card is non-mutating; the human click remains the authorization boundary"
         );
+        let cached = Rc::new(RefCell::new(cached));
+        let rendered_cache = cached.clone();
+        let widget_events = Rc::new(RefCell::new(Vec::<A2uiWidgetEvent>::new()));
+        let rendered_events = widget_events.clone();
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(480.0, 180.0))
+            .build_ui(move |ui| {
+                let cache = rendered_cache.borrow();
+                let adapter = cache.adapter.as_ref().expect("parsed A2UI adapter");
+                let surface = adapter.surface("live").expect("live A2UI surface");
+                let report =
+                    render_a2ui_surface_with_catalog(ui, surface, adapter.catalog(), None, None);
+                rendered_events.borrow_mut().extend(report.events);
+            });
+        harness.get_by_label("Stage compact UI review").click();
+        harness.run();
+        let events = std::mem::take(&mut *widget_events.borrow_mut());
+        let mut calls =
+            apply_transcript_a2ui_widget_events(&mut cached.borrow_mut(), "live", events);
         assert_eq!(calls.len(), 1);
         assert!(
             cached
+                .borrow()
                 .interaction_notice
                 .as_deref()
                 .unwrap()

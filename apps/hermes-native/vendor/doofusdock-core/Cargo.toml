@@ -9,7 +9,7 @@ repository = "https://github.com/robertheadley/doofusdock"
 
 [package.metadata.doofusdock-vendor]
 source_revision = "3024b426483460d029e9d737e5c5b01d11f9e3a0"
-local_changes = "Hermes group-minimize acceptance test"
+local_changes = "Hermes group-minimize acceptance test; host A2UI capability export"
 
 [dependencies]
 doofus-ucm = { path = "../doofus-ucm", version = "0.2.0" }

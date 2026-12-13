@@ -29,7 +29,7 @@ use crate::{
 };
 use doofus_ucm::{
     A2UI_DOOFUSDOCK_CATALOG_ID, A2uiCatalog, A2uiComponentSeed, A2uiPropertyDef, CapabilityLibrary,
-    default_functional_capability_library, export_a2ui_catalog,
+    CapabilitySpec, default_functional_capability_library, export_a2ui_catalog,
 };
 
 fn seed_prop(
@@ -271,7 +271,28 @@ pub fn discover_doofusdock_a2ui_capability_library() -> Result<CapabilityLibrary
 /// Export the authoritative A2UI v1.0 catalog by merging UCM docking/UI discovery,
 /// functional capabilities, and `canonical_themeable_components()` metadata.
 pub fn export_doofusdock_a2ui_catalog() -> Result<A2uiCatalog, DockError> {
-    let merged = discover_doofusdock_a2ui_capability_library()?;
+    export_doofusdock_a2ui_catalog_with_capabilities(&[])
+}
+
+/// Export the authoritative catalog with host-owned capabilities included in its
+/// UCM projection. The same catalog must be passed to both the surface adapter
+/// and renderer so extension functions validate and render consistently.
+pub fn export_doofusdock_a2ui_catalog_with_capabilities(
+    host_capabilities: &[CapabilitySpec],
+) -> Result<A2uiCatalog, DockError> {
+    let mut merged = discover_doofusdock_a2ui_capability_library()?;
+    for spec in host_capabilities {
+        if merged.get(&spec.id).is_some() {
+            return Err(DockError::new(
+                ErrorCode::SchemaError,
+                "Host capability conflicts with a discovered capability.",
+                spec.id.clone(),
+            ));
+        }
+        merged
+            .register(spec.clone())
+            .map_err(|msg| DockError::new(ErrorCode::SchemaError, msg, spec.id.clone()))?;
+    }
     let _themeable = canonical_themeable_components()?;
 
     export_a2ui_catalog(&merged, &extension_component_seeds()).map_err(|msg| {
