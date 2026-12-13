@@ -23,6 +23,9 @@ Framework dependencies and acceptance: [Doofus UI canonical backlog, CHATREF-01�
 
 **Post-first-usable CI handoff (REL-01-CI):** Once the CE-01–03 first-usable Windows Chat Edition gate is accepted with real evidence, execute the [canonical Doofus UI local-first continuous validation plan](https://github.com/robertheadley/doofusdock/blob/main/docs/BACKLOG.md#rel-01-ci--local-first-continuous-validation-post-first-usable-gate). It is deferred until that gate, not until CE-07; coordinate with CE-04–06 without displacing existing P0/safety obligations. DoofusDock REL-01 owns implementation and evidence; do not create a parallel backlog or relax existing validation. Optional self-hosted runner activation remains explicitly approval-gated.
 
+**Post-first-usable engineering review handoff (REL-01-REVIEW):** After the same evidenced CE-01–03 acceptance, execute the [canonical engineering review improvement plan](https://github.com/robertheadley/doofusdock/blob/main/docs/BACKLOG.md#rel-01-review--post-first-usable-engineering-improvement-plan) alongside local-first CI. It covers report idempotency and hotspot discovery, quick-start, widget conformance/maturity, agent capability lookup, focused modularization, visual fidelity/regression gates, mockup-to-app efficiency benchmarking and verified development builds. DoofusDock REL-01 coordinates existing owners; preserve current CE-04–06 priority and all safety/release gates. Do not duplicate the backlog or start these additional review improvements before first usable acceptance.
+
+
 All phases pending. Preserve existing scoped milestones; perform small vertical slices, update canonical task/requirement IDs and evidence as each lands. Prioritize a real end-to-end turn before optional polish; framework gaps discovered by each slice become bounded CHATREF child requirements.
 
 | ID | Priority / status | Deliverable and measurable exit criteria |
