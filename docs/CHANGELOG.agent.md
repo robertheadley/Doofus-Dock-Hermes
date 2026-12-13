@@ -7597,3 +7597,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed.
 - **risks:** Canonical plan/evidence, packaged interaction and full CE-03/P0 acceptance remain open; operator-owned `artifacts/releases/` was excluded.
 - **follow_up:** Connect live Hermes-Doofus task/evidence data and turn transcript tool outcomes into requirement-backed verification only when linked receipts exist.
+
+## 2026-12-13 — Add reviewable task-panel width editing
+
+- **id:** doofus-code-p0-task-panel-width-20261213
+- **timestamp:** 2026-12-13T10:33:10Z
+- **what:** Extended the owner-scoped UI patch proposal with optional right Task Manager width, bounded to 220–480 px. Preview reflows the wide shell; Apply persists through the existing revisioned preference receipt; Rollback restores the previous width. Omitting width preserves the current setting. Legacy preferences/proposals remain readable.
+- **why:** Bring the live mockup editing flow closer to its shown sidebar-width control using the existing reviewed appearance transaction.
+- **components:** Hermes Native `UiPatchParameters`, review card, wide chat shell layout, workspace preference persistence, CE-04 evidence.
+- **type:** Feature and validation.
+- **validation:** Focused width calculation, rendered card, exact-owner, legacy preference, persistence, omitted-width preservation and rollback tests passed. Locked serial all-target suite passed 1008 library, 17 automation-protocol and 3 launcher; `cargo fmt --check` and `git diff --check` passed.
+- **performance:** No benchmark performed; the width uses the existing egui layout calculation.
+- **risks:** Source/headless proof only. Arbitrary widget inspection/editing, live stream continuity and packaged visible acceptance remain open. Invalid stored widths fall back to 280 px; widths below the existing shell breakpoint remain hidden.
+- **follow_up:** Continue CE-04 semantic widget inspection/patch with permission and session ownership; keep CE-04 and P0 unaccepted until live/package gates pass.

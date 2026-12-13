@@ -1324,7 +1324,12 @@ impl Workspace {
         {
             return Err("UI patch title is invalid".into());
         }
-        if !(2..=24).contains(&parameters.compact_spacing_px) || parameters.widget_radius_px > 16 {
+        if !(2..=24).contains(&parameters.compact_spacing_px)
+            || parameters.widget_radius_px > 16
+            || parameters
+                .task_panel_width_px
+                .is_some_and(|width| !(220..=480).contains(&width))
+        {
             return Err("UI patch parameters are outside their validated ranges".into());
         }
         let current = &self.preferences.ui_patch;
@@ -1334,6 +1339,12 @@ impl Workspace {
                 current.revision
             ));
         }
+        let parameters = UiPatchParameters {
+            task_panel_width_px: parameters
+                .task_panel_width_px
+                .or_else(|| current.current.and_then(|value| value.task_panel_width_px)),
+            ..parameters
+        };
         if let Some(receipt) = &current.last_receipt
             && receipt.proposal_id == proposal_id
             && receipt.rollback_revision.is_none()
@@ -5594,6 +5605,7 @@ mod tests {
         let parameters = UiPatchParameters {
             compact_spacing_px: 4,
             widget_radius_px: 6,
+            task_panel_width_px: Some(360),
         };
 
         let receipt = workspace
@@ -5626,6 +5638,46 @@ mod tests {
         assert_eq!(workspace.preferences.ui_patch.current, None);
         assert!(workspace.rollback_ui_patch(2, &proposal_id).is_err());
         assert_eq!(workspace.dock.snapshot().revision, layout_revision);
+        drop(workspace);
+        std::fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn ui_patch_without_panel_width_preserves_current_width_and_rolls_back_atomically() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let directory = std::env::temp_dir().join(format!(
+            "HermesNative-ui-patch-width-{}-{nonce}",
+            std::process::id()
+        ));
+        let mut workspace = Workspace::load_from(directory.clone()).unwrap();
+        let first = UiPatchParameters {
+            compact_spacing_px: 8,
+            widget_radius_px: 6,
+            task_panel_width_px: Some(360),
+        };
+        let first_id = "ef".repeat(32);
+        workspace
+            .apply_ui_patch(0, &first_id, "Wider task panel", first)
+            .unwrap();
+
+        let follow_up = UiPatchParameters {
+            compact_spacing_px: 4,
+            widget_radius_px: 8,
+            task_panel_width_px: None,
+        };
+        let follow_up_id = "12".repeat(32);
+        let receipt = workspace
+            .apply_ui_patch(1, &follow_up_id, "Compact spacing", follow_up)
+            .unwrap();
+        assert_eq!(receipt.after.task_panel_width_px, Some(360));
+        assert_eq!(workspace.preferences.ui_patch.current, Some(receipt.after));
+
+        workspace.rollback_ui_patch(2, &follow_up_id).unwrap();
+        assert_eq!(workspace.preferences.ui_patch.revision, 3);
+        assert_eq!(workspace.preferences.ui_patch.current, Some(first));
         drop(workspace);
         std::fs::remove_dir_all(directory).unwrap();
     }

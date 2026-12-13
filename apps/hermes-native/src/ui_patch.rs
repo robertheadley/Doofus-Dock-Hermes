@@ -17,6 +17,8 @@ pub struct UiPatchProposal {
 pub struct UiPatchParameters {
     pub compact_spacing_px: u8,
     pub widget_radius_px: u8,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_panel_width_px: Option<u16>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -131,6 +133,13 @@ impl UiPatchProposal {
         if self.parameters.widget_radius_px > 16 {
             return Err("Widget radius must be between 0 and 16 px".into());
         }
+        if self
+            .parameters
+            .task_panel_width_px
+            .is_some_and(|width| !(220..=480).contains(&width))
+        {
+            return Err("Task panel width must be between 220 and 480 px".into());
+        }
         Ok(())
     }
 }
@@ -164,6 +173,7 @@ mod tests {
         let proposal = UiPatchProposal::parse_json(VALID).unwrap();
         assert_eq!(proposal.parameters.compact_spacing_px, 4);
         assert_eq!(proposal.parameters.widget_radius_px, 6);
+        assert_eq!(proposal.parameters.task_panel_width_px, None);
     }
 
     #[test]
@@ -179,6 +189,24 @@ mod tests {
 
         let large_radius = VALID.replace("\"widget_radius_px\": 6", "\"widget_radius_px\": 255");
         assert!(UiPatchProposal::parse_json(&large_radius).is_err());
+
+        let wide_panel = VALID.replace(
+            "\"widget_radius_px\": 6",
+            "\"widget_radius_px\": 6, \"task_panel_width_px\": 481",
+        );
+        assert!(UiPatchProposal::parse_json(&wide_panel).is_err());
+
+        let valid_panel = VALID.replace(
+            "\"widget_radius_px\": 6",
+            "\"widget_radius_px\": 6, \"task_panel_width_px\": 340",
+        );
+        assert_eq!(
+            UiPatchProposal::parse_json(&valid_panel)
+                .unwrap()
+                .parameters
+                .task_panel_width_px,
+            Some(340)
+        );
     }
 
     #[test]
@@ -191,6 +219,22 @@ mod tests {
         assert_ne!(
             proposal_id("profile-a/session/message", &proposal),
             proposal_id("profile-b/session/message", &proposal)
+        );
+    }
+
+    #[test]
+    fn old_ui_patch_preferences_load_without_a_task_panel_width() {
+        let preferences: UiPatchPreferences = serde_json::from_value(serde_json::json!({
+            "revision": 2,
+            "current": {"compact_spacing_px": 4, "widget_radius_px": 6},
+            "last_receipt": null
+        }))
+        .unwrap();
+        assert_eq!(
+            preferences
+                .current
+                .and_then(|value| value.task_panel_width_px),
+            None
         );
     }
 

@@ -851,7 +851,7 @@ pub fn registered_ui_action_catalog() -> serde_json::Value {
             {"type":"toggle_pane","permission":"ui_interaction","mutates":true,"schema":{"panel":[SESSIONS,BOTS,REVIEW,FILES,TERMINAL,"chat-sidebar","file-browser","bots"]}},
             {"type":"set_interface_mode","permission":"ui_interaction","mutates":true,"schema":{"mode":["advanced","simple"]}},
             {"type":"select_layout_profile","permission":"ui_interaction","mutates":true,"schema":{"profile_id":"one of the profiles available in the selected interface mode"}},
-            {"type":"propose_ui_patch","permission":"ui_interaction","mutates":true,"schema":{"owner":"exact object from state.get.ui_patch_context; connection_id, profile, stored_session_id, runtime_session_id must match the live active view","proposal":{"schema_version":1,"title":"1-96 printable characters","summary":"1-320 printable characters","parameters":{"compact_spacing_px":"integer 2..24","widget_radius_px":"integer 0..16"}}},"effect":"stages a review card only; it never previews or applies the patch"}
+            {"type":"propose_ui_patch","permission":"ui_interaction","mutates":true,"schema":{"owner":"exact object from state.get.ui_patch_context; connection_id, profile, stored_session_id, runtime_session_id must match the live active view","proposal":{"schema_version":1,"title":"1-96 printable characters","summary":"1-320 printable characters","parameters":{"compact_spacing_px":"integer 2..24","widget_radius_px":"integer 0..16","task_panel_width_px":"optional integer 220..480; omit to preserve current width"}}},"effect":"stages a review card only; it never previews or applies the patch"}
             ,{"type":"select_capabilities_tab","permission":"ui_interaction","mutates":true,"schema":{"tab":["skills","plugins","connectors","toolsets","doofusdock"]}}
             ,{"type":"refresh_capabilities","permission":"ui_interaction","mutates":false,"schema":{}}
             ,{"type":"refresh_plugin_catalog","permission":"ui_interaction","mutates":false,"schema":{}}
@@ -46484,6 +46484,36 @@ struct TranscriptCommandOutcomes {
     pending: usize,
 }
 
+fn mockup_task_panel_width(
+    content_width: f32,
+    rail_width: f32,
+    parameters: Option<UiPatchParameters>,
+) -> f32 {
+    if content_width < 1120.0 {
+        return 0.0;
+    }
+    let maximum = (content_width - rail_width - 320.0).clamp(220.0, 480.0);
+    parameters
+        .and_then(|parameters| parameters.task_panel_width_px)
+        .filter(|width| (220..=480).contains(width))
+        .map_or(280.0, f32::from)
+        .clamp(220.0, maximum)
+}
+
+fn effective_ui_patch_parameters(
+    preview: Option<UiPatchParameters>,
+    current: Option<UiPatchParameters>,
+) -> Option<UiPatchParameters> {
+    preview.map_or(current, |preview| {
+        Some(UiPatchParameters {
+            task_panel_width_px: preview
+                .task_panel_width_px
+                .or_else(|| current.and_then(|value| value.task_panel_width_px)),
+            ..preview
+        })
+    })
+}
+
 fn transcript_command_outcomes(
     messages: &[serde_json::Value],
     limit: usize,
@@ -47455,8 +47485,19 @@ fn render_ui_patch_card(
                     proposal.parameters.widget_radius_px
                 ));
                 ui.end_row();
+                ui.label("Task panel width");
+                ui.label(match proposal.parameters.task_panel_width_px {
+                    Some(width) => format!(
+                        "{} px to {width} px",
+                        current
+                            .and_then(|value| value.task_panel_width_px)
+                            .map_or_else(|| "default".into(), |value| value.to_string())
+                    ),
+                    None => "unchanged".into(),
+                });
+                ui.end_row();
             });
-        ui.weak("Preview is temporary. Apply stores these settings; session and agent state are untouched.");
+        ui.weak("Preview includes the compact shell panel width. Apply stores these settings; session and agent state are untouched.");
 
         if let Some(receipt) = receipt {
             if let Some(rollback_revision) = receipt.rollback_revision {
@@ -47957,6 +47998,13 @@ mod transcript_a2ui_tests {
             r#"{"schema_version":1,"title":"Compact chat","summary":"Reduce gaps and round controls.","parameters":{"compact_spacing_px":4,"widget_radius_px":6}}"#,
         )
         .unwrap();
+        let proposal = UiPatchProposal {
+            parameters: UiPatchParameters {
+                task_panel_width_px: Some(340),
+                ..proposal.parameters
+            },
+            ..proposal
+        };
         let id = proposal_id("profile/session/message", &proposal);
         let source_key = "profile/session/message".to_owned();
         let preview_active = Rc::new(std::cell::Cell::new(false));
@@ -47984,6 +48032,9 @@ mod transcript_a2ui_tests {
                     &mut actions_for_ui.borrow_mut(),
                 );
             });
+
+        assert!(harness.query_by_label("Task panel width").is_some());
+        assert!(harness.query_by_label("default px to 340 px").is_some());
 
         harness.get_by_label("Preview UI patch").click();
         harness.run();
@@ -60570,6 +60621,10 @@ mod tests {
                 .unwrap()
                 .contains("stages a review card only")
         );
+        assert_eq!(
+            propose_ui_patch["schema"]["proposal"]["parameters"]["task_panel_width_px"],
+            "optional integer 220..480; omit to preserve current width"
+        );
     }
 
     #[test]
@@ -60588,6 +60643,7 @@ mod tests {
             parameters: UiPatchParameters {
                 compact_spacing_px: 8,
                 widget_radius_px: 6,
+                task_panel_width_px: Some(340),
             },
         };
         let owner = UiPatchOwner {
@@ -78320,6 +78376,50 @@ mod tests {
     }
 
     #[test]
+    fn task_panel_width_preview_is_bounded_and_preserves_unspecified_width() {
+        let current = UiPatchParameters {
+            compact_spacing_px: 8,
+            widget_radius_px: 6,
+            task_panel_width_px: Some(360),
+        };
+        let preview = UiPatchParameters {
+            compact_spacing_px: 4,
+            widget_radius_px: 8,
+            task_panel_width_px: None,
+        };
+        assert_eq!(
+            effective_ui_patch_parameters(Some(preview), Some(current))
+                .and_then(|value| value.task_panel_width_px),
+            Some(360)
+        );
+        assert_eq!(mockup_task_panel_width(1440.0, 72.0, Some(current)), 360.0);
+        assert_eq!(mockup_task_panel_width(1440.0, 72.0, None), 280.0);
+        assert_eq!(mockup_task_panel_width(1119.0, 72.0, Some(current)), 0.0);
+        assert_eq!(
+            mockup_task_panel_width(
+                1200.0,
+                72.0,
+                Some(UiPatchParameters {
+                    task_panel_width_px: Some(480),
+                    ..current
+                })
+            ),
+            480.0
+        );
+        assert_eq!(
+            mockup_task_panel_width(
+                1440.0,
+                72.0,
+                Some(UiPatchParameters {
+                    task_panel_width_px: Some(600),
+                    ..current
+                })
+            ),
+            280.0
+        );
+    }
+
+    #[test]
     fn task_panel_activity_uses_real_tool_rows_without_inventing_plan_progress() {
         let messages = vec![
             json!({
@@ -79596,11 +79696,12 @@ impl HermesNativeApp {
             visuals.widgets.hovered.corner_radius = egui::CornerRadius::same(6);
             visuals.widgets.active.corner_radius = egui::CornerRadius::same(6);
         }
-        let ui_patch_parameters = self
-            .ui_patch_preview
-            .as_ref()
-            .map(|preview| preview.proposal.parameters)
-            .or(self.workspace.preferences.ui_patch.current);
+        let ui_patch_parameters = effective_ui_patch_parameters(
+            self.ui_patch_preview
+                .as_ref()
+                .map(|preview| preview.proposal.parameters),
+            self.workspace.preferences.ui_patch.current,
+        );
         let base_style = self
             .ui_patch_base_style
             .get_or_insert_with(|| ui.style().as_ref().clone());
@@ -79636,11 +79737,8 @@ impl HermesNativeApp {
             } else {
                 58.0
             };
-            let task_width = if content_rect.width() >= 1120.0 {
-                280.0
-            } else {
-                0.0
-            };
+            let task_width =
+                mockup_task_panel_width(content_rect.width(), rail_width, ui_patch_parameters);
             let rail_rect = Rect::from_min_max(
                 content_rect.min,
                 egui::pos2(content_rect.left() + rail_width, content_rect.bottom()),

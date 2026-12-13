@@ -3074,3 +3074,11 @@ The Task Manager now derives a compact command-results summary from selected-ses
 Validation: focused outcome aggregation test passed; rendered Task Manager test confirms the count appears beside an observed failed command. Locked serial all-target tests passed 1005 library, 17 automation-protocol and 3 launcher tests. Bridge health/list calls returned `tunnel_client_not_seen`; no canonical task or requirement evidence was read or claimed. One pre-existing `RuntimeDescription::supports` dead-code warning remains.
 
 Next: connect the authenticated canonical task/plan/evidence source when it is available, then bind requirement-backed verification to real receipts. Keep CE-03 and P0 open.
+
+## Working revision 474 — reviewable Task Manager width patch — 2026-12-13
+
+Extended the existing owner-scoped `doofus-ui-patch-json` review proposal with optional `task_panel_width_px` from 220 to 480 px. The preview changes the wide shell's right Task Manager width; apply persists the preference with the existing revisioned receipt, and rollback restores its prior width. Omitting the field retains any current width. Existing preferences/proposals without it remain compatible, and invalid persisted values fall back to 280 px. The narrow breakpoint continues to hide the panel. The Dock document, session, run, draft and tool receipts are not mutated by this preference transaction.
+
+Validation: focused layout/persistence, omission-preservation, legacy-deserialization, width calculation, rendered-card Preview/Apply/Cancel/Rollback, catalog-schema and exact-owner tests passed. Locked serial all-target tests passed 1008 library, 17 automation-protocol and 3 launcher tests; `cargo fmt --check` and `git diff --check` passed. One pre-existing `RuntimeDescription::supports` dead-code warning remains.
+
+Next: complete full-suite validation, then continue semantic widget inspection/patch authorization and CE-05 runtime component creation. Keep CE-04 and P0 open.
