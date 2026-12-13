@@ -7480,3 +7480,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No measurable performance impact expected; no benchmark performed.
 - **risks:** A response can still fail after the appearance setting has been persisted. The user can select again while the picker remains visible; visible packaged retry behavior is unverified.
 - **follow_up:** Complete full-suite validation, publish this correction with the picker slice, then continue with data-backed task/evidence cards and model-addressable semantic widget edits.
+
+## 2026-12-13 — Publish the CE-04 appearance picker
+
+- **id:** doofus-code-p0-theme-pick-publication-20261213
+- **timestamp:** 2026-12-13T09:07:08Z
+- **what:** Published implementation commit `4ae3577ed53b1c5a9d8f82bcc3b20bb8c100f705` to `origin/main` by fast-forward and verified the remote ref.
+- **why:** Deliver the validated owner-scoped picker and accurate Gateway response-failure handling to the canonical Doofus Code branch.
+- **components:** Doofus Code main, Hermes Native Gateway and transcript appearance picker, CE-04 evidence.
+- **type:** Publication.
+- **validation:** Locked all-target tests passed (999 library, 17 automation-protocol and 3 launcher); locked all-target check, formatting and diff checks passed; expected parent matched origin/main; post-push `git ls-remote` matched the implementation commit.
+- **performance:** No benchmark performed.
+- **risks:** CE-04 remains partial; live packaged interaction, model-addressable semantic widget editing and CE-05–07 remain incomplete. `artifacts/releases/` remains untracked and untouched.
+- **follow_up:** Build data-backed task/evidence cards and advance the model-addressable UI edit flow while preserving live session/run/draft/tool receipts.
