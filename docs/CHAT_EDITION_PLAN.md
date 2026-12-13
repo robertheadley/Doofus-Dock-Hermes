@@ -21,6 +21,8 @@ Framework dependencies and acceptance: [Doofus UI canonical backlog, CHATREF-01�
 
 ## Ordered implementation and acceptance
 
+**Post-first-usable CI handoff (REL-01-CI):** Once the CE-01–03 first-usable Windows Chat Edition gate is accepted with real evidence, execute the [canonical Doofus UI local-first continuous validation plan](https://github.com/robertheadley/doofusdock/blob/main/docs/BACKLOG.md#rel-01-ci--local-first-continuous-validation-post-first-usable-gate). It is deferred until that gate, not until CE-07; coordinate with CE-04–06 without displacing existing P0/safety obligations. DoofusDock REL-01 owns implementation and evidence; do not create a parallel backlog or relax existing validation. Optional self-hosted runner activation remains explicitly approval-gated.
+
 All phases pending. Preserve existing scoped milestones; perform small vertical slices, update canonical task/requirement IDs and evidence as each lands. Prioritize a real end-to-end turn before optional polish; framework gaps discovered by each slice become bounded CHATREF child requirements.
 
 | ID | Priority / status | Deliverable and measurable exit criteria |
