@@ -4,6 +4,15 @@ import { mkdir, readFile, readdir, realpath, rename, writeFile } from "node:fs/p
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
+export function isPinnedHermesScriptsDirectory(scriptsDirectory, profileRoot, tempDirectory) {
+  const normalize = (value) => path.normalize(path.resolve(value)).replaceAll("\\", "/").toLowerCase();
+  const allowed = [
+    path.join(tempDirectory, "hermes-native-pinned-test-venv", "Scripts"),
+    path.join(profileRoot, "hermes-native-pinned-test-venv", "Scripts"),
+  ];
+  return allowed.some((candidate) => normalize(candidate) === normalize(scriptsDirectory));
+}
+
 function pendingSubmissionCount(state) {
   const count = state?.chat?.submission_pending_count;
   if (Number.isSafeInteger(count) && count >= 0) return count;
@@ -189,7 +198,11 @@ async function revalidateExistingResult() {
   if (screenshotStat.size < 1) throw new Error("Reviewed tool screenshot is empty");
   const sessionId = prior.active_runtime_session_id;
   if (!sessionId) throw new Error("Previous result does not identify a runtime session");
-  const persistedEvidence = readPersistedToolEvidence(profile, sessionId, process.env.HERMES_TEST_SCRIPTS);
+  const scriptsDirectory = await realpath(process.env.HERMES_TEST_SCRIPTS);
+  if (!isPinnedHermesScriptsDirectory(scriptsDirectory, profileRoot, temp)) {
+    throw new Error("HERMES_TEST_SCRIPTS must be under the isolated TEMP acceptance root or its legacy TEMP-level venv");
+  }
+  const persistedEvidence = readPersistedToolEvidence(profile, sessionId, scriptsDirectory);
   const priorChecks = prior.tool_evidence?.checks ?? {};
   const unchanged = priorChecks.test_fixture_unchanged === true;
   const beforeHashes = unchanged ? { "test_calc.py": "previously-verified-unchanged" } : {};
@@ -404,7 +417,19 @@ function selfCheck() {
     };
     if (validateCodingAssignmentEvidence(input).passed) throw new Error("invalid coding evidence passed its self-check");
   }
-  process.stdout.write(`live coding acceptance self-check passed (${checks.length} completion cases, ${invalidEvidence.length + 3} tool-evidence cases)\n`);
+  const selfCheckTemp = path.resolve("C:\HermesAcceptanceTemp");
+  const selfCheckRoot = path.join(selfCheckTemp, "HermesNative-Delivery-Test-2099-01-01");
+  const scriptsPathChecks = [
+    [path.join(selfCheckRoot, "hermes-native-pinned-test-venv", "Scripts"), true],
+    [path.join(selfCheckTemp, "hermes-native-pinned-test-venv", "Scripts"), true],
+    [path.join(selfCheckTemp, "HermesNative-Delivery-Test-2099-02-01", "hermes-native-pinned-test-venv", "Scripts"), false],
+    [path.join(selfCheckRoot, "sibling", "Scripts"), false],
+  ];
+  for (const [scriptsDirectory, expected] of scriptsPathChecks) {
+    const actual = isPinnedHermesScriptsDirectory(scriptsDirectory, selfCheckRoot, selfCheckTemp);
+    if (actual !== expected) throw new Error(`pinned venv path check failed: expected ${expected}, got ${actual}`);
+  }
+  process.stdout.write(`live coding acceptance self-check passed (${checks.length} completion cases, ${invalidEvidence.length + 3} tool-evidence cases, ${scriptsPathChecks.length} venv-path cases)\n`);
 }
 
 if (process.argv.includes("--self-check")) {
@@ -440,9 +465,8 @@ const before = Object.fromEntries(expectedFiles.map((name) => [name, beforeProje
 if (expectedFiles.some((name) => !before[name])) throw new Error("Fixture must contain calc.py and test_calc.py");
 const { HermesPage } = await import(pathToFileURL(path.resolve("apps/hermes-native/agent/hermes-page.mjs")));
 const pinnedHermesScripts = await realpath(process.env.HERMES_TEST_SCRIPTS);
-if (path.dirname(path.dirname(pinnedHermesScripts)).toLowerCase() !== temp.toLowerCase()
-  || path.basename(path.dirname(pinnedHermesScripts)).toLowerCase() !== "hermes-native-pinned-test-venv") {
-  throw new Error("HERMES_TEST_SCRIPTS must be the pinned Hermes test virtual environment under the system temp directory");
+if (!isPinnedHermesScriptsDirectory(pinnedHermesScripts, profileRoot, temp)) {
+  throw new Error("HERMES_TEST_SCRIPTS must be under the isolated TEMP acceptance root or its legacy TEMP-level venv");
 }
 const env = {
   ...process.env,

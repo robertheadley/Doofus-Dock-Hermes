@@ -7136,3 +7136,40 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** None claimed.
 - **risks:** CE-01/CE-02 live and visible packaged acceptance remain open; build output stays local and untracked.
 - **follow_up:** Continue the P0 chat workflow toward authenticated isolated acceptance.
+
+## 2026-12-13 — Align empty chat welcome with product name
+
+- **id:** `doofus-code-welcome-identity-20261213`
+- **timestamp:** `2026-12-13T00:49:06Z`
+- **what:** Changed the empty New session heading from “Welcome to Hermes” to “Welcome to Doofus Code” and added an accessible locator assertion to the offline composer regression.
+- **why:** The app is Doofus Code; Hermes remains the backend name in connection guidance.
+- **components:** Hermes Native New session view and CE-01 evidence.
+- **type:** User-facing identity correction and regression coverage.
+- **validation:** Focused offline composer/welcome regression passed; full locked serial suite passed 978 library, 17 automation-protocol and 3 launcher tests; targeted rustfmt and screenshot receipt/hash verification passed.
+- **performance:** No performance change measured or claimed.
+- **risks:** The screenshot is headless/offline; live Gateway and visible packaged acceptance remain open.
+- **follow_up:** Continue CE-01/02 end-to-end acceptance against an isolated Gateway and keep the phase partial until verified.
+## CE acceptance harness temp-scoped venv support — 2026-12-13
+
+- **id:** doofus-code-ce-harness-scoped-venv-20261213
+- **timestamp:** 2026-12-13T01:22:09Z
+- **what:** Extended CE-01/02 live acceptance path validation to accept the pinned Hermes venv under the isolated per-run TEMP root while retaining the legacy TEMP-level path, and applied the same confinement check during transcript evidence revalidation.
+- **why:** The runner's old fixed TEMP-level venv requirement prevented a disposable per-acceptance environment and would have required reusing a broken shared venv.
+- **components:** Hermes Native live coding acceptance runner and its self-check.
+- **type:** Acceptance tooling and security boundary repair.
+- **validation:** Focused Node test passed; self-check covers allowed scoped and legacy paths plus sibling and unrelated path rejection. Hermes pinned source installed from its exact revision with the locked dependency graph; the repository-specific checker found no unexpected dependency incompatibilities.
+- **performance:** No product performance change measured.
+- **risks:** No live inference run completed. The supplied endpoint rejected the inherited DeepSeek key, and command execution policy rejected launching the selected secure credential prompt before it ran.
+- **follow_up:** Obtain the CheaperInference key only through a permitted masked credential path, run the live acceptance once, then retain or remediate actual evidence without closing CE-01/02 prematurely.
+## CheaperInference credential handoff correction — 2026-12-13
+
+- **id:** doofus-code-cheaperinference-secret-handoff-20261213
+- **timestamp:** 2026-12-13T01:30:29Z
+- **what:** Prepared a user/SYSTEM-only TEMP profile credential file. A diagnostic exposed token-like text in a dotenv variable name because the credential was entered on the wrong side of the equals sign; that text was not sent to the endpoint. The malformed file was overwritten and removed, then recreated with an empty CHEAPERINFERENCE_API_KEY assignment. The operator was advised to revoke and rotate the exposed credential.
+- **why:** Keep the live acceptance secret out of chat, source control, and the project workspace.
+- **components:** Isolated Hermes Gateway profile and CE-01/02 acceptance.
+- **type:** Credential handoff and incident correction.
+- **validation:** Verified the credential file stays under the isolated TEMP root and has protected ACLs granting only the current Windows account and SYSTEM. Verified the expected variable was absent without printing file values; no endpoint request followed.
+- **performance:** None.
+- **risks:** The token-like text appeared in a tool diagnostic and must be treated as exposed; rotate it before proceeding. The key was not sent to CheaperInference and the live acceptance did not run.
+- **follow_up:** Wait for a fresh credential in the restricted file, run one authenticated model-list preflight, then the live coding acceptance; remove the temporary secret after the run.

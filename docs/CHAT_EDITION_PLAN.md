@@ -63,3 +63,13 @@ Fresh preference files now default to the existing Simple interface and sidebar-
 ## CE-01 packaged shell update — 2026-12-13
 
 The locked Windows release package built from `d9508138df80c64ceeed66d8bbdb5bbb27857323` passes the portable helper smoke: all four manifest files match their hashes, the source pins match the checkout, Gateway stays isolated with zero sessions, and all 11 supported routes/tabs respond. A separate packaged native-renderer state read confirms the fresh New session view is Simple/sidebar-left and exposes the Message composer; its 2160×1350 screenshot and hash-bound receipt are linked from the [baseline report](../apps/hermes-native/docs/CHAT_EDITION_BASELINE.md). This is off-screen, offline evidence only. CE-01 remains partial pending visible packaged Windows interaction, live Gateway/provider workflow and reference pairing.
+
+## Chat Edition product identity update — 2026-12-13
+
+The New session empty state now welcomes users to Doofus Code while retaining Hermes as the backend name in connection guidance. The 978-library-test serial suite plus the 17 automation and 3 launcher tests pass; a hash-bound 1440×900 source-renderer screenshot confirms the resulting label. This is a copy correction only and does not close CE-01: live Gateway/model/session workflow and visible packaged interaction remain open.
+## CE acceptance tooling and provider preflight — 2026-12-13
+
+The isolated acceptance runner now supports its pinned Python environment inside the per-run TEMP root and rejects paths outside the canonical TEMP profile. Its focused self-check passes. The pinned Hermes source and lock are staged in the same disposable root. The provided CheaperInference endpoint and model ID are configured there, with credentials referenced by environment name only. An authenticated model-list preflight using the inherited DeepSeek key received 401; no inference request was sent. The operator selected a masked credential prompt, but the command policy rejected launching the helper before it ran. CE-01/02 remain open pending successful live Gateway acceptance.
+## CE provider credential handoff correction — 2026-12-13
+
+The restricted TEMP profile file was prepared for the CheaperInference key. A malformed dotenv line put token-like content in the variable-name position; a diagnostic displayed that name in tool output. The text was not sent to the provider. The malformed file was cleared and recreated with an empty CHEAPERINFERENCE_API_KEY assignment. The operator was advised to revoke and rotate the exposed key. CE-01/02 remain open; do not run provider acceptance until a fresh key is supplied.

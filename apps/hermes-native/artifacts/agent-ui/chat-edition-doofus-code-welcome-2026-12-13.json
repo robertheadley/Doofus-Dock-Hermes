@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "captured_at_utc": "2026-12-13T00:46:36Z",
+  "source_commit": "c8baf20ca8756470b3577aa106df6810583c4870",
+  "working_tree": "source changes not yet committed",
+  "capture_method": "Hermes Native hermes-automation headless egui/AccessKit renderer; --inspect and --screenshot",
+  "native_window": false,
+  "gateway_enabled": false,
+  "provider_calls": 0,
+  "profile": "isolated temporary automation profile",
+  "viewport_px": {
+    "width": 1440,
+    "height": 900
+  },
+  "observed": {
+    "product_name": "Doofus Code",
+    "welcome_heading": "Welcome to Doofus Code",
+    "layout_profile": "Sidebar Left",
+    "interface_mode": "Simple",
+    "route": "New session",
+    "composer_semantic_role": "MultilineTextInput",
+    "composer_name": "Message composer",
+    "send_control": "present",
+    "offline_status": "Automation \u00b7 gateway isolated"
+  },
+  "source_sha256": {
+    "app": "3fcfc596a8d7977cea7a9e52a6965838e34c859060cfb3099bd0649428f9f014"
+  },
+  "executable_sha256": "cc454b51ff8ea05be8fcd615f3d96605e60ffb5797d49a68fa91c0ec5ccde991",
+  "screenshot": {
+    "path": "chat-edition-doofus-code-welcome-2026-12-13.png",
+    "sha256": "8216fcb4b5b2dd1438137f50c4ece81bd1c0115bd7bac533e2d8830a9af3ff8c",
+    "bytes": 88084,
+    "width": 1440,
+    "height": 900
+  },
+  "limitations": [
+    "Headless shared renderer; not a visible packaged-window interaction.",
+    "Gateway is isolated; no model/provider/tool or session workflow was exercised.",
+    "No selected reference fixture or paired comparison."
+  ]
+}

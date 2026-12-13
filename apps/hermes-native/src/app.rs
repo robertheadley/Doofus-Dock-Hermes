@@ -18277,7 +18277,7 @@ fn render_message() -> &'static str {
         ui.vertical_centered(|ui| {
             ui.add_space((ui.available_height() * 0.15).max(8.0));
             ui.label(
-                RichText::new("Welcome to Hermes")
+                RichText::new("Welcome to Doofus Code")
                     .size(24.0)
                     .strong()
                     .color(TEXT),
@@ -76118,6 +76118,8 @@ mod tests {
             .with_size(egui::vec2(1280.0, 800.0))
             .build_ui(move |ui| frame_app.borrow_mut().draw(ui));
 
+        let welcome = harness.get_by_label("Welcome to Doofus Code");
+        let _ = welcome.accesskit_node();
         let composer = harness.get_by_label("Message composer");
         assert!(!composer.accesskit_node().is_disabled());
         composer.focus();

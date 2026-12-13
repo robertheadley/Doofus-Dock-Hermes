@@ -1395,3 +1395,150 @@ Append-only records for this workspace.
   ]
 }
 ```
+
+## 2026-12-13T00:49:06Z — Correct empty-state product identity
+
+```json
+{
+  "timestamp": "2026-12-13T00:49:06Z",
+  "request_id": "doofus-code-welcome-identity-20261213-01",
+  "intent": "Align the empty chat welcome with the Doofus Code product identity and validate the resulting accessible source-rendered screen.",
+  "tool/action": "Changed the New session empty-state heading, extended the offline composer regression to require the new accessible heading, captured and visually inspected a 1440x900 headless renderer screenshot with a SHA-256 sidecar, and ran the complete locked serial Hermes Native suite.",
+  "inputs": {
+    "source_parent": "c8baf20ca8756470b3577aa106df6810583c4870",
+    "test": "app::tests::offline_new_chat_composer_accepts_draft_while_send_stays_disabled",
+    "command": "cargo test --locked -p hermes-native --all-targets --features agent-automation -- --test-threads=1"
+  },
+  "preconditions": {
+    "route": "NewChat",
+    "gateway": "disabled in automation profile",
+    "existing_brand": "Doofus Code app title; Hermes backend terminology is retained"
+  },
+  "postconditions": {
+    "accessible_heading": "Welcome to Doofus Code",
+    "composer": "Message composer remains available offline",
+    "send": "disabled without Gateway readiness",
+    "full_suite": {
+      "library": "978 passed",
+      "automation_protocol": "17 passed",
+      "launcher": "3 passed"
+    },
+    "capture": "1440x900 PNG visually inspected; source, executable and image hashes bound by receipt"
+  },
+  "result": "PASS: the empty chat state now identifies the product as Doofus Code; full locked all-target suite passes.",
+  "error": "The first atomic edit attempt did not match CRLF test context and made no source change; its chained focused test therefore ran against old source. A corrected edit first used an unsupported AccessKit is_visible method and compilation failed; that assertion was replaced with the supported exact accessible locator lookup before the focused test and full suite passed.",
+  "duration_ms": 140000,
+  "affected_files": [
+    "apps/hermes-native/src/app.rs",
+    "apps/hermes-native/artifacts/agent-ui/chat-edition-doofus-code-welcome-2026-12-13.png",
+    "apps/hermes-native/artifacts/agent-ui/chat-edition-doofus-code-welcome-2026-12-13.json",
+    "apps/hermes-native/docs/CHAT_EDITION_BASELINE.md",
+    "docs/CHAT_EDITION_PLAN.md",
+    "docs/BACKLOG.md",
+    "docs/EXECUTION_LOGS.md",
+    "docs/CHANGELOG.agent.md"
+  ]
+}
+```
+
+## 2026-12-13T00:49:06Z — Record local model preflight and CLI recovery output
+
+```json
+{
+  "timestamp": "2026-12-13T00:49:06Z",
+  "request_id": "doofus-code-local-model-preflight-20261213-01",
+  "intent": "Check local-model tool-call readiness for CE-02 without sending a cloud request, and record the Hermes CLI recovery condition encountered during preflight.",
+  "tool/action": "Read Ollama model inventory and qwen3:8b metadata; issued one local OpenAI-compatible forced-tool probe with default thinking and a second bounded probe with think=false; invoked hermes --help once while checking the installed runtime, then stopped CLI probing when startup recovery reported an interrupted update.",
+  "inputs": {
+    "ollama_endpoint": "http://127.0.0.1:11434/v1",
+    "model": "qwen3:8b",
+    "context_length": 40960,
+    "installed_hermes_cli": "C:\\Users\\orphe\\AppData\\Local\\hermes\\bin\\hermes.exe"
+  },
+  "preconditions": {
+    "ollama": "already running; model not loaded before request",
+    "hermes_test_profile": "no HERMES_TEST_PROFILE selected",
+    "credentials": "no API credentials were read or passed to the local model endpoint"
+  },
+  "postconditions": {
+    "first_probe": "finish_reason=length after 96 output tokens; no tool call returned",
+    "retry": "finish_reason=tool_calls; add(a=4,b=7) returned in 1210 ms",
+    "network": "requests remained on loopback Ollama endpoint",
+    "hermes_runtime": "CLI output reported recovery from interrupted hermes update and paused gateways left stopped because one checkout file was half-written; no further Hermes CLI commands were run and Gateway state was not independently verified"
+  },
+  "result": "Local Qwen tool calling works when thinking output is disabled, so it is a possible no-cost test backend; this is a provider probe only, not CE-02 acceptance.",
+  "error": "The hermes --help request unexpectedly entered CLI startup recovery, loaded a user provider plugin and reported a failed plugin load; it also reported paused gateways left stopped due to a half-written installed checkout. No profile config, credential, source, or gateway command was changed by this agent after that output.",
+  "duration_ms": 138000,
+  "affected_files": [
+    "docs/EXECUTION_LOGS.md"
+  ]
+}
+```
+## 2026-12-13T01:22:09Z — Continue isolated CE-01/02 live acceptance preparation
+
+~~~json
+{
+  "timestamp": "2026-12-13T01:22:09Z",
+  "request_id": "doofus-code-ce-live-provider-preflight-20261213-02",
+  "intent": "Continue P0 CE-01/02 acceptance using a disposable pinned Hermes Gateway and verify the live coding workflow without using the user's installed Hermes runtime.",
+  "tool/action": "Added strict acceptance-runner validation for either the per-run TEMP venv or the legacy TEMP-level venv; ran the Node acceptance self-check; installed pinned Hermes at 8783054ef6cbafd86f10892241436862c1171a66 into the per-run TEMP venv with uv 0.13.15 and --locked; inspected the lock-aware dependency checker; configured only the isolated TEMP profile for the user-provided CheaperInference endpoint and exact model ID; made one authenticated GET /models preflight; attempted to open a masked Windows credential dialog after the user selected that route.",
+  "inputs": {
+    "acceptance_root": "%TEMP%/HermesNative-Delivery-Test-20261213-0049",
+    "gateway_source_revision": "8783054ef6cbafd86f10892241436862c1171a66",
+    "inference_endpoint": "https://api.cheaperinference.com/v1",
+    "model_id": "models/deepseek-v4.1-flash-1017",
+    "credential_reference": "CHEAPERINFERENCE_API_KEY (environment reference only; no value stored)"
+  },
+  "preconditions": {
+    "profile_and_project": "disposable TEMP paths; no user Hermes profile or existing session selected",
+    "pinned_venv": "Python 3.14.9; system uv 0.7.13 was incompatible with the lock syntax",
+    "current_debug_automation_binary": "target/debug/hermes-automation.exe hash matched the already-recorded current-source automation binary"
+  },
+  "postconditions": {
+    "acceptance_runner": "strictly accepts the per-run root venv or legacy TEMP-level venv; rejects an unrelated TEMP sibling and noncanonical path; focused Node test passed",
+    "pinned_environment": "uv 0.13.15 installed 76 locked packages with no default groups and no optional KittenTTS extra; Hermes lock-aware checker found no unexpected dependency incompatibilities",
+    "provider_preflight": "authenticated GET /models returned HTTP 401 invalid_api_key using the inherited DEEPSEEK_API_KEY; the key value was not read to output or saved; its reference was removed from the disposable config; no inference request was sent",
+    "credential_dialog": "the user selected a masked prompt; command execution policy rejected the helper launch before it ran, so no prompt opened and no credential was collected",
+    "product_status": "CE-01/02 remain open and unaccepted"
+  },
+  "result": "Acceptance harness path confinement is repaired and the exact model route is staged without a credential. Live workflow remains pending a permitted secure credential entry.",
+  "error": "Old uv 0.7.13 ignored the new lock cutoff and failed while building an unrelated optional spaCy/KittenTTS dependency; an isolated uv 0.13.15 completed the locked install. Plain uv pip check reports the lock's documented Pillow 13 override, while Hermes pm.pip_check reports no unexpected incompatibilities. The existing DeepSeek variable was rejected by the supplied endpoint. The later hidden helper command to open a masked credential dialog was rejected by command execution policy before process creation.",
+  "duration_ms": 1200000,
+  "affected_files": [
+    "apps/hermes-native/agent/acceptance/live-coding-assignment.mjs",
+    "apps/hermes-native/agent/acceptance/live-coding-assignment.test.mjs",
+    "TEMP acceptance source, profile, project, and venv"
+  ]
+}
+~~~
+## 2026-12-13T01:30:29Z — Prepare restricted CheaperInference credential handoff
+
+~~~json
+{
+  "timestamp": "2026-12-13T01:30:29Z",
+  "request_id": "doofus-code-cheaperinference-key-handoff-20261213-03",
+  "intent": "Enable the operator to supply CheaperInference credentials without putting them in chat or committing them.",
+  "tool/action": "Created an empty .env in the isolated TEMP Gateway profile with explicit access for the current Windows user and SYSTEM; verified protected ACL. After the operator populated it, checked dotenv key names without intending to print any values; the diagnostic showed the token-like text had been placed as a variable name. Overwrote and removed the malformed file, recreated the restricted file with the correct empty CHEAPERINFERENCE_API_KEY assignment, and asked the operator to revoke and rotate the exposed credential.",
+  "inputs": {
+    "profile": "%TEMP%/HermesNative-Delivery-Test-20261213-0049/gateway-profile",
+    "required_environment_name": "CHEAPERINFERENCE_API_KEY",
+    "endpoint": "https://api.cheaperinference.com/v1",
+    "model_id": "models/deepseek-v4.1-flash-1017"
+  },
+  "preconditions": {
+    "profile": "isolated TEMP profile, not either repository or the installed Hermes profile",
+    "credential_policy": "no credential value accepted in chat or written to repository"
+  },
+  "postconditions": {
+    "credential_file": "malformed contents overwritten and removed; replacement .env contains only the empty expected variable assignment and retains the protected user/SYSTEM ACL",
+    "provider_requests": "the follow-up helper detected the expected variable was absent and exited before any endpoint request or inference call",
+    "rotation": "operator was advised to revoke the exposed token-like credential and save a newly issued value only to the right-hand side of CHEAPERINFERENCE_API_KEY="
+  },
+  "result": "Secure file handoff is prepared; no credential is available to the live acceptance process yet.",
+  "error": "A diagnostic that printed parsed dotenv variable names displayed token-like text because the file had the credential on the left side of the equals sign. The value was not sent to CheaperInference; it appeared in the tool output. The file was immediately cleared and recreated with an empty restricted assignment. Rotation is pending operator action.",
+  "duration_ms": 4000,
+  "affected_files": [
+    "TEMP acceptance profile .env"
+  ]
+}
+~~~
