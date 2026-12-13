@@ -2582,6 +2582,36 @@ struct PendingPrompt {
     retrying_failed_turn: bool,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ThemePickerKind {
+    Accent,
+    Layout,
+}
+
+impl ThemePickerKind {
+    fn parse(value: &str) -> Option<Self> {
+        match value {
+            "accent" => Some(Self::Accent),
+            "layout" => Some(Self::Layout),
+            _ => None,
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            Self::Accent => "Choose an accent",
+            Self::Layout => "Choose a layout",
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+struct PendingThemePicker {
+    server_request_id: String,
+    picker: ThemePickerKind,
+    owner: UiPatchOwner,
+}
+
 #[derive(Clone, Debug)]
 struct ApprovalPrompt {
     session_id: String,
@@ -3253,6 +3283,7 @@ pub struct HermesNativeApp {
     ui_patch_preview: Option<UiPatchPreview>,
     ui_patch_base_style: Option<egui::Style>,
     agent_ui_patch_proposals: BTreeMap<String, AgentUiPatchProposal>,
+    pending_theme_pickers: BTreeMap<String, PendingThemePicker>,
     active_runtime_session_id: Option<String>,
     active_session_profile: Option<String>,
     draft: String,
@@ -5865,6 +5896,7 @@ fn render_message() -> &'static str {
             ui_patch_preview: None,
             ui_patch_base_style: None,
             agent_ui_patch_proposals: BTreeMap::new(),
+            pending_theme_pickers: BTreeMap::new(),
             active_runtime_session_id: None,
             active_session_profile: None,
             draft: String::new(),
@@ -9918,6 +9950,7 @@ fn render_message() -> &'static str {
             let ui_patch_event_owner = self
                 .current_ui_patch_owner()
                 .filter(|owner| owner.stored_session_id == session_id);
+            let active_ui_patch_owner = self.current_ui_patch_owner();
             let agent_ui_patch = self
                 .agent_ui_patch_proposals
                 .get(&transcript_scroll_key)
@@ -9927,6 +9960,36 @@ fn render_message() -> &'static str {
                         pending.proposal.clone(),
                     )
                 });
+            let pending_theme_picker = self
+                .pending_theme_pickers
+                .get(&transcript_scroll_key)
+                .filter(|pending| active_ui_patch_owner.as_ref() == Some(&pending.owner))
+                .cloned();
+            let mut theme_picker_layouts = vec![
+                "sidebar-left".to_owned(),
+                "sidebar-right".to_owned(),
+                "default".to_owned(),
+                "basic".to_owned(),
+                "focus".to_owned(),
+                "terminal-deck".to_owned(),
+                "quad".to_owned(),
+            ];
+            theme_picker_layouts.extend(
+                self.workspace
+                    .preferences
+                    .user_layout_presets
+                    .keys()
+                    .cloned(),
+            );
+            theme_picker_layouts.sort();
+            theme_picker_layouts.dedup();
+            let theme_picker_layouts = theme_picker_layouts
+                .into_iter()
+                .map(|id| {
+                    let title = self.workspace.profile_title(&id);
+                    (id, title)
+                })
+                .collect::<Vec<_>>();
             let transcript_scroll_position = self
                 .session_chat_views
                 .get(&transcript_scroll_key)
@@ -9942,6 +10005,7 @@ fn render_message() -> &'static str {
             let mut request_tool_image_previews = Vec::new();
             let mut pending_a2ui_widget_events = Vec::new();
             let mut pending_ui_patch_actions = Vec::new();
+            let mut pending_theme_picker_actions = Vec::new();
             let mut continue_cut_off_reply = false;
             let mut transcript_scroll =
                 transcript_scroll_area(&transcript_scroll_key).stick_to_bottom(false);
@@ -11034,6 +11098,16 @@ fn render_message() -> &'static str {
                             &mut pending_ui_patch_actions,
                         );
                     }
+                    if let Some(pending) = &pending_theme_picker {
+                        ui.separator();
+                        render_theme_picker_card(
+                            ui,
+                            &transcript_scroll_key,
+                            pending.picker,
+                            &theme_picker_layouts,
+                            &mut pending_theme_picker_actions,
+                        );
+                    }
                 });
             for (source_key, id, proposal, expected_revision, action) in pending_ui_patch_actions {
                 match action {
@@ -11211,6 +11285,10 @@ fn render_message() -> &'static str {
                 )
             });
             drop(messages);
+            for (key, choice) in pending_theme_picker_actions {
+                self.answer_theme_picker(&key, choice);
+                ui.ctx().request_repaint();
+            }
             if request_prompt_timeline_load {
                 self.load_prompt_timeline_page(session_id.to_owned());
             }
@@ -25589,6 +25667,16 @@ fn render_message() -> &'static str {
             );
             return;
         }
+        if method == "theme.pick" {
+            self.handle_theme_pick_request(
+                server_request_id,
+                &params,
+                request_profile.map(str::to_owned),
+                connection_id,
+                replayed,
+            );
+            return;
+        }
         if method != "approval" {
             self.reject_server_request(
                 server_request_id,
@@ -25734,6 +25822,174 @@ fn render_message() -> &'static str {
         {
             self.status = format!("Could not answer Hermes theme request: {error}");
         }
+    }
+
+    fn handle_theme_pick_request(
+        &mut self,
+        server_request_id: String,
+        params: &serde_json::Value,
+        request_profile: Option<String>,
+        connection_id: Option<String>,
+        replayed: bool,
+    ) {
+        let respond = |app: &mut Self, result| {
+            if let Some(gateway) = &app.gateway_discovery
+                && let Err(error) = gateway.respond_server_request(
+                    server_request_id.clone(),
+                    request_profile.clone(),
+                    Ok(result),
+                )
+            {
+                app.status = format!("Could not answer Hermes theme picker: {error}");
+            }
+        };
+        let Some(object) = params.as_object() else {
+            respond(self, json!({"cancelled":true}));
+            return;
+        };
+        if object
+            .keys()
+            .any(|field| !matches!(field.as_str(), "picker" | "session_id" | "profile"))
+            || object
+                .get("profile")
+                .and_then(serde_json::Value::as_str)
+                .is_some_and(|profile| request_profile.as_deref() != Some(profile))
+        {
+            respond(self, json!({"cancelled":true}));
+            return;
+        }
+        let picker = object
+            .get("picker")
+            .and_then(serde_json::Value::as_str)
+            .and_then(ThemePickerKind::parse);
+        let session_id = object.get("session_id").and_then(serde_json::Value::as_str);
+        let Some(picker) = picker else {
+            respond(self, json!({"cancelled":true}));
+            return;
+        };
+        let Some(session_id) = session_id
+            .filter(|id| !id.is_empty() && id.len() <= 512 && !id.chars().any(char::is_control))
+        else {
+            respond(self, json!({"cancelled":true}));
+            return;
+        };
+        let owner = self.current_ui_patch_owner();
+        if replayed
+            || owner.as_ref().is_none_or(|owner| {
+                owner.runtime_session_id != session_id
+                    || owner.profile != request_profile
+                    || connection_id
+                        .as_deref()
+                        .is_some_and(|connection| owner.connection_id != connection)
+                    || !self.session_runtime_is_known(
+                        session_id,
+                        request_profile.as_deref(),
+                        connection_id.as_deref(),
+                    )
+            })
+            || self.active_session_is_read_only()
+        {
+            respond(self, json!({"cancelled":true}));
+            return;
+        }
+        let owner = owner.expect("active theme picker owner was checked");
+        let key = self.session_identity_key_for_connection(
+            Some(&owner.connection_id),
+            &owner.stored_session_id,
+            owner.profile.as_deref(),
+        );
+        if self.pending_theme_pickers.contains_key(&key) || self.pending_theme_pickers.len() >= 16 {
+            respond(self, json!({"cancelled":true}));
+            return;
+        }
+        self.pending_theme_pickers.insert(
+            key,
+            PendingThemePicker {
+                server_request_id,
+                picker,
+                owner,
+            },
+        );
+        self.status = "Hermes is waiting for an appearance choice".into();
+    }
+
+    fn answer_theme_picker(&mut self, key: &str, choice: Option<String>) {
+        let Some(pending) = self.pending_theme_pickers.get(key).cloned() else {
+            return;
+        };
+        if self.current_ui_patch_owner().as_ref() != Some(&pending.owner)
+            || !self.session_runtime_is_known(
+                &pending.owner.runtime_session_id,
+                pending.owner.profile.as_deref(),
+                Some(&pending.owner.connection_id),
+            )
+        {
+            self.pending_theme_pickers.remove(key);
+            self.status = match self
+                .respond_theme_picker_result(&pending, json!({"cancelled":true}))
+            {
+                Ok(()) => "Appearance choice cancelled because the active chat changed".into(),
+                Err(error) => format!(
+                    "Appearance choice cancelled because the active chat changed; Hermes was not notified: {error}"
+                ),
+            };
+            return;
+        }
+        let result = match (pending.picker, choice.as_deref()) {
+            (_, None) => json!({"cancelled":true}),
+            (ThemePickerKind::Accent, Some(accent)) => {
+                let Ok((hex, applied_id)) = crate::workbench_theme::resolve_accent_pick(accent)
+                else {
+                    self.status = "Unsupported accent choice".into();
+                    return;
+                };
+                if let Err(error) = self.workspace.apply_agent_appearance(None, Some(hex)) {
+                    self.status = format!("Could not apply accent choice: {error}");
+                    return;
+                }
+                json!({"picked":{"accent":applied_id}})
+            }
+            (ThemePickerKind::Layout, Some(layout)) => {
+                if let Err(error) = self.workspace.apply_agent_appearance(Some(layout), None) {
+                    self.status = format!("Could not apply layout choice: {error}");
+                    return;
+                }
+                json!({"picked":{"layout":layout}})
+            }
+        };
+        match self.respond_theme_picker_result(&pending, result) {
+            Ok(()) => {
+                self.pending_theme_pickers.remove(key);
+                self.status = if choice.is_some() {
+                    "Appearance choice applied".into()
+                } else {
+                    "Appearance choice cancelled".into()
+                };
+            }
+            Err(error) => {
+                self.status = format!(
+                    "Appearance choice was applied, but Hermes did not receive the result: {error}. Select again to retry."
+                );
+            }
+        }
+    }
+
+    fn respond_theme_picker_result(
+        &mut self,
+        pending: &PendingThemePicker,
+        result: serde_json::Value,
+    ) -> Result<(), String> {
+        let gateway = self
+            .gateway_discovery
+            .as_ref()
+            .ok_or_else(|| "Gateway connection is unavailable".to_owned())?;
+        gateway
+            .respond_server_request(
+                pending.server_request_id.clone(),
+                pending.owner.profile.clone(),
+                Ok(result),
+            )
+            .map_err(|error| format!("Could not answer Hermes theme picker: {error}"))
     }
 
     fn theme_apply_result(
@@ -26308,6 +26564,25 @@ fn render_message() -> &'static str {
         if let Some(prompt_id) = approval_prompt_id {
             self.approval_prompts.remove(&prompt_id);
             self.status = "Hermes withdrew the tool approval request".into();
+            return;
+        }
+
+        let theme_picker_key = self
+            .pending_theme_pickers
+            .iter()
+            .find_map(|(key, pending)| {
+                (pending.server_request_id == server_request_id
+                    && server_request_owner_matches(
+                        Some(&pending.owner.connection_id),
+                        pending.owner.profile.as_deref(),
+                        connection_id,
+                        event_profile,
+                    ))
+                .then(|| key.clone())
+            });
+        if let Some(key) = theme_picker_key {
+            self.pending_theme_pickers.remove(&key);
+            self.status = "Hermes withdrew the appearance picker".into();
         }
     }
 
@@ -47044,6 +47319,55 @@ fn render_ui_patch_card(
     });
 }
 
+fn render_theme_picker_card(
+    ui: &mut Ui,
+    owner_key: &str,
+    picker: ThemePickerKind,
+    layouts: &[(String, String)],
+    actions: &mut Vec<(String, Option<String>)>,
+) {
+    ui.group(|ui| {
+        ui.horizontal(|ui| {
+            ui.strong(picker.label());
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if ui.button("Cancel").clicked() {
+                    actions.push((owner_key.to_owned(), None));
+                }
+            });
+        });
+        ui.add_space(4.0);
+        match picker {
+            ThemePickerKind::Accent => {
+                ui.horizontal_wrapped(|ui| {
+                    for (id, label) in [
+                        ("theme", "Theme default"),
+                        ("mono", "Mono"),
+                        ("green", "Green"),
+                        ("cyan", "Cyan"),
+                        ("nous", "Nous"),
+                        ("violet", "Violet"),
+                        ("red", "Red"),
+                        ("orange", "Orange"),
+                    ] {
+                        if ui.button(label).clicked() {
+                            actions.push((owner_key.to_owned(), Some(id.to_owned())));
+                        }
+                    }
+                });
+            }
+            ThemePickerKind::Layout => {
+                ui.horizontal_wrapped(|ui| {
+                    for (id, label) in layouts {
+                        if ui.button(label).clicked() {
+                            actions.push((owner_key.to_owned(), Some(id.clone())));
+                        }
+                    }
+                });
+            }
+        }
+    });
+}
+
 fn new_cached_transcript_a2ui() -> CachedTranscriptA2ui {
     let proposal_action = doofusdock_core::ucm::CapabilitySpec {
         schema_version: doofusdock_core::ucm::UCM_SCHEMA_VERSION,
@@ -47545,6 +47869,69 @@ mod transcript_a2ui_tests {
             UiPatchCardAction::Rollback
         );
         drop(harness);
+    }
+
+    #[test]
+    fn rendered_theme_picker_exposes_accent_layout_and_cancel_controls() {
+        use std::{cell::RefCell, rc::Rc};
+
+        let actions = Rc::new(RefCell::new(Vec::new()));
+        let actions_for_ui = actions.clone();
+        let layouts = vec![
+            ("sidebar-left".to_owned(), "Sidebar left".to_owned()),
+            ("terminal-deck".to_owned(), "Terminal deck".to_owned()),
+        ];
+        let layouts_for_ui = layouts.clone();
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(900.0, 400.0))
+            .build_ui(move |ui| {
+                render_theme_picker_card(
+                    ui,
+                    "theme-picker-owner",
+                    ThemePickerKind::Accent,
+                    &layouts_for_ui,
+                    &mut actions_for_ui.borrow_mut(),
+                );
+            });
+        assert!(harness.query_by_label("Choose an accent").is_some());
+        assert!(harness.query_by_label("Theme default").is_some());
+        assert!(harness.query_by_label("Cyan").is_some());
+        harness.get_by_label("Cyan").click();
+        harness.run();
+        assert_eq!(
+            actions.borrow_mut().pop().unwrap(),
+            ("theme-picker-owner".to_owned(), Some("cyan".to_owned()))
+        );
+        drop(harness);
+
+        let actions_for_ui = actions.clone();
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(900.0, 400.0))
+            .build_ui(move |ui| {
+                render_theme_picker_card(
+                    ui,
+                    "theme-picker-owner",
+                    ThemePickerKind::Layout,
+                    &layouts,
+                    &mut actions_for_ui.borrow_mut(),
+                );
+            });
+        assert!(harness.query_by_label("Choose a layout").is_some());
+        harness.get_by_label("Terminal deck").click();
+        harness.run();
+        assert_eq!(
+            actions.borrow_mut().pop().unwrap(),
+            (
+                "theme-picker-owner".to_owned(),
+                Some("terminal-deck".to_owned())
+            )
+        );
+        harness.get_by_label("Cancel").click();
+        harness.run();
+        assert_eq!(
+            actions.borrow_mut().pop().unwrap(),
+            ("theme-picker-owner".to_owned(), None)
+        );
     }
 
     #[test]
@@ -60336,6 +60723,241 @@ mod tests {
             Some("#00d5ff")
         );
         drop(reloaded);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn theme_picker_waits_for_the_exact_active_chat_choice_then_returns_applied_values() {
+        let (mut app, profile_dir) = isolated_app();
+        let (gateway, commands, _events) = GatewayDiscovery::for_test_session_create_and_submit();
+        app.gateway_discovery = Some(gateway);
+        app.gateway_connected = true;
+        app.gateway_connection_id = Some("gateway-picker".into());
+        app.active_session_profile = Some("profile-picker".into());
+        app.active_runtime_session_id = Some("runtime-picker".into());
+        app.route = AppRoute::Session("stored-picker".into());
+        app.draft = "keep the current draft".into();
+
+        app.handle_server_request_from_connection(
+            "theme-pick-accent".into(),
+            "theme.pick".into(),
+            json!({
+                "session_id":"runtime-picker",
+                "profile":"profile-picker",
+                "picker":"accent"
+            }),
+            Some("gateway-picker".into()),
+        );
+        assert!(
+            matches!(
+                commands.try_recv(),
+                Err(std::sync::mpsc::TryRecvError::Empty)
+            ),
+            "theme.pick stays pending until the user chooses or cancels"
+        );
+        let key = app.session_identity_key_for_connection(
+            Some("gateway-picker"),
+            "stored-picker",
+            Some("profile-picker"),
+        );
+        assert_eq!(
+            app.pending_theme_pickers
+                .get(&key)
+                .map(|pending| pending.picker),
+            Some(ThemePickerKind::Accent)
+        );
+
+        app.answer_theme_picker(&key, Some("cyan".into()));
+        assert!(matches!(
+            commands.recv_timeout(std::time::Duration::from_secs(1)),
+            Ok(crate::gateway::TestGatewayCommand::RespondServerRequest {
+                id,
+                profile: Some(profile),
+                response: Ok(value),
+            }) if id == "theme-pick-accent"
+                && profile == "profile-picker"
+                && value == json!({"picked":{"accent":"cyan"}})
+        ));
+        assert!(app.pending_theme_pickers.is_empty());
+        assert_eq!(
+            app.workspace.preferences.workbench_accent_hex.as_deref(),
+            Some("#00d5ff")
+        );
+        assert_eq!(app.draft, "keep the current draft");
+        assert_eq!(
+            app.active_runtime_session_id.as_deref(),
+            Some("runtime-picker")
+        );
+
+        app.handle_server_request_from_connection(
+            "theme-pick-layout".into(),
+            "theme.pick".into(),
+            json!({
+                "session_id":"runtime-picker",
+                "profile":"profile-picker",
+                "picker":"layout"
+            }),
+            Some("gateway-picker".into()),
+        );
+        app.answer_theme_picker(&key, Some("terminal-deck".into()));
+        assert!(matches!(
+            commands.recv_timeout(std::time::Duration::from_secs(1)),
+            Ok(crate::gateway::TestGatewayCommand::RespondServerRequest {
+                id,
+                response: Ok(value),
+                ..
+            }) if id == "theme-pick-layout"
+                && value == json!({"picked":{"layout":"terminal-deck"}})
+        ));
+        assert_eq!(app.workspace.active_profile(), "terminal-deck");
+        assert_eq!(app.workspace.preferences.mode, InterfaceMode::Advanced);
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn theme_picker_cancels_stale_and_withdrawn_requests_without_applying() {
+        let (mut app, profile_dir) = isolated_app();
+        let (gateway, commands, _events) = GatewayDiscovery::for_test_session_create_and_submit();
+        app.gateway_discovery = Some(gateway);
+        app.gateway_connected = true;
+        app.gateway_connection_id = Some("gateway-picker-cancel".into());
+        app.active_session_profile = Some("profile-picker-cancel".into());
+        app.active_runtime_session_id = Some("runtime-picker-cancel".into());
+        app.route = AppRoute::Session("stored-picker-cancel".into());
+
+        app.handle_server_request_from_connection(
+            "theme-pick-invalid".into(),
+            "theme.pick".into(),
+            json!({
+                "session_id":"runtime-picker-cancel",
+                "profile":"profile-picker-cancel",
+                "picker":"accent",
+                "command":"must be rejected"
+            }),
+            Some("gateway-picker-cancel".into()),
+        );
+        assert!(matches!(
+            commands.recv_timeout(std::time::Duration::from_secs(1)),
+            Ok(crate::gateway::TestGatewayCommand::RespondServerRequest {
+                id,
+                response: Ok(value),
+                ..
+            }) if id == "theme-pick-invalid" && value == json!({"cancelled":true})
+        ));
+
+        app.handle_server_request_from_connection(
+            "theme-pick-cancel".into(),
+            "theme.pick".into(),
+            json!({
+                "session_id":"runtime-picker-cancel",
+                "profile":"profile-picker-cancel",
+                "picker":"accent"
+            }),
+            Some("gateway-picker-cancel".into()),
+        );
+        let key = app.session_identity_key_for_connection(
+            Some("gateway-picker-cancel"),
+            "stored-picker-cancel",
+            Some("profile-picker-cancel"),
+        );
+        app.handle_server_request_cancelled(
+            &json!({"id":"theme-pick-cancel"}),
+            Some("profile-picker-cancel"),
+            Some("gateway-picker-cancel"),
+        );
+        assert!(!app.pending_theme_pickers.contains_key(&key));
+        assert!(
+            matches!(
+                commands.try_recv(),
+                Err(std::sync::mpsc::TryRecvError::Empty)
+            ),
+            "a cancelled Gateway request needs no second response"
+        );
+
+        app.handle_replayed_server_request_from_connection(
+            "theme-pick-replayed".into(),
+            "theme.pick".into(),
+            json!({
+                "session_id":"runtime-picker-cancel",
+                "profile":"profile-picker-cancel",
+                "picker":"accent"
+            }),
+            Some("gateway-picker-cancel".into()),
+        );
+        assert!(matches!(
+            commands.recv_timeout(std::time::Duration::from_secs(1)),
+            Ok(crate::gateway::TestGatewayCommand::RespondServerRequest {
+                id,
+                response: Ok(value),
+                ..
+            }) if id == "theme-pick-replayed" && value == json!({"cancelled":true})
+        ));
+        assert!(!app.pending_theme_pickers.contains_key(&key));
+
+        app.handle_server_request_from_connection(
+            "theme-pick-stale".into(),
+            "theme.pick".into(),
+            json!({
+                "session_id":"runtime-picker-cancel",
+                "profile":"profile-picker-cancel",
+                "picker":"accent"
+            }),
+            Some("gateway-picker-cancel".into()),
+        );
+        app.active_runtime_session_id = Some("different-runtime".into());
+        app.answer_theme_picker(&key, Some("red".into()));
+        assert!(matches!(
+            commands.recv_timeout(std::time::Duration::from_secs(1)),
+            Ok(crate::gateway::TestGatewayCommand::RespondServerRequest {
+                id,
+                response: Ok(value),
+                ..
+            }) if id == "theme-pick-stale" && value == json!({"cancelled":true})
+        ));
+        assert!(app.pending_theme_pickers.is_empty());
+        assert!(app.workspace.preferences.workbench_accent_hex.is_none());
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn theme_picker_keeps_pending_request_when_gateway_is_unavailable() {
+        let (mut app, profile_dir) = isolated_app();
+        let (gateway, commands, _events) = GatewayDiscovery::for_test_session_create_and_submit();
+        app.gateway_discovery = Some(gateway);
+        app.gateway_connected = true;
+        app.gateway_connection_id = Some("gateway-picker-send-failure".into());
+        app.active_session_profile = Some("profile-picker-send-failure".into());
+        app.active_runtime_session_id = Some("runtime-picker-send-failure".into());
+        app.route = AppRoute::Session("stored-picker-send-failure".into());
+        app.handle_server_request_from_connection(
+            "theme-pick-send-failure".into(),
+            "theme.pick".into(),
+            json!({
+                "session_id":"runtime-picker-send-failure",
+                "profile":"profile-picker-send-failure",
+                "picker":"accent"
+            }),
+            Some("gateway-picker-send-failure".into()),
+        );
+        app.gateway_discovery = None;
+
+        let key = app.session_identity_key_for_connection(
+            Some("gateway-picker-send-failure"),
+            "stored-picker-send-failure",
+            Some("profile-picker-send-failure"),
+        );
+        app.answer_theme_picker(&key, Some("cyan".into()));
+
+        assert!(app.pending_theme_pickers.contains_key(&key));
+        assert_eq!(
+            app.workspace.preferences.workbench_accent_hex.as_deref(),
+            Some("#00d5ff")
+        );
+        assert!(app.status.contains("did not receive the result"));
+        drop(commands);
+        drop(app);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
     }
 

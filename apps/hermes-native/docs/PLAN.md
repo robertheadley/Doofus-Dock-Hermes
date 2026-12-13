@@ -3027,3 +3027,18 @@ The CE-04 theme.apply implementation recorded in revision 466 now passes the foc
 Validation complete for this source slice: 995 library tests, 17 automation-protocol tests and 3 launcher tests pass with agent-automation; cargo fmt --check and git diff --check pass. One pre-existing RuntimeDescription::supports dead-code warning remains. This remains source/headless evidence; no live provider, packaged window or reference acceptance is claimed.
 
 Next: add a permission-aware model-addressable inspect/patch workflow that stages the existing review transaction; then verify active-stream ID, draft and tool-receipt continuity and implement declarative runtime widget creation/hot-swap. Keep CE-04 and CE-05–07 open.
+## Working revision 468 — add the pinned theme picker request — 2026-12-13
+
+Implemented the pinned Hermes theme.pick lifecycle as a separate waiting server request. It is forwarded through the native Gateway and displayed as a transcript choice card for the exact active session: contrast-valid accent choices or supported built-in/user Dock layouts, plus Cancel. A user choice applies through the existing validated Workbench/Dock path, then responds with the standard picked result; Cancel responds cancelled. The request remains pending until that action, is limited to one per exact owner, and is removed when the matching Gateway request.cancel arrives. Invalid parameters, replay, a duplicate pending request, a stale active owner and an unavailable session are refused without applying a choice.
+
+Validation complete for this source slice: focused picker lifecycle and rendered-control tests pass 3/3; the Gateway forwarding regression passes 1/1; locked all-target tests pass (998 library, 17 automation-protocol and 3 launcher); locked all-target check, cargo fmt --check and git diff --check pass. The pinned contract was inspected directly. A full-app draw attempt could not locate a pane in the synthetic fixture, so rendered controls are verified in the component harness and owner/response lifecycle in app tests; visible packaged interaction is still open. The pre-existing RuntimeDescription::supports warning remains. Doofus Hermes task-list refresh still returns tunnel_client_not_seen; no canonical task-board update is claimed.
+
+Next: make model-generated semantic UI patches stage the existing preview/apply/rollback transaction, prove active-stream continuity, then progress through runtime widget creation, registration and hot-swap. CE-04 and P0 remain open.
+
+## Working revision 469 — retain theme picker after a failed response send — 2026-12-13
+
+The picker previously removed local pending state even when its Gateway writer was unavailable, making it appear resolved although Hermes had not received the picked/cancelled result. Response submission now reports missing/closed Gateway errors to the app. Successful choices retain the picker when Hermes cannot receive the result, and stale-owner cancellation reports when its cancellation result could not be sent. A focused regression verifies that a valid appearance choice applies, the request remains pending, and the user sees the response failure status when the Gateway is unavailable.
+
+Validation: focused `theme_picker` tests passed 4/4; locked serial all-target suite passed 999 library, 17 automation-protocol and 3 launcher tests; locked all-target `cargo check`, `cargo fmt --check` and `git diff --check` passed. The all-target build retains one pre-existing dead-code warning for `RuntimeDescription::supports`.
+
+Next: publish this existing picker slice plus its response-loss correction. Then continue CE-03 live task/evidence cards and CE-04 model-addressable semantic widget inspection/editing with stream continuity. CE-04 and P0 remain open.

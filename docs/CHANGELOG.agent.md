@@ -7455,3 +7455,28 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed.
 - **risks:** CE-04 remains partial; preview/undo for model-applied appearance and CE-05–07 are incomplete. The operator-owned artifacts/releases directory remains untracked and untouched.
 - **follow_up:** Continue the model-addressable semantic review path, then runtime widget creation and hot-swap acceptance.
+## 2026-12-13 — Add the agent-requested appearance picker
+
+- **id:** doofus-code-p0-theme-pick-20261213
+- **timestamp:** 2026-12-13T08:49:41Z
+- **what:** Implemented the pinned Hermes theme.pick request as an owner-scoped chat card for accent or layout choices. The request waits until the user selects or cancels, returns the pinned picked/cancelled response, applies through existing persisted theme/Dock operations, and clears matching withdrawn requests. Replay, malformed fields, duplicate pending requests and stale owners fail closed.
+- **why:** Continue bringing the mockup's live chat/UI editing interaction into the native client using the actual pinned Hermes contract.
+- **components:** Hermes Native Gateway allowlist, active chat transcript UI, Workbench and Dock preferences, Chat Edition CE-04 plans/baseline, README and backlog.
+- **type:** UI capability and asynchronous request lifecycle.
+- **validation:** Focused lifecycle/rendered controls 3/3; Gateway forwarding test 1/1; locked all-target tests 998 library, 17 automation-protocol and 3 launcher; locked all-target check, cargo fmt --check and git diff --check passed.
+- **performance:** No benchmark performed. Picker state is bounded to 16 owners and one pending picker per owner.
+- **risks:** Source/headless evidence only; no visible packaged interaction. theme.apply still applies directly without preview/undo; semantic widget inspection/patching, stream continuity, CE-05 runtime creation, CE-06 hot-swap and CE-07 acceptance remain open. One pre-existing unused-method warning remains.
+- **follow_up:** Connect model-generated semantic patches to the existing review transaction, then verify streamed state preservation and implement reusable widget creation/registration/hot-swap.
+
+## 2026-12-13 — Keep the appearance picker pending when Gateway response delivery is unavailable
+
+- **id:** doofus-code-p0-theme-pick-response-loss-20261213
+- **timestamp:** 2026-12-13T09:02:06Z
+- **what:** Theme picker result submission now reports a missing/closed Gateway writer. On normal response failure, the picker stays pending and status clearly says that the appearance was applied but Hermes did not receive the result. Stale-owner cancellation also reports failed delivery.
+- **why:** Keep the UI truthful about the asynchronous tool request lifecycle and avoid silently discarding a request while Hermes may still be waiting.
+- **components:** Hermes Native theme picker/Gateway response lifecycle; CE-04 plan and baseline evidence.
+- **type:** Reliability fix and regression coverage.
+- **validation:** Focused `theme_picker` suite passed 4/4; locked serial all-target suite passed 999 library, 17 automation-protocol and 3 launcher tests; locked all-target `cargo check`, `cargo fmt --check` and `git diff --check` passed.
+- **performance:** No measurable performance impact expected; no benchmark performed.
+- **risks:** A response can still fail after the appearance setting has been persisted. The user can select again while the picker remains visible; visible packaged retry behavior is unverified.
+- **follow_up:** Complete full-suite validation, publish this correction with the picker slice, then continue with data-backed task/evidence cards and model-addressable semantic widget edits.

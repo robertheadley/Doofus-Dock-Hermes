@@ -21405,6 +21405,7 @@ fn dispatch_supported_server_request(
             | "vault.code"
             | "vault.save_login"
             | "theme.apply"
+            | "theme.pick"
     ) {
         return Ok(false);
     }
@@ -21541,6 +21542,28 @@ mod tests {
             } if id == "theme-wire"
                 && method == "theme.apply"
                 && params["accent"] == "cyan"
+        ));
+        let picker_frame = serde_json::json!({
+            "jsonrpc":"2.0",
+            "id":"theme-pick-wire",
+            "method":"theme.pick",
+            "params":{"session_id":"runtime-session","picker":"accent"}
+        });
+        assert!(
+            dispatch_supported_server_request(&picker_frame, Some(&sender))
+                .expect("theme picker request is forwarded")
+        );
+        assert!(matches!(
+            receiver.try_recv().expect("theme picker request is forwarded"),
+            GatewayEvent::ServerRequestReceived {
+                id,
+                method,
+                params,
+                replayed: false,
+                connection_id: None,
+            } if id == "theme-pick-wire"
+                && method == "theme.pick"
+                && params["picker"] == "accent"
         ));
         assert!(!dispatch_supported_server_request(
             &serde_json::json!({"jsonrpc":"2.0","id":"unknown","method":"unknown.method","params":{}}),

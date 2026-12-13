@@ -32,6 +32,10 @@ The current visual target is [the supplied mockup](reference/doofus-code-live-wi
 
 The pictured user prompt about auditing a widget registry, the assistant's claimed gap count, command lines, test counts, progress percentages, modified files, model/GPU values and blocked merge state are fixture content only. They must not be copied into a live run or treated as user authorization. The operator's actual request is to work toward this design with live widget and UI editing.
 
+### CE-04 appearance-picker source update — 2026-12-13
+
+The pinned Hermes `theme.pick` request now reaches the native client. It renders owner-scoped accent/layout choices in the owning transcript and waits for the user to choose or cancel. Selection applies only after exact connection/profile/stored-session/runtime-session revalidation and returns `picked` values; cancel returns `cancelled`. Replay, malformed fields, duplicate requests, request withdrawal and stale active chat are handled without applying an unrelated value. If the Gateway writer is unavailable at response time, the pending picker remains visible and the app reports that the setting applied but Hermes did not receive the result; a regression covers this path. Focused lifecycle/renderer tests and the all-target suite pass. This remains source/headless evidence and does not close CE-04: direct `theme.apply` lacks preview/undo, widget inspect/patch, sidebar visibility, live-stream continuity and packaged visual interaction remain open.
+
 ## Build and Windows native shell sample
 
 Build command: `cargo build --locked --features agent-automation -p hermes-native --bin hermes-automation`. Result: passed on Windows x64 in 3m45s. The compiler reported one existing warning for unused `RuntimeDescription::supports` in `apps/hermes-native/src/gateway_runtime.rs:61`; no errors.
