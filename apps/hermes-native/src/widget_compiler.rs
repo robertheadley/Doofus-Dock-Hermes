@@ -17,7 +17,7 @@ use std::{
 
 pub const GENERATED_WIDGET_PACKAGE_SCHEMA_VERSION: u32 = 1;
 pub const MAX_GENERATED_WIDGET_PACKAGE_BYTES: usize = 256 * 1024;
-const WIDGET_REGISTRY_DATABASE_VERSION: i64 = 2;
+const WIDGET_REGISTRY_DATABASE_VERSION: i64 = 3;
 const WIDGET_REGISTRY_MAX_ENTRIES: usize = 1024;
 const WIDGET_REGISTRY_MAX_HISTORY_ENTRIES: usize = 8192;
 const WIDGET_REGISTRY_FILENAME: &str = "widget-packages.sqlite3";
@@ -315,7 +315,7 @@ impl WidgetPackageRegistry {
         let old_capability: doofusdock_core::ucm::CapabilitySpec =
             serde_json::from_slice(&old_capability_json)
                 .map_err(|error| format!("decode installed widget before update: {error}"))?;
-        let _old_surface: A2uiSurfaceSnapshot = serde_json::from_slice(&old_surface_json)
+        let old_surface: A2uiSurfaceSnapshot = serde_json::from_slice(&old_surface_json)
             .map_err(|error| format!("decode installed surface before update: {error}"))?;
         if old_capability.id != id {
             return Err("Installed widget identity changed during update.".into());
@@ -349,6 +349,13 @@ impl WidgetPackageRegistry {
             .map_err(|error| format!("encode updated widget capability: {error}"))?;
         let surface_json = serde_json::to_vec(&validated.package.surface)
             .map_err(|error| format!("encode updated widget surface: {error}"))?;
+        let migrated_state = migrate_widget_interaction_state(
+            &transaction,
+            id,
+            &old_hash,
+            &old_surface.data_model,
+            &validated.package.surface.data_model,
+        )?;
         insert_widget_history(
             &transaction,
             id,
@@ -374,6 +381,16 @@ impl WidgetPackageRegistry {
                 ],
             )
             .map_err(|error| format!("replace installed widget package: {error}"))?;
+        if let Some(state) = migrated_state {
+            write_widget_interaction_state(&transaction, id, &validated.package_sha256, &state)?;
+        } else {
+            transaction
+                .execute(
+                    "DELETE FROM widget_interaction_state WHERE capability_id=?1",
+                    [id],
+                )
+                .map_err(|error| format!("clear unmatched widget interaction state: {error}"))?;
+        }
         insert_widget_history(
             &transaction,
             id,
@@ -494,9 +511,12 @@ impl WidgetPackageRegistry {
             )
             .optional()
             .map_err(|error| format!("read active widget package for rollback: {error}"))?;
-        let Some((active_capability, active_surface, active_hash, active_catalog)) = current else {
+        let Some((active_capability, active_surface_json, active_hash, active_catalog)) = current
+        else {
             return Err(format!("Widget '{capability_id}' is no longer installed."));
         };
+        let active_surface: A2uiSurfaceSnapshot = serde_json::from_slice(&active_surface_json)
+            .map_err(|error| format!("decode active widget surface for rollback: {error}"))?;
         let mut library = load_widget_library(&transaction, &self.base_library, &self.catalog)?;
         library.capabilities.remove(capability_id);
         let restored_capability: doofusdock_core::ucm::CapabilitySpec =
@@ -520,6 +540,13 @@ impl WidgetPackageRegistry {
         if validated.package_sha256 != package_sha256 || package.capability.version != version {
             return Err("Rollback package does not match its retained receipt.".into());
         }
+        let migrated_state = migrate_widget_interaction_state(
+            &transaction,
+            capability_id,
+            &active_hash,
+            &active_surface.data_model,
+            &package.surface.data_model,
+        )?;
         let next_revision = current_revision
             .checked_add(1)
             .ok_or_else(|| "Widget registry revision is exhausted".to_owned())?;
@@ -528,7 +555,7 @@ impl WidgetPackageRegistry {
             &transaction,
             capability_id,
             &active_capability,
-            &active_surface,
+            &active_surface_json,
             &active_hash,
             &active_catalog,
             next_revision,
@@ -547,6 +574,23 @@ impl WidgetPackageRegistry {
                 params![version, capability_json, surface_json, package_sha256, catalog_sha256, next_revision, capability_id],
             )
             .map_err(|error| format!("restore widget package from rollback: {error}"))?;
+        if let Some(state) = migrated_state {
+            write_widget_interaction_state(
+                &transaction,
+                capability_id,
+                &validated.package_sha256,
+                &state,
+            )?;
+        } else {
+            transaction
+                .execute(
+                    "DELETE FROM widget_interaction_state WHERE capability_id=?1",
+                    [capability_id],
+                )
+                .map_err(|error| {
+                    format!("clear unmatched widget interaction state after rollback: {error}")
+                })?;
+        }
         transaction
             .execute(
                 "UPDATE widget_registry_meta SET revision=?1 WHERE singleton=1",
@@ -595,6 +639,100 @@ impl WidgetPackageRegistry {
         Ok(Some(snapshot))
     }
 
+    /// Loads an installed surface with its profile-scoped, package-bound user
+    /// interaction values merged into the current defaults.
+    pub fn surface_with_interaction_state(
+        &self,
+        capability_id: &str,
+    ) -> Result<Option<(A2uiSurfaceSnapshot, String)>, String> {
+        let library = self.library()?;
+        if library.get(capability_id).is_none() {
+            return Ok(None);
+        }
+        let row: Option<(Vec<u8>, String, Option<Vec<u8>>)> = self
+            .connection
+            .query_row(
+                "SELECT p.surface_json, p.package_sha256, s.data_model_json \
+                 FROM widget_packages p LEFT JOIN widget_interaction_state s \
+                   ON s.capability_id=p.capability_id AND s.package_sha256=p.package_sha256 \
+                 WHERE p.capability_id=?1",
+                [capability_id],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            )
+            .optional()
+            .map_err(|error| format!("read widget surface and state snapshot: {error}"))?;
+        let Some((surface_json, package_sha256, saved_state)) = row else {
+            return Ok(None);
+        };
+        if surface_json.len() > MAX_GENERATED_WIDGET_PACKAGE_BYTES {
+            return Err("Installed widget surface exceeds the 256 KiB limit".into());
+        }
+        let mut snapshot: A2uiSurfaceSnapshot = serde_json::from_slice(&surface_json)
+            .map_err(|error| format!("decode installed widget surface: {error}"))?;
+        snapshot
+            .validate(&self.catalog)
+            .map_err(|error| format!("installed widget surface failed validation: {error}"))?;
+        if let Some(raw) = saved_state {
+            if raw.len() > MAX_GENERATED_WIDGET_PACKAGE_BYTES {
+                return Err("Persisted widget interaction state exceeds the 256 KiB limit".into());
+            }
+            let previous: serde_json::Value = serde_json::from_slice(&raw)
+                .map_err(|error| format!("decode persisted widget interaction state: {error}"))?;
+            if !same_widget_value_shape(&previous, &snapshot.data_model) {
+                return Err(
+                    "Persisted widget interaction state no longer matches its package schema"
+                        .into(),
+                );
+            }
+            let defaults = snapshot.data_model.clone();
+            merge_compatible_widget_values(&previous, &defaults, &mut snapshot.data_model);
+        }
+        Ok(Some((snapshot, package_sha256)))
+    }
+
+    /// Persists a widget's current data model only while its installed package
+    /// fingerprint still matches the open surface. The registry write is atomic.
+    pub fn save_interaction_state(
+        &mut self,
+        capability_id: &str,
+        expected_package_sha256: &str,
+        data_model: &serde_json::Value,
+    ) -> Result<(), String> {
+        let transaction = self
+            .connection
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(|error| format!("begin widget interaction-state write: {error}"))?;
+        let installed: Option<(String, Vec<u8>)> = transaction
+            .query_row(
+                "SELECT package_sha256, surface_json FROM widget_packages WHERE capability_id=?1",
+                [capability_id],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()
+            .map_err(|error| format!("read widget package for interaction-state write: {error}"))?;
+        let Some((package_sha256, surface_json)) = installed else {
+            return Err(format!("Widget '{capability_id}' is no longer installed."));
+        };
+        if package_sha256 != expected_package_sha256 {
+            return Err(
+                "Widget package changed while its interaction state was being edited.".into(),
+            );
+        }
+        let surface: A2uiSurfaceSnapshot =
+            serde_json::from_slice(&surface_json).map_err(|error| {
+                format!("decode widget surface for interaction-state write: {error}")
+            })?;
+        if !same_widget_value_shape(data_model, &surface.data_model) {
+            return Err(
+                "Widget interaction state does not match the installed data-model schema.".into(),
+            );
+        }
+        write_widget_interaction_state(&transaction, capability_id, &package_sha256, data_model)?;
+        transaction
+            .commit()
+            .map_err(|error| format!("commit widget interaction-state write: {error}"))
+    }
+
     pub fn revision(&self) -> Result<u64, String> {
         read_registry_revision(&self.connection).map(|revision| revision as u64)
     }
@@ -631,7 +769,7 @@ fn initialize_widget_registry(connection: &Connection) -> Result<(), String> {
     let version: i64 = connection
         .pragma_query_value(None, "user_version", |row| row.get(0))
         .map_err(|error| format!("read widget registry schema version: {error}"))?;
-    if version != 0 && version != 1 && version != WIDGET_REGISTRY_DATABASE_VERSION {
+    if version != 0 && version != 1 && version != 2 && version != WIDGET_REGISTRY_DATABASE_VERSION {
         return Err(format!(
             "Unsupported widget registry database version {version}."
         ));
@@ -666,8 +804,14 @@ fn initialize_widget_registry(connection: &Connection) -> Result<(), String> {
                  registry_revision INTEGER NOT NULL CHECK(registry_revision>=0),\
                  rollback_eligible INTEGER NOT NULL CHECK(rollback_eligible IN (0,1))\
              );\
+             CREATE TABLE widget_interaction_state (\
+                 capability_id TEXT PRIMARY KEY NOT NULL,\
+                 package_sha256 TEXT NOT NULL,\
+                 data_model_json BLOB NOT NULL,\
+                 FOREIGN KEY(capability_id) REFERENCES widget_packages(capability_id) ON DELETE CASCADE\
+             );\
              INSERT OR IGNORE INTO widget_registry_meta(singleton, revision) VALUES(1,0);\
-             PRAGMA user_version=2;",
+             PRAGMA user_version=3;",
             )
             .map_err(|error| format!("initialize widget registry schema: {error}"))?;
         transaction
@@ -690,17 +834,41 @@ fn initialize_widget_registry(connection: &Connection) -> Result<(), String> {
                  registry_revision INTEGER NOT NULL CHECK(registry_revision>=0),\
                  rollback_eligible INTEGER NOT NULL CHECK(rollback_eligible IN (0,1))\
              );\
+             CREATE TABLE widget_interaction_state (\
+                 capability_id TEXT PRIMARY KEY NOT NULL,\
+                 package_sha256 TEXT NOT NULL,\
+                 data_model_json BLOB NOT NULL,\
+                 FOREIGN KEY(capability_id) REFERENCES widget_packages(capability_id) ON DELETE CASCADE\
+             );\
              INSERT INTO widget_package_history(\
                  capability_id, version, capability_json, surface_json, package_sha256,\
                  catalog_sha256, registry_revision, rollback_eligible\
              ) SELECT capability_id, version, capability_json, surface_json, package_sha256,\
                       catalog_sha256, installed_revision, 0 FROM widget_packages;\
-             PRAGMA user_version=2;",
+             PRAGMA user_version=3;",
             )
             .map_err(|error| format!("create widget package history migration: {error}"))?;
         transaction
             .commit()
             .map_err(|error| format!("commit widget history migration: {error}"))?;
+    } else if version == 2 {
+        let transaction = connection
+            .unchecked_transaction()
+            .map_err(|error| format!("begin widget interaction-state migration: {error}"))?;
+        transaction
+            .execute_batch(
+                "CREATE TABLE widget_interaction_state (\
+                 capability_id TEXT PRIMARY KEY NOT NULL,\
+                 package_sha256 TEXT NOT NULL,\
+                 data_model_json BLOB NOT NULL,\
+                 FOREIGN KEY(capability_id) REFERENCES widget_packages(capability_id) ON DELETE CASCADE\
+             );\
+             PRAGMA user_version=3;",
+            )
+            .map_err(|error| format!("create widget interaction-state table: {error}"))?;
+        transaction
+            .commit()
+            .map_err(|error| format!("commit widget interaction-state migration: {error}"))?;
     }
     Ok(())
 }
@@ -736,6 +904,154 @@ fn insert_widget_history(
         )
         .map_err(|error| format!("append widget package history: {error}"))?;
     Ok(())
+}
+
+fn migrate_widget_interaction_state(
+    connection: &Connection,
+    capability_id: &str,
+    active_package_sha256: &str,
+    old_defaults: &serde_json::Value,
+    next_defaults: &serde_json::Value,
+) -> Result<Option<serde_json::Value>, String> {
+    let saved: Option<(String, Vec<u8>)> = connection
+        .query_row(
+            "SELECT package_sha256, data_model_json FROM widget_interaction_state WHERE capability_id=?1",
+            [capability_id],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()
+        .map_err(|error| format!("read widget interaction state during package migration: {error}"))?;
+    let Some((saved_package_sha256, raw)) = saved else {
+        return Ok(None);
+    };
+    if saved_package_sha256 != active_package_sha256 {
+        return Ok(None);
+    }
+    if raw.len() > MAX_GENERATED_WIDGET_PACKAGE_BYTES {
+        return Err(
+            "Persisted widget interaction state exceeds the 256 KiB migration limit".into(),
+        );
+    }
+    let previous: serde_json::Value = serde_json::from_slice(&raw).map_err(|error| {
+        format!("decode widget interaction state during package migration: {error}")
+    })?;
+    if !same_widget_value_shape(&previous, old_defaults) {
+        return Err(
+            "Persisted widget interaction state does not match the active package schema".into(),
+        );
+    }
+    let mut next = next_defaults.clone();
+    merge_compatible_widget_values(&previous, old_defaults, &mut next);
+    Ok(Some(next))
+}
+
+fn write_widget_interaction_state(
+    connection: &Connection,
+    capability_id: &str,
+    package_sha256: &str,
+    data_model: &serde_json::Value,
+) -> Result<(), String> {
+    let encoded = serde_json::to_vec(data_model)
+        .map_err(|error| format!("encode widget interaction state: {error}"))?;
+    if encoded.len() > MAX_GENERATED_WIDGET_PACKAGE_BYTES {
+        return Err("Widget interaction state exceeds the 256 KiB storage limit".into());
+    }
+    connection
+        .execute(
+            "INSERT INTO widget_interaction_state(capability_id, package_sha256, data_model_json) \
+             VALUES(?1, ?2, ?3) \
+             ON CONFLICT(capability_id) DO UPDATE SET package_sha256=excluded.package_sha256, \
+             data_model_json=excluded.data_model_json",
+            params![capability_id, package_sha256, encoded],
+        )
+        .map_err(|error| format!("store widget interaction state: {error}"))?;
+    Ok(())
+}
+
+fn same_widget_value_shape(value: &serde_json::Value, schema: &serde_json::Value) -> bool {
+    match (value, schema) {
+        (serde_json::Value::Null, serde_json::Value::Null)
+        | (serde_json::Value::Bool(_), serde_json::Value::Bool(_))
+        | (serde_json::Value::String(_), serde_json::Value::String(_))
+        | (serde_json::Value::Number(_), serde_json::Value::Number(_)) => true,
+        (serde_json::Value::Array(values), serde_json::Value::Array(defaults)) => {
+            values.len() == defaults.len()
+                && values
+                    .iter()
+                    .zip(defaults)
+                    .all(|(value, default)| same_widget_value_shape(value, default))
+        }
+        (serde_json::Value::Object(values), serde_json::Value::Object(defaults)) => {
+            values.iter().all(|(key, value)| {
+                defaults
+                    .get(key)
+                    .is_some_and(|default| same_widget_value_shape(value, default))
+            })
+        }
+        _ => false,
+    }
+}
+
+fn merge_compatible_widget_values(
+    previous: &serde_json::Value,
+    old_defaults: &serde_json::Value,
+    next: &mut serde_json::Value,
+) {
+    match (previous, old_defaults, next) {
+        (
+            serde_json::Value::Object(previous),
+            serde_json::Value::Object(old_defaults),
+            serde_json::Value::Object(next),
+        ) => {
+            for (key, next_value) in next {
+                let (Some(previous_value), Some(old_default)) =
+                    (previous.get(key), old_defaults.get(key))
+                else {
+                    continue;
+                };
+                merge_compatible_widget_values(previous_value, old_default, next_value);
+            }
+        }
+        (
+            serde_json::Value::Bool(previous),
+            serde_json::Value::Bool(old),
+            next @ serde_json::Value::Bool(_),
+        ) => {
+            if previous != old {
+                *next = serde_json::Value::Bool(*previous);
+            }
+        }
+        (
+            serde_json::Value::Number(previous),
+            serde_json::Value::Number(old),
+            next @ serde_json::Value::Number(_),
+        ) => {
+            if previous != old {
+                *next = serde_json::Value::Number(previous.clone());
+            }
+        }
+        (
+            serde_json::Value::String(previous),
+            serde_json::Value::String(old),
+            next @ serde_json::Value::String(_),
+        ) => {
+            if previous != old {
+                *next = serde_json::Value::String(previous.clone());
+            }
+        }
+        (
+            serde_json::Value::Array(previous),
+            serde_json::Value::Array(old),
+            next @ serde_json::Value::Array(_),
+        ) => {
+            if previous != old
+                && same_widget_value_shape(&serde_json::Value::Array(previous.clone()), next)
+            {
+                *next = serde_json::Value::Array(previous.clone());
+            }
+        }
+        _ => {}
+    }
 }
 
 fn ensure_widget_history_capacity(

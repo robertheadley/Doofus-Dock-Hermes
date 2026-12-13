@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "observed_at_utc": "2026-12-13T20:12:05Z",
+  "fixture": "synthetic offline profile widget",
+  "approved_reset": {
+    "scenario": "bool-to-string update after explicit approval resets incompatible persisted value to candidate default",
+    "report": {
+      "status": "Widget updated and opened · registry revision 2 · preserved 0 compatible value(s)",
+      "widget_id": "user.widget.automation_fixture",
+      "widget_version": "1.1.0",
+      "registry_revision": 2,
+      "current_registry_revision": 2,
+      "live_data_model": {
+        "enabled": "not a compatible boolean value"
+      },
+      "widget_state_reopen_probe": {
+        "enabled": true
+      },
+      "pending_migration_reviews": []
+    },
+    "screenshot_sha256": "95a7b8fcfbab5ce810f7a27c19e218a209a3f43f403d63743e33de9e6970a462"
+  },
+  "cancelled": {
+    "scenario": "cancel migration preserves installed package, registry revision and persisted boolean value",
+    "report": {
+      "status": "Widget state migration cancelled · installed widget unchanged",
+      "widget_id": "user.widget.automation_fixture",
+      "widget_version": "1.0.0",
+      "registry_revision": 1,
+      "current_registry_revision": 1,
+      "live_data_model": {
+        "enabled": true
+      },
+      "widget_state_reopen_probe": {
+        "enabled": true
+      },
+      "pending_migration_reviews": []
+    },
+    "screenshot_sha256": "908e5eeeaa70d4577960e8dfd9b52c016a201de79785a3b44ec069f7146d1fb2"
+  },
+  "source_sha256": {
+    "apps/hermes-native/src/app.rs": "57af414e3e112404afc19b2ba8264f898a4da2e553d3e37ddd297047a853fed5",
+    "apps/hermes-native/src/widget_compiler.rs": "ea54a6b46e7a9de2bdab1e744f3071a75dc942614e5a819651e7250f778c46ae",
+    "apps/hermes-native/src/bin/hermes-automation.rs": "d91cca0c4a6f86683f8973118854cbb4e76d2a4ea3cce65630b9ae67540818bf"
+  },
+  "runner_sha256": "d9cf539f0cd9c3d395b4dd7c6e879fde1653f700bba5d6f099e5c1446c736e16",
+  "live_model_or_gateway_used": false
+}

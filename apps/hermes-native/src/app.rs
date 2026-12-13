@@ -2934,9 +2934,11 @@ pub struct HermesNativeApp {
     widget_package_registry_revision: Option<u64>,
     installed_widget_selection: Option<String>,
     installed_widget_instance: Option<(String, String, A2uiHostSession)>,
+    installed_widget_package_sha256: Option<String>,
     widget_candidate_install_receipts:
         BTreeMap<String, (String, crate::widget_compiler::WidgetInstallReceipt, bool)>,
     pending_widget_migration_reviews: BTreeMap<String, PendingWidgetMigrationReview>,
+    widget_state_reopen_probe: Option<serde_json::Value>,
     widget_generation_request_draft: String,
     installed_profile_roster: Option<CachedHermesProfiles>,
     sessions: Vec<SessionSummary>,
@@ -4507,7 +4509,7 @@ fn render_message() -> &'static str {
             .ok_or_else(|| "widget update fixture requires an open registry".to_owned())?;
         let candidate = registry.validate_candidate_json(package_json)?;
         let widget_id = candidate.package.capability.id;
-        let (surface_id, mut session, _) =
+        let (surface_id, mut session, _, package_sha256) =
             open_installed_widget_session(registry, &widget_id, None, None)?;
         session
             .dispatch_widget_events(
@@ -4520,8 +4522,48 @@ fn render_message() -> &'static str {
             )
             .map_err(|error| format!("prepare changed widget state for fixture: {error}"))?;
 
+        let changed_state = session
+            .adapter()
+            .surface(&surface_id)
+            .map(|surface| surface.data_model.clone())
+            .ok_or_else(|| "changed widget fixture surface disappeared".to_owned())?;
+        self.widget_package_registry
+            .as_mut()
+            .ok_or_else(|| "widget update fixture registry disappeared".to_owned())?
+            .save_interaction_state(&widget_id, &package_sha256, &changed_state)?;
+        let registry_directory = self
+            .widget_package_registry
+            .as_ref()
+            .and_then(|registry| registry.database_path().parent())
+            .ok_or_else(|| "widget fixture registry directory is unavailable".to_owned())?
+            .to_path_buf();
+        drop(self.widget_package_registry.take());
+        let (registry, installed_widget_ids, revision) =
+            open_profile_widget_package_registry(&registry_directory)?;
+        self.widget_package_registry = Some(registry);
+        self.installed_widget_ids = installed_widget_ids;
+        self.widget_package_registry_revision = Some(revision);
+        let (surface_id, session, _, package_sha256) = open_installed_widget_session(
+            self.widget_package_registry
+                .as_ref()
+                .ok_or_else(|| "reopened widget fixture registry is unavailable".to_owned())?,
+            &widget_id,
+            None,
+            None,
+        )?;
+        let restored = session
+            .adapter()
+            .surface(&surface_id)
+            .map(|surface| surface.data_model.clone())
+            .ok_or_else(|| "reopened widget fixture surface disappeared".to_owned())?;
+        if restored != changed_state {
+            return Err("widget interaction state did not survive registry reopen".into());
+        }
+        self.widget_state_reopen_probe = Some(restored);
+
         self.installed_widget_selection = Some(widget_id.clone());
         self.installed_widget_instance = Some((widget_id, surface_id, session));
+        self.installed_widget_package_sha256 = Some(package_sha256);
         self.active_runtime_session_id = Some("runtime-widget-update-fixture".into());
         self.route = AppRoute::Session("widget-update-fixture".into());
         self.transcript = vec![
@@ -4563,6 +4605,7 @@ fn render_message() -> &'static str {
                 .as_ref()
                 .and_then(|registry| registry.revision().ok()),
             "live_data_model": live_data_model,
+            "widget_state_reopen_probe": self.widget_state_reopen_probe,
             "pending_migration_reviews": self.pending_widget_migration_reviews.iter().map(
                 |(source_key, review)| json!({
                     "source_key": source_key,
@@ -5651,8 +5694,10 @@ fn render_message() -> &'static str {
             widget_package_registry_revision,
             installed_widget_selection: None,
             installed_widget_instance: None,
+            installed_widget_package_sha256: None,
             widget_candidate_install_receipts: BTreeMap::new(),
             pending_widget_migration_reviews: BTreeMap::new(),
+            widget_state_reopen_probe: None,
             widget_generation_request_draft: String::new(),
             installed_profile_roster: None,
             sessions: Vec::new(),
@@ -6711,7 +6756,7 @@ fn render_message() -> &'static str {
                             panel.separator();
                             panel.strong(format!("Live widget · {widget_id}"));
                             panel.weak(
-                                "Inputs update this transient instance only. Function calls are blocked; reopening restores package defaults.",
+                                "Inputs save to this profile and restore on reopen. Function calls are blocked.",
                             );
                             match host_session.adapter().surface(surface_id) {
                                 Some(surface) => {
@@ -6901,8 +6946,9 @@ fn render_message() -> &'static str {
                     open_installed_widget_session(registry, &widget_id, None, None)
                 });
             match result {
-                Ok((surface_id, session, _)) => {
+                Ok((surface_id, session, _, package_sha256)) => {
                     self.installed_widget_instance = Some((widget_id.clone(), surface_id, session));
+                    self.installed_widget_package_sha256 = Some(package_sha256);
                     self.status = format!("Opened transient widget instance · {widget_id}");
                     ui.ctx().request_repaint();
                 }
@@ -6966,9 +7012,10 @@ fn render_message() -> &'static str {
                         )
                     });
                     match reopened {
-                        Some(Ok((surface_id, session, preserved))) => {
+                        Some(Ok((surface_id, session, preserved, package_sha256))) => {
                             self.installed_widget_instance =
                                 Some((widget_id.clone(), surface_id, session));
+                            self.installed_widget_package_sha256 = Some(package_sha256);
                             self.status = format!(
                                 "Widget rolled back to {} · registry revision {} · preserved {preserved} compatible value(s)",
                                 receipt.version, receipt.registry_revision
@@ -6976,11 +7023,13 @@ fn render_message() -> &'static str {
                         }
                         Some(Err(error)) => {
                             self.installed_widget_instance = None;
+                            self.installed_widget_package_sha256 = None;
                             self.status =
                                 format!("Widget rollback recorded but opening failed · {error}");
                         }
                         None => {
                             self.installed_widget_instance = None;
+                            self.installed_widget_package_sha256 = None;
                             self.status =
                                 "Widget rollback recorded but the registry is unavailable".into();
                         }
@@ -7005,6 +7054,11 @@ fn render_message() -> &'static str {
                 }
             }
             let has_data_updates = !inputs.is_empty();
+            let widget_id = self
+                .installed_widget_instance
+                .as_ref()
+                .map(|(widget_id, _, _)| widget_id.clone());
+            let expected_package_sha256 = self.installed_widget_package_sha256.clone();
             let update = if !has_data_updates {
                 Ok(())
             } else {
@@ -7015,8 +7069,25 @@ fn render_message() -> &'static str {
                     .and_then(|(_, _, session)| {
                         session
                             .dispatch_widget_events(&surface_id, inputs, None)
-                            .map(|_| ())
-                            .map_err(|error| error.to_string())
+                            .map_err(|error| error.to_string())?;
+                        session
+                            .adapter()
+                            .surface(&surface_id)
+                            .map(|surface| surface.data_model.clone())
+                            .ok_or_else(|| "the updated widget surface is unavailable".to_owned())
+                    })
+                    .and_then(|data_model| {
+                        let widget_id = widget_id.as_deref().ok_or_else(|| {
+                            "the active widget identity is unavailable".to_owned()
+                        })?;
+                        let package_sha256 =
+                            expected_package_sha256.as_deref().ok_or_else(|| {
+                                "the active widget package fingerprint is unavailable".to_owned()
+                            })?;
+                        self.widget_package_registry
+                            .as_mut()
+                            .ok_or_else(|| "the profile widget store is unavailable".to_owned())?
+                            .save_interaction_state(widget_id, package_sha256, &data_model)
                     })
             };
             match update {
@@ -7031,12 +7102,45 @@ fn render_message() -> &'static str {
                     ui.ctx().request_repaint();
                 }
                 Ok(()) => {
-                    self.status =
-                        "Updated transient widget values · nothing was sent or saved".into();
+                    self.status = "Widget values saved to this profile".into();
                     ui.ctx().request_repaint();
                 }
                 Err(error) => {
-                    self.status = format!("Widget interaction rejected · {error}");
+                    if has_data_updates {
+                        let reload = widget_id.as_deref().and_then(|widget_id| {
+                            self.widget_package_registry.as_ref().map(|registry| {
+                                open_installed_widget_session(registry, widget_id, None, None)
+                            })
+                        });
+                        match reload {
+                            Some(Ok((surface_id, session, _, package_sha256))) => {
+                                if let Some(widget_id) = widget_id {
+                                    self.installed_widget_instance =
+                                        Some((widget_id, surface_id, session));
+                                    self.installed_widget_package_sha256 = Some(package_sha256);
+                                }
+                                self.status = format!(
+                                    "Widget change was not saved; restored profile values · {error}"
+                                );
+                            }
+                            Some(Err(reload_error)) => {
+                                self.installed_widget_instance = None;
+                                self.installed_widget_package_sha256 = None;
+                                self.status = format!(
+                                    "Widget change was not saved and the persisted widget could not be reopened · {error} · {reload_error}"
+                                );
+                            }
+                            None => {
+                                self.installed_widget_instance = None;
+                                self.installed_widget_package_sha256 = None;
+                                self.status = format!(
+                                    "Widget change was not saved and its persisted state could not be reloaded · {error}"
+                                );
+                            }
+                        }
+                    } else {
+                        self.status = format!("Widget interaction rejected · {error}");
+                    }
                 }
             }
         }
@@ -11987,9 +12091,10 @@ fn render_message() -> &'static str {
                                 old_default_data_model.as_ref(),
                             )
                         }) {
-                            Some(Ok((surface_id, session, preserved))) => {
+                            Some(Ok((surface_id, session, preserved, package_sha256))) => {
                                 self.installed_widget_instance =
                                     Some((receipt.capability_id.clone(), surface_id, session));
+                                self.installed_widget_package_sha256 = Some(package_sha256);
                                 self.status = format!(
                                     "Widget {} and opened · registry revision {} · preserved {preserved} compatible value(s)",
                                     if is_update { "updated" } else { "installed" },
@@ -11998,6 +12103,7 @@ fn render_message() -> &'static str {
                             }
                             Some(Err(error)) => {
                                 self.installed_widget_instance = None;
+                                self.installed_widget_package_sha256 = None;
                                 self.status = format!(
                                     "Widget {} at revision {} but could not be opened · {error}",
                                     if is_update { "updated" } else { "installed" },
@@ -12006,6 +12112,7 @@ fn render_message() -> &'static str {
                             }
                             None => {
                                 self.installed_widget_instance = None;
+                                self.installed_widget_package_sha256 = None;
                                 self.status = format!(
                                     "Widget {} at revision {} but the registry is unavailable",
                                     if is_update { "updated" } else { "installed" },
@@ -48649,9 +48756,9 @@ fn open_installed_widget_session(
     capability_id: &str,
     prior_data_model: Option<&serde_json::Value>,
     old_default_data_model: Option<&serde_json::Value>,
-) -> Result<(String, A2uiHostSession, usize), String> {
-    let mut snapshot = registry
-        .surface(capability_id)?
+) -> Result<(String, A2uiHostSession, usize, String), String> {
+    let (mut snapshot, package_sha256) = registry
+        .surface_with_interaction_state(capability_id)?
         .ok_or_else(|| format!("Installed widget '{capability_id}' has no stored surface"))?;
     if !snapshot.permissions.is_empty() {
         return Err("Installed widget unexpectedly declares permissions".into());
@@ -48685,7 +48792,7 @@ fn open_installed_widget_session(
     if session.adapter().surface(&surface_id).is_none() {
         return Err("Restored installed widget surface is unavailable".into());
     }
-    Ok((surface_id, session, preserved_values))
+    Ok((surface_id, session, preserved_values, package_sha256))
 }
 
 fn preserve_compatible_widget_values(

@@ -8150,3 +8150,43 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark run or performance claim.
 - **risks:** Live model generation remains unverified because the active profile credential receives HTTP 401 from the supplied endpoint; P0 stays open. Unrelated worktree residue was preserved.
 - **follow_up:** Resume live provider validation after credential correction and continue model-generated widget and packaged acceptance.
+- **id:** doofus-code-p0-widget-state-persistence-20261213
+- **timestamp:** 2026-12-13T19:48:41Z
+- **what:** Added profile-scoped widget interaction persistence in registry schema v3, bound to widget identity and package SHA-256. DataPatch writes validate package and model shape in an atomic SQLite transaction; registry reopen restores matching values. Update and rollback transfer compatible values in their package transactions. Added a synthetic UI fixture, hash-bound receipt and screenshot, and reconciled the current P0 docs.
+- **why:** Advance Doofus Code CE-05/06 toward restart-safe live widget editing.
+- **components:** Hermes Native WidgetPackageRegistry, Task Manager live widget instance, automation fixture/evidence, CE-05/06 baseline, plan, backlog and architecture docs.
+- **type:** implementation and validation
+- **validation:** Locked targeted cargo check, rustfmt check, automation binary build, direct offline UI fixture, registry close/reopen report (enabled=true before and after), source/screenshot SHA-256 receipt verification, new evidence-link check, and git diff check passed.
+- **performance:** No benchmark run or performance claim.
+- **risks:** Evidence is synthetic offline state restore, not live model-generated migration or packaged Windows acceptance. Data-model validation proves shape and package ownership; production provider, second-widget, UWS/URNE/native-inspector and full P0 gates remain open. Existing dead-code warning remains.
+- **follow_up:** Exercise compatible and incompatible persisted-state transfer through update and rollback UI, then resume live model-generated widget acceptance after provider credential preflight is available.
+- **id:** doofus-code-p0-widget-state-migration-roundtrip-20261213
+- **timestamp:** 2026-12-13T19:58:20Z
+- **what:** Verified persisted widget state across a compatible update and rollback, an explicitly approved incompatible reset, and cancellation. Compatible state returned as enabled=true after rollback; approval produced the candidate string default; cancellation retained the old boolean value and package. Captures and source-paired receipts were added.
+- **why:** Prove the migration contract before treating persistent interaction state as a completed P0 slice.
+- **components:** Hermes Native Task Manager widget update UI, profile registry schema v3, offline migration automation and CE-05/06 documentation.
+- **type:** validation and evidence
+- **validation:** Direct offline UI sequences verified active package version, registry revision, reopened persisted-state probe and live data-model value. SHA-bound receipts record all outcomes.
+- **performance:** No benchmark run or performance claim.
+- **risks:** Synthetic fixtures only. Live model-generated migration, second independent widget, UWS/URNE/native-inspector discovery, provider acceptance and packaged Windows restart remain open.
+- **follow_up:** Continue P0 with live model-generated widget acceptance once the active CheaperInference credential is accepted, or progress another independently verifiable P0 gap.
+- **id:** doofus-code-p0-widget-state-snapshot-final-validation-20261213
+- **timestamp:** 2026-12-13T20:05:25Z
+- **what:** Made surface, package fingerprint and saved widget state load from one SQLite snapshot to prevent mixing package generations during concurrent updates. Rebuilt and reran the reopen, compatible update/rollback, approved reset, and cancelled migration flows; refreshed all source-bound receipts and screenshots.
+- **why:** Close the state ownership race before treating durable widget interaction state as a completed CE-05/06 slice.
+- **components:** WidgetPackageRegistry schema v3, installed-widget session restoration, migration automation and P0 evidence/docs.
+- **type:** implementation and validation
+- **validation:** Locked cargo check and automation build passed. Four direct isolated UI paths returned expected package versions, revisions and restored/reset values. Rustfmt, source and screenshot hashes, evidence links, and git diff checks passed.
+- **performance:** No benchmark run or performance claim.
+- **risks:** Offline synthetic evidence only; provider-backed generation, second widget, discovery, production telemetry and packaged Windows acceptance remain open. Existing dead-code warning remains.
+- **follow_up:** Publish this scoped P0 slice to Doofus Code main, then continue with the next acceptance gate. CheaperInference credential preflight previously returned HTTP 401.
+- **id:** doofus-code-p0-widget-state-save-recovery-20261213
+- **timestamp:** 2026-12-13T20:15:11Z
+- **what:** Added recovery for failed widget state persistence: reload the installed widget from its fingerprint-matched profile state so an unsaved host change is not left visible. Reran the final reopen, compatible update/rollback, approved migration and cancelled migration scenarios and refreshed all receipts against exact current hashes.
+- **why:** Keep the visible widget state consistent with durable profile state under save and concurrency failures.
+- **components:** Hermes Native Task Manager widget dispatch, profile WidgetPackageRegistry, CE-05/06 plan and evidence.
+- **type:** implementation and validation
+- **validation:** Locked cargo check and automation build passed; four direct isolated UI scenarios passed; source/screenshot receipt hashes verified. The recovery error path compiled but was not fault-injected.
+- **performance:** No benchmark run or performance claim.
+- **risks:** SQLite write failure and stale-package recovery are implemented but not directly fault-injected. Live model generation, second-widget, discovery and packaged Windows acceptance remain open.
+- **follow_up:** Publish scoped changes to Doofus Code main; continue P0 acceptance with a provider-backed generated widget when the endpoint accepts the configured credential.
