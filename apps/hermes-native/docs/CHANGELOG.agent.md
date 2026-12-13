@@ -4848,3 +4848,16 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** Test execution took about 27 minutes; no product performance claim.
 - **risks:** This does not establish live Hermes Gateway, canonical Doofus task/requirement data, packaged Windows or visual source-pair acceptance.
 - **follow_up:** Keep CE-01 through CE-07 statuses open until their own evidence gates pass.
+
+## 2026-12-13 — Publish full-suite validation records
+
+- **id:** doofus-code-p0-native-full-suite-doc-publication-20261213
+- **timestamp:** 2026-12-13T23:44:05Z
+- **what:** Published validation record commit 8b90c442fac7fd37e82a740fda9fa902ea3061e9 to main.
+- **why:** Preserve the full regression result and its scope on the canonical branch.
+- **components:** CE-03 baseline, plan, backlog, README and journals.
+- **type:** Publication record.
+- **validation:** git ls-remote origin refs/heads/main matched 8b90c442fac7fd37e82a740fda9fa902ea3061e9.
+- **performance:** No product performance change.
+- **risks:** Full-suite success does not establish live Gateway or packaged acceptance.
+- **follow_up:** Continue the remaining P0 acceptance gates.
