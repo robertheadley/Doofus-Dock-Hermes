@@ -7610,3 +7610,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed; the width uses the existing egui layout calculation.
 - **risks:** Source/headless proof only. Arbitrary widget inspection/editing, live stream continuity and packaged visible acceptance remain open. Invalid stored widths fall back to 280 px; widths below the existing shell breakpoint remain hidden.
 - **follow_up:** Continue CE-04 semantic widget inspection/patch with permission and session ownership; keep CE-04 and P0 unaccepted until live/package gates pass.
+
+## 2026-12-13 — Publish reviewable Task Manager width editing
+
+- **id:** doofus-code-p0-task-panel-width-publication-20261213
+- **timestamp:** 2026-12-13T10:41:39Z
+- **what:** Fast-forward published `b40dc14ee005659d52facbce8be1f6509c04deac` to `origin/main` and verified the remote SHA.
+- **why:** Deliver the validated mockup-facing Task Manager width edit with its acceptance notes.
+- **components:** Doofus Code main, Hermes Native UI patch transaction, CE-04 evidence.
+- **type:** Publication.
+- **validation:** Focused width and UI patch tests, locked all-target suite, `cargo fmt --check`, `git diff --check`, reviewed staged-path set, expected parent and post-push SHA check passed.
+- **performance:** No benchmark performed.
+- **risks:** Source/headless proof only; live-stream, packaged visible interaction, semantic widget edits and full CE-04/P0 acceptance remain open. `artifacts/releases/` was excluded.
+- **follow_up:** Continue permission-aware semantic widget inspection/patch and preserve active run/session/draft/tool receipts.
