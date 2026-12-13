@@ -8139,3 +8139,14 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark run or performance claim.
 - **risks:** The exact race after UI validation remains covered by `update_at_revision` rather than a directly injected transaction race. Live model candidate acceptance remains blocked until the profile credential is accepted by the supplied endpoint. Second model-generated widget and packaged Windows acceptance remain open.
 - **follow_up:** Continue P0 with live widget generation after the CheaperInference credential issue is corrected; then complete second-widget and packaged UI gates.
+
+- **id:** doofus-code-p0-widget-registry-revision-publication-20261213
+- **timestamp:** 2026-12-13T19:24:33Z
+- **what:** Published commit `526afdfad4e983eea496423322f02251727cf7a8` to Doofus Code `main` and verified the remote reference.
+- **why:** Deliver external registry-revision stale-review handling and its direct UI fixture while recording the CheaperInference reachability blocker.
+- **components:** Doofus Code `main`, Hermes Native migration-review UI, automation fixtures, CE-06 receipt/docs and execution history.
+- **type:** publication
+- **validation:** Fast-forward push succeeded; `git ls-remote origin refs/heads/main` returned the exact commit.
+- **performance:** No benchmark run or performance claim.
+- **risks:** Live model generation remains unverified because the active profile credential receives HTTP 401 from the supplied endpoint; P0 stays open. Unrelated worktree residue was preserved.
+- **follow_up:** Resume live provider validation after credential correction and continue model-generated widget and packaged acceptance.
