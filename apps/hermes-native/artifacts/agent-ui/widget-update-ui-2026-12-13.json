@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "timestamp": "2026-12-13T18:28:07Z",
+  "source_commit": "5c1e52698705f75c778625cd180f8e26d0365c4e",
+  "branch": "codex/doofus-code-p0",
+  "validation_mode": "offline headless Hermes Native UI automation with isolated temporary profile; Gateway disabled; zero provider calls",
+  "build": {
+    "command": "cargo rustc --locked -p hermes-native --features agent-automation --bin hermes-automation -- -C debuginfo=0 -C codegen-units=32",
+    "executable": {
+      "path": "target/debug/hermes-automation.exe",
+      "size_bytes": 122520576,
+      "sha256": "006e2be0df0a50c4629780df2b68114fd5871fb365c0e2987b83bbce1908c23d"
+    }
+  },
+  "source": {
+    "app": {
+      "path": "apps/hermes-native/src/app.rs",
+      "size_bytes": 3509738,
+      "sha256": "0e902f766a633d359d3f7e0d1ca2d2951fd1edd45840449d070efdb87bd293d6"
+    },
+    "runner": {
+      "path": "apps/hermes-native/src/bin/hermes-automation.rs",
+      "size_bytes": 97241,
+      "sha256": "83034ac4ba6e92b35f952dd051f726e5b44e2bb796ae003e4be362f210b91b3a"
+    }
+  },
+  "compatible_update": {
+    "actions": [
+      "open Reusable widgets",
+      "preview validated candidate",
+      "click Update validated widget in active profile",
+      "click Rollback user.widget.automation_fixture to last known-good version"
+    ],
+    "final_report": {
+      "status": "Widget rolled back to 1.0.0; registry revision 3; preserved 1 compatible value",
+      "widget_id": "user.widget.automation_fixture",
+      "widget_version": "1.0.0",
+      "registry_revision": 3,
+      "live_data_model": {
+        "enabled": true
+      }
+    }
+  },
+  "incompatible_update": {
+    "actions": [
+      "open Reusable widgets",
+      "preview candidate with enabled changing from boolean to string",
+      "click Update validated widget in active profile"
+    ],
+    "final_report": {
+      "status": "Widget update refused: field enabled changed shape or was removed; update requires an approved migration",
+      "widget_id": "user.widget.automation_fixture",
+      "widget_version": "1.0.0",
+      "registry_revision": 1,
+      "live_data_model": {
+        "enabled": true
+      }
+    }
+  },
+  "screenshots": [
+    {
+      "path": "apps/hermes-native/artifacts/agent-ui/widget-update-review-2026-12-13.png",
+      "size_bytes": 259038,
+      "sha256": "4d67c351b304d7076a06351d01a79101fbdc5ff1577e07e82257847d2ca6b17a"
+    },
+    {
+      "path": "apps/hermes-native/artifacts/agent-ui/widget-update-applied-2026-12-13.png",
+      "size_bytes": 195508,
+      "sha256": "d70eb09e87dfbe95d18c278dc7a6771a2991b49d33402933388cf015c42ba2ed"
+    },
+    {
+      "path": "apps/hermes-native/artifacts/agent-ui/widget-update-rollback-2026-12-13.png",
+      "size_bytes": 217532,
+      "sha256": "db55a1951e446d816c8c37f484d852e731c4e3ed212fdf8e9164cead3fe1c5e7"
+    }
+  ],
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "limitations": [
+    "Synthetic package fixtures only; no live model-generated candidate was used.",
+    "Widget interactions remain transient; no persistent instance state was verified.",
+    "No migration approval workflow was exercised.",
+    "This headless source capture is not packaged or visible Windows acceptance.",
+    "CE-05/CE-06/P0 remain incomplete."
+  ]
+}

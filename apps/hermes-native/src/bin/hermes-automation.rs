@@ -115,6 +115,8 @@ fn run() -> Result<(), String> {
     let mut html_preview_fixture = false;
     let mut installed_widget_fixture = false;
     let mut widget_update_rollback_fixture = false;
+    let mut widget_update_ui_fixture = false;
+    let mut widget_update_incompatible_fixture = false;
     let mut index = 0;
     while index < args.len() {
         let arg = &args[index];
@@ -156,6 +158,8 @@ fn run() -> Result<(), String> {
             "--html-preview-fixture" => html_preview_fixture = true,
             "--installed-widget-fixture" => installed_widget_fixture = true,
             "--widget-update-rollback-fixture" => widget_update_rollback_fixture = true,
+            "--widget-update-ui-fixture" => widget_update_ui_fixture = true,
+            "--widget-update-incompatible-fixture" => widget_update_incompatible_fixture = true,
             "--click" => actions.push(Action::Click(take(&args, &mut index, "--click")?)),
             "--scroll-down" => actions.push(Action::Scroll(
                 take(&args, &mut index, "--scroll-down")?,
@@ -211,6 +215,8 @@ fn run() -> Result<(), String> {
         html_preview_fixture,
         installed_widget_fixture,
         widget_update_rollback_fixture,
+        widget_update_ui_fixture,
+        widget_update_incompatible_fixture,
     ]
     .into_iter()
     .filter(|enabled| *enabled)
@@ -221,6 +227,15 @@ fn run() -> Result<(), String> {
     }
     let profile = TemporaryProfile::create()?;
     let profile_path = profile.0.clone();
+    let widget_update_candidate = if widget_update_ui_fixture || widget_update_incompatible_fixture
+    {
+        Some(prepare_widget_update_ui_fixture(
+            &profile_path,
+            widget_update_incompatible_fixture,
+        )?)
+    } else {
+        None
+    };
     if installed_widget_fixture || widget_update_rollback_fixture {
         seed_installed_widget_fixture(&profile_path, widget_update_rollback_fixture)?;
     }
@@ -326,6 +341,9 @@ fn run() -> Result<(), String> {
             false,
             true,
         )?;
+    } else if let Some(package_json) = widget_update_candidate.as_deref() {
+        app.borrow_mut()
+            .load_widget_update_candidate_fixture_for_automation(package_json)?;
     }
     let app_for_frame = app.clone();
     let mut builder = Harness::builder().with_size(Vec2::new(width, height));
@@ -452,6 +470,12 @@ fn run() -> Result<(), String> {
                 );
             }
         }
+    }
+    if widget_update_ui_fixture || widget_update_incompatible_fixture {
+        println!(
+            "{}",
+            json!({"ok":true,"action":"widget_update_report","report":app.borrow().widget_update_automation_report()})
+        );
     }
     Ok(())
 }
@@ -623,6 +647,57 @@ fn seed_installed_widget_fixture(
     Ok(())
 }
 
+fn prepare_widget_update_ui_fixture(
+    profile_path: &std::path::Path,
+    incompatible_state: bool,
+) -> Result<String, String> {
+    use hermes_native::widget_compiler::{
+        GENERATED_WIDGET_PACKAGE_SCHEMA_VERSION, GeneratedWidgetPackage, WidgetPackageRegistry,
+    };
+
+    seed_installed_widget_fixture(profile_path, false)?;
+    let base_library = doofusdock_core::discover_doofusdock_a2ui_capability_library()
+        .map_err(|error| format!("discover UCM for widget update UI fixture: {error}"))?;
+    let catalog = doofusdock_core::export_doofusdock_a2ui_catalog()
+        .map_err(|error| format!("export A2UI catalog for widget update UI fixture: {error}"))?;
+    let registry = WidgetPackageRegistry::open(profile_path, base_library, catalog)?;
+    let widget_id = "user.widget.automation_fixture";
+    let capability = registry
+        .library()?
+        .get(widget_id)
+        .cloned()
+        .ok_or_else(|| "seeded widget is missing from its registry".to_owned())?;
+    let surface = registry
+        .surface(widget_id)?
+        .ok_or_else(|| "seeded widget surface is missing from its registry".to_owned())?;
+    let mut package = GeneratedWidgetPackage {
+        schema_version: GENERATED_WIDGET_PACKAGE_SCHEMA_VERSION,
+        capability,
+        surface,
+    };
+    let mut contract = package
+        .capability
+        .widget_contract()
+        .map_err(|error| format!("decode widget contract for update fixture: {error}"))?
+        .ok_or_else(|| "seeded widget has no canonical contract".to_owned())?;
+    package.capability.version = "1.1.0".into();
+    contract.version = package.capability.version.clone();
+    package
+        .capability
+        .set_widget_contract(&contract)
+        .map_err(|error| format!("set update fixture package version: {error}"))?;
+    package.surface.title = if incompatible_state {
+        "Incompatible widget update fixture".into()
+    } else {
+        "Compatible widget update fixture".into()
+    };
+    if incompatible_state {
+        package.surface.data_model["enabled"] = json!("not a compatible boolean value");
+    }
+    serde_json::to_string(&package)
+        .map_err(|error| format!("encode widget update UI fixture: {error}"))
+}
+
 fn seed_v1_widget_registry(
     profile_path: &std::path::Path,
     candidate: &hermes_native::widget_compiler::ValidatedWidgetCandidate,
@@ -695,6 +770,7 @@ fn print_help() {
     println!("Hermes Native background UI agent runner
 Usage: hermes-automation [--native-window] [--viewport WIDTHxHEIGHT] [--markdown-fixture | --first-run-setup-fixture | --long-session-fixture | --transcript-find-fixture | --transcript-timestamps-fixture | --session-pane-fixture | --session-cwd-fixture | --recent-session-switcher-fixture | --recent-session-reorder-fixture | --command-center-sessions-fixture | --plugins-catalog-fixture | --plugin-install-review-fixture | --plugin-update-scan-review-fixture | --plugin-auto-update-fixture | --plugin-update-all-report-fixture | --connectors-fixture | --artifacts-fixture | --files-preview-fixture | --image-preview-fixture | --svg-preview-fixture | --pdf-preview-fixture | --pdf-scroll-fixture | --html-preview-fixture] [--inspect] [--click ACCESSIBLE_NAME] [--scroll-up ACCESSIBLE_NAME | --scroll-down ACCESSIBLE_NAME] [--type ACCESSIBLE_NAME TEXT | --type-role ROLE ACCESSIBLE_NAME TEXT] [--screenshot PATH]...
 --widget-update-rollback-fixture exercises isolated widget package install, versioned update, last-known-good rollback, and then opens the normal offline fixture UI.
+--widget-update-ui-fixture and --widget-update-incompatible-fixture exercise explicit candidate preview/update approval, live value preservation, and refusal when a changed value needs migration.
 Actions run in order against an isolated offline Hermes Native UI. No native window is opened and no Hermes gateway is started.
 Accessible actions use egui's AccessKit UI tree and normal widget input handling.
 --stdio starts the Playwright-shaped headless UI protocol with Gateway access disabled.

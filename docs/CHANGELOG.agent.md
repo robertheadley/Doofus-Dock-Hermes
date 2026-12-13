@@ -8029,3 +8029,14 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark run.
 - **risks:** CE-06 remains unaccepted; live generated update, UI state migration, second widget, discovery and packaged acceptance remain open. `artifacts/releases/` was excluded and preserved.
 - **follow_up:** Continue remaining P0 acceptance gates on current `main`.
+
+- **id:** doofus-code-p0-widget-update-ui-state-20261213
+- **timestamp:** 2026-12-13T18:28:07Z
+- **what:** Added offline accessible UI verification for a same-ID widget preview/update/rollback, preserved compatible live widget value, refused a bool-to-string state change, retained update-vs-install receipt type across post-update validation refresh, and cleared the candidate receipt after rollback. Added a hash-bound screenshot/report receipt.
+- **why:** Make the mockup's reusable-widget edit loop visible and ensure its status cannot misrepresent a versioned update as a first install or leave a rolled-back receipt on screen.
+- **components:** Hermes Native Task Manager, WidgetPackageRegistry, transcript candidate card, isolated hermes-automation runner, CE-05/CE-06 evidence and backlog.
+- **type:** implementation and validation
+- **validation:** `cargo fmt --all -- --check`, `git diff --check`, locked all-target `cargo check` with `agent-automation`, `cargo rustc --locked -p hermes-native --features agent-automation --bin hermes-automation -- -C debuginfo=0 -C codegen-units=32`, and direct UI action sequences passed. The compatible run reported rollback to v1.0.0, revision 3, and `enabled: true`; the incompatible run refused bool-to-string migration and retained v1.0.0/revision 1/value true. Hash-bound 1440×900 captures are recorded in `apps/hermes-native/artifacts/agent-ui/widget-update-ui-2026-12-13.json`.
+- **performance:** No benchmark run or performance claim.
+- **risks:** Fixtures are synthetic and offline. Live model-generated package/update, explicit migration approval, persistent instance state, independent second widget, UWS/URNE/native-inspector discovery and packaged Windows acceptance remain open. One pre-existing `RuntimeDescription::supports` dead-code warning remains.
+- **follow_up:** Run a real model-generated same-ID update through preview and user approval; define migration approval, persistent state and discovery gates; continue P0.

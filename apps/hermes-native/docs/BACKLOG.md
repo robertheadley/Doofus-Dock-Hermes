@@ -741,6 +741,7 @@ The bounded model prompt now contains a minimally declared capability copied fro
 ### CE-06 P0 follow-up — versioned widget packages (2026-12-13)
 
 - [ ] Run a real model-generated same-ID widget update through preview and explicit UI approval; verify the active surface hot-swaps without changing chat/session identity.
-- [ ] Verify live changed-value preservation and refusal for removed or differently shaped fields through UI automation; define the explicit migration approval path.
+- [x] Offline UI fixture previewed and explicitly updated a same-ID package, preserved compatible `enabled: true` state through update/rollback, and refused a bool-to-string field change. Hash-bound screenshots and report: `apps/hermes-native/artifacts/agent-ui/widget-update-ui-2026-12-13.json`. This is synthetic UI evidence, not live model acceptance.
+- [ ] Verify removed-field behavior and define/test the explicit migration approval path; repeat compatible-state preservation/refusal with an observed model-generated candidate.
 - [ ] Repeat with a second independently generated widget; verify rollback after reopen and discovery via UWS, URNE and native inspector.
 - [ ] Add durable interaction-state storage only after the data ownership and migration contract is accepted.

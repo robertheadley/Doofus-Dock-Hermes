@@ -2914,7 +2914,7 @@ pub struct HermesNativeApp {
     installed_widget_selection: Option<String>,
     installed_widget_instance: Option<(String, String, A2uiHostSession)>,
     widget_candidate_install_receipts:
-        BTreeMap<String, (String, crate::widget_compiler::WidgetInstallReceipt)>,
+        BTreeMap<String, (String, crate::widget_compiler::WidgetInstallReceipt, bool)>,
     widget_generation_request_draft: String,
     installed_profile_roster: Option<CachedHermesProfiles>,
     sessions: Vec<SessionSummary>,
@@ -4472,6 +4472,72 @@ fn render_message() -> &'static str {
         self.route = AppRoute::Session("markdown-fixture".into());
         self.transcript = vec![json!({"role":"assistant","content":markdown})];
         self.status = "Markdown fixture · gateway isolated".into();
+    }
+
+    #[cfg(feature = "agent-automation")]
+    pub fn load_widget_update_candidate_fixture_for_automation(
+        &mut self,
+        package_json: &str,
+    ) -> Result<(), String> {
+        let registry = self
+            .widget_package_registry
+            .as_ref()
+            .ok_or_else(|| "widget update fixture requires an open registry".to_owned())?;
+        let candidate = registry.validate_candidate_json(package_json)?;
+        let widget_id = candidate.package.capability.id;
+        let (surface_id, mut session, _) =
+            open_installed_widget_session(registry, &widget_id, None, None)?;
+        session
+            .dispatch_widget_events(
+                &surface_id,
+                vec![A2uiHostWidgetInput::DataPatch {
+                    path: "/enabled".into(),
+                    value: serde_json::Value::Bool(true),
+                }],
+                None,
+            )
+            .map_err(|error| format!("prepare changed widget state for fixture: {error}"))?;
+
+        self.installed_widget_selection = Some(widget_id.clone());
+        self.installed_widget_instance = Some((widget_id, surface_id, session));
+        self.active_runtime_session_id = Some("runtime-widget-update-fixture".into());
+        self.route = AppRoute::Session("widget-update-fixture".into());
+        self.transcript = vec![
+            json!({"role":"user","content":"Update this installed widget while preserving its current value."}),
+            json!({
+                "role":"assistant",
+                "content":format!("```doofus-widget-package-json\n{package_json}\n```")
+            }),
+        ];
+        self.transcript_message_count = self.transcript.len();
+        self.transcript_has_more = false;
+        self.status = "Synthetic widget update candidate · isolated offline UI fixture".into();
+        Ok(())
+    }
+
+    #[cfg(feature = "agent-automation")]
+    pub fn widget_update_automation_report(&self) -> serde_json::Value {
+        let selected_id = self.installed_widget_selection.as_deref();
+        let version = selected_id.and_then(|id| {
+            self.widget_package_registry
+                .as_ref()?
+                .library()
+                .ok()?
+                .get(id)
+                .map(|capability| capability.version.clone())
+        });
+        let live_data_model = self
+            .installed_widget_instance
+            .as_ref()
+            .and_then(|(_, surface_id, session)| session.adapter().surface(surface_id))
+            .map(|surface| surface.data_model.clone());
+        json!({
+            "status": self.status,
+            "widget_id": selected_id,
+            "widget_version": version,
+            "registry_revision": self.widget_package_registry_revision,
+            "live_data_model": live_data_model,
+        })
     }
 
     #[cfg(feature = "agent-automation")]
@@ -6861,7 +6927,8 @@ fn render_message() -> &'static str {
                     });
                     match reopened {
                         Some(Ok((surface_id, session, preserved))) => {
-                            self.installed_widget_instance = Some((widget_id, surface_id, session));
+                            self.installed_widget_instance =
+                                Some((widget_id.clone(), surface_id, session));
                             self.status = format!(
                                 "Widget rolled back to {} · registry revision {} · preserved {preserved} compatible value(s)",
                                 receipt.version, receipt.registry_revision
@@ -6879,6 +6946,8 @@ fn render_message() -> &'static str {
                         }
                     }
                     self.widget_candidate_validation_cache.clear();
+                    self.widget_candidate_install_receipts
+                        .retain(|_, (_, prior, _)| prior.capability_id != widget_id);
                 }
                 Err(error) => self.status = format!("Widget rollback refused · {error}"),
             }
@@ -11247,6 +11316,28 @@ fn render_message() -> &'static str {
                                 ui.separator();
                                 let preview_active =
                                     self.widget_candidate_preview_keys.contains(&a2ui_cache_key);
+                                let install_receipt = self
+                                    .widget_candidate_install_receipts
+                                    .get(&a2ui_cache_key)
+                                    .filter(|(raw_sha256, _, _)| {
+                                        self.widget_candidate_validation_cache
+                                            .get(&a2ui_cache_key)
+                                            .is_some_and(|cached| {
+                                                &cached.raw_sha256 == raw_sha256
+                                            })
+                                    });
+                                let is_update = install_receipt
+                                    .map(|(_, _, was_update)| *was_update)
+                                    .or_else(|| {
+                                        self.widget_package_registry.as_ref().and_then(|registry| {
+                                            registry
+                                                .is_installed_widget(
+                                                    &result.as_ref().ok()?.package.capability.id,
+                                                )
+                                                .ok()
+                                        })
+                                    })
+                                    .unwrap_or(false);
                                 render_widget_candidate_card(
                                     ui,
                                     &a2ui_cache_key,
@@ -11257,26 +11348,8 @@ fn render_message() -> &'static str {
                                         .map(|cached| {
                                             (cached.raw_sha256.as_str(), cached.registry_revision)
                                         }),
-                                    self.widget_package_registry
-                                        .as_ref()
-                                        .and_then(|registry| {
-                                            registry
-                                                .is_installed_widget(
-                                                    &result.as_ref().ok()?.package.capability.id,
-                                                )
-                                                .ok()
-                                        })
-                                        .unwrap_or(false),
-                                    self.widget_candidate_install_receipts
-                                        .get(&a2ui_cache_key)
-                                        .filter(|(raw_sha256, _)| {
-                                            self.widget_candidate_validation_cache
-                                                .get(&a2ui_cache_key)
-                                                .is_some_and(|cached| {
-                                                    &cached.raw_sha256 == raw_sha256
-                                                })
-                                        })
-                                        .map(|(_, receipt)| receipt),
+                                    is_update,
+                                    install_receipt.map(|(_, receipt, _)| receipt),
                                     &mut self.widget_candidate_preview_keys,
                                     &mut pending_widget_installs,
                                 );
@@ -11701,7 +11774,7 @@ fn render_message() -> &'static str {
                         self.widget_package_registry_revision = Some(receipt.registry_revision);
                         self.widget_candidate_preview_keys.remove(&source_key);
                         self.widget_candidate_install_receipts
-                            .insert(source_key, (raw_sha256, receipt.clone()));
+                            .insert(source_key, (raw_sha256, receipt.clone(), is_update));
                         while self.widget_candidate_install_receipts.len() > 64 {
                             let Some(oldest_key) = self
                                 .widget_candidate_install_receipts
@@ -48203,7 +48276,8 @@ fn render_widget_candidate_card(
                     ui.colored_label(
                         Color32::LIGHT_GREEN,
                         format!(
-                            "Installed to this profile · registry revision {} · SHA-256 {}",
+                            "{} in this profile · registry revision {} · SHA-256 {}",
+                            if is_update { "Updated" } else { "Installed" },
                             receipt.registry_revision,
                             receipt.package_sha256.chars().take(12).collect::<String>()
                         ),
@@ -48283,7 +48357,11 @@ fn render_widget_candidate_card(
                     ui.label(&receipt.capability_id);
                     ui.colored_label(
                         Color32::LIGHT_GREEN,
-                        format!("Installed to this profile · registry revision {}", receipt.registry_revision),
+                        format!(
+                            "{} to this profile · registry revision {}",
+                            if is_update { "Updated" } else { "Installed" },
+                            receipt.registry_revision
+                        ),
                     );
                 } else {
                     ui.colored_label(ui.visuals().error_fg_color, format!("Rejected · {error}"));
