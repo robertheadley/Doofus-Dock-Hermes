@@ -7879,3 +7879,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark was run; candidate preview state is prepared once per validated content hash and registry revision.
 - **risks:** The UI preview/install path is compile-validated but has not processed a generated candidate at runtime. Installed widgets are not yet discovered through UWS/URNE/A2UI/native inspector, bound to authoritative telemetry or instantiated as live dock/chat surfaces. CE-05/P0 remain open; operator-owned `artifacts/releases/` remains untouched.
 - **follow_up:** Exercise a real selected-model response through the named fence, inspect the rendered preview, then verify explicit install, restart recovery and canonical widget discovery before claiming live widget functionality.
+
+## 2026-12-13 — Publish widget preview and install flow
+
+- **id:** doofus-code-p0-widget-preview-install-publication-20261213
+- **timestamp:** 2026-12-13T14:35:11Z
+- **what:** Published `8480c92` to Doofus Code `main` and verified the remote branch.
+- **why:** Deliver the CE-05 inert-preview and revision-bound active-profile installation slice.
+- **components:** Doofus Code main, Hermes Native widget compiler, transcript preview/install, profile registry.
+- **type:** Publication.
+- **validation:** Fast-forward push succeeded; `git ls-remote` confirmed `main` at `8480c92444db254d05adb639bf2ee3af5533977b`. Locked all-target cargo check, rustfmt, diff checks, documentation links and offline shell automation passed before publication.
+- **performance:** No benchmark was run.
+- **risks:** No live candidate was rendered or installed; package behavior remains compile-only plus empty-registry shell smoke. UWS/URNE/A2UI/native-inspector discovery, truthful telemetry and widget instantiation remain open; CE-05/P0 remain active. `artifacts/releases/` remains untracked and untouched.
+- **follow_up:** Obtain an observed candidate from the selected model, render/inspect it, exercise user-click installation and restart recovery, then connect the installed capability/surface to canonical discovery and live data.
