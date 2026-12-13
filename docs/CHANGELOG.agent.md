@@ -7763,6 +7763,19 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **risks:** This is a validated storage API only; the running app does not open the registry, and there is no live model call, preview/authorization UI, GPU source, UWS/URNE/inspector exposure or widget instantiation. CE-05/P0 remain open.
 - **follow_up:** Wire the registry to profile startup and the review/authorization flow; instantiate installed surfaces in chat and verify restart behavior in the packaged client.
 
+## 2026-12-13 — Publish durable widget package registration
+
+- **id:** doofus-code-p0-widget-registry-publication-20261213
+- **timestamp:** 2026-12-13T13:26:30Z
+- **what:** Published commit `3878fa826ad273703d12fd65a49b85acd2efb056` to Doofus Code `main` and verified the remote branch SHA.
+- **why:** Deliver the validated CE-05 persistence foundation on the active product branch.
+- **components:** Doofus Code main, Hermes Native CE-05 package registry.
+- **type:** Publication.
+- **validation:** Fast-forward push accepted; `git ls-remote` confirmed `main` at the implementation commit.
+- **performance:** No benchmark performed.
+- **risks:** Running-app integration, live generation, authorization UI, preview, discovery and instantiation remain open; operator-owned `artifacts/releases/` remained untracked and untouched.
+- **follow_up:** Connect profile startup to the store and implement the model-generated candidate review/authorization/preview flow.
+
 ## 2026-12-13 — Publish the CE-05 compiler boundary
 
 - **id:** doofus-code-p0-widget-compiler-boundary-publication-20261213
