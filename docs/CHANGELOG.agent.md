@@ -7392,3 +7392,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark run; proposal calls are queued and processed once at the next UI frame.
 - **risks:** The click action is not a model-facing Gateway tool. Structural layout/widget edits, other A2UI actions, undo/redo, active-stream continuity and visible packaged acceptance remain incomplete.
 - **follow_up:** Connect only a documented Gateway tool surface with Hermes permission checks, then implement inspect plus validated semantic layout/widget patches and verify preview/apply/rollback while a live stream, draft and receipts remain intact.
+## 2026-12-13 — Publish CE-04 review-only A2UI proposal bridge
+
+- **id:** `doofus-code-p0-a2ui-review-publication-20261213`
+- **timestamp:** `2026-12-13T07:13:04Z`
+- **what:** Published implementation commit `9e29e846f35cd12eca09df46c52f9e57d6dc46a2` to `origin/main` by fast-forward and verified the exact remote SHA.
+- **why:** Deliver the tested user-clicked A2UI proposal staging increment to the canonical branch.
+- **components:** Doofus Code `main`, CE-04 native transcript interaction, implementation/evidence docs.
+- **type:** Publication.
+- **validation:** Expected parent matched `origin/main` before push; post-push `git ls-remote` matched local HEAD.
+- **performance:** No benchmark performed.
+- **risks:** The proposal action remains review-only and is not a model-facing Gateway tool; CE-04 and P0 remain open.
+- **follow_up:** Implement a supported Gateway permission-checked tool route and continue live UI editing toward the mockup.
