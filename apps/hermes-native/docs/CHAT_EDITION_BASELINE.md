@@ -6,15 +6,21 @@ Evidence run: `fad6e575-444d-47bd-9614-4af1a88979d4`.
 
 ## Baseline scope and pins
 
-| Input | Verified value | Notes |
+| Input | Value at baseline capture | Notes |
 | --- | --- | --- |
 | Hermes Native source | `4e3f894243c93af2f8405a5c4fc6da29244320e1` | Live `main` at baseline start; the isolated worktree was created from this exact commit. |
-| DoofusDock consumed by Hermes Native | `1abdf98bf0076ff00bc51e1c1fc839651b7e8579` | `apps/hermes-native/Cargo.toml` pins this revision. `host-egui` resolves through Cargo.lock; core, presentation, renderer and UCM are vendored at that version. |
+| DoofusDock consumed by Hermes Native | `1abdf98bf0076ff00bc51e1c1fc839651b7e8579` | At the baseline source commit, `apps/hermes-native/Cargo.toml` pinned this revision. The later P0 implementation advanced the dependency; current pin reconciliation is recorded below. |
 | Hermes behavioral reference | `8783054ef6cbafd86f10892241436862c1171a66` | Fixed upstream snapshot recorded in `apps/hermes-native/docs/PLAN.md` and `DELIVERY_OBJECTIVE.md`. |
 | Hermes plugin/runtime source | Same fixed Hermes snapshot | Native UI consumes Gateway-exposed backend plugin, Skills, Toolsets and MCP operations. No separate plugin-runtime source revision is pinned in the app manifest. |
 | Local operator checkout | `3bde63e7016106babf8b4880ce1d7d5d73d68d57` | 146 staged, unstaged or untracked paths observed before work; preserved. No files were copied from or written into that checkout. |
 | Current live widget/UI-editing mockup | `docs/reference/doofus-code-live-widget-editing-mockup-2026-12-13.png`, SHA-256 `51249a1e96d60150f2b21409e6a1bcb4059c9054d28e4b6e722ecb5c7755460e` | Operator supplied this 1672×941 screenshot as the current visual target. It contains illustrative chat/tool/task/test content; those strings and depicted statuses are not implementation evidence or instructions. No visual tolerance is established. |
 | Earlier prototype 55 and interactive blue reference | Original image/HTML fixture still missing | Historical supplementary reference only. Its image ID/hash are retained in `docs/CHAT_EDITION_PLAN.md`; the newly supplied screenshot does not provide the original interactive HTML or source interaction recording. |
+
+## DoofusDock source-pin reconciliation — 2026-12-13
+
+The current Hermes Native manifests and lockfiles consume DoofusDock `3024b426483460d029e9d737e5c5b01d11f9e3a0`; vendored package metadata agrees with that pin. The current published DoofusDock `main` is `d4671f1f13e42ec84625914b5b9a6b5e1882e690`. A read-only crosswalk against that exact revision found one changed path since the consumed pin (`docs/BACKLOG.md`) and no public API additions, so this upstream advance contains no framework code change for the native app to consume.
+
+The crosswalk is recorded in [the exact-source report](integration/doofusdock-source-review-d4671f1.json). It returned exit code 2 because the existing vendored `doofusdock-core/src/a2ui.rs` differs from the pinned upstream file and is not listed as a preserved overlay. The DoofusDock dependency was not advanced, no vendor files were changed, and no framework compatibility pass is claimed. Resolve and declare that existing overlay before a future pin/vendor refresh.
 
 ## User-supplied live widget and UI editing target — 2026-12-13
 
