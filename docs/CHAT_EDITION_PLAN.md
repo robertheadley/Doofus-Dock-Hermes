@@ -77,6 +77,10 @@ Implementation active in the isolated Doofus Code checkout, with increments publ
 
 The bounded generation prompt now includes the complete `basic_catalog` schema set and only the renderer-backed DoofusDock widgets needed to ground the first mockup monitor: `ui.meter`, `ui.meter_gauge`, `ui.sparkline_card`, and `ui.telemetry.card`, when present in the current canonical catalog. This keeps the request bounded and schema-grounded. It is prompt guidance, not a validator allowlist: candidate validation continues to use the full current UCM/A2UI catalog and digest. Renderer mappings were verified in the vendored A2UI renderer. No live model call, candidate render or install is claimed; CE-05/P0 remain open.
 
+### CE-05 canonical capability template follow-up — 2026-12-13
+
+The same prompt now carries a minimally declared `CapabilitySpec` derived from an existing canonical UCM widget contract. It retains the structured `x-doofusdock-widget` schema, aligns the example capability ID with `capability_id`, aligns their versions, and clears execution/evidence claims before serialization. Offline automation verified all these strings alongside the four visualization schemas and current catalog digest in the existing chat draft. This verifies prompt construction only; no model response or candidate acceptance is claimed.
+
 ## Baseline reconciliation update — 2026-12-12
 
 A clean worktree from published Hermes Native `4e3f894243c93af2f8405a5c4fc6da29244320e1` now has a fresh Windows native-window build and offline UI Automation route receipt. It verifies first-frame readiness and the `New session` → `Capabilities` route action; Gateway is disabled, so it does not satisfy live-chat or CE-02 acceptance. The [baseline report](../apps/hermes-native/docs/CHAT_EDITION_BASELINE.md) records source pins, measured fields, the inspected shell, existing implementation map and remaining gates. CE-00 remains open because the exact prototype fixture, full acceptance crosswalk and comparable streaming/frame/write metrics are still missing. CE-01 remains partial; CE-02/03 remain unaccepted; CE-04–07 remain open.

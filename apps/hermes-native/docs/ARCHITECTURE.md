@@ -492,7 +492,7 @@ Assistant messages now support complete `a2ui` and `a2ui-jsonl` fences. Hermes b
 
 ## Reusable widget generation context
 
-The Task Manager's widget request handoff builds its prompt from the canonical A2UI catalog. It includes all basic primitives and a bounded set of current renderer-backed DoofusDock visualization widgets (meter, meter gauge, sparkline card and telemetry card) when present, so a first monitor candidate can use real schemas without serializing the full extension catalog. This is model context only; generated package validation still checks the complete catalog and digest. Prompt grounding does not supply production telemetry or make the candidate live; profile installation, UWS/URNE discovery, authoritative data binding and hot-swap remain separate gates.
+The Task Manager's widget request handoff builds its prompt from the canonical A2UI catalog and UCM library. It includes a minimally declared canonical widget capability template with a version-consistent `x-doofusdock-widget` extension, all basic primitives, and a bounded set of current renderer-backed DoofusDock visualization widgets (meter, meter gauge, sparkline card and telemetry card) when present. This gives generation a valid UCM envelope and real UI schemas without serializing the full extension catalog. It is model context only; generated package validation still checks the complete catalog and digest. Prompt grounding does not supply production telemetry or make the candidate live; profile installation, UWS/URNE discovery, authoritative data binding and hot-swap remain separate gates.
 
 ## Pending server-request recovery
 

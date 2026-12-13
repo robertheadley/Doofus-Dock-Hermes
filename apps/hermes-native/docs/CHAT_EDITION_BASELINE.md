@@ -193,6 +193,12 @@ The compact prompt now includes the complete basic component schemas plus canoni
 
 Validation: `cargo fmt --all -- --check`, locked all-target `cargo check`, and offline app launch/UI automation passed. No model request or candidate response was observed; preview, install, production telemetry binding, discovery and runtime instantiation remain unaccepted. CE-05/P0 stay open.
 
+## CE-05 canonical capability template — 2026-12-13
+
+Prompt construction now serializes a minimally declared capability from the current canonical UCM widget library. The template keeps the real JSON-schema `x-doofusdock-widget` extension, synchronized example ID/version, and empty implementation, permission-operation, evidence and provenance claims. The model is explicitly told to preserve the extension and linked identities. This addresses the capability envelope needed by `GeneratedWidgetPackage`; the user-facing A2UI surface must still be generated and pass independent validation.
+
+Validation: locked all-target `cargo check` and rustfmt passed. Offline app automation inspected the prepared composer and confirmed the template identity and widget extension, all four renderer-backed visualizations, the current 64-character catalog digest, and the existing-draft handoff (8 checks passed). No live model request, candidate parse, preview, install, or Gateway operation was performed. CE-05/P0 stay open.
+
 ## Revision-bound widget install review — 2026-12-13
 
 After the candidate preview is open, the card identifies the active-profile local registry as the target and states that install grants no permissions and runs no generated code. The user must explicitly click Install. The request carries the exact package that was previewed and the registry revision used to validate it. The SQLite write transaction rejects a changed revision, revalidates the package and canonical catalog, verifies the deterministic candidate fingerprint, writes the capability/surface row atomically, advances the revision and returns a receipt. Success refreshes the visible installed-ID list. The receipt remains associated with the source transcript message and exact response content hash.

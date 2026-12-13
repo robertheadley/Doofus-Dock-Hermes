@@ -421,6 +421,7 @@ pub fn generation_prompt(
         return Err("Widget request must contain 1..=8000 characters.".into());
     }
     catalog.validate()?;
+    let capability_template = generation_capability_template(library)?;
 
     let mut components = Vec::new();
     for component in catalog.components.values().filter(|component| {
@@ -463,6 +464,7 @@ pub fn generation_prompt(
     Ok(format!(
         "Create one reusable declarative widget package for this request:\n{request}\n\
          Return exactly one `doofus-widget-package-json` fenced block containing only JSON matching GeneratedWidgetPackage schema version 1.\n\
+         Use this valid canonical UCM capability shape; replace its identity and keep capability version, widget-contract version, and capability_id identical. Preserve the x-doofusdock-widget extension and empty execution/evidence fields:\n{capability_template}\n\
          Prefer these catalog components and their listed properties; do not invent component schemas:\n{}\n\
          The surface must use catalog_sha256={} and only basic_catalog or doofusdock_catalog. The full catalog remains the validation authority.\n\
          Do not include permissions, renderer calls, agent calls, executable code, scripts, URLs, or external resources.\n\
@@ -474,6 +476,49 @@ pub fn generation_prompt(
         catalog.catalog_sha256,
         existing_widget_ids.join(", ")
     ))
+}
+
+/// Provide the model with a real, minimally declared widget capability shape from
+/// the canonical library. This is generation context only; validation still
+/// decodes and validates every returned field independently.
+fn generation_capability_template(
+    library: &doofusdock_core::ucm::CapabilityLibrary,
+) -> Result<String, String> {
+    use doofusdock_core::ucm::{CapabilityDomain, CapabilityKind};
+
+    let mut capability = library
+        .capabilities
+        .values()
+        .find(|candidate| {
+            candidate.domain == CapabilityDomain::Ui
+                && candidate.kind == CapabilityKind::Component
+                && candidate.widget_contract().ok().flatten().is_some()
+        })
+        .cloned()
+        .ok_or_else(|| "Canonical UCM library has no widget capability template.".to_owned())?;
+    let mut contract = capability
+        .widget_contract()?
+        .ok_or_else(|| "Canonical UCM widget template disappeared during lookup.".to_owned())?;
+    capability.id = "user.widget.example".into();
+    capability.version = "1.0.0".into();
+    capability.name = "Example reusable widget".into();
+    capability.provides.clear();
+    capability.requires.clear();
+    capability.implementations.clear();
+    capability.evidence.clear();
+    capability.provenance = None;
+    capability.contracts.required_operations.clear();
+    contract.capability_id = capability.id.clone();
+    contract.version = capability.version.clone();
+    contract.events.clear();
+    contract.interactions.clear();
+    contract.renderers.clear();
+    contract.maturity = WidgetImplementationMaturity::Declared;
+    capability
+        .set_widget_contract(&contract)
+        .map_err(|error| format!("prepare canonical widget capability template: {error}"))?;
+    serde_json::to_string_pretty(&capability)
+        .map_err(|error| format!("serialize canonical widget capability template: {error}"))
 }
 
 /// Parse and validate a model candidate against the current canonical catalog.

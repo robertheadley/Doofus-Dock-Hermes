@@ -7918,3 +7918,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark run.
 - **risks:** Live model generation, candidate preview/install, UWS/URNE discovery, authoritative telemetry binding, runtime instantiation and CE-05/P0 acceptance remain open. Existing `artifacts/releases/` residue was excluded and preserved.
 - **follow_up:** Obtain an actual candidate from the selected model, then verify preview, install, discovery and live telemetry path.
+
+## 2026-12-13 — Add canonical UCM capability context for widget generation
+
+- **id:** doofus-code-p0-widget-capability-template-20261213
+- **timestamp:** 2026-12-13T15:02:27Z
+- **what:** The widget-generation prompt now includes a minimally declared capability derived from the current canonical UCM widget library, synchronized identity/version values and the `x-doofusdock-widget` contract.
+- **why:** Model output needs the actual typed package envelope to produce a reusable candidate that can pass strict UCM validation.
+- **components:** Hermes Native `widget_compiler`, UCM capability library, Task Manager request handoff, CE-05 documentation.
+- **type:** implementation_and_validation
+- **validation:** Locked all-target cargo check; rustfmt; local Markdown link targets; `git diff --check`; offline UI automation confirmed the UCM template, extension, canonical meter/gauge/sparkline/telemetry schemas, catalog digest and normal unsent chat-draft route (8/8 assertions). No tests were run.
+- **performance:** No benchmark run; one bounded widget capability object is added to generation context.
+- **risks:** The template cannot prove model quality or package acceptance. A safe non-inference `/v1/models` request returned HTTP 401 with the process-level credential; no model generation occurred. The separate key file was not found by bounded searches. No candidate preview, install, live data binding or instantiation is accepted.
+- **follow_up:** Locate the user-provided credential file without exposing its contents, generate one candidate using the specified model, and validate the full preview/install path.
