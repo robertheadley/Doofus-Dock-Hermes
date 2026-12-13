@@ -59,3 +59,7 @@ The initial locked serial suite had three failures in model-picker confirmation/
 ## CE-01 chat-first default update — 2026-12-12
 
 Fresh preference files now default to the existing Simple interface and sidebar-left profile. Existing persisted interface-mode choices remain unchanged. Optional panes stay closed, and the offline composer remains editable while sending is still Gateway-gated. The focused default-layout test passes. A separate offline NewChat regression now types “Draft while offline”, verifies the draft state, and confirms Send stays disabled. The locked serial suite passes 978 library, 17 automation-protocol and 3 launcher tests. CE-01 remains partial pending live Gateway, packaged Windows interaction and reference pairing.
+
+## CE-01 packaged shell update — 2026-12-13
+
+The locked Windows release package built from `d9508138df80c64ceeed66d8bbdb5bbb27857323` passes the portable helper smoke: all four manifest files match their hashes, the source pins match the checkout, Gateway stays isolated with zero sessions, and all 11 supported routes/tabs respond. A separate packaged native-renderer state read confirms the fresh New session view is Simple/sidebar-left and exposes the Message composer; its 2160×1350 screenshot and hash-bound receipt are linked from the [baseline report](../apps/hermes-native/docs/CHAT_EDITION_BASELINE.md). This is off-screen, offline evidence only. CE-01 remains partial pending visible packaged Windows interaction, live Gateway/provider workflow and reference pairing.

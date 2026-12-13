@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "request_id": "7ae8421b-0bb8-4f73-befc-f12be223f71d",
+  "captured_at_utc": "2026-12-13T00:26:48.379Z",
+  "milestone": "CE-01 packaged chat-first shell",
+  "source_commit": "d9508138df80c64ceeed66d8bbdb5bbb27857323",
+  "hermes_source": "8783054ef6cbafd86f10892241436862c1171a66",
+  "doofusdock_source": "1abdf98bf0076ff00bc51e1c1fc839651b7e8579",
+  "package_directory": "C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Package-Acceptance-d9508138df80-20261212-182447",
+  "package_manifest_sha256": "a44aedb618f42daabda23880d4c12558391e81a8b4f6775471d73c72a5ddacb3",
+  "executable_sha256": "5a8bacc91584379786a1af02acfb0de3413a3bdfa1e94e9897d7263274f87db9",
+  "profile": "temporary isolated runner profile",
+  "gateway": "disabled; no stored credentials read and no model/tool request sent",
+  "route": {
+    "title": "New session",
+    "path": "/"
+  },
+  "interface_mode": "simple",
+  "layout_profile": "sidebar-left",
+  "composer": {
+    "role": "Edit",
+    "name": "Message composer",
+    "count": 1
+  },
+  "screenshot": {
+    "path": "chat-edition-ce01-packaged-simple-2026-12-13T00-25-00Z.png",
+    "sha256": "99522b750a4286fa9d0d5e2675c6b3a00398746157deec9aeae69e8f4fa29109",
+    "bytes": 457750,
+    "width": 2160,
+    "height": 1350
+  },
+  "result": "PASS packaged Windows native renderer opened the chat-first Simple/sidebar-left shell and exposed the message composer; off-screen and offline only."
+}

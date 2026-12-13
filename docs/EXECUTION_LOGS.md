@@ -1307,3 +1307,57 @@ Append-only records for this workspace.
   ]
 }
 ```
+
+## 2026-12-13T00:27:38Z — Capture packaged chat-first shell
+
+```json
+{
+  "timestamp": "2026-12-13T00:27:38Z",
+  "request_id": "doofus-code-ce01-packaged-shell-20261213-01",
+  "intent": "Validate the chat-first shell in the current Windows portable package without using operator profiles or credentials.",
+  "tool/action": "Built the locked release package from published main; copied it through the package builder into a dedicated TEMP acceptance directory; ran the packaged offline 11-route UI smoke and a second packaged native-window state/screenshot capture; inspected the screenshot and checked package and image hashes.",
+  "inputs": {
+    "source_commit": "d9508138df80c64ceeed66d8bbdb5bbb27857323",
+    "package_manifest_sha256": "a44aedb618f42daabda23880d4c12558391e81a8b4f6775471d73c72a5ddacb3",
+    "package_smoke": "apps/hermes-native/artifacts/agent-ui/portable-package-ui-smoke-d9508138-2026-12-13T00-24-49-987Z.json",
+    "shell_capture": "apps/hermes-native/artifacts/agent-ui/chat-edition-ce01-packaged-simple-2026-12-13T00-25-00Z.png"
+  },
+  "preconditions": {
+    "worktree_source": "published main, clean before build",
+    "package_destination": "new temp-only HermesNative-Package-Acceptance directory",
+    "gateway": "disabled"
+  },
+  "postconditions": {
+    "package_files": "4 payloads match manifest lengths and SHA-256",
+    "navigation": "11/11 route and tab checks passed",
+    "startup_state": {
+      "route": "/",
+      "interface_mode": "simple",
+      "layout_profile": "sidebar-left",
+      "composer_count": 1,
+      "gateway": "isolated",
+      "sessions": 0
+    },
+    "screenshot": {
+      "sha256": "99522b750a4286fa9d0d5e2675c6b3a00398746157deec9aeae69e8f4fa29109",
+      "size": "2160x1350",
+      "visually_inspected": true
+    },
+    "operator_profile_accessed": false,
+    "provider_calls": 0
+  },
+  "result": "PASS: the current portable package starts in the intended chat-first layout and the package UI smoke passes. Evidence is explicitly off-screen/offline.",
+  "error": "The first screenshot-sidecar draft hashed a stringified Promise for the package manifest and omitted PNG dimensions; the receipt was corrected atomically from the actual package and PNG bytes and both hashes were rechecked before documenting.",
+  "duration_ms": 900000,
+  "affected_files": [
+    "apps/hermes-native/artifacts/agent-ui/portable-package-ui-smoke-d9508138-2026-12-13T00-24-49-987Z.json",
+    "apps/hermes-native/artifacts/agent-ui/chat-edition-ce01-packaged-simple-2026-12-13T00-25-00Z.png",
+    "apps/hermes-native/artifacts/agent-ui/chat-edition-ce01-packaged-simple-2026-12-13T00-25-00Z.json",
+    "apps/hermes-native/docs/CHAT_EDITION_BASELINE.md",
+    "docs/CHAT_EDITION_PLAN.md",
+    "docs/BACKLOG.md",
+    "docs/EXECUTION_LOGS.md",
+    "docs/CHANGELOG.agent.md"
+  ]
+}
+```

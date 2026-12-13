@@ -7110,3 +7110,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance change measured or claimed.
 - **risks:** Offline renderer test only; live Gateway, packaged visible interaction and reference pairing remain open.
 - **follow_up:** Continue CE-01 live and packaged acceptance; keep CE-01 partial until those gates are satisfied.
+
+## 2026-12-13 — Verify packaged chat-first shell
+
+- **id:** `doofus-code-ce01-packaged-shell-20261213`
+- **timestamp:** `2026-12-13T00:27:38Z`
+- **what:** Built the current Windows portable package, verified its four file hashes and source pins, passed the offline 11-route UI smoke, and captured the packaged New session view in Simple/sidebar-left mode with the Message composer present.
+- **why:** Confirm the new-profile chat-first default survives release packaging and the packaged helper can navigate the application.
+- **components:** Hermes Native portable package, chat-first shell and acceptance evidence.
+- **type:** Package validation and offline UI evidence.
+- **validation:** `package-windows-portable.ps1` locked release build; `package-ui-smoke.mjs` passed 11 route/tab checks; isolated helper state read and 2160×1350 screenshot hash validated; screenshot visually inspected; `git diff --check` passed after docs updates.
+- **performance:** Release build duration is not a startup or interaction benchmark; no performance claim made.
+- **risks:** The helper is off-screen and Gateway-disabled. Visible cold launch, live Gateway/provider workflow and source-paired visual acceptance remain open.
+- **follow_up:** Continue CE-01/02 live chat acceptance in a disposable authorized test profile and keep the milestone partial until verified.
