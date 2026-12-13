@@ -736,3 +736,11 @@ Add optional contrast-checked accent presets to the existing owner-scoped UI pat
 ## CE-05 follow-up — canonical widget package shape (2026-12-13)
 
 The bounded model prompt now contains a minimally declared capability copied from the canonical UCM widget library, with its `x-doofusdock-widget` extension and linked identity/version preserved. It also carries basic A2UI schemas and the renderer-backed extension widgets `ui.meter`, `ui.meter_gauge`, `ui.sparkline_card`, and `ui.telemetry.card`, when available from the current catalog. This covers the first mockup GPU/resource monitor's package envelope and visual building blocks while keeping prompt size bounded; the complete catalog remains the validator's authority. Offline UI automation confirmed the example capability, extension, four components, current digest and draft handoff (8/8 checks). No model-generated candidate, preview or install was observed; production data binding, discovery and runtime instantiation remain open. Keep CE-05/P0 open.
+
+
+### CE-06 P0 follow-up — versioned widget packages (2026-12-13)
+
+- [ ] Run a real model-generated same-ID widget update through preview and explicit UI approval; verify the active surface hot-swaps without changing chat/session identity.
+- [ ] Verify live changed-value preservation and refusal for removed or differently shaped fields through UI automation; define the explicit migration approval path.
+- [ ] Repeat with a second independently generated widget; verify rollback after reopen and discovery via UWS, URNE and native inspector.
+- [ ] Add durable interaction-state storage only after the data ownership and migration contract is accepted.

@@ -6519,6 +6519,7 @@ fn render_message() -> &'static str {
         let mut generation_prompt_result = None;
         let mut pending_installed_widget_open = None;
         let mut pending_installed_widget_events = Vec::new();
+        let mut pending_widget_rollback = None;
         let mut panel = ui.new_child(
             egui::UiBuilder::new()
                 .max_rect(rect)
@@ -6629,6 +6630,22 @@ fn render_message() -> &'static str {
                                         "The active widget surface is unavailable.",
                                     );
                                 }
+                            }
+                            let rollback_available = registry
+                                .and_then(|registry| registry.rollback_available(widget_id).ok())
+                                .unwrap_or(false);
+                            if panel
+                                .add_enabled(
+                                    rollback_available,
+                                    egui::Button::new("Rollback widget version"),
+                                )
+                                .accessible_name(format!(
+                                    "Rollback {widget_id} to last known-good version"
+                                ))
+                                .clicked()
+                            {
+                                pending_widget_rollback =
+                                    Some((widget_id.clone(), registry_revision));
                             }
                         }
                         panel.add_space(6.0);
@@ -6774,9 +6791,11 @@ fn render_message() -> &'static str {
                 .widget_package_registry
                 .as_ref()
                 .ok_or_else(|| "Profile widget store is unavailable".to_owned())
-                .and_then(|registry| open_installed_widget_session(registry, &widget_id));
+                .and_then(|registry| {
+                    open_installed_widget_session(registry, &widget_id, None, None)
+                });
             match result {
-                Ok((surface_id, session)) => {
+                Ok((surface_id, session, _)) => {
                     self.installed_widget_instance = Some((widget_id.clone(), surface_id, session));
                     self.status = format!("Opened transient widget instance · {widget_id}");
                     ui.ctx().request_repaint();
@@ -6785,6 +6804,85 @@ fn render_message() -> &'static str {
                     self.status = format!("Could not open installed widget · {error}");
                 }
             }
+        }
+        if let Some((widget_id, expected_revision)) = pending_widget_rollback {
+            let old_default_data_model = self
+                .widget_package_registry
+                .as_ref()
+                .and_then(|registry| registry.surface(&widget_id).ok().flatten())
+                .map(|surface| surface.data_model);
+            let prior_data_model = self
+                .installed_widget_instance
+                .as_ref()
+                .filter(|(id, _, _)| id == &widget_id)
+                .and_then(|(_, surface_id, session)| {
+                    session
+                        .adapter()
+                        .surface(surface_id)
+                        .map(|surface| surface.data_model.clone())
+                });
+            let compatibility = match (prior_data_model.as_ref(), old_default_data_model.as_ref()) {
+                (Some(live_state), Some(old_defaults)) => self
+                    .widget_package_registry
+                    .as_ref()
+                    .ok_or_else(|| "Widget registry is unavailable".to_owned())
+                    .and_then(|registry| {
+                        registry
+                            .rollback_surface(&widget_id)?
+                            .ok_or_else(|| "No rollback surface is available".to_owned())
+                    })
+                    .and_then(|target| {
+                        validate_changed_widget_values(live_state, old_defaults, &target.data_model)
+                    }),
+                (Some(_), None) => Err(
+                    "Cannot verify widget defaults for state migration; rollback was refused."
+                        .into(),
+                ),
+                _ => Ok(()),
+            };
+            let result = compatibility.and_then(|()| {
+                self.widget_package_registry
+                    .as_mut()
+                    .ok_or_else(|| "Widget registry is unavailable".to_owned())
+                    .and_then(|registry| {
+                        registry.rollback_at_revision(&widget_id, expected_revision)
+                    })
+            });
+            match result {
+                Ok(receipt) => {
+                    self.widget_package_registry_revision = Some(receipt.registry_revision);
+                    let reopened = self.widget_package_registry.as_ref().map(|registry| {
+                        open_installed_widget_session(
+                            registry,
+                            &widget_id,
+                            prior_data_model.as_ref(),
+                            old_default_data_model.as_ref(),
+                        )
+                    });
+                    match reopened {
+                        Some(Ok((surface_id, session, preserved))) => {
+                            self.installed_widget_instance = Some((widget_id, surface_id, session));
+                            self.status = format!(
+                                "Widget rolled back to {} · registry revision {} · preserved {preserved} compatible value(s)",
+                                receipt.version, receipt.registry_revision
+                            );
+                        }
+                        Some(Err(error)) => {
+                            self.installed_widget_instance = None;
+                            self.status =
+                                format!("Widget rollback recorded but opening failed · {error}");
+                        }
+                        None => {
+                            self.installed_widget_instance = None;
+                            self.status =
+                                "Widget rollback recorded but the registry is unavailable".into();
+                        }
+                    }
+                    self.widget_candidate_validation_cache.clear();
+                }
+                Err(error) => self.status = format!("Widget rollback refused · {error}"),
+            }
+            ui.ctx().request_repaint();
         }
         for (surface_id, events) in pending_installed_widget_events {
             let mut inputs = Vec::new();
@@ -11159,6 +11257,16 @@ fn render_message() -> &'static str {
                                         .map(|cached| {
                                             (cached.raw_sha256.as_str(), cached.registry_revision)
                                         }),
+                                    self.widget_package_registry
+                                        .as_ref()
+                                        .and_then(|registry| {
+                                            registry
+                                                .is_installed_widget(
+                                                    &result.as_ref().ok()?.package.capability.id,
+                                                )
+                                                .ok()
+                                        })
+                                        .unwrap_or(false),
                                     self.widget_candidate_install_receipts
                                         .get(&a2ui_cache_key)
                                         .filter(|(raw_sha256, _)| {
@@ -11527,16 +11635,62 @@ fn render_message() -> &'static str {
                         );
                     }
                 });
-            for (source_key, raw_sha256, expected_revision, candidate) in pending_widget_installs {
-                let result = self.widget_package_registry.as_mut().map_or_else(
-                    || {
-                        Err(self
-                            .widget_package_registry_error
-                            .clone()
-                            .unwrap_or_else(|| "Widget registry is unavailable".into()))
-                    },
-                    |registry| registry.install_at_revision(&candidate, expected_revision),
-                );
+            for (source_key, raw_sha256, expected_revision, is_update, candidate) in
+                pending_widget_installs
+            {
+                let old_default_data_model = is_update
+                    .then(|| self.widget_package_registry.as_ref())
+                    .flatten()
+                    .and_then(|registry| {
+                        registry
+                            .surface(&candidate.package.capability.id)
+                            .ok()
+                            .flatten()
+                    })
+                    .map(|surface| surface.data_model);
+                let prior_data_model = is_update
+                    .then(|| self.installed_widget_instance.as_ref())
+                    .flatten()
+                    .filter(|(id, _, _)| id == &candidate.package.capability.id)
+                    .and_then(|(_, surface_id, session)| {
+                        session
+                            .adapter()
+                            .surface(surface_id)
+                            .map(|surface| surface.data_model.clone())
+                    });
+                let compatibility = match (
+                    is_update,
+                    prior_data_model.as_ref(),
+                    old_default_data_model.as_ref(),
+                ) {
+                    (true, Some(live), Some(old_default)) => validate_changed_widget_values(
+                        live,
+                        old_default,
+                        &candidate.package.surface.data_model,
+                    ),
+                    (true, Some(_), None) => Err(
+                        "Cannot verify widget defaults for state migration; update was refused."
+                            .into(),
+                    ),
+                    _ => Ok(()),
+                };
+                let result = compatibility.and_then(|()| {
+                    self.widget_package_registry.as_mut().map_or_else(
+                        || {
+                            Err(self
+                                .widget_package_registry_error
+                                .clone()
+                                .unwrap_or_else(|| "Widget registry is unavailable".into()))
+                        },
+                        |registry| {
+                            if is_update {
+                                registry.update_at_revision(&candidate, expected_revision)
+                            } else {
+                                registry.install_at_revision(&candidate, expected_revision)
+                            }
+                        },
+                    )
+                });
                 match result {
                     Ok(receipt) => {
                         self.installed_widget_ids
@@ -11560,34 +11714,45 @@ fn render_message() -> &'static str {
                             self.widget_candidate_install_receipts.remove(&oldest_key);
                         }
                         match self.widget_package_registry.as_ref().map(|registry| {
-                            open_installed_widget_session(registry, &receipt.capability_id)
+                            open_installed_widget_session(
+                                registry,
+                                &receipt.capability_id,
+                                prior_data_model.as_ref(),
+                                old_default_data_model.as_ref(),
+                            )
                         }) {
-                            Some(Ok((surface_id, session))) => {
+                            Some(Ok((surface_id, session, preserved))) => {
                                 self.installed_widget_instance =
                                     Some((receipt.capability_id.clone(), surface_id, session));
                                 self.status = format!(
-                                    "Widget installed and opened · registry revision {}",
+                                    "Widget {} and opened · registry revision {} · preserved {preserved} compatible value(s)",
+                                    if is_update { "updated" } else { "installed" },
                                     receipt.registry_revision
                                 );
                             }
                             Some(Err(error)) => {
                                 self.installed_widget_instance = None;
                                 self.status = format!(
-                                    "Widget installed at revision {} but could not be opened · {error}",
+                                    "Widget {} at revision {} but could not be opened · {error}",
+                                    if is_update { "updated" } else { "installed" },
                                     receipt.registry_revision
                                 );
                             }
                             None => {
                                 self.installed_widget_instance = None;
                                 self.status = format!(
-                                    "Widget installed at revision {} but the registry is unavailable",
+                                    "Widget {} at revision {} but the registry is unavailable",
+                                    if is_update { "updated" } else { "installed" },
                                     receipt.registry_revision
                                 );
                             }
                         }
                     }
                     Err(error) => {
-                        self.status = format!("Widget installation refused · {error}");
+                        self.status = format!(
+                            "Widget {} refused · {error}",
+                            if is_update { "update" } else { "installation" }
+                        );
                     }
                 }
                 ui.ctx().request_repaint();
@@ -48016,12 +48181,14 @@ fn render_widget_candidate_card(
     result: &Result<crate::widget_compiler::ValidatedWidgetCandidate, String>,
     preview_active: bool,
     registry_review: Option<(&str, u64)>,
+    is_update: bool,
     install_receipt: Option<&crate::widget_compiler::WidgetInstallReceipt>,
     preview_keys: &mut BTreeSet<String>,
     pending_installs: &mut Vec<(
         String,
         String,
         u64,
+        bool,
         crate::widget_compiler::ValidatedWidgetCandidate,
     )>,
 ) {
@@ -48077,14 +48244,26 @@ fn render_widget_candidate_card(
                     }
 
                     if preview_active {
-                        ui.weak("Install writes this declarative package to the active profile's local widget registry. It grants no permissions and runs no model-provided code.");
+                        ui.weak(if is_update {
+                            "Update replaces this installed declarative package, retains the previous version for rollback, and runs no model-provided code. Compatible live widget values are preserved when possible."
+                        } else {
+                            "Install writes this declarative package to the active profile's local widget registry. It grants no permissions and runs no model-provided code."
+                        });
                         let install_enabled = registry_review.is_some();
                         if ui
                             .add_enabled(
                                 install_enabled,
-                                egui::Button::new("Install to this profile"),
+                                egui::Button::new(if is_update {
+                                    "Update this profile widget"
+                                } else {
+                                    "Install to this profile"
+                                }),
                             )
-                            .accessible_name("Install validated widget to active profile")
+                            .accessible_name(if is_update {
+                                "Update validated widget in active profile"
+                            } else {
+                                "Install validated widget to active profile"
+                            })
                             .clicked()
                             && let Some((raw_sha256, revision)) = registry_review
                         {
@@ -48092,6 +48271,7 @@ fn render_widget_candidate_card(
                                 source_key.to_owned(),
                                 raw_sha256.to_owned(),
                                 revision,
+                                is_update,
                                 candidate.clone(),
                             ));
                         }
@@ -48146,13 +48326,21 @@ fn candidate_preview_surface(
 fn open_installed_widget_session(
     registry: &crate::widget_compiler::WidgetPackageRegistry,
     capability_id: &str,
-) -> Result<(String, A2uiHostSession), String> {
-    let snapshot = registry
+    prior_data_model: Option<&serde_json::Value>,
+    old_default_data_model: Option<&serde_json::Value>,
+) -> Result<(String, A2uiHostSession, usize), String> {
+    let mut snapshot = registry
         .surface(capability_id)?
         .ok_or_else(|| format!("Installed widget '{capability_id}' has no stored surface"))?;
     if !snapshot.permissions.is_empty() {
         return Err("Installed widget unexpectedly declares permissions".into());
     }
+    let preserved_values = match (prior_data_model, old_default_data_model) {
+        (Some(previous), Some(old_defaults)) => {
+            preserve_compatible_widget_values(previous, old_defaults, &mut snapshot.data_model)
+        }
+        _ => 0,
+    };
     let surface_id = snapshot.surface_id.clone();
     let mut session = A2uiHostSession::new(registry.catalog().clone(), Vec::new())
         .map_err(|error| format!("initialize installed widget host session: {error}"))?;
@@ -48176,7 +48364,108 @@ fn open_installed_widget_session(
     if session.adapter().surface(&surface_id).is_none() {
         return Err("Restored installed widget surface is unavailable".into());
     }
-    Ok((surface_id, session))
+    Ok((surface_id, session, preserved_values))
+}
+
+fn preserve_compatible_widget_values(
+    previous: &serde_json::Value,
+    old_default: &serde_json::Value,
+    next: &mut serde_json::Value,
+) -> usize {
+    match (previous, next) {
+        (serde_json::Value::Object(previous), serde_json::Value::Object(next)) => next
+            .iter_mut()
+            .filter_map(|(key, next_value)| {
+                previous.get(key).map(|previous_value| {
+                    let old_value = old_default.get(key).unwrap_or(&serde_json::Value::Null);
+                    preserve_compatible_widget_values(previous_value, old_value, next_value)
+                })
+            })
+            .sum(),
+        (serde_json::Value::Bool(previous), serde_json::Value::Bool(next)) => {
+            if old_default.as_bool() == Some(*previous) {
+                0
+            } else {
+                *next = *previous;
+                1
+            }
+        }
+        (serde_json::Value::Number(previous), serde_json::Value::Number(next)) => {
+            if old_default == &serde_json::Value::Number(previous.clone()) {
+                0
+            } else {
+                *next = previous.clone();
+                1
+            }
+        }
+        (serde_json::Value::String(previous), serde_json::Value::String(next)) => {
+            if old_default.as_str() == Some(previous.as_str()) {
+                0
+            } else {
+                *next = previous.clone();
+                1
+            }
+        }
+        (serde_json::Value::Array(previous), serde_json::Value::Array(next)) => {
+            if old_default != &serde_json::Value::Array(previous.clone())
+                && same_widget_value_shape(
+                    &serde_json::Value::Array(previous.clone()),
+                    &serde_json::Value::Array(next.clone()),
+                )
+            {
+                *next = previous.clone();
+                1
+            } else {
+                0
+            }
+        }
+        _ => 0,
+    }
+}
+
+fn validate_changed_widget_values(
+    live: &serde_json::Value,
+    old_default: &serde_json::Value,
+    new_default: &serde_json::Value,
+) -> Result<(), String> {
+    if let serde_json::Value::Object(live_fields) = live {
+        for (key, value) in live_fields {
+            let old = old_default.get(key).unwrap_or(&serde_json::Value::Null);
+            let new = new_default.get(key).unwrap_or(&serde_json::Value::Null);
+            if value != old && !same_widget_value_shape(value, new) {
+                return Err(format!(
+                    "Widget state field '{key}' changed shape or was removed; update requires an approved migration."
+                ));
+            }
+            validate_changed_widget_values(value, old, new)
+                .map_err(|error| format!("{key}: {error}"))?;
+        }
+    }
+    Ok(())
+}
+
+fn same_widget_value_shape(left: &serde_json::Value, right: &serde_json::Value) -> bool {
+    match (left, right) {
+        (serde_json::Value::Null, serde_json::Value::Null)
+        | (serde_json::Value::Bool(_), serde_json::Value::Bool(_))
+        | (serde_json::Value::String(_), serde_json::Value::String(_))
+        | (serde_json::Value::Number(_), serde_json::Value::Number(_)) => true,
+        (serde_json::Value::Array(left), serde_json::Value::Array(right)) => {
+            left.len() == right.len()
+                && left
+                    .iter()
+                    .zip(right)
+                    .all(|(left, right)| same_widget_value_shape(left, right))
+        }
+        (serde_json::Value::Object(left), serde_json::Value::Object(right)) => {
+            left.iter().all(|(key, left_value)| {
+                right
+                    .get(key)
+                    .is_some_and(|right_value| same_widget_value_shape(left_value, right_value))
+            })
+        }
+        _ => false,
+    }
 }
 
 fn render_widget_candidate_preview(

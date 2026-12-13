@@ -17,8 +17,9 @@ use std::{
 
 pub const GENERATED_WIDGET_PACKAGE_SCHEMA_VERSION: u32 = 1;
 pub const MAX_GENERATED_WIDGET_PACKAGE_BYTES: usize = 256 * 1024;
-const WIDGET_REGISTRY_DATABASE_VERSION: i64 = 1;
+const WIDGET_REGISTRY_DATABASE_VERSION: i64 = 2;
 const WIDGET_REGISTRY_MAX_ENTRIES: usize = 1024;
+const WIDGET_REGISTRY_MAX_HISTORY_ENTRIES: usize = 8192;
 const WIDGET_REGISTRY_FILENAME: &str = "widget-packages.sqlite3";
 // Keep the prompt compact while grounding the mockup's common visualizations in
 // the canonical catalog. Package validation still uses the complete catalog.
@@ -134,8 +135,35 @@ impl WidgetPackageRegistry {
     /// Validates a model response against the current profile registry and the
     /// exact canonical catalog used to build its generation prompt.
     pub fn validate_candidate_json(&self, raw: &str) -> Result<ValidatedWidgetCandidate, String> {
-        let library = self.library()?;
+        if raw.len() > MAX_GENERATED_WIDGET_PACKAGE_BYTES {
+            return Err(format!(
+                "Generated widget package is {} bytes; limit is {MAX_GENERATED_WIDGET_PACKAGE_BYTES}.",
+                raw.len()
+            ));
+        }
+        let mut library = self.library()?;
+        let package: GeneratedWidgetPackage = serde_json::from_str(raw)
+            .map_err(|error| format!("Invalid generated widget package: {error}"))?;
+        let id = package.capability.id.as_str();
+        let installed = self.is_installed_widget(id)?;
+        if installed {
+            let existing = library
+                .get(id)
+                .ok_or_else(|| format!("Installed widget '{id}' is missing from canonical UCM."))?;
+            require_newer_widget_version(&existing.version, &package.capability.version)?;
+            library.capabilities.remove(id);
+        }
         validate_generated_widget(raw, &library, &self.catalog)
+    }
+
+    pub fn is_installed_widget(&self, capability_id: &str) -> Result<bool, String> {
+        self.connection
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM widget_packages WHERE capability_id=?1)",
+                [capability_id],
+                |row| row.get(0),
+            )
+            .map_err(|error| format!("check installed widget identity: {error}"))
     }
 
     /// Revalidates the candidate under a write transaction, stores its UCM
@@ -195,6 +223,7 @@ impl WidgetPackageRegistry {
                 expected_revision.unwrap_or_default()
             ));
         }
+        ensure_widget_history_capacity(&transaction, 1)?;
         let next_revision = current_revision
             .checked_add(1)
             .ok_or_else(|| "Widget registry revision is exhausted".to_owned())?;
@@ -220,6 +249,16 @@ impl WidgetPackageRegistry {
                 ],
             )
             .map_err(|error| format!("store widget package in canonical UCM extension table: {error}"))?;
+        insert_widget_history(
+            &transaction,
+            capability.id.as_str(),
+            &capability_json,
+            &surface_json,
+            &candidate.package_sha256,
+            &self.catalog.catalog_sha256,
+            next_revision,
+            false,
+        )?;
         transaction
             .execute(
                 "UPDATE widget_registry_meta SET revision=?1 WHERE singleton=1",
@@ -234,6 +273,293 @@ impl WidgetPackageRegistry {
             capability_id: capability.id.clone(),
             version: capability.version.clone(),
             package_sha256: candidate.package_sha256,
+            catalog_sha256: self.catalog.catalog_sha256.clone(),
+            registry_revision: next_revision as u64,
+        })
+    }
+
+    /// Replaces an installed user widget at the reviewed registry revision.
+    /// The previous package is retained as an eligible rollback target.
+    pub fn update_at_revision(
+        &mut self,
+        candidate: &ValidatedWidgetCandidate,
+        expected_revision: u64,
+    ) -> Result<WidgetInstallReceipt, String> {
+        let transaction = self
+            .connection
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(|error| format!("begin widget update transaction: {error}"))?;
+        let current_revision = read_registry_revision(&transaction)?;
+        if current_revision as u64 != expected_revision {
+            return Err(format!(
+                "Widget registry revision changed during review (expected {expected_revision}, found {current_revision})."
+            ));
+        }
+        let id = candidate.package.capability.id.as_str();
+        let current: Option<(Vec<u8>, Vec<u8>, String, String)> = transaction
+            .query_row(
+                "SELECT capability_json, surface_json, package_sha256, catalog_sha256 \
+                 FROM widget_packages WHERE capability_id=?1",
+                [id],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+            )
+            .optional()
+            .map_err(|error| format!("read widget package for update: {error}"))?;
+        let Some((old_capability_json, old_surface_json, old_hash, old_catalog_hash)) = current
+        else {
+            return Err(format!("Widget '{id}' is not installed in this profile."));
+        };
+        if old_catalog_hash != self.catalog.catalog_sha256 {
+            return Err(format!("Installed widget '{id}' targets a stale catalog."));
+        }
+        let old_capability: doofusdock_core::ucm::CapabilitySpec =
+            serde_json::from_slice(&old_capability_json)
+                .map_err(|error| format!("decode installed widget before update: {error}"))?;
+        let _old_surface: A2uiSurfaceSnapshot = serde_json::from_slice(&old_surface_json)
+            .map_err(|error| format!("decode installed surface before update: {error}"))?;
+        if old_capability.id != id {
+            return Err("Installed widget identity changed during update.".into());
+        }
+        require_newer_widget_version(
+            &old_capability.version,
+            &candidate.package.capability.version,
+        )?;
+        let encoded = serde_json::to_vec(&candidate.package)
+            .map_err(|error| format!("encode widget package for update: {error}"))?;
+        if encoded.len() > MAX_GENERATED_WIDGET_PACKAGE_BYTES {
+            return Err("Widget package exceeds the 256 KiB update limit".into());
+        }
+        let mut current_library =
+            load_widget_library(&transaction, &self.base_library, &self.catalog)?;
+        current_library.capabilities.remove(id);
+        let validated = validate_generated_widget(
+            std::str::from_utf8(&encoded)
+                .map_err(|error| format!("widget package encoding is not UTF-8: {error}"))?,
+            &current_library,
+            &self.catalog,
+        )?;
+        if validated.package_sha256 != candidate.package_sha256 {
+            return Err("Widget candidate fingerprint changed during update".into());
+        }
+        let next_revision = current_revision
+            .checked_add(1)
+            .ok_or_else(|| "Widget registry revision is exhausted".to_owned())?;
+        ensure_widget_history_capacity(&transaction, 2)?;
+        let capability_json = serde_json::to_vec(&validated.package.capability)
+            .map_err(|error| format!("encode updated widget capability: {error}"))?;
+        let surface_json = serde_json::to_vec(&validated.package.surface)
+            .map_err(|error| format!("encode updated widget surface: {error}"))?;
+        insert_widget_history(
+            &transaction,
+            id,
+            &old_capability_json,
+            &old_surface_json,
+            &old_hash,
+            &old_catalog_hash,
+            next_revision,
+            true,
+        )?;
+        transaction
+            .execute(
+                "UPDATE widget_packages SET version=?1, capability_json=?2, surface_json=?3, \
+                 package_sha256=?4, catalog_sha256=?5, installed_revision=?6 WHERE capability_id=?7",
+                params![
+                    validated.package.capability.version,
+                    capability_json,
+                    surface_json,
+                    validated.package_sha256,
+                    self.catalog.catalog_sha256,
+                    next_revision,
+                    id,
+                ],
+            )
+            .map_err(|error| format!("replace installed widget package: {error}"))?;
+        insert_widget_history(
+            &transaction,
+            id,
+            &serde_json::to_vec(&validated.package.capability).map_err(|e| e.to_string())?,
+            &serde_json::to_vec(&validated.package.surface).map_err(|e| e.to_string())?,
+            &validated.package_sha256,
+            &self.catalog.catalog_sha256,
+            next_revision,
+            false,
+        )?;
+        transaction
+            .execute(
+                "UPDATE widget_registry_meta SET revision=?1 WHERE singleton=1",
+                [next_revision],
+            )
+            .map_err(|error| format!("advance widget registry revision after update: {error}"))?;
+        transaction
+            .commit()
+            .map_err(|error| format!("commit widget package update: {error}"))?;
+        Ok(WidgetInstallReceipt {
+            capability_id: id.to_owned(),
+            version: validated.package.capability.version,
+            package_sha256: validated.package_sha256,
+            catalog_sha256: self.catalog.catalog_sha256.clone(),
+            registry_revision: next_revision as u64,
+        })
+    }
+
+    pub fn rollback_available(&self, capability_id: &str) -> Result<bool, String> {
+        self.connection
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM widget_package_history WHERE capability_id=?1 AND rollback_eligible=1)",
+                [capability_id],
+                |row| row.get(0),
+            )
+            .map_err(|error| format!("check widget rollback history: {error}"))
+    }
+
+    pub fn rollback_surface(
+        &self,
+        capability_id: &str,
+    ) -> Result<Option<A2uiSurfaceSnapshot>, String> {
+        let raw: Option<Vec<u8>> = self
+            .connection
+            .query_row(
+                "SELECT surface_json FROM widget_package_history \
+                 WHERE capability_id=?1 AND rollback_eligible=1 ORDER BY history_id DESC LIMIT 1",
+                [capability_id],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(|error| format!("read retained widget rollback surface: {error}"))?;
+        let Some(raw) = raw else {
+            return Ok(None);
+        };
+        if raw.len() > MAX_GENERATED_WIDGET_PACKAGE_BYTES {
+            return Err("Rollback widget surface exceeds the 256 KiB limit".into());
+        }
+        let surface: A2uiSurfaceSnapshot = serde_json::from_slice(&raw)
+            .map_err(|error| format!("decode retained rollback surface: {error}"))?;
+        surface
+            .validate(&self.catalog)
+            .map_err(|error| format!("retained rollback surface failed validation: {error}"))?;
+        Ok(Some(surface))
+    }
+
+    /// Restores the most recently retained prior package, consuming that rollback
+    /// target so a second rollback continues further back in known-good history.
+    pub fn rollback_at_revision(
+        &mut self,
+        capability_id: &str,
+        expected_revision: u64,
+    ) -> Result<WidgetInstallReceipt, String> {
+        let transaction = self
+            .connection
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(|error| format!("begin widget rollback transaction: {error}"))?;
+        let current_revision = read_registry_revision(&transaction)?;
+        if current_revision as u64 != expected_revision {
+            return Err(format!(
+                "Widget registry revision changed before rollback (expected {expected_revision}, found {current_revision})."
+            ));
+        }
+        let previous: Option<(i64, String, Vec<u8>, Vec<u8>, String, String)> = transaction
+            .query_row(
+                "SELECT history_id, version, capability_json, surface_json, package_sha256, catalog_sha256 \
+                 FROM widget_package_history WHERE capability_id=?1 AND rollback_eligible=1 \
+                 ORDER BY history_id DESC LIMIT 1",
+                [capability_id],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?, row.get(5)?)),
+            )
+            .optional()
+            .map_err(|error| format!("read last-known-good widget package: {error}"))?;
+        let Some((
+            history_id,
+            version,
+            capability_json,
+            surface_json,
+            package_sha256,
+            catalog_sha256,
+        )) = previous
+        else {
+            return Err(format!(
+                "Widget '{capability_id}' has no eligible rollback version."
+            ));
+        };
+        if catalog_sha256 != self.catalog.catalog_sha256 {
+            return Err(format!(
+                "Rollback version for '{capability_id}' targets a stale catalog."
+            ));
+        }
+        let current: Option<(Vec<u8>, Vec<u8>, String, String)> = transaction
+            .query_row(
+                "SELECT capability_json, surface_json, package_sha256, catalog_sha256 \
+                 FROM widget_packages WHERE capability_id=?1",
+                [capability_id],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+            )
+            .optional()
+            .map_err(|error| format!("read active widget package for rollback: {error}"))?;
+        let Some((active_capability, active_surface, active_hash, active_catalog)) = current else {
+            return Err(format!("Widget '{capability_id}' is no longer installed."));
+        };
+        let mut library = load_widget_library(&transaction, &self.base_library, &self.catalog)?;
+        library.capabilities.remove(capability_id);
+        let restored_capability: doofusdock_core::ucm::CapabilitySpec =
+            serde_json::from_slice(&capability_json)
+                .map_err(|error| format!("decode rollback UCM capability: {error}"))?;
+        let restored_surface: A2uiSurfaceSnapshot = serde_json::from_slice(&surface_json)
+            .map_err(|error| format!("decode rollback surface: {error}"))?;
+        let package = GeneratedWidgetPackage {
+            schema_version: GENERATED_WIDGET_PACKAGE_SCHEMA_VERSION,
+            capability: restored_capability,
+            surface: restored_surface,
+        };
+        if package.capability.id != capability_id {
+            return Err("Rollback package identity does not match its history key.".into());
+        }
+        let validated = validate_generated_widget(
+            &serde_json::to_string(&package).map_err(|error| error.to_string())?,
+            &library,
+            &self.catalog,
+        )?;
+        if validated.package_sha256 != package_sha256 || package.capability.version != version {
+            return Err("Rollback package does not match its retained receipt.".into());
+        }
+        let next_revision = current_revision
+            .checked_add(1)
+            .ok_or_else(|| "Widget registry revision is exhausted".to_owned())?;
+        ensure_widget_history_capacity(&transaction, 1)?;
+        insert_widget_history(
+            &transaction,
+            capability_id,
+            &active_capability,
+            &active_surface,
+            &active_hash,
+            &active_catalog,
+            next_revision,
+            false,
+        )?;
+        transaction
+            .execute(
+                "UPDATE widget_package_history SET rollback_eligible=0 WHERE history_id=?1",
+                [history_id],
+            )
+            .map_err(|error| format!("consume widget rollback target: {error}"))?;
+        transaction
+            .execute(
+                "UPDATE widget_packages SET version=?1, capability_json=?2, surface_json=?3, \
+                 package_sha256=?4, catalog_sha256=?5, installed_revision=?6 WHERE capability_id=?7",
+                params![version, capability_json, surface_json, package_sha256, catalog_sha256, next_revision, capability_id],
+            )
+            .map_err(|error| format!("restore widget package from rollback: {error}"))?;
+        transaction
+            .execute(
+                "UPDATE widget_registry_meta SET revision=?1 WHERE singleton=1",
+                [next_revision],
+            )
+            .map_err(|error| format!("advance widget registry revision after rollback: {error}"))?;
+        transaction
+            .commit()
+            .map_err(|error| format!("commit widget package rollback: {error}"))?;
+        Ok(WidgetInstallReceipt {
+            capability_id: capability_id.to_owned(),
+            version,
+            package_sha256,
             catalog_sha256: self.catalog.catalog_sha256.clone(),
             registry_revision: next_revision as u64,
         })
@@ -305,14 +631,18 @@ fn initialize_widget_registry(connection: &Connection) -> Result<(), String> {
     let version: i64 = connection
         .pragma_query_value(None, "user_version", |row| row.get(0))
         .map_err(|error| format!("read widget registry schema version: {error}"))?;
-    if version != 0 && version != WIDGET_REGISTRY_DATABASE_VERSION {
+    if version != 0 && version != 1 && version != WIDGET_REGISTRY_DATABASE_VERSION {
         return Err(format!(
             "Unsupported widget registry database version {version}."
         ));
     }
-    connection
-        .execute_batch(
-            "CREATE TABLE IF NOT EXISTS widget_packages (\
+    if version == 0 {
+        let transaction = connection
+            .unchecked_transaction()
+            .map_err(|error| format!("begin widget registry initialization: {error}"))?;
+        transaction
+            .execute_batch(
+                "CREATE TABLE widget_packages (\
                  capability_id TEXT PRIMARY KEY NOT NULL,\
                  version TEXT NOT NULL,\
                  capability_json BLOB NOT NULL,\
@@ -325,10 +655,129 @@ fn initialize_widget_registry(connection: &Connection) -> Result<(), String> {
                  singleton INTEGER PRIMARY KEY CHECK(singleton=1),\
                  revision INTEGER NOT NULL CHECK(revision>=0)\
              );\
+             CREATE TABLE widget_package_history (\
+                 history_id INTEGER PRIMARY KEY AUTOINCREMENT,\
+                 capability_id TEXT NOT NULL,\
+                 version TEXT NOT NULL,\
+                 capability_json BLOB NOT NULL,\
+                 surface_json BLOB NOT NULL,\
+                 package_sha256 TEXT NOT NULL,\
+                 catalog_sha256 TEXT NOT NULL,\
+                 registry_revision INTEGER NOT NULL CHECK(registry_revision>=0),\
+                 rollback_eligible INTEGER NOT NULL CHECK(rollback_eligible IN (0,1))\
+             );\
              INSERT OR IGNORE INTO widget_registry_meta(singleton, revision) VALUES(1,0);\
-             PRAGMA user_version=1;",
+             PRAGMA user_version=2;",
+            )
+            .map_err(|error| format!("initialize widget registry schema: {error}"))?;
+        transaction
+            .commit()
+            .map_err(|error| format!("commit widget registry schema: {error}"))?;
+    } else if version == 1 {
+        let transaction = connection
+            .unchecked_transaction()
+            .map_err(|error| format!("begin widget history migration: {error}"))?;
+        transaction
+            .execute_batch(
+                "CREATE TABLE widget_package_history (\
+                 history_id INTEGER PRIMARY KEY AUTOINCREMENT,\
+                 capability_id TEXT NOT NULL,\
+                 version TEXT NOT NULL,\
+                 capability_json BLOB NOT NULL,\
+                 surface_json BLOB NOT NULL,\
+                 package_sha256 TEXT NOT NULL,\
+                 catalog_sha256 TEXT NOT NULL,\
+                 registry_revision INTEGER NOT NULL CHECK(registry_revision>=0),\
+                 rollback_eligible INTEGER NOT NULL CHECK(rollback_eligible IN (0,1))\
+             );\
+             INSERT INTO widget_package_history(\
+                 capability_id, version, capability_json, surface_json, package_sha256,\
+                 catalog_sha256, registry_revision, rollback_eligible\
+             ) SELECT capability_id, version, capability_json, surface_json, package_sha256,\
+                      catalog_sha256, installed_revision, 0 FROM widget_packages;\
+             PRAGMA user_version=2;",
+            )
+            .map_err(|error| format!("create widget package history migration: {error}"))?;
+        transaction
+            .commit()
+            .map_err(|error| format!("commit widget history migration: {error}"))?;
+    }
+    Ok(())
+}
+
+fn insert_widget_history(
+    connection: &Connection,
+    capability_id: &str,
+    capability_json: &[u8],
+    surface_json: &[u8],
+    package_sha256: &str,
+    catalog_sha256: &str,
+    revision: i64,
+    rollback_eligible: bool,
+) -> Result<(), String> {
+    let capability: doofusdock_core::ucm::CapabilitySpec = serde_json::from_slice(capability_json)
+        .map_err(|error| format!("decode capability for widget history: {error}"))?;
+    connection
+        .execute(
+            "INSERT INTO widget_package_history(\
+                 capability_id, version, capability_json, surface_json, package_sha256,\
+                 catalog_sha256, registry_revision, rollback_eligible\
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+            params![
+                capability_id,
+                capability.version,
+                capability_json,
+                surface_json,
+                package_sha256,
+                catalog_sha256,
+                revision,
+                rollback_eligible,
+            ],
         )
-        .map_err(|error| format!("initialize widget registry schema: {error}"))
+        .map_err(|error| format!("append widget package history: {error}"))?;
+    Ok(())
+}
+
+fn ensure_widget_history_capacity(
+    connection: &Connection,
+    additional_entries: usize,
+) -> Result<(), String> {
+    let current: i64 = connection
+        .query_row("SELECT COUNT(*) FROM widget_package_history", [], |row| {
+            row.get(0)
+        })
+        .map_err(|error| format!("count widget package history: {error}"))?;
+    if current < 0 || current as usize + additional_entries > WIDGET_REGISTRY_MAX_HISTORY_ENTRIES {
+        return Err(format!(
+            "Widget package history reached its {}-entry limit.",
+            WIDGET_REGISTRY_MAX_HISTORY_ENTRIES
+        ));
+    }
+    Ok(())
+}
+
+fn require_newer_widget_version(current: &str, candidate: &str) -> Result<(), String> {
+    fn release_tuple(version: &str) -> Option<(u64, u64, u64)> {
+        let mut parts = version.split('.');
+        let major = parts.next()?.parse().ok()?;
+        let minor = parts.next()?.parse().ok()?;
+        let patch = parts.next()?.parse().ok()?;
+        if parts.next().is_some() {
+            return None;
+        }
+        Some((major, minor, patch))
+    }
+    let current_release = release_tuple(current);
+    let candidate_release = release_tuple(candidate);
+    if current_release.is_none() || candidate_release.is_none() {
+        return Err("Widget updates require numeric major.minor.patch versions.".into());
+    }
+    if candidate_release <= current_release {
+        return Err(format!(
+            "Widget update version {candidate} must be newer than installed version {current}."
+        ));
+    }
+    Ok(())
 }
 
 fn read_registry_revision(connection: &Connection) -> Result<i64, String> {
@@ -458,7 +907,7 @@ pub fn generation_prompt(
                 && capability.kind == doofusdock_core::ucm::CapabilityKind::Component
                 && capability.id.starts_with("user.widget.")
         })
-        .map(|capability| capability.id.as_str())
+        .map(|capability| format!("{}@{}", capability.id, capability.version))
         .collect::<Vec<_>>();
 
     Ok(format!(
@@ -470,7 +919,8 @@ pub fn generation_prompt(
          Do not include permissions, renderer calls, agent calls, executable code, scripts, URLs, or external resources.\n\
          Use @path bindings only for values in the surface data_model. Mark simulated values explicitly in fixtures; production data must remain unavailable until an authoritative host data source is bound.\n\
          The capability must be a user.widget.* UI component with a valid x-doofusdock-widget contract.\n\
-         Do not reuse an existing capability ID: {}\n\
+         Existing installed widget IDs: {}\n\
+         For a new widget, choose a new ID. Only reuse an existing ID when the user explicitly asked to update that widget; then increment its numeric major.minor.patch version.\n\
          Model output is untrusted and will be validated; do not claim implementation or production readiness.",
         components.join("\n"),
         catalog.catalog_sha256,

@@ -8005,3 +8005,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark run.
 - **risks:** Model-generated package preview/install, production telemetry, persisted state, discovery and hot-swap remain open; P0 is incomplete.
 - **follow_up:** Exercise live model output through candidate review, explicit install and automatic open, then continue remaining P0 requirements.
+
+
+- **id:** doofus-code-p0-widget-versioned-update-rollback-20261213
+- **timestamp:** 2026-12-13T16:15:28Z
+- **what:** Added transactional schema-v1-to-v2 migration, append-only widget package history, revision-checked same-ID updates, last-known-good rollback, compatible transient-value transfer, migration refusal for changed values with incompatible shapes, and Task Manager controls.
+- **why:** Advance the mockup's live widget edit/update path while preserving user state and making rollback observable.
+- **components:** Hermes Native WidgetPackageRegistry, SQLite profile store, candidate validation, Task Manager, offline automation runner, CE-05/06 plan and backlog.
+- **type:** implementation and validation
+- **validation:** Rust formatting and locked all-target cargo check passed. Offline executable acceptance migrated a populated v1 store, updated 1.0.0→1.1.0, rolled back to 1.0.0, reopened the committed DB at revision 3, and exercised installed-widget selection/open.
+- **performance:** No benchmark run; no performance claim.
+- **risks:** Live model-driven update, explicit migration approval workflow, persistent instance data, second generated widget, canonical UWS/URNE/inspector discovery, and packaged Windows acceptance remain open. Existing dead-code warning remains.
+- **follow_up:** Complete source-paired live model generation/update acceptance, test state-preserving hot-swap in UI, and finish the CE-05/06 inventory/discovery gates.

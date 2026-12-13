@@ -114,6 +114,7 @@ fn run() -> Result<(), String> {
     let mut pdf_scroll_fixture = false;
     let mut html_preview_fixture = false;
     let mut installed_widget_fixture = false;
+    let mut widget_update_rollback_fixture = false;
     let mut index = 0;
     while index < args.len() {
         let arg = &args[index];
@@ -154,6 +155,7 @@ fn run() -> Result<(), String> {
             "--pdf-scroll-fixture" => pdf_scroll_fixture = true,
             "--html-preview-fixture" => html_preview_fixture = true,
             "--installed-widget-fixture" => installed_widget_fixture = true,
+            "--widget-update-rollback-fixture" => widget_update_rollback_fixture = true,
             "--click" => actions.push(Action::Click(take(&args, &mut index, "--click")?)),
             "--scroll-down" => actions.push(Action::Scroll(
                 take(&args, &mut index, "--scroll-down")?,
@@ -208,6 +210,7 @@ fn run() -> Result<(), String> {
         pdf_scroll_fixture,
         html_preview_fixture,
         installed_widget_fixture,
+        widget_update_rollback_fixture,
     ]
     .into_iter()
     .filter(|enabled| *enabled)
@@ -218,8 +221,8 @@ fn run() -> Result<(), String> {
     }
     let profile = TemporaryProfile::create()?;
     let profile_path = profile.0.clone();
-    if installed_widget_fixture {
-        seed_installed_widget_fixture(&profile_path)?;
+    if installed_widget_fixture || widget_update_rollback_fixture {
+        seed_installed_widget_fixture(&profile_path, widget_update_rollback_fixture)?;
     }
     let app = std::rc::Rc::new(std::cell::RefCell::new(
         HermesNativeApp::new_for_automation(profile_path.clone()),
@@ -453,7 +456,10 @@ fn run() -> Result<(), String> {
     Ok(())
 }
 
-fn seed_installed_widget_fixture(profile_path: &std::path::Path) -> Result<(), String> {
+fn seed_installed_widget_fixture(
+    profile_path: &std::path::Path,
+    exercise_update_rollback: bool,
+) -> Result<(), String> {
     use doofusdock_core::ucm::WidgetImplementationMaturity;
     use hermes_native::widget_compiler::{WidgetPackageRegistry, validate_generated_widget};
     use serde_json::json;
@@ -528,12 +534,142 @@ fn seed_installed_widget_fixture(profile_path: &std::path::Path) -> Result<(), S
     })
     .to_string();
     let candidate = validate_generated_widget(&raw, &base_library, &catalog)?;
-    let mut registry = WidgetPackageRegistry::open(profile_path, base_library, catalog)?;
-    let receipt = registry.install(&candidate)?;
-    eprintln!(
-        "hermes-automation: seeded isolated widget fixture {} at registry revision {}",
-        receipt.capability_id, receipt.registry_revision
-    );
+    if exercise_update_rollback {
+        seed_v1_widget_registry(profile_path, &candidate, &catalog.catalog_sha256)?;
+    }
+    let mut registry =
+        WidgetPackageRegistry::open(profile_path, base_library.clone(), catalog.clone())?;
+    let initial_revision = if exercise_update_rollback {
+        let revision = registry.revision()?;
+        if revision != 1
+            || registry
+                .surface(&candidate.package.capability.id)?
+                .is_none_or(|surface| surface.title != "Automation widget fixture")
+            || registry.rollback_available(&candidate.package.capability.id)?
+        {
+            return Err(
+                "widget registry schema migration did not preserve its installed package".into(),
+            );
+        }
+        eprintln!(
+            "hermes-automation: migrated schema v1 installed widget at registry revision {revision}"
+        );
+        revision
+    } else {
+        let receipt = registry.install(&candidate)?;
+        eprintln!(
+            "hermes-automation: seeded isolated widget fixture {} at registry revision {}",
+            receipt.capability_id, receipt.registry_revision
+        );
+        receipt.registry_revision
+    };
+    if exercise_update_rollback {
+        let mut update = candidate.package.clone();
+        let mut contract = update
+            .capability
+            .widget_contract()?
+            .ok_or_else(|| "widget fixture lost its UCM contract".to_owned())?;
+        update.capability.version = "1.1.0".into();
+        contract.version = update.capability.version.clone();
+        update
+            .capability
+            .set_widget_contract(&contract)
+            .map_err(|error| format!("version update fixture contract: {error}"))?;
+        update.surface.title = "Automation widget fixture updated".into();
+        let update_raw = serde_json::to_string(&update)
+            .map_err(|error| format!("encode widget update fixture: {error}"))?;
+        let update_candidate = registry.validate_candidate_json(&update_raw)?;
+        let updated = registry.update_at_revision(&update_candidate, initial_revision)?;
+        let capability_id = candidate.package.capability.id.as_str();
+        if updated.version != "1.1.0"
+            || registry
+                .surface(capability_id)?
+                .is_none_or(|surface| surface.title != "Automation widget fixture updated")
+            || !registry.rollback_available(capability_id)?
+        {
+            return Err("widget registry update did not retain the expected package".into());
+        }
+        let rolled_back =
+            registry.rollback_at_revision(capability_id, updated.registry_revision)?;
+        if rolled_back.version != "1.0.0"
+            || registry
+                .surface(capability_id)?
+                .is_none_or(|surface| surface.title != "Automation widget fixture")
+            || registry.rollback_available(capability_id)?
+        {
+            return Err(
+                "widget registry rollback did not restore the last-known-good package".into(),
+            );
+        }
+        eprintln!(
+            "hermes-automation: update/rollback verified · versions 1.0.0 → 1.1.0 → 1.0.0 · registry revision {}",
+            rolled_back.registry_revision
+        );
+        drop(registry);
+        let reopened = WidgetPackageRegistry::open(profile_path, base_library, catalog)?;
+        if reopened.revision()? != rolled_back.registry_revision
+            || reopened
+                .library()?
+                .get(capability_id)
+                .is_none_or(|capability| capability.version != "1.0.0")
+        {
+            return Err("widget update/rollback state did not survive registry reopen".into());
+        }
+        eprintln!(
+            "hermes-automation: reopened rolled-back widget after restart at registry revision {}",
+            reopened.revision()?
+        );
+    }
+    Ok(())
+}
+
+fn seed_v1_widget_registry(
+    profile_path: &std::path::Path,
+    candidate: &hermes_native::widget_compiler::ValidatedWidgetCandidate,
+    catalog_sha256: &str,
+) -> Result<(), String> {
+    let database_path = profile_path.join("widget-packages.sqlite3");
+    let connection = rusqlite::Connection::open(&database_path)
+        .map_err(|error| format!("create schema v1 widget fixture: {error}"))?;
+    connection
+        .execute_batch(
+            "CREATE TABLE widget_packages (\
+                 capability_id TEXT PRIMARY KEY NOT NULL, version TEXT NOT NULL,\
+                 capability_json BLOB NOT NULL, surface_json BLOB NOT NULL,\
+                 package_sha256 TEXT NOT NULL, catalog_sha256 TEXT NOT NULL,\
+                 installed_revision INTEGER NOT NULL\
+             );\
+             CREATE TABLE widget_registry_meta (\
+                 singleton INTEGER PRIMARY KEY CHECK(singleton=1),\
+                 revision INTEGER NOT NULL CHECK(revision>=0)\
+             );\
+             INSERT INTO widget_registry_meta(singleton, revision) VALUES(1,1);\
+             PRAGMA user_version=1;",
+        )
+        .map_err(|error| format!("write schema v1 widget fixture: {error}"))?;
+    let capability_json = serde_json::to_vec(&candidate.package.capability)
+        .map_err(|error| format!("encode schema v1 fixture capability: {error}"))?;
+    let surface_json = serde_json::to_vec(&candidate.package.surface)
+        .map_err(|error| format!("encode schema v1 fixture surface: {error}"))?;
+    connection
+        .execute(
+            "INSERT INTO widget_packages(\
+                 capability_id, version, capability_json, surface_json, package_sha256,\
+                 catalog_sha256, installed_revision\
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1)",
+            rusqlite::params![
+                candidate.package.capability.id,
+                candidate.package.capability.version,
+                capability_json,
+                surface_json,
+                candidate.package_sha256,
+                catalog_sha256,
+            ],
+        )
+        .map_err(|error| format!("populate schema v1 widget fixture: {error}"))?;
+    connection
+        .close()
+        .map_err(|(_, error)| format!("close schema v1 widget fixture: {error}"))?;
     Ok(())
 }
 
@@ -558,6 +694,7 @@ fn describe_node(node: egui_kittest::Node<'_>) -> Value {
 fn print_help() {
     println!("Hermes Native background UI agent runner
 Usage: hermes-automation [--native-window] [--viewport WIDTHxHEIGHT] [--markdown-fixture | --first-run-setup-fixture | --long-session-fixture | --transcript-find-fixture | --transcript-timestamps-fixture | --session-pane-fixture | --session-cwd-fixture | --recent-session-switcher-fixture | --recent-session-reorder-fixture | --command-center-sessions-fixture | --plugins-catalog-fixture | --plugin-install-review-fixture | --plugin-update-scan-review-fixture | --plugin-auto-update-fixture | --plugin-update-all-report-fixture | --connectors-fixture | --artifacts-fixture | --files-preview-fixture | --image-preview-fixture | --svg-preview-fixture | --pdf-preview-fixture | --pdf-scroll-fixture | --html-preview-fixture] [--inspect] [--click ACCESSIBLE_NAME] [--scroll-up ACCESSIBLE_NAME | --scroll-down ACCESSIBLE_NAME] [--type ACCESSIBLE_NAME TEXT | --type-role ROLE ACCESSIBLE_NAME TEXT] [--screenshot PATH]...
+--widget-update-rollback-fixture exercises isolated widget package install, versioned update, last-known-good rollback, and then opens the normal offline fixture UI.
 Actions run in order against an isolated offline Hermes Native UI. No native window is opened and no Hermes gateway is started.
 Accessible actions use egui's AccessKit UI tree and normal widget input handling.
 --stdio starts the Playwright-shaped headless UI protocol with Gateway access disabled.
