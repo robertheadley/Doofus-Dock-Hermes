@@ -7197,3 +7197,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** 77,667 ms from acceptance start to final result; four main calls and one auxiliary call. Provider usage counters are recorded in the execution log; monetary cost is unknown.
 - **risks:** This single task did not cover Doofus task/plan creation, requirement extraction, approvals, cancellation, denied actions, retries/errors or Hermes-Doofus interoperability. The temporary output relay needed UTF-8 after a console encoding exception occurring after the result was written. CE-02 remains partial and unaccepted.
 - **follow_up:** Expand the live acceptance to cover the unmet CE-02 workflow and then test packaged Windows interaction; do not mark the phase complete on this task alone.
+## Publish CE-02 live acceptance evidence — 2026-12-13
+
+- **id:** doofus-code-ce02-evidence-publication-20261213
+- **timestamp:** 2026-12-13T01:49:32Z
+- **what:** Published the hash-bound isolated real-provider coding assignment evidence and partial CE-02 status records on Doofus Code main as a9d875eba3155aaa5652851ebad0e9bb177e2bb2.
+- **why:** Preserve verifiable current-source live evidence and keep the P0 plan status aligned with measured acceptance.
+- **components:** Doofus Code native app, CE-01/02 plan and baseline, live acceptance artifacts.
+- **type:** Fast-forward publication.
+- **validation:** Focused Node test, task-ledger validator, seven-artifact presence check, credential-pattern scan and git diff --check passed. Fetched origin, verified ancestry, pushed fast-forward and confirmed local/remote hashes match. Pre-existing artifacts/releases/ was not staged.
+- **performance:** No new measurement; the live assignment duration and usage counters are recorded in its execution log.
+- **risks:** CE-02 remains partial and unaccepted; CE-00 metrics/reference and CE-01 interaction gates remain open.
+- **follow_up:** Continue the unmet P0 acceptance gates; do not mark the milestone complete prematurely.

@@ -1627,3 +1627,44 @@ Append-only records for this workspace.
   ]
 }
 ~~~
+## 2026-12-13T01:49:32Z — Publish CE-02 live acceptance evidence
+
+~~~json
+{
+  "timestamp": "2026-12-13T01:49:32Z",
+  "request_id": "doofus-code-ce02-evidence-publication-20261213-06",
+  "intent": "Publish the verified partial live-provider acceptance receipts and update the canonical P0 status records.",
+  "tool/action": "Committed the explicitly selected documentation and evidence files, fetched origin, verified fast-forward ancestry, pushed HEAD:main, fetched again, and compared the exact local and remote hashes.",
+  "inputs": {
+    "evidence_commit": "a9d875eba3155aaa5652851ebad0e9bb177e2bb2",
+    "commit_message": "docs(doofus-code): record live P0 coding acceptance",
+    "unrelated_generated_release_directory": "artifacts/releases/ retained and not staged"
+  },
+  "preconditions": {
+    "validation": "focused Node acceptance test, Doofus Task validator, artifact-presence checks, secret-pattern scan, and git diff --check passed",
+    "scope": "only five documentation records and seven live acceptance artifacts staged"
+  },
+  "postconditions": {
+    "origin_main": "a9d875eba3155aaa5652851ebad0e9bb177e2bb2",
+    "local_head_matches_remote": true,
+    "worktree": "only pre-existing untracked artifacts/releases/ remains"
+  },
+  "result": "Partial CE-02 live-provider evidence and accurate remaining gates are published on Doofus Code main; CE-01 and CE-02 remain partial and unaccepted.",
+  "error": null,
+  "duration_ms": 4000,
+  "affected_files": [
+    "apps/hermes-native/docs/CHAT_EDITION_BASELINE.md",
+    "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-12-13T01-33-49-677Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-12-13T01-33-49-677Z.json",
+    "apps/hermes-native/artifacts/agent-ui/live-coding-tools-2026-12-13T01-33-49-677Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-coding-tools-2026-12-13T01-33-49-677Z.json",
+    "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-12-13T01-33-49-677Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-12-13T01-33-49-677Z.json",
+    "apps/hermes-native/artifacts/agent-ui/live-coding-result-2026-12-13T01-33-49-677Z.json",
+    "docs/BACKLOG.md",
+    "docs/CHAT_EDITION_PLAN.md",
+    "docs/CHANGELOG.agent.md",
+    "docs/EXECUTION_LOGS.md"
+  ]
+}
+~~~
