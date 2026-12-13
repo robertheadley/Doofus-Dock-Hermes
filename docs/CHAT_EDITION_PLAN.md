@@ -114,3 +114,7 @@ The native Gateway now forwards the pinned Hermes `theme.pick` method. For the e
 ### CE-04 reviewable task-panel width — 2026-12-13
 
 The strict `doofus-ui-patch-json` proposal may include `task_panel_width_px` in the 220–480 px range. Preview reflows only the wide mockup shell; Apply persists the preference with the existing revisioned receipt and Rollback restores its previous value. Omission preserves a stored width, and historical proposals/preferences without the new field remain valid. Invalid stored widths fall back to 280 px. The narrow-shell breakpoint still hides the task panel. This does not edit arbitrary widgets, expose a new Gateway tool, change the Dock document, or prove live streaming/package acceptance; CE-04 remains open.
+
+### CE-04 shared A2UI host-session dispatch — 2026-12-13
+
+Transcript A2UI state now uses DoofusDock's `A2uiHostSession`. Widget-local data edits and the sole review-only proposal action use the canonical event dispatcher; only the matching allowlisted renderer call can proceed to literal schema validation and exact active-chat ownership checks. Assistant-declared Dock operations continue to be discarded, and every other function remains blocked. Focused A2UI tests pass 23/23. This framework integration does not add a model Gateway tool, semantic edits to arbitrary widgets, persistent component revisions, or active-stream continuity. Continue CE-04, then build the real generated widget path in CE-05/06; P0 remains active.

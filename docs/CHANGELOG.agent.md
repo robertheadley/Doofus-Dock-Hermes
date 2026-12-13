@@ -7649,3 +7649,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed.
 - **risks:** This is a published source audit, not a framework compatibility pass. The undeclared `doofusdock-core/src/a2ui.rs` mismatch remains open; no pin or vendor update was made.
 - **follow_up:** Resolve the overlay through the supported isolated update process and continue the P0 model-driven reusable-widget work.
+## 2026-12-13 — Use DoofusDock's shared A2UI host session for transcript widget events
+
+- **id:** doofus-code-p0-a2ui-host-session-20261213
+- **timestamp:** 2026-12-13T11:27:21Z
+- **what:** Replaced the transcript A2UI cache's bare adapter with A2uiHostSession; routed transcript-local DataPatch and the exact allowlisted doofus.propose-ui-patch renderer call through dispatch_widget_events. Kept assistant-declared docking operations discarded, all other calls blocked, and existing literal schema/exact owner checks in place.
+- **why:** Move the live widget workflow onto DoofusDock's canonical event routing before adding general agent-addressable editing.
+- **components:** Hermes Native A2UI transcript cache, shared DoofusDock host session, CE-04 documentation.
+- **type:** Framework integration and regression coverage.
+- **validation:** Focused A2UI suite 23/23; locked all-target tests passed (1008 library, 17 automation protocol, 3 launcher); all-target cargo check, cargo fmt check, and git diff check passed. Only the existing RuntimeDescription::supports dead-code warning remains.
+- **performance:** No benchmark performed; no performance change is claimed.
+- **risks:** The approved action only stages the existing human-reviewed appearance proposal. This does not expose a model Gateway tool, enable arbitrary widget calls, persist edited A2UI surfaces, or prove live/packaged acceptance.
+- **follow_up:** Add a permission-aware model-addressable inspect/patch path over canonical framework APIs, then test active-turn/session/draft/receipt continuity and progress through CE-05/06. Keep CE-04 and P0 open.

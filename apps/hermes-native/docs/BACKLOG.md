@@ -706,3 +706,7 @@ The live approval harness now scrolls the transcript downward, requires the exac
 ## Current DoofusDock source candidate
 
 Hermes main `a020e9e9` consumes DoofusDock `498d8039`; exact upstream main is `62a9ea1e`. The read-only crosswalk is recorded in `docs/integration/doofusdock-source-review-62a9.json`. Do not change the pin before the main-push hosted integration workflow validates and promotes the candidate.
+
+## Chat Edition P0 — shared transcript widget event routing (2026-12-13)
+
+The transcript A2UI cache now owns DoofusDock `A2uiHostSession`. Route local widget data patches and the single allowlisted review-proposal renderer action through `dispatch_widget_events`. Keep every other generated call blocked, discard assistant-declared Dock operations, and retain literal schema plus exact active chat owner checks. Focused A2UI tests pass 23/23. Remaining: model-addressable permission-aware inspect/patch, live streaming/session/draft/receipt continuity, persistent installed components, CE-05 runtime widget creation, CE-06 hot-swap, and CE-07 packaged/reference acceptance. This source/headless slice does not close CE-04.

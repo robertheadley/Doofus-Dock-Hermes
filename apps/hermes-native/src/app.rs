@@ -56,8 +56,9 @@ use crate::ui_patch::{
     UiPatchProposal, proposal_id,
 };
 use doofusdock_core::{
-    A2uiBoundValue, A2uiDataPatchOp, A2uiIncrementalStreamParser, A2uiMessage, A2uiSurfaceAdapter,
-    CommandId, DragSession, Node, NodeId, NodeKind, Operation, Orientation, PanelId,
+    A2uiBoundValue, A2uiCallTarget, A2uiHostSession, A2uiHostWidgetInput,
+    A2uiIncrementalStreamParser, CommandId, DragSession, Node, NodeId, NodeKind, Operation,
+    Orientation, PanelId,
 };
 use doofusdock_presentation::{Box2, project};
 use doofusdock_render_egui::{
@@ -2815,7 +2816,7 @@ struct CachedTranscriptA2ui {
     /// framed immediately. Closing the fence removes that newline and calls finish.
     stream: String,
     parser: A2uiIncrementalStreamParser,
-    adapter: Option<A2uiSurfaceAdapter>,
+    host_session: Option<A2uiHostSession>,
     error: Option<String>,
     interaction_notice: Option<String>,
     finished: bool,
@@ -10122,7 +10123,7 @@ fn render_message() -> &'static str {
                         let has_a2ui_stream = a2ui_stream.is_some() || a2ui_streaming;
                         let a2ui_cache_key = format!("{transcript_scroll_key}:{index}");
                         let mut a2ui_parse_error = None;
-                        let mut a2ui_adapter = None;
+                        let mut a2ui_host_session = None;
                         let mut a2ui_interaction_notice = None;
                         if is_assistant && let Some(stream) = a2ui_stream {
                             active_a2ui_cache_keys.insert(a2ui_cache_key.clone());
@@ -10132,7 +10133,7 @@ fn render_message() -> &'static str {
                             update_cached_transcript_a2ui(cached, &stream, a2ui_streaming);
                             a2ui_parse_error = cached.error.clone();
                             a2ui_interaction_notice = cached.interaction_notice.clone();
-                            a2ui_adapter = cached.adapter.as_ref();
+                            a2ui_host_session = cached.host_session.as_ref();
                         }
                         let structured_error = structured_turn_error_presentation(&message);
                         let error_detail = message
@@ -10849,16 +10850,16 @@ fn render_message() -> &'static str {
                                         ui.visuals().warn_fg_color,
                                         format!("A2UI surface unavailable · {error}"),
                                     );
-                                } else if let Some(adapter) = a2ui_adapter {
+                                } else if let Some(host_session) = a2ui_host_session {
                                     if let Some(notice) = &a2ui_interaction_notice {
                                         ui.weak(notice);
                                     }
-                                    for surface in adapter.surfaces().values() {
+                                    for surface in host_session.adapter().surfaces().values() {
                                         ui.heading(&surface.title);
                                         let report = render_a2ui_surface_with_catalog(
                                             ui,
                                             surface,
-                                            adapter.catalog(),
+                                            host_session.adapter().catalog(),
                                             None,
                                             None,
                                         );
@@ -47605,31 +47606,30 @@ fn new_cached_transcript_a2ui() -> CachedTranscriptA2ui {
         evidence: Vec::new(),
         provenance: None,
     };
-    let (adapter, error) =
+    let (host_session, error) =
         match doofusdock_core::export_doofusdock_a2ui_catalog_with_capabilities(&[proposal_action])
             .map_err(|error| format!("Could not load the DoofusDock A2UI catalog: {error}"))
             .and_then(|catalog| {
-                A2uiSurfaceAdapter::new(catalog, Vec::new()).map_err(|error| {
-                    format!("Could not initialize the A2UI surface adapter: {error}")
+                A2uiHostSession::new(catalog, Vec::new()).map_err(|error| {
+                    format!("Could not initialize the DoofusDock A2UI host session: {error}")
                 })
             }) {
-            Ok(adapter) => (Some(adapter), None),
+            Ok(host_session) => (Some(host_session), None),
             Err(error) => (None, Some(error)),
         };
     CachedTranscriptA2ui {
         stream: String::new(),
         parser: A2uiIncrementalStreamParser::new(),
-        adapter,
+        host_session,
         error,
         interaction_notice: None,
         finished: false,
     }
 }
 
-/// Apply generated widget value changes to the owning transcript's in-memory
-/// surface. Only the review-only UI-patch proposal call is forwarded to the
-/// native host; every other function remains blocked pending Hermes permission
-/// dispatch.
+/// Apply generated widget events through DoofusDock's canonical host session.
+/// Data patches remain local to the transcript; one allowlisted renderer call
+/// may stage a review proposal. Other functions stay blocked.
 fn apply_transcript_a2ui_widget_events(
     cached: &mut CachedTranscriptA2ui,
     surface_id: &str,
@@ -47640,16 +47640,14 @@ fn apply_transcript_a2ui_widget_events(
         match event {
             A2uiWidgetEvent::DataPatch { path, value } => {
                 let result = cached
-                    .adapter
+                    .host_session
                     .as_mut()
                     .ok_or_else(|| "the generated surface is no longer available".to_owned())
-                    .and_then(|adapter| {
-                        adapter
-                            .apply_message(
-                                A2uiMessage::UpdateDataModel {
-                                    surface_id: surface_id.to_owned(),
-                                    ops: vec![A2uiDataPatchOp::Set { path, value }],
-                                },
+                    .and_then(|host_session| {
+                        host_session
+                            .dispatch_widget_events(
+                                surface_id,
+                                vec![A2uiHostWidgetInput::DataPatch { path, value }],
                                 None,
                             )
                             .map(|_| ())
@@ -47669,10 +47667,45 @@ fn apply_transcript_a2ui_widget_events(
                 args,
             } => {
                 if function == A2UI_UI_PATCH_PROPOSE_FUNCTION {
-                    cached.interaction_notice = Some(
-                        "UI patch proposal received; validating its active chat owner before staging.".into(),
-                    );
-                    pending_ui_patch_calls.push(PendingA2uiUiPatchCall { call_id, args });
+                    let literal_proposal = a2ui_ui_patch_proposal(&args);
+                    let dispatch = cached
+                        .host_session
+                        .as_mut()
+                        .ok_or_else(|| "the generated surface is no longer available".to_owned())
+                        .and_then(|host_session| {
+                            host_session
+                                .dispatch_widget_events(
+                                    surface_id,
+                                    vec![A2uiHostWidgetInput::InvokeCall {
+                                        call_id: call_id.clone(),
+                                        function: function.clone(),
+                                        args: args.clone(),
+                                        target: A2uiCallTarget::Renderer,
+                                    }],
+                                    None,
+                                )
+                                .map_err(|error| error.to_string())
+                        });
+                    match (literal_proposal, dispatch) {
+                        (Ok(_), Ok(outcome))
+                            if outcome.renderer_calls.iter().any(|call| {
+                                call.call_id == call_id
+                                    && call.function == A2UI_UI_PATCH_PROPOSE_FUNCTION
+                            }) =>
+                        {
+                            cached.interaction_notice = Some(
+                                "UI patch proposal received; validating its active chat owner before staging.".into(),
+                            );
+                            pending_ui_patch_calls.push(PendingA2uiUiPatchCall { call_id, args });
+                        }
+                        (Err(error), _) | (_, Err(error)) => {
+                            cached.interaction_notice =
+                                Some(format!("UI patch proposal rejected · {error}"));
+                        }
+                        _ => {
+                            cached.interaction_notice = Some("UI patch proposal rejected · DoofusDock did not authorize the renderer action".into());
+                        }
+                    }
                 } else {
                     cached.interaction_notice = Some(format!(
                         "Action '{function}' ({call_id}) is unavailable until Hermes permission approval is connected; nothing was executed."
@@ -47711,7 +47744,7 @@ fn update_cached_transcript_a2ui(
 ) {
     if stream.len() > MAX_TRANSCRIPT_A2UI_BYTES {
         cached.stream = stream.to_owned();
-        cached.adapter = None;
+        cached.host_session = None;
         cached.error = Some(format!(
             "A2UI stream exceeds the {} byte transcript limit.",
             MAX_TRANSCRIPT_A2UI_BYTES
@@ -47761,14 +47794,14 @@ fn update_cached_transcript_a2ui(
     let parsed = match cached.parser.push_chunk(&delta) {
         Ok(messages) => messages,
         Err(error) => {
-            cached.adapter = None;
+            cached.host_session = None;
             cached.error = Some(format!("Invalid A2UI surface stream: {error}"));
             cached.finished = false;
             return;
         }
     };
     if let Err(error) = apply_cached_a2ui_messages(cached, parsed) {
-        cached.adapter = None;
+        cached.host_session = None;
         cached.error = Some(error);
         cached.finished = false;
         return;
@@ -47778,24 +47811,24 @@ fn update_cached_transcript_a2ui(
         let final_messages = match cached.parser.finish() {
             Ok(messages) => messages,
             Err(error) => {
-                cached.adapter = None;
+                cached.host_session = None;
                 cached.error = Some(format!("Invalid A2UI surface stream: {error}"));
                 cached.finished = false;
                 return;
             }
         };
         if let Err(error) = apply_cached_a2ui_messages(cached, final_messages) {
-            cached.adapter = None;
+            cached.host_session = None;
             cached.error = Some(error);
             cached.finished = false;
             return;
         }
         if cached
-            .adapter
+            .host_session
             .as_ref()
-            .is_none_or(|adapter| adapter.surfaces().is_empty())
+            .is_none_or(|host_session| host_session.adapter().surfaces().is_empty())
         {
-            cached.adapter = None;
+            cached.host_session = None;
             cached.error = Some("The A2UI stream did not create a surface.".into());
             cached.finished = false;
             return;
@@ -47809,13 +47842,14 @@ fn apply_cached_a2ui_messages(
     cached: &mut CachedTranscriptA2ui,
     messages: Vec<doofusdock_core::A2uiMessage>,
 ) -> Result<(), String> {
-    let Some(adapter) = cached.adapter.as_mut() else {
-        return Err("The DoofusDock A2UI surface adapter is unavailable.".into());
+    let Some(host_session) = cached.host_session.as_mut() else {
+        return Err("The DoofusDock A2UI host session is unavailable.".into());
     };
     for message in messages {
         // Transcript surfaces are read-only. Discard all intents/calls returned
         // by the adapter; no Dock mutation or agent action is authorized here.
-        adapter
+        host_session
+            .adapter_mut()
             .apply_message(message, None)
             .map_err(|error| format!("Invalid A2UI surface stream: {error}"))?;
     }
@@ -47823,7 +47857,9 @@ fn apply_cached_a2ui_messages(
 }
 
 #[cfg(test)]
-fn build_transcript_a2ui_adapter(stream: &str) -> Result<A2uiSurfaceAdapter, String> {
+fn build_transcript_a2ui_adapter(
+    stream: &str,
+) -> Result<doofusdock_core::A2uiSurfaceAdapter, String> {
     if stream.len() > MAX_TRANSCRIPT_A2UI_BYTES {
         return Err(format!(
             "A2UI stream exceeds the {} byte transcript limit.",
@@ -47836,7 +47872,8 @@ fn build_transcript_a2ui_adapter(stream: &str) -> Result<A2uiSurfaceAdapter, Str
         return Err(error);
     }
     cached
-        .adapter
+        .host_session
+        .map(|host_session| host_session.adapter().clone())
         .ok_or_else(|| "The A2UI surface adapter is unavailable.".into())
 }
 
@@ -47943,7 +47980,7 @@ mod transcript_a2ui_tests {
         );
 
         assert!(pending.is_empty());
-        let adapter = cached.adapter.as_ref().unwrap();
+        let adapter = cached.host_session.as_ref().unwrap().adapter();
         assert_eq!(adapter.surface("live").unwrap().data_model["count"], 7);
         assert!(
             cached
@@ -48153,7 +48190,7 @@ mod transcript_a2ui_tests {
     }
 
     #[test]
-    fn transcript_widget_function_call_stays_blocked_without_permission_dispatch() {
+    fn transcript_widget_function_call_stays_blocked_by_canonical_allowlist() {
         let mut cached = new_cached_transcript_a2ui();
         update_cached_transcript_a2ui(
             &mut cached,
@@ -48177,7 +48214,15 @@ mod transcript_a2ui_tests {
         );
 
         assert!(pending.is_empty());
-        assert!(cached.adapter.as_ref().unwrap().surface("live").is_some());
+        assert!(
+            cached
+                .host_session
+                .as_ref()
+                .unwrap()
+                .adapter()
+                .surface("live")
+                .is_some()
+        );
         let notice = cached.interaction_notice.as_deref().unwrap();
         assert!(notice.contains("permission approval is connected"));
         assert!(notice.contains("nothing was executed"));
@@ -48270,7 +48315,15 @@ mod transcript_a2ui_tests {
         let first = format!("{create_surface}\n");
         update_cached_transcript_a2ui(&mut cached, first.trim_end_matches('\n'), true);
         assert_eq!(cached.parser.messages_parsed(), 1);
-        assert!(cached.adapter.as_ref().unwrap().surface("live").is_some());
+        assert!(
+            cached
+                .host_session
+                .as_ref()
+                .unwrap()
+                .adapter()
+                .surface("live")
+                .is_some()
+        );
 
         // An incomplete trailing line is held by Hermes fence extraction and is
         // not fed to the parser or applied to the adapter.
@@ -48290,9 +48343,10 @@ mod transcript_a2ui_tests {
         assert_eq!(cached.parser.messages_parsed(), 2);
         assert_eq!(
             cached
-                .adapter
+                .host_session
                 .as_ref()
                 .unwrap()
+                .adapter()
                 .surface("live")
                 .unwrap()
                 .data_model["count"],
@@ -48320,7 +48374,15 @@ mod transcript_a2ui_tests {
         update_cached_transcript_a2ui(&mut cached, extracted.as_deref().unwrap(), streaming);
         assert!(cached.finished);
         assert_eq!(cached.parser.messages_parsed(), 1);
-        assert!(cached.adapter.as_ref().unwrap().surface("closed").is_some());
+        assert!(
+            cached
+                .host_session
+                .as_ref()
+                .unwrap()
+                .adapter()
+                .surface("closed")
+                .is_some()
+        );
     }
 
     #[test]
@@ -48328,7 +48390,7 @@ mod transcript_a2ui_tests {
         let mut malformed = new_cached_transcript_a2ui();
         update_cached_transcript_a2ui(&mut malformed, "{not json}", false);
         assert!(malformed.error.is_some());
-        assert!(malformed.adapter.is_none());
+        assert!(malformed.host_session.is_none());
 
         let mut oversized = new_cached_transcript_a2ui();
         let line = "x".repeat(MAX_A2UI_LINE_BYTES + 1);
@@ -48340,7 +48402,7 @@ mod transcript_a2ui_tests {
                 .unwrap()
                 .contains("MAX_A2UI_LINE_BYTES")
         );
-        assert!(oversized.adapter.is_none());
+        assert!(oversized.host_session.is_none());
 
         let mut too_large = new_cached_transcript_a2ui();
         update_cached_transcript_a2ui(
@@ -48355,7 +48417,7 @@ mod transcript_a2ui_tests {
                 .unwrap()
                 .contains("transcript limit")
         );
-        assert!(too_large.adapter.is_none());
+        assert!(too_large.host_session.is_none());
     }
 
     #[test]
@@ -48367,11 +48429,19 @@ mod transcript_a2ui_tests {
         };
         let mut cached = new_cached_transcript_a2ui();
         update_cached_transcript_a2ui(&mut cached, &create("old"), false);
-        assert!(cached.adapter.as_ref().unwrap().surface("old").is_some());
+        assert!(
+            cached
+                .host_session
+                .as_ref()
+                .unwrap()
+                .adapter()
+                .surface("old")
+                .is_some()
+        );
 
         update_cached_transcript_a2ui(&mut cached, &create("new"), false);
         assert_eq!(cached.parser.messages_parsed(), 1);
-        let adapter = cached.adapter.as_ref().unwrap();
+        let adapter = cached.host_session.as_ref().unwrap().adapter();
         assert!(adapter.surface("old").is_none());
         assert!(adapter.surface("new").is_some());
     }
@@ -60825,14 +60895,15 @@ mod tests {
         let mut cached = new_cached_transcript_a2ui();
         update_cached_transcript_a2ui(&mut cached, &stream, false);
         assert!(
-            cached.adapter.is_some(),
+            cached.host_session.is_some(),
             "A2UI parse failed: {:?}",
             cached.error
         );
         let function = cached
-            .adapter
+            .host_session
             .as_ref()
             .unwrap()
+            .adapter()
             .catalog()
             .lookup_function(A2UI_UI_PATCH_PROPOSE_FUNCTION)
             .expect("review-only host action is registered in the canonical catalog");
@@ -60848,7 +60919,11 @@ mod tests {
             .with_size(egui::vec2(480.0, 180.0))
             .build_ui(move |ui| {
                 let cache = rendered_cache.borrow();
-                let adapter = cache.adapter.as_ref().expect("parsed A2UI adapter");
+                let adapter = cache
+                    .host_session
+                    .as_ref()
+                    .expect("parsed A2UI host session")
+                    .adapter();
                 let surface = adapter.surface("live").expect("live A2UI surface");
                 let report =
                     render_a2ui_surface_with_catalog(ui, surface, adapter.catalog(), None, None);

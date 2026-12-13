@@ -3082,3 +3082,11 @@ Extended the existing owner-scoped `doofus-ui-patch-json` review proposal with o
 Validation: focused layout/persistence, omission-preservation, legacy-deserialization, width calculation, rendered-card Preview/Apply/Cancel/Rollback, catalog-schema and exact-owner tests passed. Locked serial all-target tests passed 1008 library, 17 automation-protocol and 3 launcher tests; `cargo fmt --check` and `git diff --check` passed. One pre-existing `RuntimeDescription::supports` dead-code warning remains.
 
 Next: complete full-suite validation, then continue semantic widget inspection/patch authorization and CE-05 runtime component creation. Keep CE-04 and P0 open.
+
+## Working revision 475 — route transcript widgets through the shared A2UI host — 2026-12-13
+
+Replaced the transcript cache's bare A2UI adapter with DoofusDock's `A2uiHostSession`. Incremental assistant-stream parsing still applies messages directly to the adapter so transcript-created Dock operations remain discarded. User widget data updates and the exact `doofus.propose-ui-patch` renderer action now use `dispatch_widget_events`; the host must return the matching action ID and allowlisted function before the native code validates the literal patch and current chat owner. Other widget functions remain blocked.
+
+Validation: focused A2UI tests passed 23/23, including the rendered proposal-button flow, transcript-local data update, and blocked non-allowlisted call. This is source/headless integration only. It does not add model Gateway tools, general widget inspect/patch, persistent user-edited surfaces, active-stream continuity or packaged acceptance.
+
+Next: expose an actual permission-aware model-addressable inspect/patch route backed by the canonical framework APIs; then validate live turn continuity and continue CE-05 compiler/install work. Keep CE-04 and P0 in progress.
