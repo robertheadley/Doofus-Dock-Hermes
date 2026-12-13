@@ -1273,3 +1273,37 @@ Append-only records for this workspace.
 ```
 {"timestamp":"2026-12-13T00:06:29Z","request_id":"doofus-code-ce01-offline-draft-20261213-01","intent":"Verify fresh offline new-chat draft editing while keeping message submission gated, and record current regression evidence.","tool/action":"Added a focused egui_kittest regression covering an offline NewChat route, accessible composer focus and typing, draft state persistence, and disabled Send; ran the complete locked Hermes Native all-target feature suite serially.","inputs":{"test":"app::tests::offline_new_chat_composer_accepts_draft_while_send_stays_disabled","command":"cargo test --locked -p hermes-native --all-targets --features agent-automation -- --test-threads=1","source_parent":"552ff3d85dc9c61380699ef84b88bb4d52f08803"},"preconditions":{"gateway_connected":false,"route":"NewChat","profile":"isolated temporary test profile","send_policy":"Gateway readiness required"},"postconditions":{"draft":"Draft while offline","composer_enabled":true,"send_disabled":true,"suite":{"library":"978 passed","automation_protocol":"17 passed","launcher":"3 passed"},"operator_profile_accessed":false},"result":"PASS: the offline new-chat composer accepts and retains a draft while Send remains disabled; complete locked all-target suite passed.","error":null,"duration_ms":110000,"affected_files":["apps/hermes-native/src/app.rs","docs/CHAT_EDITION_PLAN.md","apps/hermes-native/docs/CHAT_EDITION_BASELINE.md","docs/EXECUTION_LOGS.md","docs/CHANGELOG.agent.md"]}
 ```
+
+## 2026-12-13T00:08:14Z — Publish offline new-chat draft regression
+
+```json
+{
+  "timestamp": "2026-12-13T00:08:14Z",
+  "request_id": "doofus-code-ce01-offline-draft-publish-20261213-01",
+  "intent": "Publish and verify the offline new-chat draft regression on canonical main.",
+  "tool/action": "Fetched origin/main and confirmed it matched source parent 552ff3d85dc9c61380699ef84b88bb4d52f08803; committed the verified regression and docs, pushed a fast-forward, fetched again and compared exact heads.",
+  "inputs": {
+    "parent": "552ff3d85dc9c61380699ef84b88bb4d52f08803",
+    "source_commit": "4d60345415e50d064610f4248790fe4e4f696bee",
+    "remote": "origin/main"
+  },
+  "preconditions": {
+    "full_suite": "978 library + 17 automation protocol + 3 launcher tests passed",
+    "rustfmt": "targeted app.rs and layout.rs checks passed",
+    "task_ledger": "valid at revision 1458",
+    "diff_check": "passed"
+  },
+  "postconditions": {
+    "origin_main": "4d60345415e50d064610f4248790fe4e4f696bee",
+    "push": "fast-forward accepted",
+    "post_push_fetch": "origin/main equals source commit",
+    "other_checkout": "DoofusDock was not modified"
+  },
+  "result": "PASS: offline draft regression and its current acceptance evidence are published on main.",
+  "error": null,
+  "duration_ms": 5000,
+  "affected_files": [
+    "main: 4d60345415e50d064610f4248790fe4e4f696bee"
+  ]
+}
+```
