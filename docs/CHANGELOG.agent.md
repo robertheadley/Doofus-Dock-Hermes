@@ -8117,3 +8117,14 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark run or performance claim.
 - **risks:** README describes the verified synthetic fixture; live provider, second-widget, and packaged acceptance remain open.
 - **follow_up:** Replace fixture-only claims with live acceptance as remaining P0 gates close.
+
+- **id:** doofus-code-p0-widget-migration-publication-20261213
+- **timestamp:** 2026-12-13T19:06:37Z
+- **what:** Published implementation and evidence commit `dc007a35c10ed22e454b5247f81d4e86fe24c6b4` to Doofus Code `main` and verified the remote head.
+- **why:** Deliver the explicit widget migration review and its source-paired offline acceptance evidence.
+- **components:** Doofus Code `main`, Hermes Native Task Manager, CE-06 migration flow, evidence receipt and documentation.
+- **type:** publication
+- **validation:** Push succeeded; `git ls-remote origin refs/heads/main` returned `dc007a35c10ed22e454b5247f81d4e86fe24c6b4`.
+- **performance:** No benchmark run or performance claim.
+- **risks:** Overall P0 remains active. Pre-existing line-ending-only widget-host receipt change and untracked operator-owned `artifacts/releases/` remain untouched.
+- **follow_up:** Continue remaining live-model, external registry stale-case, second-widget and packaged Doofus Code acceptance gates.
