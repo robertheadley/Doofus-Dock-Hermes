@@ -3042,3 +3042,11 @@ The picker previously removed local pending state even when its Gateway writer w
 Validation: focused `theme_picker` tests passed 4/4; locked serial all-target suite passed 999 library, 17 automation-protocol and 3 launcher tests; locked all-target `cargo check`, `cargo fmt --check` and `git diff --check` passed. The all-target build retains one pre-existing dead-code warning for `RuntimeDescription::supports`.
 
 Next: publish this existing picker slice plus its response-loss correction. Then continue CE-03 live task/evidence cards and CE-04 model-addressable semantic widget inspection/editing with stream continuity. CE-04 and P0 remain open.
+
+## Working revision 470 — expand real tool results in the Task Manager — 2026-12-13
+
+The Task Manager activity projection now matches a tool result back to its `tool_call_id`, uses its persisted result summary/details, and lets the user expand a collapsed, bounded result disclosure without duplicating or exposing tool arguments. When a matching terminal result carries a nonzero `exit_code`, that result settles the activity row as failed even if the preceding tool-call record still said running. Rows with no result remain pending/status-unavailable rather than being treated as successful. This is selected-session transcript evidence only and does not represent Doofus plan progress or measured duration.
+
+Validation: focused Task Manager projection/rendered disclosure tests passed 4/4; locked serial all-target tests passed 1001 library, 17 automation-protocol and 3 launcher tests; `cargo fmt --check` and `git diff --check` passed. The build retains one pre-existing `RuntimeDescription::supports` dead-code warning.
+
+Next: bind the panel to the canonical Hermes-Doofus plan/evidence source when the authenticated bridge is available, then add verified durations and requirement-linked verification cards. Preserve CE-03 as in progress and P0 as open.

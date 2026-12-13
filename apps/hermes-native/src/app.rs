@@ -6513,6 +6513,29 @@ fn render_message() -> &'static str {
                                         },
                                     );
                                 });
+                                if let Some(result) = &item.result {
+                                    panel.collapsing(
+                                        format!("Result · {}", result.summary),
+                                        |details| {
+                                            if result.details.is_empty() {
+                                                details.label("No result details were recorded.");
+                                            } else {
+                                                egui::ScrollArea::vertical()
+                                                    .id_salt(("task-tool-result", &item.call_id))
+                                                    .max_height(144.0)
+                                                    .show(details, |details| {
+                                                        details.monospace(&result.details);
+                                                    });
+                                            }
+                                        },
+                                    );
+                                } else if item.status == "running" {
+                                    panel.label(
+                                        RichText::new("Waiting for the tool result…")
+                                            .size(CAPTION_TEXT_SIZE)
+                                            .color(MUTED),
+                                    );
+                                }
                                 if let Some(progress) = &item.progress {
                                     panel.label(
                                         RichText::new(progress)
@@ -46404,9 +46427,11 @@ struct TranscriptToolResultView {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct TranscriptToolActivity {
+    call_id: String,
     name: String,
     status: String,
     progress: Option<String>,
+    result: Option<TranscriptToolResultView>,
 }
 
 impl TranscriptToolActivity {
@@ -46472,6 +46497,13 @@ fn transcript_tool_activity(
                 _ => "status unavailable",
             }
             .to_owned();
+            let result =
+                call_id.and_then(|call_id| transcript_tool_result_for_call_id(messages, call_id));
+            let status = result
+                .as_ref()
+                .and_then(|result| result.speaker.rsplit_once(" · ").map(|(_, status)| status))
+                .unwrap_or(&status)
+                .to_owned();
             let progress = (status == "running")
                 .then(|| message.get("tool_progress"))
                 .flatten()
@@ -46497,9 +46529,11 @@ fn transcript_tool_activity(
             activity.push((
                 call_id.unwrap_or_default().to_owned(),
                 TranscriptToolActivity {
+                    call_id: call_id.unwrap_or_default().to_owned(),
                     name,
                     status,
                     progress,
+                    result,
                 },
             ));
         } else if message.get("role").and_then(serde_json::Value::as_str) == Some("tool") {
@@ -46520,13 +46554,15 @@ fn transcript_tool_activity(
                 .speaker
                 .split_once(" · ")
                 .map(|(name, status)| (name.to_owned(), status.to_owned()))
-                .unwrap_or_else(|| (view.speaker, "status unavailable".into()));
+                .unwrap_or_else(|| (view.speaker.clone(), "status unavailable".into()));
             activity.push((
                 call_id.to_owned(),
                 TranscriptToolActivity {
+                    call_id: call_id.to_owned(),
                     name,
                     status,
                     progress: None,
+                    result: Some(view),
                 },
             ));
         }
@@ -46538,6 +46574,21 @@ fn transcript_tool_activity(
         .take(limit)
         .map(|(_, item)| item)
         .collect()
+}
+
+fn transcript_tool_result_for_call_id(
+    messages: &[serde_json::Value],
+    call_id: &str,
+) -> Option<TranscriptToolResultView> {
+    messages.iter().enumerate().find_map(|(index, message)| {
+        (message.get("role").and_then(serde_json::Value::as_str) == Some("tool")
+            && message
+                .get("tool_call_id")
+                .and_then(serde_json::Value::as_str)
+                == Some(call_id))
+        .then(|| transcript_tool_result_view(messages, index))
+        .flatten()
+    })
 }
 
 fn transcript_tool_result_view(
@@ -78075,6 +78126,20 @@ mod tests {
         assert_eq!(activity.len(), 3);
         assert_eq!(activity[0].name, "patch_file");
         assert_eq!(activity[0].status, "complete");
+        assert_eq!(activity[0].call_id, "call-result");
+        assert_eq!(
+            activity[0]
+                .result
+                .as_ref()
+                .map(|result| result.summary.as_str()),
+            Some("patch_file completed")
+        );
+        assert!(
+            activity[0]
+                .result
+                .as_ref()
+                .is_some_and(|result| result.details.contains("success"))
+        );
         assert_eq!(activity[1].name, "cargo test");
         assert_eq!(activity[1].status, "running");
         assert_eq!(
@@ -78083,8 +78148,77 @@ mod tests {
         );
         assert_eq!(activity[2].name, "read_file");
         assert_eq!(activity[2].status, "complete");
+        assert_eq!(activity[2].result, None);
         assert!(transcript_tool_activity(&messages, 0).is_empty());
         assert_eq!(transcript_tool_activity(&messages, 1), activity[..1]);
+    }
+
+    #[test]
+    fn task_panel_uses_tool_result_to_settle_status_and_exposes_failure_details() {
+        let messages = vec![
+            json!({
+                "type":"tool_call",
+                "tool_call_id":"call-tests",
+                "name":"terminal",
+                "status":"running"
+            }),
+            json!({
+                "role":"assistant",
+                "tool_calls":[{
+                    "id":"call-tests",
+                    "function":{"name":"terminal","arguments":r#"{"command":"cargo test"}"#}
+                }]
+            }),
+            json!({
+                "role":"tool",
+                "tool_call_id":"call-tests",
+                "content":r#"{"exit_code":2,"stderr":"two tests failed"}"#
+            }),
+        ];
+
+        let activity = transcript_tool_activity(&messages, 8);
+        assert_eq!(activity.len(), 1);
+        assert_eq!(activity[0].status, "error");
+        let result = activity[0].result.as_ref().expect("tool result details");
+        assert_eq!(result.summary, "Failed command (exit 2)");
+        assert!(result.details.contains("two tests failed"));
+    }
+
+    #[test]
+    fn rendered_task_panel_exposes_a_result_disclosure_for_failed_commands() {
+        let (mut app, profile_dir) = isolated_app();
+        app.transcript = vec![
+            json!({
+                "type":"tool_call",
+                "tool_call_id":"call-rendered-test",
+                "name":"terminal",
+                "status":"running"
+            }),
+            json!({
+                "role":"assistant",
+                "tool_calls":[{
+                    "id":"call-rendered-test",
+                    "function":{"name":"terminal","arguments":r#"{"command":"cargo test"}"#}
+                }]
+            }),
+            json!({
+                "role":"tool",
+                "tool_call_id":"call-rendered-test",
+                "content":r#"{"exit_code":2,"stderr":"two tests failed"}"#
+            }),
+        ];
+        let harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(420.0, 620.0))
+            .build_ui(move |ui| {
+                let rect = ui.max_rect();
+                app.mockup_task_panel(ui, rect);
+            });
+
+        let result_header = "Result · Failed command (exit 2)";
+        assert!(harness.query_by_label(result_header).is_some());
+
+        drop(harness);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
     }
 
     #[test]

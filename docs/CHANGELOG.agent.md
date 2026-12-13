@@ -7493,3 +7493,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed.
 - **risks:** CE-04 remains partial; live packaged interaction, model-addressable semantic widget editing and CE-05–07 remain incomplete. `artifacts/releases/` remains untracked and untouched.
 - **follow_up:** Build data-backed task/evidence cards and advance the model-addressable UI edit flow while preserving live session/run/draft/tool receipts.
+
+## 2026-12-13 — Expand matched tool results in the Task Manager
+
+- **id:** doofus-code-p0-task-manager-tool-results-20261213
+- **timestamp:** 2026-12-13T09:25:41Z
+- **what:** Added collapsed result disclosures to recent Task Manager tool rows. Results are matched by tool call ID, bounded result text is shown only on expansion, matching terminal results settle their activity status, and nonzero exit codes display as failures even if the preceding call row remained marked running.
+- **why:** Bring the live activity panel closer to the supplied mockup with inspectable tool evidence while grounding status in the actual selected-session transcript.
+- **components:** Hermes Native Task Manager activity projection and rendering; CE-03 plan, architecture and acceptance baseline.
+- **type:** User-facing activity and evidence presentation.
+- **validation:** Focused Task Manager tests passed 4/4; locked serial all-target suite passed 1001 library, 17 automation-protocol and 3 launcher tests; `cargo fmt --check` and `git diff --check` passed.
+- **performance:** Result detail is already bounded to 24,000 characters and the panel caps expanded height at 144 px with its own scroll area; no benchmark performed.
+- **risks:** Recent tool activity is not canonical Doofus task/plan progress. Per-tool timing, requirement-linked verification and live packaged visual acceptance remain open.
+- **follow_up:** Connect authenticated canonical task/evidence data when the Hermes bridge is reachable; then add measured timings and requirement-linked verification cards.
