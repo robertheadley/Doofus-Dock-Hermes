@@ -7636,3 +7636,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed.
 - **risks:** The source crosswalk exits 2 on the existing undeclared `doofusdock-core/src/a2ui.rs` vendor mismatch. No compatibility pass or pin update is claimed; the report is diagnostic until the overlay is reconciled.
 - **follow_up:** Inspect and declare the existing A2UI source overlay in the supported isolated update workflow, then continue CE-04/05 integration against the verified canonical host/runtime APIs.
+
+## 2026-12-13 — Publish the DoofusDock source-pin reconciliation
+
+- **id:** doofus-code-p0-framework-source-pin-publication-20261213
+- **timestamp:** 2026-12-13T11:02:49Z
+- **what:** Published `3d7d9cea1455e8d85bfc98b7c45a50e8dfd2de2a` to Doofus Code `main` and verified the remote SHA.
+- **why:** Make the exact consumed framework pin, current published upstream revision and remaining vendor-audit mismatch visible to the P0 plan.
+- **components:** Doofus Code main, Hermes Native CE-00 baseline, DoofusDock source crosswalk.
+- **type:** Publication.
+- **validation:** Crosswalk JSON invariants, 14 `doofusdock_sync.py` unit tests, `git diff --check`, expected parent and post-push SHA checks passed; staged-path audit excluded `artifacts/releases/`.
+- **performance:** No benchmark performed.
+- **risks:** This is a published source audit, not a framework compatibility pass. The undeclared `doofusdock-core/src/a2ui.rs` mismatch remains open; no pin or vendor update was made.
+- **follow_up:** Resolve the overlay through the supported isolated update process and continue the P0 model-driven reusable-widget work.
