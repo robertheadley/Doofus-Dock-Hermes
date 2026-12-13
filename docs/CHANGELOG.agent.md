@@ -7749,3 +7749,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed; no performance claim.
 - **risks:** Registry identity is checked at compile time, but there is no live provider generation, preview, atomic install or runtime registry update yet; CE-05/P0 remain open.
 - **follow_up:** Connect model generation to the active owner/provider, then add preview, authorization, atomic canonical UCM registration and live instantiation.
+
+## 2026-12-13 — Publish the CE-05 compiler boundary
+
+- **id:** doofus-code-p0-widget-compiler-boundary-publication-20261213
+- **timestamp:** 2026-12-13T13:06:59Z
+- **what:** Published commit `59cab9976f223937c420d4d0487d98536991b939` to Doofus Code `main` and verified the remote branch SHA.
+- **why:** Deliver the validated compiler-boundary progress on the active product branch.
+- **components:** Doofus Code main, Hermes Native CE-05 compiler validation.
+- **type:** Publication.
+- **validation:** Fast-forward push accepted; `git ls-remote` confirmed `main` at the implementation commit.
+- **performance:** No benchmark performed.
+- **risks:** CE-05 runtime integration and all remaining P0 acceptance gates remain open; `artifacts/releases/` stayed untracked and untouched.
+- **follow_up:** Continue with live provider generation, isolated preview and owner-scoped authorization; then atomically register, discover and instantiate the package.
