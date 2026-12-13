@@ -1512,31 +1512,7 @@ Append-only records for this workspace.
 }
 ~~~
 
-~~~json
-{
-  "timestamp": "2026-12-13T03:17:14Z",
-  "request_id": "doofus-code-p0-framework-publish-4a8c028-20261213",
-  "intent": "Publish the validated DoofusDock capability-baseline integration to the authorized Doofus Code main branch and checkpoint the continuing P0 task.",
-  "tool/action": "Committed the reviewed 89-file source, generated evidence, visual reference and task records; pushed the fast-forward commit to origin/main; fetched and verified the exact remote SHA; checkpointed the next P0 action.",
-  "inputs": {
-    "commit": "4a8c028a5d40b55c5f8b2deffefdc4da6eb9f75b",
-    "remote": "origin/main",
-    "previous_main": "15560369f36783cf110ed2fff988595398f9dc12",
-    "upstream_doofusdock_main": "3024b426483460d029e9d737e5c5b01d11f9e3a0"
-  },
-  "preconditions": "Candidate source audit, exact consumer and workspace/vendor suites, pin/lock/vendor audit, capability manifest drift check, progress generators, rustfmt and git diff checks passed. Staged-file audit found 89 intended files, zero unstaged tracked files and no artifacts/releases or .staging paths staged.",
-  "postconditions": "Fast-forward commit 4a8c028 is on origin/main and matches the fetched remote SHA; the active P0 task remains in_progress with semantic UI patch preview/apply/rollback as the next action.",
-  "result": "PASS: pushed 15560369..4a8c028 to origin/main and verified local/remote equality; durable task checkpoint advanced to revision 1470.",
-  "error": "The first checkpoint attempt used a normalized heading slug that did not occur literally in the evidence file; it was rejected without changing task state. Retrying with the exact heading text succeeded. The initial remote check also used the abbreviated ref main; the full refs/heads/main check passed before publication.",
-  "duration_ms": 6000,
-  "affected_files": [
-    ".doofus/events.jsonl",
-    ".doofus/handoff.json",
-    "docs/EXECUTION_LOGS.md",
-    "docs/CHANGELOG.agent.md"
-  ]
-}
-~~~
+
 ## 2026-12-13T01:30:29Z — Prepare restricted CheaperInference credential handoff
 
 ~~~json
@@ -1608,51 +1584,7 @@ Append-only records for this workspace.
 }
 ~~~
 
-~~~json
-{
-  "timestamp": "2026-12-13T03:04:52Z",
-  "request_id": "doofus-code-p0-framework-candidate-3024b426-20261213",
-  "intent": "Reconcile and validate the DoofusDock source baseline for the active Doofus Code P0 plan while preserving the separate DoofusDock checkout and keeping live widget-editing gates open.",
-  "tool/action": "Audited exact upstream source; repaired workspace dependency resolution in the sync helper; prepared the pinned and vendored candidate; refreshed Cargo locks; generated exact-source capability and URNE diffs; ran consumer, workspace, vendored contract, docs and formatting validations; appended plan and evidence records.",
-  "inputs": {
-    "from_revision": "1abdf98bf0076ff00bc51e1c1fc839651b7e8579",
-    "candidate_revision": "3024b426483460d029e9d737e5c5b01d11f9e3a0",
-    "consumer_checkout": "isolated Hermes checkout at the request base",
-    "user_visual_target": "apps/hermes-native/docs/reference/doofus-code-live-widget-editing-mockup-2026-12-13.png",
-    "separate_doofusdock_checkout": "D:\\AI\\AIProjects\\DoofusDock (read-only; not modified)"
-  },
-  "preconditions": "Active P0 task lease and exact main-based isolated checkout were validated. Existing artifacts/releases/ and unrelated operator work were preserved. The candidate source audit passed before preparation; its API diff was reviewed before updating generated baselines.",
-  "postconditions": "Three app manifests and six lockfiles match the candidate pin; all vendored source trees match declared overlays; capability and URNE baselines and diffs are generated from exact source; consumer contracts have zero warnings; CE-00 and live UI-editing acceptance remain open.",
-  "result": "PASS: isolated Hermes consumer 998/998; workspace 978 library + 17 automation + 3 launcher; vendored core 464, core Markdown 481, presentation 141, renderer 233, renderer Markdown 234, UCM 29; sync helper 14/14; locked Clippy; exact pin audit; docs progress/crosswalk generators; rustfmt and task ledger validation.",
-  "error": "Initial core contract run exposed the stale consumer capability manifest (107 versus 473); the exact-source manifest was regenerated and installed atomically, after which the core suite passed. Initial rustfmt check found module declaration order in apps/hermes-native/src/lib.rs and cargo fmt corrected it. The first docs progress generation lacked the documented staged source fixtures; read-only junctions to the existing pinned/upstream fixtures were added in this worktree only, and both progress and crosswalk generation then passed. The first remote check abbreviated the ref as main and returned no revision; retry with refs/heads/main passed and matched 3024b426. No source write occurred in the separate DoofusDock checkout.",
-  "duration_ms": 2477000,
-  "affected_files": [
-    "Cargo.toml",
-    "Cargo.lock",
-    "apps/hermes-native-rev1/Cargo.toml",
-    "apps/hermes-native-rev1/Cargo.lock",
-    "apps/hermes-native/Cargo.toml",
-    "apps/hermes-native/src/lib.rs",
-    "apps/hermes-native/tools/doofusdock_sync.py",
-    "apps/hermes-native/tools/test_doofusdock_sync.py",
-    "apps/hermes-native/vendor/doofus-ucm",
-    "apps/hermes-native/vendor/doofusdock-core",
-    "apps/hermes-native/vendor/doofusdock-presentation",
-    "apps/hermes-native/vendor/doofusdock-render-egui",
-    "apps/hermes-native/docs/ecosystem/framework-capability-manifest.json",
-    "apps/hermes-native/docs/integration/doofusdock-status.json",
-    "apps/hermes-native/docs/integration/doofusdock-capability-diff-1abdf98-to-3024b426.json",
-    "apps/hermes-native/docs/integration/doofusdock-urne-baseline.json",
-    "apps/hermes-native/docs/integration/doofusdock-urne-diff.json",
-    "apps/hermes-native/docs/CHAT_EDITION_BASELINE.md",
-    "docs/CHAT_EDITION_PLAN.md",
-    "docs/EXECUTION_LOGS.md",
-    "docs/CHANGELOG.agent.md",
-    ".staging/hermes-pinned-878305",
-    ".staging/hermes-upstream-8358fc"
-  ]
-}
-~~~
+
 ## 2026-12-13T01:43:23Z — Complete isolated live-provider coding acceptance
 
 ~~~json
@@ -1737,6 +1669,78 @@ Append-only records for this workspace.
     "docs/CHAT_EDITION_PLAN.md",
     "docs/CHANGELOG.agent.md",
     "docs/EXECUTION_LOGS.md"
+  ]
+}
+~~~
+
+~~~json
+{
+  "timestamp": "2026-12-13T03:04:52Z",
+  "request_id": "doofus-code-p0-framework-candidate-3024b426-20261213",
+  "intent": "Reconcile and validate the DoofusDock source baseline for the active Doofus Code P0 plan while preserving the separate DoofusDock checkout and keeping live widget-editing gates open.",
+  "tool/action": "Audited exact upstream source; repaired workspace dependency resolution in the sync helper; prepared the pinned and vendored candidate; refreshed Cargo locks; generated exact-source capability and URNE diffs; ran consumer, workspace, vendored contract, docs and formatting validations; appended plan and evidence records.",
+  "inputs": {
+    "from_revision": "1abdf98bf0076ff00bc51e1c1fc839651b7e8579",
+    "candidate_revision": "3024b426483460d029e9d737e5c5b01d11f9e3a0",
+    "consumer_checkout": "isolated Hermes checkout at the request base",
+    "user_visual_target": "apps/hermes-native/docs/reference/doofus-code-live-widget-editing-mockup-2026-12-13.png",
+    "separate_doofusdock_checkout": "D:\\AI\\AIProjects\\DoofusDock (read-only; not modified)"
+  },
+  "preconditions": "Active P0 task lease and exact main-based isolated checkout were validated. Existing artifacts/releases/ and unrelated operator work were preserved. The candidate source audit passed before preparation; its API diff was reviewed before updating generated baselines.",
+  "postconditions": "Three app manifests and six lockfiles match the candidate pin; all vendored source trees match declared overlays; capability and URNE baselines and diffs are generated from exact source; consumer contracts have zero warnings; CE-00 and live UI-editing acceptance remain open.",
+  "result": "PASS: isolated Hermes consumer 998/998; workspace 978 library + 17 automation + 3 launcher; vendored core 464, core Markdown 481, presentation 141, renderer 233, renderer Markdown 234, UCM 29; sync helper 14/14; locked Clippy; exact pin audit; docs progress/crosswalk generators; rustfmt and task ledger validation.",
+  "error": "Initial core contract run exposed the stale consumer capability manifest (107 versus 473); the exact-source manifest was regenerated and installed atomically, after which the core suite passed. Initial rustfmt check found module declaration order in apps/hermes-native/src/lib.rs and cargo fmt corrected it. The first docs progress generation lacked the documented staged source fixtures; read-only junctions to the existing pinned/upstream fixtures were added in this worktree only, and both progress and crosswalk generation then passed. The first remote check abbreviated the ref as main and returned no revision; retry with refs/heads/main passed and matched 3024b426. No source write occurred in the separate DoofusDock checkout.",
+  "duration_ms": 2477000,
+  "affected_files": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "apps/hermes-native-rev1/Cargo.toml",
+    "apps/hermes-native-rev1/Cargo.lock",
+    "apps/hermes-native/Cargo.toml",
+    "apps/hermes-native/src/lib.rs",
+    "apps/hermes-native/tools/doofusdock_sync.py",
+    "apps/hermes-native/tools/test_doofusdock_sync.py",
+    "apps/hermes-native/vendor/doofus-ucm",
+    "apps/hermes-native/vendor/doofusdock-core",
+    "apps/hermes-native/vendor/doofusdock-presentation",
+    "apps/hermes-native/vendor/doofusdock-render-egui",
+    "apps/hermes-native/docs/ecosystem/framework-capability-manifest.json",
+    "apps/hermes-native/docs/integration/doofusdock-status.json",
+    "apps/hermes-native/docs/integration/doofusdock-capability-diff-1abdf98-to-3024b426.json",
+    "apps/hermes-native/docs/integration/doofusdock-urne-baseline.json",
+    "apps/hermes-native/docs/integration/doofusdock-urne-diff.json",
+    "apps/hermes-native/docs/CHAT_EDITION_BASELINE.md",
+    "docs/CHAT_EDITION_PLAN.md",
+    "docs/EXECUTION_LOGS.md",
+    "docs/CHANGELOG.agent.md",
+    ".staging/hermes-pinned-878305",
+    ".staging/hermes-upstream-8358fc"
+  ]
+}
+~~~
+
+~~~json
+{
+  "timestamp": "2026-12-13T03:17:14Z",
+  "request_id": "doofus-code-p0-framework-publish-4a8c028-20261213",
+  "intent": "Publish the validated DoofusDock capability-baseline integration to the authorized Doofus Code main branch and checkpoint the continuing P0 task.",
+  "tool/action": "Committed the reviewed 89-file source, generated evidence, visual reference and task records; pushed the fast-forward commit to origin/main; fetched and verified the exact remote SHA; checkpointed the next P0 action.",
+  "inputs": {
+    "commit": "4a8c028a5d40b55c5f8b2deffefdc4da6eb9f75b",
+    "remote": "origin/main",
+    "previous_main": "15560369f36783cf110ed2fff988595398f9dc12",
+    "upstream_doofusdock_main": "3024b426483460d029e9d737e5c5b01d11f9e3a0"
+  },
+  "preconditions": "Candidate source audit, exact consumer and workspace/vendor suites, pin/lock/vendor audit, capability manifest drift check, progress generators, rustfmt and git diff checks passed. Staged-file audit found 89 intended files, zero unstaged tracked files and no artifacts/releases or .staging paths staged.",
+  "postconditions": "Fast-forward commit 4a8c028 is on origin/main and matches the fetched remote SHA; the active P0 task remains in_progress with semantic UI patch preview/apply/rollback as the next action.",
+  "result": "PASS: pushed 15560369..4a8c028 to origin/main and verified local/remote equality; durable task checkpoint advanced to revision 1470.",
+  "error": "The first checkpoint attempt used a normalized heading slug that did not occur literally in the evidence file; it was rejected without changing task state. Retrying with the exact heading text succeeded. The initial remote check also used the abbreviated ref main; the full refs/heads/main check passed before publication.",
+  "duration_ms": 6000,
+  "affected_files": [
+    ".doofus/events.jsonl",
+    ".doofus/handoff.json",
+    "docs/EXECUTION_LOGS.md",
+    "docs/CHANGELOG.agent.md"
   ]
 }
 ~~~
