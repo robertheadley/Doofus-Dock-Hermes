@@ -7274,3 +7274,17 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance change measured.
 - **risks:** No agent-addressable generation command, structural layout or widget editing, natural-language patch generation, visible packaged acceptance or live-stream preservation proof; CE-04 remains unaccepted.
 - **follow_up:** Add rendered button-interaction coverage, then expose an authorized UI inspect/patch API and prove run/session/draft/tool receipt continuity.
+
+
+## 2026-12-13 — Render UI patch transaction controls
+
+- **id:** `doofus-code-p0-ui-patch-render-test-20261213`
+- **timestamp:** `2026-12-13T04:36:28Z`
+- **what:** Added egui button-interaction coverage for Preview, Cancel, Apply and Rollback and adjusted parameter transition text to render with the headless fallback font.
+- **why:** Verify that the typed appearance proposal exposes the expected user actions in the actual rendered card.
+- **components:** Hermes Native UI patch review card and transcript interaction tests.
+- **type:** Test coverage and accessibility/display robustness.
+- **validation:** Focused rendered interaction test 1/1; full locked suite 987 library, 17 automation-protocol, 3 launcher tests; formatting, task validation and diff checks pass.
+- **performance:** No performance change measured.
+- **risks:** Agent-addressable generation, structural edits, live-stream preservation and packaged visible acceptance remain open.
+- **follow_up:** Implement the owner-scoped UI inspect/patch action contract and keep CE-04–07 open until their acceptance evidence passes.

@@ -2980,3 +2980,12 @@ Added a strict `doofus-ui-patch-json` assistant-message schema for bounded compa
 Validation: the focused `ui_patch` tests pass 6/6, including complete/incomplete fence handling, schema/range rejection, owner-scoped proposal identity, persistence, stale-revision rejection and reversible apply without Dock revision change. The full locked Hermes Native suite passes 986 library, 17 automation-protocol and 3 launcher tests; formatting, task-ledger validation and diff checks pass. This remains a bounded source/headless implementation. No live agent-generated proposal, native-window interaction, packaged acceptance or active-stream preservation proof exists.
 
 Next: add rendered pointer-interaction coverage for Preview/Apply/Cancel/Rollback, then expose a permission-aware agent-addressable UI inspection/patch command; expand typed scope only with validated framework contracts. Keep CE-04 open until natural-language generation and live-stream/session/draft/receipt preservation are accepted.
+
+
+## Working revision 463 — rendered UI patch controls — 2026-12-13
+
+Added a rendered egui interaction regression that clicks Preview, Cancel, Apply and Rollback on the UI patch card and verifies each typed action. The value transition uses plain text that renders in the headless fallback font.
+
+Validation: the interaction test passes 1/1; the full locked Hermes Native suite passes 987 library, 17 automation-protocol and 3 launcher tests. Formatting, task-ledger validation and diff checks pass.
+
+Next: expose a permission-aware, owner-scoped agent-addressable UI inspect/patch command; prove unchanged active run/session/draft/tool receipts during live streaming; then continue remaining CE-04 scope and CE-05–07 acceptance.

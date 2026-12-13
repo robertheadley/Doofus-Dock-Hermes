@@ -46126,14 +46126,14 @@ fn render_ui_patch_card(
             .show(ui, |ui| {
                 ui.label("Compact spacing");
                 ui.label(format!(
-                    "{} px → {} px",
+                    "{} px to {} px",
                     current.map_or_else(|| "default".into(), |value| format!("{}", value.compact_spacing_px)),
                     proposal.parameters.compact_spacing_px
                 ));
                 ui.end_row();
                 ui.label("Widget / progress radius");
                 ui.label(format!(
-                    "{} px → {} px",
+                    "{} px to {} px",
                     current.map_or_else(|| "default".into(), |value| format!("{}", value.widget_radius_px)),
                     proposal.parameters.widget_radius_px
                 ));
@@ -46380,6 +46380,7 @@ fn build_transcript_a2ui_adapter(stream: &str) -> Result<A2uiSurfaceAdapter, Str
 mod transcript_a2ui_tests {
     use super::*;
     use doofusdock_core::MAX_A2UI_LINE_BYTES;
+    use egui_kittest::kittest::Queryable;
 
     #[test]
     fn ordinary_markdown_render_path_borrows_body_without_rebuilding_lines() {
@@ -46521,6 +46522,96 @@ mod transcript_a2ui_tests {
         assert!(streaming);
         assert!(proposal.is_none());
         assert!(visible.contains("doofus-ui-patch-json"));
+    }
+
+    #[test]
+    fn rendered_ui_patch_card_dispatches_preview_cancel_apply_and_rollback() {
+        use std::cell::RefCell;
+        use std::rc::Rc;
+
+        let proposal = UiPatchProposal::parse_json(
+            r#"{"schema_version":1,"title":"Compact chat","summary":"Reduce gaps and round controls.","parameters":{"compact_spacing_px":4,"widget_radius_px":6}}"#,
+        )
+        .unwrap();
+        let id = proposal_id("profile/session/message", &proposal);
+        let source_key = "profile/session/message".to_owned();
+        let preview_active = Rc::new(std::cell::Cell::new(false));
+        let receipt = Rc::new(RefCell::new(None::<crate::ui_patch::UiPatchReceipt>));
+        let actions = Rc::new(RefCell::new(Vec::new()));
+
+        let preview_for_ui = preview_active.clone();
+        let receipt_for_ui = receipt.clone();
+        let actions_for_ui = actions.clone();
+        let source_for_ui = source_key.clone();
+        let id_for_ui = id.clone();
+        let proposal_for_ui = proposal.clone();
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(900.0, 600.0))
+            .build_ui(move |ui| {
+                render_ui_patch_card(
+                    ui,
+                    &source_for_ui,
+                    &id_for_ui,
+                    &proposal_for_ui,
+                    None,
+                    0,
+                    preview_for_ui.get(),
+                    receipt_for_ui.borrow().as_ref(),
+                    &mut actions_for_ui.borrow_mut(),
+                );
+            });
+
+        harness.get_by_label("Preview UI patch").click();
+        harness.run();
+        assert_eq!(
+            actions.borrow_mut().pop().unwrap().4,
+            UiPatchCardAction::Preview
+        );
+        preview_active.set(true);
+        harness.run();
+
+        harness.get_by_label("Cancel UI patch preview").click();
+        harness.run();
+        assert_eq!(
+            actions.borrow_mut().pop().unwrap().4,
+            UiPatchCardAction::Cancel
+        );
+        preview_active.set(false);
+        harness.run();
+
+        harness.get_by_label("Preview UI patch").click();
+        harness.run();
+        assert_eq!(
+            actions.borrow_mut().pop().unwrap().4,
+            UiPatchCardAction::Preview
+        );
+        preview_active.set(true);
+        harness.run();
+
+        harness.get_by_label("Apply UI patch").click();
+        harness.run();
+        assert_eq!(
+            actions.borrow_mut().pop().unwrap().4,
+            UiPatchCardAction::Apply
+        );
+        preview_active.set(false);
+        *receipt.borrow_mut() = Some(crate::ui_patch::UiPatchReceipt {
+            proposal_id: id.clone(),
+            title: proposal.title.clone(),
+            before: None,
+            after: proposal.parameters,
+            applied_revision: 1,
+            rollback_revision: None,
+        });
+        harness.run();
+
+        harness.get_by_label("Rollback UI patch").click();
+        harness.run();
+        assert_eq!(
+            actions.borrow_mut().pop().unwrap().4,
+            UiPatchCardAction::Rollback
+        );
+        drop(harness);
     }
 
     #[test]
