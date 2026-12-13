@@ -8040,3 +8040,14 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark run or performance claim.
 - **risks:** Fixtures are synthetic and offline. Live model-generated package/update, explicit migration approval, persistent instance state, independent second widget, UWS/URNE/native-inspector discovery and packaged Windows acceptance remain open. One pre-existing `RuntimeDescription::supports` dead-code warning remains.
 - **follow_up:** Run a real model-generated same-ID update through preview and user approval; define migration approval, persistent state and discovery gates; continue P0.
+
+- **id:** doofus-code-p0-widget-update-ui-state-publication-20261213
+- **timestamp:** 2026-12-13T18:32:07Z
+- **what:** Published commit `de24962c43be937254fce60190186810c5c495b` to Doofus Code `main` and verified the remote reference.
+- **why:** Deliver the corrected mockup-facing widget update/rollback UI status, fixture-driven state/refusal evidence, and CE-06 acceptance record.
+- **components:** Doofus Code `main`, Hermes Native Task Manager, CE-06 UI screenshot receipt, baseline and backlog.
+- **type:** publication
+- **validation:** Fast-forward push succeeded; `git ls-remote origin refs/heads/main` returned the exact commit SHA. `artifacts/releases/` and a pre-existing line-ending-only change in the installed-widget-host-session receipt were excluded and preserved.
+- **performance:** No benchmark run or performance claim.
+- **risks:** The slice remains synthetic/offline; live model-generated update, migration approval, persistent values, second-widget discovery and packaged Windows acceptance remain open.
+- **follow_up:** Continue P0 with real task-data wiring and model-generated widget lifecycle acceptance when the required live integration/credentials are available.
