@@ -7417,3 +7417,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark run; catalog projection remains deterministic and occurs when transcript A2UI state is initialized.
 - **risks:** The action remains review-only and human-clicked. It does not provide model Gateway invocation, arbitrary A2UI dispatch, structural widget edits or hot-swap; CE-04/P0 remain open.
 - **follow_up:** Connect a supported Gateway permission-checked tool route, then implement and validate inspect, semantic edits, preview/apply/undo and live-stream state preservation.
+
+## 2026-12-13 — Publish CE-04 A2UI catalog renderer fix
+
+- **id:** `doofus-code-p0-a2ui-catalog-renderer-publication-20261213`
+- **timestamp:** `2026-12-13T07:45:39Z`
+- **what:** Published implementation commit `28b11e0eab3542121c3a1ecf4bb1cc8c1960af51` to `origin/main` by fast-forward and verified the remote ref.
+- **why:** Deliver the validated fix that lets assistant A2UI surfaces containing the review-only proposal action parse and render.
+- **components:** Doofus Code `main`, CE-04 assistant A2UI rendering, publication evidence.
+- **type:** Publication.
+- **validation:** Expected parent matched `origin/main`; post-push `git ls-remote` matched the implementation commit.
+- **performance:** No benchmark performed.
+- **risks:** Model-invoked Gateway tool routing and remaining CE-04 live UI editing criteria are still open; P0 is incomplete.
+- **follow_up:** Continue with supported model-facing tool dispatch and mockup-backed UI edit/preview/apply/hot-swap workflows.
