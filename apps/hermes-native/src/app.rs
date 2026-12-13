@@ -2911,6 +2911,8 @@ pub struct HermesNativeApp {
     widget_package_registry_error: Option<String>,
     installed_widget_ids: Vec<String>,
     widget_package_registry_revision: Option<u64>,
+    installed_widget_selection: Option<String>,
+    installed_widget_instance: Option<(String, A2uiHostSession)>,
     widget_candidate_install_receipts:
         BTreeMap<String, (String, crate::widget_compiler::WidgetInstallReceipt)>,
     widget_generation_request_draft: String,
@@ -5542,6 +5544,8 @@ fn render_message() -> &'static str {
             widget_package_registry_error,
             installed_widget_ids,
             widget_package_registry_revision,
+            installed_widget_selection: None,
+            installed_widget_instance: None,
             widget_candidate_install_receipts: BTreeMap::new(),
             widget_generation_request_draft: String::new(),
             installed_profile_roster: None,
@@ -6510,7 +6514,11 @@ fn render_message() -> &'static str {
         let installed_widget_ids = &self.installed_widget_ids;
         let registry_revision = self.widget_package_registry_revision.unwrap_or_default();
         let generation_request = &mut self.widget_generation_request_draft;
+        let installed_widget_selection = &mut self.installed_widget_selection;
+        let installed_widget_instance = &mut self.installed_widget_instance;
         let mut generation_prompt_result = None;
+        let mut pending_installed_widget_open = None;
+        let mut pending_installed_widget_events = Vec::new();
         let mut panel = ui.new_child(
             egui::UiBuilder::new()
                 .max_rect(rect)
@@ -6558,6 +6566,69 @@ fn render_message() -> &'static str {
                         } else {
                             for id in installed_widget_ids {
                                 panel.label(id);
+                            }
+                            panel.label("Installed widget");
+                            egui::ComboBox::from_id_salt("installed-widget-selection")
+                                .selected_text(
+                                    installed_widget_selection
+                                        .as_deref()
+                                        .unwrap_or("Select an installed widget"),
+                                )
+                                .show_ui(panel, |panel| {
+                                    for id in installed_widget_ids {
+                                        panel.selectable_value(
+                                            installed_widget_selection,
+                                            Some(id.clone()),
+                                            id,
+                                        );
+                                    }
+                                });
+                            let can_open_installed_widget = registry.is_some()
+                                && installed_widget_selection
+                                    .as_ref()
+                                    .is_some_and(|id| installed_widget_ids.contains(id));
+                            if panel
+                                .add_enabled(
+                                    can_open_installed_widget,
+                                    egui::Button::new("Open live widget"),
+                                )
+                                .clicked()
+                            {
+                                pending_installed_widget_open =
+                                    installed_widget_selection.clone();
+                            }
+                        }
+                        if let Some((surface_id, host_session)) =
+                            installed_widget_instance.as_mut()
+                        {
+                            panel.separator();
+                            panel.strong(format!("Live widget · {surface_id}"));
+                            panel.weak(
+                                "Inputs update this transient instance only. Function calls are blocked; reopening restores package defaults.",
+                            );
+                            match host_session.adapter().surface(surface_id) {
+                                Some(surface) => {
+                                    let report = render_a2ui_surface_with_catalog(
+                                        panel,
+                                        surface,
+                                        host_session.adapter().catalog(),
+                                        None,
+                                        None,
+                                    );
+                                    if report.rendered_nodes == 0 {
+                                        panel.weak("Widget has no renderable components.");
+                                    }
+                                    if !report.events.is_empty() {
+                                        pending_installed_widget_events
+                                            .push((surface_id.clone(), report.events));
+                                    }
+                                }
+                                None => {
+                                    panel.colored_label(
+                                        Color32::from_rgb(248, 113, 113),
+                                        "The active widget surface is unavailable.",
+                                    );
+                                }
                             }
                         }
                         panel.add_space(6.0);
@@ -6698,6 +6769,70 @@ fn render_message() -> &'static str {
                         });
                 }
             });
+        if let Some(widget_id) = pending_installed_widget_open {
+            let result = self
+                .widget_package_registry
+                .as_ref()
+                .ok_or_else(|| "Profile widget store is unavailable".to_owned())
+                .and_then(|registry| open_installed_widget_session(registry, &widget_id));
+            match result {
+                Ok(session) => {
+                    self.installed_widget_instance = Some((widget_id.clone(), session));
+                    self.status = format!("Opened transient widget instance · {widget_id}");
+                    ui.ctx().request_repaint();
+                }
+                Err(error) => {
+                    self.status = format!("Could not open installed widget · {error}");
+                }
+            }
+        }
+        for (surface_id, events) in pending_installed_widget_events {
+            let mut inputs = Vec::new();
+            let mut blocked_calls = 0usize;
+            for event in events {
+                match event {
+                    A2uiWidgetEvent::DataPatch { path, value } => {
+                        inputs.push(A2uiHostWidgetInput::DataPatch { path, value });
+                    }
+                    A2uiWidgetEvent::InvokeCall { .. } => blocked_calls += 1,
+                }
+            }
+            let has_data_updates = !inputs.is_empty();
+            let update = if !has_data_updates {
+                Ok(())
+            } else {
+                self.installed_widget_instance
+                    .as_mut()
+                    .filter(|(id, _)| id == &surface_id)
+                    .ok_or_else(|| "the active widget instance changed".to_owned())
+                    .and_then(|(_, session)| {
+                        session
+                            .dispatch_widget_events(&surface_id, inputs, None)
+                            .map(|_| ())
+                            .map_err(|error| error.to_string())
+                    })
+            };
+            match update {
+                Ok(()) if blocked_calls > 0 => {
+                    self.status = if has_data_updates {
+                        format!(
+                            "Updated local widget values · blocked {blocked_calls} function call(s)"
+                        )
+                    } else {
+                        format!("Blocked {blocked_calls} widget function call(s)")
+                    };
+                    ui.ctx().request_repaint();
+                }
+                Ok(()) => {
+                    self.status =
+                        "Updated transient widget values · nothing was sent or saved".into();
+                    ui.ctx().request_repaint();
+                }
+                Err(error) => {
+                    self.status = format!("Widget interaction rejected · {error}");
+                }
+            }
+        }
         if let Some(result) = generation_prompt_result {
             match result {
                 Ok(prompt) => {
@@ -11408,6 +11543,7 @@ fn render_message() -> &'static str {
                             .push(receipt.capability_id.clone());
                         self.installed_widget_ids.sort();
                         self.installed_widget_ids.dedup();
+                        self.installed_widget_selection = Some(receipt.capability_id.clone());
                         self.widget_package_registry_revision = Some(receipt.registry_revision);
                         self.widget_candidate_preview_keys.remove(&source_key);
                         self.widget_candidate_install_receipts
@@ -47983,6 +48119,42 @@ fn candidate_preview_surface(
         .surface(&snapshot.surface_id)
         .cloned()
         .ok_or_else(|| "Preview surface was not initialized".into())
+}
+
+fn open_installed_widget_session(
+    registry: &crate::widget_compiler::WidgetPackageRegistry,
+    capability_id: &str,
+) -> Result<A2uiHostSession, String> {
+    let snapshot = registry
+        .surface(capability_id)?
+        .ok_or_else(|| format!("Installed widget '{capability_id}' has no stored surface"))?;
+    if !snapshot.permissions.is_empty() {
+        return Err("Installed widget unexpectedly declares permissions".into());
+    }
+    let surface_id = snapshot.surface_id.clone();
+    let mut session = A2uiHostSession::new(registry.catalog().clone(), Vec::new())
+        .map_err(|error| format!("initialize installed widget host session: {error}"))?;
+    let outcome = session
+        .adapter_mut()
+        .restore_surface_snapshot(
+            snapshot,
+            A2uiPlacement::Inline {
+                conversation_id: format!("installed_widget_{capability_id}"),
+                turn_id: None,
+                max_height_px: Some(512.0),
+            },
+        )
+        .map_err(|error| format!("restore installed widget surface: {error}"))?;
+    if !outcome.operations.is_empty()
+        || !outcome.renderer_calls.is_empty()
+        || !outcome.agent_calls.is_empty()
+    {
+        return Err("Installed widget requested a host operation or call during restore".into());
+    }
+    if session.adapter().surface(&surface_id).is_none() {
+        return Err("Restored installed widget surface is unavailable".into());
+    }
+    Ok(session)
 }
 
 fn render_widget_candidate_preview(

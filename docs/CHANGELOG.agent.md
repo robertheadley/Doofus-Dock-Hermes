@@ -7944,3 +7944,14 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark run.
 - **risks:** No live model request, candidate preview/install, production data binding, discovery or runtime instantiation. Credential lookup for the specified endpoint remains unresolved; `artifacts/releases/` was preserved.
 - **follow_up:** Locate the user-prepared credential file securely and complete an observed model-generated candidate preview/install.
+
+- **id:** doofus-code-p0-installed-widget-instance-20261213
+- **timestamp:** 2026-12-13T15:26:26Z
+- **what:** Open and render a stored installed widget as a transient interactive A2UI instance in the Task Manager.
+- **why:** Continue the P0 transition toward the supplied live-widget/UI-editing mockup by connecting durable packages to the native renderer.
+- **components:** Hermes Native Task Manager, profile WidgetPackageRegistry, DoofusDock A2uiHostSession/A2UI renderer, Chat Edition plan/backlog/baseline.
+- **type:** implementation
+- **validation:** cargo fmt --all -- --check, locked all-target cargo check, offline UI automation at 1440x900, and git diff --check passed. Automation profile had no package; widget render and interaction remain unverified.
+- **performance:** No benchmark run; no performance claim.
+- **risks:** Instance data is transient and resets on reopen; function calls are discarded; no truthful telemetry or live model-generated package acceptance. Existing unrelated artifacts/releases/ was preserved.
+- **follow_up:** Exercise a real model-generated candidate through preview, install and live instance; then implement approved UCM/UWS/URNE/native-inspector discovery, telemetry, stateful edit/hot-swap and rollback.
