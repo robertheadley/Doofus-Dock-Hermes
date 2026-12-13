@@ -128,3 +128,19 @@ PAR-0215 diagnostics now expose the session, endpoint, and runtime profile ident
 ## Doofus Host Integration — legacy governance + heterogeneous agent harness (2026-12-02)
 
 New owner direction: begin incorporating the original Hermes-Doofus plugin functionality and the multi-agent research architecture, reusing DoofusDock infrastructure rather than rebuilding it. This is an additive workstream alongside the first usable native agent workflow; do not interrupt accepted in-flight tasks, renumber the historical parity matrix, or weaken release gates. Full host inversion is gated on verified compatibility, not completion of unrelated historical UI rows. See issues #1 and #2 and the [migration plan](DOOFUS_HOST_INTEGRATION.md).
+
+## LOW PRIORITY — Doofus Code Prompt Optimization Lab (2026-12-12)
+
+**Status:** Deferred research and eventual implementation; operator explicitly assigns low priority. Do not interrupt Chat Edition, native agent-workflow acceptance, or other active priorities. This addition does not demote existing foundational requirements or ongoing benchmarking work.
+
+**Objective:** Minimize total resource cost per independently verified successful outcome, not token count alone. Treat prompts as compilable, testable, versioned software. Extend the planned Prompt Compiler, Requirements Manager, evidence engine, capability registry and benchmarking infrastructure rather than creating parallel subsystems.
+
+- [ ] Research CheaperInference Prompt Studio, GEPA and DSPy; distinguish documented capabilities from independently reproduced results. Evaluate Rust-native integration and algorithms before committing to implementation.
+- [ ] Compile model-specific prompt candidates while preserving template variables, user intent, immutable requirements, permission boundaries and founding invariants. Derive evaluation rubrics from original requirements, never from optimized candidates.
+- [ ] Generate and evaluate alternatives with bounded, trace-informed reflective evolution and Pareto selection; use deterministic tests and independent semantic evaluation, held-out cases, repeatable A/B comparisons and prompt regression suites.
+- [ ] Measure input/output/reasoning/cached tokens where reported, total cost, latency, retries, tool calls, rework, verified success and cost per verified outcome; enforce hard optimization budgets and report uncertainty and unavailable metrics. Compare equivalent tasks and constraints against an unchanged baseline.
+- [ ] Preserve versioned candidates, model/provider settings, datasets, evaluation results and provenance; require evidence-backed promotion, review and rollback. A zero-shot rewrite alone is not evidence of improvement.
+- [ ] Eventually extend the same experimental framework to context retrieval, model routing, reasoning effort, planning/decomposition, skills, tool selection, orchestration, verification and memory. Reuse shared Doofus capabilities and native UI primitives for an interactive optimization workspace.
+- [ ] Acceptance: demonstrate reproducible improvements on held-out representative tasks without weakening requirements, security, quality or release gates; show cost/quality tradeoffs, enforce budgets, and verify rollback. No automatic production promotion without applicable authorization and evidence.
+
+Research references: [CheaperInference Prompt Studio](https://www.cheaperinference.com/docs/optimization#prompt-studio), [GEPA](https://github.com/gepa-ai/gepa), [GEPA paper](https://arxiv.org/abs/2507.19457), [DSPy](https://github.com/stanfordnlp/dspy).
