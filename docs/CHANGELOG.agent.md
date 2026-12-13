@@ -7506,3 +7506,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Result detail is already bounded to 24,000 characters and the panel caps expanded height at 144 px with its own scroll area; no benchmark performed.
 - **risks:** Recent tool activity is not canonical Doofus task/plan progress. Per-tool timing, requirement-linked verification and live packaged visual acceptance remain open.
 - **follow_up:** Connect authenticated canonical task/evidence data when the Hermes bridge is reachable; then add measured timings and requirement-linked verification cards.
+
+## 2026-12-13 — Publish Task Manager tool-result details
+
+- **id:** doofus-code-p0-task-manager-tool-results-publication-20261213
+- **timestamp:** 2026-12-13T09:27:00Z
+- **what:** Published implementation commit `633bd4f48b9074a16c2035f5aac3babaf3f4cce0` to `origin/main` by fast-forward and verified the remote branch SHA.
+- **why:** Deliver the transcript-backed expandable results and failure-status correction in the mockup-facing Task Manager.
+- **components:** Doofus Code main, Hermes Native CE-03 Task Manager and evidence presentation.
+- **type:** Publication.
+- **validation:** Focused Task Manager tests 4/4; locked all-target tests 1001 library, 17 automation-protocol and 3 launcher; `cargo fmt --check`, `git diff --check`, expected-parent check and post-push `git ls-remote` passed.
+- **performance:** Bounded details disclosure; no benchmark performed.
+- **risks:** Canonical task/plan integration, timings, requirement-linked verification and visible packaged acceptance remain open. The separate DoofusDock checkout and its existing work remain untouched.
+- **follow_up:** Continue toward canonical task/evidence cards and live semantic widget editing; keep P0 open.
