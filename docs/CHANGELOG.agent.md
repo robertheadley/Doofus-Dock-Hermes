@@ -8266,3 +8266,13 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance claim or benchmark. Argument rendering is capped at 6,000 bytes; duration values are converted from the event only.
 - **risks:** Live Gateway duration coverage, canonical task/plan source, stream/reflow continuity and packaged Windows UI remain unverified; CE-03/P0 stay open.
 - **follow_up:** Continue the usable-agent gate and establish live, source-paired Task Manager acceptance.
+- **id:** doofus-code-p0-task-manager-tool-arguments-duration-publication-20261213
+- **timestamp:** 2026-12-13T21:48:12Z
+- **what:** Published implementation commit 337b46a57fec0deed4788934b87a95e390320cc0 to Doofus Code main and verified the remote ref.
+- **why:** Deliver the validated Task Manager arguments and observed-duration slice.
+- **components:** Doofus Code main, Hermes Native Task Manager, CE-03 evidence.
+- **type:** publication.
+- **validation:** Fast-forward push succeeded; git ls-remote origin refs/heads/main matched local HEAD exactly.
+- **performance:** No benchmark or performance claim.
+- **risks:** CE-03 and the overall P0 remain open; full serial suite was not rerun after Windows test-cleanup fixes.
+- **follow_up:** Continue the usable-agent gate and source-paired live Task Manager acceptance.
