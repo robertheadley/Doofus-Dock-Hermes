@@ -7532,3 +7532,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No behavior-path change beyond extracting the disclosure renderer; no benchmark performed.
 - **risks:** Interaction is verified in the headless renderer only; visible packaged Windows interaction and end-to-end live task data remain open.
 - **follow_up:** Continue Task Manager canonical task/evidence integration and visible packaged acceptance.
+
+## 2026-12-13 — Publish Task Manager disclosure interaction verification
+
+- **id:** doofus-code-p0-task-manager-disclosure-publication-20261213
+- **timestamp:** 2026-12-13T09:36:01Z
+- **what:** Published implementation commit `6d47237b7ac42796e207c5ef6f6edf57fc282b97` to `origin/main` by fast-forward and verified the remote SHA.
+- **why:** Deliver the verified collapsed-to-expanded Task Manager tool-result interaction and its CE-03 evidence.
+- **components:** Doofus Code main, Hermes Native Task Manager, CE-03 acceptance evidence.
+- **type:** Publication.
+- **validation:** Headless click regression passed; locked all-target suite passed 1002 library, 17 automation-protocol and 3 launcher; `cargo fmt --check`, `git diff --check`, expected-parent and post-push remote SHA checks passed.
+- **performance:** No benchmark performed.
+- **risks:** Packaged Windows interaction, canonical task hierarchy and P0 release acceptance remain open; operator-owned `artifacts/releases/` was excluded.
+- **follow_up:** Continue canonical task/evidence integration and complete the remaining P0 milestones.
