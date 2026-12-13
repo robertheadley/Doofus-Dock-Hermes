@@ -8255,3 +8255,14 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark or performance claim.
 - **risks:** Offline synthetic acceptance only; CE-05/06 and P0 remain open.
 - **follow_up:** Continue the highest-priority unmet usable-agent gates and live widget acceptance.
+
+- **id:** doofus-code-p0-task-manager-tool-arguments-duration-20261213
+- **timestamp:** 2026-12-13T21:45:47Z
+- **what:** Added a bounded, expandable Task Manager tool-arguments disclosure matched by `tool_call_id`, plus observed transcript durations in milliseconds; fixed Windows isolated-profile test teardown ownership exposed by the full suite.
+- **why:** Move CE-03 toward the mockup using real transcript data and keep validation reliable on Windows.
+- **components:** Hermes Native Task Manager projection/rendering, native tests, Chat Edition baseline/architecture/backlog/plan.
+- **type:** implementation and test reliability.
+- **validation:** Focused activity tests 4/4, rendered disclosure 1/1, all-target locked check passed; all 12 previously failing cleanup tests passed individually after teardown fixes. Full suite previously reported 1009/1021 passed before those fixes and was not rerun.
+- **performance:** No performance claim or benchmark. Argument rendering is capped at 6,000 bytes; duration values are converted from the event only.
+- **risks:** Live Gateway duration coverage, canonical task/plan source, stream/reflow continuity and packaged Windows UI remain unverified; CE-03/P0 stay open.
+- **follow_up:** Continue the usable-agent gate and establish live, source-paired Task Manager acceptance.

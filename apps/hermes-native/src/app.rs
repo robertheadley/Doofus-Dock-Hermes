@@ -6898,6 +6898,7 @@ fn render_message() -> &'static str {
                                     "error" => Color32::from_rgb(248, 113, 113),
                                     _ => MUTED,
                                 };
+                                let status_label = transcript_tool_activity_status_label(item);
                                 panel.horizontal(|panel| {
                                     panel.colored_label(status_color, item.status_symbol());
                                     panel.label(
@@ -6909,13 +6910,14 @@ fn render_message() -> &'static str {
                                         Layout::right_to_left(Align::Center),
                                         |panel| {
                                             panel.label(
-                                                RichText::new(&item.status)
+                                                RichText::new(&status_label)
                                                     .size(CAPTION_TEXT_SIZE)
                                                     .color(status_color),
                                             );
                                         },
                                     );
                                 });
+                                render_transcript_tool_arguments_disclosure(panel, item);
                                 if item.result.is_some() {
                                     render_transcript_tool_result_disclosure(panel, item);
                                 } else if item.status == "running" {
@@ -47565,7 +47567,34 @@ struct TranscriptToolActivity {
     name: String,
     status: String,
     progress: Option<String>,
+    arguments: Option<String>,
+    duration_ms: Option<u64>,
     result: Option<TranscriptToolResultView>,
+}
+
+fn transcript_tool_activity_status_label(item: &TranscriptToolActivity) -> String {
+    item.duration_ms.map_or_else(
+        || item.status.clone(),
+        |duration_ms| format!("{} · {duration_ms} ms", item.status),
+    )
+}
+
+fn render_transcript_tool_arguments_disclosure(ui: &mut Ui, item: &TranscriptToolActivity) -> bool {
+    let Some(arguments) = item.arguments.as_deref() else {
+        return false;
+    };
+    egui::CollapsingHeader::new("Arguments")
+        .id_salt(("task-tool-arguments", item.call_id.as_str()))
+        .show(ui, |details| {
+            egui::ScrollArea::vertical()
+                .id_salt(("task-tool-arguments-details", item.call_id.as_str()))
+                .max_height(144.0)
+                .show(details, |details| {
+                    details.monospace(arguments);
+                });
+        })
+        .body_response
+        .is_some()
 }
 
 fn render_transcript_tool_result_disclosure(ui: &mut Ui, item: &TranscriptToolActivity) -> bool {
@@ -47655,6 +47684,14 @@ fn transcript_tool_activity(
             .to_owned();
             let result =
                 call_id.and_then(|call_id| transcript_tool_result_for_call_id(messages, call_id));
+            let arguments = call_id.and_then(|call_id| {
+                transcript_tool_arguments_for_call_id(messages, call_id, message, index)
+            });
+            let duration_ms = message
+                .get("duration_s")
+                .and_then(serde_json::Value::as_f64)
+                .filter(|seconds| seconds.is_finite() && (0.0..=86_400.0).contains(seconds))
+                .map(|seconds| (seconds * 1_000.0).round() as u64);
             let status = result
                 .as_ref()
                 .and_then(|result| result.speaker.rsplit_once(" · ").map(|(_, status)| status))
@@ -47689,6 +47726,8 @@ fn transcript_tool_activity(
                     name,
                     status,
                     progress,
+                    arguments,
+                    duration_ms,
                     result,
                 },
             ));
@@ -47718,6 +47757,14 @@ fn transcript_tool_activity(
                     name,
                     status,
                     progress: None,
+                    arguments: transcript_tool_arguments_for_call_id(
+                        messages, call_id, message, index,
+                    ),
+                    duration_ms: message
+                        .get("duration_s")
+                        .and_then(serde_json::Value::as_f64)
+                        .filter(|seconds| seconds.is_finite() && (0.0..=86_400.0).contains(seconds))
+                        .map(|seconds| (seconds * 1_000.0).round() as u64),
                     result: Some(view),
                 },
             ));
@@ -47730,6 +47777,47 @@ fn transcript_tool_activity(
         .take(limit)
         .map(|(_, item)| item)
         .collect()
+}
+
+fn transcript_tool_arguments_for_call_id(
+    messages: &[serde_json::Value],
+    call_id: &str,
+    tool_event: &serde_json::Value,
+    before_index: usize,
+) -> Option<String> {
+    let arguments = tool_event
+        .get("args")
+        .filter(|value| !value.is_null())
+        .or_else(|| tool_event.get("args_text").filter(|value| !value.is_null()))
+        .cloned()
+        .or_else(|| {
+            messages
+                .get(..before_index)?
+                .iter()
+                .filter(|row| {
+                    row.get("role").and_then(serde_json::Value::as_str) == Some("assistant")
+                })
+                .rev()
+                .flat_map(|row| {
+                    row.get("tool_calls")
+                        .and_then(serde_json::Value::as_array)
+                        .into_iter()
+                        .flatten()
+                })
+                .find(|call| call.get("id").and_then(serde_json::Value::as_str) == Some(call_id))
+                .and_then(|call| {
+                    call.get("function")
+                        .and_then(|function| function.get("arguments"))
+                        .or_else(|| call.get("arguments"))
+                        .cloned()
+                })
+        })?;
+    if arguments.is_null() {
+        return None;
+    }
+    let formatted = pretty_tool_payload_value(&arguments);
+    (!formatted.trim().is_empty() && formatted != "null")
+        .then(|| bounded_tool_arguments_text(&formatted, 6_000))
 }
 
 fn transcript_tool_result_for_call_id(
@@ -50344,6 +50432,21 @@ fn bounded_status_text(value: &str, max_bytes: usize) -> String {
     sanitized
 }
 
+fn bounded_tool_arguments_text(value: &str, max_bytes: usize) -> String {
+    let mut sanitized = value
+        .chars()
+        .filter(|character| !character.is_control() || matches!(*character, '\n' | '\r' | '\t'))
+        .collect::<String>();
+    if sanitized.len() > max_bytes {
+        let mut end = max_bytes;
+        while !sanitized.is_char_boundary(end) {
+            end -= 1;
+        }
+        sanitized.truncate(end);
+    }
+    sanitized
+}
+
 fn transcript_speaker_color(message: &serde_json::Value) -> Color32 {
     match message.get("status").and_then(serde_json::Value::as_str) {
         Some("error") => Color32::from_rgb(238, 105, 105),
@@ -52874,17 +52977,18 @@ mod tests {
                 .is_some()
         );
 
-        let app = app.borrow();
-        assert_eq!(app.draft, "unfinished request");
-        assert_eq!(app.composer_attachments.len(), 1);
-        assert_eq!(app.composer_attachments[0].name, "brief.pdf");
+        let app_ref = app.borrow();
+        assert_eq!(app_ref.draft, "unfinished request");
+        assert_eq!(app_ref.composer_attachments.len(), 1);
+        assert_eq!(app_ref.composer_attachments[0].name, "brief.pdf");
         assert_eq!(
-            app.active_runtime_session_id.as_deref(),
+            app_ref.active_runtime_session_id.as_deref(),
             Some("runtime-session")
         );
-        assert_eq!(app.active_session_profile.as_deref(), Some("work"));
-        drop(app);
+        assert_eq!(app_ref.active_session_profile.as_deref(), Some("work"));
+        drop(app_ref);
         drop(harness);
+        drop(app);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
     }
 
@@ -55591,6 +55695,7 @@ mod tests {
             "personal-default"
         );
         assert_eq!(state["chat"]["new_chat_model_selection"]["status"], "ready");
+        drop(app);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
     }
 
@@ -55654,6 +55759,7 @@ mod tests {
         assert!(!encoded.contains("private-endpoint"));
         assert!(!encoded.contains("api_origin"));
 
+        drop(app);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
     }
 
@@ -55766,6 +55872,7 @@ mod tests {
             assert!(!encoded.contains(private));
         }
 
+        drop(app);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
     }
 
@@ -55812,6 +55919,7 @@ mod tests {
             .with_size(egui::vec2(1440.0, 2600.0))
             .build_ui(move |ui| draw_app.borrow_mut().draw(ui));
         harness.run_steps(2);
+        drop(harness);
         let draw_app = app.clone();
         let mut harness = egui_kittest::Harness::builder()
             .with_size(egui::vec2(1000.0, 520.0))
@@ -60516,6 +60624,7 @@ mod tests {
             .and_then(|range| range.single())
             .map(|cursor| cursor.index.into());
         assert_eq!(caret, Some("Please inspect /review".chars().count()));
+        drop(app);
         std::fs::remove_dir_all(profile).expect("remove isolated test profile");
     }
 
@@ -60537,6 +60646,7 @@ mod tests {
         output.drop_without_applying_deltas();
         assert_eq!(ids.len(), 2);
         assert_ne!(ids[0], ids[1]);
+        drop(app);
         std::fs::remove_dir_all(profile).expect("remove isolated test profile");
     }
 
@@ -60566,6 +60676,7 @@ mod tests {
         assert_eq!(app.slash_completion_query, query);
         assert_eq!(app.slash_completion_anchor, anchor);
         assert_eq!(app.slash_completion_items, items);
+        drop(app);
         std::fs::remove_dir_all(profile).expect("remove isolated test profile");
     }
 
@@ -66602,8 +66713,8 @@ mod tests {
 
         drop(harness);
 
-        let app = app.borrow();
-        let owners = app.workspace.open_session_pane_owner_identities();
+        let app_ref = app.borrow();
+        let owners = app_ref.workspace.open_session_pane_owner_identities();
         assert!(owners.contains(&(
             Some(connection_id.clone()),
             stored_session_id.into(),
@@ -66615,22 +66726,23 @@ mod tests {
             Some("personal".into())
         )));
         assert_eq!(
-            app.session_chat_views[&work_key].draft,
+            app_ref.session_chat_views[&work_key].draft,
             "Work-only draftwork edit /review"
         );
         assert_eq!(
-            app.session_chat_views[&personal_key].draft,
+            app_ref.session_chat_views[&personal_key].draft,
             "Personal-only draftpersonal edit /research"
         );
         assert_eq!(
-            app.session_chat_views[&work_key].transcript[0]["content"],
+            app_ref.session_chat_views[&work_key].transcript[0]["content"],
             "Work-only transcript"
         );
         assert_eq!(
-            app.session_chat_views[&personal_key].transcript[0]["content"],
+            app_ref.session_chat_views[&personal_key].transcript[0]["content"],
             "Personal-only transcript"
         );
 
+        drop(app_ref);
         drop(app);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
     }
@@ -66694,16 +66806,17 @@ mod tests {
         suggestion.click();
         harness.run();
 
-        let app = app.borrow();
-        assert_eq!(app.slash_completion_composer_id, Some(composer_id));
-        assert_eq!(app.draft, "/review");
-        assert!(app.slash_completion_dismissed);
+        let app_ref = app.borrow();
+        assert_eq!(app_ref.slash_completion_composer_id, Some(composer_id));
+        assert_eq!(app_ref.draft, "/review");
+        assert!(app_ref.slash_completion_dismissed);
         assert!(
-            app.pending_submissions.is_empty(),
+            app_ref.pending_submissions.is_empty(),
             "choosing a skill suggestion only edits the draft"
         );
-        drop(app);
+        drop(app_ref);
         drop(harness);
+        drop(app);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
     }
 
@@ -68918,6 +69031,7 @@ mod tests {
         assert!(app.panel_drag.is_some(), "normal panel drag was discarded");
         assert_eq!(app.panel_drag_source, Some(source));
         app.cancel_panel_drag();
+        drop(app);
         std::fs::remove_dir_all(profile).expect("remove isolated test profile");
     }
 
@@ -77214,6 +77328,7 @@ mod tests {
         }
 
         drop(harness);
+        drop(app);
         std::fs::remove_dir_all(profile).expect("remove isolated test profile");
     }
 
@@ -80217,6 +80332,58 @@ mod tests {
     }
 
     #[test]
+    fn task_panel_activity_projects_matched_arguments_and_observed_duration() {
+        let messages = vec![
+            json!({
+                "role":"assistant",
+                "tool_calls":[
+                    {"id":"call-observed","function":{"name":"read_file","arguments":"{\"path\":\"README.md\"}"}}
+                ]
+            }),
+            json!({
+                "type":"tool_call",
+                "tool_call_id":"call-observed",
+                "name":"read_file",
+                "status":"complete",
+                "duration_s":0.124
+            }),
+        ];
+        let activity = transcript_tool_activity(&messages, 8);
+
+        assert_eq!(activity.len(), 1);
+        assert_eq!(
+            activity[0].arguments.as_deref(),
+            Some("{\n  \"path\": \"README.md\"\n}")
+        );
+        assert_eq!(activity[0].duration_ms, Some(124));
+        assert_eq!(
+            transcript_tool_activity_status_label(&activity[0]),
+            "complete · 124 ms"
+        );
+    }
+
+    #[test]
+    fn task_panel_activity_bounds_arguments_and_omits_invalid_duration() {
+        let messages = vec![json!({
+            "type":"tool_call",
+            "tool_call_id":"call-bounded",
+            "name":"terminal",
+            "status":"complete",
+            "args_text":"x".repeat(7_000),
+            "duration_s":86_401.0
+        })];
+        let activity = transcript_tool_activity(&messages, 8);
+
+        assert_eq!(activity.len(), 1);
+        assert_eq!(activity[0].arguments.as_ref().map(String::len), Some(6_000));
+        assert_eq!(activity[0].duration_ms, None);
+        assert_eq!(
+            transcript_tool_activity_status_label(&activity[0]),
+            "complete"
+        );
+    }
+
+    #[test]
     fn task_panel_uses_tool_result_to_settle_status_and_exposes_failure_details() {
         let messages = vec![
             json!({
@@ -80333,6 +80500,43 @@ mod tests {
     }
 
     #[test]
+    fn rendered_tool_arguments_disclosure_expands_after_user_click() {
+        use std::{cell::Cell, rc::Rc};
+
+        let item = TranscriptToolActivity {
+            call_id: "call-arguments-disclosure".into(),
+            name: "read_file".into(),
+            status: "complete".into(),
+            progress: None,
+            arguments: Some("{\n  \"path\": \"src/main.rs\"\n}".into()),
+            duration_ms: Some(124),
+            result: None,
+        };
+        let expanded = Rc::new(Cell::new(false));
+        let expanded_for_ui = expanded.clone();
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(420.0, 240.0))
+            .build_ui(move |ui| {
+                ui.label(transcript_tool_activity_status_label(&item));
+                expanded_for_ui.set(render_transcript_tool_arguments_disclosure(ui, &item));
+            });
+
+        assert!(!expanded.get());
+        assert!(harness.query_by_label("complete · 124 ms").is_some());
+        assert!(harness.query_by_label("Arguments").is_some());
+        harness.get_by_label("Arguments").click();
+        harness.run();
+        assert!(expanded.get());
+        assert!(
+            harness
+                .query_by_label("{\n  \"path\": \"src/main.rs\"\n}")
+                .is_some()
+        );
+
+        drop(harness);
+    }
+
+    #[test]
     fn rendered_tool_result_disclosure_expands_after_user_click() {
         use std::{cell::Cell, rc::Rc};
 
@@ -80341,6 +80545,8 @@ mod tests {
             name: "terminal".into(),
             status: "error".into(),
             progress: None,
+            arguments: None,
+            duration_ms: None,
             result: Some(TranscriptToolResultView {
                 speaker: "terminal · error".into(),
                 summary: "Failed command (exit 2)".into(),
