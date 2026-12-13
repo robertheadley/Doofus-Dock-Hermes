@@ -7248,3 +7248,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed; no performance claim made.
 - **risks:** Widget value changes remain in-memory only; function/tool actions are unavailable; no persistent snapshot, live Gateway, native-window, packaged, or UI-patch transaction acceptance.
 - **follow_up:** Add rendered widget interaction coverage, then build owner-scoped UI patch preview/apply/cancel/rollback with revision checks and audit receipts.
+
+## 2026-12-13 — Publish local A2UI widget slice
+
+- **id:** `doofus-code-live-widget-publish-20261213`
+- **timestamp:** `2026-12-13T03:45:32Z`
+- **what:** Published the validated local A2UI widget-interaction implementation to `origin/main` as `4aa58fc92d00e40fbfe4cf28f12ae07956fabc9`.
+- **why:** Keep the first widget interaction step available on the shared Doofus Code main branch.
+- **components:** `origin/main`; six scoped Hermes Native source and documentation files.
+- **type:** Source publication.
+- **validation:** Local focused A2UI transcript suite 18/18, formatting and diff checks passed; remote Git ref confirms main. Hosted workflow was not visible to the GitHub connector at publication verification time.
+- **performance:** No performance change measured.
+- **risks:** Live Gateway, packaged, native-window and hosted CI acceptance remain unverified.
+- **follow_up:** Continue with rendered widget interaction and owner-scoped UI patch preview/apply/rollback; check hosted status before relying on main-push CI.
