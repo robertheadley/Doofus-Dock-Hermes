@@ -1362,6 +1362,11 @@ impl Workspace {
             accent: parameters
                 .accent
                 .or_else(|| current.current.and_then(|value| value.accent)),
+            activity_rail_visible: parameters.activity_rail_visible.or_else(|| {
+                current
+                    .current
+                    .and_then(|value| value.activity_rail_visible)
+            }),
             ..parameters
         };
         if let Some(receipt) = &current.last_receipt
@@ -5626,6 +5631,7 @@ mod tests {
             widget_radius_px: 6,
             task_panel_width_px: Some(360),
             accent: None,
+            activity_rail_visible: None,
         };
 
         let receipt = workspace
@@ -5678,6 +5684,7 @@ mod tests {
             widget_radius_px: 6,
             task_panel_width_px: Some(360),
             accent: Some(crate::ui_patch::UiPatchAccent::Green),
+            activity_rail_visible: Some(false),
         };
         let first_id = "ef".repeat(32);
         workspace
@@ -5689,6 +5696,7 @@ mod tests {
             widget_radius_px: 8,
             task_panel_width_px: None,
             accent: None,
+            activity_rail_visible: None,
         };
         let follow_up_id = "12".repeat(32);
         let receipt = workspace
@@ -5699,6 +5707,7 @@ mod tests {
             receipt.after.accent,
             Some(crate::ui_patch::UiPatchAccent::Green)
         );
+        assert_eq!(receipt.after.activity_rail_visible, Some(false));
         assert_eq!(workspace.preferences.ui_patch.current, Some(receipt.after));
 
         workspace.rollback_ui_patch(2, &follow_up_id).unwrap();
@@ -5724,6 +5733,7 @@ mod tests {
             widget_radius_px: 6,
             task_panel_width_px: None,
             accent: Some(crate::ui_patch::UiPatchAccent::Green),
+            activity_rail_visible: None,
         };
         let patch_id = "cd".repeat(32);
         let receipt = workspace

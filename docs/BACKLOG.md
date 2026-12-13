@@ -150,3 +150,6 @@ New owner direction: begin incorporating the original Hermes-Doofus plugin funct
 - [ ] Acceptance: demonstrate reproducible improvements on held-out representative tasks without weakening requirements, security, quality or release gates; show cost/quality tradeoffs, enforce budgets, and verify rollback. No automatic production promotion without applicable authorization and evidence.
 
 Research references: [CheaperInference Prompt Studio](https://www.cheaperinference.com/docs/optimization#prompt-studio), [GEPA](https://github.com/gepa-ai/gepa), [GEPA paper](https://arxiv.org/abs/2507.19457), [DSPy](https://github.com/stanfordnlp/dspy).
+
+
+CE-04 mockup follow-up: the owner-scoped review patch can now hide or restore the left activity rail with preview/apply/rollback; omission preserves its current setting and the existing top toolbar remains available as a recovery route. Older preferences default to visible. This remains source/headless evidence; model-driven inspect/patch, active-turn continuity and packaged interaction remain open.

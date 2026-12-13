@@ -7699,3 +7699,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed.
 - **risks:** This source/headless increment does not close CE-04 or P0; operator-owned release artifacts were not staged.
 - **follow_up:** Continue model-addressable inspect/patch, live-stream continuity and runtime widget creation/hot-swap.
+## 2026-12-13 — Add reviewable activity-rail visibility
+
+- **id:** doofus-code-p0-reviewable-activity-rail-20261213
+- **timestamp:** 2026-12-13T12:07:47Z
+- **what:** Added optional activity-rail visibility to the owner-scoped UI patch proposal. Preview changes the mockup rail width, Apply persists it and Rollback restores it through the existing revisioned receipt. Omission preserves the current value; legacy preferences default to visible.
+- **why:** Advance the reference shell's live UI-editing path while keeping changes reviewable and recoverable.
+- **components:** Hermes Native UI patch schema, preference transaction, Chat Edition shell layout, CE-04 plan/baseline/backlog.
+- **type:** Product capability and regression coverage.
+- **validation:** Focused rendered-card regression 1/1; locked serial all-target suite 1010 library + 17 automation-protocol + 3 launcher; all-target cargo check, rustfmt check and git diff check passed.
+- **performance:** No benchmark performed; no performance claim.
+- **risks:** Source/headless evidence only. The activity rail is not yet model-addressable through a Gateway tool, and live-turn continuity, runtime widget creation/hot-swap and packaged acceptance remain open. CE-04/P0 remain active.
+- **follow_up:** Implement permission-aware model-addressable semantic inspect/patch and prove active session/run/draft/tool-receipt continuity; continue into CE-05/06.

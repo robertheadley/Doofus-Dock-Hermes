@@ -852,7 +852,7 @@ pub fn registered_ui_action_catalog() -> serde_json::Value {
             {"type":"toggle_pane","permission":"ui_interaction","mutates":true,"schema":{"panel":[SESSIONS,BOTS,REVIEW,FILES,TERMINAL,"chat-sidebar","file-browser","bots"]}},
             {"type":"set_interface_mode","permission":"ui_interaction","mutates":true,"schema":{"mode":["advanced","simple"]}},
             {"type":"select_layout_profile","permission":"ui_interaction","mutates":true,"schema":{"profile_id":"one of the profiles available in the selected interface mode"}},
-            {"type":"propose_ui_patch","permission":"ui_interaction","mutates":true,"schema":{"owner":"exact object from state.get.ui_patch_context; connection_id, profile, stored_session_id, runtime_session_id must match the live active view","proposal":{"schema_version":1,"title":"1-96 printable characters","summary":"1-320 printable characters","parameters":{"compact_spacing_px":"integer 2..24","widget_radius_px":"integer 0..16","task_panel_width_px":"optional integer 220..480; omit to preserve current width","accent":"optional enum theme, mono, green, cyan, nous, violet, red, orange; omit to preserve current accent"}}},"effect":"stages a review card only; it never previews or applies the patch"}
+            {"type":"propose_ui_patch","permission":"ui_interaction","mutates":true,"schema":{"owner":"exact object from state.get.ui_patch_context; connection_id, profile, stored_session_id, runtime_session_id must match the live active view","proposal":{"schema_version":1,"title":"1-96 printable characters","summary":"1-320 printable characters","parameters":{"compact_spacing_px":"integer 2..24","widget_radius_px":"integer 0..16","task_panel_width_px":"optional integer 220..480; omit to preserve current width","accent":"optional enum theme, mono, green, cyan, nous, violet, red, orange; omit to preserve current accent","activity_rail_visible":"optional boolean; omit to preserve current visibility"}}},"effect":"stages a review card only; it never previews or applies the patch"}
             ,{"type":"select_capabilities_tab","permission":"ui_interaction","mutates":true,"schema":{"tab":["skills","plugins","connectors","toolsets","doofusdock"]}}
             ,{"type":"refresh_capabilities","permission":"ui_interaction","mutates":false,"schema":{}}
             ,{"type":"refresh_plugin_catalog","permission":"ui_interaction","mutates":false,"schema":{}}
@@ -46501,6 +46501,16 @@ fn mockup_task_panel_width(
         .clamp(220.0, maximum)
 }
 
+fn mockup_activity_rail_width(content_width: f32, parameters: Option<UiPatchParameters>) -> f32 {
+    if parameters.is_some_and(|parameters| parameters.activity_rail_visible == Some(false)) {
+        0.0
+    } else if content_width >= 1120.0 {
+        72.0
+    } else {
+        58.0
+    }
+}
+
 fn workbench_for_ui_patch_accent(
     accent: Option<UiPatchAccent>,
     fallback: Option<crate::workbench_theme::Workbench>,
@@ -46523,6 +46533,9 @@ fn effective_ui_patch_parameters(
             accent: preview
                 .accent
                 .or_else(|| current.and_then(|value| value.accent)),
+            activity_rail_visible: preview
+                .activity_rail_visible
+                .or_else(|| current.and_then(|value| value.activity_rail_visible)),
             ..preview
         })
     })
@@ -47516,8 +47529,27 @@ fn render_ui_patch_card(
                     |accent| format!("set to {}", accent.as_str()),
                 ));
                 ui.end_row();
+                ui.label("Activity rail");
+                ui.label(proposal.parameters.activity_rail_visible.map_or_else(
+                    || "unchanged".into(),
+                    |visible| {
+                        format!(
+                            "{} to {}",
+                            if current
+                                .and_then(|value| value.activity_rail_visible)
+                                .unwrap_or(true)
+                            {
+                                "visible"
+                            } else {
+                                "hidden"
+                            },
+                            if visible { "visible" } else { "hidden" }
+                        )
+                    },
+                ));
+                ui.end_row();
             });
-        ui.weak("Preview includes the compact shell panel width. Apply stores these settings; session and agent state are untouched.");
+        ui.weak("Preview includes the compact shell panel width and activity rail. Apply stores these settings; session and agent state are untouched.");
 
         if let Some(receipt) = receipt {
             if let Some(rollback_revision) = receipt.rollback_revision {
@@ -48057,6 +48089,7 @@ mod transcript_a2ui_tests {
         let proposal = UiPatchProposal {
             parameters: UiPatchParameters {
                 task_panel_width_px: Some(340),
+                activity_rail_visible: Some(false),
                 ..proposal.parameters
             },
             ..proposal
@@ -48091,6 +48124,8 @@ mod transcript_a2ui_tests {
 
         assert!(harness.query_by_label("Task panel width").is_some());
         assert!(harness.query_by_label("default px to 340 px").is_some());
+        assert!(harness.query_by_label("Activity rail").is_some());
+        assert!(harness.query_by_label("visible to hidden").is_some());
 
         harness.get_by_label("Preview UI patch").click();
         harness.run();
@@ -60718,6 +60753,10 @@ mod tests {
             propose_ui_patch["schema"]["proposal"]["parameters"]["accent"],
             "optional enum theme, mono, green, cyan, nous, violet, red, orange; omit to preserve current accent"
         );
+        assert_eq!(
+            propose_ui_patch["schema"]["proposal"]["parameters"]["activity_rail_visible"],
+            "optional boolean; omit to preserve current visibility"
+        );
     }
 
     #[test]
@@ -60738,6 +60777,7 @@ mod tests {
                 widget_radius_px: 6,
                 task_panel_width_px: Some(340),
                 accent: None,
+                activity_rail_visible: None,
             },
         };
         let owner = UiPatchOwner {
@@ -78481,12 +78521,14 @@ mod tests {
             widget_radius_px: 6,
             task_panel_width_px: Some(360),
             accent: None,
+            activity_rail_visible: Some(true),
         };
         let preview = UiPatchParameters {
             compact_spacing_px: 4,
             widget_radius_px: 8,
             task_panel_width_px: None,
             accent: Some(UiPatchAccent::Cyan),
+            activity_rail_visible: Some(false),
         };
         assert_eq!(
             effective_ui_patch_parameters(Some(preview), Some(current))
@@ -78498,8 +78540,25 @@ mod tests {
                 .and_then(|value| value.accent),
             Some(UiPatchAccent::Cyan)
         );
+        assert_eq!(
+            effective_ui_patch_parameters(Some(preview), Some(current))
+                .and_then(|value| value.activity_rail_visible),
+            Some(false)
+        );
+        let omitted_rail = UiPatchParameters {
+            activity_rail_visible: None,
+            ..preview
+        };
+        assert_eq!(
+            effective_ui_patch_parameters(Some(omitted_rail), Some(current))
+                .and_then(|value| value.activity_rail_visible),
+            Some(true)
+        );
         assert_eq!(mockup_task_panel_width(1440.0, 72.0, Some(current)), 360.0);
         assert_eq!(mockup_task_panel_width(1440.0, 72.0, None), 280.0);
+        assert_eq!(mockup_activity_rail_width(1440.0, Some(current)), 72.0);
+        assert_eq!(mockup_activity_rail_width(1440.0, Some(preview)), 0.0);
+        assert_eq!(mockup_activity_rail_width(1000.0, None), 58.0);
         assert_eq!(mockup_task_panel_width(1119.0, 72.0, Some(current)), 0.0);
         assert_eq!(
             mockup_task_panel_width(
@@ -79861,18 +79920,16 @@ impl HermesNativeApp {
         let content_rect = ui.available_rect_before_wrap();
         let mut dock_rect = content_rect;
         if mockup_shell {
-            let rail_width = if content_rect.width() >= 1120.0 {
-                72.0
-            } else {
-                58.0
-            };
+            let rail_width = mockup_activity_rail_width(content_rect.width(), ui_patch_parameters);
             let task_width =
                 mockup_task_panel_width(content_rect.width(), rail_width, ui_patch_parameters);
             let rail_rect = Rect::from_min_max(
                 content_rect.min,
                 egui::pos2(content_rect.left() + rail_width, content_rect.bottom()),
             );
-            self.mockup_activity_rail(ui, rail_rect);
+            if rail_width > 0.0 {
+                self.mockup_activity_rail(ui, rail_rect);
+            }
             dock_rect.min.x += rail_width;
             if task_width > 0.0 {
                 let task_rect = Rect::from_min_max(

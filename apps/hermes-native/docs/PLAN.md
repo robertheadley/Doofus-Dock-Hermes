@@ -3098,3 +3098,10 @@ Extended the existing owner-scoped UI patch proposal with optional, contrast-che
 Validation: focused UI patch tests passed 14/14; direct accent supersession, action catalog schema and theme palette tests passed. The locked serial all-target suite passed 1010 library, 17 automation-protocol and 3 launcher tests. `cargo check --locked -p hermes-native --all-targets --features agent-automation` and `cargo fmt --all -- --check` passed; only the pre-existing unused `RuntimeDescription::supports` warning remains. This is source/headless evidence; live agent edit and stream-continuity acceptance remain open.
 
 Next: continue the permission-aware model-addressable inspect/patch route and demonstrate live turn continuity; then progress to CE-05 runtime widget creation and CE-06 hot-swap. Keep CE-04 and P0 open.
+## Working revision 477 — make the mockup activity rail reviewable — 2026-12-13
+
+Extended the owner-scoped `doofus-ui-patch-json` schema with optional `activity_rail_visible`. Preview changes the compact chat shell's left activity rail, while Apply/Rollback persist and restore the value through the existing revisioned appearance transaction. Omission preserves the currently saved setting; preferences and proposals predating the field remain compatible, with the rail visible by default. The top toolbar remains available as a recovery/navigation path when the rail is hidden.
+
+Validation: locked serial all-target suite passed 1010 library, 17 automation-protocol and 3 launcher tests; the focused rendered review-card regression passed 1/1; cargo check, rustfmt check and git diff check passed. The first full run caught a missing-font glyph in the new arrow separator and a default-rail disclosure assertion; replaced the glyph with plain text and made the default visible state explicit, then the focused test and full suite passed. This does not add a new Gateway model tool or prove a live model-driven patch during streaming; CE-04/P0 remain open.
+
+Next: implement the permission-aware model-addressable semantic inspect/patch route and prove session/run/draft/tool-receipt continuity; then proceed to CE-05 widget creation and CE-06 hot-swap.
