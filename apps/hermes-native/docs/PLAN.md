@@ -2992,6 +2992,17 @@ Validation: the interaction test passes 1/1; the full locked Hermes Native suite
 Next: expose a permission-aware, owner-scoped agent-addressable UI inspect/patch command; prove unchanged active run/session/draft/tool receipts during live streaming; then continue remaining CE-04 scope and CE-05–07 acceptance.
 
 
+## Working revision 466 — model-invoked active-chat appearance changes — 2026-12-13
+
+Inspected the exact pinned Hermes contract: `tools/set_theme_tool.py` delivers `theme.apply` to attached viewers for its own active session, and the shared request schema carries `session_id` plus optional `accent`, `mode` and `layout`. The native Gateway now forwards this method to the UI. The app requires the exact active runtime session, profile and connection, rejects replayed requests, and applies only validated appearance values. Supported Dock layout profiles are applied through the canonical Workspace profile transaction and persisted; supported accent swatches/custom hex are contrast-checked, persisted and resolved through the compiled Workbench theme. The request returns the upstream `ValueResult` shape with applied values. This client accepts dark mode only; accent `pink` and other values that fail WCAG AA are rejected. Unsupported input is checked before mutation, and a failed Dock profile commit restores prior preferences/layout where possible.
+
+Validation in progress: focused active-owner/persistence test, actual Gateway server-request forwarding test, theme accent/contrast tests, locked all-target check/tests, formatting, diff and documentation-link checks. Initial compilation exposed a borrow conflict in the existing transcript closure and moving the dynamic theme value; fixed by computing the theme before borrowing the transcript caches and using references. Initial accent coverage also showed Hermes' pink swatch fails the Workbench AA text-contrast gate; the native tool now rejects it and reports only the supported swatches. The first runtime path test confirmed the active call persists cyan + `terminal-deck`, returns exact applied values, and leaves the unsent draft/runtime owner unchanged; unsupported mode and non-active session tests fail closed.
+
+This is source-level model-invoked tool integration, not live provider acceptance. It does not add editable sidebar visibility, model-driven semantic inspect/patch, preview/undo for `theme.apply`, live streaming continuity proof, packaged acceptance, CE-05 runtime widget installation, CE-06 hot-swap or CE-07 reference/release acceptance. Keep CE-04 and P0 open.
+
+Next: run final full-suite and pinned contract validations, publish only the reviewed implementation/evidence, then add model-addressable inspect and reviewable semantic widget patches while preserving run/session/draft/tool receipts. Continue through CE-05–07 without narrowing the acceptance scope.
+
+
 ## Working revision 464 — owner-scoped agent UI patch proposal — 2026-12-13
 
 Registered `propose_ui_patch` as a typed native automation action. The host requires an exact connected active owner (Gateway connection, profile, stored session and runtime session), validates the bounded spacing/radius schema, and stages a transcript review card without applying it. Proposals are isolated per session and rendered only in their owner's active transcript. `state.get` exposes owner and current appearance revision/receipt context while a session is connected; the action remains unavailable for a read-only transcript. Cancel removes the staged proposal; Preview/Apply/Rollback continue to use the existing explicit review transaction.
@@ -3008,3 +3019,11 @@ Started visual adaptation during CE-01/CE-03 by replacing the cream/cocoa Workbe
 Validation: theme compilation/contrast test passes; 1440×900 automation capture succeeds and its sidecar hashes match. The full locked native suite passes 990 library, 17 automation-protocol and 3 launcher tests. Screenshot evidence is headless and the Gateway is isolated.
 
 Next: implement the compact workspace/model strip, activity rail and right task-panel frame while preserving current routes; populate task/tool/permission/verification cards only from validated runtime sources. Keep visible packaged/reference acceptance open.
+
+## Working revision 467 — validate model-invoked appearance application — 2026-12-13
+
+The CE-04 theme.apply implementation recorded in revision 466 now passes the focused owner/persistence regression and the complete locked Hermes Native all-target suite. The pinned contract was rechecked: set_theme applies appearance to its exact attached active session and returns applied values. The native implementation also checks replay, connection/profile/runtime-session ownership, dark-only mode, Dock layout availability and WCAG AA accent contrast before committing. Runtime theme changes are rendered from the compiled Workbench palette.
+
+Validation complete for this source slice: 995 library tests, 17 automation-protocol tests and 3 launcher tests pass with agent-automation; cargo fmt --check and git diff --check pass. One pre-existing RuntimeDescription::supports dead-code warning remains. This remains source/headless evidence; no live provider, packaged window or reference acceptance is claimed.
+
+Next: add a permission-aware model-addressable inspect/patch workflow that stages the existing review transaction; then verify active-stream ID, draft and tool-receipt continuity and implement declarative runtime widget creation/hot-swap. Keep CE-04 and CE-05–07 open.

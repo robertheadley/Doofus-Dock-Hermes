@@ -7430,3 +7430,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed.
 - **risks:** Model-invoked Gateway tool routing and remaining CE-04 live UI editing criteria are still open; P0 is incomplete.
 - **follow_up:** Continue with supported model-facing tool dispatch and mockup-backed UI edit/preview/apply/hot-swap workflows.
+
+## 2026-12-13 — Connect model-driven appearance changes to the native chat
+
+- **id:** doofus-code-p0-theme-apply-20261213
+- **timestamp:** 2026-12-13T08:22:21Z
+- **what:** Forwarded the pinned Hermes set_theme tool's theme.apply request into the native client. The handler requires an exact connected active session/profile/connection, rejects replay and unsupported modes, validates supported Dock layouts and checks accent text contrast before persisting the applied values.
+- **why:** Start connecting the mockup's live UI-editing direction to the existing native app and pinned Hermes contract.
+- **components:** Hermes Native Gateway dispatch, active chat appearance state, Workbench theme compiler, Dock profile preferences, CE-04 plan/baseline, README and backlog.
+- **type:** Model-facing UI capability and safety-boundary implementation.
+- **validation:** Focused route test passed; locked serial native library suite passed (995/995); locked serial all-target suite passed (995 library, 17 automation-protocol, 3 launcher); cargo fmt --check and git diff --check passed.
+- **performance:** No benchmark performed. Compiled accent variants use a bounded 64-entry cache; Dock/theme application occurs only on a Gateway request.
+- **risks:** Model changes apply directly without preview or undo. The route supports accent and selected Dock layouts only; it does not yet provide semantic widget inspection/editing, sidebar visibility, live-stream continuity proof or packaged acceptance. CE-04 and P0 remain open. One pre-existing unused-method warning remains.
+- **follow_up:** Add a typed model-addressable inspect/patch proposal path that stages the existing preview/apply/rollback transaction, then prove streamed-session state continuity and move into declarative runtime widget creation/hot-swap.

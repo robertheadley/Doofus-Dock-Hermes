@@ -21404,6 +21404,7 @@ fn dispatch_supported_server_request(
             | "vault.unlock_prompt"
             | "vault.code"
             | "vault.save_login"
+            | "theme.apply"
     ) {
         return Ok(false);
     }
@@ -21518,6 +21519,28 @@ mod tests {
             } if id == "approval-wire"
                 && method == "approval"
                 && params["request_id"] == "approval-1"
+        ));
+        let theme_frame = serde_json::json!({
+            "jsonrpc":"2.0",
+            "id":"theme-wire",
+            "method":"theme.apply",
+            "params":{"session_id":"runtime-session","accent":"cyan"}
+        });
+        assert!(
+            dispatch_supported_server_request(&theme_frame, Some(&sender))
+                .expect("theme application request is forwarded")
+        );
+        assert!(matches!(
+            receiver.try_recv().expect("theme request is forwarded"),
+            GatewayEvent::ServerRequestReceived {
+                id,
+                method,
+                params,
+                replayed: false,
+                connection_id: None,
+            } if id == "theme-wire"
+                && method == "theme.apply"
+                && params["accent"] == "cyan"
         ));
         assert!(!dispatch_supported_server_request(
             &serde_json::json!({"jsonrpc":"2.0","id":"unknown","method":"unknown.method","params":{}}),

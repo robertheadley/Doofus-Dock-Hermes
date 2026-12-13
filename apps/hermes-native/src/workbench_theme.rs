@@ -7,7 +7,10 @@ use doofusdock_core::{
 use egui::{Color32, CornerRadius, Stroke, Style, Ui, Visuals};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
-use std::{collections::BTreeMap, sync::OnceLock};
+use std::{
+    collections::{BTreeMap, HashMap},
+    sync::{Mutex, OnceLock},
+};
 
 const RECIPE: &str = include_str!("workbench_palette.json");
 const NAMESPACE: &str = "color.workbench.";
@@ -34,8 +37,14 @@ struct Recipe {
     corner_radius_px: u8,
 }
 
-fn resolve_recipe() -> Result<ResolvedTheme, String> {
+fn resolve_recipe_with_accent(accent_override: Option<&str>) -> Result<ResolvedTheme, String> {
     let recipe: Recipe = serde_json::from_str(RECIPE).map_err(|error| error.to_string())?;
+    let accent = accent_override.unwrap_or(&recipe.accent);
+    let on_accent = readable_text_for_accent(accent, &recipe.on_accent)?;
+    let mut source_digest = Sha256::new();
+    source_digest.update(RECIPE.as_bytes());
+    source_digest.update([0]);
+    source_digest.update(accent.as_bytes());
     let mut manifest = compile_theme_manifest(&CompiledThemeInput {
         id: "doofus-code-workbench".into(),
         name: "Doofus Code Workbench".into(),
@@ -43,13 +52,13 @@ fn resolve_recipe() -> Result<ResolvedTheme, String> {
         surface_base: recipe.surface_base,
         surface_panel: recipe.surface_panel.clone(),
         surface_raised: recipe.surface_raised,
-        accent: recipe.accent,
+        accent: accent.to_owned(),
         text_primary: recipe.ink,
-        text_on_accent: recipe.on_accent,
+        text_on_accent: on_accent,
         border: recipe.border,
         corner_radius_px: f64::from(recipe.corner_radius_px),
         source_reference: "Owner-selected Workbench reference; tracked palette recipe v1".into(),
-        source_sha256: format!("{:x}", Sha256::digest(RECIPE.as_bytes())),
+        source_sha256: format!("{:x}", source_digest.finalize()),
     })
     .map_err(|error| error.to_string())?;
     for (key, value) in [
@@ -98,6 +107,11 @@ fn resolve_recipe() -> Result<ResolvedTheme, String> {
     .map_err(|error| error.to_string())
 }
 
+fn resolve_recipe() -> Result<ResolvedTheme, String> {
+    resolve_recipe_with_accent(None)
+}
+
+#[derive(Clone)]
 pub(crate) struct Workbench {
     pub paper: Color32,
     pub cream: Color32,
@@ -206,8 +220,102 @@ pub(crate) fn active() -> Option<&'static Workbench> {
         .as_ref()
 }
 
-pub(crate) fn paper_surface(ui: &mut Ui) {
-    if let Some(theme) = active() {
+pub(crate) fn active_with_accent(accent_hex: Option<&str>) -> Option<Workbench> {
+    let Some(accent_hex) = accent_hex else {
+        return active().cloned();
+    };
+    static VARIANTS: OnceLock<Mutex<HashMap<String, Option<Workbench>>>> = OnceLock::new();
+    let variants = VARIANTS.get_or_init(|| Mutex::new(HashMap::new()));
+    if let Ok(cache) = variants.lock()
+        && let Some(theme) = cache.get(accent_hex)
+    {
+        return theme.clone();
+    }
+    let resolved = resolve_recipe_with_accent(Some(accent_hex))
+        .ok()
+        .and_then(|resolved| Workbench::from_resolved(&resolved));
+    if let Ok(mut cache) = variants.lock() {
+        if cache.len() >= 64 {
+            cache.clear();
+        }
+        cache.insert(accent_hex.to_owned(), resolved.clone());
+    }
+    resolved
+}
+
+pub(crate) fn resolve_accent_pick(value: &str) -> Result<(Option<String>, Option<String>), String> {
+    let swatch = match value {
+        "theme" => return Ok((None, None)),
+        "mono" => "#FFFFFF",
+        "green" => "#2EA043",
+        "cyan" => "#00D5FF",
+        "nous" => "#0053FD",
+        "violet" => "#8A2BE2",
+        "pink" => "#E0218A",
+        "red" => "#FF073A",
+        "orange" => "#FF6A00",
+        custom if is_hex_color(custom) => custom,
+        _ => {
+            return Err(format!(
+                "Unknown accent {value:?}; use mono, green, cyan, nous, violet, red, orange, theme, or #rrggbb"
+            ));
+        }
+    };
+    let normalized = swatch.to_ascii_lowercase();
+    let theme = active_with_accent(Some(&normalized)).ok_or_else(|| {
+        format!("Accent {value:?} does not meet the Workbench contrast requirements")
+    })?;
+    drop(theme);
+    let applied_id = match value {
+        "mono" | "green" | "cyan" | "nous" | "violet" | "red" | "orange" => Some(value.to_owned()),
+        _ => Some(format!("custom:{normalized}")),
+    };
+    Ok((Some(normalized), applied_id))
+}
+
+fn is_hex_color(value: &str) -> bool {
+    value.len() == 7
+        && value.starts_with('#')
+        && value[1..].bytes().all(|byte| byte.is_ascii_hexdigit())
+}
+
+fn readable_text_for_accent(accent: &str, preferred: &str) -> Result<String, String> {
+    let accent = Color32::from_hex(accent)
+        .map_err(|_| "Accent color must be a six-digit hex color".to_owned())?;
+    let candidates = [preferred, "#111827", "#E6EDF6"];
+    let (best, ratio) = candidates
+        .into_iter()
+        .map(|candidate| {
+            let color = Color32::from_hex(candidate).expect("fixed accent text color is valid");
+            (candidate, contrast_ratio(color, accent))
+        })
+        .max_by(|left, right| left.1.total_cmp(&right.1))
+        .expect("accent text candidates are non-empty");
+    if ratio < 4.5 {
+        return Err("Accent color cannot provide readable text at WCAG AA contrast".into());
+    }
+    Ok(best.to_owned())
+}
+
+fn contrast_ratio(left: Color32, right: Color32) -> f64 {
+    fn luminance(color: Color32) -> f64 {
+        let linear = |channel: u8| {
+            let value = f64::from(channel) / 255.0;
+            if value <= 0.04045 {
+                value / 12.92
+            } else {
+                ((value + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        0.2126 * linear(color.r()) + 0.7152 * linear(color.g()) + 0.0722 * linear(color.b())
+    }
+    let left = luminance(left);
+    let right = luminance(right);
+    (left.max(right) + 0.05) / (left.min(right) + 0.05)
+}
+
+pub(crate) fn paper_surface(ui: &mut Ui, theme: Option<&Workbench>) {
+    if let Some(theme) = theme {
         theme.apply_paper(ui.style_mut());
         let area = ui
             .clip_rect()
@@ -246,5 +354,24 @@ mod tests {
         assert_eq!(style.visuals.menu_corner_radius, CornerRadius::same(6));
         assert_eq!(style.visuals.text_color(), theme.ink);
         assert_eq!(style.visuals.selection.bg_fill, theme.selection);
+    }
+
+    #[test]
+    fn agent_accent_picks_are_bounded_persistent_and_contrast_checked() {
+        for pick in ["mono", "green", "cyan", "nous", "violet", "red", "orange"] {
+            resolve_accent_pick(pick).unwrap_or_else(|error| panic!("{pick}: {error}"));
+        }
+        assert!(resolve_accent_pick("pink").is_err());
+        assert_eq!(
+            resolve_accent_pick("theme").unwrap(),
+            (None, None),
+            "theme resets to the compiled Workbench accent"
+        );
+        assert_eq!(
+            resolve_accent_pick("#00D5FF").unwrap(),
+            (Some("#00d5ff".into()), Some("custom:#00d5ff".into()))
+        );
+        assert!(resolve_accent_pick("#nothex").is_err());
+        assert!(resolve_accent_pick("#777777").is_err());
     }
 }

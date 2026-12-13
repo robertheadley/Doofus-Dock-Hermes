@@ -5927,8 +5927,14 @@ fn render_message() -> &'static str {
         }
     }
 
-    fn chrome_style() -> PanelChromeStyle {
-        if let Some(theme) = crate::workbench_theme::active() {
+    fn current_workbench(&self) -> Option<crate::workbench_theme::Workbench> {
+        crate::workbench_theme::active_with_accent(
+            self.workspace.preferences.workbench_accent_hex.as_deref(),
+        )
+    }
+
+    fn chrome_style(workbench: Option<&crate::workbench_theme::Workbench>) -> PanelChromeStyle {
+        if let Some(theme) = workbench {
             return PanelChromeStyle {
                 titlebar: theme.shell_raised,
                 title: TEXT,
@@ -6810,7 +6816,8 @@ fn render_message() -> &'static str {
         if rect.width() < 2.0 || rect.height() < 2.0 {
             return;
         }
-        if let Some(theme) = crate::workbench_theme::active() {
+        let workbench = self.current_workbench();
+        if let Some(theme) = workbench.as_ref() {
             let painter = ui.painter();
             painter.rect_stroke(
                 rect,
@@ -6890,7 +6897,7 @@ fn render_message() -> &'static str {
                 Id::unique(("panel-title", id)),
                 bar,
                 title,
-                &Self::chrome_style(),
+                &Self::chrome_style(workbench.as_ref()),
                 &controls,
             );
             response
@@ -6918,7 +6925,8 @@ fn render_message() -> &'static str {
         self.update_panel_drop_target(&child, id, drop_rect);
         child.add_space(8.0);
         if matches!(id, FILES | REVIEW) {
-            crate::workbench_theme::paper_surface(&mut child);
+            let workbench = self.current_workbench();
+            crate::workbench_theme::paper_surface(&mut child, workbench.as_ref());
         }
         match id {
             SESSIONS => self.sessions_content(&mut child),
@@ -9925,6 +9933,7 @@ fn render_message() -> &'static str {
                 .map_or(TranscriptScrollPosition::Bottom, |view| {
                     view.transcript_scroll_position
                 });
+            let workbench = self.current_workbench();
             let markdown_cache = &mut self.markdown_cache;
             let a2ui_render_cache = &mut self.a2ui_render_cache;
             let mut active_a2ui_cache_keys = BTreeSet::new();
@@ -9942,12 +9951,11 @@ fn render_message() -> &'static str {
                 transcript_scroll = transcript_scroll.stick_to_bottom(true);
             }
             let mut transcript_prompt_tops = Vec::new();
-            let workbench = crate::workbench_theme::active();
             let transcript_scroll_output = transcript_scroll
                 .auto_shrink([false, false])
                 .max_height((ui.available_height() - 76.0 - approval_card_reserve).max(120.0))
                 .show(ui, |ui| {
-                    crate::workbench_theme::paper_surface(ui);
+                    crate::workbench_theme::paper_surface(ui, workbench.as_ref());
                     apply_chat_typography(ui.style_mut());
                     ui.set_max_width(ui.available_width().min(860.0));
                     for (index, message) in messages.iter().enumerate() {
@@ -10008,15 +10016,15 @@ fn render_message() -> &'static str {
                         let selected_match = find_target == Some(index) && matched;
                         let frame = if matched {
                             egui::Frame::group(ui.style()).fill(if selected_match {
-                                workbench.map_or(Color32::from_rgb(68, 57, 28), |theme| theme.selection)
+                                workbench.as_ref().map_or(Color32::from_rgb(68, 57, 28), |theme| theme.selection)
                             } else {
-                                workbench.map_or(Color32::from_rgb(43, 40, 31), |theme| theme.hover)
+                                workbench.as_ref().map_or(Color32::from_rgb(43, 40, 31), |theme| theme.hover)
                             })
                         } else {
                             egui::Frame::group(ui.style())
                         };
                         let frame = if selected_match {
-                            frame.stroke(egui::Stroke::new(1.0, workbench.map_or(Color32::from_rgb(236, 190, 82), |theme| theme.warning)))
+                            frame.stroke(egui::Stroke::new(1.0, workbench.as_ref().map_or(Color32::from_rgb(236, 190, 82), |theme| theme.warning)))
                         } else {
                             frame
                         };
@@ -10027,7 +10035,7 @@ fn render_message() -> &'static str {
                                 "assistant" => "Doofus",
                                 _ => &speaker,
                             };
-                            let speaker_color = workbench.map_or_else(
+                            let speaker_color = workbench.as_ref().map_or_else(
                                 || transcript_speaker_color(message),
                                 |theme| match message.get("status").and_then(serde_json::Value::as_str) {
                                     Some("error") => theme.error,
@@ -25571,6 +25579,16 @@ fn render_message() -> &'static str {
             self.handle_vault_agent_request(server_request_id, method, params, connection_id);
             return;
         }
+        if method == "theme.apply" {
+            self.handle_theme_apply_request(
+                server_request_id,
+                params.clone(),
+                request_profile.map(str::to_owned),
+                connection_id,
+                replayed,
+            );
+            return;
+        }
         if method != "approval" {
             self.reject_server_request(
                 server_request_id,
@@ -25694,6 +25712,188 @@ fn render_message() -> &'static str {
             },
         );
         self.status = "A tool approval is waiting for your decision".into();
+    }
+
+    fn handle_theme_apply_request(
+        &mut self,
+        server_request_id: String,
+        params: serde_json::Value,
+        request_profile: Option<String>,
+        connection_id: Option<String>,
+        replayed: bool,
+    ) {
+        let response = self.theme_apply_result(
+            &params,
+            request_profile.as_deref(),
+            connection_id.as_deref(),
+            replayed,
+        );
+        if let Some(gateway) = &self.gateway_discovery
+            && let Err(error) =
+                gateway.respond_server_request(server_request_id, request_profile, Ok(response))
+        {
+            self.status = format!("Could not answer Hermes theme request: {error}");
+        }
+    }
+
+    fn theme_apply_result(
+        &mut self,
+        params: &serde_json::Value,
+        request_profile: Option<&str>,
+        connection_id: Option<&str>,
+        replayed: bool,
+    ) -> serde_json::Value {
+        let fail = |message: String, available: Option<serde_json::Value>| {
+            let mut result = json!({"success":false,"error":message});
+            if let Some(available) = available {
+                result["available"] = available;
+            }
+            result
+        };
+        if replayed {
+            return fail(
+                "Appearance requests are not replayed after reconnect".into(),
+                None,
+            );
+        }
+        let Some(object) = params.as_object() else {
+            return fail(
+                "Appearance request parameters must be an object".into(),
+                None,
+            );
+        };
+        const ALLOWED: &[&str] = &["session_id", "profile", "accent", "mode", "layout"];
+        if let Some(key) = object.keys().find(|key| !ALLOWED.contains(&key.as_str())) {
+            return fail(format!("Unsupported appearance field {key:?}"), None);
+        }
+        let Some(session_id) = object
+            .get("session_id")
+            .and_then(serde_json::Value::as_str)
+            .filter(|value| {
+                !value.is_empty() && value.len() <= 512 && !value.chars().any(char::is_control)
+            })
+        else {
+            return fail("Appearance request omitted a valid session ID".into(), None);
+        };
+        let owner = self.current_ui_patch_owner();
+        if owner.as_ref().is_none_or(|owner| {
+            owner.runtime_session_id != session_id
+                || owner.profile.as_deref() != request_profile
+                || connection_id.is_some_and(|connection| owner.connection_id != connection)
+                || !self.session_runtime_is_known(session_id, request_profile, connection_id)
+        }) {
+            return fail(
+                "Appearance changes are available only in the window showing this chat".into(),
+                None,
+            );
+        }
+        if self.active_session_is_read_only() {
+            return fail(
+                "Appearance changes are unavailable for a read-only transcript".into(),
+                None,
+            );
+        }
+
+        let read_optional_string = |field: &str| -> Result<Option<String>, String> {
+            match object.get(field) {
+                None | Some(serde_json::Value::Null) => Ok(None),
+                Some(serde_json::Value::String(value)) if !value.trim().is_empty() => {
+                    Ok(Some(value.trim().to_owned()))
+                }
+                Some(_) => Err(format!(
+                    "Appearance field {field:?} must be a non-empty string"
+                )),
+            }
+        };
+        let accent = match read_optional_string("accent") {
+            Ok(accent) => accent,
+            Err(error) => return fail(error, None),
+        };
+        let mode = match read_optional_string("mode") {
+            Ok(mode) => mode,
+            Err(error) => return fail(error, None),
+        };
+        let layout = match read_optional_string("layout") {
+            Ok(layout) => layout,
+            Err(error) => return fail(error, None),
+        };
+        if accent.is_none() && mode.is_none() && layout.is_none() {
+            return fail("Pass at least one supported appearance value".into(), None);
+        }
+        if let Some(mode) = mode.as_deref()
+            && mode != "dark"
+        {
+            return fail(
+                format!("Unknown or unsupported mode {mode:?}; this workspace supports dark mode"),
+                Some(json!(["dark"])),
+            );
+        }
+        let accent = match accent
+            .as_deref()
+            .map(crate::workbench_theme::resolve_accent_pick)
+        {
+            Some(Ok(accent)) => Some(accent),
+            Some(Err(error)) => {
+                return fail(
+                    error,
+                    Some(json!([
+                        "mono", "green", "cyan", "nous", "violet", "red", "orange", "theme",
+                        "#rrggbb"
+                    ])),
+                );
+            }
+            None => None,
+        };
+        if let Some(layout) = layout.as_deref()
+            && !matches!(
+                layout,
+                "sidebar-left"
+                    | "sidebar-right"
+                    | "default"
+                    | "basic"
+                    | "focus"
+                    | "terminal-deck"
+                    | "quad"
+            )
+            && !self
+                .workspace
+                .preferences
+                .user_layout_presets
+                .contains_key(layout)
+        {
+            return fail(
+                format!("Unknown layout {layout:?}"),
+                Some(json!([
+                    "sidebar-left",
+                    "sidebar-right",
+                    "default",
+                    "basic",
+                    "focus",
+                    "terminal-deck",
+                    "quad"
+                ])),
+            );
+        }
+        if let Err(error) = self
+            .workspace
+            .apply_agent_appearance(layout.as_deref(), accent.clone().map(|(hex, _)| hex))
+        {
+            return fail(error, None);
+        }
+        let mut applied = serde_json::Map::new();
+        if let Some((_, accent_id)) = accent {
+            applied.insert(
+                "accent".into(),
+                accent_id.map_or(serde_json::Value::Null, serde_json::Value::String),
+            );
+        }
+        if let Some(mode) = mode {
+            applied.insert("mode".into(), mode.into());
+        }
+        if let Some(layout) = layout {
+            applied.insert("layout".into(), layout.into());
+        }
+        json!({"success":true,"applied":applied})
     }
 
     fn handle_sudo_request(
@@ -59993,6 +60193,153 @@ mod tests {
     }
 
     #[test]
+    fn gateway_theme_apply_updates_only_the_exact_active_chat_and_reports_receipts() {
+        let (mut app, profile_dir) = isolated_app();
+        let (gateway, commands, _events) = GatewayDiscovery::for_test_session_create_and_submit();
+        app.gateway_discovery = Some(gateway);
+        app.gateway_connected = true;
+        app.gateway_connection_id = Some("gateway-theme".into());
+        app.active_session_profile = Some("profile-theme".into());
+        app.active_runtime_session_id = Some("runtime-theme".into());
+        app.route = AppRoute::Session("stored-theme".into());
+        app.draft = "preserve this unsent prompt".into();
+
+        app.handle_server_request_from_connection(
+            "theme-apply-active".into(),
+            "theme.apply".into(),
+            json!({
+                "session_id":"runtime-theme",
+                "profile":"profile-theme",
+                "accent":"cyan",
+                "mode":"dark",
+                "layout":"terminal-deck"
+            }),
+            Some("gateway-theme".into()),
+        );
+        assert!(matches!(
+            commands.recv_timeout(std::time::Duration::from_secs(1)),
+            Ok(crate::gateway::TestGatewayCommand::RespondServerRequest {
+                id,
+                profile: Some(profile),
+                response: Ok(value),
+            }) if id == "theme-apply-active"
+                && profile == "profile-theme"
+                && value["success"] == true
+                && value["applied"]["accent"] == "cyan"
+                && value["applied"]["mode"] == "dark"
+                && value["applied"]["layout"] == "terminal-deck"
+        ));
+        assert_eq!(app.workspace.preferences.mode, InterfaceMode::Advanced);
+        assert_eq!(app.workspace.active_profile(), "terminal-deck");
+        assert_eq!(app.draft, "preserve this unsent prompt");
+        assert_eq!(
+            app.active_runtime_session_id.as_deref(),
+            Some("runtime-theme")
+        );
+        assert_eq!(
+            app.workspace.preferences.workbench_accent_hex.as_deref(),
+            Some("#00d5ff")
+        );
+        let changed_theme = app.current_workbench().expect("validated accent theme");
+        assert_ne!(
+            changed_theme.title,
+            crate::workbench_theme::active().unwrap().title
+        );
+
+        app.handle_server_request_from_connection(
+            "theme-apply-unsupported".into(),
+            "theme.apply".into(),
+            json!({
+                "session_id":"runtime-theme",
+                "profile":"profile-theme",
+                "accent":"pink",
+                "mode":"light",
+                "layout":"focus"
+            }),
+            Some("gateway-theme".into()),
+        );
+        assert!(matches!(
+            commands.recv_timeout(std::time::Duration::from_secs(1)),
+            Ok(crate::gateway::TestGatewayCommand::RespondServerRequest {
+                id,
+                response: Ok(value),
+                ..
+            }) if id == "theme-apply-unsupported"
+                && value["success"] == false
+                && value["available"] == json!(["dark"])
+        ));
+        assert_eq!(app.workspace.active_profile(), "terminal-deck");
+        assert_eq!(
+            app.workspace.preferences.workbench_accent_hex.as_deref(),
+            Some("#00d5ff"),
+            "unsupported mode must not partially apply accent or layout"
+        );
+
+        app.handle_server_request_from_connection(
+            "theme-apply-low-contrast".into(),
+            "theme.apply".into(),
+            json!({
+                "session_id":"runtime-theme",
+                "profile":"profile-theme",
+                "accent":"#777777",
+                "mode":"dark",
+                "layout":"focus"
+            }),
+            Some("gateway-theme".into()),
+        );
+        assert!(matches!(
+            commands.recv_timeout(std::time::Duration::from_secs(1)),
+            Ok(crate::gateway::TestGatewayCommand::RespondServerRequest {
+                id,
+                response: Ok(value),
+                ..
+            }) if id == "theme-apply-low-contrast"
+                && value["success"] == false
+                && value["error"].as_str().unwrap_or_default().contains("contrast")
+        ));
+        assert_eq!(app.workspace.active_profile(), "terminal-deck");
+        assert_eq!(
+            app.workspace.preferences.workbench_accent_hex.as_deref(),
+            Some("#00d5ff"),
+            "contrast failure must not partially apply the new layout"
+        );
+
+        app.handle_server_request_from_connection(
+            "theme-apply-background".into(),
+            "theme.apply".into(),
+            json!({
+                "session_id":"another-runtime",
+                "profile":"profile-theme",
+                "accent":"red"
+            }),
+            Some("gateway-theme".into()),
+        );
+        assert!(matches!(
+            commands.recv_timeout(std::time::Duration::from_secs(1)),
+            Ok(crate::gateway::TestGatewayCommand::RespondServerRequest {
+                id,
+                response: Ok(value),
+                ..
+            }) if id == "theme-apply-background"
+                && value["success"] == false
+        ));
+        assert_eq!(
+            app.workspace.preferences.workbench_accent_hex.as_deref(),
+            Some("#00d5ff")
+        );
+        drop(app);
+
+        let reloaded = Workspace::load_isolated(profile_dir.clone()).expect("reload preferences");
+        assert_eq!(reloaded.active_profile(), "terminal-deck");
+        assert_eq!(
+            reloaded.preferences.workbench_accent_hex.as_deref(),
+            Some("#00d5ff")
+        );
+        drop(reloaded);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
     fn titlebar_side_controls_expose_edge_state_and_use_semantic_fallback() {
         let (mut app, profile_dir) = isolated_app();
         let mut harness = egui_kittest::Harness::builder()
@@ -78167,7 +78514,8 @@ impl HermesNativeApp {
         visuals.widgets.hovered.bg_fill = Color32::from_rgb(38, 54, 77);
         visuals.widgets.active.bg_fill = Color32::from_rgb(23, 65, 92);
         visuals.selection.bg_fill = Color32::from_rgb(23, 65, 92);
-        if let Some(theme) = crate::workbench_theme::active() {
+        let workbench = self.current_workbench();
+        if let Some(theme) = workbench.as_ref() {
             visuals.window_fill = theme.console;
             visuals.panel_fill = theme.console;
             visuals.extreme_bg_color = theme.console;
@@ -78495,7 +78843,7 @@ impl HermesNativeApp {
                         &items,
                         group.active_index,
                         state,
-                        &Self::chrome_style(),
+                        &Self::chrome_style(workbench.as_ref()),
                         |menu_ui, index, item| {
                             if let Some(summary) = tab_summaries.get(index).and_then(Option::as_ref)
                             {

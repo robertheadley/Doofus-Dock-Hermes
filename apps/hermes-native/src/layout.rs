@@ -116,6 +116,8 @@ pub struct UiPreferences {
     pub custom_models_by_provider: BTreeMap<String, Vec<String>>,
     #[serde(default)]
     pub ui_patch: UiPatchPreferences,
+    #[serde(default)]
+    pub workbench_accent_hex: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -153,6 +155,7 @@ impl Default for UiPreferences {
             user_layout_presets: BTreeMap::new(),
             custom_models_by_provider: BTreeMap::new(),
             ui_patch: UiPatchPreferences::default(),
+            workbench_accent_hex: None,
         }
     }
 }
@@ -1099,6 +1102,86 @@ impl Workspace {
         self.session_reveals.clear();
         self.apply_active_profile()?;
         self.save_preferences();
+        Ok(())
+    }
+
+    /// Apply the supported agent appearance fields after validating the complete
+    /// candidate. A profile change is compensated if its canonical layout
+    /// transaction or persistence fails.
+    pub fn apply_agent_appearance(
+        &mut self,
+        layout: Option<&str>,
+        accent_hex: Option<Option<String>>,
+    ) -> Result<(), String> {
+        let target_mode = if let Some(id) = layout {
+            if matches!(id, "sidebar-left" | "sidebar-right") {
+                Some(InterfaceMode::Simple)
+            } else if matches!(id, "default" | "basic" | "focus" | "terminal-deck" | "quad")
+                || self.preferences.user_layout_presets.contains_key(id)
+            {
+                Some(InterfaceMode::Advanced)
+            } else {
+                return Err(format!("Unknown layout {id:?}"));
+            }
+        } else {
+            None
+        };
+        if let Some(Some(accent)) = &accent_hex
+            && crate::workbench_theme::active_with_accent(Some(accent)).is_none()
+        {
+            return Err("Accent color does not meet the Workbench contrast requirements".into());
+        }
+
+        let previous = self.preferences.clone();
+        let mut next = previous.clone();
+        if let Some(mode) = target_mode {
+            next.mode = mode;
+            match mode {
+                InterfaceMode::Simple => {
+                    next.simple_sidebar_right = layout == Some("sidebar-right")
+                }
+                InterfaceMode::Advanced => {
+                    next.advanced_profile = layout.unwrap_or_default().into()
+                }
+            }
+        }
+        if let Some(accent_hex) = accent_hex {
+            next.workbench_accent_hex = accent_hex;
+        }
+        if next.mode == previous.mode
+            && next.advanced_profile == previous.advanced_profile
+            && next.simple_sidebar_right == previous.simple_sidebar_right
+            && next.workbench_accent_hex == previous.workbench_accent_hex
+        {
+            return Ok(());
+        }
+
+        self.persist_preferences(next)?;
+        let layout_changed = target_mode.is_some()
+            && (self.preferences.mode != previous.mode
+                || self.preferences.advanced_profile != previous.advanced_profile
+                || self.preferences.simple_sidebar_right != previous.simple_sidebar_right);
+        if !layout_changed {
+            return Ok(());
+        }
+        self.session_reveals.clear();
+        let apply_result = self
+            .apply_active_profile()
+            .and_then(|()| self.persistence_error.clone().map_or(Ok(()), Err));
+        if let Err(error) = apply_result {
+            let rollback_preferences = self.persist_preferences(previous.clone());
+            self.session_reveals.clear();
+            let rollback_layout = rollback_preferences.and_then(|()| {
+                self.apply_active_profile()?;
+                self.persistence_error.clone().map_or(Ok(()), Err)
+            });
+            return match rollback_layout {
+                Ok(()) => Err(format!("Could not apply agent layout: {error}")),
+                Err(rollback_error) => Err(format!(
+                    "Could not apply agent layout: {error}; restoring the previous layout also failed: {rollback_error}"
+                )),
+            };
+        }
         Ok(())
     }
 
