@@ -8244,3 +8244,14 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark or performance claim.
 - **risks:** Acceptance is synthetic/offline; CE-05/06 and P0 remain open.
 - **follow_up:** Continue live model-generated widget acceptance, second-widget discovery, production data binding, and the remaining P0 requirements.
+
+- **id:** doofus-code-p0-widget-sqlite-write-failure-recovery-publication-20261213
+- **timestamp:** 2026-12-13T20:54:52Z
+- **what:** Published implementation commit 2f99543413b51674cfa3c9ad379d5b916298e7c0 to Doofus Code main and verified the remote ref.
+- **why:** Deliver the direct SQLite write-failure recovery check and fixture.
+- **components:** Doofus Code main, Hermes Native widget profile store and CE-05/06 evidence.
+- **type:** publication
+- **validation:** Fast-forward push succeeded; git ls-remote origin refs/heads/main matched local HEAD.
+- **performance:** No benchmark or performance claim.
+- **risks:** Offline synthetic acceptance only; CE-05/06 and P0 remain open.
+- **follow_up:** Continue the highest-priority unmet usable-agent gates and live widget acceptance.
