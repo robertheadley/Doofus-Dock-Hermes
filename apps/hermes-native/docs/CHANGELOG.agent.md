@@ -4783,3 +4783,16 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No product performance change.
 - **risks:** The full all-target suite was not rerun after this test-only correction; the whole automation binary suite passed 17/17.
 - **follow_up:** Continue CE-03/P0 work from published main; keep unrelated profile receipt and release artifacts untouched.
+
+## 2026-12-13 — Select the next chat workspace
+
+- **id:** `doofus-code-p0-new-chat-workspace-selection-20261213`
+- **timestamp:** `2026-12-13T22:54:16Z`
+- **what:** Added a profile/connection-scoped workspace picker to New Chat and applies the selected directory with the existing Hermes `session.cwd.set` operation after the new session is created.
+- **why:** CE-01 required workspace selection; the shell previously showed “Choose session workspace” without a control.
+- **components:** `apps/hermes-native/src/app.rs`; test command observation in `apps/hermes-native/src/gateway.rs`; README, architecture, backlog, baseline and Chat Edition plan.
+- **type:** P0 chat workflow and shell integration.
+- **validation:** Three focused workspace tests passed; all-target `cargo check`, rustfmt, `git diff --check`, and `python tools/doofus_task.py validate` passed. Ledger revision 1479 is valid.
+- **performance:** No performance change or benchmark claim.
+- **risks:** Live Hermes confirmation, visible packaged Windows operation and source-paired acceptance remain open. A wrong-path/refused/stale-owner response preserves the draft and sends no first prompt.
+- **follow_up:** Publish to Doofus Code main, then continue CE-01/CE-03 and obtain live/packaged acceptance when the service path is available.

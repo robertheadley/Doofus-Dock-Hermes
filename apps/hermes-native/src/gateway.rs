@@ -3965,6 +3965,21 @@ impl GatewayDiscovery {
                     GatewayCommand::CreateSession { request_id, params } => {
                         Some(TestGatewayCommand::CreateSession { request_id, params })
                     }
+                    GatewayCommand::SetSessionCwd {
+                        request_id,
+                        session_id,
+                        stored_session_id,
+                        profile,
+                        connection_id,
+                        cwd,
+                    } => Some(TestGatewayCommand::SetSessionCwd {
+                        request_id,
+                        session_id,
+                        stored_session_id,
+                        profile,
+                        connection_id,
+                        cwd,
+                    }),
                     GatewayCommand::ResumeSession {
                         request_id,
                         session_id,

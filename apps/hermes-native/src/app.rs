@@ -956,6 +956,13 @@ fn project_workspace_root(project: &ProjectTreeProject) -> Option<&str> {
         })
 }
 
+fn workspace_display_name(path: &str) -> Option<&str> {
+    std::path::Path::new(path)
+        .file_name()
+        .and_then(|name| name.to_str())
+        .filter(|name| !name.is_empty())
+}
+
 fn project_contains_session(project: &ProjectTreeProject, session: &SessionSummary) -> bool {
     let ids = [session.id.as_str(), session.durable_session_id()];
     project
@@ -1960,6 +1967,33 @@ struct PendingSessionCwdChange {
     profile: Option<String>,
     connection_id: String,
     owner_key: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct OwnedNewChatWorkspaceSelection {
+    profile: String,
+    connection_id: String,
+    cwd: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct PendingNewChatWorkspaceRequest {
+    create_request_id: String,
+    profile: String,
+    connection_id: String,
+    cwd: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct PendingNewChatWorkspaceSet {
+    request_id: String,
+    stored_session_id: String,
+    runtime_session_id: String,
+    profile: Option<String>,
+    connection_id: String,
+    owner_key: String,
+    cwd: String,
+    draft: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -3112,6 +3146,10 @@ pub struct HermesNativeApp {
     new_chat_model_options_error: Option<String>,
     new_chat_model_selection: Option<OwnedNewChatModelSelection>,
     new_chat_reasoning_selection: Option<OwnedNewChatReasoningSelection>,
+    new_chat_workspace_selection: Option<OwnedNewChatWorkspaceSelection>,
+    new_chat_workspace_draft: String,
+    pending_new_chat_workspace_request: Option<PendingNewChatWorkspaceRequest>,
+    pending_new_chat_workspace_set: Option<PendingNewChatWorkspaceSet>,
     chat_reasoning_effort: Option<String>,
     chat_reasoning_effort_wire: Option<String>,
     chat_policy_mutation: Option<PendingChatPolicyMutation>,
@@ -5874,6 +5912,10 @@ fn render_message() -> &'static str {
             new_chat_model_options_error: None,
             new_chat_model_selection: None,
             new_chat_reasoning_selection: None,
+            new_chat_workspace_selection: None,
+            new_chat_workspace_draft: String::new(),
+            pending_new_chat_workspace_request: None,
+            pending_new_chat_workspace_set: None,
             chat_reasoning_effort: None,
             chat_reasoning_effort_wire: None,
             chat_policy_mutation: None,
@@ -6367,6 +6409,7 @@ fn render_message() -> &'static str {
     }
 
     fn chat_workspace_model_bar(&mut self, ui: &mut Ui) {
+        self.clear_stale_new_chat_workspace_selection();
         let session_context = self
             .active_runtime_session_id
             .as_deref()
@@ -6380,23 +6423,37 @@ fn render_message() -> &'static str {
                 })
             });
         let (workspace, branch) = session_context.unwrap_or((None, None));
-        let workspace_label = workspace
-            .as_deref()
-            .and_then(|path| {
-                std::path::Path::new(path)
-                    .file_name()
-                    .and_then(|name| name.to_str())
-            })
-            .filter(|name| !name.is_empty())
-            .map(str::to_owned)
-            .unwrap_or_else(|| {
-                if self.active_runtime_session_id.is_some() {
-                    "Workspace unavailable".into()
-                } else {
-                    "Choose session workspace".into()
-                }
-            });
         let is_session = self.active_runtime_session_id.is_some();
+        let new_chat_owner = self.gateway_endpoint.as_ref().map(|endpoint| {
+            (
+                self.active_gateway_connection_id().to_owned(),
+                endpoint.profile_id.clone(),
+            )
+        });
+        let selected_new_chat_workspace = self
+            .new_chat_workspace_selection
+            .as_ref()
+            .filter(|selection| {
+                new_chat_owner
+                    .as_ref()
+                    .is_some_and(|(connection_id, profile)| {
+                        selection.connection_id == *connection_id && selection.profile == *profile
+                    })
+            })
+            .map(|selection| selection.cwd.clone());
+        let workspace_label = if is_session {
+            workspace
+                .as_deref()
+                .and_then(workspace_display_name)
+                .unwrap_or("Workspace unavailable")
+                .to_owned()
+        } else {
+            selected_new_chat_workspace
+                .as_deref()
+                .and_then(workspace_display_name)
+                .map(str::to_owned)
+                .unwrap_or_else(|| "Choose session workspace".into())
+        };
         let gateway_connected = self.gateway_connected;
         let can_change_model = !self.active_session_is_read_only() && gateway_connected;
         let connection = self
@@ -6446,12 +6503,6 @@ fn render_message() -> &'static str {
                     .filter(|loaded_owner| *loaded_owner == &owner)
                     .and(self.chat_model_options.as_ref())
             });
-        let new_chat_owner = self.gateway_endpoint.as_ref().map(|endpoint| {
-            (
-                self.active_gateway_connection_id().to_owned(),
-                endpoint.profile_id.clone(),
-            )
-        });
         let new_chat_options = self
             .new_chat_model_options_owner
             .as_ref()
@@ -6523,13 +6574,81 @@ fn render_message() -> &'static str {
             Layout::left_to_right(Align::Center),
             |ui| {
                 ui.add_space(10.0);
-                let workspace_response = ui.label(
-                    RichText::new(format!("Workspace: {workspace_label}"))
-                        .size(CAPTION_TEXT_SIZE)
-                        .color(TEXT),
-                );
-                if let Some(path) = workspace.as_deref() {
-                    workspace_response.on_hover_text(path);
+                if is_session {
+                    let workspace_response = ui.label(
+                        RichText::new(format!("Workspace: {workspace_label}"))
+                            .size(CAPTION_TEXT_SIZE)
+                            .color(TEXT),
+                    );
+                    if let Some(path) = workspace.as_deref() {
+                        workspace_response.on_hover_text(path);
+                    }
+                } else {
+                    let mut browse_workspace = false;
+                    let mut use_workspace = false;
+                    let mut clear_workspace = false;
+                    let local_gateway = self
+                        .gateway_endpoint
+                        .as_ref()
+                        .is_some_and(GatewayEndpoint::uses_local_loopback_gateway);
+                    let response = ui.menu_button(
+                        RichText::new(format!("Workspace: {workspace_label}"))
+                            .size(CAPTION_TEXT_SIZE),
+                        |ui| {
+                            ui.label(if local_gateway {
+                                "Choose a folder for the next Hermes session"
+                            } else {
+                                "Enter a path on the remote Hermes host"
+                            });
+                            ui.text_edit_singleline(&mut self.new_chat_workspace_draft)
+                                .accessible_name("New chat workspace path");
+                            if local_gateway && ui.button("Browse folders…").clicked() {
+                                browse_workspace = true;
+                            }
+                            if ui
+                                .add_enabled(
+                                    !self.new_chat_workspace_draft.trim().is_empty(),
+                                    egui::Button::new("Use workspace for next chat"),
+                                )
+                                .clicked()
+                            {
+                                use_workspace = true;
+                            }
+                            if selected_new_chat_workspace.is_some()
+                                && ui.button("Use Hermes default").clicked()
+                            {
+                                clear_workspace = true;
+                            }
+                        },
+                    );
+                    response
+                        .response
+                        .accessible_name("Choose workspace for new Hermes chat")
+                        .on_hover_text(selected_new_chat_workspace.as_deref().unwrap_or(
+                            "Choose the working directory before starting a new Hermes chat",
+                        ));
+                    if browse_workspace {
+                        if let Some(path) = rfd::FileDialog::new()
+                            .set_title("Choose Hermes session workspace")
+                            .pick_folder()
+                        {
+                            self.new_chat_workspace_draft = path.to_string_lossy().into_owned();
+                            if let Err(error) = self.set_new_chat_workspace_selection(Some(
+                                self.new_chat_workspace_draft.clone(),
+                            )) {
+                                self.status = error;
+                            }
+                        }
+                    } else if use_workspace {
+                        if let Err(error) = self.set_new_chat_workspace_selection(Some(
+                            self.new_chat_workspace_draft.clone(),
+                        )) {
+                            self.status = error;
+                        }
+                    } else if clear_workspace {
+                        self.new_chat_workspace_selection = None;
+                        self.new_chat_workspace_draft.clear();
+                    }
                 }
                 if let Some(branch) = branch.as_deref().filter(|branch| !branch.is_empty()) {
                     ui.separator();
@@ -21204,6 +21323,59 @@ fn render_message() -> &'static str {
         });
     }
 
+    fn clear_stale_new_chat_workspace_selection(&mut self) {
+        let Some(endpoint) = self.gateway_endpoint.as_ref() else {
+            self.new_chat_workspace_selection = None;
+            self.new_chat_workspace_draft.clear();
+            return;
+        };
+        let connection_id = self.active_gateway_connection_id();
+        if self
+            .new_chat_workspace_selection
+            .as_ref()
+            .is_some_and(|selection| {
+                selection.profile != endpoint.profile_id || selection.connection_id != connection_id
+            })
+        {
+            self.new_chat_workspace_selection = None;
+            self.new_chat_workspace_draft.clear();
+        }
+    }
+
+    fn set_new_chat_workspace_selection(&mut self, path: Option<String>) -> Result<(), String> {
+        let Some(path) = path else {
+            self.new_chat_workspace_selection = None;
+            self.new_chat_workspace_draft.clear();
+            return Ok(());
+        };
+        let Some(endpoint) = self.gateway_endpoint.as_ref() else {
+            return Err("Connect to Hermes before choosing a new chat workspace".into());
+        };
+        let path = path.trim();
+        if path.is_empty() || path.len() > 4096 || path.chars().any(char::is_control) {
+            return Err("Choose a non-empty workspace path no longer than 4096 bytes".into());
+        }
+        let cwd = if endpoint.uses_local_loopback_gateway() {
+            let resolved = std::fs::canonicalize(path).map_err(|error| {
+                format!("Could not resolve the selected workspace folder: {error}")
+            })?;
+            if !resolved.is_dir() {
+                return Err("The selected workspace path is not a directory".into());
+            }
+            resolved.to_string_lossy().into_owned()
+        } else {
+            path.to_owned()
+        };
+        let connection_id = self.active_gateway_connection_id().to_owned();
+        self.new_chat_workspace_selection = Some(OwnedNewChatWorkspaceSelection {
+            profile: endpoint.profile_id.clone(),
+            connection_id,
+            cwd: cwd.clone(),
+        });
+        self.new_chat_workspace_draft = cwd;
+        Ok(())
+    }
+
     fn clear_stale_new_chat_model_selection(&mut self) {
         let Some(profile) = self
             .gateway_endpoint
@@ -21616,6 +21788,11 @@ fn render_message() -> &'static str {
             .cloned();
         let waiting_for_this_session = pending.is_some();
         let waiting_for_new_session = session_id.is_none() && self.pending_create.is_some();
+        let waiting_for_workspace_confirmation = session_id.as_deref().is_some_and(|session_id| {
+            self.pending_new_chat_workspace_set
+                .as_ref()
+                .is_some_and(|pending| pending.runtime_session_id == session_id)
+        });
         let attachments_ready = self.composer_attachments.iter().all(|attachment| {
             attachment.request_id.is_none()
                 && attachment.error.is_none()
@@ -21623,7 +21800,10 @@ fn render_message() -> &'static str {
                 && attachment.attached_session_id.as_deref() == session_id.as_deref()
         });
         let can_submit = self.gateway_connected
-            && (read_only || (!waiting_for_this_session && !waiting_for_new_session));
+            && (read_only
+                || (!waiting_for_this_session
+                    && !waiting_for_new_session
+                    && !waiting_for_workspace_confirmation));
         let session_directory = session_id.as_deref().and_then(|runtime| {
             let key = self.session_identity_key(runtime, self.active_session_profile.as_deref());
             self.session_chat_views
@@ -23113,6 +23293,7 @@ fn render_message() -> &'static str {
     }
 
     fn begin_create_session(&mut self, text: String) {
+        self.clear_stale_new_chat_workspace_selection();
         if self.pending_create.is_some() {
             return;
         }
@@ -23124,6 +23305,13 @@ fn render_message() -> &'static str {
         let request_id = operation_id("create");
         let profile = endpoint.profile_id.clone();
         let connection_id = self.active_gateway_connection_id().to_owned();
+        let workspace_selection = self
+            .new_chat_workspace_selection
+            .as_ref()
+            .filter(|selection| {
+                selection.profile == profile && selection.connection_id == connection_id
+            })
+            .map(|selection| selection.cwd.clone());
         let model_selection = self.new_chat_model_selection.as_ref().filter(|selection| {
             selection.profile == profile && selection.connection_id == connection_id
         });
@@ -23151,6 +23339,13 @@ fn render_message() -> &'static str {
             self.status = error;
             return;
         }
+        self.pending_new_chat_workspace_request =
+            workspace_selection.map(|cwd| PendingNewChatWorkspaceRequest {
+                create_request_id: request_id.clone(),
+                profile,
+                connection_id,
+                cwd,
+            });
         self.pending_create = Some((request_id, text));
         self.status = "Creating Hermes session…".into();
     }
@@ -24994,6 +25189,14 @@ fn render_message() -> &'static str {
     }
 
     fn submit_prompt(&mut self, session_id: String) {
+        if self
+            .pending_new_chat_workspace_set
+            .as_ref()
+            .is_some_and(|pending| pending.runtime_session_id == session_id)
+        {
+            self.status = "Wait for Hermes to confirm the selected workspace before sending".into();
+            return;
+        }
         if self.active_session_is_read_only() {
             self.status = "This transcript is read-only because Hermes could not resolve its session owner. Resolve the owner before sending messages or tools.".into();
             return;
@@ -30433,6 +30636,16 @@ fn render_message() -> &'static str {
         connection_id: Option<String>,
         result: Result<crate::gateway::SessionCwdSetResult, String>,
     ) {
+        if self.settle_new_chat_workspace_set(
+            request_id,
+            session_id,
+            stored_session_id,
+            profile.as_deref(),
+            connection_id.as_deref(),
+            result.clone(),
+        ) {
+            return;
+        }
         let Some(pending) = self.pending_session_cwd_change.clone() else {
             return;
         };
@@ -30485,6 +30698,101 @@ fn render_message() -> &'static str {
                 self.status = error;
             }
         }
+    }
+
+    fn settle_new_chat_workspace_set(
+        &mut self,
+        request_id: &str,
+        session_id: &str,
+        stored_session_id: &str,
+        profile: Option<&str>,
+        connection_id: Option<&str>,
+        result: Result<crate::gateway::SessionCwdSetResult, String>,
+    ) -> bool {
+        let Some(pending) = self.pending_new_chat_workspace_set.as_ref() else {
+            return false;
+        };
+        if pending.request_id != request_id
+            || pending.runtime_session_id != session_id
+            || pending.stored_session_id != stored_session_id
+            || pending.profile.as_deref() != profile
+            || Some(pending.connection_id.as_str()) != connection_id
+        {
+            return false;
+        }
+        let pending = self
+            .pending_new_chat_workspace_set
+            .take()
+            .expect("pending new chat workspace was matched");
+        let active_owner_matches = self.gateway_connection_id.as_deref()
+            == Some(connection_id.unwrap_or_default())
+            && self.active_session_profile.as_deref() == profile
+            && self.route == AppRoute::Session(stored_session_id.to_owned())
+            && self.active_runtime_session_id.as_deref() == Some(session_id);
+        match result {
+            Ok(result) => {
+                let workspace_matches = result
+                    .cwd
+                    .as_deref()
+                    .is_some_and(|cwd| same_workspace_path(cwd, &pending.cwd));
+                for summary in self
+                    .sessions
+                    .iter_mut()
+                    .chain(self.archived_sessions.iter_mut())
+                {
+                    if summary.id == pending.stored_session_id
+                        && summary.profile == pending.profile
+                        && summary
+                            .connection_id
+                            .as_deref()
+                            .is_none_or(|owner| owner == pending.connection_id)
+                    {
+                        summary.cwd.clone_from(&result.cwd);
+                    }
+                }
+                if let Some(view) = self.session_chat_views.get_mut(&pending.owner_key)
+                    && view.profile == pending.profile
+                    && view.runtime_session_id.as_deref() == Some(session_id)
+                {
+                    view.backend_cwd.clone_from(&result.cwd);
+                    view.backend_branch.clone_from(&result.branch);
+                    if !active_owner_matches || !workspace_matches {
+                        view.draft.clone_from(&pending.draft);
+                    }
+                }
+                if active_owner_matches && workspace_matches {
+                    self.status = format!(
+                        "Hermes confirmed workspace: {}",
+                        result.cwd.as_deref().unwrap_or_default()
+                    );
+                    if !pending.draft.is_empty() {
+                        self.submit_prompt(pending.runtime_session_id);
+                    }
+                } else if !workspace_matches {
+                    if active_owner_matches {
+                        self.draft.clone_from(&pending.draft);
+                    }
+                    self.status = format!(
+                        "Hermes selected a different workspace than requested ({}); your prompt was not sent",
+                        result.cwd.as_deref().unwrap_or("unavailable")
+                    );
+                } else {
+                    self.status =
+                        "Hermes confirmed the workspace; the draft is saved in its session".into();
+                }
+            }
+            Err(error) => {
+                if active_owner_matches {
+                    self.draft.clone_from(&pending.draft);
+                } else if let Some(view) = self.session_chat_views.get_mut(&pending.owner_key) {
+                    view.draft.clone_from(&pending.draft);
+                }
+                self.status = format!(
+                    "Hermes did not confirm the selected workspace; your prompt was not sent: {error}"
+                );
+            }
+        }
+        true
     }
 
     fn settle_session_resume_for_owner(
@@ -39668,6 +39976,10 @@ fn render_message() -> &'static str {
                             continue;
                         }
                         let (_, text) = self.pending_create.take().expect("pending create checked");
+                        let pending_workspace = self
+                            .pending_new_chat_workspace_request
+                            .take()
+                            .filter(|pending| pending.create_request_id == created.request_id);
                         if matches!(&self.route, AppRoute::NewChat) {
                             self.new_chat_draft.clear();
                             let identity_key =
@@ -39752,14 +40064,76 @@ fn render_message() -> &'static str {
                             self.active_prepared_image_draft_id = None;
                             self.restored_prepared_image_draft_id = None;
                         } else {
-                            self.draft = text;
+                            self.draft = text.clone();
                         }
                         if let Some(paths) = self.pending_composer_paths.take() {
                             self.attach_composer_paths(created.runtime_session_id.clone(), paths);
                         }
-                        if blank_session {
+                        self.save_active_chat_view();
+                        let mut workspace_change_pending = false;
+                        let mut workspace_change_failed = false;
+                        if let Some(pending) = pending_workspace {
+                            if Some(pending.profile.as_str())
+                                != self.active_session_profile.as_deref()
+                                || pending.connection_id != self.active_gateway_connection_id()
+                            {
+                                workspace_change_failed = true;
+                                self.draft = text.clone();
+                                self.status = "Session created, but its selected workspace owner changed; review the chat before sending".into();
+                            } else if let Some(gateway) = self.gateway_discovery.as_ref() {
+                                let request_id = operation_id("new-chat-workspace");
+                                match gateway.set_session_cwd(
+                                    request_id.clone(),
+                                    created.runtime_session_id.clone(),
+                                    created.stored_session_id.clone(),
+                                    self.active_session_profile.clone(),
+                                    Some(pending.connection_id.clone()),
+                                    pending.cwd.clone(),
+                                ) {
+                                    Ok(()) => {
+                                        let owner_key = self.session_identity_key_for_connection(
+                                            Some(&pending.connection_id),
+                                            &created.stored_session_id,
+                                            self.active_session_profile.as_deref(),
+                                        );
+                                        self.pending_new_chat_workspace_set =
+                                            Some(PendingNewChatWorkspaceSet {
+                                                request_id,
+                                                stored_session_id: created
+                                                    .stored_session_id
+                                                    .clone(),
+                                                runtime_session_id: created
+                                                    .runtime_session_id
+                                                    .clone(),
+                                                profile: self.active_session_profile.clone(),
+                                                connection_id: pending.connection_id,
+                                                owner_key,
+                                                cwd: pending.cwd,
+                                                draft: text.clone(),
+                                            });
+                                        workspace_change_pending = true;
+                                        self.status = "Waiting for Hermes to confirm the workspace before sending your first message".into();
+                                    }
+                                    Err(error) => {
+                                        workspace_change_failed = true;
+                                        self.draft = text.clone();
+                                        self.status = format!(
+                                            "Session created, but Hermes could not set the selected workspace: {error}"
+                                        );
+                                    }
+                                }
+                            } else {
+                                workspace_change_failed = true;
+                                self.draft = text.clone();
+                                self.status = "Session created, but Hermes is unavailable to confirm the selected workspace".into();
+                            }
+                        }
+                        if !workspace_change_pending && !workspace_change_failed && blank_session {
                             self.status = "New Hermes session tab created".into();
-                        } else {
+                        } else if !workspace_change_pending
+                            && !workspace_change_failed
+                            && !blank_session
+                        {
                             self.submit_prompt(created.runtime_session_id);
                         }
                         if let Err(error) = pane_result {
@@ -39770,6 +40144,7 @@ fn render_message() -> &'static str {
                     }
                     Err(error) => {
                         self.pending_create = None;
+                        self.pending_new_chat_workspace_request = None;
                         self.pending_composer_paths = None;
                         self.status = error;
                     }
@@ -55541,6 +55916,65 @@ mod tests {
     }
 
     #[test]
+    fn new_chat_workspace_picker_keeps_remote_path_scoped_to_gateway_owner() {
+        let (mut app, profile_dir) = isolated_app();
+        app.route = AppRoute::NewChat;
+        app.gateway_endpoint = Some(GatewayEndpoint {
+            profile_id: "work".into(),
+            instance_id: "gateway-work".into(),
+            authority_epoch: 1,
+            runtime_protocol: 1,
+            api_origin: "https://gateway.example".into(),
+            capabilities: Vec::new(),
+            control_home: None,
+            remote_auth: None,
+        });
+        let connection_id = app.active_gateway_connection_id().to_owned();
+        let app = Rc::new(RefCell::new(app));
+        let frame_app = Rc::clone(&app);
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1400.0, 400.0))
+            .build_ui(move |ui| frame_app.borrow_mut().chat_workspace_model_bar(ui));
+
+        assert!(
+            harness
+                .query_by_label("Choose workspace for new Hermes chat")
+                .is_some()
+        );
+        harness
+            .get_by_label("Choose workspace for new Hermes chat")
+            .click();
+        harness.run();
+        assert!(harness.query_by_label("New chat workspace path").is_some());
+        app.borrow_mut().new_chat_workspace_draft = "/srv/projects/doofusdock".into();
+        harness.run();
+        harness.get_by_label("Use workspace for next chat").click();
+        harness.run();
+
+        let app_state = app.borrow();
+        let selection = app_state
+            .new_chat_workspace_selection
+            .as_ref()
+            .expect("chosen path is retained for this new chat owner");
+        assert_eq!(selection.profile, "work");
+        assert_eq!(selection.connection_id, connection_id);
+        assert_eq!(selection.cwd, "/srv/projects/doofusdock");
+        let automation_state = app_state.automation_state();
+        assert_eq!(
+            automation_state["chat"]["new_chat_workspace"]["status"],
+            "selected"
+        );
+        assert_eq!(
+            automation_state["chat"]["new_chat_workspace"]["path"],
+            selection.cwd
+        );
+        drop(app_state);
+        drop(harness);
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
     fn duplicate_model_ids_are_accessible_by_provider_and_state_reports_exact_selection() {
         let (mut app, profile_dir) = isolated_app();
         app.route = AppRoute::NewChat;
@@ -67228,6 +67662,189 @@ mod tests {
         assert!(params.get("provider").is_none());
         assert!(params.get("reasoning").is_none());
 
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn new_chat_workspace_is_confirmed_before_first_prompt_is_submitted() {
+        let (mut app, profile_dir) = isolated_app();
+        let (gateway, commands, events) = GatewayDiscovery::for_test_session_create_and_submit();
+        app.gateway_discovery = Some(gateway);
+        app.gateway_endpoint = Some(GatewayEndpoint {
+            profile_id: "research".into(),
+            instance_id: "gateway-research".into(),
+            authority_epoch: 1,
+            runtime_protocol: 1,
+            api_origin: "http://127.0.0.1:8765".into(),
+            capabilities: Vec::new(),
+            control_home: None,
+            remote_auth: None,
+        });
+        app.gateway_runtime = Some(app_test_runtime_description());
+        app.gateway_connected = true;
+        app.route = AppRoute::NewChat;
+        app.draft = "inspect this workspace".into();
+        let connection_id = app.active_gateway_connection_id().to_owned();
+        app.gateway_connection_id = Some(connection_id.clone());
+        app.new_chat_workspace_selection = Some(OwnedNewChatWorkspaceSelection {
+            profile: "research".into(),
+            connection_id: connection_id.clone(),
+            cwd: "/remote/project".into(),
+        });
+
+        app.begin_create_session(app.draft.trim().to_owned());
+        let TestGatewayCommand::CreateSession { request_id, params } = commands
+            .recv_timeout(std::time::Duration::from_secs(1))
+            .expect("new chat creates a Hermes session")
+        else {
+            panic!("expected session.create command");
+        };
+        assert!(
+            params.get("cwd").is_none(),
+            "cwd is not guessed as a session.create field"
+        );
+        events
+            .send(GatewayEvent::SessionCreated(Ok(CreatedSession {
+                request_id,
+                runtime_session_id: "runtime-workspace".into(),
+                stored_session_id: "stored-workspace".into(),
+            })))
+            .expect("deliver created session receipt");
+        app.update_gateway_discovery(&egui::Context::default());
+
+        let TestGatewayCommand::SetSessionCwd {
+            request_id: cwd_request_id,
+            session_id,
+            stored_session_id,
+            profile,
+            connection_id: cwd_connection_id,
+            cwd,
+        } = commands
+            .recv_timeout(std::time::Duration::from_secs(1))
+            .expect("selected workspace is sent through the existing cwd contract")
+        else {
+            panic!("expected session.cwd.set command");
+        };
+        assert_eq!(session_id, "runtime-workspace");
+        assert_eq!(stored_session_id, "stored-workspace");
+        assert_eq!(profile.as_deref(), Some("research"));
+        assert_eq!(cwd_connection_id.as_deref(), Some(connection_id.as_str()));
+        assert_eq!(cwd, "/remote/project");
+        assert!(
+            commands.try_recv().is_err(),
+            "prompt waits for workspace confirmation"
+        );
+
+        app.submit_prompt("runtime-workspace".into());
+        assert!(
+            commands.try_recv().is_err(),
+            "manual send is blocked while cwd is pending"
+        );
+        events
+            .send(GatewayEvent::SessionCwdSet {
+                request_id: cwd_request_id,
+                session_id: "runtime-workspace".into(),
+                stored_session_id: "stored-workspace".into(),
+                profile: Some("research".into()),
+                connection_id: Some(connection_id),
+                result: Ok(crate::gateway::SessionCwdSetResult {
+                    cwd: Some("/remote/project".into()),
+                    branch: Some("main".into()),
+                }),
+            })
+            .expect("deliver Hermes workspace confirmation");
+        app.update_gateway_discovery(&egui::Context::default());
+
+        let TestGatewayCommand::SubmitPrompt {
+            session_id, text, ..
+        } = commands
+            .recv_timeout(std::time::Duration::from_secs(1))
+            .expect("first prompt follows confirmed workspace")
+        else {
+            panic!("expected prompt.submit command");
+        };
+        assert_eq!(session_id, "runtime-workspace");
+        assert_eq!(text, "inspect this workspace");
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn new_chat_workspace_rejection_preserves_draft_and_never_sends() {
+        let (mut app, profile_dir) = isolated_app();
+        let stored_session_id = "stored-workspace-rejected";
+        let runtime_session_id = "runtime-workspace-rejected";
+        let profile = Some("research".to_owned());
+        let connection_id = app.active_gateway_connection_id().to_owned();
+        let owner_key = app.session_identity_key_for_connection(
+            Some(&connection_id),
+            stored_session_id,
+            profile.as_deref(),
+        );
+        app.gateway_connection_id = Some(connection_id.clone());
+        app.route = AppRoute::Session(stored_session_id.into());
+        app.active_session_profile.clone_from(&profile);
+        app.active_runtime_session_id = Some(runtime_session_id.into());
+        app.draft = "keep this prompt".into();
+        app.pending_new_chat_workspace_set = Some(PendingNewChatWorkspaceSet {
+            request_id: "cwd-request-1".into(),
+            stored_session_id: stored_session_id.into(),
+            runtime_session_id: runtime_session_id.into(),
+            profile: profile.clone(),
+            connection_id: connection_id.clone(),
+            owner_key,
+            cwd: "/remote/project".into(),
+            draft: "keep this prompt".into(),
+        });
+
+        assert!(!app.settle_new_chat_workspace_set(
+            "cwd-request-1",
+            runtime_session_id,
+            stored_session_id,
+            profile.as_deref(),
+            Some("different-connection"),
+            Err("stale owner response".into()),
+        ));
+        assert!(app.pending_new_chat_workspace_set.is_some());
+        assert!(app.settle_new_chat_workspace_set(
+            "cwd-request-1",
+            runtime_session_id,
+            stored_session_id,
+            profile.as_deref(),
+            Some(&connection_id),
+            Err("session_busy".into()),
+        ));
+        assert!(app.pending_new_chat_workspace_set.is_none());
+        assert_eq!(app.draft, "keep this prompt");
+        assert!(app.status.contains("prompt was not sent"));
+        app.pending_new_chat_workspace_set = Some(PendingNewChatWorkspaceSet {
+            request_id: "cwd-request-2".into(),
+            stored_session_id: stored_session_id.into(),
+            runtime_session_id: runtime_session_id.into(),
+            profile: profile.clone(),
+            connection_id: connection_id.clone(),
+            owner_key: app.session_identity_key_for_connection(
+                Some(&connection_id),
+                stored_session_id,
+                profile.as_deref(),
+            ),
+            cwd: "/remote/project".into(),
+            draft: "keep this prompt".into(),
+        });
+        assert!(app.settle_new_chat_workspace_set(
+            "cwd-request-2",
+            runtime_session_id,
+            stored_session_id,
+            profile.as_deref(),
+            Some(&connection_id),
+            Ok(crate::gateway::SessionCwdSetResult {
+                cwd: Some("/remote/other".into()),
+                branch: None,
+            }),
+        ));
+        assert_eq!(app.draft, "keep this prompt");
+        assert!(app.status.contains("different workspace"));
         drop(app);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
     }
@@ -82247,6 +82864,14 @@ impl HermesNativeApp {
                 selection.profile == profile && selection.connection_id == connection_id
             })
         });
+        let new_chat_workspace_selection =
+            self.new_chat_workspace_selection
+                .as_ref()
+                .filter(|selection| {
+                    new_chat_model_owner.is_some_and(|(profile, connection_id)| {
+                        selection.profile == profile && selection.connection_id == connection_id
+                    })
+                });
         let new_chat_model_options = new_chat_model_owner
             .and_then(|(profile, connection_id)| {
                 self.new_chat_model_options_owner.as_ref().filter(
@@ -82452,6 +83077,11 @@ impl HermesNativeApp {
             "model": new_chat_model_selection
                 .map(|selection| selection.model.as_str())
                 .or_else(|| new_chat_model_options.and_then(|options| options.model.as_deref())),
+        },
+        "new_chat_workspace": {
+            "status": if new_chat_workspace_selection.is_some() { "selected" } else { "hermes_default" },
+            "path": new_chat_workspace_selection.map(|selection| selection.cwd.as_str()),
+            "confirmation_pending": self.pending_new_chat_workspace_set.is_some(),
         },
         "new_chat_model_options": {
             "load_pending": new_chat_model_options_pending,
