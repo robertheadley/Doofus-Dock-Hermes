@@ -7367,3 +7367,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark run; rendering is bounded to the latest eight activity rows.
 - **risks:** This is session activity only. It does not connect canonical task/plan state, provide task hierarchy or verify visible packaged behavior.
 - **follow_up:** Connect Hermes-Doofus task/plan state using its supported authenticated source, then add data-backed task hierarchy and verification cards; retry canonical task checkpoint when the bridge tunnel is available.
+## 2026-12-13 — Publish session activity panel
+
+- **id:** `doofus-code-p0-session-tool-activity-publication-20261213`
+- **timestamp:** `2026-12-13T06:46:15Z`
+- **what:** Published implementation commit `8ab0be7ca4bd0a0bfd06bf78dff9208359c5cf99` to `origin/main` by fast-forward.
+- **why:** Deliver the validated mockup-facing Task Manager increment on the canonical branch.
+- **components:** Doofus Code `main` and session-activity panel.
+- **type:** Publication.
+- **validation:** Pre-push parent matched `origin/main`; post-push `git ls-remote` matched local HEAD.
+- **performance:** No performance benchmark performed.
+- **risks:** Canonical Hermes-Doofus task/plan integration remains unavailable; the panel only shows session tool activity.
+- **follow_up:** Continue CE-02/03/04 integration and update the canonical task handoff when the tunnel client is available.
