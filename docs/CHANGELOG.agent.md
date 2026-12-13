@@ -7379,3 +7379,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance benchmark performed.
 - **risks:** Canonical Hermes-Doofus task/plan integration remains unavailable; the panel only shows session tool activity.
 - **follow_up:** Continue CE-02/03/04 integration and update the canonical task handoff when the tunnel client is available.
+
+## 2026-12-13 — Stage user-clicked A2UI appearance proposals for review
+
+- **id:** `doofus-code-p0-a2ui-review-bridge-20261213`
+- **timestamp:** `2026-12-13T07:10:17Z`
+- **what:** Added the single allowlisted assistant A2UI `doofus.propose_ui_patch` click path. It accepts one literal strict-schema proposal, captures the connected session owner, revalidates that owner on the next frame, then stages the existing human-review card. It never applies a UI change; every other A2UI function remains blocked.
+- **why:** Move from static widget rendering toward the mockup's live UI-editing interaction while keeping assistant content untrusted and preserving the user's review and apply controls.
+- **components:** Hermes Native transcript A2UI renderer, UI-patch proposal transaction, CE-04 plan/baseline, README and backlog.
+- **type:** UI interaction and safety-boundary implementation.
+- **validation:** Focused proposal ownership test passed (1/1); locked all-target check passed; locked full suite passed (993 library, 17 automation-protocol and 3 launcher tests); `cargo fmt --check` and `git diff --check` passed.
+- **performance:** No benchmark run; proposal calls are queued and processed once at the next UI frame.
+- **risks:** The click action is not a model-facing Gateway tool. Structural layout/widget edits, other A2UI actions, undo/redo, active-stream continuity and visible packaged acceptance remain incomplete.
+- **follow_up:** Connect only a documented Gateway tool surface with Hermes permission checks, then implement inspect plus validated semantic layout/widget patches and verify preview/apply/rollback while a live stream, draft and receipts remain intact.

@@ -56,8 +56,8 @@ use crate::ui_patch::{
     UiPatchProposal, proposal_id,
 };
 use doofusdock_core::{
-    A2uiDataPatchOp, A2uiIncrementalStreamParser, A2uiMessage, A2uiSurfaceAdapter, CommandId,
-    DragSession, Node, NodeId, NodeKind, Operation, Orientation, PanelId,
+    A2uiBoundValue, A2uiDataPatchOp, A2uiIncrementalStreamParser, A2uiMessage, A2uiSurfaceAdapter,
+    CommandId, DragSession, Node, NodeId, NodeKind, Operation, Orientation, PanelId,
 };
 use doofusdock_presentation::{Box2, project};
 use doofusdock_render_egui::{
@@ -2791,6 +2791,19 @@ struct CachedTranscriptA2ui {
     finished: bool,
 }
 
+#[derive(Clone, Debug)]
+struct PendingA2uiUiPatchCall {
+    call_id: String,
+    args: BTreeMap<String, A2uiBoundValue>,
+}
+
+#[derive(Clone, Debug)]
+struct QueuedA2uiUiPatchCall {
+    cache_key: String,
+    call: PendingA2uiUiPatchCall,
+    owner: Option<UiPatchOwner>,
+}
+
 pub struct HermesNativeApp {
     workspace: Workspace,
     narrow_viewport: bool,
@@ -3236,6 +3249,7 @@ pub struct HermesNativeApp {
     peer_transcript_refreshes: BTreeMap<String, PendingPeerTranscriptRefresh>,
     markdown_cache: CommonMarkCache,
     a2ui_render_cache: BTreeMap<String, CachedTranscriptA2ui>,
+    pending_a2ui_ui_patch_calls: VecDeque<QueuedA2uiUiPatchCall>,
     ui_patch_preview: Option<UiPatchPreview>,
     ui_patch_base_style: Option<egui::Style>,
     agent_ui_patch_proposals: BTreeMap<String, AgentUiPatchProposal>,
@@ -5847,6 +5861,7 @@ fn render_message() -> &'static str {
             peer_transcript_refreshes: BTreeMap::new(),
             markdown_cache: CommonMarkCache::default(),
             a2ui_render_cache: BTreeMap::new(),
+            pending_a2ui_ui_patch_calls: VecDeque::new(),
             ui_patch_preview: None,
             ui_patch_base_style: None,
             agent_ui_patch_proposals: BTreeMap::new(),
@@ -9892,6 +9907,9 @@ fn render_message() -> &'static str {
                 .collect::<BTreeMap<_, _>>();
             let transcript_scroll_key =
                 self.session_identity_key(session_id, self.active_session_profile.as_deref());
+            let ui_patch_event_owner = self
+                .current_ui_patch_owner()
+                .filter(|owner| owner.stored_session_id == session_id);
             let agent_ui_patch = self
                 .agent_ui_patch_proposals
                 .get(&transcript_scroll_key)
@@ -10711,7 +10729,7 @@ fn render_message() -> &'static str {
                                             ));
                                         }
                                     }
-                                    ui.weak("Widget values change in this transcript only. Tool actions require Hermes permission approval.");
+                                    ui.weak("Widget values stay in this transcript. Proposal buttons stage a review card only; other tool actions remain blocked until Hermes permission dispatch is connected.");
                                 } else if a2ui_streaming {
                                     ui.weak("Waiting for a complete A2UI event…");
                                 }
@@ -11079,8 +11097,23 @@ fn render_message() -> &'static str {
                 ui.ctx().request_repaint();
             }
             for (cache_key, surface_id, events) in pending_a2ui_widget_events {
-                if let Some(cached) = a2ui_render_cache.get_mut(&cache_key) {
-                    apply_transcript_a2ui_widget_events(cached, &surface_id, events);
+                let pending_ui_patch_calls = a2ui_render_cache
+                    .get_mut(&cache_key)
+                    .map(|cached| apply_transcript_a2ui_widget_events(cached, &surface_id, events))
+                    .unwrap_or_default();
+                for call in pending_ui_patch_calls {
+                    if let Some(cached) = a2ui_render_cache.get_mut(&cache_key) {
+                        cached.interaction_notice = Some(
+                            "UI patch proposal received; validating its active chat owner.".into(),
+                        );
+                    }
+                    self.pending_a2ui_ui_patch_calls
+                        .push_back(QueuedA2uiUiPatchCall {
+                            cache_key: cache_key.clone(),
+                            call,
+                            owner: ui_patch_event_owner.clone(),
+                        });
+                    ui.ctx().request_repaint();
                 }
             }
             a2ui_render_cache.retain(|key, _| active_a2ui_cache_keys.contains(key));
@@ -29347,6 +29380,43 @@ fn render_message() -> &'static str {
         Ok(())
     }
 
+    fn current_ui_patch_owner(&self) -> Option<UiPatchOwner> {
+        let (AppRoute::Session(stored_session_id), Some(runtime_session_id)) =
+            (&self.route, self.active_runtime_session_id.as_deref())
+        else {
+            return None;
+        };
+        if !self.gateway_connected {
+            return None;
+        }
+        Some(UiPatchOwner {
+            connection_id: self.active_gateway_connection_id().to_owned(),
+            profile: self.active_session_profile.clone(),
+            stored_session_id: stored_session_id.clone(),
+            runtime_session_id: runtime_session_id.to_owned(),
+        })
+    }
+
+    fn stage_a2ui_ui_patch_proposal(
+        &mut self,
+        call: PendingA2uiUiPatchCall,
+        owner: Option<UiPatchOwner>,
+    ) -> Result<(), String> {
+        if call.call_id.is_empty()
+            || call.call_id.len() > 256
+            || call.call_id.chars().any(char::is_control)
+        {
+            return Err("A2UI proposal action ID is invalid".into());
+        }
+        let proposal = a2ui_ui_patch_proposal(&call.args)?;
+        let owner = owner
+            .ok_or_else(|| "no connected writable chat session owns this proposal".to_owned())?;
+        if self.current_ui_patch_owner().as_ref() != Some(&owner) {
+            return Err("the active chat owner changed before proposal staging".into());
+        }
+        self.execute_registered_action(RegisteredUiAction::ProposeUiPatch { owner, proposal })
+    }
+
     pub fn execute_registered_action(&mut self, action: RegisteredUiAction) -> Result<(), String> {
         if self.active_session_is_read_only()
             && matches!(&action, RegisteredUiAction::StopGeneration)
@@ -46573,6 +46643,7 @@ fn safe_transcript_preview_path(
 }
 
 const MAX_TRANSCRIPT_A2UI_BYTES: usize = 256 * 1024;
+const A2UI_UI_PATCH_PROPOSE_FUNCTION: &str = "doofus.propose_ui_patch";
 const UI_PATCH_FENCE: &str = "```doofus-ui-patch-json";
 
 /// Hide complete A2UI JSONL fences from the prose view while leaving incomplete
@@ -46793,13 +46864,15 @@ fn new_cached_transcript_a2ui() -> CachedTranscriptA2ui {
 }
 
 /// Apply generated widget value changes to the owning transcript's in-memory
-/// surface. Agent/function calls remain blocked until Hermes permission
-/// dispatch is connected to this renderer.
+/// surface. Only the review-only UI-patch proposal call is forwarded to the
+/// native host; every other function remains blocked pending Hermes permission
+/// dispatch.
 fn apply_transcript_a2ui_widget_events(
     cached: &mut CachedTranscriptA2ui,
     surface_id: &str,
     events: Vec<A2uiWidgetEvent>,
-) {
+) -> Vec<PendingA2uiUiPatchCall> {
+    let mut pending_ui_patch_calls = Vec::new();
     for event in events {
         match event {
             A2uiWidgetEvent::DataPatch { path, value } => {
@@ -46830,14 +46903,39 @@ fn apply_transcript_a2ui_widget_events(
             A2uiWidgetEvent::InvokeCall {
                 call_id,
                 function,
-                args: _,
+                args,
             } => {
-                cached.interaction_notice = Some(format!(
-                    "Action '{function}' ({call_id}) is unavailable until Hermes permission approval is connected; nothing was executed."
-                ));
+                if function == A2UI_UI_PATCH_PROPOSE_FUNCTION {
+                    cached.interaction_notice = Some(
+                        "UI patch proposal received; validating its active chat owner before staging.".into(),
+                    );
+                    pending_ui_patch_calls.push(PendingA2uiUiPatchCall { call_id, args });
+                } else {
+                    cached.interaction_notice = Some(format!(
+                        "Action '{function}' ({call_id}) is unavailable until Hermes permission approval is connected; nothing was executed."
+                    ));
+                }
             }
         }
     }
+    pending_ui_patch_calls
+}
+
+fn a2ui_ui_patch_proposal(
+    args: &BTreeMap<String, A2uiBoundValue>,
+) -> Result<UiPatchProposal, String> {
+    if args.len() != 1 {
+        return Err("proposal action accepts only one 'proposal' argument".into());
+    }
+    let Some(A2uiBoundValue::Literal(value)) = args.get("proposal") else {
+        return Err("proposal argument must be a literal JSON object".into());
+    };
+    if !value.is_object() {
+        return Err("proposal argument must be a literal JSON object".into());
+    }
+    let raw = serde_json::to_string(value)
+        .map_err(|_| "proposal argument could not be encoded as JSON".to_owned())?;
+    UiPatchProposal::parse_json(&raw)
 }
 
 /// Apply only newly completed JSONL records from the transcript snapshot.
@@ -47072,7 +47170,7 @@ mod transcript_a2ui_tests {
             false,
         );
 
-        apply_transcript_a2ui_widget_events(
+        let pending = apply_transcript_a2ui_widget_events(
             &mut cached,
             "live",
             vec![A2uiWidgetEvent::DataPatch {
@@ -47081,6 +47179,7 @@ mod transcript_a2ui_tests {
             }],
         );
 
+        assert!(pending.is_empty());
         let adapter = cached.adapter.as_ref().unwrap();
         assert_eq!(adapter.surface("live").unwrap().data_model["count"], 7);
         assert!(
@@ -47231,7 +47330,7 @@ mod transcript_a2ui_tests {
             false,
         );
 
-        apply_transcript_a2ui_widget_events(
+        let pending = apply_transcript_a2ui_widget_events(
             &mut cached,
             "live",
             vec![A2uiWidgetEvent::InvokeCall {
@@ -47241,6 +47340,7 @@ mod transcript_a2ui_tests {
             }],
         );
 
+        assert!(pending.is_empty());
         assert!(cached.adapter.as_ref().unwrap().surface("live").is_some());
         let notice = cached.interaction_notice.as_deref().unwrap();
         assert!(notice.contains("permission approval is connected"));
@@ -59715,6 +59815,99 @@ mod tests {
         assert_eq!(app.agent_ui_patch_proposals.len(), 2);
         assert!(app.agent_ui_patch_proposals.contains_key(&proposal_key));
         assert!(app.agent_ui_patch_proposals.contains_key(&second_key));
+
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn assistant_a2ui_ui_patch_button_stages_only_an_owner_scoped_review_proposal() {
+        let (mut app, profile_dir) = isolated_app();
+        app.gateway_connected = true;
+        app.gateway_connection_id = Some("connection-a2ui-patch".into());
+        app.active_session_profile = Some("profile-a2ui-patch".into());
+        app.active_runtime_session_id = Some("runtime-a2ui-patch".into());
+        app.route = AppRoute::Session("stored-a2ui-patch".into());
+        app.draft = "keep my prompt draft".into();
+
+        let proposal_value = json!({
+            "schema_version":1,
+            "title":"Compact this chat",
+            "summary":"Reduce spacing and round controls.",
+            "parameters":{"compact_spacing_px":4,"widget_radius_px":6}
+        });
+        let args = BTreeMap::from([(
+            "proposal".to_owned(),
+            A2uiBoundValue::Literal(proposal_value),
+        )]);
+        let mut cached = new_cached_transcript_a2ui();
+        update_cached_transcript_a2ui(
+            &mut cached,
+            concat!(
+                "{\"type\":\"createSurface\",\"version\":\"1.0\",",
+                "\"surface_id\":\"live\",\"title\":\"Live\",",
+                "\"catalog_ids\":[\"basic_catalog\"],",
+                "\"placement\":{\"mode\":\"docked\"}}"
+            ),
+            false,
+        );
+        let mut calls = apply_transcript_a2ui_widget_events(
+            &mut cached,
+            "live",
+            vec![A2uiWidgetEvent::InvokeCall {
+                call_id: "stage-ui-review".into(),
+                function: A2UI_UI_PATCH_PROPOSE_FUNCTION.into(),
+                args: args.clone(),
+            }],
+        );
+        assert_eq!(calls.len(), 1);
+        assert!(
+            cached
+                .interaction_notice
+                .as_deref()
+                .unwrap()
+                .contains("validating its active chat owner")
+        );
+
+        let layout_revision = app.workspace.dock.snapshot().revision;
+        let ui_revision = app.workspace.preferences.ui_patch.revision;
+        let owner = app.current_ui_patch_owner().unwrap();
+        app.stage_a2ui_ui_patch_proposal(calls.pop().unwrap(), Some(owner.clone()))
+            .expect("A2UI user action may stage a review-only patch");
+
+        let owner_key = app.session_identity_key_for_connection(
+            Some(&owner.connection_id),
+            &owner.stored_session_id,
+            owner.profile.as_deref(),
+        );
+        let staged = app.agent_ui_patch_proposals.get(&owner_key).unwrap();
+        assert_eq!(staged.owner, owner);
+        assert_eq!(staged.proposal.title, "Compact this chat");
+        assert_eq!(app.draft, "keep my prompt draft");
+        assert_eq!(app.workspace.dock.snapshot().revision, layout_revision);
+        assert_eq!(app.workspace.preferences.ui_patch.revision, ui_revision);
+        assert_eq!(app.workspace.preferences.ui_patch.current, None);
+
+        let invalid_bound_argument = BTreeMap::from([(
+            "proposal".to_owned(),
+            A2uiBoundValue::Path {
+                path: "/proposal".into(),
+            },
+        )]);
+        assert!(a2ui_ui_patch_proposal(&invalid_bound_argument).is_err());
+
+        app.gateway_connected = false;
+        assert!(
+            app.stage_a2ui_ui_patch_proposal(
+                PendingA2uiUiPatchCall {
+                    call_id: "stage-offline".into(),
+                    args,
+                },
+                Some(owner)
+            )
+            .is_err()
+        );
+        assert_eq!(app.workspace.preferences.ui_patch.revision, ui_revision);
 
         drop(app);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
@@ -77775,6 +77968,17 @@ impl HermesNativeApp {
 
     pub fn draw(&mut self, ui: &mut Ui) {
         let ctx = ui.ctx().clone();
+        let pending_ui_patch_calls = std::mem::take(&mut self.pending_a2ui_ui_patch_calls);
+        for queued in pending_ui_patch_calls {
+            let result = self.stage_a2ui_ui_patch_proposal(queued.call, queued.owner);
+            if let Some(cached) = self.a2ui_render_cache.get_mut(&queued.cache_key) {
+                cached.interaction_notice = Some(match result {
+                    Ok(()) => "UI patch proposal staged for review; preview and apply remain separate. No UI change has been applied.".into(),
+                    Err(error) => format!("UI patch proposal rejected · {error}"),
+                });
+            }
+            ctx.request_repaint();
+        }
         // Match the source's 639.98px media query against the usable app
         // content area (the host frame and root padding are not page width).
         let narrow_viewport = ui.max_rect().width() < 640.0;
@@ -78668,19 +78872,7 @@ impl HermesNativeApp {
                     "other"
                 }
             });
-        let ui_patch_owner = match (&self.route, self.active_runtime_session_id.as_deref()) {
-            (AppRoute::Session(stored_session_id), Some(runtime_session_id))
-                if self.gateway_connected =>
-            {
-                Some(UiPatchOwner {
-                    connection_id: self.active_gateway_connection_id().to_owned(),
-                    profile: self.active_session_profile.clone(),
-                    stored_session_id: stored_session_id.clone(),
-                    runtime_session_id: runtime_session_id.to_owned(),
-                })
-            }
-            _ => None,
-        };
+        let ui_patch_owner = self.current_ui_patch_owner();
         let ui_patch_pending_proposal = ui_patch_owner.as_ref().and_then(|owner| {
             let owner_key = self.session_identity_key_for_connection(
                 Some(&owner.connection_id),
