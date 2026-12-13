@@ -7905,3 +7905,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark run; prompt adds only four extension schema records and does not serialize the full extension catalog.
 - **risks:** Prompt context is not a validator restriction or evidence of model quality. No live model candidate, rendered candidate preview, installation, production telemetry binding, discovery or instantiation was exercised. Existing `RuntimeDescription::supports` dead-code warning remains.
 - **follow_up:** Observe a response from the selected model, validate and preview it, install only after explicit user action, then complete canonical UWS/URNE discovery and authoritative data binding.
+
+## 2026-12-13 — Publish renderer-grounded widget prompt
+
+- **id:** doofus-code-p0-widget-prompt-renderer-grounding-publication-20261213
+- **timestamp:** 2026-12-13T14:47:36Z
+- **what:** Published commit `9a451ec3ee72d8cd1c509ae1fb953de7677d62f0` to Doofus Code `main`.
+- **why:** Deliver the validated CE-05 prompt-grounding increment to the published application source.
+- **components:** Doofus Code main, Hermes Native widget compiler, CE-05 documentation.
+- **type:** publication
+- **validation:** Fast-forward push succeeded; `git ls-remote` confirmed `refs/heads/main` at the exact commit. Pre-push cargo check, formatting, diff checks, doc links and offline prompt-preparation automation passed.
+- **performance:** No benchmark run.
+- **risks:** Live model generation, candidate preview/install, UWS/URNE discovery, authoritative telemetry binding, runtime instantiation and CE-05/P0 acceptance remain open. Existing `artifacts/releases/` residue was excluded and preserved.
+- **follow_up:** Obtain an actual candidate from the selected model, then verify preview, install, discovery and live telemetry path.
