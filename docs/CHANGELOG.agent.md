@@ -7314,3 +7314,17 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance change measured.
 - **risks:** Headless and offline screenshot only. Workspace/model bar, activity rail, right task manager, data-backed cards, visible packaged acceptance and paired-reference tolerances remain open.
 - **follow_up:** Implement the compact workspace/model strip, activity rail and right task panel frame while preserving feature routes; then populate real task/tool/permission/verification data as sources validate.
+
+
+## 2026-12-13 — Publish mockup-facing visual slice
+
+- **id:** `doofus-code-p0-visual-transition-publication-20261213`
+- **timestamp:** `2026-12-13T05:32:50Z`
+- **what:** Published the validated Workbench/shell palette and hash-bound offline capture to `main` at `f8c5aa2e3397701808b5692893fe6b763e01b295`, then checkpointed the active P0 handoff at revision 1479.
+- **why:** Put the first visible transition toward the operator's mockup on the canonical branch and preserve the ordered continuation.
+- **components:** Doofus Code main branch and `.doofus` active P0 task checkpoint.
+- **type:** Publication and progress checkpoint.
+- **validation:** Exact `origin/main` SHA confirmed; task ledger validates at revision 1479.
+- **performance:** No performance change measured.
+- **risks:** The compact top bar, activity rail, right task panel and live cards are not yet implemented; P0 remains in progress.
+- **follow_up:** Build the shell frame while preserving existing routes, then connect validated task/tool/permission/verification data.

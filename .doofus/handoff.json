@@ -1027,78 +1027,6 @@
   ],
   "changed_files": [
     {
-      "change_type": "modified",
-      "owner": "codex",
-      "path": "apps/hermes-native/docs/ARCHITECTURE.md",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "codex",
-      "path": "apps/hermes-native/docs/CHAT_EDITION_BASELINE.md",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "codex",
-      "path": "apps/hermes-native/docs/PLAN.md",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "codex",
-      "path": "apps/hermes-native/src/app.rs",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "codex",
-      "path": "apps/hermes-native/src/workbench_palette.json",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "codex",
-      "path": "apps/hermes-native/src/workbench_theme.rs",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "codex",
-      "path": "docs/BACKLOG.md",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "codex",
-      "path": "docs/CHANGELOG.agent.md",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "codex",
-      "path": "docs/CHAT_EDITION_PLAN.md",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "codex",
-      "path": "docs/EXECUTION_LOGS.md",
-      "status": " M"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "codex",
-      "path": "apps/hermes-native/artifacts/agent-ui/doofus-code-visual-transition-2026-12-13.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "codex",
-      "path": "apps/hermes-native/artifacts/agent-ui/doofus-code-visual-transition-2026-12-13.png",
-      "status": "??"
-    },
-    {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
       "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/PACKAGE.json",
@@ -1304,14 +1232,13 @@
     }
   ],
   "checkpoint": {
-    "command": "cargo test --locked -p hermes-native --features agent-automation --all-targets",
+    "command": "git ls-remote origin refs/heads/main",
     "evidence": [
-      "apps/hermes-native/artifacts/agent-ui/doofus-code-visual-transition-2026-12-13.json#sha256",
-      "apps/hermes-native/src/workbench_theme.rs#compiler_produces_readable_dark_workspace_and_rounded_chrome_from_the_recipe"
+      "apps/hermes-native/artifacts/agent-ui/doofus-code-visual-transition-2026-12-13.json#sha256"
     ],
     "state": "in_progress",
-    "summary": "Owner-scoped UI patch proposal is published; started CE-01/CE-03 visual transition with validated navy/cyan/amber palette and a hash-bound source-rendered capture. Full suite passes.",
-    "verified_at": "2026-12-13T05:30:26Z"
+    "summary": "The owner-scoped UI patch action and the first navy/cyan/amber mockup-facing visual slice are published to origin/main at f8c5aa2. Full tests pass; the mockup shell/data cards and remaining P0 acceptance remain open.",
+    "verified_at": "2026-12-13T05:32:22Z"
   },
   "completed_subtasks": [
     "hermes-par-0017",
@@ -1407,7 +1334,7 @@
   ],
   "created_at": "2026-11-17T01:04:31Z",
   "current_owner": {
-    "lease_expires_at": "2026-12-13T06:30:26Z",
+    "lease_expires_at": "2026-12-13T06:32:22Z",
     "lease_id": "3183f9a4-0b06-4e30-90c5-55f35617b304",
     "model": null,
     "ownership_state": "active",
@@ -4722,9 +4649,9 @@
       "state": "failed"
     }
   ],
-  "last_event_id": "doofus-code-p0-visual-transition-checkpoint-20261213-retry",
+  "last_event_id": "doofus-code-p0-visual-transition-publication-checkpoint-20261213",
   "last_operation": {
-    "request_id": "doofus-code-p0-visual-transition-checkpoint-20261213-retry",
+    "request_id": "doofus-code-p0-visual-transition-publication-checkpoint-20261213",
     "state": "committed",
     "type": "task.checkpointed"
   },
@@ -4760,7 +4687,7 @@
     "provider": "codex"
   },
   "project_id": "doofus-dock-hermes",
-  "recommended_next_action": "Build the compact workspace/model strip, activity rail and right task-panel frame while preserving feature routes; connect only validated task/tool/permission/verification sources. Continue CE-04 model-facing action integration and CE-05-07 acceptance.",
+  "recommended_next_action": "Implement the compact workspace/model bar, activity rail and right task-panel frame while preserving current routes; bind cards only to validated runtime sources. Continue the permission-aware model UI action and CE-04-07 acceptance.",
   "remaining_subtasks": [
     "hermes-native-project",
     "hermes-native-ui-parity",
@@ -5177,56 +5104,8 @@
   ],
   "repository": {
     "branch": "codex/doofus-code-p0",
-    "change_fingerprint": "42ea5aff1b0b98ecf11a004cb04a90a74a3d798ae82c3b0b0a0dac1ba1a09d6b",
+    "change_fingerprint": "fe2552e7408a9b854e6dbf8529c25eb4f6af5251420b15c38981c4895a4ffa6a",
     "changed_files": [
-      {
-        "path": "apps/hermes-native/docs/ARCHITECTURE.md",
-        "status": " M"
-      },
-      {
-        "path": "apps/hermes-native/docs/CHAT_EDITION_BASELINE.md",
-        "status": " M"
-      },
-      {
-        "path": "apps/hermes-native/docs/PLAN.md",
-        "status": " M"
-      },
-      {
-        "path": "apps/hermes-native/src/app.rs",
-        "status": " M"
-      },
-      {
-        "path": "apps/hermes-native/src/workbench_palette.json",
-        "status": " M"
-      },
-      {
-        "path": "apps/hermes-native/src/workbench_theme.rs",
-        "status": " M"
-      },
-      {
-        "path": "docs/BACKLOG.md",
-        "status": " M"
-      },
-      {
-        "path": "docs/CHANGELOG.agent.md",
-        "status": " M"
-      },
-      {
-        "path": "docs/CHAT_EDITION_PLAN.md",
-        "status": " M"
-      },
-      {
-        "path": "docs/EXECUTION_LOGS.md",
-        "status": " M"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/doofus-code-visual-transition-2026-12-13.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/doofus-code-visual-transition-2026-12-13.png",
-        "status": "??"
-      },
       {
         "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/PACKAGE.json",
         "status": "??"
@@ -5364,14 +5243,14 @@
         "status": "??"
       }
     ],
-    "head_commit": "ea0a919f38b0b31af467d9f101b20f7ea22bd0d0",
+    "head_commit": "f8c5aa2e3397701808b5692893fe6b763e01b295",
     "repository_identity": "https://github.com/robertheadley/Doofus-Dock-Hermes.git",
     "worktree_id": "fcfba3f735686c59b5917cda"
   },
-  "revision": 1478,
+  "revision": 1479,
   "schema_version": 1,
   "scope_task_id": "hermes-native-project",
-  "state_revision": 1478,
+  "state_revision": 1479,
   "task_description": "Deliver a first usable native Hermes agent-workflow UI on DoofusDock against pinned downloaded source 8783054ef6cbafd86f10892241436862c1171a66, covering model/provider connection, chat and prompt lifecycle, tools, skills, plugins/MCP and required supporting context/attachments. Visual polish and unrelated Desktop administration are deferred.",
   "task_id": "hermes-par-0263",
   "task_ledger_revision": 209,
@@ -8230,9 +8109,14 @@
       "command": "990 library + 17 automation-protocol + 3 launcher tests passed; theme contrast and source screenshot hash checks passed",
       "result": "passed; cargo fmt --check, git diff --check, doofus_task validate, and relative Markdown link validation passed",
       "timestamp": "2026-12-13T05:30:26Z"
+    },
+    {
+      "command": "origin/main verified at f8c5aa2e3397701808b5692893fe6b763e01b295; full suite 990+17+3 passes",
+      "result": "published; remote SHA matches local commit; release package remains untracked and untouched",
+      "timestamp": "2026-12-13T05:32:22Z"
     }
   ],
   "uncertain_operations": [],
   "unresolved_questions": [],
-  "updated_at": "2026-12-13T05:30:26Z"
+  "updated_at": "2026-12-13T05:32:22Z"
 }
