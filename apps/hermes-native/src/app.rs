@@ -52,12 +52,12 @@ use crate::skill_catalog::{
     SkillCatalogEntry, SkillCatalogWorker, SkillHubScanResult, parse_skill_hub_install_block,
 };
 use doofusdock_core::{
-    A2uiIncrementalStreamParser, A2uiSurfaceAdapter, CommandId, DragSession, Node, NodeId,
-    NodeKind, Operation, Orientation, PanelId,
+    A2uiDataPatchOp, A2uiIncrementalStreamParser, A2uiMessage, A2uiSurfaceAdapter, CommandId,
+    DragSession, Node, NodeId, NodeKind, Operation, Orientation, PanelId,
 };
 use doofusdock_presentation::{Box2, project};
 use doofusdock_render_egui::{
-    a2ui_renderer::render_a2ui_surface,
+    a2ui_renderer::{A2uiWidgetEvent, render_a2ui_surface},
     chrome::{
         PanelChromeControl, PanelChromeStyle, ResizeAxis, ResizeHandleStyle, panel_title_bar,
         resize_handle,
@@ -2778,6 +2778,7 @@ struct CachedTranscriptA2ui {
     parser: A2uiIncrementalStreamParser,
     adapter: Option<A2uiSurfaceAdapter>,
     error: Option<String>,
+    interaction_notice: Option<String>,
     finished: bool,
 }
 
@@ -9533,6 +9534,7 @@ fn render_message() -> &'static str {
             let mut open_tool_image = None;
             let mut open_transcript_file = None;
             let mut request_tool_image_previews = Vec::new();
+            let mut pending_a2ui_widget_events = Vec::new();
             let mut continue_cut_off_reply = false;
             let mut transcript_scroll =
                 transcript_scroll_area(&transcript_scroll_key).stick_to_bottom(false);
@@ -9574,6 +9576,7 @@ fn render_message() -> &'static str {
                         let a2ui_cache_key = format!("{transcript_scroll_key}:{index}");
                         let mut a2ui_parse_error = None;
                         let mut a2ui_adapter = None;
+                        let mut a2ui_interaction_notice = None;
                         if is_assistant && let Some(stream) = a2ui_stream {
                             active_a2ui_cache_keys.insert(a2ui_cache_key.clone());
                             let cached = a2ui_render_cache
@@ -9581,6 +9584,7 @@ fn render_message() -> &'static str {
                                 .or_insert_with(new_cached_transcript_a2ui);
                             update_cached_transcript_a2ui(cached, &stream, a2ui_streaming);
                             a2ui_parse_error = cached.error.clone();
+                            a2ui_interaction_notice = cached.interaction_notice.clone();
                             a2ui_adapter = cached.adapter.as_ref();
                         }
                         let structured_error = structured_turn_error_presentation(&message);
@@ -10299,21 +10303,29 @@ fn render_message() -> &'static str {
                                         format!("A2UI surface unavailable · {error}"),
                                     );
                                 } else if let Some(adapter) = a2ui_adapter {
-                                    ui.add_enabled_ui(false, |ui| {
-                                        for surface in adapter.surfaces().values() {
-                                            ui.heading(&surface.title);
-                                            let report = render_a2ui_surface(
-                                                ui,
-                                                surface,
-                                                None,
-                                                None,
-                                            );
-                                            if report.rendered_nodes == 0 {
-                                                ui.weak("Surface is waiting for its root component.");
-                                            }
+                                    if let Some(notice) = &a2ui_interaction_notice {
+                                        ui.weak(notice);
+                                    }
+                                    for surface in adapter.surfaces().values() {
+                                        ui.heading(&surface.title);
+                                        let report = render_a2ui_surface(
+                                            ui,
+                                            surface,
+                                            None,
+                                            None,
+                                        );
+                                        if report.rendered_nodes == 0 {
+                                            ui.weak("Surface is waiting for its root component.");
                                         }
-                                    });
-                                    ui.weak("Generated controls stay read-only until connected to Hermes permission checks.");
+                                        if !report.events.is_empty() {
+                                            pending_a2ui_widget_events.push((
+                                                a2ui_cache_key.clone(),
+                                                surface.surface_id.clone(),
+                                                report.events,
+                                            ));
+                                        }
+                                    }
+                                    ui.weak("Widget values change in this transcript only. Tool actions require Hermes permission approval.");
                                 } else if a2ui_streaming {
                                     ui.weak("Waiting for a complete A2UI event…");
                                 }
@@ -10541,6 +10553,11 @@ fn render_message() -> &'static str {
                         ui.add_space(transcript_message_gap(previous, &message));
                     }
                 });
+            for (cache_key, surface_id, events) in pending_a2ui_widget_events {
+                if let Some(cached) = a2ui_render_cache.get_mut(&cache_key) {
+                    apply_transcript_a2ui_widget_events(cached, &surface_id, events);
+                }
+            }
             a2ui_render_cache.retain(|key, _| active_a2ui_cache_keys.contains(key));
             let max_offset = (transcript_scroll_output.content_size.y
                 - transcript_scroll_output.inner_rect.height())
@@ -45923,7 +45940,56 @@ fn new_cached_transcript_a2ui() -> CachedTranscriptA2ui {
         parser: A2uiIncrementalStreamParser::new(),
         adapter,
         error,
+        interaction_notice: None,
         finished: false,
+    }
+}
+
+/// Apply generated widget value changes to the owning transcript's in-memory
+/// surface. Agent/function calls remain blocked until Hermes permission
+/// dispatch is connected to this renderer.
+fn apply_transcript_a2ui_widget_events(
+    cached: &mut CachedTranscriptA2ui,
+    surface_id: &str,
+    events: Vec<A2uiWidgetEvent>,
+) {
+    for event in events {
+        match event {
+            A2uiWidgetEvent::DataPatch { path, value } => {
+                let result = cached
+                    .adapter
+                    .as_mut()
+                    .ok_or_else(|| "the generated surface is no longer available".to_owned())
+                    .and_then(|adapter| {
+                        adapter
+                            .apply_message(
+                                A2uiMessage::UpdateDataModel {
+                                    surface_id: surface_id.to_owned(),
+                                    ops: vec![A2uiDataPatchOp::Set { path, value }],
+                                },
+                                None,
+                            )
+                            .map(|_| ())
+                            .map_err(|error| error.to_string())
+                    });
+                cached.interaction_notice = Some(match result {
+                    Ok(()) => {
+                        "Widget value updated in this transcript only; nothing was sent or saved."
+                            .to_owned()
+                    }
+                    Err(error) => format!("Widget update rejected: {error}"),
+                });
+            }
+            A2uiWidgetEvent::InvokeCall {
+                call_id,
+                function,
+                args: _,
+            } => {
+                cached.interaction_notice = Some(format!(
+                    "Action '{function}' ({call_id}) is unavailable until Hermes permission approval is connected; nothing was executed."
+                ));
+            }
+        }
     }
 }
 
@@ -46142,6 +46208,70 @@ mod transcript_a2ui_tests {
         let adapter = build_transcript_a2ui_adapter(stream.as_deref().unwrap()).unwrap();
         assert_eq!(adapter.surfaces().len(), 1);
         assert_eq!(adapter.surface("demo").unwrap().title, "Demo");
+    }
+
+    #[test]
+    fn transcript_widget_data_patch_updates_only_cached_surface_state() {
+        let mut cached = new_cached_transcript_a2ui();
+        update_cached_transcript_a2ui(
+            &mut cached,
+            concat!(
+                "{\"type\":\"createSurface\",\"version\":\"1.0\",",
+                "\"surface_id\":\"live\",\"title\":\"Live\",",
+                "\"catalog_ids\":[\"basic_catalog\"],",
+                "\"placement\":{\"mode\":\"docked\"}}"
+            ),
+            false,
+        );
+
+        apply_transcript_a2ui_widget_events(
+            &mut cached,
+            "live",
+            vec![A2uiWidgetEvent::DataPatch {
+                path: "/count".to_owned(),
+                value: serde_json::json!(7),
+            }],
+        );
+
+        let adapter = cached.adapter.as_ref().unwrap();
+        assert_eq!(adapter.surface("live").unwrap().data_model["count"], 7);
+        assert!(
+            cached
+                .interaction_notice
+                .as_deref()
+                .unwrap()
+                .contains("nothing was sent or saved")
+        );
+    }
+
+    #[test]
+    fn transcript_widget_function_call_stays_blocked_without_permission_dispatch() {
+        let mut cached = new_cached_transcript_a2ui();
+        update_cached_transcript_a2ui(
+            &mut cached,
+            concat!(
+                "{\"type\":\"createSurface\",\"version\":\"1.0\",",
+                "\"surface_id\":\"live\",\"title\":\"Live\",",
+                "\"catalog_ids\":[\"basic_catalog\"],",
+                "\"placement\":{\"mode\":\"docked\"}}"
+            ),
+            false,
+        );
+
+        apply_transcript_a2ui_widget_events(
+            &mut cached,
+            "live",
+            vec![A2uiWidgetEvent::InvokeCall {
+                call_id: "save".to_owned(),
+                function: "save_file".to_owned(),
+                args: BTreeMap::new(),
+            }],
+        );
+
+        assert!(cached.adapter.as_ref().unwrap().surface("live").is_some());
+        let notice = cached.interaction_notice.as_deref().unwrap();
+        assert!(notice.contains("permission approval is connected"));
+        assert!(notice.contains("nothing was executed"));
     }
 
     #[test]

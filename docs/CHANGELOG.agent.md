@@ -7235,3 +7235,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Not applicable.
 - **risks:** Publication establishes source and contract readiness only; no live widget editing or UI patch transaction has been implemented or accepted. CE-00, CE-04–07 remain open.
 - **follow_up:** Implement and verify the first agent-addressable semantic UI patch slice while preserving active chat/session state and permission boundaries.
+
+## 2026-12-13 — Local A2UI widget interactions
+
+- **id:** `doofus-code-live-widget-first-slice-20261213`
+- **timestamp:** `2026-12-13T03:35:38Z`
+- **what:** Enabled transcript-local A2UI data patches and kept function actions blocked pending Hermes permission routing.
+- **why:** Advance toward the supplied live widget/UI-editing target while preserving Hermes as the authorization owner.
+- **components:** `apps/hermes-native/src/app.rs`; native architecture, backlog and plan; execution log.
+- **type:** UI interaction implementation and acceptance-boundary update.
+- **validation:** Focused widget tests 2/2 and A2UI transcript tests 18/18 with `agent-automation`; `cargo fmt` applied. Source-level evidence only.
+- **performance:** No benchmark performed; no performance claim made.
+- **risks:** Widget value changes remain in-memory only; function/tool actions are unavailable; no persistent snapshot, live Gateway, native-window, packaged, or UI-patch transaction acceptance.
+- **follow_up:** Add rendered widget interaction coverage, then build owner-scoped UI patch preview/apply/cancel/rollback with revision checks and audit receipts.

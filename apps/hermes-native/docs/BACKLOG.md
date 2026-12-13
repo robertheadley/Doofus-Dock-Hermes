@@ -607,7 +607,8 @@ Existing native code and headless regressions already cover profile routing, ret
 - [ ] Verify the `v*` release-tag trigger in GitHub; confirm release validation cannot promote changes.
 - [ ] Integrate A2UI v1 surfaces into Hermes assistant message streaming with structural validation, session/message/surface ownership, restoration, and Dock detachment.
   - [x] Initial transcript slice: complete assistant `a2ui` / `a2ui-jsonl` fences are bounded to 256 KiB, validated by the pinned DoofusDock catalog/adapter, hidden from prose rendering, rendered inline, and cached by profile/session plus message index. Transcript content remains the restoration source; incomplete fences stay visible. Focused tests pass 4/4.
-  - [x] Stream valid, newline-terminated A2UI events into the inline surface before the assistant closes its fence; keep the open protocol text visible, defer incomplete JSON fragments, and preserve the disabled-control boundary. Focused tests pass 7/7.
+  - [x] Stream valid, newline-terminated A2UI events into the inline surface before the assistant closes its fence; keep the open protocol text visible and defer incomplete JSON fragments. Focused tests pass 7/7.
+  - [x] Enable local-only widget data patches in the transcript cache; keep function/tool actions blocked without Hermes permission routing. Focused A2UI transcript tests pass 18/18; no values are persisted or sent to tools.
   - [ ] Add persistent interactive snapshots, compiled theme inheritance, detach-to-Dock, and restoration after window/session changes.
 - [ ] Route interactive surface events through Hermes authorization, expose state in URNE/Debug Bridge, and implement explicit promotion into reusable applications.
 - [ ] Validate charts, tables, calculators, forms, configuration editors, task trees, dashboards, accessibility, reduced motion, and persisted/restored surfaces with native UI plus live agent acceptance.

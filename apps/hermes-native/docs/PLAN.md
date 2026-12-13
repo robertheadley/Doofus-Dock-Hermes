@@ -2963,3 +2963,11 @@ The exact latest DoofusDock candidate 2b75228a1c5e3e7eaeb8819567874fc10ccf90b2 w
 Hosted main-push workflow 46984513258 passed the exact source/API and URNE audits, lockfile refresh, sync tests, formatting, Clippy, full Hermes integration/acceptance suite, and vendored framework contracts. It refreshed the Hermes pin to DoofusDock 54ce0bf993ae48029ffb95c093df69be1e6e293a and promoted Hermes main df128b5f0af5d864931a11108d728ed806101a69. A fresh remote check confirms the package pin, manifests, lockfiles, vendor metadata and source agree with current upstream; update_available=false.
 
 After promotion, both focused rendered UI regressions were rebuilt and passed against the new pin: Gateway skill completion inserts into draft without sending, and approval controls remain in view after a long transcript. The broader agent-workflow goal remains in progress; provider-backed chat, live approval and current-package workflow acceptance remain.
+
+### Working revision 461 — local A2UI widget interaction slice (2026-12-13)
+
+The transcript renderer now accepts A2UI `DataPatch` events into the matching profile/session/message cache, so supported widgets can respond to local value edits while a generated surface is shown. The update is ephemeral and never sent to Hermes tools or persisted. `InvokeCall` events remain blocked with a visible notice until the app connects them to a Hermes permission prompt. Added focused regressions for local data updates and blocked function calls.
+
+Validation: the focused widget tests pass 2/2; the complete A2UI transcript module passes 18/18 with `agent-automation`; `cargo fmt` was applied. An initial test invocation without `agent-automation` failed because the existing feature-gated test modules require optional `egui_kittest`; the feature-enabled rerun passed. This is source-level/headless test evidence only. No live Gateway, native-window, packaged, persistent widget-editing, or arbitrary UI-patch preview/apply/rollback acceptance was performed.
+
+Next: add a rendered headless widget interaction test; then implement an agent-addressable UI patch proposal with owner scoping, diff preview, explicit Apply/Cancel/Rollback, revision checks and audit receipts. Keep tool dispatch and persisted surface state behind independent authorization and restoration gates.
