@@ -64,4 +64,5 @@ pub mod session_owner;
 pub mod session_peer_sync;
 pub mod skill_catalog;
 pub mod terminal;
+pub mod ui_patch;
 pub(crate) mod workbench_theme;

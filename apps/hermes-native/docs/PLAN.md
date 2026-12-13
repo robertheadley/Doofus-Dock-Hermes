@@ -2971,3 +2971,12 @@ The transcript renderer now accepts A2UI `DataPatch` events into the matching pr
 Validation: the focused widget tests pass 2/2; the complete A2UI transcript module passes 18/18 with `agent-automation`; `cargo fmt` was applied. An initial test invocation without `agent-automation` failed because the existing feature-gated test modules require optional `egui_kittest`; the feature-enabled rerun passed. This is source-level/headless test evidence only. No live Gateway, native-window, packaged, persistent widget-editing, or arbitrary UI-patch preview/apply/rollback acceptance was performed.
 
 Next: add a rendered headless widget interaction test; then implement an agent-addressable UI patch proposal with owner scoping, diff preview, explicit Apply/Cancel/Rollback, revision checks and audit receipts. Keep tool dispatch and persisted surface state behind independent authorization and restoration gates.
+
+
+## Working revision 462 — revisioned appearance patch proposal — 2026-12-13
+
+Added a strict `doofus-ui-patch-json` assistant-message schema for bounded compact spacing and widget radius. Complete proposals render a typed review card; incomplete fences remain ordinary visible text and cannot stage an edit. Preview applies transient egui style only. Apply atomically persists the allowlisted user preferences and owner-scoped proposal receipt; Cancel removes preview; Rollback requires the latest matching receipt and its exact applied revision. The transaction does not mutate Dock layout or agent/session state.
+
+Validation: the focused `ui_patch` tests pass 6/6, including complete/incomplete fence handling, schema/range rejection, owner-scoped proposal identity, persistence, stale-revision rejection and reversible apply without Dock revision change. The full locked Hermes Native suite passes 986 library, 17 automation-protocol and 3 launcher tests; formatting, task-ledger validation and diff checks pass. This remains a bounded source/headless implementation. No live agent-generated proposal, native-window interaction, packaged acceptance or active-stream preservation proof exists.
+
+Next: add rendered pointer-interaction coverage for Preview/Apply/Cancel/Rollback, then expose a permission-aware agent-addressable UI inspection/patch command; expand typed scope only with validated framework contracts. Keep CE-04 open until natural-language generation and live-stream/session/draft/receipt preservation are accepted.

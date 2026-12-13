@@ -7261,3 +7261,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance change measured.
 - **risks:** Live Gateway, packaged, native-window and hosted CI acceptance remain unverified.
 - **follow_up:** Continue with rendered widget interaction and owner-scoped UI patch preview/apply/rollback; check hosted status before relying on main-push CI.
+
+## 2026-12-13 — Revisioned appearance patch proposal
+
+- **id:** `doofus-code-p0-ui-patch-20261213`
+- **timestamp:** `2026-12-13T04:09:00Z`
+- **what:** Added a strict transcript proposal card for compact spacing and widget radius, transient Preview, explicit Apply/Cancel, atomic preference persistence, revisioned receipt and latest-revision Rollback.
+- **why:** Establish the first safe live UI-editing transaction slice toward the operator’s Doofus Code mockup.
+- **components:** Hermes Native transcript rendering, UI preferences persistence, `doofus-ui-patch-json` parser, P0 acceptance and architecture records.
+- **type:** Feature slice and documentation.
+- **validation:** Full locked Hermes Native suite passes 986 library, 17 automation-protocol and 3 launcher tests; six focused UI patch tests pass; formatting, task-ledger validation and diff checks pass. No live/package acceptance is claimed.
+- **performance:** No performance change measured.
+- **risks:** No agent-addressable generation command, structural layout or widget editing, natural-language patch generation, visible packaged acceptance or live-stream preservation proof; CE-04 remains unaccepted.
+- **follow_up:** Add rendered button-interaction coverage, then expose an authorized UI inspect/patch API and prove run/session/draft/tool receipt continuity.

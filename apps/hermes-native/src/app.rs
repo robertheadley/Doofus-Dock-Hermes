@@ -51,6 +51,9 @@ use crate::session_peer_sync::{PeerEvent, SessionPeerSync};
 use crate::skill_catalog::{
     SkillCatalogEntry, SkillCatalogWorker, SkillHubScanResult, parse_skill_hub_install_block,
 };
+use crate::ui_patch::{
+    UiPatchCardAction, UiPatchParameters, UiPatchPreview, UiPatchProposal, proposal_id,
+};
 use doofusdock_core::{
     A2uiDataPatchOp, A2uiIncrementalStreamParser, A2uiMessage, A2uiSurfaceAdapter, CommandId,
     DragSession, Node, NodeId, NodeKind, Operation, Orientation, PanelId,
@@ -3226,6 +3229,8 @@ pub struct HermesNativeApp {
     peer_transcript_refreshes: BTreeMap<String, PendingPeerTranscriptRefresh>,
     markdown_cache: CommonMarkCache,
     a2ui_render_cache: BTreeMap<String, CachedTranscriptA2ui>,
+    ui_patch_preview: Option<UiPatchPreview>,
+    ui_patch_base_style: Option<egui::Style>,
     active_runtime_session_id: Option<String>,
     active_session_profile: Option<String>,
     draft: String,
@@ -5833,6 +5838,8 @@ fn render_message() -> &'static str {
             peer_transcript_refreshes: BTreeMap::new(),
             markdown_cache: CommonMarkCache::default(),
             a2ui_render_cache: BTreeMap::new(),
+            ui_patch_preview: None,
+            ui_patch_base_style: None,
             active_runtime_session_id: None,
             active_session_profile: None,
             draft: String::new(),
@@ -9535,6 +9542,7 @@ fn render_message() -> &'static str {
             let mut open_transcript_file = None;
             let mut request_tool_image_previews = Vec::new();
             let mut pending_a2ui_widget_events = Vec::new();
+            let mut pending_ui_patch_actions = Vec::new();
             let mut continue_cut_off_reply = false;
             let mut transcript_scroll =
                 transcript_scroll_area(&transcript_scroll_key).stick_to_bottom(false);
@@ -9567,11 +9575,17 @@ fn render_message() -> &'static str {
                             .get("role")
                             .and_then(serde_json::Value::as_str)
                             == Some("assistant");
-                        let (display_body, a2ui_stream, a2ui_streaming) = if is_assistant {
+                        let (display_body_base, a2ui_stream, a2ui_streaming) = if is_assistant {
                             split_transcript_a2ui(body.as_ref())
                         } else {
                             (std::borrow::Cow::Borrowed(body.as_ref()), None, false)
                         };
+                        let (display_body, ui_patch_proposal, ui_patch_streaming) =
+                            if is_assistant {
+                                split_transcript_ui_patch(display_body_base.as_ref())
+                            } else {
+                                (std::borrow::Cow::Borrowed(display_body_base.as_ref()), None, false)
+                            };
                         let has_a2ui_stream = a2ui_stream.is_some() || a2ui_streaming;
                         let a2ui_cache_key = format!("{transcript_scroll_key}:{index}");
                         let mut a2ui_parse_error = None;
@@ -10330,6 +10344,47 @@ fn render_message() -> &'static str {
                                     ui.weak("Waiting for a complete A2UI event…");
                                 }
                             }
+                            if ui_patch_streaming {
+                                ui.weak("UI patch proposal is still streaming; no changes are staged.");
+                            }
+                            if let Some(parsed_patch) = &ui_patch_proposal {
+                                ui.separator();
+                                match parsed_patch {
+                                    Ok(proposal) => {
+                                        let patch_id = proposal_id(&a2ui_cache_key, proposal);
+                                        let preview_active = self.ui_patch_preview.as_ref().is_some_and(
+                                            |preview| {
+                                                preview.source_key == a2ui_cache_key
+                                                    && preview.proposal_id == patch_id
+                                            },
+                                        );
+                                        let receipt = self
+                                            .workspace
+                                            .preferences
+                                            .ui_patch
+                                            .last_receipt
+                                            .as_ref()
+                                            .filter(|receipt| receipt.proposal_id == patch_id);
+                                        render_ui_patch_card(
+                                            ui,
+                                            &a2ui_cache_key,
+                                            &patch_id,
+                                            proposal,
+                                            self.workspace.preferences.ui_patch.current,
+                                            self.workspace.preferences.ui_patch.revision,
+                                            preview_active,
+                                            receipt,
+                                            &mut pending_ui_patch_actions,
+                                        );
+                                    }
+                                    Err(error) => {
+                                        ui.colored_label(
+                                            ui.visuals().warn_fg_color,
+                                            format!("UI patch proposal rejected · {error}"),
+                                        );
+                                    }
+                                }
+                            }
                             if message.get("type").and_then(serde_json::Value::as_str)
                                 == Some("tool_call")
                                 && let Some(diff) = tool_inline_diff(&message)
@@ -10553,6 +10608,67 @@ fn render_message() -> &'static str {
                         ui.add_space(transcript_message_gap(previous, &message));
                     }
                 });
+            for (source_key, id, proposal, expected_revision, action) in pending_ui_patch_actions {
+                match action {
+                    UiPatchCardAction::Preview => {
+                        self.ui_patch_preview = Some(UiPatchPreview {
+                            proposal_id: id,
+                            source_key,
+                            proposal,
+                            expected_revision,
+                        });
+                        self.status = "UI patch preview active · not persisted".into();
+                    }
+                    UiPatchCardAction::Cancel => {
+                        if self.ui_patch_preview.as_ref().is_some_and(|preview| {
+                            preview.source_key == source_key && preview.proposal_id == id
+                        }) {
+                            self.ui_patch_preview = None;
+                            self.status = "UI patch preview cancelled".into();
+                        }
+                    }
+                    UiPatchCardAction::Apply => {
+                        let Some(preview) = self.ui_patch_preview.as_ref().filter(|preview| {
+                            preview.source_key == source_key && preview.proposal_id == id
+                        }) else {
+                            self.status =
+                                "UI patch apply refused · matching preview is unavailable".into();
+                            continue;
+                        };
+                        match self.workspace.apply_ui_patch(
+                            preview.expected_revision,
+                            &preview.proposal_id,
+                            &preview.proposal.title,
+                            preview.proposal.parameters,
+                        ) {
+                            Ok(receipt) => {
+                                self.ui_patch_preview = None;
+                                self.status = format!(
+                                    "UI patch applied · revision {}",
+                                    receipt.applied_revision
+                                );
+                            }
+                            Err(error) => self.status = format!("UI patch apply failed · {error}"),
+                        }
+                    }
+                    UiPatchCardAction::Rollback => {
+                        let revision = self.workspace.preferences.ui_patch.revision;
+                        match self.workspace.rollback_ui_patch(revision, &id) {
+                            Ok(receipt) => {
+                                self.ui_patch_preview = None;
+                                self.status = format!(
+                                    "UI patch rolled back · revision {}",
+                                    receipt.rollback_revision.unwrap_or(revision)
+                                );
+                            }
+                            Err(error) => {
+                                self.status = format!("UI patch rollback failed · {error}")
+                            }
+                        }
+                    }
+                }
+                ui.ctx().request_repaint();
+            }
             for (cache_key, surface_id, events) in pending_a2ui_widget_events {
                 if let Some(cached) = a2ui_render_cache.get_mut(&cache_key) {
                     apply_transcript_a2ui_widget_events(cached, &surface_id, events);
@@ -45854,6 +45970,7 @@ fn safe_transcript_preview_path(
 }
 
 const MAX_TRANSCRIPT_A2UI_BYTES: usize = 256 * 1024;
+const UI_PATCH_FENCE: &str = "```doofus-ui-patch-json";
 
 /// Hide complete A2UI JSONL fences from the prose view while leaving incomplete
 /// fences visible during streaming. Multiple complete blocks share one ordered
@@ -45923,6 +46040,133 @@ fn split_transcript_a2ui(markdown: &str) -> (std::borrow::Cow<'_, str>, Option<S
     let visible = visible.join("\n");
     let stream = (!blocks.is_empty()).then(|| blocks.join("\n"));
     (std::borrow::Cow::Owned(visible), stream, streaming)
+}
+
+/// Hide a complete, bounded UI patch proposal from prose and expose only its
+/// strict typed schema to the review card. An open fence remains visible and
+/// cannot stage or apply a change.
+fn split_transcript_ui_patch(
+    markdown: &str,
+) -> (
+    std::borrow::Cow<'_, str>,
+    Option<Result<UiPatchProposal, String>>,
+    bool,
+) {
+    if !markdown
+        .lines()
+        .any(|line| line.trim().eq_ignore_ascii_case(UI_PATCH_FENCE))
+    {
+        return (std::borrow::Cow::Borrowed(markdown), None, false);
+    }
+
+    let lines = markdown
+        .split_terminator('\n')
+        .map(|line| line.strip_suffix('\r').unwrap_or(line))
+        .collect::<Vec<_>>();
+    let mut visible = Vec::new();
+    let mut proposal = None;
+    let mut streaming = false;
+    let mut index = 0;
+    while index < lines.len() {
+        if !lines[index].trim().eq_ignore_ascii_case(UI_PATCH_FENCE) {
+            visible.push(lines[index].to_owned());
+            index += 1;
+            continue;
+        }
+        let start = index;
+        index += 1;
+        let body_start = index;
+        while index < lines.len() && lines[index].trim() != "```" {
+            index += 1;
+        }
+        if index == lines.len() {
+            streaming = true;
+            visible.extend(lines[start..].iter().map(|line| (*line).to_owned()));
+            break;
+        }
+        let raw = lines[body_start..index].join("\n");
+        if proposal.is_some() {
+            proposal = Some(Err(
+                "Only one UI patch proposal is allowed per assistant message".into(),
+            ));
+        } else {
+            proposal = Some(UiPatchProposal::parse_json(&raw));
+        }
+        index += 1;
+    }
+
+    let mut visible = visible.join("\n");
+    if markdown.ends_with('\n') && !visible.is_empty() {
+        visible.push('\n');
+    }
+    (std::borrow::Cow::Owned(visible), proposal, streaming)
+}
+
+fn render_ui_patch_card(
+    ui: &mut Ui,
+    source_key: &str,
+    id: &str,
+    proposal: &UiPatchProposal,
+    current: Option<UiPatchParameters>,
+    revision: u64,
+    preview_active: bool,
+    receipt: Option<&crate::ui_patch::UiPatchReceipt>,
+    actions: &mut Vec<(String, String, UiPatchProposal, u64, UiPatchCardAction)>,
+) {
+    ui.group(|ui| {
+        ui.horizontal(|ui| {
+            ui.strong("UI Patch proposal");
+            ui.weak(format!("Revision {revision}"));
+        });
+        ui.heading(&proposal.title);
+        ui.label(&proposal.summary);
+        ui.label("Appearance preferences · no source files changed");
+        egui::Grid::new(("ui-patch-parameters", id))
+            .striped(true)
+            .show(ui, |ui| {
+                ui.label("Compact spacing");
+                ui.label(format!(
+                    "{} px → {} px",
+                    current.map_or_else(|| "default".into(), |value| format!("{}", value.compact_spacing_px)),
+                    proposal.parameters.compact_spacing_px
+                ));
+                ui.end_row();
+                ui.label("Widget / progress radius");
+                ui.label(format!(
+                    "{} px → {} px",
+                    current.map_or_else(|| "default".into(), |value| format!("{}", value.widget_radius_px)),
+                    proposal.parameters.widget_radius_px
+                ));
+                ui.end_row();
+            });
+        ui.weak("Preview is temporary. Apply stores these settings; session and agent state are untouched.");
+
+        if let Some(receipt) = receipt {
+            if let Some(rollback_revision) = receipt.rollback_revision {
+                ui.weak(format!("Rolled back at UI revision {rollback_revision}."));
+                if ui.button("Preview again").clicked() {
+                    actions.push((source_key.to_owned(), id.to_owned(), proposal.clone(), revision, UiPatchCardAction::Preview));
+                }
+            } else {
+                ui.weak(format!("Applied at UI revision {}.", receipt.applied_revision));
+                if ui.button("Rollback UI patch").accessible_name("Rollback UI patch").clicked() {
+                    actions.push((source_key.to_owned(), id.to_owned(), proposal.clone(), revision, UiPatchCardAction::Rollback));
+                }
+            }
+        } else if preview_active {
+            ui.weak("Preview active · temporary and not persisted");
+            ui.horizontal(|ui| {
+                if ui.button("Apply patch").accessible_name("Apply UI patch").clicked() {
+                    actions.push((source_key.to_owned(), id.to_owned(), proposal.clone(), revision, UiPatchCardAction::Apply));
+                }
+                if ui.button("Cancel").accessible_name("Cancel UI patch preview").clicked() {
+                    actions.push((source_key.to_owned(), id.to_owned(), proposal.clone(), revision, UiPatchCardAction::Cancel));
+                }
+            });
+        } else if ui.button("Preview patch").accessible_name("Preview UI patch").clicked() {
+            actions.push((source_key.to_owned(), id.to_owned(), proposal.clone(), revision, UiPatchCardAction::Preview));
+        }
+    });
 }
 
 fn new_cached_transcript_a2ui() -> CachedTranscriptA2ui {
@@ -46242,6 +46486,41 @@ mod transcript_a2ui_tests {
                 .unwrap()
                 .contains("nothing was sent or saved")
         );
+    }
+
+    #[test]
+    fn complete_ui_patch_fence_becomes_a_typed_review_card() {
+        let markdown = concat!(
+            "Before the change.\n",
+            "```doofus-ui-patch-json\n",
+            "{\"schema_version\":1,\"title\":\"Compact chat\",",
+            "\"summary\":\"Reduce gaps and round controls.\",",
+            "\"parameters\":{\"compact_spacing_px\":4,\"widget_radius_px\":6}}\n",
+            "```\n",
+            "After the change."
+        );
+
+        let (visible, proposal, streaming) = split_transcript_ui_patch(markdown);
+
+        assert_eq!(visible, "Before the change.\nAfter the change.");
+        assert!(!streaming);
+        let proposal = proposal.unwrap().unwrap();
+        assert_eq!(proposal.parameters.compact_spacing_px, 4);
+        assert_eq!(proposal.parameters.widget_radius_px, 6);
+    }
+
+    #[test]
+    fn incomplete_ui_patch_fence_stays_visible_and_cannot_stage() {
+        let markdown = concat!(
+            "```doofus-ui-patch-json\n",
+            "{\"schema_version\":1,\"title\":\"Compact chat\"}"
+        );
+
+        let (visible, proposal, streaming) = split_transcript_ui_patch(markdown);
+
+        assert!(streaming);
+        assert!(proposal.is_none());
+        assert!(visible.contains("doofus-ui-patch-json"));
     }
 
     #[test]
@@ -76670,7 +76949,27 @@ impl HermesNativeApp {
             visuals.widgets.hovered.corner_radius = egui::CornerRadius::ZERO;
             visuals.widgets.active.corner_radius = egui::CornerRadius::ZERO;
         }
-        ctx.set_visuals(visuals);
+        let ui_patch_parameters = self
+            .ui_patch_preview
+            .as_ref()
+            .map(|preview| preview.proposal.parameters)
+            .or(self.workspace.preferences.ui_patch.current);
+        let base_style = self
+            .ui_patch_base_style
+            .get_or_insert_with(|| ui.style().as_ref().clone());
+        let mut style = base_style.clone();
+        style.visuals = visuals;
+        if let Some(parameters) = ui_patch_parameters {
+            let spacing = f32::from(parameters.compact_spacing_px);
+            style.spacing.item_spacing = Vec2::splat(spacing);
+            let radius = egui::CornerRadius::same(parameters.widget_radius_px);
+            style.visuals.widgets.noninteractive.corner_radius = radius;
+            style.visuals.widgets.inactive.corner_radius = radius;
+            style.visuals.widgets.hovered.corner_radius = radius;
+            style.visuals.widgets.active.corner_radius = radius;
+            style.visuals.widgets.open.corner_radius = radius;
+        }
+        *ui.style_mut() = style;
 
         ui.painter().rect_filled(ui.max_rect(), 0.0, BG);
         self.toolbar(ui);

@@ -1,3 +1,4 @@
+use crate::ui_patch::{UiPatchParameters, UiPatchPreferences, UiPatchReceipt};
 use doofusdock_core::{
     ClosePolicy, CommandId, DockingService, LayoutDocument, LayoutId, LayoutStore, Node, NodeId,
     NodeKind, Operation, Orientation, PanelDescriptor, PanelId, PersistenceLimits,
@@ -113,6 +114,8 @@ pub struct UiPreferences {
     pub user_layout_presets: BTreeMap<String, UserLayoutPreset>,
     #[serde(default)]
     pub custom_models_by_provider: BTreeMap<String, Vec<String>>,
+    #[serde(default)]
+    pub ui_patch: UiPatchPreferences,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -149,6 +152,7 @@ impl Default for UiPreferences {
             selected_gateway_connection_id: LOCAL_GATEWAY_CONNECTION_ID.into(),
             user_layout_presets: BTreeMap::new(),
             custom_models_by_provider: BTreeMap::new(),
+            ui_patch: UiPatchPreferences::default(),
         }
     }
 }
@@ -1216,6 +1220,99 @@ impl Workspace {
                 Err(error)
             }
         }
+    }
+
+    /// Persist an allowlisted appearance patch against an exact UI-settings
+    /// revision. These preferences are independent of the active chat session
+    /// and Dock document.
+    pub fn apply_ui_patch(
+        &mut self,
+        expected_revision: u64,
+        proposal_id: &str,
+        title: &str,
+        parameters: UiPatchParameters,
+    ) -> Result<UiPatchReceipt, String> {
+        if proposal_id.len() != 64 || !proposal_id.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+            return Err("UI patch proposal identity is invalid".into());
+        }
+        if title.trim().is_empty()
+            || title.chars().count() > 96
+            || title.chars().any(char::is_control)
+        {
+            return Err("UI patch title is invalid".into());
+        }
+        if !(2..=24).contains(&parameters.compact_spacing_px) || parameters.widget_radius_px > 16 {
+            return Err("UI patch parameters are outside their validated ranges".into());
+        }
+        let current = &self.preferences.ui_patch;
+        if current.revision != expected_revision {
+            return Err(format!(
+                "UI patch is stale: expected revision {expected_revision}, current revision is {}",
+                current.revision
+            ));
+        }
+        if let Some(receipt) = &current.last_receipt
+            && receipt.proposal_id == proposal_id
+            && receipt.rollback_revision.is_none()
+        {
+            return Ok(receipt.clone());
+        }
+        let applied_revision = current
+            .revision
+            .checked_add(1)
+            .ok_or_else(|| "UI patch revision is exhausted".to_owned())?;
+        let receipt = UiPatchReceipt {
+            proposal_id: proposal_id.to_owned(),
+            title: title.to_owned(),
+            before: current.current,
+            after: parameters,
+            applied_revision,
+            rollback_revision: None,
+        };
+        let mut next = self.preferences.clone();
+        next.ui_patch.revision = applied_revision;
+        next.ui_patch.current = Some(parameters);
+        next.ui_patch.last_receipt = Some(receipt.clone());
+        self.persist_preferences(next)?;
+        Ok(receipt)
+    }
+
+    /// Roll back only the latest still-current patch. Any intervening style
+    /// update advances the revision and makes this request fail closed.
+    pub fn rollback_ui_patch(
+        &mut self,
+        expected_revision: u64,
+        proposal_id: &str,
+    ) -> Result<UiPatchReceipt, String> {
+        let current = &self.preferences.ui_patch;
+        if current.revision != expected_revision {
+            return Err(format!(
+                "UI patch rollback is stale: expected revision {expected_revision}, current revision is {}",
+                current.revision
+            ));
+        }
+        let mut receipt = current
+            .last_receipt
+            .clone()
+            .filter(|receipt| receipt.proposal_id == proposal_id)
+            .ok_or_else(|| "The requested UI patch is not the latest applied patch".to_owned())?;
+        if receipt.rollback_revision.is_some()
+            || current.revision != receipt.applied_revision
+            || current.current != Some(receipt.after)
+        {
+            return Err("The requested UI patch is no longer eligible for rollback".into());
+        }
+        let rollback_revision = current
+            .revision
+            .checked_add(1)
+            .ok_or_else(|| "UI patch revision is exhausted".to_owned())?;
+        let mut next = self.preferences.clone();
+        next.ui_patch.revision = rollback_revision;
+        next.ui_patch.current = receipt.before;
+        receipt.rollback_revision = Some(rollback_revision);
+        next.ui_patch.last_receipt = Some(receipt.clone());
+        self.persist_preferences(next)?;
+        Ok(receipt)
     }
 
     pub fn set_sidebar_session_order(
@@ -5395,6 +5492,58 @@ mod tests {
             reloaded.master_detail_width_override("capabilities-split"),
             None
         );
+        std::fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn ui_patch_apply_is_revision_checked_persistent_and_reversible_without_dock_mutation() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let directory = std::env::temp_dir().join(format!(
+            "HermesNative-ui-patch-{}-{nonce}",
+            std::process::id()
+        ));
+        let mut workspace = Workspace::load_from(directory.clone()).unwrap();
+        let layout_revision = workspace.dock.snapshot().revision;
+        let proposal_id = "ab".repeat(32);
+        let parameters = UiPatchParameters {
+            compact_spacing_px: 4,
+            widget_radius_px: 6,
+        };
+
+        let receipt = workspace
+            .apply_ui_patch(0, &proposal_id, "Compact chat", parameters)
+            .unwrap();
+        assert_eq!(receipt.applied_revision, 1);
+        assert_eq!(workspace.preferences.ui_patch.revision, 1);
+        assert_eq!(workspace.preferences.ui_patch.current, Some(parameters));
+        assert_eq!(workspace.dock.snapshot().revision, layout_revision);
+        assert_eq!(
+            workspace
+                .apply_ui_patch(1, &proposal_id, "Compact chat", parameters)
+                .unwrap(),
+            receipt
+        );
+        assert!(
+            workspace
+                .apply_ui_patch(0, &"cd".repeat(32), "Stale patch", parameters)
+                .is_err()
+        );
+
+        let reloaded = Workspace::load_from(directory.clone()).unwrap();
+        assert_eq!(reloaded.preferences.ui_patch.current, Some(parameters));
+        assert_eq!(reloaded.preferences.ui_patch.last_receipt, Some(receipt));
+        drop(reloaded);
+
+        let receipt = workspace.rollback_ui_patch(1, &proposal_id).unwrap();
+        assert_eq!(receipt.rollback_revision, Some(2));
+        assert_eq!(workspace.preferences.ui_patch.revision, 2);
+        assert_eq!(workspace.preferences.ui_patch.current, None);
+        assert!(workspace.rollback_ui_patch(2, &proposal_id).is_err());
+        assert_eq!(workspace.dock.snapshot().revision, layout_revision);
+        drop(workspace);
         std::fs::remove_dir_all(directory).unwrap();
     }
 
