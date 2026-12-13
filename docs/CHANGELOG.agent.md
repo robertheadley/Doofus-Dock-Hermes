@@ -7985,3 +7985,13 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance impact.
 - **risks:** A prior command emitted expected errors for non-JSON narrative lines; the corrected structured-record filter passes.
 - **follow_up:** Keep JSONL validation scoped to timestamp-prefixed records because the file intentionally also contains Markdown notes.
+- **id:** doofus-code-p0-widget-fixture-runtime-20261213
+- **timestamp:** 2026-12-13T15:43:28Z
+- **what:** Added an isolated installed-widget automation fixture, opened and rendered a canonical widget, and dispatched its switch interaction to transient A2UI state. Successful user installation now opens the newly installed widget.
+- **why:** Close the evidence gap between durable package installation and a visible, interactive widget surface toward the supplied mockup.
+- **components:** Hermes Native app/Task Manager, WidgetPackageRegistry, DoofusDock A2uiHostSession and canonical renderer, automation runner, CE-05 docs and UI receipt.
+- **type:** implementation and validation
+- **validation:** Rust formatting, locked all-target compile, fixture UI click sequence, observed transient-update status, screenshot hash/size and changed-document link checks passed. The run made zero provider calls and used a disposable profile.
+- **performance:** No benchmark run; no performance claim.
+- **risks:** The fixture proves local package validation, rendering and transient event dispatch only. It does not prove live model generation/install, production telemetry, persistent interaction state, UWS/URNE discovery or hot-swap. Existing dead-code warning remains.
+- **follow_up:** Exercise an observed model-produced widget through preview, revision-bound install and automatic open; then bind truthful telemetry and complete persistence/discovery/hot-swap gates.

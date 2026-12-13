@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "captured_at_utc": "2026-12-13T15:40:48Z",
+  "source_revision": {
+    "base_commit": "1d8ccf6aad1e2a818a3072e1fd27bb11171191b7",
+    "working_tree": "Contains CE-05 widget fixture and accessibility/runtime changes."
+  },
+  "capture_method": "Hermes Native hermes-automation with isolated installed-widget fixture; click Reusable widgets, select package, Open live widget, toggle Fixture enabled, inspect and screenshot.",
+  "native_window": false,
+  "gateway_enabled": false,
+  "provider_calls": 0,
+  "profile": "Temporary HermesNative-Agent profile deleted by the automation runner after exit",
+  "fixture": {
+    "capability_id": "user.widget.automation_fixture",
+    "registry_revision": 1,
+    "surface_component": "basic_catalog::Switch",
+    "initial_data_model": {
+      "enabled": false
+    },
+    "interaction": "Accessible switch click dispatched DataPatch to transient A2uiHostSession",
+    "observed_status": "Updated transient widget values · nothing was sent or saved"
+  },
+  "viewport_px": {
+    "width": 1440,
+    "height": 900
+  },
+  "screenshot": {
+    "path": "installed-widget-host-session-2026-12-13.png",
+    "sha256": "41d50a3fcaad0103b30f7316aa0b243014f64bd5cde52bfec40349b05aae4612",
+    "bytes": 176004,
+    "width": 1440,
+    "height": 900
+  },
+  "source_sha256": {
+    "app": "f2d8b33f922bc7b7edfb23020cbf84a69db16dd22ddea68fc86a7a9fc57a82dd",
+    "automation": "c174dc413d6c54ac67cb07d026f652391707a884e01bc1a7d5db58b3b2d4e1fa"
+  },
+  "limitations": [
+    "Fixture package is synthetic and installed only in a disposable automation profile.",
+    "No model-generated candidate, external provider, Gateway, telemetry source, package install flow, restart persistence, or live data binding was exercised.",
+    "Headless UI automation does not establish packaged visible-window acceptance."
+  ]
+}

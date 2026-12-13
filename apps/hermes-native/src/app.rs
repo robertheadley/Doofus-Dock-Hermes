@@ -2912,7 +2912,7 @@ pub struct HermesNativeApp {
     installed_widget_ids: Vec<String>,
     widget_package_registry_revision: Option<u64>,
     installed_widget_selection: Option<String>,
-    installed_widget_instance: Option<(String, A2uiHostSession)>,
+    installed_widget_instance: Option<(String, String, A2uiHostSession)>,
     widget_candidate_install_receipts:
         BTreeMap<String, (String, crate::widget_compiler::WidgetInstallReceipt)>,
     widget_generation_request_draft: String,
@@ -6564,11 +6564,11 @@ fn render_message() -> &'static str {
                                     .color(MUTED),
                             );
                         } else {
-                            for id in installed_widget_ids {
-                                panel.label(id);
-                            }
-                            panel.label("Installed widget");
-                            egui::ComboBox::from_id_salt("installed-widget-selection")
+                            panel.label(format!(
+                                "{} installed reusable widgets",
+                                installed_widget_ids.len()
+                            ));
+                            egui::ComboBox::from_label("Widget")
                                 .selected_text(
                                     installed_widget_selection
                                         .as_deref()
@@ -6598,11 +6598,11 @@ fn render_message() -> &'static str {
                                     installed_widget_selection.clone();
                             }
                         }
-                        if let Some((surface_id, host_session)) =
+                        if let Some((widget_id, surface_id, host_session)) =
                             installed_widget_instance.as_mut()
                         {
                             panel.separator();
-                            panel.strong(format!("Live widget · {surface_id}"));
+                            panel.strong(format!("Live widget · {widget_id}"));
                             panel.weak(
                                 "Inputs update this transient instance only. Function calls are blocked; reopening restores package defaults.",
                             );
@@ -6776,8 +6776,8 @@ fn render_message() -> &'static str {
                 .ok_or_else(|| "Profile widget store is unavailable".to_owned())
                 .and_then(|registry| open_installed_widget_session(registry, &widget_id));
             match result {
-                Ok(session) => {
-                    self.installed_widget_instance = Some((widget_id.clone(), session));
+                Ok((surface_id, session)) => {
+                    self.installed_widget_instance = Some((widget_id.clone(), surface_id, session));
                     self.status = format!("Opened transient widget instance · {widget_id}");
                     ui.ctx().request_repaint();
                 }
@@ -6803,9 +6803,9 @@ fn render_message() -> &'static str {
             } else {
                 self.installed_widget_instance
                     .as_mut()
-                    .filter(|(id, _)| id == &surface_id)
+                    .filter(|(_, id, _)| id == &surface_id)
                     .ok_or_else(|| "the active widget instance changed".to_owned())
-                    .and_then(|(_, session)| {
+                    .and_then(|(_, _, session)| {
                         session
                             .dispatch_widget_events(&surface_id, inputs, None)
                             .map(|_| ())
@@ -11559,10 +11559,32 @@ fn render_message() -> &'static str {
                             };
                             self.widget_candidate_install_receipts.remove(&oldest_key);
                         }
-                        self.status = format!(
-                            "Widget installed to this profile · registry revision {}",
-                            receipt.registry_revision
-                        );
+                        match self.widget_package_registry.as_ref().map(|registry| {
+                            open_installed_widget_session(registry, &receipt.capability_id)
+                        }) {
+                            Some(Ok((surface_id, session))) => {
+                                self.installed_widget_instance =
+                                    Some((receipt.capability_id.clone(), surface_id, session));
+                                self.status = format!(
+                                    "Widget installed and opened · registry revision {}",
+                                    receipt.registry_revision
+                                );
+                            }
+                            Some(Err(error)) => {
+                                self.installed_widget_instance = None;
+                                self.status = format!(
+                                    "Widget installed at revision {} but could not be opened · {error}",
+                                    receipt.registry_revision
+                                );
+                            }
+                            None => {
+                                self.installed_widget_instance = None;
+                                self.status = format!(
+                                    "Widget installed at revision {} but the registry is unavailable",
+                                    receipt.registry_revision
+                                );
+                            }
+                        }
                     }
                     Err(error) => {
                         self.status = format!("Widget installation refused · {error}");
@@ -48124,7 +48146,7 @@ fn candidate_preview_surface(
 fn open_installed_widget_session(
     registry: &crate::widget_compiler::WidgetPackageRegistry,
     capability_id: &str,
-) -> Result<A2uiHostSession, String> {
+) -> Result<(String, A2uiHostSession), String> {
     let snapshot = registry
         .surface(capability_id)?
         .ok_or_else(|| format!("Installed widget '{capability_id}' has no stored surface"))?;
@@ -48154,7 +48176,7 @@ fn open_installed_widget_session(
     if session.adapter().surface(&surface_id).is_none() {
         return Err("Restored installed widget surface is unavailable".into());
     }
-    Ok(session)
+    Ok((surface_id, session))
 }
 
 fn render_widget_candidate_preview(

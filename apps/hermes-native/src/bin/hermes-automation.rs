@@ -113,6 +113,7 @@ fn run() -> Result<(), String> {
     let mut pdf_preview_fixture = false;
     let mut pdf_scroll_fixture = false;
     let mut html_preview_fixture = false;
+    let mut installed_widget_fixture = false;
     let mut index = 0;
     while index < args.len() {
         let arg = &args[index];
@@ -152,6 +153,7 @@ fn run() -> Result<(), String> {
             "--pdf-preview-fixture" => pdf_preview_fixture = true,
             "--pdf-scroll-fixture" => pdf_scroll_fixture = true,
             "--html-preview-fixture" => html_preview_fixture = true,
+            "--installed-widget-fixture" => installed_widget_fixture = true,
             "--click" => actions.push(Action::Click(take(&args, &mut index, "--click")?)),
             "--scroll-down" => actions.push(Action::Scroll(
                 take(&args, &mut index, "--scroll-down")?,
@@ -205,6 +207,7 @@ fn run() -> Result<(), String> {
         pdf_preview_fixture,
         pdf_scroll_fixture,
         html_preview_fixture,
+        installed_widget_fixture,
     ]
     .into_iter()
     .filter(|enabled| *enabled)
@@ -215,6 +218,9 @@ fn run() -> Result<(), String> {
     }
     let profile = TemporaryProfile::create()?;
     let profile_path = profile.0.clone();
+    if installed_widget_fixture {
+        seed_installed_widget_fixture(&profile_path)?;
+    }
     let app = std::rc::Rc::new(std::cell::RefCell::new(
         HermesNativeApp::new_for_automation(profile_path.clone()),
     ));
@@ -444,6 +450,90 @@ fn run() -> Result<(), String> {
             }
         }
     }
+    Ok(())
+}
+
+fn seed_installed_widget_fixture(profile_path: &std::path::Path) -> Result<(), String> {
+    use doofusdock_core::ucm::WidgetImplementationMaturity;
+    use hermes_native::widget_compiler::{WidgetPackageRegistry, validate_generated_widget};
+    use serde_json::json;
+
+    let base_library = doofusdock_core::discover_doofusdock_a2ui_capability_library()
+        .map_err(|error| format!("discover canonical UCM library for fixture: {error}"))?;
+    let catalog = doofusdock_core::export_doofusdock_a2ui_catalog()
+        .map_err(|error| format!("export canonical catalog for fixture: {error}"))?;
+    let mut capability = base_library
+        .capabilities
+        .values()
+        .find(|candidate| candidate.widget_contract().ok().flatten().is_some())
+        .cloned()
+        .ok_or_else(|| "canonical library has no widget capability template".to_owned())?;
+    let mut contract = capability
+        .widget_contract()
+        .map_err(|error| format!("read canonical widget contract for fixture: {error}"))?
+        .ok_or_else(|| "canonical widget template has no widget contract".to_owned())?;
+    capability.id = "user.widget.automation_fixture".into();
+    capability.version = "1.0.0".into();
+    capability.name = "Automation widget fixture".into();
+    capability.provides.clear();
+    capability.requires.clear();
+    capability.implementations.clear();
+    capability.evidence.clear();
+    capability.provenance = None;
+    capability.contracts.required_operations.clear();
+    contract.capability_id = capability.id.clone();
+    contract.version = capability.version.clone();
+    contract.events.clear();
+    contract.interactions.clear();
+    contract.renderers.clear();
+    contract.maturity = WidgetImplementationMaturity::Declared;
+    capability
+        .set_widget_contract(&contract)
+        .map_err(|error| format!("prepare automation widget contract: {error}"))?;
+
+    let raw = json!({
+        "schema_version": 1,
+        "capability": capability,
+        "surface": {
+            "schema_version": 1,
+            "protocol_version": doofusdock_core::ucm::A2UI_PROTOCOL_VERSION,
+            "catalog_sha256": catalog.catalog_sha256,
+            "surface_id": "automation_widget_surface",
+            "title": "Automation widget fixture",
+            "role": "region",
+            "catalog_ids": ["basic_catalog"],
+            "root_id": "root",
+            "components": [
+                {
+                    "id": "root",
+                    "catalog_id": "basic_catalog",
+                    "component_type": "Column",
+                    "props": {},
+                    "children": ["enabled"]
+                },
+                {
+                    "id": "enabled",
+                    "catalog_id": "basic_catalog",
+                    "component_type": "Switch",
+                    "props": {
+                        "checked": {"@path": "/enabled"},
+                        "label": "Fixture enabled"
+                    },
+                    "children": []
+                }
+            ],
+            "data_model": {"enabled": false},
+            "permissions": []
+        }
+    })
+    .to_string();
+    let candidate = validate_generated_widget(&raw, &base_library, &catalog)?;
+    let mut registry = WidgetPackageRegistry::open(profile_path, base_library, catalog)?;
+    let receipt = registry.install(&candidate)?;
+    eprintln!(
+        "hermes-automation: seeded isolated widget fixture {} at registry revision {}",
+        receipt.capability_id, receipt.registry_revision
+    );
     Ok(())
 }
 
