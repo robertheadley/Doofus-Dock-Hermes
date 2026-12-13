@@ -7955,3 +7955,13 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark run; no performance claim.
 - **risks:** Instance data is transient and resets on reopen; function calls are discarded; no truthful telemetry or live model-generated package acceptance. Existing unrelated artifacts/releases/ was preserved.
 - **follow_up:** Exercise a real model-generated candidate through preview, install and live instance; then implement approved UCM/UWS/URNE/native-inspector discovery, telemetry, stateful edit/hot-swap and rollback.
+- **id:** doofus-code-p0-installed-widget-instance-publication-20261213
+- **timestamp:** 2026-12-13T15:27:43Z
+- **what:** Published implementation commit 38a16fdc056d0e008f3c30b94b6d14e9ca8d1558 to Doofus Code main.
+- **why:** Deliver the CE-05 transient installed-widget instance slice after compile and offline UI validation.
+- **components:** Doofus Code main, Hermes Native Task Manager widget rendering and CE-05 acceptance records.
+- **type:** publication
+- **validation:** Fast-forward push succeeded and git ls-remote confirmed the implementation SHA. rtifacts/releases/ remained excluded and untouched.
+- **performance:** No benchmark run.
+- **risks:** No installed package existed in the offline automation profile, so live rendering and interactions remain unverified; CE-05/P0 stay open.
+- **follow_up:** Run live model-generated package preview, install and open acceptance; implement telemetry, discovery and hot-swap gates.
