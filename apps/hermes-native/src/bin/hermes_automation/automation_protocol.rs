@@ -2108,6 +2108,7 @@ mod tests {
         assert_eq!(rejected_stop["status"], "failed");
         assert_eq!(rejected_stop["error"]["code"], "action_rejected");
         assert_eq!(app.borrow().automation_state()["panels"]["files"], true);
+        drop(harness);
         drop(app);
         std::fs::remove_dir_all(profile.0.clone()).expect("remove isolated test profile");
     }
@@ -2292,6 +2293,7 @@ mod tests {
         );
         assert_eq!(selected["status"], "succeeded");
         assert_eq!(selected["result"]["target"]["name"], "Interface mode");
+        drop(harness);
         drop(app);
         std::fs::remove_dir_all(profile.0.clone()).expect("remove isolated test profile");
     }

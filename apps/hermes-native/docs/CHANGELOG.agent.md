@@ -4757,3 +4757,16 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** Borrowed transcript slices and message bodies remain; one full body-bearing accessibility label is formatted per rendered row. No visible frame or scroll measurement exists.
 - **risks:** Hosted candidate run `47051231523` remains failed and no framework pin promotion occurred. A new hosted run must validate the fix.
 - **follow_up:** Publish fix to main and monitor the new hosted integration/promote run.
+
+## 2026-12-13 — Release automation test profile before cleanup
+
+- **id:** `doofus-code-p0-automation-harness-cleanup-20261213`
+- **timestamp:** `2026-12-13T22:23:24Z`
+- **what:** Dropped the UI automation harness before releasing the app handle in two tests that remove isolated Windows profiles.
+- **why:** The harness closure retains an `Rc` to the app and its SQLite connection; deleting the profile while that handle remained alive failed with a Windows sharing violation.
+- **components:** `apps/hermes-native/src/bin/hermes_automation/automation_protocol.rs`
+- **type:** Test cleanup reliability fix.
+- **validation:** Both affected tests passed individually; the complete `hermes-automation` binary suite passed 17/17 serially. The full all-target suite has not yet been rerun after this correction.
+- **performance:** No product performance change; suite completion time was 74.79 seconds.
+- **risks:** Full all-target post-fix confirmation and publication remain outstanding.
+- **follow_up:** Rerun the full locked all-target suite, then review and publish the scoped test fix with its logs.
