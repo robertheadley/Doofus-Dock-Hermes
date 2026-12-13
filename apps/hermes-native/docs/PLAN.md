@@ -3050,3 +3050,11 @@ The Task Manager activity projection now matches a tool result back to its `tool
 Validation: focused Task Manager projection/rendered disclosure tests passed 4/4; locked serial all-target tests passed 1001 library, 17 automation-protocol and 3 launcher tests; `cargo fmt --check` and `git diff --check` passed. The build retains one pre-existing `RuntimeDescription::supports` dead-code warning.
 
 Next: bind the panel to the canonical Hermes-Doofus plan/evidence source when the authenticated bridge is available, then add verified durations and requirement-linked verification cards. Preserve CE-03 as in progress and P0 as open.
+
+## Working revision 471 — verify Task Manager disclosure input — 2026-12-13
+
+Extracted the result disclosure renderer into a testable shared function used directly by the Task Manager. A rendered interaction regression checks that the result starts collapsed, clicks its accessible header, and observes the disclosure body become open. This strengthens headless pointer evidence for the feature; it does not replace visible packaged Windows acceptance.
+
+Validation: disclosure click test passed; locked serial all-target suite passed 1002 library, 17 automation-protocol and 3 launcher tests; `cargo fmt --check` and `git diff --check` passed. One pre-existing `RuntimeDescription::supports` dead-code warning remains.
+
+Next: continue with canonical task/evidence data integration and mockup-backed verification cards when the Hermes bridge is available. Keep CE-03 and P0 open.

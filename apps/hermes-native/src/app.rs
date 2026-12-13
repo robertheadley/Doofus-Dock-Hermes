@@ -6513,22 +6513,8 @@ fn render_message() -> &'static str {
                                         },
                                     );
                                 });
-                                if let Some(result) = &item.result {
-                                    panel.collapsing(
-                                        format!("Result · {}", result.summary),
-                                        |details| {
-                                            if result.details.is_empty() {
-                                                details.label("No result details were recorded.");
-                                            } else {
-                                                egui::ScrollArea::vertical()
-                                                    .id_salt(("task-tool-result", &item.call_id))
-                                                    .max_height(144.0)
-                                                    .show(details, |details| {
-                                                        details.monospace(&result.details);
-                                                    });
-                                            }
-                                        },
-                                    );
+                                if item.result.is_some() {
+                                    render_transcript_tool_result_disclosure(panel, item);
                                 } else if item.status == "running" {
                                     panel.label(
                                         RichText::new("Waiting for the tool result…")
@@ -46434,6 +46420,28 @@ struct TranscriptToolActivity {
     result: Option<TranscriptToolResultView>,
 }
 
+fn render_transcript_tool_result_disclosure(ui: &mut Ui, item: &TranscriptToolActivity) -> bool {
+    let Some(result) = item.result.as_ref() else {
+        return false;
+    };
+    egui::CollapsingHeader::new(format!("Result · {}", result.summary))
+        .id_salt(("task-tool-result", item.call_id.as_str()))
+        .show(ui, |details| {
+            if result.details.is_empty() {
+                details.label("No result details were recorded.");
+            } else {
+                egui::ScrollArea::vertical()
+                    .id_salt(("task-tool-result-details", item.call_id.as_str()))
+                    .max_height(144.0)
+                    .show(details, |details| {
+                        details.monospace(&result.details);
+                    });
+            }
+        })
+        .body_response
+        .is_some()
+}
+
 impl TranscriptToolActivity {
     fn status_symbol(&self) -> &'static str {
         match self.status.as_str() {
@@ -78219,6 +78227,40 @@ mod tests {
 
         drop(harness);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn rendered_tool_result_disclosure_expands_after_user_click() {
+        use std::{cell::Cell, rc::Rc};
+
+        let item = TranscriptToolActivity {
+            call_id: "call-result-disclosure".into(),
+            name: "terminal".into(),
+            status: "error".into(),
+            progress: None,
+            result: Some(TranscriptToolResultView {
+                speaker: "terminal · error".into(),
+                summary: "Failed command (exit 2)".into(),
+                accessible_summary: "terminal · error: Failed command (exit 2)".into(),
+                details: "two tests failed".into(),
+            }),
+        };
+        let expanded = Rc::new(Cell::new(false));
+        let expanded_for_ui = expanded.clone();
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(420.0, 240.0))
+            .build_ui(move |ui| {
+                expanded_for_ui.set(render_transcript_tool_result_disclosure(ui, &item));
+            });
+        let header = "Result · Failed command (exit 2)";
+
+        assert!(!expanded.get());
+        assert!(harness.query_by_label(header).is_some());
+        harness.get_by_label(header).click();
+        harness.run();
+        assert!(expanded.get());
+
+        drop(harness);
     }
 
     #[test]
