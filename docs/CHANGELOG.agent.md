@@ -7661,3 +7661,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed; no performance change is claimed.
 - **risks:** The approved action only stages the existing human-reviewed appearance proposal. This does not expose a model Gateway tool, enable arbitrary widget calls, persist edited A2UI surfaces, or prove live/packaged acceptance.
 - **follow_up:** Add a permission-aware model-addressable inspect/patch path over canonical framework APIs, then test active-turn/session/draft/receipt continuity and progress through CE-05/06. Keep CE-04 and P0 open.
+
+## 2026-12-13 — Publish the shared A2UI host-session integration
+
+- **id:** doofus-code-p0-a2ui-host-session-publication-20261213
+- **timestamp:** 2026-12-13T11:30:58Z
+- **what:** Published commit 7a99c136246c02dc75e9474672fd2106927b99b0 to Doofus Code main and verified the remote SHA.
+- **why:** Make the validated shared widget-event routing slice available on the product branch.
+- **components:** Doofus Code main, Hermes Native transcript A2UI path.
+- **type:** Publication.
+- **validation:** Fast-forward ancestry and remote ref checks passed; validation results are recorded in the implementation entry and execution log.
+- **performance:** No benchmark performed.
+- **risks:** This source/headless slice does not close CE-04 or P0; operator-owned release artifacts were not staged.
+- **follow_up:** Continue with a real permission-aware, model-addressable UI inspect/patch workflow and its live acceptance evidence.
