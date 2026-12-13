@@ -7965,3 +7965,23 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark run.
 - **risks:** No installed package existed in the offline automation profile, so live rendering and interactions remain unverified; CE-05/P0 stay open.
 - **follow_up:** Run live model-generated package preview, install and open acceptance; implement telemetry, discovery and hot-swap gates.
+- **id:** doofus-code-p0-execution-log-separator-repair-20261213
+- **timestamp:** 2026-12-13T15:28:42Z
+- **what:** Restored the missing JSONL separator between the implementation and publication execution records and validated every log line.
+- **why:** Keep structured execution history machine-readable after the publication append.
+- **components:** docs/EXECUTION_LOGS.md, docs/CHANGELOG.agent.md.
+- **type:** correction
+- **validation:** Every non-empty execution-log line parsed independently as JSON; git diff --check passed.
+- **performance:** No performance impact.
+- **risks:** The prior validation command reported a parse error but was non-terminating in PowerShell; the publication push itself succeeded and its exact remote SHA was verified.
+- **follow_up:** Keep append helpers newline-aware and set terminating error behavior for structured-log validation.
+- **id:** doofus-code-p0-execution-log-validation-scope-20261213
+- **timestamp:** 2026-12-13T15:29:23Z
+- **what:** Clarified that execution validation parses timestamp-prefixed structured JSON records and excludes Markdown narrative lines.
+- **why:** Preserve an accurate audit trail after a broad JSON parse included Markdown headings.
+- **components:** docs/EXECUTION_LOGS.md, docs/CHANGELOG.agent.md.
+- **type:** correction
+- **validation:** All 922 structured records parsed independently as JSON; git diff --check passed.
+- **performance:** No performance impact.
+- **risks:** A prior command emitted expected errors for non-JSON narrative lines; the corrected structured-record filter passes.
+- **follow_up:** Keep JSONL validation scoped to timestamp-prefixed records because the file intentionally also contains Markdown notes.
