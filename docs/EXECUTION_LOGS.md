@@ -1511,6 +1511,32 @@ Append-only records for this workspace.
   ]
 }
 ~~~
+
+~~~json
+{
+  "timestamp": "2026-12-13T03:17:14Z",
+  "request_id": "doofus-code-p0-framework-publish-4a8c028-20261213",
+  "intent": "Publish the validated DoofusDock capability-baseline integration to the authorized Doofus Code main branch and checkpoint the continuing P0 task.",
+  "tool/action": "Committed the reviewed 89-file source, generated evidence, visual reference and task records; pushed the fast-forward commit to origin/main; fetched and verified the exact remote SHA; checkpointed the next P0 action.",
+  "inputs": {
+    "commit": "4a8c028a5d40b55c5f8b2deffefdc4da6eb9f75b",
+    "remote": "origin/main",
+    "previous_main": "15560369f36783cf110ed2fff988595398f9dc12",
+    "upstream_doofusdock_main": "3024b426483460d029e9d737e5c5b01d11f9e3a0"
+  },
+  "preconditions": "Candidate source audit, exact consumer and workspace/vendor suites, pin/lock/vendor audit, capability manifest drift check, progress generators, rustfmt and git diff checks passed. Staged-file audit found 89 intended files, zero unstaged tracked files and no artifacts/releases or .staging paths staged.",
+  "postconditions": "Fast-forward commit 4a8c028 is on origin/main and matches the fetched remote SHA; the active P0 task remains in_progress with semantic UI patch preview/apply/rollback as the next action.",
+  "result": "PASS: pushed 15560369..4a8c028 to origin/main and verified local/remote equality; durable task checkpoint advanced to revision 1470.",
+  "error": "The first checkpoint attempt used a normalized heading slug that did not occur literally in the evidence file; it was rejected without changing task state. Retrying with the exact heading text succeeded. The initial remote check also used the abbreviated ref main; the full refs/heads/main check passed before publication.",
+  "duration_ms": 6000,
+  "affected_files": [
+    ".doofus/events.jsonl",
+    ".doofus/handoff.json",
+    "docs/EXECUTION_LOGS.md",
+    "docs/CHANGELOG.agent.md"
+  ]
+}
+~~~
 ## 2026-12-13T01:30:29Z — Prepare restricted CheaperInference credential handoff
 
 ~~~json

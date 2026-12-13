@@ -7222,3 +7222,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No product performance claim or benchmark was made. CI/test durations are recorded in execution logs; startup, interaction latency, streaming and write metrics remain open under CE-00.
 - **risks:** Framework capability diff is marked breaking: 366 additions, 34 modifications, zero removals, A2UI catalog hash change, and a migration-preview requirement before future application-store writes. Hermes and DoofusImage contracts validate with zero warnings; only Hermes consumer tests ran. Live Gateway/widget editing, UI patch preview/apply/rollback, packaged interaction and migration execution remain unverified. Existing Clippy warnings remain. The generator source fixtures are attached by read-only junctions under ignored `.staging/` in this worktree.
 - **follow_up:** Finish CE-00 measures/crosswalk and visible packaged/live acceptance. Implement agent-addressable semantic UI patch preview/apply/cancel/rollback, reusable widget build/install, and state-preserving hot-swap/rollback against approved framework APIs. Keep the migration guard before any future application-store writes; do not mark the P0 goal complete from source tests.
+
+## Publish the validated framework baseline to Doofus Code main — 2026-12-13
+
+- **id:** doofus-code-p0-framework-publish-4a8c028-20261213
+- **timestamp:** 2026-12-13T03:17:14Z
+- **what:** Fast-forward published candidate integration commit `4a8c028a5d40b55c5f8b2deffefdc4da6eb9f75b` to Doofus Code `main` and checkpointed the continuing P0 task.
+- **why:** Keep the validated framework and capability baseline on the user's canonical branch before continuing the live editing implementation.
+- **components:** Doofus Code main, Hermes Native framework integration, P0 task handoff and execution records.
+- **type:** Fast-forward publication and task checkpoint.
+- **validation:** `git push origin HEAD:main` advanced main from `15560369f36783cf110ed2fff988595398f9dc12`; fresh fetch confirmed local HEAD equals `origin/main` at `4a8c028a5d40b55c5f8b2deffefdc4da6eb9f75b`. P0 task checkpoint revision 1470 remains `in_progress` and points to semantic UI patch preview/apply/rollback.
+- **performance:** Not applicable.
+- **risks:** Publication establishes source and contract readiness only; no live widget editing or UI patch transaction has been implemented or accepted. CE-00, CE-04–07 remain open.
+- **follow_up:** Implement and verify the first agent-addressable semantic UI patch slice while preserving active chat/session state and permission boundaries.
