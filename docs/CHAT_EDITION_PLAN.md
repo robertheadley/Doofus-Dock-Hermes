@@ -71,7 +71,11 @@ Start with repository-supported Windows commands (`cargo check --all-targets`, `
 
 ## Continuity
 
-Implementation active in the isolated Doofus Code checkout, published on main. CE-00 remains open for the exact reference fixture, complete crosswalk and comparable metrics. CE-01 remains partial. A first real-provider CE-02 coding assignment passed, but task/plan extraction, scoped approvals, cancellation, denied actions, error/retry behavior and Hermes-Doofus interoperability remain open. Next, finish CE-00 evidence and expand CE-02 through those missing gates; then complete packaged visible interaction and the CE-07 reference/release gate. No CE phase is accepted without its full criteria and evidence.
+Implementation active in the isolated Doofus Code checkout, with increments published to `main`. CE-00 remains open for the exact reference fixture, complete crosswalk and comparable metrics. CE-01 remains partial. A first real-provider CE-02 coding assignment passed, but task/plan extraction, scoped approvals, cancellation, denied actions, error/retry behavior and Hermes-Doofus interoperability remain open. Current P0 work continues the CE-05 path toward a real model-generated, renderer-grounded widget candidate, followed by preview/install, canonical discovery, live data binding and hot-swap. CE-02/03/04 acceptance gaps and CE-07 packaged/reference gates also remain open; no phase is accepted from compile-only evidence.
+
+### CE-05 prompt grounding follow-up — 2026-12-13
+
+The bounded generation prompt now includes the complete `basic_catalog` schema set and only the renderer-backed DoofusDock widgets needed to ground the first mockup monitor: `ui.meter`, `ui.meter_gauge`, `ui.sparkline_card`, and `ui.telemetry.card`, when present in the current canonical catalog. This keeps the request bounded and schema-grounded. It is prompt guidance, not a validator allowlist: candidate validation continues to use the full current UCM/A2UI catalog and digest. Renderer mappings were verified in the vendored A2UI renderer. No live model call, candidate render or install is claimed; CE-05/P0 remain open.
 
 ## Baseline reconciliation update — 2026-12-12
 

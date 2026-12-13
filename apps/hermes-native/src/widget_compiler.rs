@@ -20,6 +20,14 @@ pub const MAX_GENERATED_WIDGET_PACKAGE_BYTES: usize = 256 * 1024;
 const WIDGET_REGISTRY_DATABASE_VERSION: i64 = 1;
 const WIDGET_REGISTRY_MAX_ENTRIES: usize = 1024;
 const WIDGET_REGISTRY_FILENAME: &str = "widget-packages.sqlite3";
+// Keep the prompt compact while grounding the mockup's common visualizations in
+// the canonical catalog. Package validation still uses the complete catalog.
+const GENERATION_PROMPT_EXTENSION_WIDGETS: [&str; 4] = [
+    "ui.meter",
+    "ui.meter_gauge",
+    "ui.sparkline_card",
+    "ui.telemetry.card",
+];
 
 /// Untrusted JSON returned by the model for one declarative widget candidate.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -415,11 +423,11 @@ pub fn generation_prompt(
     catalog.validate()?;
 
     let mut components = Vec::new();
-    for component in catalog
-        .components
-        .values()
-        .filter(|component| component.catalog_id == "basic_catalog")
-    {
+    for component in catalog.components.values().filter(|component| {
+        component.catalog_id == "basic_catalog"
+            || (component.catalog_id == "doofusdock_catalog"
+                && GENERATION_PROMPT_EXTENSION_WIDGETS.contains(&component.ucm_id.as_str()))
+    }) {
         let properties = component
             .properties
             .values()
@@ -455,8 +463,8 @@ pub fn generation_prompt(
     Ok(format!(
         "Create one reusable declarative widget package for this request:\n{request}\n\
          Return exactly one `doofus-widget-package-json` fenced block containing only JSON matching GeneratedWidgetPackage schema version 1.\n\
-         Use only these catalog components and their listed properties:\n{}\n\
-         The surface must use catalog_sha256={} and only basic_catalog or doofusdock_catalog.\n\
+         Prefer these catalog components and their listed properties; do not invent component schemas:\n{}\n\
+         The surface must use catalog_sha256={} and only basic_catalog or doofusdock_catalog. The full catalog remains the validation authority.\n\
          Do not include permissions, renderer calls, agent calls, executable code, scripts, URLs, or external resources.\n\
          Use @path bindings only for values in the surface data_model. Mark simulated values explicitly in fixtures; production data must remain unavailable until an authoritative host data source is bound.\n\
          The capability must be a user.widget.* UI component with a valid x-doofusdock-widget contract.\n\

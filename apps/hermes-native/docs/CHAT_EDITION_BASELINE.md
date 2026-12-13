@@ -187,6 +187,12 @@ The prompt now requests the exact `doofus-widget-package-json` fence recognized 
 
 Validation: locked all-target `cargo check` with `agent-automation` passed after implementation. A nested result type mismatch was caught and corrected during compilation. No tests, live model response, screenshot, UI automation, provider call, install or Gateway interaction was run. The pre-existing `RuntimeDescription::supports` warning remains; CE-05/P0 stay open.
 
+## CE-05 renderer-grounded generation prompt — 2026-12-13
+
+The compact prompt now includes the complete basic component schemas plus canonical DoofusDock catalog entries for the renderer-backed meter, meter gauge, sparkline card and telemetry card, when present. Those additions ground the first GPU/resource monitor shape in the mockup without sending the entire extension catalog to the model. They are prompt guidance only: package validation remains against the full current canonical catalog and digest. Renderer support was checked in the vendored `a2ui_renderer.rs` dispatch table and render arms.
+
+Validation: `cargo fmt --all -- --check`, locked all-target `cargo check`, and offline app launch/UI automation passed. No model request or candidate response was observed; preview, install, production telemetry binding, discovery and runtime instantiation remain unaccepted. CE-05/P0 stay open.
+
 ## Revision-bound widget install review — 2026-12-13
 
 After the candidate preview is open, the card identifies the active-profile local registry as the target and states that install grants no permissions and runs no generated code. The user must explicitly click Install. The request carries the exact package that was previewed and the registry revision used to validate it. The SQLite write transaction rejects a changed revision, revalidates the package and canonical catalog, verifies the deterministic candidate fingerprint, writes the capability/surface row atomically, advances the revision and returns a receipt. Success refreshes the visible installed-ID list. The receipt remains associated with the source transcript message and exact response content hash.

@@ -7892,3 +7892,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark was run.
 - **risks:** No live candidate was rendered or installed; package behavior remains compile-only plus empty-registry shell smoke. UWS/URNE/A2UI/native-inspector discovery, truthful telemetry and widget instantiation remain open; CE-05/P0 remain active. `artifacts/releases/` remains untracked and untouched.
 - **follow_up:** Obtain an observed candidate from the selected model, render/inspect it, exercise user-click installation and restart recovery, then connect the installed capability/surface to canonical discovery and live data.
+
+## 2026-12-13 — Ground widget generation in renderer-backed catalog schemas
+
+- **id:** doofus-code-p0-widget-prompt-renderer-grounding-20261213
+- **timestamp:** 2026-12-13T14:46:08Z
+- **what:** Added bounded prompt context for the canonical meter, meter gauge, sparkline card and telemetry card entries when present in the active A2UI catalog.
+- **why:** The first mockup widget is a live resource monitor; the model needed actual renderer-backed schemas to propose a candidate that can be previewed by this host.
+- **components:** Hermes Native widget generation prompt, DoofusDock A2UI catalog projection, Chat Edition CE-05 docs.
+- **type:** implementation_and_acceptance_grounding
+- **validation:** Locked all-target cargo check passed; `cargo fmt --all -- --check` and `git diff --check` passed after corrections. Offline `hermes-automation` opened Reusable widgets, entered a GPU-monitor request, prepared the prompt and inspected the composer; the captured accessible prompt included LevelMeter, MeterGauge, SparklineCard, TelemetryCard, basic controls and the catalog digest.
+- **performance:** No benchmark run; prompt adds only four extension schema records and does not serialize the full extension catalog.
+- **risks:** Prompt context is not a validator restriction or evidence of model quality. No live model candidate, rendered candidate preview, installation, production telemetry binding, discovery or instantiation was exercised. Existing `RuntimeDescription::supports` dead-code warning remains.
+- **follow_up:** Observe a response from the selected model, validate and preview it, install only after explicit user action, then complete canonical UWS/URNE discovery and authoritative data binding.
