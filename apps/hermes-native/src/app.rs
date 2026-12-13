@@ -7119,28 +7119,31 @@ fn render_message() -> &'static str {
                                         Some((widget_id, surface_id, session));
                                     self.installed_widget_package_sha256 = Some(package_sha256);
                                 }
-                                self.status = format!(
-                                    "Widget change was not saved; restored profile values · {error}"
-                                );
+                                self.widget_package_registry_revision = self
+                                    .widget_package_registry
+                                    .as_ref()
+                                    .and_then(|registry| registry.revision().ok());
+                                self.status =
+                                    "Widget state save failed; restored saved state.".into();
                             }
                             Some(Err(reload_error)) => {
                                 self.installed_widget_instance = None;
                                 self.installed_widget_package_sha256 = None;
                                 self.status = format!(
-                                    "Widget change was not saved and the persisted widget could not be reopened · {error} · {reload_error}"
+                                    "Widget state reload failed · {}",
+                                    reload_error.chars().take(56).collect::<String>()
                                 );
                             }
                             None => {
                                 self.installed_widget_instance = None;
                                 self.installed_widget_package_sha256 = None;
-                                self.status = format!(
-                                    "Widget change was not saved and its persisted state could not be reloaded · {error}"
-                                );
+                                self.status = "Widget state save failed; reopen to recover.".into();
                             }
                         }
                     } else {
                         self.status = format!("Widget interaction rejected · {error}");
                     }
+                    ui.ctx().request_repaint();
                 }
             }
         }

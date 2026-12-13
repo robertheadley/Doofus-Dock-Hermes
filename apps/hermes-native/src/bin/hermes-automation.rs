@@ -16,6 +16,7 @@ enum Action {
     Click(String),
     ClickNth(String, usize),
     BumpWidgetRegistry,
+    UpdateInstalledWidgetRegistry,
     Scroll(String, bool),
     Type(String, String),
     TypeByRole(String, String, String),
@@ -174,6 +175,9 @@ fn run() -> Result<(), String> {
             }
             "--bump-widget-registry-after-review" => {
                 actions.push(Action::BumpWidgetRegistry);
+            }
+            "--update-installed-widget-before-input" => {
+                actions.push(Action::UpdateInstalledWidgetRegistry);
             }
             "--scroll-down" => actions.push(Action::Scroll(
                 take(&args, &mut index, "--scroll-down")?,
@@ -439,6 +443,25 @@ fn run() -> Result<(), String> {
                 println!(
                     "{}",
                     json!({"ok":true,"action":"bump_widget_registry","revision":revision,"target_widget_unchanged":true})
+                );
+            }
+            Action::UpdateInstalledWidgetRegistry => {
+                let package_json = widget_update_candidate.as_deref().ok_or_else(|| {
+                    "--update-installed-widget-before-input requires a widget update fixture"
+                        .to_owned()
+                })?;
+                let receipt =
+                    update_installed_widget_registry_fixture(&profile_path, package_json)?;
+                harness.run();
+                println!(
+                    "{}",
+                    json!({
+                        "ok":true,
+                        "action":"update_installed_widget_registry",
+                        "widget_id":receipt.capability_id,
+                        "version":receipt.version,
+                        "registry_revision":receipt.registry_revision
+                    })
                 );
             }
             Action::Scroll(label, down) => {
@@ -819,6 +842,22 @@ fn install_registry_revision_bump_fixture(
     Ok(receipt.registry_revision)
 }
 
+fn update_installed_widget_registry_fixture(
+    profile_path: &std::path::Path,
+    update_candidate_json: &str,
+) -> Result<hermes_native::widget_compiler::WidgetInstallReceipt, String> {
+    use hermes_native::widget_compiler::WidgetPackageRegistry;
+
+    let base_library = doofusdock_core::discover_doofusdock_a2ui_capability_library()
+        .map_err(|error| format!("discover UCM for stale-widget fixture: {error}"))?;
+    let catalog = doofusdock_core::export_doofusdock_a2ui_catalog()
+        .map_err(|error| format!("discover A2UI catalog for stale-widget fixture: {error}"))?;
+    let mut registry = WidgetPackageRegistry::open(profile_path, base_library, catalog)?;
+    let candidate = registry.validate_candidate_json(update_candidate_json)?;
+    let revision = registry.revision()?;
+    registry.update_at_revision(&candidate, revision)
+}
+
 fn seed_v1_widget_registry(
     profile_path: &std::path::Path,
     candidate: &hermes_native::widget_compiler::ValidatedWidgetCandidate,
@@ -889,9 +928,10 @@ fn describe_node(node: egui_kittest::Node<'_>) -> Value {
 
 fn print_help() {
     println!("Hermes Native background UI agent runner
-Usage: hermes-automation [--native-window] [--viewport WIDTHxHEIGHT] [--markdown-fixture | --first-run-setup-fixture | --long-session-fixture | --transcript-find-fixture | --transcript-timestamps-fixture | --session-pane-fixture | --session-cwd-fixture | --recent-session-switcher-fixture | --recent-session-reorder-fixture | --command-center-sessions-fixture | --plugins-catalog-fixture | --plugin-install-review-fixture | --plugin-update-scan-review-fixture | --plugin-auto-update-fixture | --plugin-update-all-report-fixture | --connectors-fixture | --artifacts-fixture | --files-preview-fixture | --image-preview-fixture | --svg-preview-fixture | --pdf-preview-fixture | --pdf-scroll-fixture | --html-preview-fixture] [--inspect] [--click ACCESSIBLE_NAME | --click-nth ACCESSIBLE_NAME ZERO_BASED_OCCURRENCE] [--bump-widget-registry-after-review] [--scroll-up ACCESSIBLE_NAME | --scroll-down ACCESSIBLE_NAME] [--type ACCESSIBLE_NAME TEXT | --type-role ROLE ACCESSIBLE_NAME TEXT] [--screenshot PATH]...
+Usage: hermes-automation [--native-window] [--viewport WIDTHxHEIGHT] [--markdown-fixture | --first-run-setup-fixture | --long-session-fixture | --transcript-find-fixture | --transcript-timestamps-fixture | --session-pane-fixture | --session-cwd-fixture | --recent-session-switcher-fixture | --recent-session-reorder-fixture | --command-center-sessions-fixture | --plugins-catalog-fixture | --plugin-install-review-fixture | --plugin-update-scan-review-fixture | --plugin-auto-update-fixture | --plugin-update-all-report-fixture | --connectors-fixture | --artifacts-fixture | --files-preview-fixture | --image-preview-fixture | --svg-preview-fixture | --pdf-preview-fixture | --pdf-scroll-fixture | --html-preview-fixture] [--inspect] [--click ACCESSIBLE_NAME | --click-nth ACCESSIBLE_NAME ZERO_BASED_OCCURRENCE] [--bump-widget-registry-after-review | --update-installed-widget-before-input] [--scroll-up ACCESSIBLE_NAME | --scroll-down ACCESSIBLE_NAME] [--type ACCESSIBLE_NAME TEXT | --type-role ROLE ACCESSIBLE_NAME TEXT] [--screenshot PATH]...
 --widget-update-rollback-fixture exercises isolated widget package install, versioned update, last-known-good rollback, and then opens the normal offline fixture UI.
 --widget-update-ui-fixture and --widget-update-incompatible-fixture exercise explicit candidate preview/update approval, live value preservation, and migration refusal/review. --widget-update-removed-field-fixture prepares a candidate that removes a modified field so its explicit discard approval can be inspected. --bump-widget-registry-after-review installs an isolated second package to advance the registry while a migration review is pending.
+--update-installed-widget-before-input updates the active synthetic widget from a second registry handle before the next UI input, exercising stale-session persistence recovery.
 Actions run in order against an isolated offline Hermes Native UI. No native window is opened and no Hermes gateway is started.
 Accessible actions use egui's AccessKit UI tree and normal widget input handling.
 --stdio starts the Playwright-shaped headless UI protocol with Gateway access disabled.

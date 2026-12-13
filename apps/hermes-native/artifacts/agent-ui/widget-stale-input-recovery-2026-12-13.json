@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "observed_at_utc": "2026-12-13T20:34:23Z",
+  "fixture": "synthetic offline profile widget",
+  "scenario": "open v1.0 with enabled=true -> second registry handle updates same ID to v1.1/revision2 -> stale session toggles -> fingerprint guard rejects write -> UI restores enabled=true and refreshes displayed revision2",
+  "external_registry_update": {
+    "version": "1.1.0",
+    "registry_revision": 2
+  },
+  "stale_input": "rejected",
+  "report": {
+    "status": "Widget state save failed; restored saved state.",
+    "widget_id": "user.widget.automation_fixture",
+    "widget_version": "1.1.0",
+    "registry_revision": 2,
+    "current_registry_revision": 2,
+    "live_data_model": {
+      "enabled": true
+    },
+    "widget_state_reopen_probe": {
+      "enabled": true
+    },
+    "pending_migration_reviews": []
+  },
+  "source_sha256": {
+    "apps/hermes-native/src/app.rs": "8723487549600092a3d55f9b972b2c56b7aa84d3809caa632d844e626d70baad",
+    "apps/hermes-native/src/widget_compiler.rs": "ea54a6b46e7a9de2bdab1e744f3071a75dc942614e5a819651e7250f778c46ae",
+    "apps/hermes-native/src/bin/hermes-automation.rs": "eef642b3a426f77ad7ab0366d474597581e0ecf272f3790f3c2ddde202ed80b8"
+  },
+  "runner_sha256": "1d659ece04d5f224adbb849efc1fc80b96f8bacc07497d3e467c60bcb0b51df8",
+  "screenshot_sha256": "f64d54ceb5aa2d2a44316d845ae9e48c517c82d699d68cf59b1c491406f0068a",
+  "live_model_or_gateway_used": false
+}

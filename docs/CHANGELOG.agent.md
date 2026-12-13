@@ -8200,3 +8200,14 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark run or performance claim.
 - **risks:** CE-05/06 and P0 remain incomplete; live provider model acceptance, second-widget, discovery and packaged Windows gates remain open. Existing worktree residue was excluded.
 - **follow_up:** Continue P0 with model-generated widget acceptance when provider authentication is available; finish remaining release and cross-product gates.
+
+- **id:** doofus-code-p0-widget-stale-input-recovery-20261213
+- **timestamp:** 2026-12-13T20:37:26Z
+- **what:** Made failed widget-state recovery status truthful across stale-package and other save errors. Added an automation action that updates an installed synthetic widget from a second registry handle before the UI submits a stale data patch. Captured recovery at v1.1.0/revision 2 with the persisted enabled value restored.
+- **why:** Prevent stale widget edits from overwriting a newer package generation, restore the matching profile value, and avoid attributing every save failure to a concurrent window.
+- **components:** Hermes Native Task Manager widget input, profile WidgetPackageRegistry, automation runner, CE-05/06 baseline and backlog.
+- **type:** implementation and validation
+- **validation:** \`cargo fmt --all -- --check\`, locked \`cargo check\`, optimized-debug-info \`cargo rustc\` runner build, direct isolated UI automation, screenshot inspection, and receipt/source/runner/screenshot SHA-256 checks passed. No Cargo tests, Gateway, model, or provider calls were run.
+- **performance:** No benchmark or performance claim.
+- **risks:** Offline synthetic registry race only. Raw SQLite I/O failure is not fault-injected. The fixture screenshot also shows a separate candidate rejected because its version equals the newly installed version. CE-05/06 and P0 remain open.
+- **follow_up:** Add direct SQLite write-failure injection. Continue live model-generated widget preview/install/update acceptance, second-widget discovery, production telemetry, and packaged Windows validation.
