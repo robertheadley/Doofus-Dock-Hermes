@@ -7801,3 +7801,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed; startup cost of opening and validating the profile store has not been measured.
 - **risks:** Registry failure is reported in the Task Manager and does not stop the app; installed packages remain undiscoverable to UWS/URNE/A2UI/native inspector and are not rendered or installable through UI.
 - **follow_up:** Add model-backed candidate generation through the selected session, isolated preview and scoped authorization, then atomically install and expose the validated widget through existing canonical discovery/rendering paths.
+
+## 2026-12-13 — Publish the profile widget registry startup integration
+
+- **id:** doofus-code-p0-widget-registry-startup-publication-20261213
+- **timestamp:** 2026-12-13T13:41:14Z
+- **what:** Published implementation commit `253a48059905631bb68f63a255ea01def61dbbaa` to Doofus Code `main` and verified the remote ref.
+- **why:** Deliver the profile registry startup integration and its direct UI evidence on the active product branch.
+- **components:** Doofus Code main, Hermes Native CE-05 startup/Task Manager.
+- **type:** Publication.
+- **validation:** Fast-forward push succeeded; `git ls-remote` confirmed `main` at `253a48059905631bb68f63a255ea01def61dbbaa`. Build, isolated automation interaction and diff checks passed before publication.
+- **performance:** No benchmark performed.
+- **risks:** Live generation, review/authorization, preview, UWS/URNE/A2UI/native inspector discovery and widget instantiation remain open; `artifacts/releases/` remains untracked and untouched.
+- **follow_up:** Implement provider-backed candidate generation and review through the selected chat session, then connect accepted packages to canonical discovery/rendering paths.
