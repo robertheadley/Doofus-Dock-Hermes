@@ -7558,3 +7558,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed.
 - **risks:** Headless behavior is verified; packaged visible interaction and live Gateway acceptance remain open. CE-01 and P0 remain incomplete.
 - **follow_up:** Add real-source task, permission and verification cards incrementally while preserving scoped ownership and P0 acceptance gates.
+
+## 2026-12-13 — Publish compact shell reasoning control
+
+- **id:** doofus-code-p0-reasoning-shell-publication-20261213
+- **timestamp:** 2026-12-13T09:53:13Z
+- **what:** Published commit `34cb79e83142c435d7cf41516ffe8654f6bf1286` to `origin/main` and verified the remote SHA.
+- **why:** Deliver the validated reasoning control and keep the P0 reference-transition evidence current.
+- **components:** Doofus Code main, Hermes Native chat shell, CE-01/03 evidence.
+- **type:** Publication.
+- **validation:** Focused UI tests passed 2/2; locked all-target suite passed 1004 library, 17 automation-protocol and 3 launcher; `cargo fmt --check`, `git diff --check`, expected-parent and post-push remote SHA checks passed.
+- **performance:** No benchmark performed.
+- **risks:** Packaged visible acceptance and full P0 criteria remain open; operator-owned `artifacts/releases/` was excluded.
+- **follow_up:** Continue the data-backed mockup transition with canonical task progress, permission and verification cards.
