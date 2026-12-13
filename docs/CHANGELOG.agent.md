@@ -7341,3 +7341,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance change measured; the shell adds fixed layout regions on wide chat views.
 - **risks:** Capture is headless/offline. Task details and live task/tool/permission/verification cards are unavailable; packaged-window behavior, visual tolerance, and CE acceptance remain open. The Hermes task bridge was unavailable, so canonical task revision 1479 was not advanced.
 - **follow_up:** Continue with real task-source integration and CE-04 model-facing UI editing; restore bridge connectivity before updating the canonical handoff. Preserve unrelated `artifacts/releases/`.
+
+## 2026-12-13 — Publish the chat shell frame
+
+- **id:** `doofus-code-p0-mockup-shell-publication-20261213`
+- **timestamp:** `2026-12-13T06:19:49Z`
+- **what:** Published `0e95ac1afbd6222eaee01b69156e9b97d62d5ed6` to `origin/main` by fast-forward after validating the shell increment.
+- **why:** Keep the user's first-usable Doofus Code work visible on the canonical branch.
+- **components:** Doofus Code native shell and mockup-facing evidence/docs.
+- **type:** Publication.
+- **validation:** `git ls-remote origin refs/heads/main` exactly matched local HEAD after push.
+- **performance:** No performance change measured.
+- **risks:** CE milestones and live task cards remain incomplete; the Hermes task handoff could not be advanced because the bridge tunnel client was not seen.
+- **follow_up:** Continue P0 from this main revision and update the canonical task handoff when the bridge is reachable.
