@@ -68,7 +68,7 @@ This is repository test evidence, not live agent acceptance. No model, Gateway, 
 
 
 
-New profiles use `InterfaceMode::Simple` and the left-sidebar layout by default. The sessions sidebar and primary workspace remain visible; optional Bots, Review, Files and Terminal panes remain closed. Existing saved `advanced` or `simple` mode values are read unchanged, so the default applies to new/mode-less preference files. In offline mode, users can write and keep a composer draft while Send stays unavailable until Gateway readiness. Focused test: `layout::tests::new_workspace_defaults_to_chat_focused_simple_layout`. The earlier source-bound native screenshot predates this preference change; no CE-01 phase is accepted yet.
+New profiles use `InterfaceMode::Simple` and the left-sidebar layout by default. The sessions sidebar and primary workspace remain visible; optional Bots, Review, Files and Terminal panes remain closed. Existing saved `advanced` or `simple` mode values are read unchanged, so the default applies to new/mode-less preference files. In offline mode, users can write and keep a composer draft while Send stays unavailable until Gateway readiness. Tests: `layout::tests::new_workspace_defaults_to_chat_focused_simple_layout` and `app::tests::offline_new_chat_composer_accepts_draft_while_send_stays_disabled`; the latter types “Draft while offline”, checks the app draft, and asserts Send is disabled. The full locked serial suite on this revision passes 978 library, 17 automation-protocol and 3 launcher tests. The earlier source-bound native screenshot predates this preference change; CE-01 remains unaccepted pending live Gateway, packaged visible interaction and reference pairing.
 
 
 

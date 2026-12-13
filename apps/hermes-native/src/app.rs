@@ -76106,6 +76106,33 @@ mod tests {
         std::fs::remove_dir_all(profile_dir).unwrap();
     }
 
+    #[cfg(feature = "agent-automation")]
+    #[test]
+    fn offline_new_chat_composer_accepts_draft_while_send_stays_disabled() {
+        let (mut app, profile_dir) = isolated_app();
+        app.route = AppRoute::NewChat;
+        assert!(!app.gateway_connected);
+        let app = std::rc::Rc::new(std::cell::RefCell::new(app));
+        let frame_app = app.clone();
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1280.0, 800.0))
+            .build_ui(move |ui| frame_app.borrow_mut().draw(ui));
+
+        let composer = harness.get_by_label("Message composer");
+        assert!(!composer.accesskit_node().is_disabled());
+        composer.focus();
+        harness.run();
+        harness
+            .get_by_label("Message composer")
+            .type_text("Draft while offline");
+        harness.run();
+        assert_eq!(app.borrow().draft, "Draft while offline");
+        assert!(harness.get_by_label("Send").accesskit_node().is_disabled());
+
+        drop(harness);
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).unwrap();
+    }
     #[test]
     fn new_chat_composer_draft_restores_after_restart_and_clear_removes_storage() {
         let (mut app, profile_dir) = isolated_app();

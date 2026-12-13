@@ -58,4 +58,4 @@ The initial locked serial suite had three failures in model-picker confirmation/
 
 ## CE-01 chat-first default update — 2026-12-12
 
-Fresh preference files now default to the existing Simple interface and sidebar-left profile. Existing persisted interface-mode choices remain unchanged. Optional panes stay closed, and the offline composer remains editable while sending is still Gateway-gated. The focused default-layout test passes; CE-01 remains partial pending live Gateway, packaged Windows interaction and reference pairing.
+Fresh preference files now default to the existing Simple interface and sidebar-left profile. Existing persisted interface-mode choices remain unchanged. Optional panes stay closed, and the offline composer remains editable while sending is still Gateway-gated. The focused default-layout test passes. A separate offline NewChat regression now types “Draft while offline”, verifies the draft state, and confirms Send stays disabled. The locked serial suite passes 978 library, 17 automation-protocol and 3 launcher tests. CE-01 remains partial pending live Gateway, packaged Windows interaction and reference pairing.

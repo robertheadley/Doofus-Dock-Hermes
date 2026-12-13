@@ -7097,3 +7097,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** None claimed.
 - **risks:** CE-00, CE-01 and CE-02 acceptance remain open; screenshot is headless/offline.
 - **follow_up:** Continue against published main with native visible/package and live agent-workflow validation.
+
+## 2026-12-13 — Verify offline new-chat draft editing
+
+- **id:** `doofus-code-ce01-offline-draft-20261213`
+- **timestamp:** `2026-12-13T00:06:29Z`
+- **what:** Added a regression proving the fresh offline NewChat composer accepts and stores a draft while Send is disabled.
+- **why:** Chat-first usability should allow writing before Gateway connection without implying that submission is available.
+- **components:** Hermes Native composer, CE-01 plan and baseline evidence.
+- **type:** Regression coverage and acceptance evidence.
+- **validation:** The focused regression passed; the complete locked serial all-target suite passed 978 library, 17 automation-protocol and 3 launcher tests. `git diff --check` is recorded after the documentation update.
+- **performance:** No performance change measured or claimed.
+- **risks:** Offline renderer test only; live Gateway, packaged visible interaction and reference pairing remain open.
+- **follow_up:** Continue CE-01 live and packaged acceptance; keep CE-01 partial until those gates are satisfied.
