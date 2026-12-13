@@ -7788,3 +7788,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed.
 - **risks:** CE-05 runtime integration and all remaining P0 acceptance gates remain open; `artifacts/releases/` stayed untracked and untouched.
 - **follow_up:** Continue with live provider generation, isolated preview and owner-scoped authorization; then atomically register, discover and instantiate the package.
+
+## 2026-12-13 — Open the profile widget registry in Hermes Native
+
+- **id:** doofus-code-p0-widget-registry-startup-20261213
+- **timestamp:** 2026-12-13T13:34:42Z
+- **what:** Opened the durable widget package registry during app startup using canonical UCM/A2UI sources; added a Task Manager section that reports registry readiness, revision, installed component IDs, or a validation/open error.
+- **why:** Make persisted reusable widgets visible to the running app and advance the mockup's data-backed widget surface without claiming generation or installation is available.
+- **components:** Hermes Native app startup, profile SQLite widget package registry, Task Manager.
+- **type:** Product integration.
+- **validation:** `cargo fmt --all -- --check`, `git diff --check`, and `cargo check --locked -p hermes-native --all-targets --features agent-automation` passed. Isolated offline automation inspection and click confirmed the accessible disclosure and the truthful `Profile store ready · revision 0` / `No installed reusable widgets` state. No tests or live Gateway/package interaction were run. Existing `RuntimeDescription::supports` dead-code warning remains.
+- **performance:** No benchmark performed; startup cost of opening and validating the profile store has not been measured.
+- **risks:** Registry failure is reported in the Task Manager and does not stop the app; installed packages remain undiscoverable to UWS/URNE/A2UI/native inspector and are not rendered or installable through UI.
+- **follow_up:** Add model-backed candidate generation through the selected session, isolated preview and scoped authorization, then atomically install and expose the validated widget through existing canonical discovery/rendering paths.

@@ -2899,6 +2899,10 @@ pub struct HermesNativeApp {
     gateway_event_deduplicator: GatewayEventDeduplicator,
     gateway_endpoint: Option<GatewayEndpoint>,
     gateway_runtime: Option<crate::gateway_runtime::RuntimeDescription>,
+    widget_package_registry: Option<crate::widget_compiler::WidgetPackageRegistry>,
+    widget_package_registry_error: Option<String>,
+    installed_widget_ids: Vec<String>,
+    widget_package_registry_revision: Option<u64>,
     installed_profile_roster: Option<CachedHermesProfiles>,
     sessions: Vec<SessionSummary>,
     project_session_colors: BTreeMap<(String, String), Option<String>>,
@@ -5425,6 +5429,17 @@ fn render_message() -> &'static str {
                 Ok(drafts) => (drafts, None),
                 Err(error) => (Vec::new(), Some(error)),
             };
+        let (
+            widget_package_registry,
+            widget_package_registry_error,
+            installed_widget_ids,
+            widget_package_registry_revision,
+        ) = match open_profile_widget_package_registry(workspace.data_directory()) {
+            Ok((registry, installed_widget_ids, revision)) => {
+                (Some(registry), None, installed_widget_ids, Some(revision))
+            }
+            Err(error) => (None, Some(error), Vec::new(), None),
+        };
         let keybinding_platform = current_key_platform();
         let (keybindings, keybindings_error) = match KeybindingStore::load(
             workspace.data_directory().join("keybindings.json"),
@@ -5510,6 +5525,10 @@ fn render_message() -> &'static str {
             gateway_event_deduplicator: GatewayEventDeduplicator::default(),
             gateway_endpoint: None,
             gateway_runtime: None,
+            widget_package_registry,
+            widget_package_registry_error,
+            installed_widget_ids,
+            widget_package_registry_revision,
             installed_profile_roster: None,
             sessions: Vec::new(),
             project_session_colors: BTreeMap::new(),
@@ -6485,6 +6504,41 @@ fn render_message() -> &'static str {
                 panel.set_min_size(available);
                 panel.heading("Task Manager");
                 panel.separator();
+                panel.add_space(6.0);
+                egui::CollapsingHeader::new("Reusable widgets")
+                    .id_salt("mockup-reusable-widgets")
+                    .show(panel, |panel| {
+                        if let Some(error) = &self.widget_package_registry_error {
+                            panel.colored_label(
+                                Color32::from_rgb(248, 113, 113),
+                                format!("Profile widget store unavailable: {error}"),
+                            );
+                            return;
+                        }
+                        if self.widget_package_registry.is_none() {
+                            panel.label("Profile widget store is not open.");
+                            return;
+                        }
+                        let revision = self.widget_package_registry_revision.unwrap_or_default();
+                        panel.label(
+                            RichText::new(format!(
+                                "Profile store ready · revision {revision}"
+                            ))
+                            .size(CAPTION_TEXT_SIZE)
+                            .color(MUTED),
+                        );
+                        if self.installed_widget_ids.is_empty() {
+                            panel.label(
+                                RichText::new("No installed reusable widgets")
+                                    .size(CAPTION_TEXT_SIZE)
+                                    .color(MUTED),
+                            );
+                        } else {
+                            for id in &self.installed_widget_ids {
+                                panel.label(id);
+                            }
+                        }
+                    });
                 panel.add_space(6.0);
                 panel.label(
                     RichText::new("Plan progress unavailable · no connected task plan")
@@ -46539,6 +46593,33 @@ fn effective_ui_patch_parameters(
             ..preview
         })
     })
+}
+
+fn open_profile_widget_package_registry(
+    data_directory: &std::path::Path,
+) -> Result<
+    (
+        crate::widget_compiler::WidgetPackageRegistry,
+        Vec<String>,
+        u64,
+    ),
+    String,
+> {
+    let base_library = doofusdock_core::discover_doofusdock_a2ui_capability_library()
+        .map_err(|error| format!("discover canonical UCM widget capabilities: {error}"))?;
+    let catalog = doofusdock_core::export_doofusdock_a2ui_catalog()
+        .map_err(|error| format!("export canonical A2UI widget catalog: {error}"))?;
+    let registry =
+        crate::widget_compiler::WidgetPackageRegistry::open(data_directory, base_library, catalog)?;
+    let library = registry.library()?;
+    let installed_widget_ids = library
+        .capabilities
+        .keys()
+        .filter(|id| id.starts_with("user.widget."))
+        .cloned()
+        .collect();
+    let revision = registry.revision()?;
+    Ok((registry, installed_widget_ids, revision))
 }
 
 fn transcript_command_outcomes(
