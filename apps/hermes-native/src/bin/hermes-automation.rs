@@ -14,6 +14,7 @@ mod automation_protocol;
 enum Action {
     Inspect,
     Click(String),
+    ClickNth(String, usize),
     Scroll(String, bool),
     Type(String, String),
     TypeByRole(String, String, String),
@@ -117,6 +118,7 @@ fn run() -> Result<(), String> {
     let mut widget_update_rollback_fixture = false;
     let mut widget_update_ui_fixture = false;
     let mut widget_update_incompatible_fixture = false;
+    let mut widget_update_removed_field_fixture = false;
     let mut index = 0;
     while index < args.len() {
         let arg = &args[index];
@@ -160,7 +162,15 @@ fn run() -> Result<(), String> {
             "--widget-update-rollback-fixture" => widget_update_rollback_fixture = true,
             "--widget-update-ui-fixture" => widget_update_ui_fixture = true,
             "--widget-update-incompatible-fixture" => widget_update_incompatible_fixture = true,
+            "--widget-update-removed-field-fixture" => widget_update_removed_field_fixture = true,
             "--click" => actions.push(Action::Click(take(&args, &mut index, "--click")?)),
+            "--click-nth" => {
+                let label = take(&args, &mut index, "--click-nth")?;
+                let occurrence = take(&args, &mut index, "--click-nth occurrence")?
+                    .parse::<usize>()
+                    .map_err(|_| "--click-nth occurrence must be a zero-based integer")?;
+                actions.push(Action::ClickNth(label, occurrence));
+            }
             "--scroll-down" => actions.push(Action::Scroll(
                 take(&args, &mut index, "--scroll-down")?,
                 true,
@@ -217,6 +227,7 @@ fn run() -> Result<(), String> {
         widget_update_rollback_fixture,
         widget_update_ui_fixture,
         widget_update_incompatible_fixture,
+        widget_update_removed_field_fixture,
     ]
     .into_iter()
     .filter(|enabled| *enabled)
@@ -227,11 +238,14 @@ fn run() -> Result<(), String> {
     }
     let profile = TemporaryProfile::create()?;
     let profile_path = profile.0.clone();
-    let widget_update_candidate = if widget_update_ui_fixture || widget_update_incompatible_fixture
+    let widget_update_candidate = if widget_update_ui_fixture
+        || widget_update_incompatible_fixture
+        || widget_update_removed_field_fixture
     {
         Some(prepare_widget_update_ui_fixture(
             &profile_path,
             widget_update_incompatible_fixture,
+            widget_update_removed_field_fixture,
         )?)
     } else {
         None
@@ -380,6 +394,25 @@ fn run() -> Result<(), String> {
                     json!({"ok":true,"action":"click","label":label,"role":role})
                 );
             }
+            Action::ClickNth(label, occurrence) => {
+                let role = {
+                    let mut matches = harness
+                        .query_all_by(|node| node.label().as_deref() == Some(label.as_str()));
+                    let node = matches.nth(occurrence).ok_or_else(|| {
+                        format!(
+                            "no accessible control named {label:?} at zero-based occurrence {occurrence}"
+                        )
+                    })?;
+                    let role = format!("{:?}", node.accesskit_node().role());
+                    node.click();
+                    role
+                };
+                harness.run();
+                println!(
+                    "{}",
+                    json!({"ok":true,"action":"click_nth","label":label,"occurrence":occurrence,"role":role})
+                );
+            }
             Action::Scroll(label, down) => {
                 let node = harness
                     .query_by_label(&label)
@@ -471,7 +504,10 @@ fn run() -> Result<(), String> {
             }
         }
     }
-    if widget_update_ui_fixture || widget_update_incompatible_fixture {
+    if widget_update_ui_fixture
+        || widget_update_incompatible_fixture
+        || widget_update_removed_field_fixture
+    {
         println!(
             "{}",
             json!({"ok":true,"action":"widget_update_report","report":app.borrow().widget_update_automation_report()})
@@ -650,6 +686,7 @@ fn seed_installed_widget_fixture(
 fn prepare_widget_update_ui_fixture(
     profile_path: &std::path::Path,
     incompatible_state: bool,
+    remove_enabled_field: bool,
 ) -> Result<String, String> {
     use hermes_native::widget_compiler::{
         GENERATED_WIDGET_PACKAGE_SCHEMA_VERSION, GeneratedWidgetPackage, WidgetPackageRegistry,
@@ -686,13 +723,25 @@ fn prepare_widget_update_ui_fixture(
         .capability
         .set_widget_contract(&contract)
         .map_err(|error| format!("set update fixture package version: {error}"))?;
-    package.surface.title = if incompatible_state {
+    package.surface.title = if remove_enabled_field {
+        "Removed field widget update fixture".into()
+    } else if incompatible_state {
         "Incompatible widget update fixture".into()
     } else {
         "Compatible widget update fixture".into()
     };
     if incompatible_state {
         package.surface.data_model["enabled"] = json!("not a compatible boolean value");
+    }
+    if remove_enabled_field
+        && package
+            .surface
+            .data_model
+            .as_object_mut()
+            .and_then(|model| model.remove("enabled"))
+            .is_none()
+    {
+        return Err("removed-field fixture expected the enabled data-model field".into());
     }
     serde_json::to_string(&package)
         .map_err(|error| format!("encode widget update UI fixture: {error}"))
@@ -768,9 +817,9 @@ fn describe_node(node: egui_kittest::Node<'_>) -> Value {
 
 fn print_help() {
     println!("Hermes Native background UI agent runner
-Usage: hermes-automation [--native-window] [--viewport WIDTHxHEIGHT] [--markdown-fixture | --first-run-setup-fixture | --long-session-fixture | --transcript-find-fixture | --transcript-timestamps-fixture | --session-pane-fixture | --session-cwd-fixture | --recent-session-switcher-fixture | --recent-session-reorder-fixture | --command-center-sessions-fixture | --plugins-catalog-fixture | --plugin-install-review-fixture | --plugin-update-scan-review-fixture | --plugin-auto-update-fixture | --plugin-update-all-report-fixture | --connectors-fixture | --artifacts-fixture | --files-preview-fixture | --image-preview-fixture | --svg-preview-fixture | --pdf-preview-fixture | --pdf-scroll-fixture | --html-preview-fixture] [--inspect] [--click ACCESSIBLE_NAME] [--scroll-up ACCESSIBLE_NAME | --scroll-down ACCESSIBLE_NAME] [--type ACCESSIBLE_NAME TEXT | --type-role ROLE ACCESSIBLE_NAME TEXT] [--screenshot PATH]...
+Usage: hermes-automation [--native-window] [--viewport WIDTHxHEIGHT] [--markdown-fixture | --first-run-setup-fixture | --long-session-fixture | --transcript-find-fixture | --transcript-timestamps-fixture | --session-pane-fixture | --session-cwd-fixture | --recent-session-switcher-fixture | --recent-session-reorder-fixture | --command-center-sessions-fixture | --plugins-catalog-fixture | --plugin-install-review-fixture | --plugin-update-scan-review-fixture | --plugin-auto-update-fixture | --plugin-update-all-report-fixture | --connectors-fixture | --artifacts-fixture | --files-preview-fixture | --image-preview-fixture | --svg-preview-fixture | --pdf-preview-fixture | --pdf-scroll-fixture | --html-preview-fixture] [--inspect] [--click ACCESSIBLE_NAME | --click-nth ACCESSIBLE_NAME ZERO_BASED_OCCURRENCE] [--scroll-up ACCESSIBLE_NAME | --scroll-down ACCESSIBLE_NAME] [--type ACCESSIBLE_NAME TEXT | --type-role ROLE ACCESSIBLE_NAME TEXT] [--screenshot PATH]...
 --widget-update-rollback-fixture exercises isolated widget package install, versioned update, last-known-good rollback, and then opens the normal offline fixture UI.
---widget-update-ui-fixture and --widget-update-incompatible-fixture exercise explicit candidate preview/update approval, live value preservation, and refusal when a changed value needs migration.
+--widget-update-ui-fixture and --widget-update-incompatible-fixture exercise explicit candidate preview/update approval, live value preservation, and migration refusal/review. --widget-update-removed-field-fixture prepares a candidate that removes a modified field so its explicit discard approval can be inspected.
 Actions run in order against an isolated offline Hermes Native UI. No native window is opened and no Hermes gateway is started.
 Accessible actions use egui's AccessKit UI tree and normal widget input handling.
 --stdio starts the Playwright-shaped headless UI protocol with Gateway access disabled.

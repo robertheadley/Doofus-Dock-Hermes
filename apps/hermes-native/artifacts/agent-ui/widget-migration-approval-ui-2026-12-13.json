@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "timestamp": "2026-12-13T19:03:47Z",
+  "source_commit": "7f0f21a333fa72b5001a7d86b34ab699936d1ac4",
+  "branch": "codex/doofus-code-p0",
+  "validation_mode": "Offline Hermes Native UI automation with isolated temporary profile; Gateway disabled; zero provider calls",
+  "build_command": "cargo rustc --locked -p hermes-native --features agent-automation --bin hermes-automation -- -C debuginfo=0 -C codegen-units=32",
+  "actions": [
+    "preview incompatible bool-to-string candidate",
+    "request update; show exact migration review at pinned registry revision and candidate SHA-256",
+    "approve reset and update",
+    "repeat from clean profile and cancel migration",
+    "preview candidate with a modified field removed",
+    "approve explicit discard of removed value",
+    "change the active widget value after review and before approval via zero-based accessible-node selection"
+  ],
+  "approved_update": {
+    "status": "Widget updated and opened",
+    "widget_id": "user.widget.automation_fixture",
+    "widget_version": "1.1.0",
+    "registry_revision": 2,
+    "live_data_model": {
+      "enabled": "not a compatible boolean value"
+    },
+    "pending_migration_reviews": []
+  },
+  "cancelled_update": {
+    "status": "Widget state migration cancelled; installed widget unchanged",
+    "widget_id": "user.widget.automation_fixture",
+    "widget_version": "1.0.0",
+    "registry_revision": 1,
+    "live_data_model": {
+      "enabled": true
+    },
+    "pending_migration_reviews": []
+  },
+  "screenshots": [
+    {
+      "path": "apps/hermes-native/artifacts/agent-ui/widget-migration-review-2026-12-13.png",
+      "size_bytes": 240384,
+      "sha256": "97457f95ac2f3ff85944ae0fd5fec76fc7b974681db06898917b42805489cc9f"
+    },
+    {
+      "path": "apps/hermes-native/artifacts/agent-ui/widget-migration-approved-2026-12-13.png",
+      "size_bytes": 142172,
+      "sha256": "b3e2e376aa6024b1980bc300d6b7b671c73bc54bf928d7179368619d6639fc08"
+    },
+    {
+      "path": "apps/hermes-native/artifacts/agent-ui/widget-migration-cancel-review-2026-12-13.png",
+      "size_bytes": 240384,
+      "sha256": "97457f95ac2f3ff85944ae0fd5fec76fc7b974681db06898917b42805489cc9f"
+    },
+    {
+      "path": "apps/hermes-native/artifacts/agent-ui/widget-migration-cancelled-2026-12-13.png",
+      "size_bytes": 204927,
+      "sha256": "243cd858d419849886ab45df382c3ad24e3a24b8f8c99a5ffe1e838880228bff"
+    },
+    {
+      "path": "apps/hermes-native/artifacts/agent-ui/widget-migration-removed-review-2026-12-13.png",
+      "size_bytes": 240628,
+      "sha256": "778a1654fe21d2974d232c71902f0638794b234493de5e8d2ee9ac98924dc5c5"
+    },
+    {
+      "path": "apps/hermes-native/artifacts/agent-ui/widget-migration-removed-approved-2026-12-13.png",
+      "size_bytes": 142172,
+      "sha256": "b3e2e376aa6024b1980bc300d6b7b671c73bc54bf928d7179368619d6639fc08"
+    },
+    {
+      "path": "apps/hermes-native/artifacts/agent-ui/widget-migration-stale-review-2026-12-13.png",
+      "size_bytes": 261049,
+      "sha256": "b2ecd8c20a9a3187413d90d6b3f18cdb3af3fc8d030f753f7dda8e90a74d6027"
+    }
+  ],
+  "source_and_build": [
+    {
+      "path": "apps/hermes-native/src/app.rs",
+      "size_bytes": 3526554,
+      "sha256": "1e7d73c1dc0d952a264e93da8d9bb5aff0c265d22fa2890c9b9cb9e2b2b26c68"
+    },
+    {
+      "path": "apps/hermes-native/src/bin/hermes-automation.rs",
+      "size_bytes": 99488,
+      "sha256": "3b96a3e60a67505bce8b82b4e25fdd093d826a7b535b99db8685722a73e5aba6"
+    },
+    {
+      "path": "target/debug/hermes-automation.exe",
+      "size_bytes": 122651136,
+      "sha256": "338e1ba5e89b5328cff343fbb64886a1fc423f8d339bf0dcfabab13207b99fd4"
+    }
+  ],
+  "limitations": [
+    "Synthetic package fixture, not a model-generated widget.",
+    "Changed-shape approval, removed-field discard, cancellation, and live-value stale-review rejection were observed; external registry-revision stale rejection, packaged Windows interaction, provider/Gateway flow, and a second independent widget remain unverified.",
+    "The UI automation runner was built against current source and checked with cargo check; Cargo tests were not run."
+  ],
+  "approved_removed_field_update": {
+    "status": "Widget updated and opened",
+    "widget_id": "user.widget.automation_fixture",
+    "widget_version": "1.1.0",
+    "registry_revision": 2,
+    "live_data_model": {},
+    "pending_migration_reviews": []
+  },
+  "stale_live_value_review": {
+    "status": "Widget migration review expired because the candidate, registry, active widget, or live values changed",
+    "widget_id": "user.widget.automation_fixture",
+    "widget_version": "1.0.0",
+    "registry_revision": 1,
+    "live_data_model": {
+      "enabled": false
+    },
+    "pending_migration_reviews": []
+  }
+}

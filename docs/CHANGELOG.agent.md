@@ -8051,3 +8051,69 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark run or performance claim.
 - **risks:** The slice remains synthetic/offline; live model-generated update, migration approval, persistent values, second-widget discovery and packaged Windows acceptance remain open.
 - **follow_up:** Continue P0 with real task-data wiring and model-generated widget lifecycle acceptance when the required live integration/credentials are available.
+
+- **id:** doofus-code-p0-widget-migration-review-20261213
+- **timestamp:** 2026-12-13T18:48:38Z
+- **what:** Added a candidate-bound migration review that lists incompatible JSON data paths and old/new types. The review is pinned to widget identity, candidate SHA-256 and profile registry revision. Approve resets the listed values to candidate defaults after a second live-state comparison; Cancel leaves the installed package and transient values unchanged. Added direct UI approval/cancel evidence and a hash-bound receipt.
+- **why:** Allow deliberate widget evolution while protecting modified state from silent loss and preserving the versioned update transaction's stale-revision guard.
+- **components:** Hermes Native Task Manager candidate card, widget package migration compatibility, CE-06 baseline/backlog/architecture, Chat Edition plan and offline automation evidence.
+- **type:** implementation and validation
+- **validation:** `cargo fmt --all -- --check`, `git diff --check`, `cargo check --locked -p hermes-native --features agent-automation --bin hermes-automation`, source-paired automation runner build, direct offline approve and cancel UI flows. Approve finished at v1.1.0/revision 2 with the candidate default; cancel stayed at v1.0.0/revision 1 with `enabled: true`. No Cargo tests or provider calls were run.
+- **performance:** No benchmark run or performance claim.
+- **risks:** Synthetic candidate only. Removed-field and stale-revision scenarios, model-generated candidate/update, packaged Windows experience and full CE-06/P0 acceptance remain open.
+- **follow_up:** Verify removed-field discard and stale-review refusal; then run the complete model-generated, second-widget and packaged application acceptance gates.
+
+- **id:** doofus-code-p0-widget-removed-field-review-20261213
+- **timestamp:** 2026-12-13T18:52:35Z
+- **what:** Added an isolated UI fixture with a modified widget value removed by the candidate. The review identifies `/enabled` as `boolean → removed`; explicit approval updates the package and reopens with no `enabled` value.
+- **why:** Verify the migration review's destructive field-removal behavior and ensure removed transient state is discarded only after explicit user approval.
+- **components:** Hermes automation runner, candidate migration review, CE-06 evidence and backlog.
+- **type:** validation
+- **validation:** `cargo fmt --all -- --check`, locked app/automation-binary `cargo check`, source-paired runner build, and direct offline preview/review/approve flow passed. Hash-bound review/approval screenshots and results are included in `apps/hermes-native/artifacts/agent-ui/widget-migration-approval-ui-2026-12-13.json`. No Cargo tests or provider calls were run.
+- **performance:** No benchmark run or performance claim.
+- **risks:** Synthetic package only; stale-review rejection, model-generated candidates, second-widget discovery and packaged Windows acceptance remain open.
+- **follow_up:** Exercise a review invalidated by a live-state or registry change, then continue full P0 live widget and native-app acceptance.
+
+- **id:** doofus-code-p0-widget-live-state-review-expiry-20261213
+- **timestamp:** 2026-12-13T18:52:35Z
+- **what:** Extended the offline runner with explicit zero-based accessible-node selection for duplicate labels, then changed the active widget value after migration review and before approval. The app expired the review, kept v1.0.0 installed, and retained the user's new `enabled: false` value.
+- **why:** Directly verify approval is tied to the live state that was reviewed and make duplicate accessible controls addressable without ambiguous clicks.
+- **components:** Hermes Native widget update review handler, headless UI automation runner and migration evidence receipt.
+- **type:** implementation and validation
+- **validation:** Rust formatting, locked app/automation-binary `cargo check`, source-paired runner build, and the offline review/change/approve sequence passed. The report showed review expired at registry revision 1, widget v1.0.0, and `enabled: false`. No Cargo tests or provider calls were run.
+- **performance:** No benchmark run or performance claim.
+- **risks:** External registry revision change was not simulated; candidates remain synthetic and packaged acceptance remains open.
+- **follow_up:** Verify external revision expiry, then continue model-generated second-widget acceptance and packaged Windows validation.
+
+- **id:** doofus-code-p0-widget-migration-evidence-refresh-20261213
+- **timestamp:** 2026-12-13T19:00:41Z
+- **what:** Rebuilt the final automation binary and regenerated all seven migration review/approval/cancel/stale screenshots from that binary. Verified that changing the live widget value after review expires approval and keeps v1.0.0 with the changed value. Rewrote the migration receipt atomically with current source/build and screenshot hashes.
+- **why:** Pair every UI capture with the final source-built runner and close the direct live-state stale-review verification.
+- **components:** Hermes Native app, automation runner, widget migration receipt and evidence images.
+- **type:** validation and evidence refresh
+- **validation:** Targeted `cargo check`, optimized-debug-info runner build, four direct offline action sequences, and SHA-256 revalidation of all receipt paths passed. Final live-value stale result remained v1.0.0/revision 1/`enabled: false`. No tests or provider calls were run.
+- **performance:** No benchmark run or performance claim.
+- **risks:** External registry-revision stale case, model-generated candidate/update, second-widget acceptance, and packaged Windows validation remain open.
+- **follow_up:** Exercise an external registry revision change and continue the remaining P0 live/packaged acceptance.
+
+- **id:** doofus-code-p0-widget-migration-final-source-pair-20261213
+- **timestamp:** 2026-12-13T19:03:47Z
+- **what:** Hardened the approval recheck against an active widget disappearing between lookups, rebuilt the runner from that exact source and replayed all four migration UI flows. Refreshed all seven screenshot hashes in the evidence receipt.
+- **why:** Remove a panic path at the final commit boundary and keep captured UI evidence paired with the exact source/build being delivered.
+- **components:** Hermes Native migration-approval transaction and offline automation evidence.
+- **type:** implementation hardening and validation
+- **validation:** Rust format check, targeted locked cargo check and runner build passed; changed-shape approval, cancellation, removed-field approval and live-state stale-review refusal all passed with expected reports. Receipt hashes were recomputed and verified.
+- **performance:** No benchmark run or performance claim.
+- **risks:** External registry-revision change, model-generated candidate, second widget and packaged Windows acceptance remain open.
+- **follow_up:** Continue external registry staleness and remaining CE-05/06/07 gates.
+
+- **id:** doofus-code-p0-widget-migration-readme-20261213
+- **timestamp:** 2026-12-13T19:05:41Z
+- **what:** Updated the repository README's reusable-widget summary to describe revision-bound updates, explicit reset/cancel review, removed-field handling, live-value expiry and the synthetic evidence receipt.
+- **why:** Keep user-facing setup/product documentation aligned with the implemented widget lifecycle and its acceptance limits.
+- **components:** Repository README and Doofus Code widget lifecycle evidence.
+- **type:** documentation
+- **validation:** Local Markdown links across the six changed Markdown files resolve; receipt paths and seven evidence hashes verify.
+- **performance:** No benchmark run or performance claim.
+- **risks:** README describes the verified synthetic fixture; live provider, second-widget, and packaged acceptance remain open.
+- **follow_up:** Replace fixture-only claims with live acceptance as remaining P0 gates close.

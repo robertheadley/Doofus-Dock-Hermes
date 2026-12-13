@@ -642,6 +642,27 @@ struct PendingCommandCenterSystem {
     log_level: String,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct WidgetMigrationChange {
+    path: String,
+    previous_type: String,
+    next_type: String,
+}
+
+#[derive(Clone, Debug)]
+struct PendingWidgetMigrationReview {
+    raw_sha256: String,
+    expected_revision: u64,
+    widget_id: String,
+    changes: Vec<WidgetMigrationChange>,
+}
+
+#[derive(Clone, Copy, Debug)]
+enum WidgetMigrationReviewAction {
+    Approve,
+    Cancel,
+}
+
 #[derive(Clone, Debug)]
 struct CachedCommandCenterSystem {
     profile: String,
@@ -2915,6 +2936,7 @@ pub struct HermesNativeApp {
     installed_widget_instance: Option<(String, String, A2uiHostSession)>,
     widget_candidate_install_receipts:
         BTreeMap<String, (String, crate::widget_compiler::WidgetInstallReceipt, bool)>,
+    pending_widget_migration_reviews: BTreeMap<String, PendingWidgetMigrationReview>,
     widget_generation_request_draft: String,
     installed_profile_roster: Option<CachedHermesProfiles>,
     sessions: Vec<SessionSummary>,
@@ -4537,6 +4559,19 @@ fn render_message() -> &'static str {
             "widget_version": version,
             "registry_revision": self.widget_package_registry_revision,
             "live_data_model": live_data_model,
+            "pending_migration_reviews": self.pending_widget_migration_reviews.iter().map(
+                |(source_key, review)| json!({
+                    "source_key": source_key,
+                    "widget_id": &review.widget_id,
+                    "expected_revision": review.expected_revision,
+                    "candidate_sha256": review.raw_sha256,
+                    "changes": review.changes.iter().map(|change| json!({
+                        "path": &change.path,
+                        "previous_type": &change.previous_type,
+                        "next_type": &change.next_type,
+                    })).collect::<Vec<_>>(),
+                })
+            ).collect::<Vec<_>>(),
         })
     }
 
@@ -5613,6 +5648,7 @@ fn render_message() -> &'static str {
             installed_widget_selection: None,
             installed_widget_instance: None,
             widget_candidate_install_receipts: BTreeMap::new(),
+            pending_widget_migration_reviews: BTreeMap::new(),
             widget_generation_request_draft: String::new(),
             installed_profile_roster: None,
             sessions: Vec::new(),
@@ -10498,6 +10534,7 @@ fn render_message() -> &'static str {
             let mut pending_a2ui_widget_events = Vec::new();
             let mut pending_ui_patch_actions = Vec::new();
             let mut pending_widget_installs = Vec::new();
+            let mut pending_widget_migration_actions = Vec::new();
             let mut pending_theme_picker_actions = Vec::new();
             let mut continue_cut_off_reply = false;
             let mut transcript_scroll =
@@ -11338,6 +11375,29 @@ fn render_message() -> &'static str {
                                         })
                                     })
                                     .unwrap_or(false);
+                                let migration_review = self
+                                    .pending_widget_migration_reviews
+                                    .get(&a2ui_cache_key);
+                                let migration_review_current = migration_review.is_some_and(|review| {
+                                    self.widget_candidate_validation_cache
+                                        .get(&a2ui_cache_key)
+                                        .is_some_and(|cached| {
+                                            cached.raw_sha256 == review.raw_sha256
+                                                && cached.registry_revision
+                                                    == review.expected_revision
+                                        })
+                                        && self
+                                            .widget_package_registry
+                                            .as_ref()
+                                            .and_then(|registry| registry.revision().ok())
+                                            == Some(review.expected_revision)
+                                        && self.installed_widget_instance.as_ref().is_some_and(
+                                            |(id, _, _)| id == &review.widget_id,
+                                        )
+                                        && result.as_ref().is_ok_and(|candidate| {
+                                            candidate.package.capability.id == review.widget_id
+                                        })
+                                });
                                 render_widget_candidate_card(
                                     ui,
                                     &a2ui_cache_key,
@@ -11350,7 +11410,10 @@ fn render_message() -> &'static str {
                                         }),
                                     is_update,
                                     install_receipt.map(|(_, receipt, _)| receipt),
+                                    migration_review,
+                                    migration_review_current,
                                     &mut self.widget_candidate_preview_keys,
+                                    &mut pending_widget_migration_actions,
                                     &mut pending_widget_installs,
                                 );
                                 if preview_active {
@@ -11708,8 +11771,88 @@ fn render_message() -> &'static str {
                         );
                     }
                 });
-            for (source_key, raw_sha256, expected_revision, is_update, candidate) in
-                pending_widget_installs
+            for (source_key, action) in pending_widget_migration_actions {
+                match action {
+                    WidgetMigrationReviewAction::Cancel => {
+                        self.pending_widget_migration_reviews.remove(&source_key);
+                        self.status =
+                            "Widget state migration cancelled · installed widget unchanged".into();
+                    }
+                    WidgetMigrationReviewAction::Approve => {
+                        let review = self
+                            .pending_widget_migration_reviews
+                            .get(&source_key)
+                            .cloned();
+                        let cached = self.widget_candidate_validation_cache.get(&source_key);
+                        let current_revision = self
+                            .widget_package_registry
+                            .as_ref()
+                            .and_then(|registry| registry.revision().ok());
+                        let candidate = cached.and_then(|cached| {
+                            (review.as_ref().is_some_and(|review| {
+                                cached.raw_sha256 == review.raw_sha256
+                                    && cached.registry_revision == review.expected_revision
+                            }))
+                            .then(|| cached.result.as_ref().ok().cloned())
+                            .flatten()
+                        });
+                        let review_is_current = review.as_ref().is_some_and(|review| {
+                            current_revision == Some(review.expected_revision)
+                                && self
+                                    .installed_widget_instance
+                                    .as_ref()
+                                    .is_some_and(|(id, _, _)| id == &review.widget_id)
+                        });
+                        let recomputed_changes = review.as_ref().and_then(|review| {
+                            let old_defaults = self
+                                .widget_package_registry
+                                .as_ref()?
+                                .surface(&review.widget_id)
+                                .ok()??
+                                .data_model;
+                            let (active_id, surface_id, session) =
+                                self.installed_widget_instance.as_ref()?;
+                            if active_id != &review.widget_id {
+                                return None;
+                            }
+                            let live = session.adapter().surface(surface_id)?.data_model.clone();
+                            let candidate_defaults =
+                                candidate.as_ref()?.package.surface.data_model.clone();
+                            Some(widget_state_migration_changes(
+                                &live,
+                                &old_defaults,
+                                &candidate_defaults,
+                                "",
+                            ))
+                        });
+                        if review_is_current
+                            && recomputed_changes.as_ref()
+                                == review.as_ref().map(|review| &review.changes)
+                            && let (Some(review), Some(candidate)) = (review, candidate)
+                        {
+                            pending_widget_installs.push((
+                                source_key,
+                                review.raw_sha256,
+                                review.expected_revision,
+                                true,
+                                true,
+                                candidate,
+                            ));
+                        } else {
+                            self.pending_widget_migration_reviews.remove(&source_key);
+                            self.status = "Widget migration review expired because the candidate, registry, active widget, or live values changed".into();
+                        }
+                    }
+                }
+            }
+            for (
+                source_key,
+                raw_sha256,
+                expected_revision,
+                is_update,
+                migration_approved,
+                candidate,
+            ) in pending_widget_installs
             {
                 let old_default_data_model = is_update
                     .then(|| self.widget_package_registry.as_ref())
@@ -11731,41 +11874,87 @@ fn render_message() -> &'static str {
                             .surface(surface_id)
                             .map(|surface| surface.data_model.clone())
                     });
-                let compatibility = match (
+                let migration_changes: Result<Vec<WidgetMigrationChange>, String> = match (
                     is_update,
                     prior_data_model.as_ref(),
                     old_default_data_model.as_ref(),
                 ) {
-                    (true, Some(live), Some(old_default)) => validate_changed_widget_values(
+                    (true, Some(live), Some(old_default)) => Ok(widget_state_migration_changes(
                         live,
                         old_default,
                         &candidate.package.surface.data_model,
-                    ),
+                        "",
+                    )),
                     (true, Some(_), None) => Err(
                         "Cannot verify widget defaults for state migration; update was refused."
                             .into(),
                     ),
-                    _ => Ok(()),
+                    _ => Ok(Vec::new()),
                 };
-                let result = compatibility.and_then(|()| {
-                    self.widget_package_registry.as_mut().map_or_else(
-                        || {
-                            Err(self
-                                .widget_package_registry_error
-                                .clone()
-                                .unwrap_or_else(|| "Widget registry is unavailable".into()))
+                let migration_changes = match migration_changes {
+                    Ok(changes) => changes,
+                    Err(error) => {
+                        self.status = format!("Widget update refused · {error}");
+                        self.pending_widget_migration_reviews.remove(&source_key);
+                        ui.ctx().request_repaint();
+                        continue;
+                    }
+                };
+                let approved_review_matches = self
+                    .pending_widget_migration_reviews
+                    .get(&source_key)
+                    .is_some_and(|review| {
+                        review.raw_sha256 == raw_sha256
+                            && review.expected_revision == expected_revision
+                            && review.widget_id == candidate.package.capability.id
+                            && review.changes == migration_changes
+                    });
+                if !migration_changes.is_empty() && !migration_approved {
+                    self.pending_widget_migration_reviews.insert(
+                        source_key.clone(),
+                        PendingWidgetMigrationReview {
+                            raw_sha256,
+                            expected_revision,
+                            widget_id: candidate.package.capability.id.clone(),
+                            changes: migration_changes,
                         },
-                        |registry| {
-                            if is_update {
-                                registry.update_at_revision(&candidate, expected_revision)
-                            } else {
-                                registry.install_at_revision(&candidate, expected_revision)
-                            }
-                        },
-                    )
-                });
+                    );
+                    while self.pending_widget_migration_reviews.len() > 64 {
+                        let Some(oldest_key) =
+                            self.pending_widget_migration_reviews.keys().next().cloned()
+                        else {
+                            break;
+                        };
+                        self.pending_widget_migration_reviews.remove(&oldest_key);
+                    }
+                    self.status = "Widget update needs migration approval · review the affected values in the candidate card".into();
+                    ui.ctx().request_repaint();
+                    continue;
+                }
+                if migration_approved && !approved_review_matches {
+                    self.pending_widget_migration_reviews.remove(&source_key);
+                    self.status = "Widget update refused · migration approval no longer matches the candidate or live values".into();
+                    ui.ctx().request_repaint();
+                    continue;
+                }
+                let result = self.widget_package_registry.as_mut().map_or_else(
+                    || {
+                        Err(self
+                            .widget_package_registry_error
+                            .clone()
+                            .unwrap_or_else(|| "Widget registry is unavailable".into()))
+                    },
+                    |registry| {
+                        if is_update {
+                            registry.update_at_revision(&candidate, expected_revision)
+                        } else {
+                            registry.install_at_revision(&candidate, expected_revision)
+                        }
+                    },
+                );
                 match result {
                     Ok(receipt) => {
+                        self.pending_widget_migration_reviews.remove(&source_key);
                         self.installed_widget_ids
                             .push(receipt.capability_id.clone());
                         self.installed_widget_ids.sort();
@@ -48256,11 +48445,15 @@ fn render_widget_candidate_card(
     registry_review: Option<(&str, u64)>,
     is_update: bool,
     install_receipt: Option<&crate::widget_compiler::WidgetInstallReceipt>,
+    migration_review: Option<&PendingWidgetMigrationReview>,
+    migration_review_current: bool,
     preview_keys: &mut BTreeSet<String>,
+    pending_migration_actions: &mut Vec<(String, WidgetMigrationReviewAction)>,
     pending_installs: &mut Vec<(
         String,
         String,
         u64,
+        bool,
         bool,
         crate::widget_compiler::ValidatedWidgetCandidate,
     )>,
@@ -48323,31 +48516,77 @@ fn render_widget_candidate_card(
                         } else {
                             "Install writes this declarative package to the active profile's local widget registry. It grants no permissions and runs no model-provided code."
                         });
-                        let install_enabled = registry_review.is_some();
-                        if ui
-                            .add_enabled(
-                                install_enabled,
-                                egui::Button::new(if is_update {
-                                    "Update this profile widget"
-                                } else {
-                                    "Install to this profile"
-                                }),
-                            )
-                            .accessible_name(if is_update {
-                                "Update validated widget in active profile"
-                            } else {
-                                "Install validated widget to active profile"
-                            })
-                            .clicked()
-                            && let Some((raw_sha256, revision)) = registry_review
-                        {
-                            pending_installs.push((
-                                source_key.to_owned(),
-                                raw_sha256.to_owned(),
-                                revision,
-                                is_update,
-                                candidate.clone(),
+                        if let Some(review) = migration_review {
+                            ui.separator();
+                            ui.strong("Review widget state migration");
+                            ui.weak(format!(
+                                "This approval applies only to {} at registry revision {} and candidate SHA-256 {}.",
+                                review.widget_id,
+                                review.expected_revision,
+                                review.raw_sha256.chars().take(12).collect::<String>()
                             ));
+                            ui.label("The listed changed values will reset to the candidate defaults. Removed values will be discarded.");
+                            for change in &review.changes {
+                                ui.label(format!(
+                                    "{} · {} → {}",
+                                    change.path, change.previous_type, change.next_type
+                                ));
+                            }
+                            if !migration_review_current {
+                                ui.colored_label(
+                                    ui.visuals().error_fg_color,
+                                    "This review is stale. Reopen the candidate and review the current widget state.",
+                                );
+                            }
+                            ui.horizontal(|ui| {
+                                if ui
+                                    .add_enabled(
+                                        migration_review_current,
+                                        egui::Button::new("Approve reset and update"),
+                                    )
+                                    .accessible_name("Approve widget state reset and update")
+                                    .clicked()
+                                {
+                                    pending_migration_actions.push((
+                                        source_key.to_owned(),
+                                        WidgetMigrationReviewAction::Approve,
+                                    ));
+                                }
+                                if ui.button("Cancel migration").clicked() {
+                                    pending_migration_actions.push((
+                                        source_key.to_owned(),
+                                        WidgetMigrationReviewAction::Cancel,
+                                    ));
+                                }
+                            });
+                        } else {
+                            let install_enabled = registry_review.is_some();
+                            if ui
+                                .add_enabled(
+                                    install_enabled,
+                                    egui::Button::new(if is_update {
+                                        "Update this profile widget"
+                                    } else {
+                                        "Install to this profile"
+                                    }),
+                                )
+                                .accessible_name(if is_update {
+                                    "Update validated widget in active profile"
+                                } else {
+                                    "Install validated widget to active profile"
+                                })
+                                .clicked()
+                                && let Some((raw_sha256, revision)) = registry_review
+                            {
+                                pending_installs.push((
+                                    source_key.to_owned(),
+                                    raw_sha256.to_owned(),
+                                    revision,
+                                    is_update,
+                                    false,
+                                    candidate.clone(),
+                                ));
+                            }
                         }
                     }
                 }
@@ -48520,6 +48759,103 @@ fn validate_changed_widget_values(
         }
     }
     Ok(())
+}
+
+fn widget_state_migration_changes(
+    live: &serde_json::Value,
+    old_default: &serde_json::Value,
+    new_default: &serde_json::Value,
+    path: &str,
+) -> Vec<WidgetMigrationChange> {
+    match live {
+        serde_json::Value::Object(live_fields) => {
+            let mut changes = Vec::new();
+            for (key, value) in live_fields {
+                let child_path = format!("{path}/{}", key.replace('~', "~0").replace('/', "~1"));
+                let old = old_default.get(key).unwrap_or(&serde_json::Value::Null);
+                let next = new_default.get(key);
+                if value != old && next.is_none_or(|next| !same_widget_value_shape(value, next)) {
+                    changes.push(WidgetMigrationChange {
+                        path: child_path,
+                        previous_type: widget_value_type_name(value).into(),
+                        next_type: next.map(widget_value_type_name).unwrap_or("removed").into(),
+                    });
+                } else if let Some(next) = next {
+                    changes.extend(widget_state_migration_changes(
+                        value,
+                        old,
+                        next,
+                        &child_path,
+                    ));
+                }
+            }
+            changes
+        }
+        serde_json::Value::Array(values) => {
+            let (Some(old_values), Some(new_values)) =
+                (old_default.as_array(), new_default.as_array())
+            else {
+                return if live != old_default && !same_widget_value_shape(live, new_default) {
+                    vec![WidgetMigrationChange {
+                        path: if path.is_empty() {
+                            "/".into()
+                        } else {
+                            path.into()
+                        },
+                        previous_type: widget_value_type_name(live).into(),
+                        next_type: widget_value_type_name(new_default).into(),
+                    }]
+                } else {
+                    Vec::new()
+                };
+            };
+            if values.len() != old_values.len() || values.len() != new_values.len() {
+                return if live != old_default && !same_widget_value_shape(live, new_default) {
+                    vec![WidgetMigrationChange {
+                        path: if path.is_empty() {
+                            "/".into()
+                        } else {
+                            path.into()
+                        },
+                        previous_type: widget_value_type_name(live).into(),
+                        next_type: widget_value_type_name(new_default).into(),
+                    }]
+                } else {
+                    Vec::new()
+                };
+            }
+            values
+                .iter()
+                .zip(old_values)
+                .zip(new_values)
+                .enumerate()
+                .flat_map(|(index, ((value, old), next))| {
+                    let child_path = format!("{path}/{index}");
+                    if value != old && !same_widget_value_shape(value, next) {
+                        vec![WidgetMigrationChange {
+                            path: child_path,
+                            previous_type: widget_value_type_name(value).into(),
+                            next_type: widget_value_type_name(next).into(),
+                        }]
+                    } else {
+                        widget_state_migration_changes(value, old, next, &child_path)
+                    }
+                })
+                .collect()
+        }
+        _ => Vec::new(),
+    }
+}
+
+fn widget_value_type_name(value: &serde_json::Value) -> &'static str {
+    match value {
+        serde_json::Value::Null => "null",
+        serde_json::Value::Bool(_) => "boolean",
+        serde_json::Value::Number(_) => "number",
+        serde_json::Value::String(_) => "string",
+        serde_json::Value::Array(_) => "array",
+        serde_json::Value::Object(_) => "object",
+    }
 }
 
 fn same_widget_value_shape(left: &serde_json::Value, right: &serde_json::Value) -> bool {
