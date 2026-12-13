@@ -57,8 +57,8 @@ use crate::ui_patch::{
 };
 use doofusdock_core::{
     A2uiBoundValue, A2uiCallTarget, A2uiHostSession, A2uiHostWidgetInput,
-    A2uiIncrementalStreamParser, CommandId, DragSession, Node, NodeId, NodeKind, Operation,
-    Orientation, PanelId,
+    A2uiIncrementalStreamParser, A2uiPlacement, A2uiSurfaceAdapter, A2uiSurfaceState, CommandId,
+    DragSession, Node, NodeId, NodeKind, Operation, Orientation, PanelId,
 };
 use doofusdock_presentation::{Box2, project};
 use doofusdock_render_egui::{
@@ -2827,6 +2827,7 @@ struct CachedWidgetCandidateValidation {
     raw_sha256: String,
     registry_revision: u64,
     result: Result<crate::widget_compiler::ValidatedWidgetCandidate, String>,
+    preview_surface: Option<Result<A2uiSurfaceState, String>>,
 }
 
 #[derive(Clone, Debug)]
@@ -2910,6 +2911,8 @@ pub struct HermesNativeApp {
     widget_package_registry_error: Option<String>,
     installed_widget_ids: Vec<String>,
     widget_package_registry_revision: Option<u64>,
+    widget_candidate_install_receipts:
+        BTreeMap<String, (String, crate::widget_compiler::WidgetInstallReceipt)>,
     widget_generation_request_draft: String,
     installed_profile_roster: Option<CachedHermesProfiles>,
     sessions: Vec<SessionSummary>,
@@ -3293,6 +3296,7 @@ pub struct HermesNativeApp {
     markdown_cache: CommonMarkCache,
     a2ui_render_cache: BTreeMap<String, CachedTranscriptA2ui>,
     widget_candidate_validation_cache: BTreeMap<String, CachedWidgetCandidateValidation>,
+    widget_candidate_preview_keys: BTreeSet<String>,
     pending_a2ui_ui_patch_calls: VecDeque<QueuedA2uiUiPatchCall>,
     ui_patch_preview: Option<UiPatchPreview>,
     ui_patch_base_style: Option<egui::Style>,
@@ -5538,6 +5542,7 @@ fn render_message() -> &'static str {
             widget_package_registry_error,
             installed_widget_ids,
             widget_package_registry_revision,
+            widget_candidate_install_receipts: BTreeMap::new(),
             widget_generation_request_draft: String::new(),
             installed_profile_roster: None,
             sessions: Vec::new(),
@@ -5923,6 +5928,7 @@ fn render_message() -> &'static str {
             markdown_cache: CommonMarkCache::default(),
             a2ui_render_cache: BTreeMap::new(),
             widget_candidate_validation_cache: BTreeMap::new(),
+            widget_candidate_preview_keys: BTreeSet::new(),
             pending_a2ui_ui_patch_calls: VecDeque::new(),
             ui_patch_preview: None,
             ui_patch_base_style: None,
@@ -10189,6 +10195,7 @@ fn render_message() -> &'static str {
             let mut request_tool_image_previews = Vec::new();
             let mut pending_a2ui_widget_events = Vec::new();
             let mut pending_ui_patch_actions = Vec::new();
+            let mut pending_widget_installs = Vec::new();
             let mut pending_theme_picker_actions = Vec::new();
             let mut continue_cut_off_reply = false;
             let mut transcript_scroll =
@@ -10252,17 +10259,32 @@ fn render_message() -> &'static str {
                                         raw_sha256: String::new(),
                                         registry_revision: u64::MAX,
                                         result: Err("Validation has not run".into()),
+                                        preview_surface: None,
                                     });
                                 if cached.raw_sha256 != raw_sha256
                                     || cached.registry_revision != registry_revision
                                 {
                                     cached.raw_sha256 = raw_sha256;
                                     cached.registry_revision = registry_revision;
-                                    cached.result = self.widget_package_registry.as_ref().map_or_else(
-                                        || Err(self.widget_package_registry_error.clone()
-                                            .unwrap_or_else(|| "Widget registry is unavailable".into())),
-                                        |registry| registry.validate_candidate_json(&raw),
-                                    );
+                                    let (result, preview_surface) =
+                                        self.widget_package_registry.as_ref().map_or_else(
+                                            || {
+                                                (
+                                                    Err(self.widget_package_registry_error.clone().unwrap_or_else(|| "Widget registry is unavailable".into())),
+                                                    None,
+                                                )
+                                            },
+                                            |registry| {
+                                                let result = registry.validate_candidate_json(&raw);
+                                                let preview = result.as_ref().ok().map(|candidate| {
+                                                    candidate_preview_surface(candidate, registry.catalog())
+                                                });
+                                                (result, preview)
+                                            },
+                                        );
+                                    cached.result = result;
+                                    cached.preview_surface = preview_surface;
+                                    self.widget_candidate_preview_keys.remove(&a2ui_cache_key);
                                 }
                                 Some(cached.result.clone())
                             }
@@ -10990,7 +11012,42 @@ fn render_message() -> &'static str {
                             }
                             if let Some(result) = &widget_candidate_validation {
                                 ui.separator();
-                                render_widget_candidate_card(ui, result);
+                                let preview_active =
+                                    self.widget_candidate_preview_keys.contains(&a2ui_cache_key);
+                                render_widget_candidate_card(
+                                    ui,
+                                    &a2ui_cache_key,
+                                    result,
+                                    preview_active,
+                                    self.widget_candidate_validation_cache
+                                        .get(&a2ui_cache_key)
+                                        .map(|cached| {
+                                            (cached.raw_sha256.as_str(), cached.registry_revision)
+                                        }),
+                                    self.widget_candidate_install_receipts
+                                        .get(&a2ui_cache_key)
+                                        .filter(|(raw_sha256, _)| {
+                                            self.widget_candidate_validation_cache
+                                                .get(&a2ui_cache_key)
+                                                .is_some_and(|cached| {
+                                                    &cached.raw_sha256 == raw_sha256
+                                                })
+                                        })
+                                        .map(|(_, receipt)| receipt),
+                                    &mut self.widget_candidate_preview_keys,
+                                    &mut pending_widget_installs,
+                                );
+                                if preview_active {
+                                    render_widget_candidate_preview(
+                                        ui,
+                                        self.widget_candidate_validation_cache
+                                            .get(&a2ui_cache_key)
+                                            .and_then(|cached| cached.preview_surface.as_ref()),
+                                        self.widget_package_registry
+                                            .as_ref()
+                                            .map(|registry| registry.catalog()),
+                                    );
+                                }
                             }
                             if has_a2ui_stream {
                                 ui.separator();
@@ -11335,6 +11392,48 @@ fn render_message() -> &'static str {
                         );
                     }
                 });
+            for (source_key, raw_sha256, expected_revision, candidate) in pending_widget_installs {
+                let result = self.widget_package_registry.as_mut().map_or_else(
+                    || {
+                        Err(self
+                            .widget_package_registry_error
+                            .clone()
+                            .unwrap_or_else(|| "Widget registry is unavailable".into()))
+                    },
+                    |registry| registry.install_at_revision(&candidate, expected_revision),
+                );
+                match result {
+                    Ok(receipt) => {
+                        self.installed_widget_ids
+                            .push(receipt.capability_id.clone());
+                        self.installed_widget_ids.sort();
+                        self.installed_widget_ids.dedup();
+                        self.widget_package_registry_revision = Some(receipt.registry_revision);
+                        self.widget_candidate_preview_keys.remove(&source_key);
+                        self.widget_candidate_install_receipts
+                            .insert(source_key, (raw_sha256, receipt.clone()));
+                        while self.widget_candidate_install_receipts.len() > 64 {
+                            let Some(oldest_key) = self
+                                .widget_candidate_install_receipts
+                                .keys()
+                                .next()
+                                .cloned()
+                            else {
+                                break;
+                            };
+                            self.widget_candidate_install_receipts.remove(&oldest_key);
+                        }
+                        self.status = format!(
+                            "Widget installed to this profile · registry revision {}",
+                            receipt.registry_revision
+                        );
+                    }
+                    Err(error) => {
+                        self.status = format!("Widget installation refused · {error}");
+                    }
+                }
+                ui.ctx().request_repaint();
+            }
             for (source_key, id, proposal, expected_revision, action) in pending_ui_patch_actions {
                 match action {
                     UiPatchCardAction::Preview => {
@@ -11439,6 +11538,8 @@ fn render_message() -> &'static str {
                 };
                 self.widget_candidate_validation_cache.remove(&oldest_key);
             }
+            self.widget_candidate_preview_keys
+                .retain(|key| self.widget_candidate_validation_cache.contains_key(key));
             let max_offset = (transcript_scroll_output.content_size.y
                 - transcript_scroll_output.inner_rect.height())
             .max(0.0);
@@ -47753,7 +47854,18 @@ fn split_transcript_widget_package(
 
 fn render_widget_candidate_card(
     ui: &mut Ui,
+    source_key: &str,
     result: &Result<crate::widget_compiler::ValidatedWidgetCandidate, String>,
+    preview_active: bool,
+    registry_review: Option<(&str, u64)>,
+    install_receipt: Option<&crate::widget_compiler::WidgetInstallReceipt>,
+    preview_keys: &mut BTreeSet<String>,
+    pending_installs: &mut Vec<(
+        String,
+        String,
+        u64,
+        crate::widget_compiler::ValidatedWidgetCandidate,
+    )>,
 ) {
     ui.group(|ui| {
         ui.strong("Generated widget candidate");
@@ -47762,19 +47874,143 @@ fn render_widget_candidate_card(
                 let capability = &candidate.package.capability;
                 ui.heading(&capability.name);
                 ui.label(format!("{} · version {}", capability.id, capability.version));
-                ui.weak(format!(
-                    "Validated against the current profile registry and catalog · {} referenced primitives · SHA-256 {}",
-                    candidate.referenced_components.len(),
-                    candidate.package_sha256.chars().take(12).collect::<String>()
-                ));
-                ui.colored_label(
-                    ui.visuals().warn_fg_color,
-                    "Validated only · not previewed, authorized, or installed.",
-                );
+                if let Some(receipt) = install_receipt {
+                    ui.colored_label(
+                        Color32::LIGHT_GREEN,
+                        format!(
+                            "Installed to this profile · registry revision {} · SHA-256 {}",
+                            receipt.registry_revision,
+                            receipt.package_sha256.chars().take(12).collect::<String>()
+                        ),
+                    );
+                } else {
+                    ui.weak(format!(
+                        "Validated against the current profile registry and catalog · {} referenced primitives · SHA-256 {}",
+                        candidate.referenced_components.len(),
+                        candidate.package_sha256.chars().take(12).collect::<String>()
+                    ));
+                    ui.colored_label(
+                        ui.visuals().warn_fg_color,
+                        if preview_active {
+                            "Validated and previewed locally · not authorized or installed."
+                        } else {
+                            "Validated only · not previewed, authorized, or installed."
+                        },
+                    );
+                    if ui
+                        .button(if preview_active {
+                            "Close isolated preview"
+                        } else {
+                            "Preview widget"
+                        })
+                        .accessible_name(if preview_active {
+                            "Close generated widget preview"
+                        } else {
+                            "Preview generated widget"
+                        })
+                        .clicked()
+                    {
+                        if preview_active {
+                            preview_keys.remove(source_key);
+                        } else {
+                            preview_keys.insert(source_key.to_owned());
+                        }
+                        ui.ctx().request_repaint();
+                    }
+
+                    if preview_active {
+                        ui.weak("Install writes this declarative package to the active profile's local widget registry. It grants no permissions and runs no model-provided code.");
+                        let install_enabled = registry_review.is_some();
+                        if ui
+                            .add_enabled(
+                                install_enabled,
+                                egui::Button::new("Install to this profile"),
+                            )
+                            .accessible_name("Install validated widget to active profile")
+                            .clicked()
+                            && let Some((raw_sha256, revision)) = registry_review
+                        {
+                            pending_installs.push((
+                                source_key.to_owned(),
+                                raw_sha256.to_owned(),
+                                revision,
+                                candidate.clone(),
+                            ));
+                        }
+                    }
+                }
             }
             Err(error) => {
-                ui.colored_label(ui.visuals().error_fg_color, format!("Rejected · {error}"));
-                ui.weak("No widget was installed or executed.");
+                if let Some(receipt) = install_receipt {
+                    ui.label(&receipt.capability_id);
+                    ui.colored_label(
+                        Color32::LIGHT_GREEN,
+                        format!("Installed to this profile · registry revision {}", receipt.registry_revision),
+                    );
+                } else {
+                    ui.colored_label(ui.visuals().error_fg_color, format!("Rejected · {error}"));
+                    ui.weak("No widget was installed or executed.");
+                }
+            }
+        }
+    });
+}
+
+fn candidate_preview_surface(
+    candidate: &crate::widget_compiler::ValidatedWidgetCandidate,
+    catalog: &doofusdock_core::ucm::A2uiCatalog,
+) -> Result<A2uiSurfaceState, String> {
+    let mut adapter = A2uiSurfaceAdapter::new(catalog.clone(), Vec::new())
+        .map_err(|error| format!("initialize isolated widget preview: {error}"))?;
+    let snapshot = candidate.package.surface.clone();
+    let outcome = adapter
+        .restore_surface_snapshot(
+            snapshot.clone(),
+            A2uiPlacement::Inline {
+                conversation_id: "widget_preview".into(),
+                turn_id: Some("candidate_review".into()),
+                max_height_px: Some(512.0),
+            },
+        )
+        .map_err(|error| format!("prepare isolated widget preview: {error}"))?;
+    if !outcome.operations.is_empty()
+        || !outcome.renderer_calls.is_empty()
+        || !outcome.agent_calls.is_empty()
+    {
+        return Err("Preview surface requested a host operation or call".into());
+    }
+    adapter
+        .surface(&snapshot.surface_id)
+        .cloned()
+        .ok_or_else(|| "Preview surface was not initialized".into())
+}
+
+fn render_widget_candidate_preview(
+    ui: &mut Ui,
+    surface: Option<&Result<A2uiSurfaceState, String>>,
+    catalog: Option<&doofusdock_core::ucm::A2uiCatalog>,
+) {
+    ui.group(|ui| {
+        ui.strong("Isolated widget preview");
+        ui.weak("Preview interactions are discarded. No Dock, session, or profile state changes.");
+        match (surface, catalog) {
+            (Some(Ok(surface)), Some(catalog)) => {
+                let report = render_a2ui_surface_with_catalog(ui, surface, catalog, None, None);
+                if report.rendered_nodes == 0 {
+                    ui.weak("Preview contains no renderable components.");
+                }
+                if !report.events.is_empty() {
+                    ui.weak("Widget inputs and calls are disabled in this preview.");
+                }
+            }
+            (Some(Err(error)), _) => {
+                ui.colored_label(ui.visuals().error_fg_color, error);
+            }
+            _ => {
+                ui.colored_label(
+                    ui.visuals().error_fg_color,
+                    "The canonical widget catalog is unavailable for preview.",
+                );
             }
         }
     });

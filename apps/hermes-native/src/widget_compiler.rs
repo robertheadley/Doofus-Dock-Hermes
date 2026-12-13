@@ -111,6 +111,11 @@ impl WidgetPackageRegistry {
         load_widget_library(&self.connection, &self.base_library, &self.catalog)
     }
 
+    /// Borrows the exact canonical catalog used to validate stored and generated widgets.
+    pub fn catalog(&self) -> &A2uiCatalog {
+        &self.catalog
+    }
+
     /// Ground a user request in the current installed UCM library and the same
     /// catalog this registry validates against.
     pub fn generation_prompt(&self, request: &str) -> Result<String, String> {
@@ -130,6 +135,24 @@ impl WidgetPackageRegistry {
     pub fn install(
         &mut self,
         candidate: &ValidatedWidgetCandidate,
+    ) -> Result<WidgetInstallReceipt, String> {
+        self.install_with_expected_revision(candidate, None)
+    }
+
+    /// Installs only if the profile registry still has the revision shown during
+    /// candidate review. Validation and revision checking share the write transaction.
+    pub fn install_at_revision(
+        &mut self,
+        candidate: &ValidatedWidgetCandidate,
+        expected_revision: u64,
+    ) -> Result<WidgetInstallReceipt, String> {
+        self.install_with_expected_revision(candidate, Some(expected_revision))
+    }
+
+    fn install_with_expected_revision(
+        &mut self,
+        candidate: &ValidatedWidgetCandidate,
+        expected_revision: Option<u64>,
     ) -> Result<WidgetInstallReceipt, String> {
         let expected_package_sha256 = candidate.package_sha256.clone();
         let transaction = self
@@ -158,6 +181,12 @@ impl WidgetPackageRegistry {
             return Err("Widget registry reached its 1024 package limit".into());
         }
         let current_revision = read_registry_revision(&transaction)?;
+        if expected_revision.is_some_and(|expected| current_revision as u64 != expected) {
+            return Err(format!(
+                "Widget registry revision changed during review (expected {}, found {current_revision}).",
+                expected_revision.unwrap_or_default()
+            ));
+        }
         let next_revision = current_revision
             .checked_add(1)
             .ok_or_else(|| "Widget registry revision is exhausted".to_owned())?;
@@ -425,7 +454,7 @@ pub fn generation_prompt(
 
     Ok(format!(
         "Create one reusable declarative widget package for this request:\n{request}\n\
-         Return only JSON matching GeneratedWidgetPackage schema version 1.\n\
+         Return exactly one `doofus-widget-package-json` fenced block containing only JSON matching GeneratedWidgetPackage schema version 1.\n\
          Use only these catalog components and their listed properties:\n{}\n\
          The surface must use catalog_sha256={} and only basic_catalog or doofusdock_catalog.\n\
          Do not include permissions, renderer calls, agent calls, executable code, scripts, URLs, or external resources.\n\

@@ -7866,3 +7866,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No runtime benchmark was run.
 - **risks:** Response behavior has compile-only evidence; no model response fixture, live provider, preview, scoped authorization, install or widget execution was exercised. CE-05/P0 remain open; `artifacts/releases/` remains untracked and untouched.
 - **follow_up:** Continue with isolated widget preview and exact-owner authorization/install flow; preserve source-only claims until runtime evidence exists.
+
+## 2026-12-13 — Add isolated widget preview and revision-bound install
+
+- **id:** doofus-code-p0-widget-preview-install-20261213
+- **timestamp:** 2026-12-13T14:31:50Z
+- **what:** Aligned widget-generation instructions with the transcript's strict package fence; added a transient inline A2UI preview with discarded events; added an explicit active-profile install action pinned to the reviewed registry revision; refreshed the installed-ID list and displayed receipt after success.
+- **why:** Move CE-05 from candidate validation toward the mockup's live widget workflow while keeping model output inert until the user inspects the preview and explicitly installs it.
+- **components:** Hermes Native widget prompt/compiler, transcript candidate card, A2UI adapter/renderer preview, profile SQLite registry, CE-05 plan/backlog/baseline, README, architecture.
+- **type:** Product integration and user-authorized persistence.
+- **validation:** `cargo fmt --all -- --check`, locked all-target `cargo check` with `agent-automation`, `git diff --check`, and offline automation launch/disclosure/screenshot passed. The screenshot confirms the 1440×900 app shell and empty profile registry only; it has no generated candidate. A nested result type mismatch was caught and fixed by compilation. No tests, live provider response, candidate preview, install click or Gateway interaction was run. Existing `RuntimeDescription::supports` warning remains.
+- **performance:** No benchmark was run; candidate preview state is prepared once per validated content hash and registry revision.
+- **risks:** The UI preview/install path is compile-validated but has not processed a generated candidate at runtime. Installed widgets are not yet discovered through UWS/URNE/A2UI/native inspector, bound to authoritative telemetry or instantiated as live dock/chat surfaces. CE-05/P0 remain open; operator-owned `artifacts/releases/` remains untouched.
+- **follow_up:** Exercise a real selected-model response through the named fence, inspect the rendered preview, then verify explicit install, restart recovery and canonical widget discovery before claiming live widget functionality.
