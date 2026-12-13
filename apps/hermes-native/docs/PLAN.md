@@ -2998,3 +2998,12 @@ Registered `propose_ui_patch` as a typed native automation action. The host requ
 Validation: focused ownership/state tests pass 2/2, including fail-closed mismatched owner and invalid-value checks and preservation of draft, transcript count, active runtime session, Dock revision and appearance revision. This is native automation protocol evidence only. No model-facing Gateway tool invocation, live stream, package or visual acceptance is claimed.
 
 Next: connect a permission-aware model tool path; add inspect and validated layout/widget actions; verify live run/session/draft/tool-receipt continuity and visible packaged interaction. Keep CE-04 and later P0 milestones open.
+
+
+## Working revision 465 — begin the mockup-facing visual transition — 2026-12-13
+
+Started visual adaptation during CE-01/CE-03 by replacing the cream/cocoa Workbench recipe and hardcoded shell colors with navy surfaces, cyan user highlights, amber agent accents and rounded 6px chrome. The palette remains compiled through DoofusDock's theme compiler and its contrast assertions pass. Captured the offline 1440×900 source renderer with a source/image/executable hash receipt.
+
+Validation: theme compilation/contrast test passes; 1440×900 automation capture succeeds and its sidecar hashes match. The full locked native suite passes 990 library, 17 automation-protocol and 3 launcher tests. Screenshot evidence is headless and the Gateway is isolated.
+
+Next: implement the compact workspace/model strip, activity rail and right task-panel frame while preserving current routes; populate task/tool/permission/verification cards only from validated runtime sources. Keep visible packaged/reference acceptance open.

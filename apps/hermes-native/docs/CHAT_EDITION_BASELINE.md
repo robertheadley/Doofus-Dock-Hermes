@@ -100,6 +100,12 @@ Built the portable Windows package from source commit `d9508138df80c64ceeed66d8b
 
 The empty New session screen now says “Welcome to Doofus Code,” matching the application title; the backend connection guidance continues to name Hermes. A headless 1440×900 renderer capture and hash-bound receipt show Simple/sidebar-left, the New session route, accessible multiline Message composer, and isolated Gateway state: [screenshot](../artifacts/agent-ui/chat-edition-doofus-code-welcome-2026-12-13.png), [receipt](../artifacts/agent-ui/chat-edition-doofus-code-welcome-2026-12-13.json). This confirms the source-rendered text only; it does not replace the packaged off-screen evidence or the open live/visible acceptance gates.
 
+## Visual shell transition — 2026-12-13
+
+The first mockup-facing source slice changes the Workbench and native shell from cream/cocoa to the target dark navy base (`#0E1522`), panel (`#151F2F`), raised surface (`#1B2738`), cyan user accent (`#22D3EE`), amber agent accent (`#F6AB38`), and 6px shared corner radius. The hash-bound 1440×900 source-rendered capture is [doofus-code-visual-transition-2026-12-13.png](../artifacts/agent-ui/doofus-code-visual-transition-2026-12-13.png) with [receipt](../artifacts/agent-ui/doofus-code-visual-transition-2026-12-13.json).
+
+This starts the visual transition now while CE-03 is in progress. The current screen still has the existing left Sessions pane and empty offline New session view; the workspace/model strip, activity rail, right task manager, and data-backed task/tool/verification cards are not yet implemented. It is headless source evidence, not visible packaged or paired-reference acceptance.
+
 ## Isolated live coding assignment — 2026-12-13
 
 A disposable native app session connected to the user-provided endpoint https://api.cheaperinference.com/v1 with model models/deepseek-v4.1-flash-1017. The Gateway was connected; the screen showed the configured model/provider and “Hermes response complete.” Session ID: local-51075fea6befb0d63c25649afc2165ef17a949bef5c590d294aec22307dcba4a. The profile and fixture were under %TEMP%\HermesNative-Delivery-Test-20261213-0049.

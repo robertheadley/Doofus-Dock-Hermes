@@ -6,6 +6,8 @@
 
 CE-04 follow-up: a strict `propose_ui_patch` action is now available through the native automation protocol and reports only the exact connected active owner plus appearance revision/receipt context. It stages a human-review card; it does not connect model tool invocation or complete live editing. Continue with the authorized Gateway tool path, inspect support, undo/redo, broader validated layout/widget capabilities, and live-stream preservation proof. See the [CE-04 implementation note](CHAT_EDITION_PLAN.md#ce-04-implementation-note--2026-12-13).
 
+The mockup-facing UI transition has started alongside CE-03: shared Workbench and shell colors now use the target navy/cyan/amber palette with rounded controls. Next build the compact workspace/model bar, activity rail and right task-panel frame; then promote real task/tool/permission/verification data into cards as those surfaces are validated. Keep this work tied to CE-01/03, and preserve the present feature routes and recovery actions. See the [source-rendered capture](../apps/hermes-native/artifacts/agent-ui/doofus-code-visual-transition-2026-12-13.png) and [receipt](../apps/hermes-native/artifacts/agent-ui/doofus-code-visual-transition-2026-12-13.json).
+
 ## P0 — Doofus Code native Markdown integration — 2026-12-02 (highest priority)
 
 - [ ] Coordinate with Doofus Dock's P0 reusable extensible Markdown engine; prefer Rushdown subject to benchmark and compatibility gates against Comrak. Do not introduce a competing Markdown renderer or hard-code parser-specific types into application state.

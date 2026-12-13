@@ -1053,7 +1053,13 @@
     {
       "change_type": "modified",
       "owner": "codex",
-      "path": "apps/hermes-native/src/ui_patch.rs",
+      "path": "apps/hermes-native/src/workbench_palette.json",
+      "status": " M"
+    },
+    {
+      "change_type": "modified",
+      "owner": "codex",
+      "path": "apps/hermes-native/src/workbench_theme.rs",
       "status": " M"
     },
     {
@@ -1079,6 +1085,18 @@
       "owner": "codex",
       "path": "docs/EXECUTION_LOGS.md",
       "status": " M"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "codex",
+      "path": "apps/hermes-native/artifacts/agent-ui/doofus-code-visual-transition-2026-12-13.json",
+      "status": "??"
+    },
+    {
+      "change_type": "untracked",
+      "owner": "codex",
+      "path": "apps/hermes-native/artifacts/agent-ui/doofus-code-visual-transition-2026-12-13.png",
+      "status": "??"
     },
     {
       "change_type": "untracked",
@@ -1288,12 +1306,12 @@
   "checkpoint": {
     "command": "cargo test --locked -p hermes-native --features agent-automation --all-targets",
     "evidence": [
-      "apps/hermes-native/src/app.rs#agent_ui_patch_proposal_requires_exact_active_owner_and_preserves_session_state",
-      "apps/hermes-native/src/app.rs#automation_state_exposes_exact_owner_and_review_only_ui_patch_context"
+      "apps/hermes-native/artifacts/agent-ui/doofus-code-visual-transition-2026-12-13.json#sha256",
+      "apps/hermes-native/src/workbench_theme.rs#compiler_produces_readable_dark_workspace_and_rounded_chrome_from_the_recipe"
     ],
     "state": "in_progress",
-    "summary": "Added a strict owner-scoped native automation proposal action for UI spacing/radius edits, with per-session review cards and active-owner state context. Full local tests pass; model tool integration and CE acceptance remain open.",
-    "verified_at": "2026-12-13T05:17:12Z"
+    "summary": "Owner-scoped UI patch proposal is published; started CE-01/CE-03 visual transition with validated navy/cyan/amber palette and a hash-bound source-rendered capture. Full suite passes.",
+    "verified_at": "2026-12-13T05:30:26Z"
   },
   "completed_subtasks": [
     "hermes-par-0017",
@@ -1389,7 +1407,7 @@
   ],
   "created_at": "2026-11-17T01:04:31Z",
   "current_owner": {
-    "lease_expires_at": "2026-12-13T06:17:12Z",
+    "lease_expires_at": "2026-12-13T06:30:26Z",
     "lease_id": "3183f9a4-0b06-4e30-90c5-55f35617b304",
     "model": null,
     "ownership_state": "active",
@@ -4704,9 +4722,9 @@
       "state": "failed"
     }
   ],
-  "last_event_id": "doofus-code-p0-agent-ui-patch-checkpoint-20261213",
+  "last_event_id": "doofus-code-p0-visual-transition-checkpoint-20261213-retry",
   "last_operation": {
-    "request_id": "doofus-code-p0-agent-ui-patch-checkpoint-20261213",
+    "request_id": "doofus-code-p0-visual-transition-checkpoint-20261213-retry",
     "state": "committed",
     "type": "task.checkpointed"
   },
@@ -4742,7 +4760,7 @@
     "provider": "codex"
   },
   "project_id": "doofus-dock-hermes",
-  "recommended_next_action": "Connect a permission-aware model-facing Gateway tool route to inspect and propose bounded UI edits; preserve exact live run/session/draft/tool receipts during preview/apply, then proceed through CE-04 and CE-05-07 acceptance.",
+  "recommended_next_action": "Build the compact workspace/model strip, activity rail and right task-panel frame while preserving feature routes; connect only validated task/tool/permission/verification sources. Continue CE-04 model-facing action integration and CE-05-07 acceptance.",
   "remaining_subtasks": [
     "hermes-native-project",
     "hermes-native-ui-parity",
@@ -5159,7 +5177,7 @@
   ],
   "repository": {
     "branch": "codex/doofus-code-p0",
-    "change_fingerprint": "2db039e8545e2c42a4846bde859be754128ff1e517570ac225f2b1ef1b1a4c03",
+    "change_fingerprint": "42ea5aff1b0b98ecf11a004cb04a90a74a3d798ae82c3b0b0a0dac1ba1a09d6b",
     "changed_files": [
       {
         "path": "apps/hermes-native/docs/ARCHITECTURE.md",
@@ -5178,7 +5196,11 @@
         "status": " M"
       },
       {
-        "path": "apps/hermes-native/src/ui_patch.rs",
+        "path": "apps/hermes-native/src/workbench_palette.json",
+        "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/src/workbench_theme.rs",
         "status": " M"
       },
       {
@@ -5196,6 +5218,14 @@
       {
         "path": "docs/EXECUTION_LOGS.md",
         "status": " M"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/doofus-code-visual-transition-2026-12-13.json",
+        "status": "??"
+      },
+      {
+        "path": "apps/hermes-native/artifacts/agent-ui/doofus-code-visual-transition-2026-12-13.png",
+        "status": "??"
       },
       {
         "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/PACKAGE.json",
@@ -5334,14 +5364,14 @@
         "status": "??"
       }
     ],
-    "head_commit": "b820d04eb467e55fc0850ff1636640d00fc0a23f",
+    "head_commit": "ea0a919f38b0b31af467d9f101b20f7ea22bd0d0",
     "repository_identity": "https://github.com/robertheadley/Doofus-Dock-Hermes.git",
     "worktree_id": "fcfba3f735686c59b5917cda"
   },
-  "revision": 1477,
+  "revision": 1478,
   "schema_version": 1,
   "scope_task_id": "hermes-native-project",
-  "state_revision": 1477,
+  "state_revision": 1478,
   "task_description": "Deliver a first usable native Hermes agent-workflow UI on DoofusDock against pinned downloaded source 8783054ef6cbafd86f10892241436862c1171a66, covering model/provider connection, chat and prompt lifecycle, tools, skills, plugins/MCP and required supporting context/attachments. Visual polish and unrelated Desktop administration are deferred.",
   "task_id": "hermes-par-0263",
   "task_ledger_revision": 209,
@@ -8195,9 +8225,14 @@
       "command": "Hermes Native all-targets: 990 library + 17 automation protocol + 3 launcher tests",
       "result": "passed; cargo fmt --check, git diff --check, doofus_task validate, and relative Markdown link validation also passed",
       "timestamp": "2026-12-13T05:17:12Z"
+    },
+    {
+      "command": "990 library + 17 automation-protocol + 3 launcher tests passed; theme contrast and source screenshot hash checks passed",
+      "result": "passed; cargo fmt --check, git diff --check, doofus_task validate, and relative Markdown link validation passed",
+      "timestamp": "2026-12-13T05:30:26Z"
     }
   ],
   "uncertain_operations": [],
   "unresolved_questions": [],
-  "updated_at": "2026-12-13T05:17:12Z"
+  "updated_at": "2026-12-13T05:30:26Z"
 }

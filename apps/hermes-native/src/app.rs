@@ -878,13 +878,13 @@ pub fn registered_ui_action_catalog() -> serde_json::Value {
     })
 }
 
-const BG: Color32 = Color32::from_rgb(39, 27, 22);
-const PANEL: Color32 = Color32::from_rgb(54, 37, 30);
-const PANEL_ALT: Color32 = Color32::from_rgb(72, 48, 38);
-const BORDER: Color32 = Color32::from_rgb(109, 76, 59);
-const TEXT: Color32 = Color32::from_rgb(248, 236, 215);
-const MUTED: Color32 = Color32::from_rgb(205, 182, 157);
-const ACCENT: Color32 = Color32::from_rgb(224, 181, 115);
+const BG: Color32 = Color32::from_rgb(14, 21, 34);
+const PANEL: Color32 = Color32::from_rgb(21, 31, 47);
+const PANEL_ALT: Color32 = Color32::from_rgb(27, 39, 56);
+const BORDER: Color32 = Color32::from_rgb(52, 68, 90);
+const TEXT: Color32 = Color32::from_rgb(230, 237, 246);
+const MUTED: Color32 = Color32::from_rgb(165, 178, 196);
+const ACCENT: Color32 = Color32::from_rgb(246, 171, 56);
 
 fn session_swatch_color(hue: u16) -> Color32 {
     let hue = f32::from(hue % 360) / 360.0;
@@ -5913,9 +5913,9 @@ fn render_message() -> &'static str {
     fn chrome_style() -> PanelChromeStyle {
         if let Some(theme) = crate::workbench_theme::active() {
             return PanelChromeStyle {
-                titlebar: theme.title,
-                title: theme.title_text,
-                control: theme.sand,
+                titlebar: theme.shell_raised,
+                title: TEXT,
+                control: theme.shell_raised,
                 control_hover: theme.hover,
                 control_text: theme.ink,
                 control_border: theme.border,
@@ -77322,23 +77322,23 @@ impl HermesNativeApp {
         visuals.widgets.noninteractive.fg_stroke.color = TEXT;
         visuals.widgets.inactive.bg_fill = PANEL_ALT;
         visuals.widgets.inactive.fg_stroke.color = TEXT;
-        visuals.widgets.hovered.bg_fill = Color32::from_rgb(52, 59, 69);
-        visuals.widgets.active.bg_fill = Color32::from_rgb(60, 83, 115);
-        visuals.selection.bg_fill = Color32::from_rgb(111, 71, 42);
+        visuals.widgets.hovered.bg_fill = Color32::from_rgb(38, 54, 77);
+        visuals.widgets.active.bg_fill = Color32::from_rgb(23, 65, 92);
+        visuals.selection.bg_fill = Color32::from_rgb(23, 65, 92);
         if let Some(theme) = crate::workbench_theme::active() {
             visuals.window_fill = theme.console;
             visuals.panel_fill = theme.console;
             visuals.extreme_bg_color = theme.console;
             visuals.widgets.inactive.bg_fill = theme.shell_raised;
             visuals.widgets.inactive.weak_bg_fill = theme.shell_raised;
-            visuals.widgets.hovered.bg_fill = Color32::from_rgb(100, 66, 49);
-            visuals.widgets.active.bg_fill = theme.title;
+            visuals.widgets.hovered.bg_fill = theme.hover;
+            visuals.widgets.active.bg_fill = theme.selection;
             visuals.window_stroke = Stroke::new(1.0, theme.border);
-            visuals.window_corner_radius = egui::CornerRadius::ZERO;
-            visuals.menu_corner_radius = egui::CornerRadius::ZERO;
-            visuals.widgets.inactive.corner_radius = egui::CornerRadius::ZERO;
-            visuals.widgets.hovered.corner_radius = egui::CornerRadius::ZERO;
-            visuals.widgets.active.corner_radius = egui::CornerRadius::ZERO;
+            visuals.window_corner_radius = egui::CornerRadius::same(6);
+            visuals.menu_corner_radius = egui::CornerRadius::same(6);
+            visuals.widgets.inactive.corner_radius = egui::CornerRadius::same(6);
+            visuals.widgets.hovered.corner_radius = egui::CornerRadius::same(6);
+            visuals.widgets.active.corner_radius = egui::CornerRadius::same(6);
         }
         let ui_patch_parameters = self
             .ui_patch_preview

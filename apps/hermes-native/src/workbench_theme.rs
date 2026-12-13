@@ -39,7 +39,7 @@ fn resolve_recipe() -> Result<ResolvedTheme, String> {
     let mut manifest = compile_theme_manifest(&CompiledThemeInput {
         id: "doofus-code-workbench".into(),
         name: "Doofus Code Workbench".into(),
-        description: "Cream reading surfaces, cocoa chrome, and a dark tracker console.".into(),
+        description: "Dark navy workspace, cyan user highlights, and amber agent accents.".into(),
         surface_base: recipe.surface_base,
         surface_panel: recipe.surface_panel.clone(),
         surface_raised: recipe.surface_raised,
@@ -224,7 +224,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn compiler_produces_readable_paper_and_square_chrome_from_the_recipe() {
+    fn compiler_produces_readable_dark_workspace_and_rounded_chrome_from_the_recipe() {
         let a = resolve_recipe().unwrap();
         let b = resolve_recipe().unwrap();
         assert_eq!(a.fingerprint, b.fingerprint);
@@ -235,15 +235,15 @@ mod tests {
             a.contrast
         );
         let theme = active().expect("valid compiled built-in Workbench theme");
-        assert_eq!(theme.paper, Color32::from_hex("#F1E4C7").unwrap());
-        assert_eq!(theme.title, Color32::from_hex("#684634").unwrap());
+        assert_eq!(theme.paper, Color32::from_hex("#151F2F").unwrap());
+        assert_eq!(theme.title, Color32::from_hex("#F6AB38").unwrap());
         assert_ne!(
             theme.speaker(Some("user")),
             theme.speaker(Some("assistant"))
         );
         let mut style = Style::default();
         theme.apply_paper(&mut style);
-        assert_eq!(style.visuals.menu_corner_radius, CornerRadius::ZERO);
+        assert_eq!(style.visuals.menu_corner_radius, CornerRadius::same(6));
         assert_eq!(style.visuals.text_color(), theme.ink);
         assert_eq!(style.visuals.selection.bg_fill, theme.selection);
     }

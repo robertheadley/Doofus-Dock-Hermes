@@ -7301,3 +7301,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance change measured.
 - **risks:** The action is not connected to the chat model's Gateway tool catalog; no live model invocation, active-stream continuity, packaged visual acceptance or CE-04 completion is claimed. CE-04–07 remain open.
 - **follow_up:** Connect the permission-aware model tool path, implement inspect and validated structural widget/layout changes, then prove live run/session/draft/tool receipt continuity and packaged visible acceptance.
+
+## 2026-12-13 — Begin mockup-facing visual transition
+
+- **id:** `doofus-code-p0-visual-transition-20261213`
+- **timestamp:** `2026-12-13T05:29:39Z`
+- **what:** Replaced the cream/cocoa Workbench and shell colors with dark navy surfaces, cyan user highlights, amber agent accents and rounded 6px controls. Added a hash-bound 1440×900 source-rendered screenshot and updated the CE-01/CE-03 execution order and backlog.
+- **why:** Start moving the real application toward the operator's live widget/UI editing mockup during the current P0 work instead of waiting for all milestones to finish.
+- **components:** Hermes Native Workbench theme, shared shell chrome, CE-01/CE-03 plan and visual baseline evidence.
+- **type:** Product visual transition and source-rendered evidence.
+- **validation:** Theme compile/contrast test; source renderer capture; PNG and three source-hash matches; full locked suite 990 library, 17 automation-protocol and 3 launcher tests; formatting, task-ledger and changed Markdown link checks pass.
+- **performance:** No performance change measured.
+- **risks:** Headless and offline screenshot only. Workspace/model bar, activity rail, right task manager, data-backed cards, visible packaged acceptance and paired-reference tolerances remain open.
+- **follow_up:** Implement the compact workspace/model strip, activity rail and right task panel frame while preserving feature routes; then populate real task/tool/permission/verification data as sources validate.

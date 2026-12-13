@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "captured_at_utc": "2026-12-13T05:26:14Z",
+  "source_commit": "ea0a919f38b0b31af467d9f101b20f7ea22bd0d0",
+  "working_tree": "source changes not yet committed",
+  "capture_method": "Hermes Native hermes-automation headless egui/AccessKit renderer; --inspect and --screenshot",
+  "native_window": false,
+  "gateway_enabled": false,
+  "provider_calls": 0,
+  "profile": "isolated temporary automation profile",
+  "viewport_px": {
+    "width": 1440,
+    "height": 900
+  },
+  "observed": {
+    "product_name": "Doofus Code",
+    "route": "New session",
+    "layout_profile": "Sidebar Left",
+    "interface_mode": "Simple",
+    "background": "#0E1522",
+    "panel": "#151F2F",
+    "raised": "#1B2738",
+    "user_accent": "#22D3EE",
+    "agent_accent": "#F6AB38",
+    "corner_radius_px": 6,
+    "welcome_heading": "Welcome to Doofus Code",
+    "composer_name": "Message composer",
+    "task_manager_panel": "not implemented",
+    "chat_data": "empty offline fixture"
+  },
+  "source_sha256": {
+    "app": "c1599dd789dc45bb92879408446c371cbab374fa7e9bae40c86f1850e6c7dac3",
+    "workbench_theme": "03918f05c8604b1c532b1fd34a35dc6b227424b94bfbfa6b161da03340bac451",
+    "palette": "057f621affae401dbb2bcdb8a47c666a1a05f06a908eba70e4cccfe401527c3c"
+  },
+  "executable_sha256": "726b804c3e251d0545a242306fb4ccbc9eb0055444f230ac69cdf3d2f65d1e92",
+  "screenshot": {
+    "path": "doofus-code-visual-transition-2026-12-13.png",
+    "sha256": "16894430409a14d977272753d27d8d8bece5e90b78f9d35d427e26b320912f4f",
+    "bytes": 90409,
+    "width": 1440,
+    "height": 900
+  },
+  "limitations": [
+    "Headless shared renderer; not a visible packaged-window interaction.",
+    "Gateway is isolated; no model/provider/tool or session workflow was exercised.",
+    "No selected reference fixture or paired comparison.",
+    "Visual palette is updated; compact mockup shell, activity rail, right task manager and live task/tool cards remain future work."
+  ]
+}
