@@ -7687,3 +7687,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed; no performance claim.
 - **risks:** Source/headless only. Live model-driven editing, active-turn continuity, runtime widget creation/hot-swap and packaged acceptance remain open; CE-04/P0 are not complete.
 - **follow_up:** Continue permission-aware model-addressable inspect/patch and live-turn continuity, then CE-05 runtime widget creation and CE-06 hot-swap.
+## 2026-12-13 — Publish reviewable accent presets
+
+- **id:** doofus-code-p0-reviewable-accent-preset-publication-20261213
+- **timestamp:** 2026-12-13T11:49:22Z
+- **what:** Published commit 64875b9c07e61a73738cf8fc182b4cf30dbf87da to Doofus Code main and verified the remote SHA.
+- **why:** Make the validated appearance-patch improvement available on the product branch.
+- **components:** Doofus Code main, Hermes Native CE-04 UI patch.
+- **type:** Publication.
+- **validation:** Fast-forward push and remote ref checks passed; full implementation validation is recorded in the execution log.
+- **performance:** No benchmark performed.
+- **risks:** This source/headless increment does not close CE-04 or P0; operator-owned release artifacts were not staged.
+- **follow_up:** Continue model-addressable inspect/patch, live-stream continuity and runtime widget creation/hot-swap.
