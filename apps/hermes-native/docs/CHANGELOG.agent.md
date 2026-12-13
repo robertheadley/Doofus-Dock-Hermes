@@ -4796,3 +4796,16 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No performance change or benchmark claim.
 - **risks:** Live Hermes confirmation, visible packaged Windows operation and source-paired acceptance remain open. A wrong-path/refused/stale-owner response preserves the draft and sends no first prompt.
 - **follow_up:** Publish to Doofus Code main, then continue CE-01/CE-03 and obtain live/packaged acceptance when the service path is available.
+
+## 2026-12-13 — Publish new-chat workspace selection
+
+- **id:** doofus-code-p0-new-chat-workspace-selection-publication-20261213
+- **timestamp:** 2026-12-13T23:00:48Z
+- **what:** Published commit ccc3dfca8e638b2324c7d31fe28391aab375e66a to main after rebasing onto the latest roadmap updates.
+- **why:** Make the validated CE-01 workspace-selection slice available on the canonical branch and keep its publication trace.
+- **components:** New Chat workspace picker and confirmation flow; execution and change journals.
+- **type:** Publication record.
+- **validation:** git ls-remote origin refs/heads/main matched ccc3dfca8e638b2324c7d31fe28391aab375e66a. Focused tests and static checks are recorded in the implementation entry.
+- **performance:** No performance change.
+- **risks:** CE-01 remains partial; live Hermes Gateway, visible packaged Windows, and source-paired acceptance are still open.
+- **follow_up:** Continue remaining P0 milestones from canonical main.
