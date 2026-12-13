@@ -7173,3 +7173,27 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** None.
 - **risks:** The token-like text appeared in a tool diagnostic and must be treated as exposed; rotate it before proceeding. The key was not sent to CheaperInference and the live acceptance did not run.
 - **follow_up:** Wait for a fresh credential in the restricted file, run one authenticated model-list preflight, then the live coding acceptance; remove the temporary secret after the run.
+## Publish P0 chat acceptance tooling and identity — 2026-12-13
+
+- **id:** doofus-code-p0-main-publication-20261213
+- **timestamp:** 2026-12-13T01:33:24Z
+- **what:** Published the Doofus Code welcome identity correction, acceptance runner per-run venv support, hash-bound renderer evidence and partial P0 status to origin/main as 4c2e3353fdbb7d5475cd26074bd08df887560e81.
+- **why:** Keep the canonical Doofus Code main current before continuing P0 implementation.
+- **components:** Doofus Code native app, live acceptance tooling, CE-01 and CE-02 records.
+- **type:** Fast-forward publication.
+- **validation:** Fetched latest main, rebased on 51d79e78af135963b018712268c7358390c271b4, pushed fast-forward, fetched again, and verified local/remote hashes exactly matched. No release directory was staged.
+- **performance:** None.
+- **risks:** CE milestones remain unaccepted pending their full gates.
+- **follow_up:** Continue partial CE-02 live acceptance and package/reference gates.
+## First isolated real-provider coding assignment — 2026-12-13
+
+- **id:** doofus-code-ce02-live-assignment-20261213
+- **timestamp:** 2026-12-13T01:43:23Z
+- **what:** Ran a real coding task in Doofus Code against the isolated live Hermes Gateway using the supplied CheaperInference model. The agent read calc.py and test_calc.py, changed only calc.py, and passed all five fixture tests. Visible and persisted tool evidence passed; screenshots and sidecars are hash-verified.
+- **why:** Establish current live-provider evidence for the first usable Doofus Code workflow.
+- **components:** Doofus Code native app, pinned Hermes Gateway, CE-02 baseline.
+- **type:** Live acceptance evidence, partial.
+- **validation:** Gateway connected; exact provider/model recorded in session usage; outcome coding_assignment_passed; all nine task-evidence checks true; result is linked from the baseline report. The fresh key was removed after use, and no copy was found in the scanned profile or receipts.
+- **performance:** 77,667 ms from acceptance start to final result; four main calls and one auxiliary call. Provider usage counters are recorded in the execution log; monetary cost is unknown.
+- **risks:** This single task did not cover Doofus task/plan creation, requirement extraction, approvals, cancellation, denied actions, retries/errors or Hermes-Doofus interoperability. The temporary output relay needed UTF-8 after a console encoding exception occurring after the result was written. CE-02 remains partial and unaccepted.
+- **follow_up:** Expand the live acceptance to cover the unmet CE-02 workflow and then test packaged Windows interaction; do not mark the phase complete on this task alone.

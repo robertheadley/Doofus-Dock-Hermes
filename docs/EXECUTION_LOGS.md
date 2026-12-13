@@ -1542,3 +1542,88 @@ Append-only records for this workspace.
   ]
 }
 ~~~
+## 2026-12-13T01:33:24Z — Publish verified Doofus Code P0 progress
+
+~~~json
+{
+  "timestamp": "2026-12-13T01:33:24Z",
+  "request_id": "doofus-code-p0-main-publication-20261213-04",
+  "intent": "Publish the verified P0 chat-first identity and isolated acceptance-runner work directly to the canonical Doofus Code main branch.",
+  "tool/action": "Fetched origin, rebased the single local commit onto the then-current origin/main, verified the expected parent, pushed HEAD:main as a fast-forward, fetched again, and compared exact local and remote commit hashes.",
+  "inputs": {
+    "previous_origin_main": "51d79e78af135963b018712268c7358390c271b4",
+    "commit_message": "feat(doofus-code): advance P0 chat acceptance",
+    "untracked_generated_release_directory": "artifacts/releases/ retained and not staged"
+  },
+  "preconditions": {
+    "source_and_docs": "focused Node acceptance test, task-ledger validator, screenshot and source hashes, and git diff checks passed",
+    "worktree": "only explicitly selected source, receipt, and documentation files were staged"
+  },
+  "postconditions": {
+    "origin_main": "4c2e3353fdbb7d5475cd26074bd08df887560e81",
+    "local_head_matches_remote": true,
+    "working_tree": "no tracked changes; untracked generated release directory preserved"
+  },
+  "result": "The P0 chat-first product-label correction, scoped-venv acceptance fix, hash-bound screenshot and partial-status records are on Doofus Code main.",
+  "error": null,
+  "duration_ms": 5000,
+  "affected_files": [
+    "apps/hermes-native/agent/acceptance/live-coding-assignment.mjs",
+    "apps/hermes-native/agent/acceptance/live-coding-assignment.test.mjs",
+    "apps/hermes-native/src/app.rs",
+    "apps/hermes-native/docs/CHAT_EDITION_BASELINE.md",
+    "apps/hermes-native/artifacts/agent-ui/chat-edition-doofus-code-welcome-2026-12-13.png",
+    "apps/hermes-native/artifacts/agent-ui/chat-edition-doofus-code-welcome-2026-12-13.json",
+    "docs/BACKLOG.md",
+    "docs/CHAT_EDITION_PLAN.md",
+    "docs/CHANGELOG.agent.md",
+    "docs/EXECUTION_LOGS.md"
+  ]
+}
+~~~
+## 2026-12-13T01:43:23Z — Complete isolated live-provider coding acceptance
+
+~~~json
+{
+  "timestamp": "2026-12-13T01:43:23Z",
+  "request_id": "doofus-code-ce02-live-assignment-20261213-05",
+  "intent": "Verify the basic Doofus Code live Gateway coding workflow using the operator-provided inexpensive inference route, then preserve exact partial evidence and remaining gates.",
+  "tool/action": "Loaded the fresh CheaperInference key from the ACL-restricted TEMP profile file without printing it; performed an authenticated model-catalog preflight; launched the current-source Hermes Native automation binary against a disposable TEMP Gateway profile and calc.py fixture; audited the final result, persisted tool evidence, model usage database rows and screenshot sidecars; scanned the profile and receipts for a persisted copy of the key; cleared the key from the profile file.",
+  "inputs": {
+    "gateway_source_revision": "8783054ef6cbafd86f10892241436862c1171a66",
+    "endpoint": "https://api.cheaperinference.com/v1",
+    "model_id": "models/deepseek-v4.1-flash-1017",
+    "session_id": "local-51075fea6befb0d63c25649afc2165ef17a949bef5c590d294aec22307dcba4a",
+    "acceptance_root": "%TEMP%/HermesNative-Delivery-Test-20261213-0049",
+    "result_receipt": "apps/hermes-native/artifacts/agent-ui/live-coding-result-2026-12-13T01-33-49-677Z.json"
+  },
+  "preconditions": {
+    "credential": "operator confirmed the earlier key was revoked and a fresh key was saved after CHEAPERINFERENCE_API_KEY= in the restricted profile file",
+    "scope": "isolated test project contains only calc.py and test_calc.py; initial fixture run failed four tests",
+    "application": "current-source automation executable; no user Hermes profile or existing session used"
+  },
+  "postconditions": {
+    "gateway_and_model": "connected; stored session model and billing base URL match the supplied CheaperInference route and exact model ID",
+    "task": "coding_assignment_passed; calc.py only changed; test_calc.py hash unchanged; all five tests pass",
+    "tool_evidence": "visible and persisted read_file(calc.py), read_file(test_calc.py), patch(calc.py), terminal(python -m unittest -q) checks all pass in the required order; no pending approval or clarification",
+    "artifacts": "before, tool-card and after screenshots exist; each sidecar screenshot hash matches; actual model/profile/session are visible in the captured application",
+    "usage": "four primary API calls: 13,833 input, 39,936 cache-read, 469 output, 26 reasoning tokens; one auxiliary call: 493 input and 15 output tokens; monetary cost status is unknown",
+    "credential": "fresh key cleared from the TEMP .env after the run; raw-byte scan found no copy outside that file in the profile or UI receipts"
+  },
+  "result": "The basic live-provider coding path passed. CE-02 is now partial, not accepted.",
+  "error": "The model catalog endpoint returned successfully with 740 IDs but did not list the exact supplied ID; chat-completion requests using that exact configured ID succeeded. The Python output relay raised a Windows cp1252 UnicodeEncodeError after the native acceptance runner had written a complete passing receipt; the TEMP relay was updated to force UTF-8. Monetary cost is unknown. This run did not create a Doofus task/plan, extract requirements, exercise scoped approvals, cancellation, denial/error/retry behavior, or Hermes-Doofus service interoperability.",
+  "duration_ms": 77667,
+  "affected_files": [
+    "apps/hermes-native/artifacts/agent-ui/live-coding-result-2026-12-13T01-33-49-677Z.json",
+    "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-12-13T01-33-49-677Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-coding-tools-2026-12-13T01-33-49-677Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-12-13T01-33-49-677Z.png",
+    "apps/hermes-native/docs/CHAT_EDITION_BASELINE.md",
+    "docs/BACKLOG.md",
+    "docs/CHAT_EDITION_PLAN.md",
+    "docs/CHANGELOG.agent.md",
+    "docs/EXECUTION_LOGS.md",
+    "TEMP acceptance profile .env"
+  ]
+}
+~~~
