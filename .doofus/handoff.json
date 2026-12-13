@@ -1027,48 +1027,6 @@
   ],
   "changed_files": [
     {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/docs/ARCHITECTURE.md",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/docs/CHAT_EDITION_BASELINE.md",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "codex",
-      "path": "apps/hermes-native/docs/PLAN.md",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "codex",
-      "path": "apps/hermes-native/src/app.rs",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "docs/BACKLOG.md",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "docs/CHANGELOG.agent.md",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "docs/EXECUTION_LOGS.md",
-      "status": " M"
-    },
-    {
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
       "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/PACKAGE.json",
@@ -1274,13 +1232,13 @@
     }
   ],
   "checkpoint": {
-    "command": "cargo test --locked -p hermes-native --all-targets --features agent-automation -- --test-threads=1",
+    "command": "git push origin HEAD:refs/heads/main",
     "evidence": [
       "apps/hermes-native/docs/PLAN.md#Working revision 463 — rendered UI patch controls"
     ],
     "state": "in_progress",
-    "summary": "Published appearance patch transaction; rendered controls and full local test suite are now covered. P0 remains open for live agent-addressable editing and remaining CE acceptance.",
-    "verified_at": "2026-12-13T04:37:28Z"
+    "summary": "Rendered UI patch action coverage is validated and published; the active P0 remains open for live agent-addressable patch generation and later acceptance.",
+    "verified_at": "2026-12-13T04:38:53Z"
   },
   "completed_subtasks": [
     "hermes-par-0017",
@@ -1376,7 +1334,7 @@
   ],
   "created_at": "2026-11-17T01:04:31Z",
   "current_owner": {
-    "lease_expires_at": "2026-12-13T05:37:28Z",
+    "lease_expires_at": "2026-12-13T05:38:53Z",
     "lease_id": "3183f9a4-0b06-4e30-90c5-55f35617b304",
     "model": null,
     "ownership_state": "active",
@@ -4691,9 +4649,9 @@
       "state": "failed"
     }
   ],
-  "last_event_id": "doofus-code-p0-ui-patch-render-test-20261213",
+  "last_event_id": "doofus-code-p0-ui-patch-render-publish-20261213",
   "last_operation": {
-    "request_id": "doofus-code-p0-ui-patch-render-test-20261213",
+    "request_id": "doofus-code-p0-ui-patch-render-publish-20261213",
     "state": "committed",
     "type": "task.checkpointed"
   },
@@ -5146,36 +5104,8 @@
   ],
   "repository": {
     "branch": "codex/doofus-code-p0",
-    "change_fingerprint": "ea80b2e0775a3c8d2e2665fa3be22c21689149bfa951f9fba9084504d5702dcf",
+    "change_fingerprint": "e75a3332d62878333535c485e19e4950ee18b1bc8560f7562c089bd9c98c7c50",
     "changed_files": [
-      {
-        "path": "apps/hermes-native/docs/ARCHITECTURE.md",
-        "status": " M"
-      },
-      {
-        "path": "apps/hermes-native/docs/CHAT_EDITION_BASELINE.md",
-        "status": " M"
-      },
-      {
-        "path": "apps/hermes-native/docs/PLAN.md",
-        "status": " M"
-      },
-      {
-        "path": "apps/hermes-native/src/app.rs",
-        "status": " M"
-      },
-      {
-        "path": "docs/BACKLOG.md",
-        "status": " M"
-      },
-      {
-        "path": "docs/CHANGELOG.agent.md",
-        "status": " M"
-      },
-      {
-        "path": "docs/EXECUTION_LOGS.md",
-        "status": " M"
-      },
       {
         "path": "artifacts/releases/hermes-native-windows-x64-d9508138df80/PACKAGE.json",
         "status": "??"
@@ -5313,14 +5243,14 @@
         "status": "??"
       }
     ],
-    "head_commit": "17a2f4f678272b1700e9c464671c03def98fcace",
+    "head_commit": "60918ccddf80c74d26d37bfd453ce88dfc5895bb",
     "repository_identity": "https://github.com/robertheadley/Doofus-Dock-Hermes.git",
     "worktree_id": "fcfba3f735686c59b5917cda"
   },
-  "revision": 1475,
+  "revision": 1476,
   "schema_version": 1,
   "scope_task_id": "hermes-native-project",
-  "state_revision": 1475,
+  "state_revision": 1476,
   "task_description": "Deliver a first usable native Hermes agent-workflow UI on DoofusDock against pinned downloaded source 8783054ef6cbafd86f10892241436862c1171a66, covering model/provider connection, chat and prompt lifecycle, tools, skills, plugins/MCP and required supporting context/attachments. Visual polish and unrelated Desktop administration are deferred.",
   "task_id": "hermes-par-0263",
   "task_ledger_revision": 209,
@@ -8164,9 +8094,14 @@
       "command": "hermes-native all targets",
       "result": "PASS: 987 library, 17 automation-protocol, 3 launcher tests; rendered controls 1/1; rustfmt, diff, and task validation pass.",
       "timestamp": "2026-12-13T04:37:28Z"
+    },
+    {
+      "command": "hermes-native all targets",
+      "result": "PASS: 987 library, 17 automation-protocol, 3 launcher tests; rendered controls 1/1; rustfmt, diff and task validation pass; main verified at 60918ccddf80c74d26d37bfd453ce88dfc5895bb.",
+      "timestamp": "2026-12-13T04:38:53Z"
     }
   ],
   "uncertain_operations": [],
   "unresolved_questions": [],
-  "updated_at": "2026-12-13T04:37:28Z"
+  "updated_at": "2026-12-13T04:38:53Z"
 }
