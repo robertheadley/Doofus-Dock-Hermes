@@ -7931,3 +7931,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark run; one bounded widget capability object is added to generation context.
 - **risks:** The template cannot prove model quality or package acceptance. A safe non-inference `/v1/models` request returned HTTP 401 with the process-level credential; no model generation occurred. The separate key file was not found by bounded searches. No candidate preview, install, live data binding or instantiation is accepted.
 - **follow_up:** Locate the user-provided credential file without exposing its contents, generate one candidate using the specified model, and validate the full preview/install path.
+
+## 2026-12-13 — Publish canonical UCM widget prompt template
+
+- **id:** doofus-code-p0-widget-capability-template-publication-20261213
+- **timestamp:** 2026-12-13T15:03:44Z
+- **what:** Published `5a78de70539a198fbe5c8ba35137472ddd03e898` to Doofus Code `main`.
+- **why:** Deliver the CE-05 canonical UCM widget-capability prompt context after compile and offline composer verification.
+- **components:** Doofus Code main, Hermes Native widget compiler and Task Manager request handoff.
+- **type:** publication
+- **validation:** Fast-forward push succeeded and `git ls-remote` confirmed the exact `main` SHA. Locked all-target compile, rustfmt, eight offline composer assertions, changed-document links, JSON log validation and diff checks passed before publication.
+- **performance:** No benchmark run.
+- **risks:** No live model request, candidate preview/install, production data binding, discovery or runtime instantiation. Credential lookup for the specified endpoint remains unresolved; `artifacts/releases/` was preserved.
+- **follow_up:** Locate the user-prepared credential file securely and complete an observed model-generated candidate preview/install.
