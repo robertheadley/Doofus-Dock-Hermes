@@ -7584,3 +7584,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed.
 - **risks:** These are process exit outcomes only; they do not prove requirements, test coverage, or task completion. Canonical Hermes-Doofus reads remain unavailable while the bridge reports `tunnel_client_not_seen`.
 - **follow_up:** Connect the canonical task/evidence source and keep terminal outcomes distinct from requirement verification.
+
+## 2026-12-13 — Publish Task Manager command outcomes
+
+- **id:** doofus-code-p0-command-outcomes-publication-20261213
+- **timestamp:** 2026-12-13T10:15:15Z
+- **what:** Published `02538bef341758e85de49544d8c6376a2fdbba9c` to `origin/main` and verified the remote SHA.
+- **why:** Deliver the bounded command-results summary with its evidence and explicit verification limits.
+- **components:** Doofus Code main, Hermes Native Task Manager, CE-03 acceptance evidence.
+- **type:** Publication.
+- **validation:** Focused aggregation and rendered-card tests passed; locked all-target suite passed 1005 library, 17 automation-protocol and 3 launcher; `cargo fmt --check`, `git diff --check`, expected-parent and post-push remote SHA checks passed.
+- **performance:** No benchmark performed.
+- **risks:** Canonical plan/evidence, packaged interaction and full CE-03/P0 acceptance remain open; operator-owned `artifacts/releases/` was excluded.
+- **follow_up:** Connect live Hermes-Doofus task/evidence data and turn transcript tool outcomes into requirement-backed verification only when linked receipts exist.
