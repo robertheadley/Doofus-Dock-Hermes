@@ -8128,3 +8128,14 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark run or performance claim.
 - **risks:** Overall P0 remains active. Pre-existing line-ending-only widget-host receipt change and untracked operator-owned `artifacts/releases/` remain untouched.
 - **follow_up:** Continue remaining live-model, external registry stale-case, second-widget and packaged Doofus Code acceptance gates.
+
+- **id:** doofus-code-p0-widget-registry-revision-expiry-20261213
+- **timestamp:** 2026-12-13T19:22:51Z
+- **what:** Added an isolated fixture that installs an independent second package while a migration review is pending. The registry advances from revision 1 to 2, the candidate review displays as stale with Approve disabled, and the target widget remains v1.0.0 with `enabled: true`. Added the live registry revision to the automation report and recorded a read-only CheaperInference `/models` check that returned HTTP 401 using the active profile credential; no secret or response body was logged.
+- **why:** Verify the cross-window registry-revision guard and determine whether the configured provider can support the next live model-generated widget acceptance.
+- **components:** Hermes Native migration-review UI, WidgetPackageRegistry, automation runner, migration receipt, provider reachability check and CE-06 documentation.
+- **type:** implementation and validation
+- **validation:** Targeted locked cargo check/build and direct offline registry-bump/review/cancel UI flow passed. Report observed cached revision 1, current revision 2, target v1.0.0, and unchanged `enabled: true`. Provider model listing was denied with HTTP 401.
+- **performance:** No benchmark run or performance claim.
+- **risks:** The exact race after UI validation remains covered by `update_at_revision` rather than a directly injected transaction race. Live model candidate acceptance remains blocked until the profile credential is accepted by the supplied endpoint. Second model-generated widget and packaged Windows acceptance remain open.
+- **follow_up:** Continue P0 with live widget generation after the CheaperInference credential issue is corrected; then complete second-widget and packaged UI gates.

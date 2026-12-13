@@ -15,6 +15,7 @@ enum Action {
     Inspect,
     Click(String),
     ClickNth(String, usize),
+    BumpWidgetRegistry,
     Scroll(String, bool),
     Type(String, String),
     TypeByRole(String, String, String),
@@ -170,6 +171,9 @@ fn run() -> Result<(), String> {
                     .parse::<usize>()
                     .map_err(|_| "--click-nth occurrence must be a zero-based integer")?;
                 actions.push(Action::ClickNth(label, occurrence));
+            }
+            "--bump-widget-registry-after-review" => {
+                actions.push(Action::BumpWidgetRegistry);
             }
             "--scroll-down" => actions.push(Action::Scroll(
                 take(&args, &mut index, "--scroll-down")?,
@@ -411,6 +415,30 @@ fn run() -> Result<(), String> {
                 println!(
                     "{}",
                     json!({"ok":true,"action":"click_nth","label":label,"occurrence":occurrence,"role":role})
+                );
+            }
+            Action::BumpWidgetRegistry => {
+                let review_pending = app
+                    .borrow()
+                    .widget_update_automation_report()
+                    .get("pending_migration_reviews")
+                    .and_then(Value::as_array)
+                    .is_some_and(|reviews| !reviews.is_empty());
+                if !review_pending {
+                    return Err(
+                        "--bump-widget-registry-after-review requires an open migration review"
+                            .into(),
+                    );
+                }
+                let package_json = widget_update_candidate.as_deref().ok_or_else(|| {
+                    "--bump-widget-registry-after-review requires a widget update fixture"
+                        .to_owned()
+                })?;
+                let revision = install_registry_revision_bump_fixture(&profile_path, package_json)?;
+                harness.run();
+                println!(
+                    "{}",
+                    json!({"ok":true,"action":"bump_widget_registry","revision":revision,"target_widget_unchanged":true})
                 );
             }
             Action::Scroll(label, down) => {
@@ -747,6 +775,50 @@ fn prepare_widget_update_ui_fixture(
         .map_err(|error| format!("encode widget update UI fixture: {error}"))
 }
 
+fn install_registry_revision_bump_fixture(
+    profile_path: &std::path::Path,
+    update_candidate_json: &str,
+) -> Result<u64, String> {
+    use hermes_native::widget_compiler::{
+        GeneratedWidgetPackage, WidgetPackageRegistry, validate_generated_widget,
+    };
+
+    let base_library = doofusdock_core::discover_doofusdock_a2ui_capability_library()
+        .map_err(|error| format!("discover UCM for revision bump fixture: {error}"))?;
+    let catalog = doofusdock_core::export_doofusdock_a2ui_catalog()
+        .map_err(|error| format!("export A2UI catalog for revision bump fixture: {error}"))?;
+    let mut registry =
+        WidgetPackageRegistry::open(profile_path, base_library.clone(), catalog.clone())?;
+    let mut package: GeneratedWidgetPackage = serde_json::from_str(update_candidate_json)
+        .map_err(|error| format!("decode update candidate for revision bump fixture: {error}"))?;
+    let capability_id = "user.widget.concurrent_registry_fixture";
+    let mut contract = package
+        .capability
+        .widget_contract()
+        .map_err(|error| format!("decode concurrent widget contract: {error}"))?
+        .ok_or_else(|| "concurrent widget fixture has no contract".to_owned())?;
+    package.capability.id = capability_id.into();
+    package.capability.version = "1.0.0".into();
+    package.capability.name = "Concurrent registry fixture".into();
+    contract.capability_id = capability_id.into();
+    contract.version = package.capability.version.clone();
+    package
+        .capability
+        .set_widget_contract(&contract)
+        .map_err(|error| format!("set concurrent widget contract: {error}"))?;
+    package.surface.surface_id = "concurrent_registry_surface".into();
+    package.surface.title = "Concurrent registry fixture".into();
+    let package_json = serde_json::to_string(&package)
+        .map_err(|error| format!("encode concurrent registry package: {error}"))?;
+    let candidate = validate_generated_widget(&package_json, &base_library, &catalog)?;
+    let revision = registry.revision()?;
+    let receipt = registry.install_at_revision(&candidate, revision)?;
+    if receipt.capability_id != capability_id {
+        return Err("revision bump fixture installed an unexpected widget identity".into());
+    }
+    Ok(receipt.registry_revision)
+}
+
 fn seed_v1_widget_registry(
     profile_path: &std::path::Path,
     candidate: &hermes_native::widget_compiler::ValidatedWidgetCandidate,
@@ -817,9 +889,9 @@ fn describe_node(node: egui_kittest::Node<'_>) -> Value {
 
 fn print_help() {
     println!("Hermes Native background UI agent runner
-Usage: hermes-automation [--native-window] [--viewport WIDTHxHEIGHT] [--markdown-fixture | --first-run-setup-fixture | --long-session-fixture | --transcript-find-fixture | --transcript-timestamps-fixture | --session-pane-fixture | --session-cwd-fixture | --recent-session-switcher-fixture | --recent-session-reorder-fixture | --command-center-sessions-fixture | --plugins-catalog-fixture | --plugin-install-review-fixture | --plugin-update-scan-review-fixture | --plugin-auto-update-fixture | --plugin-update-all-report-fixture | --connectors-fixture | --artifacts-fixture | --files-preview-fixture | --image-preview-fixture | --svg-preview-fixture | --pdf-preview-fixture | --pdf-scroll-fixture | --html-preview-fixture] [--inspect] [--click ACCESSIBLE_NAME | --click-nth ACCESSIBLE_NAME ZERO_BASED_OCCURRENCE] [--scroll-up ACCESSIBLE_NAME | --scroll-down ACCESSIBLE_NAME] [--type ACCESSIBLE_NAME TEXT | --type-role ROLE ACCESSIBLE_NAME TEXT] [--screenshot PATH]...
+Usage: hermes-automation [--native-window] [--viewport WIDTHxHEIGHT] [--markdown-fixture | --first-run-setup-fixture | --long-session-fixture | --transcript-find-fixture | --transcript-timestamps-fixture | --session-pane-fixture | --session-cwd-fixture | --recent-session-switcher-fixture | --recent-session-reorder-fixture | --command-center-sessions-fixture | --plugins-catalog-fixture | --plugin-install-review-fixture | --plugin-update-scan-review-fixture | --plugin-auto-update-fixture | --plugin-update-all-report-fixture | --connectors-fixture | --artifacts-fixture | --files-preview-fixture | --image-preview-fixture | --svg-preview-fixture | --pdf-preview-fixture | --pdf-scroll-fixture | --html-preview-fixture] [--inspect] [--click ACCESSIBLE_NAME | --click-nth ACCESSIBLE_NAME ZERO_BASED_OCCURRENCE] [--bump-widget-registry-after-review] [--scroll-up ACCESSIBLE_NAME | --scroll-down ACCESSIBLE_NAME] [--type ACCESSIBLE_NAME TEXT | --type-role ROLE ACCESSIBLE_NAME TEXT] [--screenshot PATH]...
 --widget-update-rollback-fixture exercises isolated widget package install, versioned update, last-known-good rollback, and then opens the normal offline fixture UI.
---widget-update-ui-fixture and --widget-update-incompatible-fixture exercise explicit candidate preview/update approval, live value preservation, and migration refusal/review. --widget-update-removed-field-fixture prepares a candidate that removes a modified field so its explicit discard approval can be inspected.
+--widget-update-ui-fixture and --widget-update-incompatible-fixture exercise explicit candidate preview/update approval, live value preservation, and migration refusal/review. --widget-update-removed-field-fixture prepares a candidate that removes a modified field so its explicit discard approval can be inspected. --bump-widget-registry-after-review installs an isolated second package to advance the registry while a migration review is pending.
 Actions run in order against an isolated offline Hermes Native UI. No native window is opened and no Hermes gateway is started.
 Accessible actions use egui's AccessKit UI tree and normal widget input handling.
 --stdio starts the Playwright-shaped headless UI protocol with Gateway access disabled.

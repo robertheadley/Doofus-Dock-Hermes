@@ -4558,6 +4558,10 @@ fn render_message() -> &'static str {
             "widget_id": selected_id,
             "widget_version": version,
             "registry_revision": self.widget_package_registry_revision,
+            "current_registry_revision": self
+                .widget_package_registry
+                .as_ref()
+                .and_then(|registry| registry.revision().ok()),
             "live_data_model": live_data_model,
             "pending_migration_reviews": self.pending_widget_migration_reviews.iter().map(
                 |(source_key, review)| json!({
