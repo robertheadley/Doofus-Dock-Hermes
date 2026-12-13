@@ -7827,3 +7827,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Prompt decreased from 139,797 to 2,635 characters in the same automated scenario; no model latency or cost benchmark was run.
 - **risks:** Candidate response parsing, preview, authorization, installation, discovery, live data binding and instantiation remain absent; no model-backed generation acceptance is claimed.
 - **follow_up:** Parse only bounded assistant output from the owning session, validate it against current catalog/library, and present a reviewable isolated preview before any scoped install action.
+
+## 2026-12-13 — Publish the reusable widget chat handoff
+
+- **id:** doofus-code-p0-widget-chat-handoff-publication-20261213
+- **timestamp:** 2026-12-13T13:57:44Z
+- **what:** Published implementation commit `232b7e719825b9f456b3a45954102f743b260643` to Doofus Code `main` and verified the remote ref.
+- **why:** Deliver the validated CE-05 selected chat model handoff and prompt-size correction on the active product branch.
+- **components:** Doofus Code main, Hermes Native CE-05 Task Manager/composer/widget compiler.
+- **type:** Publication.
+- **validation:** Fast-forward push succeeded; `git ls-remote` confirmed `main` at `232b7e719825b9f456b3a45954102f743b260643`. Locked all-target compile, rustfmt, diff hygiene and isolated UI automation passed before publication.
+- **performance:** Same scenario's generated draft was reduced from 139,797 to 2,635 characters; no provider latency/cost benchmark.
+- **risks:** Candidate parsing, model response validation, preview, scoped install, discovery and runtime instantiation remain open; `artifacts/releases/` remains untracked and untouched.
+- **follow_up:** Consume bounded model output from the owning chat, validate against current UCM/catalog, then present isolated preview and scoped install authorization.
