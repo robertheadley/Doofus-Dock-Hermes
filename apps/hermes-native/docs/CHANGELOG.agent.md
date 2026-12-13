@@ -4822,3 +4822,16 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No performance change or benchmark claim.
 - **risks:** The Hermes/Doofus Bridge is currently unavailable with tunnel_client_not_seen; canonical plan and requirement counts remain unavailable. Output-derived counts are not formal acceptance evidence.
 - **follow_up:** Connect the canonical task and evidence source when the Hermes tunnel is available; keep CE-03/P0 open.
+
+## 2026-12-13 — Publish observed Rust test output summary
+
+- **id:** doofus-code-p0-ce03-rust-test-output-publication-20261213
+- **timestamp:** 2026-12-13T23:14:02Z
+- **what:** Published commit 4622dad95bf9f433f44283071890ddf74e4aea0b to Doofus Code main and verified the remote reference.
+- **why:** Keep the CE-03 implementation and its truthful test-output labeling available from the canonical branch.
+- **components:** Task Manager test-output card; execution and change journals.
+- **type:** Publication record.
+- **validation:** git ls-remote origin refs/heads/main matched 4622dad95bf9f433f44283071890ddf74e4aea0b exactly.
+- **performance:** No performance change.
+- **risks:** Canonical requirement verification and merge readiness remain unavailable; CE-03 and P0 remain open.
+- **follow_up:** Continue P0 integration work from published main.
