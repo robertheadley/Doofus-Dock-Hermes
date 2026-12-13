@@ -7443,3 +7443,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed. Compiled accent variants use a bounded 64-entry cache; Dock/theme application occurs only on a Gateway request.
 - **risks:** Model changes apply directly without preview or undo. The route supports accent and selected Dock layouts only; it does not yet provide semantic widget inspection/editing, sidebar visibility, live-stream continuity proof or packaged acceptance. CE-04 and P0 remain open. One pre-existing unused-method warning remains.
 - **follow_up:** Add a typed model-addressable inspect/patch proposal path that stages the existing preview/apply/rollback transaction, then prove streamed-session state continuity and move into declarative runtime widget creation/hot-swap.
+## 2026-12-13 — Publish CE-04 model-facing appearance changes
+
+- **id:** doofus-code-p0-theme-apply-publication-20261213
+- **timestamp:** 2026-12-13T08:24:18Z
+- **what:** Published implementation commit 89fe8504baf3ae7c59e3ef7681ad336743a1eba5 to origin/main by fast-forward and verified the remote SHA.
+- **why:** Deliver the validated pinned Hermes theme.apply route to the canonical Doofus Code branch.
+- **components:** Doofus Code main, Hermes Native Gateway and Workbench appearance editing, CE-04 acceptance evidence.
+- **type:** Publication.
+- **validation:** Locked all-target tests, formatting and diff checks passed before commit; expected parent matched origin/main; git ls-remote matched the published commit.
+- **performance:** No benchmark performed.
+- **risks:** CE-04 remains partial; preview/undo for model-applied appearance and CE-05–07 are incomplete. The operator-owned artifacts/releases directory remains untracked and untouched.
+- **follow_up:** Continue the model-addressable semantic review path, then runtime widget creation and hot-swap acceptance.
