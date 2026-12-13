@@ -52,8 +52,8 @@ use crate::skill_catalog::{
     SkillCatalogEntry, SkillCatalogWorker, SkillHubScanResult, parse_skill_hub_install_block,
 };
 use crate::ui_patch::{
-    AgentUiPatchProposal, UiPatchCardAction, UiPatchOwner, UiPatchParameters, UiPatchPreview,
-    UiPatchProposal, proposal_id,
+    AgentUiPatchProposal, UiPatchAccent, UiPatchCardAction, UiPatchOwner, UiPatchParameters,
+    UiPatchPreview, UiPatchProposal, proposal_id,
 };
 use doofusdock_core::{
     A2uiBoundValue, A2uiCallTarget, A2uiHostSession, A2uiHostWidgetInput,
@@ -852,7 +852,7 @@ pub fn registered_ui_action_catalog() -> serde_json::Value {
             {"type":"toggle_pane","permission":"ui_interaction","mutates":true,"schema":{"panel":[SESSIONS,BOTS,REVIEW,FILES,TERMINAL,"chat-sidebar","file-browser","bots"]}},
             {"type":"set_interface_mode","permission":"ui_interaction","mutates":true,"schema":{"mode":["advanced","simple"]}},
             {"type":"select_layout_profile","permission":"ui_interaction","mutates":true,"schema":{"profile_id":"one of the profiles available in the selected interface mode"}},
-            {"type":"propose_ui_patch","permission":"ui_interaction","mutates":true,"schema":{"owner":"exact object from state.get.ui_patch_context; connection_id, profile, stored_session_id, runtime_session_id must match the live active view","proposal":{"schema_version":1,"title":"1-96 printable characters","summary":"1-320 printable characters","parameters":{"compact_spacing_px":"integer 2..24","widget_radius_px":"integer 0..16","task_panel_width_px":"optional integer 220..480; omit to preserve current width"}}},"effect":"stages a review card only; it never previews or applies the patch"}
+            {"type":"propose_ui_patch","permission":"ui_interaction","mutates":true,"schema":{"owner":"exact object from state.get.ui_patch_context; connection_id, profile, stored_session_id, runtime_session_id must match the live active view","proposal":{"schema_version":1,"title":"1-96 printable characters","summary":"1-320 printable characters","parameters":{"compact_spacing_px":"integer 2..24","widget_radius_px":"integer 0..16","task_panel_width_px":"optional integer 220..480; omit to preserve current width","accent":"optional enum theme, mono, green, cyan, nous, violet, red, orange; omit to preserve current accent"}}},"effect":"stages a review card only; it never previews or applies the patch"}
             ,{"type":"select_capabilities_tab","permission":"ui_interaction","mutates":true,"schema":{"tab":["skills","plugins","connectors","toolsets","doofusdock"]}}
             ,{"type":"refresh_capabilities","permission":"ui_interaction","mutates":false,"schema":{}}
             ,{"type":"refresh_plugin_catalog","permission":"ui_interaction","mutates":false,"schema":{}}
@@ -46501,6 +46501,16 @@ fn mockup_task_panel_width(
         .clamp(220.0, maximum)
 }
 
+fn workbench_for_ui_patch_accent(
+    accent: Option<UiPatchAccent>,
+    fallback: Option<crate::workbench_theme::Workbench>,
+) -> Option<crate::workbench_theme::Workbench> {
+    accent
+        .and_then(|accent| crate::workbench_theme::resolve_accent_pick(accent.as_str()).ok())
+        .and_then(|(accent, _)| crate::workbench_theme::active_with_accent(accent.as_deref()))
+        .or(fallback)
+}
+
 fn effective_ui_patch_parameters(
     preview: Option<UiPatchParameters>,
     current: Option<UiPatchParameters>,
@@ -46510,6 +46520,9 @@ fn effective_ui_patch_parameters(
             task_panel_width_px: preview
                 .task_panel_width_px
                 .or_else(|| current.and_then(|value| value.task_panel_width_px)),
+            accent: preview
+                .accent
+                .or_else(|| current.and_then(|value| value.accent)),
             ..preview
         })
     })
@@ -47496,6 +47509,12 @@ fn render_ui_patch_card(
                     ),
                     None => "unchanged".into(),
                 });
+                ui.end_row();
+                ui.label("Accent");
+                ui.label(proposal.parameters.accent.map_or_else(
+                    || "unchanged".into(),
+                    |accent| format!("set to {}", accent.as_str()),
+                ));
                 ui.end_row();
             });
         ui.weak("Preview includes the compact shell panel width. Apply stores these settings; session and agent state are untouched.");
@@ -60695,6 +60714,10 @@ mod tests {
             propose_ui_patch["schema"]["proposal"]["parameters"]["task_panel_width_px"],
             "optional integer 220..480; omit to preserve current width"
         );
+        assert_eq!(
+            propose_ui_patch["schema"]["proposal"]["parameters"]["accent"],
+            "optional enum theme, mono, green, cyan, nous, violet, red, orange; omit to preserve current accent"
+        );
     }
 
     #[test]
@@ -60714,6 +60737,7 @@ mod tests {
                 compact_spacing_px: 8,
                 widget_radius_px: 6,
                 task_panel_width_px: Some(340),
+                accent: None,
             },
         };
         let owner = UiPatchOwner {
@@ -78456,16 +78480,23 @@ mod tests {
             compact_spacing_px: 8,
             widget_radius_px: 6,
             task_panel_width_px: Some(360),
+            accent: None,
         };
         let preview = UiPatchParameters {
             compact_spacing_px: 4,
             widget_radius_px: 8,
             task_panel_width_px: None,
+            accent: Some(UiPatchAccent::Cyan),
         };
         assert_eq!(
             effective_ui_patch_parameters(Some(preview), Some(current))
                 .and_then(|value| value.task_panel_width_px),
             Some(360)
+        );
+        assert_eq!(
+            effective_ui_patch_parameters(Some(preview), Some(current))
+                .and_then(|value| value.accent),
+            Some(UiPatchAccent::Cyan)
         );
         assert_eq!(mockup_task_panel_width(1440.0, 72.0, Some(current)), 360.0);
         assert_eq!(mockup_task_panel_width(1440.0, 72.0, None), 280.0);
@@ -78491,6 +78522,26 @@ mod tests {
                 })
             ),
             280.0
+        );
+    }
+
+    #[test]
+    fn ui_patch_accent_preview_uses_contrast_checked_workbench_palette() {
+        let fallback = crate::workbench_theme::active_with_accent(None).unwrap();
+        let expected_hex = crate::workbench_theme::resolve_accent_pick("cyan")
+            .unwrap()
+            .0;
+        let expected = crate::workbench_theme::active_with_accent(expected_hex.as_deref()).unwrap();
+        let preview = workbench_for_ui_patch_accent(Some(UiPatchAccent::Cyan), Some(fallback))
+            .expect("contrast-valid preset compiles to a workbench theme");
+        assert_eq!(preview.title, expected.title);
+
+        let default = crate::workbench_theme::active_with_accent(None).unwrap();
+        assert_eq!(
+            workbench_for_ui_patch_accent(Some(UiPatchAccent::Theme), None)
+                .unwrap()
+                .title,
+            default.title
         );
     }
 
@@ -79755,7 +79806,16 @@ impl HermesNativeApp {
         visuals.widgets.hovered.bg_fill = Color32::from_rgb(38, 54, 77);
         visuals.widgets.active.bg_fill = Color32::from_rgb(23, 65, 92);
         visuals.selection.bg_fill = Color32::from_rgb(23, 65, 92);
-        let workbench = self.current_workbench();
+        let ui_patch_parameters = effective_ui_patch_parameters(
+            self.ui_patch_preview
+                .as_ref()
+                .map(|preview| preview.proposal.parameters),
+            self.workspace.preferences.ui_patch.current,
+        );
+        let workbench = workbench_for_ui_patch_accent(
+            ui_patch_parameters.and_then(|parameters| parameters.accent),
+            self.current_workbench(),
+        );
         if let Some(theme) = workbench.as_ref() {
             visuals.window_fill = theme.console;
             visuals.panel_fill = theme.console;
@@ -79771,12 +79831,6 @@ impl HermesNativeApp {
             visuals.widgets.hovered.corner_radius = egui::CornerRadius::same(6);
             visuals.widgets.active.corner_radius = egui::CornerRadius::same(6);
         }
-        let ui_patch_parameters = effective_ui_patch_parameters(
-            self.ui_patch_preview
-                .as_ref()
-                .map(|preview| preview.proposal.parameters),
-            self.workspace.preferences.ui_patch.current,
-        );
         let base_style = self
             .ui_patch_base_style
             .get_or_insert_with(|| ui.style().as_ref().clone());

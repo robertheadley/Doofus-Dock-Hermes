@@ -7674,3 +7674,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark performed.
 - **risks:** This source/headless slice does not close CE-04 or P0; operator-owned release artifacts were not staged.
 - **follow_up:** Continue with a real permission-aware, model-addressable UI inspect/patch workflow and its live acceptance evidence.
+
+## 2026-12-13 — Reviewable accent presets for Chat Edition UI patches
+
+- **id:** doofus-code-p0-reviewable-accent-preset-20261213
+- **timestamp:** 2026-12-13T11:48:20Z
+- **what:** Added optional contrast-checked accent presets to the owner-scoped review patch, with compiled palette preview, revisioned Apply/Rollback, omission preservation, legacy compatibility and stale rollback invalidation after a direct accent choice.
+- **why:** Move the visible shell toward the reference mockup while keeping UI changes reviewable and safe to undo.
+- **components:** Hermes Native UI patch schema, layout preferences, Workbench palette preview, CE-04 plan/baseline/backlog.
+- **type:** Product capability and regression coverage.
+- **validation:** Focused UI patch tests 14/14; direct-accent supersession, catalog schema and palette tests passed; locked serial all-target suite 1010 library + 17 automation-protocol + 3 launcher; all-target cargo check and rustfmt check passed.
+- **performance:** No benchmark performed; no performance claim.
+- **risks:** Source/headless only. Live model-driven editing, active-turn continuity, runtime widget creation/hot-swap and packaged acceptance remain open; CE-04/P0 are not complete.
+- **follow_up:** Continue permission-aware model-addressable inspect/patch and live-turn continuity, then CE-05 runtime widget creation and CE-06 hot-swap.

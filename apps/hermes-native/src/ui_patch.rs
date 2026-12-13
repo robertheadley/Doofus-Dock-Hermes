@@ -19,6 +19,36 @@ pub struct UiPatchParameters {
     pub widget_radius_px: u8,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub task_panel_width_px: Option<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accent: Option<UiPatchAccent>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum UiPatchAccent {
+    Theme,
+    Mono,
+    Green,
+    Cyan,
+    Nous,
+    Violet,
+    Red,
+    Orange,
+}
+
+impl UiPatchAccent {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Theme => "theme",
+            Self::Mono => "mono",
+            Self::Green => "green",
+            Self::Cyan => "cyan",
+            Self::Nous => "nous",
+            Self::Violet => "violet",
+            Self::Red => "red",
+            Self::Orange => "orange",
+        }
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -140,6 +170,9 @@ impl UiPatchProposal {
         {
             return Err("Task panel width must be between 220 and 480 px".into());
         }
+        if let Some(accent) = self.parameters.accent {
+            crate::workbench_theme::resolve_accent_pick(accent.as_str())?;
+        }
         Ok(())
     }
 }
@@ -174,6 +207,7 @@ mod tests {
         assert_eq!(proposal.parameters.compact_spacing_px, 4);
         assert_eq!(proposal.parameters.widget_radius_px, 6);
         assert_eq!(proposal.parameters.task_panel_width_px, None);
+        assert_eq!(proposal.parameters.accent, None);
     }
 
     #[test]
@@ -207,6 +241,24 @@ mod tests {
                 .task_panel_width_px,
             Some(340)
         );
+
+        let invalid_accent = VALID.replace(
+            "\"widget_radius_px\": 6",
+            "\"widget_radius_px\": 6, \"accent\": \"pink\"",
+        );
+        assert!(UiPatchProposal::parse_json(&invalid_accent).is_err());
+
+        let valid_accent = VALID.replace(
+            "\"widget_radius_px\": 6",
+            "\"widget_radius_px\": 6, \"accent\": \"cyan\"",
+        );
+        assert_eq!(
+            UiPatchProposal::parse_json(&valid_accent)
+                .unwrap()
+                .parameters
+                .accent,
+            Some(UiPatchAccent::Cyan)
+        );
     }
 
     #[test]
@@ -223,7 +275,7 @@ mod tests {
     }
 
     #[test]
-    fn old_ui_patch_preferences_load_without_a_task_panel_width() {
+    fn old_ui_patch_preferences_load_without_task_panel_width_or_accent() {
         let preferences: UiPatchPreferences = serde_json::from_value(serde_json::json!({
             "revision": 2,
             "current": {"compact_spacing_px": 4, "widget_radius_px": 6},
@@ -236,6 +288,7 @@ mod tests {
                 .and_then(|value| value.task_panel_width_px),
             None
         );
+        assert_eq!(preferences.current.and_then(|value| value.accent), None);
     }
 
     #[test]

@@ -3090,3 +3090,11 @@ Replaced the transcript cache's bare A2UI adapter with DoofusDock's `A2uiHostSes
 Validation: focused A2UI tests passed 23/23, including the rendered proposal-button flow, transcript-local data update, and blocked non-allowlisted call. This is source/headless integration only. It does not add model Gateway tools, general widget inspect/patch, persistent user-edited surfaces, active-stream continuity or packaged acceptance.
 
 Next: expose an actual permission-aware model-addressable inspect/patch route backed by the canonical framework APIs; then validate live turn continuity and continue CE-05 compiler/install work. Keep CE-04 and P0 in progress.
+
+## Working revision 476 — add reviewed accent presets to UI patches — 2026-12-13
+
+Extended the existing owner-scoped UI patch proposal with optional, contrast-checked accent presets (`theme`, `mono`, `green`, `cyan`, `nous`, `violet`, `red`, `orange`). Preview resolves the selected preset through the existing Workbench theme compiler; Apply persists it with the same revisioned preference transaction, and Rollback restores the prior choice. Omitted accent preserves the current value and legacy preferences remain compatible. A later direct accent selection clears the patch override and advances the patch revision so an older rollback cannot overwrite the newer explicit choice.
+
+Validation: focused UI patch tests passed 14/14; direct accent supersession, action catalog schema and theme palette tests passed. The locked serial all-target suite passed 1010 library, 17 automation-protocol and 3 launcher tests. `cargo check --locked -p hermes-native --all-targets --features agent-automation` and `cargo fmt --all -- --check` passed; only the pre-existing unused `RuntimeDescription::supports` warning remains. This is source/headless evidence; live agent edit and stream-continuity acceptance remain open.
+
+Next: continue the permission-aware model-addressable inspect/patch route and demonstrate live turn continuity; then progress to CE-05 runtime widget creation and CE-06 hot-swap. Keep CE-04 and P0 open.

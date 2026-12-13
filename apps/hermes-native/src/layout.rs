@@ -1147,6 +1147,19 @@ impl Workspace {
         }
         if let Some(accent_hex) = accent_hex {
             next.workbench_accent_hex = accent_hex;
+            if let Some(current) = next.ui_patch.current
+                && current.accent.is_some()
+            {
+                next.ui_patch.revision = next
+                    .ui_patch
+                    .revision
+                    .checked_add(1)
+                    .ok_or_else(|| "UI patch revision is exhausted".to_owned())?;
+                next.ui_patch.current = Some(crate::ui_patch::UiPatchParameters {
+                    accent: None,
+                    ..current
+                });
+            }
         }
         if next.mode == previous.mode
             && next.advanced_profile == previous.advanced_profile
@@ -1332,6 +1345,9 @@ impl Workspace {
         {
             return Err("UI patch parameters are outside their validated ranges".into());
         }
+        if let Some(accent) = parameters.accent {
+            crate::workbench_theme::resolve_accent_pick(accent.as_str())?;
+        }
         let current = &self.preferences.ui_patch;
         if current.revision != expected_revision {
             return Err(format!(
@@ -1343,6 +1359,9 @@ impl Workspace {
             task_panel_width_px: parameters
                 .task_panel_width_px
                 .or_else(|| current.current.and_then(|value| value.task_panel_width_px)),
+            accent: parameters
+                .accent
+                .or_else(|| current.current.and_then(|value| value.accent)),
             ..parameters
         };
         if let Some(receipt) = &current.last_receipt
@@ -5606,6 +5625,7 @@ mod tests {
             compact_spacing_px: 4,
             widget_radius_px: 6,
             task_panel_width_px: Some(360),
+            accent: None,
         };
 
         let receipt = workspace
@@ -5657,6 +5677,7 @@ mod tests {
             compact_spacing_px: 8,
             widget_radius_px: 6,
             task_panel_width_px: Some(360),
+            accent: Some(crate::ui_patch::UiPatchAccent::Green),
         };
         let first_id = "ef".repeat(32);
         workspace
@@ -5667,17 +5688,68 @@ mod tests {
             compact_spacing_px: 4,
             widget_radius_px: 8,
             task_panel_width_px: None,
+            accent: None,
         };
         let follow_up_id = "12".repeat(32);
         let receipt = workspace
             .apply_ui_patch(1, &follow_up_id, "Compact spacing", follow_up)
             .unwrap();
         assert_eq!(receipt.after.task_panel_width_px, Some(360));
+        assert_eq!(
+            receipt.after.accent,
+            Some(crate::ui_patch::UiPatchAccent::Green)
+        );
         assert_eq!(workspace.preferences.ui_patch.current, Some(receipt.after));
 
         workspace.rollback_ui_patch(2, &follow_up_id).unwrap();
         assert_eq!(workspace.preferences.ui_patch.revision, 3);
         assert_eq!(workspace.preferences.ui_patch.current, Some(first));
+        drop(workspace);
+        std::fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn direct_agent_accent_replaces_review_patch_accent_and_invalidates_rollback() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let directory = std::env::temp_dir().join(format!(
+            "HermesNative-ui-patch-accent-{}-{nonce}",
+            std::process::id()
+        ));
+        let mut workspace = Workspace::load_from(directory.clone()).unwrap();
+        let parameters = crate::ui_patch::UiPatchParameters {
+            compact_spacing_px: 4,
+            widget_radius_px: 6,
+            task_panel_width_px: None,
+            accent: Some(crate::ui_patch::UiPatchAccent::Green),
+        };
+        let patch_id = "cd".repeat(32);
+        let receipt = workspace
+            .apply_ui_patch(0, &patch_id, "Green accent", parameters)
+            .unwrap();
+
+        workspace
+            .apply_agent_appearance(None, Some(Some("#00d5ff".into())))
+            .unwrap();
+
+        assert_eq!(
+            workspace.preferences.workbench_accent_hex.as_deref(),
+            Some("#00d5ff")
+        );
+        assert_eq!(workspace.preferences.ui_patch.revision, 2);
+        assert_eq!(
+            workspace
+                .preferences
+                .ui_patch
+                .current
+                .and_then(|current| current.accent),
+            None
+        );
+        assert!(workspace.rollback_ui_patch(2, &patch_id).is_err());
+        assert_eq!(workspace.preferences.ui_patch.last_receipt, Some(receipt));
+
         drop(workspace);
         std::fs::remove_dir_all(directory).unwrap();
     }
