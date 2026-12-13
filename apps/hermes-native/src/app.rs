@@ -3020,6 +3020,7 @@ pub struct HermesNativeApp {
     chat_model_options_pending: Option<PendingChatModelOptions>,
     chat_model_options_error: Option<String>,
     chat_model_picker_requested: bool,
+    new_chat_model_picker_requested: bool,
     new_chat_model_options: Option<ModelOptionsSnapshot>,
     new_chat_model_options_owner: Option<(String, String)>,
     new_chat_model_options_pending: Option<PendingNewChatModelOptions>,
@@ -5631,6 +5632,7 @@ fn render_message() -> &'static str {
             chat_model_options_pending: None,
             chat_model_options_error: None,
             chat_model_picker_requested: false,
+            new_chat_model_picker_requested: false,
             new_chat_model_options: None,
             new_chat_model_options_owner: None,
             new_chat_model_options_pending: None,
@@ -6117,6 +6119,288 @@ fn render_message() -> &'static str {
                 });
             },
         );
+    }
+
+    fn chat_workspace_model_bar(&mut self, ui: &mut Ui) {
+        let session_context = self
+            .active_runtime_session_id
+            .as_deref()
+            .and_then(|runtime_id| {
+                let key =
+                    self.session_identity_key(runtime_id, self.active_session_profile.as_deref());
+                self.session_chat_views.get(&key).and_then(|view| {
+                    (view.runtime_session_id.as_deref() == Some(runtime_id)
+                        && view.profile == self.active_session_profile)
+                        .then(|| (view.backend_cwd.clone(), view.backend_branch.clone()))
+                })
+            });
+        let (workspace, branch) = session_context.unwrap_or((None, None));
+        let workspace_label = workspace
+            .as_deref()
+            .and_then(|path| {
+                std::path::Path::new(path)
+                    .file_name()
+                    .and_then(|name| name.to_str())
+            })
+            .filter(|name| !name.is_empty())
+            .map(str::to_owned)
+            .unwrap_or_else(|| {
+                if self.active_runtime_session_id.is_some() {
+                    "Workspace unavailable".into()
+                } else {
+                    "Choose session workspace".into()
+                }
+            });
+        let is_session = self.active_runtime_session_id.is_some();
+        let gateway_connected = self.gateway_connected;
+        let can_change_model = !self.active_session_is_read_only() && gateway_connected;
+        let connection = self
+            .gateway_connection_id
+            .as_deref()
+            .and_then(|connection_id| {
+                self.workspace
+                    .gateway_connections()
+                    .iter()
+                    .find(|connection| connection.connection_id == connection_id)
+            });
+        let gateway_context = session_gateway_context(
+            self.active_session_profile.as_deref(),
+            connection.map(|connection| connection.display_label.as_str()),
+            gateway_connected,
+            self.gateway_endpoint
+                .as_ref()
+                .map(|endpoint| endpoint.profile_id.as_str()),
+            self.gateway_runtime
+                .as_ref()
+                .map(|runtime| runtime.profile_id.as_str()),
+        );
+        let gateway_label = format!(
+            "Profile {} · {} · {}",
+            gateway_context.profile, gateway_context.gateway, gateway_context.state
+        );
+        let gateway_accessible_name = format!(
+            "Session context: profile {}; Gateway {}; connection state {}",
+            gateway_context.profile, gateway_context.gateway, gateway_context.state
+        );
+        let session_options = self
+            .active_runtime_session_id
+            .as_ref()
+            .and_then(|session_id| {
+                let profile = self.active_session_profile.clone().or_else(|| {
+                    self.gateway_endpoint
+                        .as_ref()
+                        .map(|endpoint| endpoint.profile_id.clone())
+                });
+                let owner = (
+                    session_id.clone(),
+                    profile,
+                    self.active_gateway_connection_id().to_owned(),
+                );
+                self.chat_model_options_owner
+                    .as_ref()
+                    .filter(|loaded_owner| *loaded_owner == &owner)
+                    .and(self.chat_model_options.as_ref())
+            });
+        let new_chat_owner = self.gateway_endpoint.as_ref().map(|endpoint| {
+            (
+                self.active_gateway_connection_id().to_owned(),
+                endpoint.profile_id.clone(),
+            )
+        });
+        let new_chat_options = self
+            .new_chat_model_options_owner
+            .as_ref()
+            .filter(|loaded_owner| Some(*loaded_owner) == new_chat_owner.as_ref())
+            .and(self.new_chat_model_options.as_ref());
+        let new_chat_selection = self.new_chat_model_selection.as_ref().filter(|selection| {
+            new_chat_owner
+                .as_ref()
+                .is_some_and(|(connection_id, profile)| {
+                    selection.connection_id == *connection_id && selection.profile == *profile
+                })
+        });
+        let (model, provider) = if is_session {
+            (
+                session_options
+                    .and_then(|options| options.model.clone())
+                    .unwrap_or_else(|| "Model unavailable".into()),
+                session_options
+                    .and_then(|options| options.provider.clone())
+                    .unwrap_or_default(),
+            )
+        } else {
+            (
+                new_chat_selection
+                    .map(|selection| selection.model.clone())
+                    .or_else(|| new_chat_options.and_then(|options| options.model.clone()))
+                    .unwrap_or_else(|| "Hermes default".into()),
+                new_chat_selection
+                    .map(|selection| selection.provider.clone())
+                    .or_else(|| new_chat_options.and_then(|options| options.provider.clone()))
+                    .unwrap_or_default(),
+            )
+        };
+        let reasoning = if is_session {
+            self.chat_reasoning_effort
+                .clone()
+                .unwrap_or_else(|| "default".into())
+        } else {
+            self.new_chat_reasoning_selection
+                .as_ref()
+                .filter(|selection| {
+                    new_chat_owner
+                        .as_ref()
+                        .is_some_and(|(connection_id, profile)| {
+                            selection.connection_id == *connection_id
+                                && selection.profile == *profile
+                        })
+                })
+                .map(|selection| selection.effort.clone())
+                .unwrap_or_else(|| "default".into())
+        };
+        ui.allocate_ui_with_layout(
+            Vec2::new(ui.available_width(), 38.0),
+            Layout::left_to_right(Align::Center),
+            |ui| {
+                ui.add_space(10.0);
+                let workspace_response = ui.label(
+                    RichText::new(format!("Workspace: {workspace_label}"))
+                        .size(CAPTION_TEXT_SIZE)
+                        .color(TEXT),
+                );
+                if let Some(path) = workspace.as_deref() {
+                    workspace_response.on_hover_text(path);
+                }
+                if let Some(branch) = branch.as_deref().filter(|branch| !branch.is_empty()) {
+                    ui.separator();
+                    ui.label(RichText::new(branch).size(CAPTION_TEXT_SIZE).color(MUTED));
+                }
+                ui.separator();
+                let model_label = if provider.is_empty() {
+                    model.to_owned()
+                } else {
+                    format!("{provider} · {model}")
+                };
+                let model_button = ui.add_enabled(
+                    can_change_model,
+                    egui::Button::new(RichText::new(model_label).size(CAPTION_TEXT_SIZE)),
+                );
+                if model_button.clicked() {
+                    if is_session {
+                        self.chat_model_picker_requested = true;
+                    } else {
+                        self.new_chat_model_picker_requested = true;
+                    }
+                }
+                model_button.on_hover_text(if can_change_model {
+                    "Choose the model for this chat"
+                } else {
+                    "Connect to Hermes to change the chat model"
+                });
+                ui.separator();
+                ui.label(
+                    RichText::new(format!(
+                        "Reasoning: {}",
+                        reasoning_effort_label_native(&reasoning, None)
+                    ))
+                    .size(CAPTION_TEXT_SIZE)
+                    .color(MUTED),
+                );
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    let color = if gateway_connected {
+                        Color32::from_rgb(52, 211, 153)
+                    } else {
+                        MUTED
+                    };
+                    ui.label(
+                        RichText::new(&gateway_label)
+                            .size(CAPTION_TEXT_SIZE)
+                            .color(color),
+                    )
+                    .accessible_name(&gateway_accessible_name)
+                    .on_hover_text(&gateway_accessible_name);
+                    ui.add_space(10.0);
+                });
+            },
+        );
+    }
+
+    fn mockup_activity_rail(&mut self, ui: &mut Ui, rect: Rect) {
+        let mut rail = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(rect)
+                .layout(Layout::top_down(Align::Center)),
+        );
+        rail.painter().rect_filled(rect, 0.0, PANEL);
+        rail.painter().line_segment(
+            [rect.right_bottom(), rect.right_top()],
+            Stroke::new(1.0, Color32::from_rgb(48, 63, 82)),
+        );
+        rail.add_space(8.0);
+        let entries = [
+            ("Chat", "Open chat", Some("/"), None),
+            ("Sessions", "Toggle sessions panel", None, Some(SESSIONS)),
+            ("Bots", "Toggle Bots panel", None, Some(BOTS)),
+            ("Review", "Toggle review panel", None, Some(REVIEW)),
+            ("Files", "Toggle file browser", None, Some(FILES)),
+            ("Terminal", "Toggle terminal panel", None, Some(TERMINAL)),
+            ("Artifacts", "Open artifacts", Some("/artifacts"), None),
+        ];
+        for (label, description, route, panel) in entries {
+            let selected = match (route, panel) {
+                (Some("/"), _) => matches!(self.route, AppRoute::NewChat | AppRoute::Session(_)),
+                (Some(path), _) => self.route.path() == path,
+                (_, Some(panel)) => self.workspace.pane_is_open(panel),
+                _ => false,
+            };
+            let response = rail
+                .add_sized(
+                    [rect.width() - 10.0, 44.0],
+                    egui::Button::selectable(selected, RichText::new(label).size(11.0)),
+                )
+                .on_hover_text(description);
+            if response.clicked() {
+                if let Some(path) = route {
+                    self.execute_registered_action(RegisteredUiAction::Navigate {
+                        path: path.to_owned(),
+                    })
+                    .unwrap_or_else(|error| self.status = error);
+                } else if let Some(panel) = panel {
+                    self.execute_registered_action(RegisteredUiAction::TogglePane {
+                        panel: panel.to_owned(),
+                    })
+                    .unwrap_or_else(|error| self.status = error);
+                }
+            }
+        }
+    }
+
+    fn mockup_task_panel(&self, ui: &mut Ui, rect: Rect) {
+        let mut panel = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(rect)
+                .layout(Layout::top_down(Align::Min)),
+        );
+        panel.set_min_size(rect.size());
+        egui::Frame::new()
+            .fill(PANEL)
+            .stroke(Stroke::new(1.0, Color32::from_rgb(48, 63, 82)))
+            .corner_radius(egui::CornerRadius::same(6))
+            .inner_margin(egui::Margin::same(12))
+            .show(&mut panel, |panel| {
+                let available = panel.available_size();
+                panel.set_min_size(available);
+                panel.heading("Task Manager");
+                panel.separator();
+                panel.add_space(8.0);
+                panel.label(RichText::new("Task details are unavailable in this view.").color(MUTED));
+                panel.add_space(8.0);
+                panel.label(
+                    RichText::new("Live task steps and progress will appear when a connected task source is available.")
+                        .size(CAPTION_TEXT_SIZE)
+                        .color(MUTED),
+                );
+            });
     }
 
     fn session_gateway_indicator(&self, ui: &mut Ui) {
@@ -19779,7 +20063,11 @@ fn render_message() -> &'static str {
             }),
             confirmation: None,
         };
-        let (_, selection) = picker.show(ui, &mut self.chat_custom_model_input);
+        let (response, selection) = picker.show(ui, &mut self.chat_custom_model_input);
+        if self.new_chat_model_picker_requested {
+            egui::Popup::open_id(ui.ctx(), egui::Popup::default_response_id(&response));
+            self.new_chat_model_picker_requested = false;
+        }
         use crate::model_picker::Choice;
         let (picked_model, picked_effort, retry, use_profile_default) = match selection {
             Some(Choice::Model {
@@ -77364,12 +77652,45 @@ impl HermesNativeApp {
 
         ui.painter().rect_filled(ui.max_rect(), 0.0, BG);
         self.toolbar(ui);
-        self.session_gateway_indicator(ui);
-        self.pane_controls(ui);
+        let chat_route = matches!(self.route, AppRoute::NewChat | AppRoute::Session(_));
+        let mockup_shell = chat_route && !self.narrow_viewport;
+        if mockup_shell {
+            self.chat_workspace_model_bar(ui);
+        } else {
+            self.session_gateway_indicator(ui);
+            self.pane_controls(ui);
+        }
         let content_rect = ui.available_rect_before_wrap();
+        let mut dock_rect = content_rect;
+        if mockup_shell {
+            let rail_width = if content_rect.width() >= 1120.0 {
+                72.0
+            } else {
+                58.0
+            };
+            let task_width = if content_rect.width() >= 1120.0 {
+                280.0
+            } else {
+                0.0
+            };
+            let rail_rect = Rect::from_min_max(
+                content_rect.min,
+                egui::pos2(content_rect.left() + rail_width, content_rect.bottom()),
+            );
+            self.mockup_activity_rail(ui, rail_rect);
+            dock_rect.min.x += rail_width;
+            if task_width > 0.0 {
+                let task_rect = Rect::from_min_max(
+                    egui::pos2(content_rect.right() - task_width, content_rect.top()),
+                    content_rect.max,
+                );
+                self.mockup_task_panel(ui, task_rect);
+                dock_rect.max.x -= task_width;
+            }
+        }
         let mut content = ui.new_child(
             egui::UiBuilder::new()
-                .max_rect(content_rect)
+                .max_rect(dock_rect)
                 .layout(Layout::top_down(Align::Min)),
         );
         {

@@ -44,6 +44,7 @@ The selected and downloaded target is commit `8783054ef6cbafd86f10892241436862c1
 - Match titlebar, sidebar navigation, session tabs, status, overlays, focused/hover states, window behavior, keyboard/accessibility and responsive breakpoints.
 - Use DoofusDock's single canonical `LayoutDocument`, public profiles/transactions and renderer primitives. Real Hermes widgets own application state; the host does not duplicate the layout graph.
 - Verify resize, drag/reorder/reparent, closed-pane reveal, save/restore and mode preference shadowing.
+- The current CE-01/03 mockup-facing slice reserves the activity rail and full-height task frame outside the canonical dock projection. It uses registered actions and session-owned context; live task cards and source-paired Windows acceptance remain open. See the [CE plan](../../../docs/CHAT_EDITION_PLAN.md) and [shell capture/receipt](../artifacts/agent-ui/doofus-code-mockup-shell-2026-12-13-v4.png).
 
 **Gate:** source and target route/layout state transitions match with paired Windows evidence. Placeholder pages do not satisfy this gate.
 

@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "captured_at_utc": "2026-12-13T06:15:24Z",
+  "source_commit": "ea6855f41e329f3a310526a1ac4a47cba3539df9",
+  "working_tree": "source changes are not yet committed",
+  "capture_method": "Hermes Native hermes-automation headless egui/AccessKit renderer; --inspect and --screenshot",
+  "native_window": false,
+  "gateway_enabled": false,
+  "provider_calls": 0,
+  "profile": "isolated temporary automation profile",
+  "viewport_px": {
+    "width": 1440,
+    "height": 900
+  },
+  "observed": {
+    "product_name": "Doofus Code",
+    "route": "New session",
+    "workspace": "Choose session workspace",
+    "model": "Hermes default (control disabled offline)",
+    "reasoning": "Default",
+    "gateway": "Offline; profile and connection identity are reported as unknown",
+    "activity_rail": [
+      "Chat",
+      "Sessions",
+      "Bots",
+      "Review",
+      "Files",
+      "Terminal",
+      "Artifacts"
+    ],
+    "task_manager_panel": "full-height shell frame; task details report unavailable because no task source is connected",
+    "composer_name": "Message composer"
+  },
+  "source_sha256": {
+    "app": "59ba1c087f0f78712eb7731628f88b006aa365b17ccbcfef804f4838cdc50b77",
+    "workbench_theme": "03918f05c8604b1c532b1fd34a35dc6b227424b94bfbfa6b161da03340bac451",
+    "palette": "057f621affae401dbb2bcdb8a47c666a1a05f06a908eba70e4cccfe401527c3c"
+  },
+  "executable_sha256": "69b5df54dad51bfd89aa6ab526a00a2d0822f87446d5803871aa96fe0db3d2fd",
+  "screenshot": {
+    "path": "doofus-code-mockup-shell-2026-12-13-v4.png",
+    "sha256": "e298bdabf395631148299e58ec83aa1fe2b68a0b0304ac979267a2198d83b51c",
+    "bytes": 118705,
+    "width": 1440,
+    "height": 900
+  },
+  "interaction_check": "Separate isolated automation run clicked the Files rail button and reported Files shown; the existing registered pane action remained active.",
+  "limitations": [
+    "Headless renderer; packaged visible-window interaction is not established.",
+    "Gateway is isolated; live session, provider, task, tool and permission cards are not established.",
+    "No paired mockup comparison or visual tolerance was measured."
+  ]
+}

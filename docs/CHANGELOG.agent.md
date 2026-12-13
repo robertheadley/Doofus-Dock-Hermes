@@ -7328,3 +7328,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance change measured.
 - **risks:** The compact top bar, activity rail, right task panel and live cards are not yet implemented; P0 remains in progress.
 - **follow_up:** Build the shell frame while preserving existing routes, then connect validated task/tool/permission/verification data.
+
+## 2026-12-13 — Continue mockup-facing chat shell
+
+- **id:** `doofus-code-p0-mockup-shell-20261213`
+- **timestamp:** `2026-12-13T06:17:58Z`
+- **what:** Added the wide chat context bar, accessible activity rail, and full-height Task Manager frame. Model data is shown only for the exact current owner; the model control is disabled offline. Narrow viewports retain their prior layout. Captured the source-rendered state and hash receipt at `doofus-code-mockup-shell-2026-12-13-v4`.
+- **why:** Begin the operator's live-widget/UI-editing visual direction during CE-01/03 without fabricating task progress or disturbing existing routes.
+- **components:** Hermes Native chat shell, session model controls, DoofusDock projection bounds, CE plan/backlog/baseline/architecture docs.
+- **type:** UI implementation and evidence checkpoint.
+- **validation:** Locked all-target native suite passed (990 library, 17 automation protocol, 3 launcher); `cargo check`, `cargo fmt --check`, `git diff --check`, 54 relative Markdown links, screenshot/source/executable hash checks, and the accessible Files-rail click passed.
+- **performance:** No performance change measured; the shell adds fixed layout regions on wide chat views.
+- **risks:** Capture is headless/offline. Task details and live task/tool/permission/verification cards are unavailable; packaged-window behavior, visual tolerance, and CE acceptance remain open. The Hermes task bridge was unavailable, so canonical task revision 1479 was not advanced.
+- **follow_up:** Continue with real task-source integration and CE-04 model-facing UI editing; restore bridge connectivity before updating the canonical handoff. Preserve unrelated `artifacts/releases/`.
