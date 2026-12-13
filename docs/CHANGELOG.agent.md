@@ -8222,3 +8222,14 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark or performance claim.
 - **risks:** Evidence is synthetic/offline. CE-05/06 and P0 remain open; unrelated operator residue was excluded.
 - **follow_up:** Add direct SQLite write-failure injection and continue live model-generated widget acceptance and remaining P0 gates.
+
+- **id:** doofus-code-p0-widget-sqlite-write-failure-recovery-20261213
+- **timestamp:** 2026-12-13T20:51:24Z
+- **what:** Added a scoped automation-only SQLite trigger that rejects state writes for the synthetic installed widget. The recovery runner now asserts that the UI restores enabled=false and that an independent registry reopen still reads false at version 1.0.0/revision 1. Added a hash-bound screenshot and receipt.
+- **why:** Verify persistence failure handling against an actual SQLite write error and prevent unsaved widget values from remaining visible.
+- **components:** Hermes Native installed widget fixture, profile WidgetPackageRegistry, automation runner, CE-05/06 evidence and backlog.
+- **type:** implementation and validation
+- **validation:** Locked cargo check, direct offline UI automation, independent registry reopen assertions, screenshot inspection, source/runner/screenshot SHA-256 checks, changed-document links, cargo fmt --all -- --check, and git diff --check passed. No model, Gateway, provider or Cargo tests were run.
+- **performance:** No benchmark or performance claim.
+- **risks:** Synthetic offline fixture only; live generated widgets, second-widget discovery, production data binding and packaged Windows acceptance remain open. Existing RuntimeDescription::supports dead-code warning remains.
+- **follow_up:** Continue live model-generated widget preview/install/update acceptance and remaining P0 gates.

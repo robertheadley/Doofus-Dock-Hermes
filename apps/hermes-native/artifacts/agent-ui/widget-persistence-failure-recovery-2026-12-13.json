@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "observed_at_utc": "2026-12-13T20:48:32Z",
+  "fixture": "synthetic offline profile widget with isolated SQLite write-failure triggers",
+  "scenario": "install synthetic widget at v1.0.0/revision1 -> open live widget -> reject interaction-state insert/update through fixture triggers -> UI restores enabled=false -> independent registry reopen confirms enabled=false and revision1",
+  "failure_injection": {
+    "mechanism": "SQLite BEFORE INSERT/UPDATE triggers",
+    "trigger_scope": "user.widget.automation_fixture only",
+    "cause": "fixture forced widget state write failure"
+  },
+  "attempted_input": {
+    "control": "Fixture enabled",
+    "requested_value": true,
+    "persisted": false
+  },
+  "report": {
+    "status": "Widget state save failed; restored saved state.",
+    "widget_id": "user.widget.automation_fixture",
+    "widget_version": "1.0.0",
+    "registry_revision": 1,
+    "current_registry_revision": 1,
+    "live_data_model": {
+      "enabled": false
+    },
+    "durable_profile_state_probe": {
+      "widget_version": "1.0.0",
+      "registry_revision": 1,
+      "data_model": {
+        "enabled": false
+      }
+    },
+    "pending_migration_reviews": []
+  },
+  "source_sha256": {
+    "apps/hermes-native/src/app.rs": "8723487549600092a3d55f9b972b2c56b7aa84d3809caa632d844e626d70baad",
+    "apps/hermes-native/src/widget_compiler.rs": "ea54a6b46e7a9de2bdab1e744f3071a75dc942614e5a819651e7250f778c46ae",
+    "apps/hermes-native/src/bin/hermes-automation.rs": "c8f21c667e293a3e40823f8edb6645443067dc06049563bfe3caac63950b0717"
+  },
+  "runner_sha256": "aefa056870388c7e77488e46c5debb48645e93efb64088815d9f8aaa7cea44cf",
+  "screenshot_sha256": "faa4430a96cb7266b536b0703490620912b989cb2927df4d9156c712b69ecd84",
+  "live_model_or_gateway_used": false
+}

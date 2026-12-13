@@ -17,6 +17,7 @@ enum Action {
     ClickNth(String, usize),
     BumpWidgetRegistry,
     UpdateInstalledWidgetRegistry,
+    FailWidgetStateWrite,
     Scroll(String, bool),
     Type(String, String),
     TypeByRole(String, String, String),
@@ -121,6 +122,7 @@ fn run() -> Result<(), String> {
     let mut widget_update_ui_fixture = false;
     let mut widget_update_incompatible_fixture = false;
     let mut widget_update_removed_field_fixture = false;
+    let mut fail_widget_state_write_before_input = false;
     let mut index = 0;
     while index < args.len() {
         let arg = &args[index];
@@ -178,6 +180,10 @@ fn run() -> Result<(), String> {
             }
             "--update-installed-widget-before-input" => {
                 actions.push(Action::UpdateInstalledWidgetRegistry);
+            }
+            "--fail-widget-state-write-before-input" => {
+                fail_widget_state_write_before_input = true;
+                actions.push(Action::FailWidgetStateWrite);
             }
             "--scroll-down" => actions.push(Action::Scroll(
                 take(&args, &mut index, "--scroll-down")?,
@@ -243,6 +249,11 @@ fn run() -> Result<(), String> {
         > 1
     {
         return Err("UI fixtures are mutually exclusive".into());
+    }
+    if fail_widget_state_write_before_input && !installed_widget_fixture {
+        return Err(
+            "--fail-widget-state-write-before-input requires --installed-widget-fixture".into(),
+        );
     }
     let profile = TemporaryProfile::create()?;
     let profile_path = profile.0.clone();
@@ -464,6 +475,14 @@ fn run() -> Result<(), String> {
                     })
                 );
             }
+            Action::FailWidgetStateWrite => {
+                install_widget_state_write_failure_trigger(&profile_path)?;
+                harness.run();
+                println!(
+                    "{}",
+                    json!({"ok":true,"action":"fail_widget_state_write","table":"widget_interaction_state","widget_id":"user.widget.automation_fixture"})
+                );
+            }
             Action::Scroll(label, down) => {
                 let node = harness
                     .query_by_label(&label)
@@ -558,10 +577,29 @@ fn run() -> Result<(), String> {
     if widget_update_ui_fixture
         || widget_update_incompatible_fixture
         || widget_update_removed_field_fixture
+        || fail_widget_state_write_before_input
     {
+        let mut report = app.borrow().widget_update_automation_report();
+        if fail_widget_state_write_before_input {
+            let persisted = read_installed_widget_state_fixture(&profile_path)?;
+            let expected_data_model = json!({"enabled":false});
+            if report["status"] != "Widget state save failed; restored saved state."
+                || report["widget_version"] != "1.0.0"
+                || report["registry_revision"] != 1
+                || report["live_data_model"] != expected_data_model
+                || persisted["data_model"] != expected_data_model
+                || persisted["registry_revision"] != 1
+            {
+                return Err(format!(
+                    "widget state failure recovery mismatch: live={:?}, persisted={persisted}",
+                    report["live_data_model"]
+                ));
+            }
+            report["durable_profile_state_probe"] = persisted;
+        }
         println!(
             "{}",
-            json!({"ok":true,"action":"widget_update_report","report":app.borrow().widget_update_automation_report()})
+            json!({"ok":true,"action":"widget_update_report","report":report})
         );
     }
     Ok(())
@@ -858,6 +896,54 @@ fn update_installed_widget_registry_fixture(
     registry.update_at_revision(&candidate, revision)
 }
 
+fn install_widget_state_write_failure_trigger(
+    profile_path: &std::path::Path,
+) -> Result<(), String> {
+    let database_path = profile_path.join("widget-packages.sqlite3");
+    let connection = rusqlite::Connection::open(&database_path)
+        .map_err(|error| format!("open widget write-failure fixture database: {error}"))?;
+    connection
+        .busy_timeout(std::time::Duration::from_secs(2))
+        .map_err(|error| format!("configure widget write-failure fixture timeout: {error}"))?;
+    connection
+        .execute_batch(
+            r#"
+                CREATE TRIGGER hermes_automation_fail_widget_state_insert
+                BEFORE INSERT ON widget_interaction_state
+                WHEN NEW.capability_id='user.widget.automation_fixture'
+                BEGIN SELECT RAISE(FAIL, 'fixture forced widget state write failure'); END;
+                CREATE TRIGGER hermes_automation_fail_widget_state_update
+                BEFORE UPDATE ON widget_interaction_state
+                WHEN NEW.capability_id='user.widget.automation_fixture'
+                BEGIN SELECT RAISE(FAIL, 'fixture forced widget state write failure'); END;
+            "#,
+        )
+        .map_err(|error| format!("install isolated widget state write-failure trigger: {error}"))
+}
+
+fn read_installed_widget_state_fixture(profile_path: &std::path::Path) -> Result<Value, String> {
+    use hermes_native::widget_compiler::WidgetPackageRegistry;
+
+    let base_library = doofusdock_core::discover_doofusdock_a2ui_capability_library()
+        .map_err(|error| format!("discover UCM for persistence-failure probe: {error}"))?;
+    let catalog = doofusdock_core::export_doofusdock_a2ui_catalog()
+        .map_err(|error| format!("discover A2UI catalog for persistence-failure probe: {error}"))?;
+    let registry = WidgetPackageRegistry::open(profile_path, base_library, catalog)?;
+    let (surface, _) = registry
+        .surface_with_interaction_state("user.widget.automation_fixture")?
+        .ok_or_else(|| "persistence-failure probe widget was not installed".to_owned())?;
+    let version = registry
+        .library()?
+        .get("user.widget.automation_fixture")
+        .map(|capability| capability.version.clone())
+        .ok_or_else(|| "persistence-failure probe widget capability is missing".to_owned())?;
+    Ok(json!({
+        "widget_version":version,
+        "registry_revision":registry.revision()?,
+        "data_model":surface.data_model
+    }))
+}
+
 fn seed_v1_widget_registry(
     profile_path: &std::path::Path,
     candidate: &hermes_native::widget_compiler::ValidatedWidgetCandidate,
@@ -928,10 +1014,11 @@ fn describe_node(node: egui_kittest::Node<'_>) -> Value {
 
 fn print_help() {
     println!("Hermes Native background UI agent runner
-Usage: hermes-automation [--native-window] [--viewport WIDTHxHEIGHT] [--markdown-fixture | --first-run-setup-fixture | --long-session-fixture | --transcript-find-fixture | --transcript-timestamps-fixture | --session-pane-fixture | --session-cwd-fixture | --recent-session-switcher-fixture | --recent-session-reorder-fixture | --command-center-sessions-fixture | --plugins-catalog-fixture | --plugin-install-review-fixture | --plugin-update-scan-review-fixture | --plugin-auto-update-fixture | --plugin-update-all-report-fixture | --connectors-fixture | --artifacts-fixture | --files-preview-fixture | --image-preview-fixture | --svg-preview-fixture | --pdf-preview-fixture | --pdf-scroll-fixture | --html-preview-fixture] [--inspect] [--click ACCESSIBLE_NAME | --click-nth ACCESSIBLE_NAME ZERO_BASED_OCCURRENCE] [--bump-widget-registry-after-review | --update-installed-widget-before-input] [--scroll-up ACCESSIBLE_NAME | --scroll-down ACCESSIBLE_NAME] [--type ACCESSIBLE_NAME TEXT | --type-role ROLE ACCESSIBLE_NAME TEXT] [--screenshot PATH]...
+Usage: hermes-automation [--native-window] [--viewport WIDTHxHEIGHT] [--markdown-fixture | --first-run-setup-fixture | --long-session-fixture | --transcript-find-fixture | --transcript-timestamps-fixture | --session-pane-fixture | --session-cwd-fixture | --recent-session-switcher-fixture | --recent-session-reorder-fixture | --command-center-sessions-fixture | --plugins-catalog-fixture | --plugin-install-review-fixture | --plugin-update-scan-review-fixture | --plugin-auto-update-fixture | --plugin-update-all-report-fixture | --connectors-fixture | --artifacts-fixture | --files-preview-fixture | --image-preview-fixture | --svg-preview-fixture | --pdf-preview-fixture | --pdf-scroll-fixture | --html-preview-fixture] [--inspect] [--click ACCESSIBLE_NAME | --click-nth ACCESSIBLE_NAME ZERO_BASED_OCCURRENCE] [--bump-widget-registry-after-review | --update-installed-widget-before-input | --fail-widget-state-write-before-input] [--scroll-up ACCESSIBLE_NAME | --scroll-down ACCESSIBLE_NAME] [--type ACCESSIBLE_NAME TEXT | --type-role ROLE ACCESSIBLE_NAME TEXT] [--screenshot PATH]...
 --widget-update-rollback-fixture exercises isolated widget package install, versioned update, last-known-good rollback, and then opens the normal offline fixture UI.
 --widget-update-ui-fixture and --widget-update-incompatible-fixture exercise explicit candidate preview/update approval, live value preservation, and migration refusal/review. --widget-update-removed-field-fixture prepares a candidate that removes a modified field so its explicit discard approval can be inspected. --bump-widget-registry-after-review installs an isolated second package to advance the registry while a migration review is pending.
 --update-installed-widget-before-input updates the active synthetic widget from a second registry handle before the next UI input, exercising stale-session persistence recovery.
+--fail-widget-state-write-before-input requires --installed-widget-fixture and installs isolated SQLite triggers that reject state inserts/updates for that synthetic widget before the next UI input.
 Actions run in order against an isolated offline Hermes Native UI. No native window is opened and no Hermes gateway is started.
 Accessible actions use egui's AccessKit UI tree and normal widget input handling.
 --stdio starts the Playwright-shaped headless UI protocol with Gateway access disabled.
