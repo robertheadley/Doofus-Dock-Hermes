@@ -5027,3 +5027,13 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** The serial library tests took 1,589.01 seconds and the automation-protocol tests took 81.63 seconds; this is test-runtime data, not an application performance benchmark.
 - **risks:** Bridge read-only project/task queries returned tunnel_client_not_seen; live plan and packaged visual acceptance remain open. Suite success does not close CE-00 or CE-01–07.
 - **follow_up:** Resume live integration when the bridge tunnel client is available; independently advance CE-01–03 and the mockup-facing packaged UI acceptance.
+- **id:** doofus-code-p0-full-native-suite-publication-20261214
+- **timestamp:** 2026-12-14T19:09:20Z
+- **what:** Published documentation commit cdec681d796c36b555758623b900f85554a10839 to Doofus Code main and verified the remote SHA.
+- **why:** Keep the full-suite evidence and current P0 integration boundary on the published branch.
+- **components:** Doofus Code main; CE-00–03 baseline and backlog evidence.
+- **type:** publication.
+- **validation:** Fast-forward push succeeded; git ls-remote origin refs/heads/main matched the documentation commit.
+- **performance:** No benchmark claim.
+- **risks:** CE milestones and P0 remain open; the bridge's project/task read-only calls still return 	unnel_client_not_seen.
+- **follow_up:** Continue first-usable-agent implementation and live acceptance when the canonical Hermes bridge is available.
