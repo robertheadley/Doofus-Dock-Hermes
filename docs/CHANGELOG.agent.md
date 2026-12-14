@@ -8433,3 +8433,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No runtime benchmark; regression operates on bounded test strings.
 - **risks:** No live model-generated package, registry install, packaged Windows preview, or hot-swap was exercised; CE-05/06/P0 remain open.
 - **follow_up:** Re-run with a real model and verify canonical UCM validation, preview, explicit install, and live instance behavior when the authenticated Gateway path is available.
+
+## 2026-12-14 — CE-05 widget fence test publication
+
+- **id:** `doofus-code-p0-ce05-widget-fences-publication-20261214`
+- **timestamp:** `2026-12-14T23:15:22Z`
+- **what:** Published `6660809a59bc65d9cd07f6f32ee3fd912ab75d21` to `main` and verified the remote ref.
+- **why:** Deliver parser regressions that keep incomplete generated-widget output from becoming a candidate.
+- **components:** Doofus Code main; CE-05 transcript package parser and plan evidence.
+- **type:** Publication.
+- **validation:** Focused 3-test parser suite, locked all-target check, rustfmt, diff check and Markdown-link audit passed before push; remote SHA matched.
+- **performance:** No benchmark claim.
+- **risks:** No real model output, profile-registry installation, packaged preview, or live hot-swap was exercised.
+- **follow_up:** Revisit CE-05 live generation/acceptance when an authenticated model and Gateway path is available.
