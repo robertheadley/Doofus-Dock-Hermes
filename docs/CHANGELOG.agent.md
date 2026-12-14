@@ -8318,3 +8318,13 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance claim.
 - **risks:** Live Gateway/provider and packaged Windows acceptance remain open.
 - **follow_up:** Continue CE-01–03 live first-usable gates and mockup data-backed interaction slices; CE-01/P0 remain open.
+- **id:** doofus-code-p0-ce01-run-agent-publication-20261214
+- **timestamp:** 2026-12-14T21:54:10Z
+- **what:** Published the guarded Run Agent (F5) action, regressions, and offline source-bound capture to Doofus Code main at `9b257c8400f9ed9f604a7182aa427291c92f2091`.
+- **why:** Deliver the validated mockup-facing chat entry point on the user's main-first workflow.
+- **components:** Doofus Code main, Hermes Native chat shell, CE-01 acceptance evidence.
+- **type:** publication.
+- **validation:** Fast-forward push succeeded; `git ls-remote origin refs/heads/main` matched the implementation commit exactly.
+- **performance:** No performance claim.
+- **risks:** CE-01 remains partial; live workflow and packaged/reference acceptance are open.
+- **follow_up:** Continue the open CE-01–03 first-usable workflow gates and keep CE-04–07/P0 criteria open until proven.
