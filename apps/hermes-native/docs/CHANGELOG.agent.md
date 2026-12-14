@@ -4920,3 +4920,14 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No benchmark claim; the projection is computed only when the collapsed inspector is opened.
 - **risks:** This is source/headless evidence for a seeded canonical surface; broader UWS/URNE discovery, live model output, and packaged interaction remain unverified.
 - **follow_up:** Integrate the remaining canonical discovery/inspection surfaces and live generated-widget acceptance.
+
+- **id:** doofus-code-p0-ce05-active-urne-widget-inspector-publication-20261214
+- **timestamp:** 2026-12-14T00:25:45Z
+- **what:** Published commit 23b1a3cf13c15025cb5bd72661854923e9ed36b3 to Doofus Code main and verified the remote SHA.
+- **why:** Deliver the active A2UI to URNE inspection increment.
+- **components:** Doofus Code main; Hermes Native Task Manager; CE-05.
+- **type:** publication.
+- **validation:** Remote refs/heads/main matches the implementation commit; focused projection test and all-target check passed.
+- **performance:** No benchmark claim.
+- **risks:** Broader UWS/URNE/native inspector, live model, telemetry, and packaged acceptance remain open.
+- **follow_up:** Continue CE-05/06 discovery and live widget acceptance.
