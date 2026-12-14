@@ -768,3 +768,5 @@ Remaining: live model-generated widget/update acceptance, second independent wid
 - [x] Display transcript-provided finite `duration_s` values as milliseconds, bounded to 24 hours; omit unknown/invalid timing rather than estimating.
 - [x] Verify projection, bounds, duration formatting, and rendered disclosure with native headless tests.
 - [ ] Verify live Gateway duration coverage, streaming/reflow preservation, canonical task-plan integration, and packaged Windows interaction. See [Chat Edition plan](../../../docs/CHAT_EDITION_PLAN.md) and [baseline](CHAT_EDITION_BASELINE.md). CE-03/P0 remain open.
+
+**CE-05 active URNE inspection increment (2026-12-14):** When an installed widget is open, the Task Manager can show a bounded read-only URNE v2 projection of that live A2UI host session. It runs the canonical projection validator and displays its source, graph counts, bounded nodes/edges, and diagnostics. The projection is an inspectable view, not a second registry or persisted runtime authority. Broader UWS/URNE/inspector discovery and live acceptance remain open.

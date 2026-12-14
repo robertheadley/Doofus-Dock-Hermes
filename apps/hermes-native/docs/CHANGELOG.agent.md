@@ -4909,3 +4909,14 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No benchmark claim.
 - **risks:** CE-05, live model acceptance, broader UWS/URNE discovery, and P0 remain open.
 - **follow_up:** Continue the P0 widget discovery and live acceptance path.
+
+- **id:** doofus-code-p0-ce05-active-urne-widget-inspector-20261214
+- **timestamp:** 2026-12-14T00:24:09Z
+- **what:** Added a bounded active-instance URNE view to the Task Manager's canonical widget inspector.
+- **why:** Make the running A2UI widget's canonical semantic projection inspectable while retaining UCM/profile registry authority.
+- **components:** Hermes Native Task Manager; DoofusDock A2UI host session; URNE v2 projector and validator.
+- **type:** product implementation and regression coverage.
+- **validation:** Focused projection/validation regression passed; locked all-target check, rustfmt check, and diff check passed.
+- **performance:** No benchmark claim; the projection is computed only when the collapsed inspector is opened.
+- **risks:** This is source/headless evidence for a seeded canonical surface; broader UWS/URNE discovery, live model output, and packaged interaction remain unverified.
+- **follow_up:** Integrate the remaining canonical discovery/inspection surfaces and live generated-widget acceptance.

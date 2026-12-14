@@ -553,3 +553,7 @@ A fresh `UiPreferences` record uses `InterfaceMode::Simple` and the `sidebar-lef
 ### Installed widget contract inspection
 
 The Task Manager exposes a collapsed, read-only inspector over the same profile-merged canonical UCM library used by package validation. It displays declared properties, accessibility requirements, events/interactions, and renderer maturity/limitations. These values remain declarations; the panel does not claim runtime renderer verification. Broader UWS/URNE/A2UI/native-inspector discovery and live model/packaged acceptance remain open.
+
+### Active A2UI to URNE inspection
+
+When the selected installed package is also the active live instance, the Task Manager can project its A2UI host adapter through DoofusDock's canonical URNE v2 projector and graph validator. The read-only view caps node, edge, and diagnostic rows and truncates labels/IDs; URNE remains a projection, while the profile widget registry/UCM owns package and capability state. This does not establish discovery across other runtime sources or live model acceptance.

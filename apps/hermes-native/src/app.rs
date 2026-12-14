@@ -6891,6 +6891,36 @@ fn render_message() -> &'static str {
                                                     panel.label(row);
                                                 }
                                                 panel.weak("Contract claims describe the canonical declaration; they do not establish live provider or renderer verification.");
+                                                if let Some((active_id, _, host_session)) =
+                                                    installed_widget_instance
+                                                        .as_ref()
+                                                        .filter(|instance| instance.0 == widget_id)
+                                                {
+                                                    egui::CollapsingHeader::new(
+                                                        "Inspect active A2UI → URNE projection",
+                                                    )
+                                                    .id_salt(("widget-urne-inspector", widget_id))
+                                                    .show(panel, |panel| {
+                                                        match widget_urne_inspector_rows(
+                                                            host_session.adapter(),
+                                                        ) {
+                                                            Ok(rows) => {
+                                                                panel.weak(format!(
+                                                                    "Live instance · {active_id}"
+                                                                ));
+                                                                for row in rows {
+                                                                    panel.label(row);
+                                                                }
+                                                            }
+                                                            Err(error) => {
+                                                                panel.colored_label(
+                                                                    Color32::from_rgb(248, 113, 113),
+                                                                    format!("URNE projection unavailable · {error}"),
+                                                                );
+                                                            }
+                                                        }
+                                                    });
+                                                }
                                             }
                                             Err(error) => {
                                                 panel.colored_label(
@@ -49560,6 +49590,74 @@ fn widget_capability_inspector_rows(
     Ok(rows)
 }
 
+fn widget_urne_inspector_rows(
+    adapter: &doofusdock_core::A2uiSurfaceAdapter,
+) -> Result<Vec<String>, String> {
+    let projection = doofusdock_core::project_a2ui_surfaces_to_urne(adapter);
+    doofusdock_core::validate_a2ui_urne_projection(&projection)
+        .map_err(|error| format!("validate canonical A2UI URNE projection: {error}"))?;
+
+    let mut rows = vec![format!(
+        "URNE v{} · {} nodes · {} edges · {} diagnostics",
+        projection.version,
+        projection.nodes.len(),
+        projection.edges.len(),
+        projection.diagnostics.len()
+    )];
+    for (source, description) in &projection.sources {
+        rows.push(format!("Source · {source} · {description}"));
+    }
+    for node in projection.nodes.iter().take(24) {
+        rows.push(format!(
+            "Node · {} · {} · {}",
+            node.node_type,
+            truncate_inspector_text(&node.label, 120),
+            truncate_inspector_text(&node.id, 160)
+        ));
+    }
+    if projection.nodes.len() > 24 {
+        rows.push(format!(
+            "{} additional nodes omitted",
+            projection.nodes.len() - 24
+        ));
+    }
+    for edge in projection.edges.iter().take(24) {
+        rows.push(format!(
+            "Edge · {} · {} → {}",
+            edge.edge_type,
+            truncate_inspector_text(&edge.source, 160),
+            truncate_inspector_text(&edge.target, 160)
+        ));
+    }
+    if projection.edges.len() > 24 {
+        rows.push(format!(
+            "{} additional edges omitted",
+            projection.edges.len() - 24
+        ));
+    }
+    for diagnostic in projection.diagnostics.iter().take(24) {
+        rows.push(format!(
+            "Diagnostic · {} · {}",
+            diagnostic.code,
+            truncate_inspector_text(&diagnostic.message, 200)
+        ));
+    }
+    if projection.diagnostics.is_empty() {
+        rows.push("No URNE projection diagnostics".into());
+    }
+    Ok(rows)
+}
+
+fn truncate_inspector_text(text: &str, max_chars: usize) -> String {
+    let mut chars = text.chars();
+    let value: String = chars.by_ref().take(max_chars).collect();
+    if chars.next().is_some() {
+        format!("{value}…")
+    } else {
+        value
+    }
+}
+
 fn open_installed_widget_session(
     registry: &crate::widget_compiler::WidgetPackageRegistry,
     capability_id: &str,
@@ -81554,6 +81652,53 @@ mod tests {
         assert!(rows.iter().any(|row| row.starts_with("Property · ")));
         assert!(rows.iter().any(|row| row.starts_with("Renderer · ")));
         assert!(rows.iter().any(|row| row.contains("declared maturity")));
+    }
+
+    #[test]
+    fn widget_urne_inspector_projects_and_validates_the_active_a2ui_surface() {
+        let catalog = doofusdock_core::export_doofusdock_a2ui_catalog()
+            .expect("export the pinned canonical A2UI catalog");
+        let snapshot = serde_json::from_value(json!({
+            "schema_version": 1,
+            "protocol_version": catalog.protocol_version,
+            "catalog_sha256": catalog.catalog_sha256,
+            "surface_id": "urne_inspector_fixture",
+            "title": "URNE inspector fixture",
+            "catalog_ids": ["basic_catalog"],
+            "root_id": "root",
+            "components": [{
+                "id": "root",
+                "catalog_id": "basic_catalog",
+                "component_type": "Column",
+                "props": {},
+                "children": []
+            }],
+            "data_model": {},
+            "permissions": []
+        }))
+        .expect("decode canonical fixture surface snapshot");
+        let mut adapter = doofusdock_core::A2uiSurfaceAdapter::new(catalog, Vec::new())
+            .expect("initialize A2UI adapter");
+        adapter
+            .restore_surface_snapshot(
+                snapshot,
+                doofusdock_core::A2uiPlacement::Inline {
+                    conversation_id: "urne_inspector_test".into(),
+                    turn_id: None,
+                    max_height_px: Some(320.0),
+                },
+            )
+            .expect("restore canonical A2UI fixture surface");
+
+        let rows = widget_urne_inspector_rows(&adapter)
+            .expect("project and validate the live A2UI surface into URNE");
+        assert!(rows.iter().any(|row| row.starts_with("URNE v2 · ")));
+        assert!(rows.iter().any(|row| row.contains("a2ui_catalog")));
+        assert!(rows.iter().any(|row| row.contains("a2ui_surface")));
+        assert!(
+            rows.iter()
+                .any(|row| row.contains("No URNE projection diagnostics"))
+        );
     }
 
     #[test]
