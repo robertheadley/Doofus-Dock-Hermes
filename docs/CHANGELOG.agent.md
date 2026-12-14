@@ -8372,3 +8372,14 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance claim.
 - **risks:** CE-03 remains in progress; live Gateway, packaged Windows and paired mockup acceptance remain open.
 - **follow_up:** Continue the remaining CE-01–07 P0 acceptance work.
+
+- **id:** doofus-code-p0-ce03-verification-summary-20261214
+- **timestamp:** 2026-12-14T22:35:00Z
+- **what:** Added an always-visible Task Manager Verification summary that separates observed Rust test output from canonical requirements, claim auditing, and merge readiness; added populated and no-data rendering regressions.
+- **why:** Match the mockup's verification area while keeping every displayed claim tied to its actual evidence source.
+- **components:** Hermes Native Task Manager, transcript test-output projection, CE-03 plan/backlog/baseline.
+- **type:** P0 product UI increment and validation.
+- **validation:** Focused rendered tests passed 2/2; locked all-target cargo check, rustfmt, and diff checks passed. Bridge reads returned `tunnel_client_not_seen`; local managed runtime was stopped with unset health URL and externally managed credentials unavailable.
+- **performance:** No performance claim or benchmark.
+- **risks:** Canonical requirements and service interop remain unavailable until the managed tunnel is restored; claims are not audited locally and merge readiness is not assessed. CE-02/03 and P0 remain open.
+- **follow_up:** Continue CE-01–03 first-usable work; retry live task acceptance only after authenticated bridge connectivity is established.

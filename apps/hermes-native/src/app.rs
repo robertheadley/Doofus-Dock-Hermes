@@ -7294,33 +7294,42 @@ fn render_message() -> &'static str {
                     });
                     panel.add_space(8.0);
                 }
-                if let Some(test_summary) = transcript_rust_test_output_summary(&self.transcript, 128)
-                {
-                    let harness_label = if test_summary.harnesses == 1 {
-                        "1 Rust test harness".to_owned()
+                let test_summary = transcript_rust_test_output_summary(&self.transcript, 128);
+                panel.group(|panel| {
+                    panel.label(RichText::new("Verification summary").strong());
+                    panel.label("Requirements · unavailable (no connected task plan)");
+                    if let Some(summary) = test_summary {
+                        let harnesses = if summary.harnesses == 1 {
+                            "1 Rust harness".to_owned()
+                        } else {
+                            format!("{} Rust harnesses", summary.harnesses)
+                        };
+                        let test_color = if summary.failed > 0 {
+                            Color32::from_rgb(248, 113, 113)
+                        } else {
+                            MUTED
+                        };
+                        panel.colored_label(
+                            test_color,
+                            format!(
+                                "Tests · {harnesses} · {} passed · {} failed · {} ignored",
+                                summary.passed, summary.failed, summary.ignored
+                            ),
+                        );
                     } else {
-                        format!("{} Rust test harnesses", test_summary.harnesses)
-                    };
-                    panel.group(|panel| {
-                        panel.label(
-                            RichText::new("Verification · observed Rust test output").strong(),
-                        );
-                        panel.label(format!(
-                            "{harness_label} · {} passed · {} failed · {} ignored",
-                            test_summary.passed,
-                            test_summary.failed,
-                            test_summary.ignored
-                        ));
-                        panel.label(
-                            RichText::new(
-                                "Counts reported by cargo test output only · task requirements remain unverified here.",
-                            )
-                            .size(MICRO_TEXT_SIZE)
-                            .color(MUTED),
-                        );
-                    });
-                    panel.add_space(8.0);
-                }
+                        panel.label("Tests · no observed cargo test output");
+                    }
+                    panel.label("Unverified claims · not audited");
+                    panel.label("Merge readiness · not assessed");
+                    panel.label(
+                        RichText::new(
+                            "Test counts come from transcript command output; they do not verify task requirements.",
+                        )
+                        .size(MICRO_TEXT_SIZE)
+                        .color(MUTED),
+                    );
+                });
+                panel.add_space(8.0);
                 if let Some(diff_summary) = transcript_git_diff_summary(&self.transcript, 128) {
                     panel.group(|panel| {
                         panel.label(RichText::new("Latest observed working-tree diff").strong());
@@ -82298,7 +82307,7 @@ mod tests {
     }
 
     #[test]
-    fn rendered_task_panel_labels_test_output_as_observed_not_requirement_verification() {
+    fn rendered_task_panel_verification_summary_separates_tests_from_requirements() {
         let (mut app, profile_dir) = isolated_app();
         app.transcript = vec![
             json!({
@@ -82325,19 +82334,66 @@ mod tests {
                 app.mockup_task_panel(ui, rect);
             });
 
+        assert!(harness.query_by_label("Verification summary").is_some());
         assert!(
             harness
-                .query_by_label("Verification · observed Rust test output")
+                .query_by_label("Requirements · unavailable (no connected task plan)")
                 .is_some()
         );
         assert!(
             harness
-                .query_by_label("1 Rust test harness · 146 passed · 0 failed · 2 ignored")
+                .query_by_label("Tests · 1 Rust harness · 146 passed · 0 failed · 2 ignored")
+                .is_some()
+        );
+        assert!(
+            harness
+                .query_by_label("Unverified claims · not audited")
+                .is_some()
+        );
+        assert!(
+            harness
+                .query_by_label("Merge readiness · not assessed")
                 .is_some()
         );
         assert!(harness
-            .query_by_label("Counts reported by cargo test output only · task requirements remain unverified here.")
+            .query_by_label("Test counts come from transcript command output; they do not verify task requirements.")
             .is_some());
+
+        drop(harness);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn rendered_task_panel_verification_summary_keeps_missing_sources_unavailable() {
+        let (mut app, profile_dir) = isolated_app();
+        let harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(420.0, 620.0))
+            .build_ui(move |ui| {
+                let rect = ui.max_rect();
+                app.mockup_task_panel(ui, rect);
+            });
+
+        assert!(harness.query_by_label("Verification summary").is_some());
+        assert!(
+            harness
+                .query_by_label("Requirements · unavailable (no connected task plan)")
+                .is_some()
+        );
+        assert!(
+            harness
+                .query_by_label("Tests · no observed cargo test output")
+                .is_some()
+        );
+        assert!(
+            harness
+                .query_by_label("Unverified claims · not audited")
+                .is_some()
+        );
+        assert!(
+            harness
+                .query_by_label("Merge readiness · not assessed")
+                .is_some()
+        );
 
         drop(harness);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
