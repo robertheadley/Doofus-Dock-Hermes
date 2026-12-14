@@ -8407,3 +8407,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No runtime benchmark measured; this adds a small render projection over pending approval requests only.
 - **risks:** The Gateway approval contract does not provide working-directory/risk values for every prompt; these fields are not fabricated. Live connected behavior, packaged interaction and visual pairing remain open; CE-03/P0 are incomplete.
 - **follow_up:** Validate a real authenticated approval turn and reconcile the permission card against canonical task/plan evidence when the Hermes-Doofus bridge is available.
+
+## 2026-12-14 — CE-03 permission card publication
+
+- **id:** `doofus-code-p0-ce03-task-manager-approval-publication-20261214`
+- **timestamp:** `2026-12-14T23:07:01Z`
+- **what:** Published `fcf62239f16b87d342a7c4f27d03025a321bd710` to `main` and verified the remote ref.
+- **why:** Deliver the tested Task Manager permission-request slice with its P0 evidence.
+- **components:** Doofus Code main; CE-03 Task Manager approval card and docs.
+- **type:** Publication.
+- **validation:** Focused approval UI/response regression, locked all-target check, rustfmt, diff and documentation link checks passed before push; remote SHA matched.
+- **performance:** No benchmark claim.
+- **risks:** Live authenticated approval, packaged Windows behavior and full P0 acceptance remain open.
+- **follow_up:** Continue with live task/plan integration and remaining CE-03 evidence when canonical Hermes services are available.
