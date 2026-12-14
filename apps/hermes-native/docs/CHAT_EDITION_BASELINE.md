@@ -248,3 +248,9 @@ Full-suite follow-up: serial `cargo test --locked -p hermes-native --all-targets
 ## CE-03 observed working-tree diff — 2026-12-14
 
 The Task Manager displays counts parsed from the latest successful terminal `git diff --stat` result, only when the command is unstaged. The card reports files, insertions and deletions from the transcript and warns it may be stale after later edits. It does not inspect the filesystem directly or report commit status. Focused tests cover latest-result selection, staged/failed/non-stat rejection and accessible rendered labels. Hermes Bridge access remains unavailable, and CheaperInference returned HTTP 401; live task data and model-generated widget acceptance remain open.
+
+## Current-source serial suite verification — 2026-12-14
+
+On published Hermes Native main commit 5d0dfdf1dbce47af573f5cff6eaa187639a328e3, cargo test --locked -p hermes-native --all-targets --features agent-automation -- --test-threads=1 passed 1,034 library tests, 17 automation-protocol tests, and 3 launcher tests (1,054 total; the HTML preview smoke binary contains no tests). The serial library run took 1,589.01 seconds and the protocol suite took 81.63 seconds. This includes both shared-widget preview tests and the prior profile-cleanup regressions. The only compiler warning remains the existing unused RuntimeDescription::supports method.
+
+This is current-source/headless regression evidence. It does not establish authenticated live Gateway or Hermes task-plan service availability, visual acceptance in the packaged Windows app, real model-generated widget output, production telemetry, or mockup parity. CE-00 and CE-01–07 remain open according to their existing gates.

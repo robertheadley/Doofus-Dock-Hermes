@@ -5017,3 +5017,13 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No benchmark or performance claim.
 - **risks:** CE-05 and P0 remain open; generated widget acceptance, production data binding, and packaged UI acceptance remain outstanding.
 - **follow_up:** Continue the active P0 milestones, beginning with observed model-generated widget acceptance and the remaining CE-01–03 usable-agent gates.
+- **id:** doofus-code-p0-full-native-suite-20261214
+- **timestamp:** 2026-12-14T19:05:26Z
+- **what:** Reran the full locked serial native-app suite on published main and recorded the 1,054 passing test results and current bridge limitation.
+- **why:** Revalidate the full P0 codebase after the shared-widget transient editing slice and keep CE acceptance grounded in current evidence.
+- **components:** Hermes Native; native UI and automation protocol; CE-00–03 evidence map; Doofus Hermes bridge status.
+- **type:** verification and documentation.
+- **validation:** cargo test --locked -p hermes-native --all-targets --features agent-automation -- --test-threads=1 passed 1,034 library, 17 automation-protocol, and 3 launcher tests. Baseline, plan, backlog and appended execution receipt updated. The exact new receipt parses as JSON.
+- **performance:** The serial library tests took 1,589.01 seconds and the automation-protocol tests took 81.63 seconds; this is test-runtime data, not an application performance benchmark.
+- **risks:** Bridge read-only project/task queries returned tunnel_client_not_seen; live plan and packaged visual acceptance remain open. Suite success does not close CE-00 or CE-01–07.
+- **follow_up:** Resume live integration when the bridge tunnel client is available; independently advance CE-01–03 and the mockup-facing packaged UI acceptance.
