@@ -549,3 +549,7 @@ For redraw cost, transcript rendering borrows ordinary JSON string bodies instea
 ## Chat Edition new-profile defaults
 
 A fresh `UiPreferences` record uses `InterfaceMode::Simple` and the `sidebar-left` simple layout, keeping the sessions sidebar and workspace visible with optional panes closed. Deserialized explicit preferences retain their stored mode and side. The native composer stays editable while Gateway is unavailable; prompt submission remains gated on a ready Gateway. Advanced mode and user layout presets remain available on explicit selection.
+
+### Installed widget contract inspection
+
+The Task Manager exposes a collapsed, read-only inspector over the same profile-merged canonical UCM library used by package validation. It displays declared properties, accessibility requirements, events/interactions, and renderer maturity/limitations. These values remain declarations; the panel does not claim runtime renderer verification. Broader UWS/URNE/A2UI/native-inspector discovery and live model/packaged acceptance remain open.

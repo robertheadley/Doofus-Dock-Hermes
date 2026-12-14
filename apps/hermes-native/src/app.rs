@@ -6868,6 +6868,39 @@ fn render_message() -> &'static str {
                                 pending_installed_widget_open =
                                     installed_widget_selection.clone();
                             }
+                            if let Some(widget_id) = installed_widget_selection
+                                .as_deref()
+                                .filter(|id| installed_widget_ids.iter().any(|installed| installed == *id))
+                            {
+                                egui::CollapsingHeader::new("Inspect canonical UCM contract")
+                                    .id_salt(("widget-ucm-inspector", widget_id))
+                                    .show(panel, |panel| {
+                                        match registry
+                                            .ok_or_else(|| "Profile widget store is unavailable".to_owned())
+                                            .and_then(|registry| registry.library())
+                                            .and_then(|library| {
+                                                library.get(widget_id).cloned().ok_or_else(|| {
+                                                    format!("Installed widget '{widget_id}' is missing from canonical UCM")
+                                                })
+                                            })
+                                        {
+                                            Ok(capability) => {
+                                                for row in widget_capability_inspector_rows(&capability)
+                                                    .unwrap_or_else(|error| vec![format!("Contract inspection failed · {error}")])
+                                                {
+                                                    panel.label(row);
+                                                }
+                                                panel.weak("Contract claims describe the canonical declaration; they do not establish live provider or renderer verification.");
+                                            }
+                                            Err(error) => {
+                                                panel.colored_label(
+                                                    Color32::from_rgb(248, 113, 113),
+                                                    format!("UCM discovery unavailable · {error}"),
+                                                );
+                                            }
+                                        }
+                                    });
+                            }
                         }
                         if let Some((widget_id, surface_id, host_session)) =
                             installed_widget_instance.as_mut()
@@ -49457,6 +49490,76 @@ fn candidate_preview_surface(
         .ok_or_else(|| "Preview surface was not initialized".into())
 }
 
+fn widget_capability_inspector_rows(
+    capability: &doofusdock_core::ucm::CapabilitySpec,
+) -> Result<Vec<String>, String> {
+    let contract = capability.widget_contract()?.ok_or_else(|| {
+        format!(
+            "Capability '{}' has no canonical widget contract",
+            capability.id
+        )
+    })?;
+    let mut rows = vec![format!(
+        "{} · {} · {:?}/{:?}",
+        capability.name, capability.id, capability.domain, capability.kind
+    )];
+    rows.push(format!(
+        "Version {} · declared maturity {:?}",
+        capability.version, contract.maturity
+    ));
+    rows.push(format!(
+        "{} properties · {} events · {} interactions",
+        contract.properties.len(),
+        contract.events.len(),
+        contract.interactions.len()
+    ));
+    if let Some(role) = contract.accessibility.role.as_deref() {
+        rows.push(format!("Accessibility role · {role}"));
+    }
+    if !contract.accessibility.required_properties.is_empty() {
+        rows.push(format!(
+            "Required accessibility properties · {}",
+            contract.accessibility.required_properties.join(", ")
+        ));
+    }
+    for property in contract.properties.values() {
+        rows.push(format!(
+            "Property · {} · {:?} · {} · {}",
+            property.name,
+            property.value_type,
+            if property.required {
+                "required"
+            } else {
+                "optional"
+            },
+            if property.bindable {
+                "bindable"
+            } else {
+                "read-only"
+            }
+        ));
+    }
+    for event in &contract.events {
+        rows.push(format!("Event · {}", event.id));
+    }
+    for interaction in &contract.interactions {
+        rows.push(format!(
+            "Interaction · {:?} · {}",
+            interaction.input, interaction.event_id
+        ));
+    }
+    for renderer in &contract.renderers {
+        rows.push(format!(
+            "Renderer · {} · {} · {:?}",
+            renderer.backend, renderer.entry_point, renderer.maturity
+        ));
+        for limitation in &renderer.limitations {
+            rows.push(format!("Renderer limitation · {limitation}"));
+        }
+    }
+    Ok(rows)
+}
+
 fn open_installed_widget_session(
     registry: &crate::widget_compiler::WidgetPackageRegistry,
     capability_id: &str,
@@ -81424,6 +81527,33 @@ mod tests {
 
         drop(harness);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn widget_capability_inspector_projects_the_canonical_contract_without_promoting_claims() {
+        let library = doofusdock_core::discover_doofusdock_a2ui_capability_library()
+            .expect("discover the pinned canonical UCM capability library");
+        let capability = library
+            .capabilities
+            .values()
+            .find(|capability| {
+                capability
+                    .widget_contract()
+                    .ok()
+                    .flatten()
+                    .is_some_and(|contract| {
+                        !contract.properties.is_empty() && !contract.renderers.is_empty()
+                    })
+            })
+            .expect("canonical catalog has a widget with properties and renderer metadata");
+
+        let rows = widget_capability_inspector_rows(capability)
+            .expect("canonical UCM widget contract projects to inspection rows");
+        assert!(rows.iter().any(|row| row.contains(&capability.id)));
+        assert!(rows.iter().any(|row| row.starts_with("Version ")));
+        assert!(rows.iter().any(|row| row.starts_with("Property · ")));
+        assert!(rows.iter().any(|row| row.starts_with("Renderer · ")));
+        assert!(rows.iter().any(|row| row.contains("declared maturity")));
     }
 
     #[test]

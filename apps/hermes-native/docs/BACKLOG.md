@@ -1,5 +1,7 @@
 # Immediate release critical path (updated 2026-12-01)
 
+**CE-05 widget inspection increment (2026-12-14):** The Task Manager's installed-widget selector now exposes a collapsed, read-only inspector over the profile-merged canonical UCM library. It shows the selected capability identity/version, declared maturity, property contracts, accessibility requirements, events/interactions, and renderer maturity/limitations. These are declarations only; UWS/URNE discovery, live model generation, production telemetry, and packaged acceptance remain open. See `../../docs/CHAT_EDITION_PLAN.md`.
+
 **Slash/Agent Plugin follow-up:** sessionless slash RPCs now follow the pinned Gateway contract and focused Rust actor tests pass. The pinned runtime lists the enabled portable plugin skill through `commands.catalog` and `complete.slash` without inference. A focused rendered-composer regression now routes a mocked Gateway completion event into the visible skill row, inserts it without sending, and checks the active composer. It does not exercise a live Gateway-to-viewport probe. A visible run against the isolated pinned Gateway loaded slash commands and Skills and inserted /humanizer into the draft without sending. Verify this again on the exact current published package.
 
 1. **Live model response — verified:** a visible Hermes Native chat used the configured OpenRouter DeepSeek Flash model and returned the exact `OPENROUTER_OK` response. The isolated Gateway received the dedicated key through process environment only. Broader provider reliability remains open.

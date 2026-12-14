@@ -204,3 +204,9 @@ Full-suite follow-up: `cargo test --locked -p hermes-native --all-targets --feat
 The Task Manager now parses file, insertion and deletion totals only from the latest successful, explicitly unstaged `git diff --stat` terminal result in the current transcript. It excludes staged results, failed commands and plain `git diff` calls. The card says the snapshot may be stale after later edits; it is not a live filesystem scan or commit-status claim. A model-backed generation attempt is still blocked: the user-supplied CheaperInference endpoint returned HTTP 401 with the configured credential. The Hermes tunnel doctor reports its saved profile cannot start because CONTROL_PLANE_API_KEY is absent; no credential or profile changes were made.
 
 Validation: focused latest-result, staged/failed/non-stat and rendered-card tests passed 3/3; locked all-target cargo check, rustfmt check and `git diff --check` passed. CE-03 and P0 remain in progress.
+
+### CE-05 canonical UCM widget inspector increment — 2026-12-14
+
+The installed-widget selector now offers a collapsed read-only inspector that reads the selected capability from the same profile-merged canonical UCM CapabilityLibrary used for validation and rendering. It displays capability identity/version, declared widget maturity, property types/required/bindable flags, accessibility requirements, event and interaction IDs, renderer maturity, and declared renderer limitations. The view explicitly labels these as declarations and does not promote them to live provider or renderer verification. This is a native source increment only: it does not provide UWS/URNE discovery, model-generated acceptance, production GPU data, or packaged interaction. CE-05 and overall P0 remain open.
+
+Validation: focused widget_capability_inspector_projects_the_canonical_contract_without_promoting_claims regression passed; locked all-target check, rustfmt check, and git diff --check are recorded in the execution log.

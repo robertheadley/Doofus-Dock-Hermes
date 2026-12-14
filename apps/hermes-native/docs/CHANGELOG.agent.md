@@ -4887,3 +4887,14 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No product performance change.
 - **risks:** The card is a transcript snapshot and may be stale; canonical requirements, live model generation and packaged Windows acceptance remain open.
 - **follow_up:** Continue CE-03/04/05/06 P0 acceptance work.
+
+- **id:** doofus-code-p0-ce05-ucm-widget-inspector-20261214
+- **timestamp:** 2026-12-14T00:12:44Z
+- **what:** Added a read-only Task Manager inspector for the selected installed widget's canonical UCM contract.
+- **why:** Make installed declarative widget capabilities inspectable from the live editing surface using the same authority that validates them.
+- **components:** Hermes Native Task Manager; profile widget registry; canonical UCM contract projection.
+- **type:** product implementation and regression coverage.
+- **validation:** Focused UCM projection regression passed; locked all-target check, rustfmt check, and diff check are recorded in the execution log.
+- **performance:** No benchmark claim; inspection is on-demand inside a collapsed panel.
+- **risks:** This exposes declarations only and does not prove UWS/URNE discovery, live renderer capability, model-generated acceptance, or packaged behavior.
+- **follow_up:** Continue UWS/URNE discovery, second-widget live generation, production telemetry binding, and hot-swap acceptance.
