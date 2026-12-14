@@ -4953,3 +4953,14 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No benchmark claim.
 - **risks:** Shared component selection/preview and live generated-widget acceptance remain open.
 - **follow_up:** Continue shared widget editing and live model acceptance.
+
+- **id:** doofus-code-p0-ce05-selectable-widget-catalog-20261214
+- **timestamp:** 2026-12-14T18:02:13Z
+- **what:** Made canonical widget catalog entries selectable and exposed detailed UCM contract inspection for shared as well as installed entries.
+- **why:** Let operators inspect the exact canonical properties and renderer declarations available for model-grounded widget composition.
+- **components:** Hermes Native Task Manager; profile widget registry; UCM widget inventory and contract inspector.
+- **type:** product implementation and regression coverage.
+- **validation:** Focused UCM inventory/contract regression passed; locked all-target cargo check, rustfmt, and diff checks passed.
+- **performance:** No benchmark claim; inventory is capped at 48 and detail/list regions scroll independently.
+- **risks:** Shared components remain inspect-only; preview/installation and live model/package acceptance remain open.
+- **follow_up:** Add safe shared-widget composition preview and continue model-driven candidate acceptance.

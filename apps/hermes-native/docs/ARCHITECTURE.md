@@ -560,4 +560,4 @@ When the selected installed package is also the active live instance, the Task M
 
 ### Shared widget catalog browser
 
-The Reusable widgets panel can list up to 48 canonical UI component capabilities that expose UCM widget contracts. It reads the profile-merged CapabilityLibrary, labels shared versus profile-installed entries, and shows declaration metadata only. It creates no parallel catalog and does not yet select a shared widget for installation or establish runtime maturity.
+The Reusable widgets panel can list up to 48 canonical UI component capabilities that expose UCM widget contracts. It reads the profile-merged CapabilityLibrary, labels shared versus profile-installed entries, and shows declaration metadata only. It creates no parallel catalog. Selecting an entry opens its contract inspector, but shared-widget preview/installation and runtime maturity acceptance remain open.

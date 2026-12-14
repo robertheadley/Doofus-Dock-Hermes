@@ -2967,6 +2967,7 @@ pub struct HermesNativeApp {
     installed_widget_ids: Vec<String>,
     widget_package_registry_revision: Option<u64>,
     installed_widget_selection: Option<String>,
+    widget_catalog_selection: Option<String>,
     installed_widget_instance: Option<(String, String, A2uiHostSession)>,
     installed_widget_package_sha256: Option<String>,
     widget_candidate_install_receipts:
@@ -5731,6 +5732,7 @@ fn render_message() -> &'static str {
             installed_widget_ids,
             widget_package_registry_revision,
             installed_widget_selection: None,
+            widget_catalog_selection: None,
             installed_widget_instance: None,
             installed_widget_package_sha256: None,
             widget_candidate_install_receipts: BTreeMap::new(),
@@ -6785,6 +6787,7 @@ fn render_message() -> &'static str {
         let registry_revision = self.widget_package_registry_revision.unwrap_or_default();
         let generation_request = &mut self.widget_generation_request_draft;
         let installed_widget_selection = &mut self.installed_widget_selection;
+        let widget_catalog_selection = &mut self.widget_catalog_selection;
         let installed_widget_instance = &mut self.installed_widget_instance;
         let mut generation_prompt_result = None;
         let mut pending_installed_widget_open = None;
@@ -6834,18 +6837,82 @@ fn render_message() -> &'static str {
                                 match registry
                                     .ok_or_else(|| "Profile widget store is unavailable".to_owned())
                                     .and_then(|registry| registry.library())
-                                    .and_then(|library| {
-                                        canonical_widget_inventory_rows(
+                                {
+                                    Ok(library) => {
+                                        match canonical_widget_inventory_entries(
                                             &library,
                                             installed_widget_ids,
-                                        )
-                                    })
-                                {
-                                    Ok(rows) => {
-                                        for row in rows {
-                                            panel.label(row);
+                                        ) {
+                                            Ok((total, entries)) => {
+                                                panel.weak(format!(
+                                                    "{total} canonical widget contracts · showing {}",
+                                                    entries.len()
+                                                ));
+                                                egui::ScrollArea::vertical()
+                                                    .max_height(220.0)
+                                                    .show(panel, |panel| {
+                                                        for entry in &entries {
+                                                            let selected =
+                                                                widget_catalog_selection.as_deref()
+                                                                    == Some(entry.id.as_str());
+                                                            if panel
+                                                                .selectable_label(selected, &entry.label)
+                                                                .clicked()
+                                                            {
+                                                                *widget_catalog_selection =
+                                                                    Some(entry.id.clone());
+                                                            }
+                                                        }
+                                                    });
+                                                if total > entries.len() {
+                                                    panel.weak(format!(
+                                                        "{} additional widget contracts omitted",
+                                                        total - entries.len()
+                                                    ));
+                                                }
+                                                panel.weak("Read-only catalog projection · UCM remains the capability authority.");
+                                                if let Some(capability) = widget_catalog_selection
+                                                    .as_deref()
+                                                    .and_then(|id| library.get(id))
+                                                {
+                                                    egui::CollapsingHeader::new(
+                                                        "Selected widget contract",
+                                                    )
+                                                    .id_salt((
+                                                        "selected-widget-catalog-contract",
+                                                        &capability.id,
+                                                    ))
+                                                    .show(panel, |panel| {
+                                                        match widget_capability_inspector_rows(
+                                                            capability,
+                                                        ) {
+                                                            Ok(rows) => {
+                                                                egui::ScrollArea::vertical()
+                                                                    .max_height(220.0)
+                                                                    .show(panel, |panel| {
+                                                                        for row in rows {
+                                                                            panel.label(row);
+                                                                        }
+                                                                    });
+                                                                panel.weak("Contract claims describe the canonical declaration; they do not establish live provider or renderer verification.");
+                                                            }
+                                                            Err(error) => {
+                                                                panel.colored_label(
+                                                                    Color32::from_rgb(248, 113, 113),
+                                                                    format!("Contract inspection failed · {error}"),
+                                                                );
+                                                            }
+                                                        }
+                                                    });
+                                                }
+                                            }
+                                            Err(error) => {
+                                                panel.colored_label(
+                                                    Color32::from_rgb(248, 113, 113),
+                                                    format!("UCM catalog unavailable · {error}"),
+                                                );
+                                            }
                                         }
-                                        panel.weak("Read-only catalog projection · UCM remains the capability authority.");
                                     }
                                     Err(error) => {
                                         panel.colored_label(
@@ -49547,10 +49614,15 @@ fn candidate_preview_surface(
         .ok_or_else(|| "Preview surface was not initialized".into())
 }
 
-fn canonical_widget_inventory_rows(
+struct CanonicalWidgetInventoryEntry {
+    id: String,
+    label: String,
+}
+
+fn canonical_widget_inventory_entries(
     library: &doofusdock_core::ucm::CapabilityLibrary,
     installed_widget_ids: &[String],
-) -> Result<Vec<String>, String> {
+) -> Result<(usize, Vec<CanonicalWidgetInventoryEntry>), String> {
     const MAX_VISIBLE_WIDGETS: usize = 48;
     let mut widgets = Vec::new();
     for capability in library.query(
@@ -49564,32 +49636,29 @@ fn canonical_widget_inventory_rows(
     }
 
     let total = widgets.len();
-    let mut rows = vec![format!(
-        "{total} canonical widget contracts · showing {}",
-        total.min(MAX_VISIBLE_WIDGETS)
-    )];
-    for (capability, contract) in widgets.into_iter().take(MAX_VISIBLE_WIDGETS) {
-        let source = if installed_widget_ids.contains(&capability.id) {
-            "Profile installed"
-        } else {
-            "Shared catalog"
-        };
-        rows.push(format!(
-            "{source} · {} · {} · v{} · {:?} · {} renderer(s)",
-            capability.name,
-            capability.id,
-            capability.version,
-            contract.maturity,
-            contract.renderers.len()
-        ));
-    }
-    if total > MAX_VISIBLE_WIDGETS {
-        rows.push(format!(
-            "{} additional widget contracts omitted",
-            total - MAX_VISIBLE_WIDGETS
-        ));
-    }
-    Ok(rows)
+    let entries = widgets
+        .into_iter()
+        .take(MAX_VISIBLE_WIDGETS)
+        .map(|(capability, contract)| {
+            let source = if installed_widget_ids.contains(&capability.id) {
+                "Profile installed"
+            } else {
+                "Shared catalog"
+            };
+            CanonicalWidgetInventoryEntry {
+                id: capability.id.clone(),
+                label: format!(
+                    "{source} · {} · {} · v{} · {:?} · {} renderer(s)",
+                    capability.name,
+                    capability.id,
+                    capability.version,
+                    contract.maturity,
+                    contract.renderers.len()
+                ),
+            }
+        })
+        .collect();
+    Ok((total, entries))
 }
 
 fn widget_capability_inspector_rows(
@@ -81703,14 +81772,22 @@ mod tests {
     fn widget_capability_inspector_projects_the_canonical_contract_without_promoting_claims() {
         let library = doofusdock_core::discover_doofusdock_a2ui_capability_library()
             .expect("discover the pinned canonical UCM capability library");
-        let inventory = canonical_widget_inventory_rows(&library, &[])
+        let (total, inventory) = canonical_widget_inventory_entries(&library, &[])
             .expect("project shared widget contracts from the canonical UCM library");
-        assert!(inventory[0].contains("canonical widget contracts"));
+        assert!(total >= inventory.len());
+        assert!(!inventory.is_empty());
         assert!(
             inventory
                 .iter()
-                .any(|row| row.starts_with("Shared catalog · "))
+                .any(|entry| entry.label.starts_with("Shared catalog · "))
         );
+        let installed_id = inventory[0].id.clone();
+        let (_, installed_inventory) =
+            canonical_widget_inventory_entries(&library, std::slice::from_ref(&installed_id))
+                .expect("label a profile-installed widget from the same UCM library");
+        assert!(installed_inventory.iter().any(|entry| {
+            entry.id == installed_id && entry.label.starts_with("Profile installed · ")
+        }));
 
         let capability = library
             .capabilities
