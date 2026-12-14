@@ -8328,3 +8328,36 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance claim.
 - **risks:** CE-01 remains partial; live workflow and packaged/reference acceptance are open.
 - **follow_up:** Continue the open CE-01–03 first-usable workflow gates and keep CE-04–07/P0 criteria open until proven.
+
+- **id:** doofus-code-p0-ce03-session-context-meter-20261214
+- **timestamp:** 2026-12-14T22:22:43Z
+- **what:** Moved wide chat session usage into the workspace/model bar as an accessible context label and progress meter; estimates are marked, missing used counts remain unavailable, and narrow layouts retain the existing toolbar summary.
+- **why:** Bring the context indicator toward the supplied Doofus Code mockup while keeping it bound to actual active-session usage and avoiding fabricated zero or live-state claims.
+- **components:** Hermes Native chat workspace/model bar, session usage projection, CE-03 baseline and documentation.
+- **type:** P0 product UI increment and regression coverage.
+- **validation:** `cargo test --locked --jobs 1 -p hermes-native --features agent-automation session_usage_ -- --test-threads=1` passed 2/2; 1440×900 rendered harness verified the progress control and narrow fallback; incomplete/estimated usage projection assertions passed; `cargo fmt --all -- --check` passed.
+- **performance:** No performance claim or benchmark.
+- **risks:** Live Gateway, physical Windows, packaged acceptance and paired mockup acceptance remain open; CE-03 and P0 remain incomplete.
+- **follow_up:** Continue CE-01–03 live first-usable gates and bind task, verification, permissions and widget-edit cards only to their canonical evidence sources.
+
+- **id:** doofus-code-p0-ce03-context-meter-validation-20261214
+- **timestamp:** 2026-12-14T22:27:23Z
+- **what:** Completed all-target compile, focused usage tests, formatting, diff, documentation-link and execution-log checks. Corrected the pre-existing Native README link to the repository's `docs/AGENT_HANDOFF.md`.
+- **why:** Verify the context-meter increment and keep its supporting documentation navigable and auditable.
+- **components:** Hermes Native Rust app, CE-03 P0 documentation, README handoff link, execution log.
+- **type:** validation and documentation correction.
+- **validation:** Focused session usage tests 2/2; `cargo check --locked --jobs 1 --all-targets --features agent-automation`; `cargo fmt --all -- --check`; `git diff --check`; local Markdown link audit across five changed docs; required JSONL execution fields validated. All passed.
+- **performance:** No performance claim or benchmark.
+- **risks:** One existing `RuntimeDescription::supports` dead-code warning remains; live Gateway, physical Windows, packaged and reference acceptance remain open.
+- **follow_up:** Continue open P0 acceptance; do not mark CE-03 or P0 accepted from headless evidence.
+
+- **id:** doofus-code-p0-ce03-execution-log-audit-20261214
+- **timestamp:** 2026-12-14T22:27:23Z
+- **what:** Verified the two CE-03 execution-log entries by request ID and confirmed each parses with all required structured fields.
+- **why:** Preserve correct audit validation despite older multi-line JSON records in the append-only history file.
+- **components:** `docs/EXECUTION_LOGS.md` validation and change journal.
+- **type:** validation.
+- **validation:** Parsed both new records and checked the required timestamp, request, intent, action, inputs, preconditions, postconditions, result, error, duration and affected-files fields.
+- **performance:** No performance change or claim.
+- **risks:** No unresolved log-format issue in the appended entries; historical entries use mixed formatting.
+- **follow_up:** Keep new execution entries structured and validate them by request ID.

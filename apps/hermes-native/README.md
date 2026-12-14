@@ -6,6 +6,8 @@ For the isolated provider-backed coding acceptance runner, its bounded path chec
 
 Native Rust/egui client for Hermes agent workflows. Hermes Gateway remains authoritative for sessions, tools, models and approvals; DoofusDock supplies reusable workspace composition and windowing.
 
+In the wide Chat Edition shell, the workspace/model bar shows a compact context meter from the active session's owner-scoped `session.usage` snapshot. Estimated readings are marked, missing counts stay unavailable instead of appearing as zero, and the tooltip explains that the latest reading is cached while disconnected. Narrow layouts keep the existing session usage summary. This meter reports session usage only; it does not imply task progress.
+
 New Simple-mode profiles start with the Sessions side pane collapsed so chat uses the compact activity rail and the available canvas; Sessions remains reachable from the rail and the pane can be restored with Show left side. Existing saved workspace preferences are preserved.
 
 Pinned `secret`, `vault.code`, and `vault.save_login` server prompts now have masked, owner-fenced native responses with ephemeral drafts and no automatic resend after an unknown write outcome; this has headless coverage only, with authenticated Gateway and packaged Windows verification open.
@@ -179,7 +181,7 @@ The Plugins catalog now uses a resizable master/detail layout. The accessible sa
 
 The session-change path now includes a safe, read-only refresh of the active idle transcript. It retains loaded history and drafts and rejects stale or non-overlapping results; cross-window, busy-deferral, live gateway and source-paired verification remain open.
 
-PAR-0011 local peer synchronization now includes a typed transcript-change hint. Peers re-read matching active and open session tiles through the scoped gateway path; the local signal contains no transcript content. Headless tests cover profile collisions, stale results, pane close and busy suppression. Physical Windows IPC, live gateway and source-paired parity remain unverified. The portable Codex/Antigravity/Hermes resume workflow is documented in [AGENT_HANDOFF.md](../../../docs/AGENT_HANDOFF.md).
+PAR-0011 local peer synchronization now includes a typed transcript-change hint. Peers re-read matching active and open session tiles through the scoped gateway path; the local signal contains no transcript content. Headless tests cover profile collisions, stale results, pane close and busy suppression. Physical Windows IPC, live gateway and source-paired parity remain unverified. The portable Codex/Antigravity/Hermes resume workflow is documented in [AGENT_HANDOFF.md](../../docs/AGENT_HANDOFF.md).
 
 
 The Sessions → Projects overview reads pinned `projects.list` metadata separately from structural `projects.tree`; its active-project marker uses the list pointer without changing the tree snapshot. Requests are explicit-profile, generation/endpoint fenced and cache-preserving on transient failure. This headless implementation remains partial and source acceptance is pending.

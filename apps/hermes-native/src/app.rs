@@ -2154,6 +2154,35 @@ impl SessionUsageSnapshot {
         merge_field!(context_estimated);
     }
 
+    fn context_percent_for_display(&self) -> Option<u64> {
+        if let Some(percent) = self.context_percent {
+            return Some(percent.min(100));
+        }
+        let used = self.context_used?;
+        let maximum = self.context_max.filter(|value| *value > 0)?;
+        Some(used.saturating_mul(100).saturating_div(maximum).min(100))
+    }
+
+    fn context_display_label(&self) -> Option<String> {
+        let estimate = if self.context_estimated == Some(true) {
+            "~"
+        } else {
+            ""
+        };
+        let percent = self.context_percent_for_display()?;
+        match (
+            self.context_used,
+            self.context_max.filter(|value| *value > 0),
+        ) {
+            (Some(used), Some(maximum)) => Some(format!(
+                "Context {estimate}{} / {} ({percent}%)",
+                format_compact_count(used),
+                format_compact_count(maximum)
+            )),
+            _ => Some(format!("Context {estimate}{percent}%")),
+        }
+    }
+
     fn status_label(&self) -> String {
         let mut parts = Vec::new();
         if let Some(total) = self.total_tokens {
@@ -2165,21 +2194,8 @@ impl SessionUsageSnapshot {
                 format_compact_count(output)
             ));
         }
-        if let Some(maximum) = self.context_max.filter(|value| *value > 0) {
-            let used = self.context_used.unwrap_or_default().min(maximum);
-            let percent = self
-                .context_percent
-                .unwrap_or_else(|| used.saturating_mul(100) / maximum);
-            let estimate = if self.context_estimated == Some(true) {
-                "~"
-            } else {
-                ""
-            };
-            parts.push(format!(
-                "Context {estimate}{} / {} ({percent}%)",
-                format_compact_count(used),
-                format_compact_count(maximum)
-            ));
+        if let Some(context) = self.context_display_label() {
+            parts.push(context);
         }
         if let Some(calls) = self.calls {
             parts.push(format!(
@@ -6240,14 +6256,18 @@ fn render_message() -> &'static str {
                     ui.label(RichText::new("Doofus Code").monospace().size(17.0).strong().color(TEXT));
                     ui.add_space(16.0);
                     ui.label(RichText::new(&self.status).size(CAPTION_TEXT_SIZE).color(MUTED));
-                    if let Some(usage) = self.active_session_usage() {
-                        let label = usage.status_label();
-                        if !label.is_empty() {
-                            ui.separator();
-                            ui.label(RichText::new(label).size(CAPTION_TEXT_SIZE).color(MUTED))
-                                .on_hover_text(
-                                    "Latest usage reported for this Hermes session; the reading is cached while disconnected",
-                                );
+                    let usage_belongs_in_chat_bar = !self.narrow_viewport
+                        && matches!(&self.route, AppRoute::NewChat | AppRoute::Session(_));
+                    if !usage_belongs_in_chat_bar {
+                        if let Some(usage) = self.active_session_usage() {
+                            let label = usage.status_label();
+                            if !label.is_empty() {
+                                ui.separator();
+                                ui.label(RichText::new(label).size(CAPTION_TEXT_SIZE).color(MUTED))
+                                    .on_hover_text(
+                                        "Latest usage reported for this Hermes session; the reading is cached while disconnected",
+                                    );
+                            }
                         }
                     }
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -6484,6 +6504,11 @@ fn render_message() -> &'static str {
             "Profile {} · {} · {}",
             gateway_context.profile, gateway_context.gateway, gateway_context.state
         );
+        let session_usage = if is_session {
+            self.active_session_usage()
+        } else {
+            None
+        };
         let gateway_accessible_name = format!(
             "Session context: profile {}; Gateway {}; connection state {}",
             gateway_context.profile, gateway_context.gateway, gateway_context.state
@@ -6711,6 +6736,52 @@ fn render_message() -> &'static str {
                         self.chat_model_picker_requested = true;
                     } else {
                         self.new_chat_model_picker_requested = true;
+                    }
+                }
+                if is_session {
+                    ui.separator();
+                    if let Some(usage) = session_usage.as_ref() {
+                        if let (Some(label), Some(percent)) = (
+                            usage.context_display_label(),
+                            usage.context_percent_for_display(),
+                        ) {
+                            let tooltip = format!(
+                                "Latest usage reported for this Hermes session; cached while disconnected. {}",
+                                usage.status_label()
+                            );
+                            let context_label = ui.label(
+                                RichText::new(label.clone())
+                                    .size(CAPTION_TEXT_SIZE)
+                                    .color(MUTED),
+                            );
+                            let context_meter = ui.add(
+                                egui::ProgressBar::new(percent as f32 / 100.0)
+                                    .desired_width(78.0)
+                                    .text(format!("{percent}%")),
+                            );
+                            context_meter
+                                .labelled_by(context_label.id)
+                                .accessible_name(format!("Context window usage: {label}"))
+                                .on_hover_text(tooltip);
+                        } else {
+                            ui.label(
+                                RichText::new("Context unavailable")
+                                    .size(CAPTION_TEXT_SIZE)
+                                    .color(MUTED),
+                            )
+                            .accessible_name("Context usage unavailable")
+                            .on_hover_text(usage.status_label());
+                        }
+                    } else {
+                        ui.label(
+                            RichText::new("Context unavailable")
+                                .size(CAPTION_TEXT_SIZE)
+                                .color(MUTED),
+                        )
+                        .accessible_name("Context usage unavailable")
+                        .on_hover_text(
+                            "No usage report has been received for this active session",
+                        );
                     }
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -72473,7 +72544,7 @@ mod tests {
     }
 
     #[test]
-    fn session_usage_is_owner_scoped_merged_and_rendered_in_chat_toolbar() {
+    fn session_usage_is_owner_scoped_merged_and_rendered_in_chat_model_bar() {
         let (mut app, profile_dir) = isolated_app();
         let connection_id = "conn-a";
         app.gateway_connection_id = Some(connection_id.into());
@@ -72568,10 +72639,20 @@ mod tests {
             .build_ui(|ui| app.draw(ui));
         assert!(
             rendered
-                .query_by_label("Tokens 110 · Context 20 / 200 (10%) · 1 call")
+                .query_by_label("Context window usage: Context 20 / 200 (10%)")
                 .is_some()
         );
         drop(rendered);
+
+        let narrow = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(600.0, 900.0))
+            .build_ui(|ui| app.draw(ui));
+        assert!(
+            narrow
+                .query_by_label("Tokens 110 · Context 20 / 200 (10%) · 1 call")
+                .is_some()
+        );
+        drop(narrow);
         let _ = std::fs::remove_dir_all(profile_dir);
     }
 
@@ -72603,6 +72684,25 @@ mod tests {
         assert_eq!(
             merged.status_label(),
             "Tokens 160 · Context ~40 / 200 (20%)"
+        );
+        assert_eq!(merged.context_percent_for_display(), Some(20));
+        assert_eq!(
+            merged.context_display_label().as_deref(),
+            Some("Context ~40 / 200 (20%)")
+        );
+        let incomplete = SessionUsageSnapshot {
+            context_max: Some(128_000),
+            ..SessionUsageSnapshot::default()
+        };
+        assert_eq!(incomplete.context_display_label(), None);
+        assert_eq!(incomplete.status_label(), "");
+        let percent_only = SessionUsageSnapshot {
+            context_percent: Some(42),
+            ..SessionUsageSnapshot::default()
+        };
+        assert_eq!(
+            percent_only.context_display_label().as_deref(),
+            Some("Context 42%")
         );
         assert!(
             SessionUsageSnapshot::from_event_payload(&serde_json::json!({
