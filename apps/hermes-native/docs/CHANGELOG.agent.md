@@ -4874,3 +4874,16 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No performance change or benchmark claim.
 - **risks:** The card reflects the latest transcript result and may be stale after edits; it is not a live filesystem or commit-state query. Hermes task bridge is unavailable and the configured CheaperInference request returned HTTP 401.
 - **follow_up:** Retry canonical task reads and live model-generation acceptance after the required runtime credential paths are available; keep CE-03/P0 open.
+
+## 2026-12-14 — Publish the observed working-tree diff card
+
+- **id:** doofus-code-p0-ce03-git-diff-summary-publication-20261214
+- **timestamp:** 2026-12-14T00:02:07Z
+- **what:** Published commit 57139822e88039322b4eb2373ebf1edc7a3576fa to Doofus Code main.
+- **why:** Make the CE-03 working-tree diff summary available on the canonical branch.
+- **components:** Task Manager diff card; P0 docs and journals.
+- **type:** Publication record.
+- **validation:** git ls-remote origin refs/heads/main matched 57139822e88039322b4eb2373ebf1edc7a3576fa exactly.
+- **performance:** No product performance change.
+- **risks:** The card is a transcript snapshot and may be stale; canonical requirements, live model generation and packaged Windows acceptance remain open.
+- **follow_up:** Continue CE-03/04/05/06 P0 acceptance work.
