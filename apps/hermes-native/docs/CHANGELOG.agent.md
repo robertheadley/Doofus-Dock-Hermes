@@ -4964,3 +4964,14 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No benchmark claim; inventory is capped at 48 and detail/list regions scroll independently.
 - **risks:** Shared components remain inspect-only; preview/installation and live model/package acceptance remain open.
 - **follow_up:** Add safe shared-widget composition preview and continue model-driven candidate acceptance.
+
+- **id:** doofus-code-p0-ce05-selectable-widget-catalog-publication-20261214
+- **timestamp:** 2026-12-14T18:03:18Z
+- **what:** Published commit 0bae88f664f2716229d04a242e533da1b4e8ce38 to Doofus Code main and verified the remote SHA.
+- **why:** Deliver selection and detailed inspection for shared canonical widgets.
+- **components:** Doofus Code main; Hermes Native Task Manager; CE-05.
+- **type:** publication.
+- **validation:** Remote refs/heads/main matches the implementation commit; focused regression and all-target check passed.
+- **performance:** No benchmark claim.
+- **risks:** Shared-widget preview/installation and live model-generated acceptance remain open.
+- **follow_up:** Add safe preview/installation for selected shared widget definitions.
