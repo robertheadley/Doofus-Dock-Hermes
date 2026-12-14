@@ -60,6 +60,8 @@ PAR-0064 now displays a dedicated `agent_init_failed` recovery card and opens th
 
 **P0 CE-01 update (2026-12-13):** New Chat now exposes a profile/connection-scoped workspace path picker and applies it through the pinned session.cwd.set contract before sending the first prompt. Hermes confirmation must match the requested path; stale, rejected or different-path results keep the prompt unsent. Headless picker, create-order, and refusal/fencing regressions pass. Live Gateway, visible packaged Windows, and reference-paired acceptance remain open.
 
+**P0 CE-01 chat-first shell update (2026-12-14):** New Simple-mode workspace preferences collapse the Sessions pane by default so the activity rail and chat canvas match the compact direction. Sessions remains reachable and the pane restores through the persisted Show left side control. Existing saved visibility and legacy migration defaults are preserved. A source-paired synthetic offline capture verifies the populated chat route; CE-01 and overall P0 acceptance remain open.
+
 **P0 CE-03 update (2026-12-13):** The Task Manager parses observed Rust harness counts from matching `cargo test` terminal output and labels the counts as command-reported, not requirement verification. It also reports file/insert/delete totals from the latest successful unstaged `git diff --stat` result and labels that transcript observation as potentially stale. Focused test-summary and diff-summary regressions pass; the full serial all-target suite passes 1,027 library, 17 automation and 3 launcher tests. Canonical requirements and plan progress remain unavailable while the Hermes/Doofus bridge is offline; CE-03 and P0 remain open.
 
 

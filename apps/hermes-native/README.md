@@ -6,6 +6,8 @@ For the isolated provider-backed coding acceptance runner, its bounded path chec
 
 Native Rust/egui client for Hermes agent workflows. Hermes Gateway remains authoritative for sessions, tools, models and approvals; DoofusDock supplies reusable workspace composition and windowing.
 
+New Simple-mode profiles start with the Sessions side pane collapsed so chat uses the compact activity rail and the available canvas; Sessions remains reachable from the rail and the pane can be restored with Show left side. Existing saved workspace preferences are preserved.
+
 Pinned `secret`, `vault.code`, and `vault.save_login` server prompts now have masked, owner-fenced native responses with ephemeral drafts and no automatic resend after an unknown write outcome; this has headless coverage only, with authenticated Gateway and packaged Windows verification open.
 
 Stored-session rows now offer **Branch session**: Hermes receives the canonical revision/generation-fenced branch mutation, the confirmed child opens, and the parent is preserved. An uncertain write exposes an exact retry using the same mutation identity. Branching from a specific transcript position and live Gateway/packaged Windows acceptance remain open.

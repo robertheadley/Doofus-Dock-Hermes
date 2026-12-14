@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "captured_at_utc": "2026-12-14T20:16:56.3267000Z",
+  "source_commit": "4826f238b18f2b1f22960fba3822ce5d447c8645",
+  "source_files": [
+    {
+      "path": "apps/hermes-native/src/layout.rs",
+      "sha256": "5adf114864630bd8cbf42eb0dbcaf68fffb458d1416f9ba8765754dcc8280b40"
+    },
+    {
+      "path": "apps/hermes-native/src/app.rs",
+      "sha256": "4ff958771d25a06ca65b4d6033f6a95fb38d79a0900cdbeb25ebc051d7943556"
+    }
+  ],
+  "automation_binary": "target/debug/hermes-automation.exe",
+  "automation_binary_sha256": "52c1b839b2b7ec61f5d68be94a5a77652875a53fe2dee4615b0d4d116023ef29",
+  "screenshot": "apps/hermes-native/artifacts/agent-ui/chat-first-default-sidebar-collapsed-2026-12-14.png",
+  "screenshot_sha256": "45a49f4347ee08eebc163429c0c8a0f981a7a9306a88559779b76231de092247",
+  "viewport": "1440x900",
+  "fixture": "session-cwd-fixture",
+  "gateway": "disabled",
+  "provider": "none",
+  "observed": "New Simple-mode profile renders compact activity rail and wide chat canvas; Sessions pane is collapsed and can be restored with Show left side.",
+  "limitations": [
+    "Synthetic offline session only.",
+    "Does not prove live Gateway/provider, actual user interaction in packaged app, task ledger, or screenshot parity."
+  ]
+}

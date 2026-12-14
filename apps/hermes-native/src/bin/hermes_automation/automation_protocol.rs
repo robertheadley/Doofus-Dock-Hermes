@@ -1836,6 +1836,15 @@ fn unix_time_ms() -> u128 {
 mod tests {
     use super::*;
 
+    fn app_with_sessions_sidebar(profile: PathBuf) -> HermesNativeApp {
+        let mut app = HermesNativeApp::new_for_automation(profile);
+        app.execute_registered_action(RegisteredUiAction::TogglePane {
+            panel: "sessions".into(),
+        })
+        .expect("explicitly open Sessions for sidebar interaction tests");
+        app
+    }
+
     #[test]
     fn oversized_responses_return_a_bounded_error_without_poisoning_stdio() {
         let oversized = json!({"version":1,"id":"tree-1","status":"succeeded","result":{"text":"x".repeat(MAX_RESPONSE_BYTES)}});
@@ -2172,9 +2181,7 @@ mod tests {
             Some("session.archive.work.old-session-9")
         );
         let profile = super::super::TemporaryProfile::create().expect("isolated profile");
-        let app = Rc::new(RefCell::new(HermesNativeApp::new_for_automation(
-            profile.0.clone(),
-        )));
+        let app = Rc::new(RefCell::new(app_with_sessions_sidebar(profile.0.clone())));
         let frame_app = app.clone();
         let mut harness = Harness::builder()
             .with_size(egui::vec2(1440.0, 900.0))
@@ -2301,14 +2308,15 @@ mod tests {
     #[test]
     fn pointer_drag_and_dock_tab_selection_use_the_live_ui_path() {
         let profile = super::super::TemporaryProfile::create().expect("isolated profile");
-        let app = Rc::new(RefCell::new(HermesNativeApp::new_for_automation(
-            profile.0.clone(),
-        )));
+        let app = Rc::new(RefCell::new(app_with_sessions_sidebar(profile.0.clone())));
         let frame_app = app.clone();
         let mut harness = Harness::builder()
             .with_size(egui::vec2(1440.0, 900.0))
             .build_ui(move |ui| frame_app.borrow_mut().draw(ui));
         let mut protocol = ProtocolState::default();
+        let initial_layout_revision = app.borrow().automation_state()["layout_revision"]
+            .as_u64()
+            .expect("initial layout revision");
 
         let invalid = protocol.handle(
             json!({
@@ -2383,7 +2391,10 @@ mod tests {
         let reordered_group = &reordered["result"]["after"]["dock_tab_groups"][0];
         assert_eq!(reordered_group["panels"], json!(["sessions", "workspace"]));
         assert_eq!(reordered_group["active_index"], 0);
-        assert_eq!(reordered["result"]["after"]["layout_revision"], 3);
+        assert_eq!(
+            reordered["result"]["after"]["layout_revision"].as_u64(),
+            Some(initial_layout_revision + 2),
+        );
 
         let switched = protocol.handle(
             json!({
@@ -2446,7 +2457,7 @@ mod tests {
     #[test]
     fn pointer_drag_reorders_pinned_session_rows_and_preserves_unloaded_pins() {
         let profile = super::super::TemporaryProfile::create().expect("isolated profile");
-        let mut app_value = HermesNativeApp::new_for_automation(profile.0.clone());
+        let mut app_value = app_with_sessions_sidebar(profile.0.clone());
         app_value.load_pinned_session_reorder_fixture_for_automation();
         let app = Rc::new(RefCell::new(app_value));
         let frame_app = app.clone();
@@ -2501,7 +2512,7 @@ mod tests {
     #[test]
     fn pointer_drag_reorders_recent_rows_within_date_groups() {
         let profile = super::super::TemporaryProfile::create().expect("isolated profile");
-        let mut app_value = HermesNativeApp::new_for_automation(profile.0.clone());
+        let mut app_value = app_with_sessions_sidebar(profile.0.clone());
         app_value.load_recent_session_reorder_fixture_for_automation();
         let app = Rc::new(RefCell::new(app_value));
         let frame_app = app.clone();
@@ -2707,7 +2718,7 @@ mod tests {
     #[test]
     fn session_appearance_menu_sets_and_clears_a_persisted_color() {
         let profile = super::super::TemporaryProfile::create().expect("isolated profile");
-        let mut app_value = HermesNativeApp::new_for_automation(profile.0.clone());
+        let mut app_value = app_with_sessions_sidebar(profile.0.clone());
         app_value.load_recent_session_reorder_fixture_for_automation();
         let app = Rc::new(RefCell::new(app_value));
         let frame_app = app.clone();
@@ -3050,9 +3061,7 @@ mod tests {
     #[test]
     fn pointer_drag_edge_drop_commits_a_canonical_split() {
         let profile = super::super::TemporaryProfile::create().expect("isolated profile");
-        let app = Rc::new(RefCell::new(HermesNativeApp::new_for_automation(
-            profile.0.clone(),
-        )));
+        let app = Rc::new(RefCell::new(app_with_sessions_sidebar(profile.0.clone())));
         let frame_app = app.clone();
         let mut harness = Harness::builder()
             .with_size(egui::vec2(1440.0, 900.0))
@@ -3154,9 +3163,7 @@ mod tests {
     #[test]
     fn semantic_fill_replaces_and_clears_accessible_text_inputs() {
         let profile = super::super::TemporaryProfile::create().expect("isolated profile");
-        let app = Rc::new(RefCell::new(HermesNativeApp::new_for_automation(
-            profile.0.clone(),
-        )));
+        let app = Rc::new(RefCell::new(app_with_sessions_sidebar(profile.0.clone())));
         let frame_app = app.clone();
         let mut harness = Harness::builder()
             .with_size(egui::vec2(1440.0, 900.0))
@@ -3326,9 +3333,7 @@ mod tests {
     #[test]
     fn pointer_drag_resizes_a_split_through_the_canonical_transaction() {
         let profile = super::super::TemporaryProfile::create().expect("isolated profile");
-        let app = Rc::new(RefCell::new(HermesNativeApp::new_for_automation(
-            profile.0.clone(),
-        )));
+        let app = Rc::new(RefCell::new(app_with_sessions_sidebar(profile.0.clone())));
         let frame_app = app.clone();
         let mut harness = Harness::builder()
             .with_size(egui::vec2(1440.0, 900.0))

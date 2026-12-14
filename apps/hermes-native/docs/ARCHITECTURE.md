@@ -565,3 +565,7 @@ The Reusable widgets panel can list up to 48 canonical UI component capabilities
 ### Shared canonical widget preview
 
 Selecting a widget contract with usable canonical defaults can open a transient A2UI surface using the matching UCM-derived catalog component. The preview uses a fresh A2UI host session with an empty permission set, rejects restore-time operations/calls, and discards rendered input events. It is not persisted, installed, or connected to live provider data. The same DoofusDock renderer displays the surface; unsupported required properties fail with a specific preview error.
+
+## Chat-first simple-mode layout (2026-12-14)
+
+New workspace preferences default the Sessions sidebar to closed while retaining the canonical activity rail and Task Manager. This is a preference default, not a destructive layout change: the Sessions route and Show left side control restore the existing pane through the normal persisted workspace handler. Existing preference files that omit `sessions_sidebar_open` retain the legacy open default through the serde migration fallback; profiles with an explicit value are unchanged.

@@ -5037,3 +5037,14 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No benchmark claim.
 - **risks:** CE milestones and P0 remain open; the bridge's project/task read-only calls still return 	unnel_client_not_seen.
 - **follow_up:** Continue first-usable-agent implementation and live acceptance when the canonical Hermes bridge is available.
+
+- **id:** doofus-code-p0-chat-first-sidebar-20261214
+- **timestamp:** 2026-12-14T20:18:50Z
+- **what:** New Simple-mode workspace preferences start with the Sessions pane collapsed. Sessions remains reachable through the activity rail and the persisted Show left side control. App and protocol test fixtures explicitly open Sessions when testing sidebar content or geometry. Added a source-paired 1440×900 synthetic offline capture and receipt.
+- **why:** Give new Doofus Code workspaces the compact chat-first canvas shown in the operator mockup while keeping existing navigation available.
+- **components:** Hermes Native workspace preferences, chat shell, sidebar test fixtures, agent UI capture, CE-01 plan and baseline documentation.
+- **type:** P0 UI implementation and regression coverage.
+- **validation:** Locked serial test targets passed: 1,034 library tests, 17 automation-protocol tests, and 3 launcher tests. `cargo fmt --all -- --check`, `git diff --check`, screenshot/source/binary hash checks and local evidence-link checks passed. The live provider `/models` probe returned HTTP 401; no model generation occurred.
+- **performance:** No frame-time or resource benchmark was run. The fixture shows the chat canvas gaining the Sessions pane width.
+- **risks:** CE-01 remains partial; authenticated Gateway, provider, canonical task data, packaged visible interaction and reference visual acceptance remain open. The provider credential returned 401.
+- **follow_up:** Continue toward a first usable live agent and the mockup's real task, tool, permission, verification, and widget-editing cards once an authenticated disposable Gateway/provider path is available.

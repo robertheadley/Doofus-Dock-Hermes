@@ -70626,10 +70626,13 @@ mod tests {
             std::process::id()
         ));
         std::fs::create_dir(&profile).expect("create isolated test profile");
-        (
-            HermesNativeApp::new_for_automation(profile.clone()),
-            profile,
-        )
+        let mut app = HermesNativeApp::new_for_automation(profile.clone());
+        // Most app tests exercise sidebar content; opt in explicitly now that
+        // new production profiles start with the chat-focused compact shell.
+        app.workspace
+            .toggle_pane(crate::layout::SESSIONS)
+            .expect("open Sessions for sidebar-focused tests");
+        (app, profile)
     }
 
     #[test]

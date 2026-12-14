@@ -133,7 +133,7 @@ impl Default for UiPreferences {
             mode: InterfaceMode::Simple,
             advanced_profile: "default".into(),
             simple_sidebar_right: false,
-            sessions_sidebar_open: true,
+            sessions_sidebar_open: false,
             collapsed_sides: BTreeSet::new(),
             file_browser_open: false,
             show_all_project_sessions: false,
@@ -5530,6 +5530,9 @@ mod tests {
         ));
         let mut workspace = Workspace::load_from(directory.clone()).unwrap();
         assert!(!workspace.pane_is_open(BOTS));
+        // Keep this group behavior test independent of the chat-focused default.
+        workspace.toggle_pane(SESSIONS).unwrap();
+        assert!(workspace.pane_is_open(SESSIONS));
         assert_eq!(
             workspace
                 .dock
@@ -5807,14 +5810,21 @@ mod tests {
             "HermesNative-chat-first-default-{}-{nonce}",
             std::process::id()
         ));
-        let workspace = Workspace::load_from(directory.clone()).unwrap();
+        let mut workspace = Workspace::load_from(directory.clone()).unwrap();
         assert_eq!(workspace.preferences.mode, InterfaceMode::Simple);
         assert_eq!(workspace.active_profile(), "sidebar-left");
-        assert!(workspace.pane_is_open(SESSIONS));
+        assert!(!workspace.pane_is_open(SESSIONS));
         assert!(!workspace.pane_is_open(BOTS));
         assert!(!workspace.pane_is_open(REVIEW));
         assert!(!workspace.pane_is_open(FILES));
         assert!(!workspace.pane_is_open(TERMINAL));
+
+        // The Sessions route remains discoverable and the optional sidebar choice persists.
+        workspace.toggle_pane(SESSIONS).unwrap();
+        assert!(workspace.pane_is_open(SESSIONS));
+        drop(workspace);
+        let workspace = Workspace::load_from(directory.clone()).unwrap();
+        assert!(workspace.pane_is_open(SESSIONS));
         drop(workspace);
         std::fs::remove_dir_all(directory).unwrap();
     }
@@ -5855,9 +5865,11 @@ mod tests {
             std::process::id()
         ));
         let mut workspace = Workspace::load_from(directory.clone()).unwrap();
-        assert!(workspace.pane_is_open(SESSIONS));
+        assert!(!workspace.pane_is_open(SESSIONS));
         assert!(!workspace.pane_is_open(FILES));
 
+        workspace.toggle_pane(SESSIONS).unwrap();
+        assert!(workspace.pane_is_open(SESSIONS));
         workspace.toggle_pane(SESSIONS).unwrap();
         workspace.toggle_pane(FILES).unwrap();
         assert!(!workspace.pane_is_open(SESSIONS));
