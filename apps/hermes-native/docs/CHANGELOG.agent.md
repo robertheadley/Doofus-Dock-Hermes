@@ -4897,7 +4897,9 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **validation:** Focused UCM projection regression passed; locked all-target check, rustfmt check, and diff check are recorded in the execution log.
 - **performance:** No benchmark claim; inspection is on-demand inside a collapsed panel.
 - **risks:** This exposes declarations only and does not prove UWS/URNE discovery, live renderer capability, model-generated acceptance, or packaged behavior.
-- **follow_up:** Continue UWS/URNE discovery, second-widget live generation, production telemetry binding, and hot-swap acceptance.- **id:** doofus-code-p0-ce05-ucm-widget-inspector-publication-20261214
+- **follow_up:** Continue UWS/URNE discovery, second-widget live generation, production telemetry binding, and hot-swap acceptance.
+
+- **id:** doofus-code-p0-ce05-ucm-widget-inspector-publication-20261214
 - **timestamp:** 2026-12-14T00:19:31Z
 - **what:** Published commit 4e585a6f9203e0189e6db9a73a6db895b28a28f9 to Doofus Code main and verified the remote SHA.
 - **why:** Deliver the tested canonical widget contract inspector.
