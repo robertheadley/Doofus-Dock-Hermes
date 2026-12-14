@@ -2968,6 +2968,7 @@ pub struct HermesNativeApp {
     widget_package_registry_revision: Option<u64>,
     installed_widget_selection: Option<String>,
     widget_catalog_selection: Option<String>,
+    shared_widget_preview: Option<(String, String, A2uiHostSession)>,
     installed_widget_instance: Option<(String, String, A2uiHostSession)>,
     installed_widget_package_sha256: Option<String>,
     widget_candidate_install_receipts:
@@ -5733,6 +5734,7 @@ fn render_message() -> &'static str {
             widget_package_registry_revision,
             installed_widget_selection: None,
             widget_catalog_selection: None,
+            shared_widget_preview: None,
             installed_widget_instance: None,
             installed_widget_package_sha256: None,
             widget_candidate_install_receipts: BTreeMap::new(),
@@ -6788,9 +6790,12 @@ fn render_message() -> &'static str {
         let generation_request = &mut self.widget_generation_request_draft;
         let installed_widget_selection = &mut self.installed_widget_selection;
         let widget_catalog_selection = &mut self.widget_catalog_selection;
+        let selected_widget_preview = &mut self.shared_widget_preview;
         let installed_widget_instance = &mut self.installed_widget_instance;
         let mut generation_prompt_result = None;
         let mut pending_installed_widget_open = None;
+        let mut pending_shared_widget_preview = None;
+        let mut close_shared_widget_preview = false;
         let mut pending_installed_widget_events = Vec::new();
         let mut pending_widget_rollback = None;
         let mut panel = ui.new_child(
@@ -6895,6 +6900,48 @@ fn render_message() -> &'static str {
                                                                         }
                                                                     });
                                                                 panel.weak("Contract claims describe the canonical declaration; they do not establish live provider or renderer verification.");
+                                                                let preview_is_open = selected_widget_preview
+                                                                    .as_ref()
+                                                                    .is_some_and(|(id, _, _)| id == &capability.id);
+                                                                if preview_is_open {
+                                                                    if panel.button("Close shared widget preview").clicked() {
+                                                                        close_shared_widget_preview = true;
+                                                                    }
+                                                                } else if panel
+                                                                    .button("Preview canonical widget defaults")
+                                                                    .on_hover_text("Opens a transient A2UI preview. Inputs and actions are discarded; nothing is installed or saved.")
+                                                                    .clicked()
+                                                                {
+                                                                    pending_shared_widget_preview =
+                                                                        Some(capability.id.clone());
+                                                                }
+                                                                if preview_is_open
+                                                                    && let Some((preview_id, surface_id, session)) = selected_widget_preview.as_mut()
+                                                                {
+                                                                    panel.separator();
+                                                                    panel.strong(format!("Read-only preview · {preview_id}"));
+                                                                    panel.weak("Canonical defaults only · input events and calls are discarded.");
+                                                                    if let Some(surface) = session.adapter().surface(surface_id) {
+                                                                        let report = render_a2ui_surface_with_catalog(
+                                                                            panel,
+                                                                            surface,
+                                                                            session.adapter().catalog(),
+                                                                            None,
+                                                                            None,
+                                                                        );
+                                                                        if report.rendered_nodes == 0 {
+                                                                            panel.weak("The selected widget has no renderable A2UI components.");
+                                                                        }
+                                                                        if !report.events.is_empty() {
+                                                                            panel.weak("Preview interactions were discarded and no state was changed.");
+                                                                        }
+                                                                    } else {
+                                                                        panel.colored_label(
+                                                                            Color32::from_rgb(248, 113, 113),
+                                                                            "Preview surface is unavailable.",
+                                                                        );
+                                                                    }
+                                                                }
                                                             }
                                                             Err(error) => {
                                                                 panel.colored_label(
@@ -7259,6 +7306,28 @@ fn render_message() -> &'static str {
                         });
                 }
             });
+        if close_shared_widget_preview {
+            self.shared_widget_preview = None;
+            ui.ctx().request_repaint();
+        }
+        if let Some(widget_id) = pending_shared_widget_preview {
+            let result = self
+                .widget_package_registry
+                .as_ref()
+                .ok_or_else(|| "Profile widget store is unavailable".to_owned())
+                .and_then(|registry| open_shared_widget_preview_session(registry, &widget_id));
+            match result {
+                Ok((surface_id, session)) => {
+                    self.shared_widget_preview = Some((widget_id.clone(), surface_id, session));
+                    self.status = format!("Opened read-only shared widget preview · {widget_id}");
+                    ui.ctx().request_repaint();
+                }
+                Err(error) => {
+                    self.shared_widget_preview = None;
+                    self.status = format!("Could not preview shared widget · {error}");
+                }
+            }
+        }
         if let Some(widget_id) = pending_installed_widget_open {
             let result = self
                 .widget_package_registry
@@ -49731,6 +49800,101 @@ fn widget_capability_inspector_rows(
     Ok(rows)
 }
 
+fn open_shared_widget_preview_session(
+    registry: &crate::widget_compiler::WidgetPackageRegistry,
+    capability_id: &str,
+) -> Result<(String, A2uiHostSession), String> {
+    let library = registry.library()?;
+    let capability = library
+        .get(capability_id)
+        .ok_or_else(|| format!("Widget capability '{capability_id}' is unavailable"))?;
+    let contract = capability
+        .widget_contract()?
+        .ok_or_else(|| format!("Capability '{capability_id}' has no widget contract"))?;
+    let component = registry
+        .catalog()
+        .components
+        .values()
+        .find(|component| component.ucm_id == capability_id)
+        .ok_or_else(|| {
+            format!("Widget capability '{capability_id}' has no canonical A2UI component")
+        })?;
+
+    let mut props = BTreeMap::new();
+    for property in contract.properties.values() {
+        match &property.default {
+            Some(default) => {
+                if !component.properties.contains_key(&property.name) {
+                    return Err(format!(
+                        "Widget property '{}' is absent from the A2UI component schema",
+                        property.name
+                    ));
+                }
+                props.insert(
+                    property.name.clone(),
+                    doofusdock_core::A2uiBoundValue::Literal(default.clone()),
+                );
+            }
+            None if property.required => {
+                return Err(format!(
+                    "Required widget property '{}' has no canonical default for preview",
+                    property.name
+                ));
+            }
+            None => {}
+        }
+    }
+
+    let catalog = registry.catalog().clone();
+    let surface_id = "shared_widget_preview".to_owned();
+    let snapshot = doofusdock_core::A2uiSurfaceSnapshot {
+        schema_version: 1,
+        protocol_version: catalog.protocol_version.clone(),
+        catalog_sha256: catalog.catalog_sha256.clone(),
+        surface_id: surface_id.clone(),
+        title: format!("{} · canonical defaults", capability.name),
+        role: contract.accessibility.role.clone(),
+        catalog_ids: vec![component.catalog_id.clone()],
+        root_id: "shared_widget_root".into(),
+        components: vec![doofusdock_core::A2uiComponentNode {
+            id: "shared_widget_root".into(),
+            catalog_id: component.catalog_id.clone(),
+            component_type: component.component_type.clone(),
+            props,
+            children: Vec::new(),
+        }],
+        data_model: serde_json::Value::Object(serde_json::Map::new()),
+        permissions: Vec::new(),
+    };
+    snapshot
+        .validate(&catalog)
+        .map_err(|error| format!("validate canonical widget preview snapshot: {error}"))?;
+
+    let mut session = A2uiHostSession::new(catalog, Vec::new())
+        .map_err(|error| format!("initialize shared widget preview host: {error}"))?;
+    let outcome = session
+        .adapter_mut()
+        .restore_surface_snapshot(
+            snapshot,
+            doofusdock_core::A2uiPlacement::Inline {
+                conversation_id: "shared_widget_preview".into(),
+                turn_id: None,
+                max_height_px: Some(320.0),
+            },
+        )
+        .map_err(|error| format!("restore canonical widget preview surface: {error}"))?;
+    if !outcome.operations.is_empty()
+        || !outcome.renderer_calls.is_empty()
+        || !outcome.agent_calls.is_empty()
+    {
+        return Err("Canonical widget preview requested a host operation or call".into());
+    }
+    if session.adapter().surface(&surface_id).is_none() {
+        return Err("Canonical widget preview surface was not initialized".into());
+    }
+    Ok((surface_id, session))
+}
+
 fn widget_urne_inspector_rows(
     adapter: &doofusdock_core::A2uiSurfaceAdapter,
 ) -> Result<Vec<String>, String> {
@@ -81857,6 +82021,73 @@ mod tests {
             rows.iter()
                 .any(|row| row.contains("No URNE projection diagnostics"))
         );
+    }
+
+    #[test]
+    fn shared_widget_preview_uses_canonical_a2ui_and_discards_host_actions() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .expect("system clock")
+            .as_nanos();
+        let directory = std::env::temp_dir().join(format!(
+            "HermesNative-SharedWidgetPreview-{}-{nonce}",
+            std::process::id()
+        ));
+        std::fs::create_dir(&directory).expect("create isolated registry directory");
+        let library = doofusdock_core::discover_doofusdock_a2ui_capability_library()
+            .expect("discover canonical capability library");
+        let catalog = doofusdock_core::export_doofusdock_a2ui_catalog()
+            .expect("export canonical A2UI catalog");
+        let registry =
+            crate::widget_compiler::WidgetPackageRegistry::open(&directory, library, catalog)
+                .expect("open isolated canonical registry");
+        let library = registry.library().expect("read merged UCM library");
+        let preview = library
+            .query(
+                Some(doofusdock_core::ucm::CapabilityDomain::Ui),
+                Some(doofusdock_core::ucm::CapabilityKind::Component),
+                None,
+            )
+            .into_iter()
+            .filter(|capability| capability.widget_contract().ok().flatten().is_some())
+            .find_map(|capability| {
+                open_shared_widget_preview_session(&registry, &capability.id).ok()
+            })
+            .expect("at least one canonical widget has previewable defaults");
+
+        assert_eq!(preview.1.adapter().surfaces().len(), 1);
+        assert_eq!(preview.1.pending_agent_event_count(), 0);
+        assert_eq!(
+            preview
+                .1
+                .adapter()
+                .surface(&preview.0)
+                .expect("preview surface")
+                .components
+                .len(),
+            1
+        );
+        let surface = preview
+            .1
+            .adapter()
+            .surface(&preview.0)
+            .expect("preview surface")
+            .clone();
+        let catalog = preview.1.adapter().catalog().clone();
+        let rendered_nodes = Rc::new(RefCell::new(0));
+        let rendered_nodes_for_ui = rendered_nodes.clone();
+        let harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(360.0, 280.0))
+            .build_ui(move |ui| {
+                let report = render_a2ui_surface_with_catalog(ui, &surface, &catalog, None, None);
+                *rendered_nodes_for_ui.borrow_mut() = report.rendered_nodes;
+                assert!(report.events.is_empty());
+            });
+        assert!(*rendered_nodes.borrow() > 0);
+        drop(harness);
+        drop(preview);
+        drop(registry);
+        std::fs::remove_dir_all(directory).expect("remove isolated registry directory");
     }
 
     #[test]

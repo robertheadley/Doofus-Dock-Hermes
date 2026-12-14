@@ -4975,3 +4975,14 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No benchmark claim.
 - **risks:** Shared-widget preview/installation and live model-generated acceptance remain open.
 - **follow_up:** Add safe preview/installation for selected shared widget definitions.
+
+- **id:** doofus-code-p0-ce05-shared-widget-a2ui-preview-20261214
+- **timestamp:** 2026-12-14T18:10:46Z
+- **what:** Added isolated A2UI preview for selected canonical widget capabilities using their UCM defaults and the shared renderer.
+- **why:** Make shared widget declarations visually reviewable before user-generated package installation.
+- **components:** Hermes Native Task Manager; UCM widget contracts; A2UI host/renderer.
+- **type:** product implementation and rendered regression coverage.
+- **validation:** Focused test created a canonical preview surface, checked permission-free host state, and confirmed rendered nodes/events; locked all-target check, rustfmt, and diff checks passed.
+- **performance:** No benchmark claim; preview is transient and constructed on explicit user action.
+- **risks:** Widgets requiring non-default values cannot preview; user-edited preview/install, live model output, and provider data binding remain open.
+- **follow_up:** Add safe, user-configurable preview values and then reviewable install/update handoff.
