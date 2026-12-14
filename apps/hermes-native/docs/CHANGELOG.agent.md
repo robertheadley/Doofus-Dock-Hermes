@@ -4942,3 +4942,14 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No benchmark claim; the list is capped at 48 entries and rendered on demand.
 - **risks:** Shared entries are browse-only; full UWS/native inspector and live generated-widget acceptance remain open.
 - **follow_up:** Add selected shared-widget contract inspection/preview and continue model/live acceptance.
+
+- **id:** doofus-code-p0-ce05-shared-widget-catalog-publication-20261214
+- **timestamp:** 2026-12-14T17:57:45Z
+- **what:** Published commit a6d1b8835d865d28eb9e2f1977563be943836774 to Doofus Code main and verified the remote SHA.
+- **why:** Deliver bounded canonical widget catalog discovery in the Task Manager.
+- **components:** Doofus Code main; Hermes Native Task Manager; CE-05.
+- **type:** publication.
+- **validation:** Remote refs/heads/main matches the implementation commit; focused regression and all-target check passed.
+- **performance:** No benchmark claim.
+- **risks:** Shared component selection/preview and live generated-widget acceptance remain open.
+- **follow_up:** Continue shared widget editing and live model acceptance.
