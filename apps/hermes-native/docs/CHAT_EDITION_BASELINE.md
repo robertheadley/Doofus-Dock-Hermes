@@ -292,3 +292,7 @@ Validation: `cargo test --locked --jobs 1 -p hermes-native --features agent-auto
 ## CE-03 active permission card — 2026-12-14
 
 The current source projects pending Hermes approval requests into the wide Task Manager when the request belongs to the exact active writable session/profile/connection. The card renders the provider-supplied command and description, and only exposes choices included in the approval request. A rendered focused test clicked Allow once and observed the matching server request/profile/choice response; a foreign-profile prompt and an unoffered Always allow option were absent. This is headless test evidence. It does not prove a live model permission turn, exact working directory or risk display, packaged interaction, or visual pairing with the reference. CE-03 and P0 remain open.
+
+## CE-05 streamed widget-package parser regression — 2026-12-14
+
+Focused current-source tests verify that one complete bounded package is extracted for later validation, an incomplete package fence remains visible and cannot create a candidate, and duplicate/oversized package fences return errors rather than installable candidates. The test uses synthetic transcript text and does not run a model. Canonical registry validation, preview, install, hot-swap and packaged Windows acceptance remain separate gates; CE-05/06/P0 remain open.

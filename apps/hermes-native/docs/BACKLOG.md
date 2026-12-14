@@ -1,5 +1,7 @@
 # Immediate release critical path (updated 2026-12-01)
 
+**CE-05 streamed package parser (2026-12-14):** Focused tests verify closed/open, duplicate and oversized generated-widget fences. Open content stays visible and cannot become a preview candidate. This is parser-level evidence only; live model generation and packaged acceptance remain open. See `../../docs/CHAT_EDITION_PLAN.md`.
+
 **CE-03 Task Manager approval card (2026-12-14):** Pending owner-matched approvals are now actionable from the wide Task Manager. It shows the backend command/description and only the choices returned by Hermes; clicks use the existing approval response handler. Cross-profile and read-only prompts stay out of the panel. The UI does not synthesize working-directory or risk metadata. Focused rendering/response regression and all-target compile check pass; live authenticated acceptance and P0 remain open. See `../../docs/CHAT_EDITION_PLAN.md`.
 
 **CE-05 widget inspection increment (2026-12-14):** The Task Manager's installed-widget selector now exposes a collapsed, read-only inspector over the profile-merged canonical UCM library. It shows the selected capability identity/version, declared maturity, property contracts, accessibility requirements, events/interactions, and renderer maturity/limitations. These are declarations only; UWS/URNE discovery, live model generation, production telemetry, and packaged acceptance remain open. See `../../docs/CHAT_EDITION_PLAN.md`.

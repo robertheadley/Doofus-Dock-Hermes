@@ -51251,6 +51251,54 @@ mod transcript_a2ui_tests {
     }
 
     #[test]
+    fn complete_widget_package_fence_is_hidden_and_returns_one_candidate() {
+        let package = r#"{"schema_version":1,"capability":{"id":"user.widget.demo"}}"#;
+        let markdown = format!(
+            "Before the widget.\n{WIDGET_PACKAGE_FENCE}\n{package}\n```\nAfter the widget."
+        );
+
+        let (visible, candidate, streaming) = split_transcript_widget_package(&markdown);
+
+        assert_eq!(visible, "Before the widget.\nAfter the widget.");
+        assert!(!streaming);
+        assert_eq!(candidate.unwrap().unwrap(), package);
+    }
+
+    #[test]
+    fn incomplete_widget_package_fence_stays_visible_and_unvalidated() {
+        let markdown =
+            format!("Before the widget.\n{WIDGET_PACKAGE_FENCE}\n{{\"schema_version\":1");
+
+        let (visible, candidate, streaming) = split_transcript_widget_package(&markdown);
+
+        assert!(streaming);
+        assert!(candidate.is_none());
+        assert_eq!(visible, markdown);
+    }
+
+    #[test]
+    fn multiple_and_oversized_widget_package_fences_fail_closed() {
+        let markdown =
+            format!("{WIDGET_PACKAGE_FENCE}\n{{}}\n```\n{WIDGET_PACKAGE_FENCE}\n{{}}\n```");
+        let (visible, multiple, streaming) = split_transcript_widget_package(&markdown);
+        assert!(!streaming);
+        assert_eq!(visible, "");
+        assert!(
+            multiple
+                .unwrap()
+                .unwrap_err()
+                .contains("Only one widget package")
+        );
+
+        let oversized = "x".repeat(crate::widget_compiler::MAX_GENERATED_WIDGET_PACKAGE_BYTES + 1);
+        let markdown = format!("{WIDGET_PACKAGE_FENCE}\n{oversized}\n```");
+        let (visible, candidate, streaming) = split_transcript_widget_package(&markdown);
+        assert!(!streaming);
+        assert_eq!(visible, "");
+        assert!(candidate.unwrap().unwrap_err().contains("message limit"));
+    }
+
+    #[test]
     fn rendered_ui_patch_card_dispatches_preview_cancel_apply_and_rollback() {
         use std::cell::RefCell;
         use std::rc::Rc;

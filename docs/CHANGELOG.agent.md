@@ -8420,3 +8420,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark claim.
 - **risks:** Live authenticated approval, packaged Windows behavior and full P0 acceptance remain open.
 - **follow_up:** Continue with live task/plan integration and remaining CE-03 evidence when canonical Hermes services are available.
+
+## 2026-12-14 — CE-05 streamed widget package fences
+
+- **id:** `doofus-code-p0-ce05-widget-package-fences-20261214`
+- **timestamp:** `2026-12-14T23:13:27Z`
+- **what:** Added regression coverage for complete, incomplete, duplicate and oversized model-generated widget package fences; updated the P0 plan and product/evidence docs to distinguish parser proof from live generation acceptance.
+- **why:** Make the partial-stream install boundary verifiable and prevent unclosed model output from becoming a validated candidate.
+- **components:** `apps/hermes-native/src/app.rs`, native README/architecture/backlog/baseline, `docs/CHAT_EDITION_PLAN.md`, root backlog, execution log and change journal.
+- **type:** P0 CE-05 validation and evidence.
+- **validation:** Focused three-test parser suite passed; rustfmt and diff checks passed. Read-only bridge reads returned `tunnel_client_not_seen`.
+- **performance:** No runtime benchmark; regression operates on bounded test strings.
+- **risks:** No live model-generated package, registry install, packaged Windows preview, or hot-swap was exercised; CE-05/06/P0 remain open.
+- **follow_up:** Re-run with a real model and verify canonical UCM validation, preview, explicit install, and live instance behavior when the authenticated Gateway path is available.

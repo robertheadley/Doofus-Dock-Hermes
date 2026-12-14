@@ -579,3 +579,7 @@ New workspace preferences default the Sessions sidebar to closed while retaining
 ### CE-03 Task Manager permission requests
 
 Pending approvals are projected only for the active writable runtime session and matching profile/Gateway connection. The Task Manager displays the actual command and description and forwards only server-offered choices through the same owner-fenced approval action as the transcript card. Responses in flight or with unknown outcomes remain disabled under the existing approval state. The panel omits working-directory and risk fields when the Gateway did not provide them; it does not fabricate task or permission metadata.
+
+### CE-05 streamed generated-widget package boundary
+
+The transcript splitter hides one closed, bounded `doofus-widget-package-json` fence and hands its body to the profile registry validator. While the fence is open, it leaves the text visible and returns no candidate, so validation and preview cannot begin on a partial stream. Multiple packages and bodies above `MAX_GENERATED_WIDGET_PACKAGE_BYTES` return rejection results. Focused parser tests cover these branches; they do not prove live-model generation or package acceptance.
