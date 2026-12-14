@@ -82893,6 +82893,53 @@ mod tests {
     }
 
     #[test]
+    fn streamed_widget_package_enters_validation_only_after_the_fence_closes() {
+        let (mut app, profile_dir) = isolated_app();
+        app.route = AppRoute::Session("stored-widget-stream".into());
+        app.active_runtime_session_id = Some("runtime-widget-stream".into());
+        app.active_session_profile = Some("widget-stream-profile".into());
+        let partial = format!("{WIDGET_PACKAGE_FENCE}\n{{\"schema_version\":1");
+        app.transcript = vec![json!({
+            "role":"assistant",
+            "status":"streaming",
+            "content":partial
+        })];
+
+        let streaming_harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1440.0, 2400.0))
+            .build_ui(|ui| app.draw(ui));
+        assert!(
+            streaming_harness
+                .query_by_label(
+                    "Widget package is still streaming; validation waits for the closing fence."
+                )
+                .is_some()
+        );
+        assert!(
+            streaming_harness
+                .query_by_label("Generated widget candidate")
+                .is_none()
+        );
+        drop(streaming_harness);
+        assert!(app.widget_candidate_validation_cache.is_empty());
+
+        app.transcript[0]["content"] = json!(format!("{partial}\n```"));
+        app.transcript[0]["status"] = json!("complete");
+        let completed_harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1440.0, 2400.0))
+            .build_ui(|ui| app.draw(ui));
+        assert!(
+            completed_harness
+                .query_by_label("Generated widget candidate")
+                .is_some()
+        );
+        drop(completed_harness);
+        assert_eq!(app.widget_candidate_validation_cache.len(), 1);
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
     fn task_panel_git_diff_summary_reads_only_the_latest_successful_unstaged_stat() {
         assert_eq!(
             parse_git_diff_stat_summary(

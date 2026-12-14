@@ -583,3 +583,5 @@ Pending approvals are projected only for the active writable runtime session and
 ### CE-05 streamed generated-widget package boundary
 
 The transcript splitter hides one closed, bounded `doofus-widget-package-json` fence and hands its body to the profile registry validator. While the fence is open, it leaves the text visible and returns no candidate, so validation and preview cannot begin on a partial stream. Multiple packages and bodies above `MAX_GENERATED_WIDGET_PACKAGE_BYTES` return rejection results. Focused parser tests cover these branches; they do not prove live-model generation or package acceptance.
+
+The rendered assistant transcript also keeps a streaming widget package out of `widget_candidate_validation_cache` and shows a waiting notice until the closing fence arrives. Once closed, the package can enter the existing profile-registry validator and candidate-card path. This render regression uses an incomplete schema and establishes gating, not a valid model-generated widget.

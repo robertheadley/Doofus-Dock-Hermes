@@ -8446,3 +8446,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark claim.
 - **risks:** No real model output, profile-registry installation, packaged preview, or live hot-swap was exercised.
 - **follow_up:** Revisit CE-05 live generation/acceptance when an authenticated model and Gateway path is available.
+
+## 2026-12-14 — CE-05 rendered widget-stream validation boundary
+
+- **id:** `doofus-code-p0-ce05-widget-stream-render-boundary-20261214`
+- **timestamp:** `2026-12-14T23:21:25Z`
+- **what:** Added a native-app render regression proving partial assistant widget-package streams cannot create candidate cards or enter registry validation before the closing fence; documented the transition once closed.
+- **why:** Verify the actual transcript-to-validation path rather than relying only on a parser unit test.
+- **components:** `apps/hermes-native/src/app.rs`, native README/architecture/backlog/baseline, `docs/CHAT_EDITION_PLAN.md`, root backlog, execution log and change journal.
+- **type:** P0 CE-05 app-level regression and evidence.
+- **validation:** Four `widget_package` tests passed, including closed/open, duplicate, oversized and rendered app-to-registry gating; locked all-target check, rustfmt and diff check passed. Bridge health/project reads returned `tunnel_client_not_seen`.
+- **performance:** No runtime benchmark; this is test-only coverage.
+- **risks:** The closed candidate fixture has an incomplete schema; real-model generation and successful preview/install remain unverified.
+- **follow_up:** Validate a real model-generated package, then review its UCM validation, preview, explicit installation and hot-swap against the live app.

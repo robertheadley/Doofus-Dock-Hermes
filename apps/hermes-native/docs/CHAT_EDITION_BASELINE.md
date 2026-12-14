@@ -296,3 +296,7 @@ The current source projects pending Hermes approval requests into the wide Task 
 ## CE-05 streamed widget-package parser regression — 2026-12-14
 
 Focused current-source tests verify that one complete bounded package is extracted for later validation, an incomplete package fence remains visible and cannot create a candidate, and duplicate/oversized package fences return errors rather than installable candidates. The test uses synthetic transcript text and does not run a model. Canonical registry validation, preview, install, hot-swap and packaged Windows acceptance remain separate gates; CE-05/06/P0 remain open.
+
+## CE-05 rendered widget-stream boundary — 2026-12-14
+
+A native app render regression now proves that an open assistant package fence remains visibly streaming with no candidate card and no registry validation-cache entry. After the same message receives its closing fence, the app creates a candidate card and calls the profile registry validator. The fixture deliberately has an incomplete schema, so this verifies transition and validation gating only, not successful generation, preview, installation, or hot-swap. The four focused parser/UI tests pass; live model and packaged acceptance remain open.
