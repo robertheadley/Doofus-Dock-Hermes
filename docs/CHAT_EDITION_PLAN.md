@@ -198,3 +198,9 @@ The Task Manager now recognizes Cargo Rust test commands from the matched termin
 Validation: focused parser/aggregation, rejection and rendered-card regressions passed 3/3; `cargo fmt --all` and `git diff --check` passed. An initial focused run exposed a parser issue with Cargo's trailing `finished in` segment; the parser was corrected to skip non-count segments and the focused rerun passed. CE-03 and P0 remain in progress.
 
 Full-suite follow-up: `cargo test --locked -p hermes-native --all-targets --features agent-automation -- --test-threads=1` passed 1,027 library, 17 automation and 3 launcher tests (1,047 total; the HTML-preview target has no tests). This includes the earlier profile-cleanup regressions and the new test-output summary cases. The Hermes/Doofus Bridge still returns `tunnel_client_not_seen`, so canonical task/requirement verification remains unavailable and CE-03/P0 stay open.
+
+### CE-03 observed working-tree diff summary — 2026-12-14
+
+The Task Manager now parses file, insertion and deletion totals only from the latest successful, explicitly unstaged `git diff --stat` terminal result in the current transcript. It excludes staged results, failed commands and plain `git diff` calls. The card says the snapshot may be stale after later edits; it is not a live filesystem scan or commit-status claim. A model-backed generation attempt is still blocked: the user-supplied CheaperInference endpoint returned HTTP 401 with the configured credential. The Hermes tunnel doctor reports its saved profile cannot start because CONTROL_PLANE_API_KEY is absent; no credential or profile changes were made.
+
+Validation: focused latest-result, staged/failed/non-stat and rendered-card tests passed 3/3; locked all-target cargo check, rustfmt check and `git diff --check` passed. CE-03 and P0 remain in progress.

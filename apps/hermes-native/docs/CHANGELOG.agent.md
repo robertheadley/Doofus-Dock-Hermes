@@ -4861,3 +4861,16 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No product performance change.
 - **risks:** Full-suite success does not establish live Gateway or packaged acceptance.
 - **follow_up:** Continue the remaining P0 acceptance gates.
+
+## 2026-12-14 — Show observed working-tree diff in Task Manager
+
+- **id:** doofus-code-p0-ce03-git-diff-summary-20261214
+- **timestamp:** 2026-12-14T00:01:03Z
+- **what:** Added a Task Manager card for file, insertion and deletion totals parsed from the latest successful unstaged git diff --stat terminal result.
+- **why:** Fill the mockup's changed-file summary area with observed command output while preserving accurate freshness and scope.
+- **components:** Terminal transcript projection, Task Manager, CE-03 baseline and plan.
+- **type:** P0 CE-03 user-visible capability.
+- **validation:** Three focused latest-result/filter/render tests passed; locked all-target cargo check, rustfmt check and git diff check passed.
+- **performance:** No performance change or benchmark claim.
+- **risks:** The card reflects the latest transcript result and may be stale after edits; it is not a live filesystem or commit-state query. Hermes task bridge is unavailable and the configured CheaperInference request returned HTTP 401.
+- **follow_up:** Retry canonical task reads and live model-generation acceptance after the required runtime credential paths are available; keep CE-03/P0 open.

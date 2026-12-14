@@ -12,6 +12,8 @@ The wide chat shell reserves a narrow activity rail and right task-panel frame a
 
 For terminal calls whose matched arguments begin with `cargo test`, the Task Manager parses bounded Rust harness summary lines from the recorded result output and aggregates their reported passed, failed, ignored, measured and filtered counts. This card reports what the command output says; it does not assert requirements verified, task completion or merge readiness. Requirement progress remains unavailable without the canonical task source.
 
+For the latest successful transcript command beginning with `git diff --stat`, the Task Manager can show parsed unstaged file/insert/delete totals from that command's stdout. Staged or failed results do not replace the card; the label says the observation may be stale after later edits. It is terminal-output evidence, not a live filesystem query or commit-state assertion.
+
 The Hermes Agent output section is collapsed by default inside the Terminal Dock. When expanded for an active session, it loads the bounded `process.list` snapshot and refreshes it every five seconds, then merges snapshot tails with profile/session-scoped `agent.terminal.output` chunks and `terminal.close` events. Process cards open on that first section expansion so a single click reveals the live output viewer; the outer section remains the quiet default. Snapshot reconciliation restores existing and already-finished Hermes processes after opening or reconnecting, without duplicating streamed text. Per-process buffers, process counts, and retained session owners are bounded. This read-only view stays separate from the explicitly started local shell. Authenticated live Gateway and packaged Windows behavior remain open.
 
 ## Current completion boundary

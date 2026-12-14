@@ -7001,6 +7001,23 @@ fn render_message() -> &'static str {
                     });
                     panel.add_space(8.0);
                 }
+                if let Some(diff_summary) = transcript_git_diff_summary(&self.transcript, 128) {
+                    panel.group(|panel| {
+                        panel.label(RichText::new("Latest observed working-tree diff").strong());
+                        panel.label(format!(
+                            "{} files · +{} insertions · −{} deletions",
+                            diff_summary.files, diff_summary.insertions, diff_summary.deletions
+                        ));
+                        panel.label(
+                            RichText::new(
+                                "From the latest successful git diff --stat result in this transcript; it may be stale after later edits.",
+                            )
+                            .size(MICRO_TEXT_SIZE)
+                            .color(MUTED),
+                        );
+                    });
+                    panel.add_space(8.0);
+                }
                 panel.label(RichText::new("Session activity").strong());
 
                 let activity = transcript_tool_activity(&self.transcript, 8);
@@ -47866,6 +47883,13 @@ struct TranscriptRustTestOutputSummary {
     filtered: usize,
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+struct TranscriptGitDiffSummary {
+    files: usize,
+    insertions: usize,
+    deletions: usize,
+}
+
 fn mockup_task_panel_width(
     content_width: f32,
     rail_width: f32,
@@ -48076,6 +48100,80 @@ fn parse_rust_test_result_line(line: &str) -> Option<(usize, usize, usize, usize
         }
     }
     Some((passed?, failed?, ignored, measured, filtered))
+}
+
+fn transcript_git_diff_summary(
+    messages: &[serde_json::Value],
+    limit: usize,
+) -> Option<TranscriptGitDiffSummary> {
+    for activity in transcript_tool_activity(messages, limit) {
+        if activity.name != "terminal" {
+            continue;
+        }
+        let Some(arguments) = activity.arguments.as_deref() else {
+            continue;
+        };
+        let Ok(arguments) = serde_json::from_str::<serde_json::Value>(arguments) else {
+            continue;
+        };
+        let Some(command) = arguments.get("command").and_then(serde_json::Value::as_str) else {
+            continue;
+        };
+        let command_parts = command.split_whitespace().collect::<Vec<_>>();
+        if command_parts.first() != Some(&"git")
+            || command_parts.get(1) != Some(&"diff")
+            || !command_parts.iter().any(|part| *part == "--stat")
+            || command_parts
+                .iter()
+                .any(|part| matches!(*part, "--cached" | "--staged"))
+        {
+            continue;
+        }
+        let Some(result) = activity.result.as_ref() else {
+            return None;
+        };
+        if !result.speaker.ends_with(" · complete") || result.exit_code != Some(0) {
+            return None;
+        }
+        for output in terminal_result_output_text(&result.details) {
+            if let Some(summary) = parse_git_diff_stat_summary(&output) {
+                return Some(summary);
+            }
+        }
+        return None;
+    }
+    None
+}
+
+fn parse_git_diff_stat_summary(output: &str) -> Option<TranscriptGitDiffSummary> {
+    let line = output
+        .lines()
+        .rev()
+        .find(|line| line.contains("file changed") || line.contains("files changed"))?;
+    let lower = line.to_ascii_lowercase();
+    let files_end = lower
+        .find(" files changed")
+        .or_else(|| lower.find(" file changed"))?;
+    let files = line[..files_end]
+        .split_whitespace()
+        .next()?
+        .replace(',', "")
+        .parse::<usize>()
+        .ok()?;
+    let count_before = |label: &str| {
+        let end = lower.find(label)?;
+        line[..end]
+            .rsplit([' ', ','])
+            .find(|part| !part.trim().is_empty())?
+            .replace(',', "")
+            .parse::<usize>()
+            .ok()
+    };
+    Some(TranscriptGitDiffSummary {
+        files,
+        insertions: count_before(" insertion").unwrap_or_default(),
+        deletions: count_before(" deletion").unwrap_or_default(),
+    })
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -81322,6 +81420,172 @@ mod tests {
         );
         assert!(harness
             .query_by_label("Counts reported by cargo test output only · task requirements remain unverified here.")
+            .is_some());
+
+        drop(harness);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn task_panel_git_diff_summary_reads_only_the_latest_successful_unstaged_stat() {
+        assert_eq!(
+            parse_git_diff_stat_summary(
+                " app.rs | 381 +++++++++++++++++++++++++\n 6 files changed, 381 insertions(+), 97 deletions(-)"
+            ),
+            Some(TranscriptGitDiffSummary {
+                files: 6,
+                insertions: 381,
+                deletions: 97,
+            })
+        );
+        let messages = vec![
+            json!({
+                "role":"assistant",
+                "tool_calls":[{
+                    "id":"git-diff-stat-old",
+                    "function":{"name":"terminal","arguments":r#"{"command":"git diff --stat"}"#}
+                }]
+            }),
+            json!({"type":"tool_call","tool_call_id":"git-diff-stat-old","name":"terminal","status":"complete"}),
+            json!({
+                "role":"tool",
+                "tool_call_id":"git-diff-stat-old",
+                "content":json!({
+                    "exit_code":0,
+                    "stdout":" 2 files changed, 8 insertions(+), 3 deletions(-)"
+                }).to_string()
+            }),
+            json!({
+                "role":"assistant",
+                "tool_calls":[{
+                    "id":"git-diff-stat-latest",
+                    "function":{"name":"terminal","arguments":r#"{"command":"git diff --stat"}"#}
+                }]
+            }),
+            json!({"type":"tool_call","tool_call_id":"git-diff-stat-latest","name":"terminal","status":"complete"}),
+            json!({
+                "role":"tool",
+                "tool_call_id":"git-diff-stat-latest",
+                "content":json!({
+                    "exit_code":0,
+                    "stdout":concat!(
+                        " app.rs | 381 +++++++++++++++++++++++++",
+                        "\n",
+                        " 6 files changed, 381 insertions(+), 97 deletions(-)"
+                    )
+                }).to_string()
+            }),
+        ];
+
+        let activity = transcript_tool_activity(&messages, 128);
+        assert_eq!(
+            activity.first().map(|item| item.name.as_str()),
+            Some("terminal")
+        );
+        assert_eq!(
+            activity
+                .first()
+                .and_then(|item| item.result.as_ref())
+                .map(|result| result.speaker.as_str()),
+            Some("terminal · complete")
+        );
+        assert_eq!(
+            activity
+                .first()
+                .and_then(|item| item.result.as_ref())
+                .and_then(|result| result.exit_code),
+            Some(0)
+        );
+
+        assert_eq!(
+            transcript_git_diff_summary(&messages, 128),
+            Some(TranscriptGitDiffSummary {
+                files: 6,
+                insertions: 381,
+                deletions: 97,
+            })
+        );
+    }
+
+    #[test]
+    fn task_panel_git_diff_summary_hides_staged_failed_and_non_stat_results() {
+        for (command, exit_code) in [
+            ("git diff --cached --stat", 0),
+            ("git diff --stat", 1),
+            ("git diff", 0),
+        ] {
+            let messages = vec![
+                json!({
+                    "role":"assistant",
+                    "tool_calls":[{
+                        "id":"git-diff-filtered",
+                        "function":{"name":"terminal","arguments":json!({"command":command}).to_string()}
+                    }]
+                }),
+                json!({"type":"tool_call","tool_call_id":"git-diff-filtered","name":"terminal","status":"complete"}),
+                json!({
+                    "role":"tool",
+                    "tool_call_id":"git-diff-filtered",
+                    "content":json!({
+                        "exit_code":exit_code,
+                        "stdout":" 6 files changed, 381 insertions(+), 97 deletions(-)"
+                    }).to_string()
+                }),
+            ];
+            assert_eq!(transcript_git_diff_summary(&messages, 128), None);
+        }
+
+        assert_eq!(
+            parse_git_diff_stat_summary(" 1 file changed, 1 insertion(+), 0 deletions(-)"),
+            Some(TranscriptGitDiffSummary {
+                files: 1,
+                insertions: 1,
+                deletions: 0,
+            })
+        );
+        assert_eq!(parse_git_diff_stat_summary("nothing was changed"), None);
+    }
+
+    #[test]
+    fn rendered_task_panel_labels_git_diff_as_observed_and_potentially_stale() {
+        let (mut app, profile_dir) = isolated_app();
+        app.transcript = vec![
+            json!({
+                "role":"assistant",
+                "tool_calls":[{
+                    "id":"rendered-git-diff-stat",
+                    "function":{"name":"terminal","arguments":r#"{"command":"git diff --stat"}"#}
+                }]
+            }),
+            json!({"type":"tool_call","tool_call_id":"rendered-git-diff-stat","name":"terminal","status":"complete"}),
+            json!({
+                "role":"tool",
+                "tool_call_id":"rendered-git-diff-stat",
+                "content":json!({
+                    "exit_code":0,
+                    "stdout":" 6 files changed, 381 insertions(+), 97 deletions(-)"
+                }).to_string()
+            }),
+        ];
+        let harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(420.0, 620.0))
+            .build_ui(move |ui| {
+                let rect = ui.max_rect();
+                app.mockup_task_panel(ui, rect);
+            });
+
+        assert!(
+            harness
+                .query_by_label("Latest observed working-tree diff")
+                .is_some()
+        );
+        assert!(
+            harness
+                .query_by_label("6 files · +381 insertions · −97 deletions")
+                .is_some()
+        );
+        assert!(harness
+            .query_by_label("From the latest successful git diff --stat result in this transcript; it may be stale after later edits.")
             .is_some());
 
         drop(harness);
