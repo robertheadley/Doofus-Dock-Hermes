@@ -4986,3 +4986,14 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No benchmark claim; preview is transient and constructed on explicit user action.
 - **risks:** Widgets requiring non-default values cannot preview; user-edited preview/install, live model output, and provider data binding remain open.
 - **follow_up:** Add safe, user-configurable preview values and then reviewable install/update handoff.
+
+- **id:** doofus-code-p0-ce05-shared-widget-a2ui-preview-publication-20261214
+- **timestamp:** 2026-12-14T18:11:43Z
+- **what:** Published commit 83ef9741801cbaf15a49620b2174253e06a3e6d1 to Doofus Code main and verified the remote SHA.
+- **why:** Deliver isolated canonical-default widget preview through A2UI.
+- **components:** Doofus Code main; Hermes Native Task Manager; CE-05.
+- **type:** publication.
+- **validation:** Remote refs/heads/main matches the implementation commit; focused render regression and all-target check passed.
+- **performance:** No benchmark claim.
+- **risks:** User-configurable values, installation, live model output, and production data binding remain open.
+- **follow_up:** Add a guarded preview editor and reviewable install/update flow.
