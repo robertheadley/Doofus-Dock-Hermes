@@ -557,3 +557,7 @@ The Task Manager exposes a collapsed, read-only inspector over the same profile-
 ### Active A2UI to URNE inspection
 
 When the selected installed package is also the active live instance, the Task Manager can project its A2UI host adapter through DoofusDock's canonical URNE v2 projector and graph validator. The read-only view caps node, edge, and diagnostic rows and truncates labels/IDs; URNE remains a projection, while the profile widget registry/UCM owns package and capability state. This does not establish discovery across other runtime sources or live model acceptance.
+
+### Shared widget catalog browser
+
+The Reusable widgets panel can list up to 48 canonical UI component capabilities that expose UCM widget contracts. It reads the profile-merged CapabilityLibrary, labels shared versus profile-installed entries, and shows declaration metadata only. It creates no parallel catalog and does not yet select a shared widget for installation or establish runtime maturity.

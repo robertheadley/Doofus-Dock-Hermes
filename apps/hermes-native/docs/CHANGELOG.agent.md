@@ -4931,3 +4931,14 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No benchmark claim.
 - **risks:** Broader UWS/URNE/native inspector, live model, telemetry, and packaged acceptance remain open.
 - **follow_up:** Continue CE-05/06 discovery and live widget acceptance.
+
+- **id:** doofus-code-p0-ce05-shared-widget-catalog-20261214
+- **timestamp:** 2026-12-14T17:56:19Z
+- **what:** Added a bounded read-only browser for canonical UCM widget contracts in the Task Manager.
+- **why:** Let users see shared and profile-installed widget capabilities before requesting model-generated widgets.
+- **components:** Hermes Native Task Manager; profile-merged UCM CapabilityLibrary; widget contract projection.
+- **type:** product implementation and regression coverage.
+- **validation:** Focused canonical UCM inventory regression passed; locked all-target check, rustfmt, and diff checks recorded in execution log.
+- **performance:** No benchmark claim; the list is capped at 48 entries and rendered on demand.
+- **risks:** Shared entries are browse-only; full UWS/native inspector and live generated-widget acceptance remain open.
+- **follow_up:** Add selected shared-widget contract inspection/preview and continue model/live acceptance.

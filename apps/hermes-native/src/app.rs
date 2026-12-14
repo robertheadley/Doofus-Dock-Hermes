@@ -6828,6 +6828,33 @@ fn render_message() -> &'static str {
                             .size(CAPTION_TEXT_SIZE)
                             .color(MUTED),
                         );
+                        egui::CollapsingHeader::new("Browse canonical UCM widget catalog")
+                            .id_salt("mockup-widget-ucm-catalog")
+                            .show(panel, |panel| {
+                                match registry
+                                    .ok_or_else(|| "Profile widget store is unavailable".to_owned())
+                                    .and_then(|registry| registry.library())
+                                    .and_then(|library| {
+                                        canonical_widget_inventory_rows(
+                                            &library,
+                                            installed_widget_ids,
+                                        )
+                                    })
+                                {
+                                    Ok(rows) => {
+                                        for row in rows {
+                                            panel.label(row);
+                                        }
+                                        panel.weak("Read-only catalog projection · UCM remains the capability authority.");
+                                    }
+                                    Err(error) => {
+                                        panel.colored_label(
+                                            Color32::from_rgb(248, 113, 113),
+                                            format!("UCM catalog unavailable · {error}"),
+                                        );
+                                    }
+                                }
+                            });
                         if installed_widget_ids.is_empty() {
                             panel.label(
                                 RichText::new("No installed reusable widgets")
@@ -49520,6 +49547,51 @@ fn candidate_preview_surface(
         .ok_or_else(|| "Preview surface was not initialized".into())
 }
 
+fn canonical_widget_inventory_rows(
+    library: &doofusdock_core::ucm::CapabilityLibrary,
+    installed_widget_ids: &[String],
+) -> Result<Vec<String>, String> {
+    const MAX_VISIBLE_WIDGETS: usize = 48;
+    let mut widgets = Vec::new();
+    for capability in library.query(
+        Some(doofusdock_core::ucm::CapabilityDomain::Ui),
+        Some(doofusdock_core::ucm::CapabilityKind::Component),
+        None,
+    ) {
+        if let Some(contract) = capability.widget_contract()? {
+            widgets.push((capability, contract));
+        }
+    }
+
+    let total = widgets.len();
+    let mut rows = vec![format!(
+        "{total} canonical widget contracts · showing {}",
+        total.min(MAX_VISIBLE_WIDGETS)
+    )];
+    for (capability, contract) in widgets.into_iter().take(MAX_VISIBLE_WIDGETS) {
+        let source = if installed_widget_ids.contains(&capability.id) {
+            "Profile installed"
+        } else {
+            "Shared catalog"
+        };
+        rows.push(format!(
+            "{source} · {} · {} · v{} · {:?} · {} renderer(s)",
+            capability.name,
+            capability.id,
+            capability.version,
+            contract.maturity,
+            contract.renderers.len()
+        ));
+    }
+    if total > MAX_VISIBLE_WIDGETS {
+        rows.push(format!(
+            "{} additional widget contracts omitted",
+            total - MAX_VISIBLE_WIDGETS
+        ));
+    }
+    Ok(rows)
+}
+
 fn widget_capability_inspector_rows(
     capability: &doofusdock_core::ucm::CapabilitySpec,
 ) -> Result<Vec<String>, String> {
@@ -81631,6 +81703,15 @@ mod tests {
     fn widget_capability_inspector_projects_the_canonical_contract_without_promoting_claims() {
         let library = doofusdock_core::discover_doofusdock_a2ui_capability_library()
             .expect("discover the pinned canonical UCM capability library");
+        let inventory = canonical_widget_inventory_rows(&library, &[])
+            .expect("project shared widget contracts from the canonical UCM library");
+        assert!(inventory[0].contains("canonical widget contracts"));
+        assert!(
+            inventory
+                .iter()
+                .any(|row| row.starts_with("Shared catalog · "))
+        );
+
         let capability = library
             .capabilities
             .values()
