@@ -8287,3 +8287,14 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance claim; the recorded end-to-end harness duration includes startup, UIA queries and two renderer captures and is not a product latency measurement.
 - **risks:** The window was offscreen with Gateway disabled and a temporary profile. No foreground physical interaction, packaged Windows acceptance, live Gateway/model, active session or mockup visual pairing is proven. CE-01 remains partial.
 - **follow_up:** Continue CE-01–03 live workflow acceptance, canonical task-service integration and real model-generated widget acceptance; complete physical/packaged reference checks under CE-07.
+
+- **id:** doofus-code-p0-amber-active-rail-20261214
+- **timestamp:** 2026-12-14T21:07:27Z
+- **what:** Changed the selected chat-shell activity-rail destination to use the active Workbench accent for its label and outline over a dark raised fill. Inactive destinations keep their prior appearance and all route/pane actions are unchanged. Added an actual native-process screenshot and source/executable/screenshot hash receipt.
+- **why:** Bring the compact shell's active state closer to the supplied amber Doofus Code mockup while preserving a user's selected accent.
+- **components:** Hermes Native mockup activity rail, Workbench theme, CE-01 visual-transition evidence.
+- **type:** implementation and visual validation.
+- **validation:** `cargo fmt --all -- --check`, locked all-target `cargo check --features agent-automation`, rebuilt the automation executable, launched the isolated Windows native-window process, captured and visually inspected the current frame, validated PNG/hash receipt, and ran `git diff --check`.
+- **performance:** No performance change or claim.
+- **risks:** Screenshot is from an offscreen renderer with Gateway disabled; packaged/foreground visual acceptance, live model/session and full mockup pairing remain open. One stale pre-build capture was detected by identical hash, removed, and recaptured after a clean binary rebuild.
+- **follow_up:** Continue the compact shell's data-backed cards and complete CE-01–03 live workflow acceptance; keep CE-07 visual/packaged acceptance open.

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "request_id": "doofus-code-amber-active-rail-2026-12-14",
+  "captured_at_utc": "2026-12-14T21:07:27.3989392Z",
+  "base_commit": "c4d1876df2601ad54c9d0f9fb3121cd6ad22eb29",
+  "app_source_worktree_sha256": "30ad50854045c2345fd1c7c5e7f2e5ea87a1b52cf8a2218838dc011d99ca38a6",
+  "executable_sha256": "d725cbcff2a9bc329b112624e27e7af75f7d2f9d5f77d3d1d113e137242e5e6c",
+  "screenshot_sha256": "f7a439135d08b0f56a38b695188a3b1ec854c3738f372604003bc6355e8bde74",
+  "route": "/",
+  "selected_rail_item": "Chat",
+  "native_profile": "temporary isolated automation profile",
+  "gateway": "disabled",
+  "window": "offscreen Windows native-window process; renderer capture",
+  "image": {
+    "width": 2160,
+    "height": 1350,
+    "pixels_per_point": 1.5
+  },
+  "limitations": [
+    "No live Gateway/provider/model or session.",
+    "Offscreen renderer capture; no foreground physical or packaged app acceptance."
+  ]
+}

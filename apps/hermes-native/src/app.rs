@@ -6733,6 +6733,9 @@ fn render_message() -> &'static str {
     }
 
     fn mockup_activity_rail(&mut self, ui: &mut Ui, rect: Rect) {
+        let active_accent = self
+            .current_workbench()
+            .map_or(ACCENT, |workbench| workbench.title);
         let mut rail = ui.new_child(
             egui::UiBuilder::new()
                 .max_rect(rect)
@@ -6760,10 +6763,23 @@ fn render_message() -> &'static str {
                 (_, Some(panel)) => self.workspace.pane_is_open(panel),
                 _ => false,
             };
+            let label = if selected {
+                RichText::new(label).size(11.0).color(active_accent)
+            } else {
+                RichText::new(label).size(11.0)
+            };
+            let stroke = if selected {
+                Stroke::new(1.0, active_accent)
+            } else {
+                Stroke::NONE
+            };
             let response = rail
                 .add_sized(
                     [rect.width() - 10.0, 44.0],
-                    egui::Button::selectable(selected, RichText::new(label).size(11.0)),
+                    egui::Button::selectable(selected, label)
+                        .fill(if selected { PANEL_ALT } else { PANEL })
+                        .stroke(stroke)
+                        .corner_radius(egui::CornerRadius::same(6)),
                 )
                 .on_hover_text(description);
             if response.clicked() {
