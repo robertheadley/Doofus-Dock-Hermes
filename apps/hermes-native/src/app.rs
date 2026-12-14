@@ -6894,6 +6894,27 @@ fn render_message() -> &'static str {
     }
 
     fn mockup_task_panel(&mut self, ui: &mut Ui, rect: Rect) {
+        let active_permission_prompts = if self.active_session_is_read_only() {
+            Vec::new()
+        } else {
+            self.active_runtime_session_id
+                .as_deref()
+                .map(|runtime_session_id| {
+                    self.approval_prompts
+                        .iter()
+                        .filter(|(_, prompt)| {
+                            prompt.session_id == runtime_session_id
+                                && prompt.profile.as_deref()
+                                    == self.active_session_profile.as_deref()
+                                && prompt.connection_id.as_deref().is_none_or(|owner| {
+                                    owner == self.active_gateway_connection_id()
+                                })
+                        })
+                        .map(|(key, prompt)| (key.clone(), prompt.clone()))
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default()
+        };
         let registry = self.widget_package_registry.as_ref();
         let registry_error = self.widget_package_registry_error.as_deref();
         let installed_widget_ids = &self.installed_widget_ids;
@@ -6903,6 +6924,7 @@ fn render_message() -> &'static str {
         let widget_catalog_selection = &mut self.widget_catalog_selection;
         let selected_widget_preview = &mut self.shared_widget_preview;
         let installed_widget_instance = &mut self.installed_widget_instance;
+        let mut pending_permission_responses = Vec::new();
         let mut generation_prompt_result = None;
         let mut pending_installed_widget_open = None;
         let mut pending_shared_widget_preview = None;
@@ -7270,6 +7292,70 @@ fn render_message() -> &'static str {
                         .size(CAPTION_TEXT_SIZE)
                         .color(MUTED),
                 );
+                if !active_permission_prompts.is_empty() {
+                    panel.add_space(8.0);
+                    panel.group(|panel| {
+                        panel.label(
+                            RichText::new(format!(
+                                "Permission requests · {} pending",
+                                active_permission_prompts.len()
+                            ))
+                            .strong(),
+                        );
+                        for (prompt_key, prompt) in &active_permission_prompts {
+                            panel.separator();
+                            panel.colored_label(ACCENT, "Permission required");
+                            if !prompt.command.is_empty() {
+                                panel
+                                    .label(RichText::new(&prompt.command).monospace())
+                                    .accessible_name(format!(
+                                        "Task Manager approval command {}: {}",
+                                        prompt.prompt_id, prompt.command
+                                    ));
+                            }
+                            if !prompt.description.is_empty() {
+                                panel.label(&prompt.description);
+                            }
+                            panel.weak("Only choices offered by Hermes are available.");
+                            panel.horizontal_wrapped(|panel| {
+                                for choice in &prompt.choices {
+                                    let pending = prompt.response_pending.is_some()
+                                        || prompt.response_unknown;
+                                    let label = match choice.as_str() {
+                                        "once" => "Allow once",
+                                        "session" => "Allow this session",
+                                        "always" => "Always allow",
+                                        "deny" => "Deny",
+                                        _ => continue,
+                                    };
+                                    let response = panel
+                                        .add_enabled(
+                                            self.gateway_connected && !pending,
+                                            egui::Button::new(label),
+                                        )
+                                        .accessible_name(format!(
+                                            "Task Manager {label} approval {}",
+                                            prompt.prompt_id
+                                        ));
+                                    if response.clicked() {
+                                        pending_permission_responses
+                                            .push((prompt_key.clone(), choice.clone()));
+                                    }
+                                }
+                                if prompt.response_unknown {
+                                    panel.label(
+                                        RichText::new("Outcome unknown · waiting for Hermes reconciliation")
+                                            .color(Color32::YELLOW),
+                                    );
+                                } else if prompt.response_pending.is_some() {
+                                    panel.label(
+                                        RichText::new("Sending decision…").color(MUTED),
+                                    );
+                                }
+                            });
+                        }
+                    });
+                }
                 panel.add_space(10.0);
                 let command_outcomes = transcript_command_outcomes(&self.transcript, 128);
                 if command_outcomes.actions > 0 {
@@ -7431,6 +7517,13 @@ fn render_message() -> &'static str {
                         });
                 }
             });
+        for (prompt_id, choice) in pending_permission_responses {
+            self.execute_registered_action(RegisteredUiAction::RespondApproval {
+                prompt_id,
+                choice,
+            })
+            .unwrap_or_else(|error| self.status = error);
+        }
         if close_shared_widget_preview {
             self.shared_widget_preview = None;
             ui.ctx().request_repaint();
@@ -82359,6 +82452,82 @@ mod tests {
             .query_by_label("Test counts come from transcript command output; they do not verify task requirements.")
             .is_some());
 
+        drop(harness);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn task_panel_permission_card_uses_active_owner_and_only_offered_choices() {
+        let (mut app, profile_dir) = isolated_app();
+        let (gateway, commands, _events) = GatewayDiscovery::for_test_session_create_and_submit();
+        app.gateway_discovery = Some(gateway);
+        app.gateway_connected = true;
+        app.gateway_connection_id = Some("gateway-task-panel-approval".into());
+        app.active_session_profile = Some("work-profile".into());
+        app.active_runtime_session_id = Some("runtime-task-panel-approval".into());
+        app.route = AppRoute::Session("stored-task-panel-approval".into());
+        app.handle_server_request_from_connection(
+            "wire-task-panel-approval".into(),
+            "approval".into(),
+            json!({
+                "session_id":"runtime-task-panel-approval",
+                "profile":"work-profile",
+                "request_id":"task-panel-approval",
+                "command":"cargo test --locked",
+                "description":"Run the workspace checks",
+                "choices":["once","deny"]
+            }),
+            Some("gateway-task-panel-approval".into()),
+        );
+        app.approval_prompts.insert(
+            "foreign-task-panel-approval".into(),
+            ApprovalPrompt {
+                session_id: "runtime-task-panel-approval".into(),
+                profile: Some("other-profile".into()),
+                connection_id: Some("gateway-task-panel-approval".into()),
+                execution_generation: 0,
+                prompt_id: "foreign-task-panel-approval".into(),
+                server_request_id: None,
+                command: "must not appear".into(),
+                description: "foreign profile".into(),
+                choices: vec!["once".into(), "deny".into()],
+                response_pending: None,
+                response_unknown: false,
+            },
+        );
+
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(480.0, 4000.0))
+            .build_ui(move |ui| {
+                let rect = ui.max_rect();
+                app.mockup_task_panel(ui, rect);
+            });
+        assert!(
+            harness
+                .query_by_label("Permission requests · 1 pending")
+                .is_some()
+        );
+        assert!(harness.query_by_label("Permission required").is_some());
+        assert!(harness.query_by_label("must not appear").is_none());
+        assert!(
+            harness
+                .query_by_label("Task Manager Always allow approval task-panel-approval")
+                .is_none()
+        );
+        harness
+            .get_by_label("Task Manager Allow once approval task-panel-approval")
+            .click();
+        harness.run();
+        assert_eq!(
+            commands
+                .recv_timeout(Duration::from_secs(1))
+                .expect("one approval response"),
+            TestGatewayCommand::RespondServerRequest {
+                id: "wire-task-panel-approval".into(),
+                profile: Some("work-profile".into()),
+                response: Ok(json!({"choice":"once"})),
+            }
+        );
         drop(harness);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
     }

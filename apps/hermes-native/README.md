@@ -328,3 +328,5 @@ Reconnect recovery preserves server-initiated approvals and batch clarification 
 
 
 Gateway server prompts arriving while a native RPC is waiting are now forwarded to the prompt UI instead of being declined as unsupported. The packaged loopback acceptance exercises approval and clarification recovery across two reconnects; it uses a mock Gateway and does not establish authenticated live Hermes behavior.
+
+The wide Doofus Code Task Manager also surfaces pending approvals for the exact active writable chat. It shows the Gateway-provided command and description, presents only the backend's offered choices, and uses the same session/profile/connection-checked response path as the inline chat card. Read-only history and foreign-owner prompts are excluded. See the [Chat Edition P0 plan](../../docs/CHAT_EDITION_PLAN.md); live connected and packaged acceptance remain open.

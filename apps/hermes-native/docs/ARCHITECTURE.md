@@ -575,3 +575,7 @@ Selecting a widget contract with usable canonical defaults can open a transient 
 ## Chat-first simple-mode layout (2026-12-14)
 
 New workspace preferences default the Sessions sidebar to closed while retaining the canonical activity rail and Task Manager. This is a preference default, not a destructive layout change: the Sessions route and Show left side control restore the existing pane through the normal persisted workspace handler. Existing preference files that omit `sessions_sidebar_open` retain the legacy open default through the serde migration fallback; profiles with an explicit value are unchanged.
+
+### CE-03 Task Manager permission requests
+
+Pending approvals are projected only for the active writable runtime session and matching profile/Gateway connection. The Task Manager displays the actual command and description and forwards only server-offered choices through the same owner-fenced approval action as the transcript card. Responses in flight or with unknown outcomes remain disabled under the existing approval state. The panel omits working-directory and risk fields when the Gateway did not provide them; it does not fabricate task or permission metadata.

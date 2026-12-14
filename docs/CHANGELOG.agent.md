@@ -8394,3 +8394,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance claim.
 - **risks:** Canonical task service is unavailable until the managed tunnel reconnects; CE-02/03 and overall P0 remain open.
 - **follow_up:** Continue first-usable workflow acceptance; retry task-source integration when authenticated bridge connectivity is available.
+
+## 2026-12-14 — CE-03 Task Manager permission request card
+
+- **id:** `doofus-code-p0-ce03-task-manager-approval-card-20261214`
+- **timestamp:** `2026-12-14T23:03:47Z`
+- **what:** Added an active-session Task Manager projection for pending Hermes approvals, including the real command/description and only server-offered response choices, dispatched through the existing owner-checked approval action.
+- **why:** Advance the mockup-facing permission workflow while preserving Hermes as the permission authority and avoiding synthetic task/permission metadata.
+- **components:** `apps/hermes-native/src/app.rs`, native README/architecture/backlog/baseline, `docs/CHAT_EDITION_PLAN.md`, root backlog, execution log and change journal.
+- **type:** P0 CE-03 UI and regression coverage.
+- **validation:** Focused rendered approval test passed; locked all-target cargo check, rustfmt check and diff check passed. Test verifies active profile filtering, absence of an unoffered Always allow choice, and exact once-choice response receipt.
+- **performance:** No runtime benchmark measured; this adds a small render projection over pending approval requests only.
+- **risks:** The Gateway approval contract does not provide working-directory/risk values for every prompt; these fields are not fabricated. Live connected behavior, packaged interaction and visual pairing remain open; CE-03/P0 are incomplete.
+- **follow_up:** Validate a real authenticated approval turn and reconcile the permission card against canonical task/plan evidence when the Hermes-Doofus bridge is available.
