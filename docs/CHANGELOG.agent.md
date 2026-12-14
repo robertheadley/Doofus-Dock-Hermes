@@ -8459,3 +8459,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No runtime benchmark; this is test-only coverage.
 - **risks:** The closed candidate fixture has an incomplete schema; real-model generation and successful preview/install remain unverified.
 - **follow_up:** Validate a real model-generated package, then review its UCM validation, preview, explicit installation and hot-swap against the live app.
+
+## 2026-12-14 — CE-05 rendered stream boundary publication
+
+- **id:** `doofus-code-p0-ce05-widget-stream-render-publication-20261214`
+- **timestamp:** `2026-12-14T23:23:39Z`
+- **what:** Published `30c35fe652c5a6d913ed47f52eb48e0a90121974` to `main` and verified the remote ref.
+- **why:** Deliver app-level evidence that partial model output cannot enter widget validation.
+- **components:** Doofus Code main; CE-05 widget transcript parsing and UI validation boundary.
+- **type:** Publication.
+- **validation:** Four focused parser/render tests, locked all-target compile, rustfmt, diff and Markdown-link checks passed before push; remote SHA matched.
+- **performance:** No benchmark claim.
+- **risks:** The test uses synthetic malformed candidate JSON; live model generation and successful install remain open.
+- **follow_up:** Validate a real model-created package and packaged preview/install/hot-swap when the authenticated service path is available.
