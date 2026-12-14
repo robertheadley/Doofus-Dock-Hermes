@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "request_id": "doofus-code-native-window-shell-2026-12-14",
+  "captured_at_utc": "2026-12-14T20:57:00.1982288Z",
+  "source_commit": "651c6c01c5d84cab106a6d305215c14e70fb6973",
+  "executable": "target/debug/hermes-automation.exe",
+  "executable_sha256": "52c1b839b2b7ec61f5d68be94a5a77652875a53fe2dee4615b0d4d116023ef29",
+  "process_id": 32700,
+  "startup_to_ready_ms": 12170.3,
+  "protocol": "hermes-native-window/1",
+  "window": "offscreen inactive Windows native window; WS_EX_NOACTIVATE",
+  "gateway": "disabled; isolated temporary profile",
+  "initial": {
+    "route": "/",
+    "mode": "simple",
+    "layout": "sidebar-left",
+    "panels": {
+      "sessions": false,
+      "bots": false,
+      "workspace": true,
+      "review": false,
+      "files": false,
+      "terminal": false
+    },
+    "screenshot": {
+      "path": "chat-edition-current-native-offscreen-2026-12-14.png",
+      "sha256": "8c118b034484e0c34fb2aa1878d68cce30eb0f48aeb5fbf7cbfc42b468b25e59",
+      "bytes": 494222,
+      "width": 2160,
+      "height": 1350,
+      "pixels_per_point": 1.5
+    }
+  },
+  "interaction": {
+    "method": "Windows UI Automation locator -> AccessKit click",
+    "target": {
+      "role": "Button",
+      "name": "Show left side"
+    },
+    "outcome": "target_accesskit_action_handled",
+    "state_generation_before": 0,
+    "state_generation_after": 1,
+    "before_panels": {
+      "sessions": false,
+      "bots": false,
+      "workspace": true,
+      "review": false,
+      "files": false,
+      "terminal": false
+    },
+    "after_panels": {
+      "sessions": true,
+      "bots": false,
+      "workspace": true,
+      "review": false,
+      "files": false,
+      "terminal": false
+    }
+  },
+  "restored": {
+    "route": "/",
+    "panels": {
+      "sessions": true,
+      "bots": false,
+      "workspace": true,
+      "review": false,
+      "files": false,
+      "terminal": false
+    },
+    "screenshot": {
+      "path": "chat-edition-restored-sidebar-native-offscreen-2026-12-14.png",
+      "sha256": "6463793bd7f10fa48c28710975a11b13b7ccc5e75e0c15d1b5e8b68d502d89aa",
+      "bytes": 524751,
+      "width": 2160,
+      "height": 1350,
+      "pixels_per_point": 1.5
+    }
+  },
+  "limitations": [
+    "No Gateway, provider, or model request.",
+    "Window remained offscreen and was not physically operated.",
+    "Renderer screenshot does not establish packaged-app or visual source-pair acceptance.",
+    "No active transcript or canonical task progress was present."
+  ],
+  "duration_ms": 12170.3
+}

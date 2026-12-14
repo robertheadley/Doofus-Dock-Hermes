@@ -8276,3 +8276,14 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark or performance claim.
 - **risks:** CE-03 and the overall P0 remain open; full serial suite was not rerun after Windows test-cleanup fixes.
 - **follow_up:** Continue the usable-agent gate and source-paired live Task Manager acceptance.
+
+- **id:** doofus-code-p0-current-native-shell-uia-20261214
+- **timestamp:** 2026-12-14T20:57:00Z
+- **what:** Captured the current compact workspace from the actual Windows native app process and exercised the exact `Show left side` control through Windows UI Automation and AccessKit. The initial state confirmed Simple mode with Sessions collapsed; the action receipt and subsequent state read confirmed the pane reopened. Added two source/executable/screenshot hash-bound captures and updated the CE-01 baseline record.
+- **why:** Verify the published compact default and prove that the hidden Sessions pane remains accessible through its recovery control in a native app process.
+- **components:** Hermes Native native-window harness, Windows UI Automation, AccessKit sidebar action, CE-01 baseline evidence.
+- **type:** acceptance evidence and documentation.
+- **validation:** Native protocol readiness, initial state, exact locator uniqueness, `target_accesskit_action_handled` receipt, state generation 0→1, Sessions closed→open assertion, PNG signature/hash and receipt validation passed; `git diff --check` passed before documentation updates.
+- **performance:** No performance claim; the recorded end-to-end harness duration includes startup, UIA queries and two renderer captures and is not a product latency measurement.
+- **risks:** The window was offscreen with Gateway disabled and a temporary profile. No foreground physical interaction, packaged Windows acceptance, live Gateway/model, active session or mockup visual pairing is proven. CE-01 remains partial.
+- **follow_up:** Continue CE-01–03 live workflow acceptance, canonical task-service integration and real model-generated widget acceptance; complete physical/packaged reference checks under CE-07.
