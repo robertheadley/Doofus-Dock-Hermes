@@ -560,7 +560,7 @@ When the selected installed package is also the active live instance, the Task M
 
 ### Shared widget catalog browser
 
-The Reusable widgets panel can list up to 48 canonical UI component capabilities that expose UCM widget contracts. It reads the profile-merged CapabilityLibrary, labels shared versus profile-installed entries, and shows declaration metadata only. It creates no parallel catalog. Selecting an entry opens its contract inspector, but shared-widget preview/installation and runtime maturity acceptance remain open.
+The Reusable widgets panel can list up to 48 canonical UI component capabilities that expose UCM widget contracts. It reads the profile-merged CapabilityLibrary, labels shared versus profile-installed entries, and shows declaration metadata only. It creates no parallel catalog. Selecting a shared entry opens its contract inspector and a transient preview through the matching canonical A2UI component. Bindable scalar defaults are held in the preview host's in-memory data model; each input must match one declared UCM property path and pass its type, enum, and bounds checks. Action calls and invalid inputs are blocked, and preview edits never reach the profile registry. This catalog preview is separate from generated transcript package previews, which remain inert until reviewed. Shared catalog entries are not installable, and runtime maturity acceptance remains open.
 
 ### Shared canonical widget preview
 

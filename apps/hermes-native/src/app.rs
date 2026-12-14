@@ -6796,6 +6796,7 @@ fn render_message() -> &'static str {
         let mut pending_installed_widget_open = None;
         let mut pending_shared_widget_preview = None;
         let mut close_shared_widget_preview = false;
+        let mut pending_shared_widget_events: Option<(String, String, Vec<A2uiWidgetEvent>)> = None;
         let mut pending_installed_widget_events = Vec::new();
         let mut pending_widget_rollback = None;
         let mut panel = ui.new_child(
@@ -6919,8 +6920,8 @@ fn render_message() -> &'static str {
                                                                     && let Some((preview_id, surface_id, session)) = selected_widget_preview.as_mut()
                                                                 {
                                                                     panel.separator();
-                                                                    panel.strong(format!("Read-only preview · {preview_id}"));
-                                                                    panel.weak("Canonical defaults only · input events and calls are discarded.");
+                                                                    panel.strong(format!("Transient preview · {preview_id}"));
+                                                                    panel.weak("Bound inputs update transient preview state; action calls are blocked and nothing is saved.");
                                                                     if let Some(surface) = session.adapter().surface(surface_id) {
                                                                         let report = render_a2ui_surface_with_catalog(
                                                                             panel,
@@ -6933,7 +6934,11 @@ fn render_message() -> &'static str {
                                                                             panel.weak("The selected widget has no renderable A2UI components.");
                                                                         }
                                                                         if !report.events.is_empty() {
-                                                                            panel.weak("Preview interactions were discarded and no state was changed.");
+                                                                            pending_shared_widget_events = Some((
+                                                                                preview_id.clone(),
+                                                                                surface_id.clone(),
+                                                                                report.events,
+                                                                            ));
                                                                         }
                                                                     } else {
                                                                         panel.colored_label(
@@ -7326,6 +7331,40 @@ fn render_message() -> &'static str {
                     self.shared_widget_preview = None;
                     self.status = format!("Could not preview shared widget · {error}");
                 }
+            }
+        }
+        if !close_shared_widget_preview {
+            if let Some((widget_id, surface_id, events)) = pending_shared_widget_events {
+                let result = self
+                    .shared_widget_preview
+                    .as_mut()
+                    .filter(|(active_id, active_surface, _)| {
+                        active_id == &widget_id && active_surface == &surface_id
+                    })
+                    .ok_or_else(|| {
+                        "the shared widget preview changed before input was applied".to_owned()
+                    })
+                    .and_then(|(_, _, session)| {
+                        apply_shared_widget_preview_events(
+                            self.widget_package_registry
+                                .as_ref()
+                                .ok_or_else(|| "Profile widget store is unavailable".to_owned())?,
+                            &widget_id,
+                            &surface_id,
+                            session,
+                            events,
+                        )
+                    });
+                match result {
+                    Ok(outcome) => {
+                        self.status = format!(
+                            "Shared preview · {} value update(s) accepted · {} action call(s) blocked · {} input(s) rejected",
+                            outcome.accepted, outcome.blocked_calls, outcome.rejected
+                        );
+                    }
+                    Err(error) => self.status = format!("Shared preview input rejected · {error}"),
+                }
+                ui.ctx().request_repaint();
             }
         }
         if let Some(widget_id) = pending_installed_widget_open {
@@ -49719,7 +49758,7 @@ fn canonical_widget_inventory_entries(
                 label: format!(
                     "{source} · {} · {} · v{} · {:?} · {} renderer(s)",
                     capability.name,
-                    capability.id,
+                    capability.id.clone(),
                     capability.version,
                     contract.maturity,
                     contract.renderers.len()
@@ -49821,6 +49860,7 @@ fn open_shared_widget_preview_session(
         })?;
 
     let mut props = BTreeMap::new();
+    let mut data_model = serde_json::Map::new();
     for property in contract.properties.values() {
         match &property.default {
             Some(default) => {
@@ -49830,10 +49870,19 @@ fn open_shared_widget_preview_session(
                         property.name
                     ));
                 }
-                props.insert(
-                    property.name.clone(),
-                    doofusdock_core::A2uiBoundValue::Literal(default.clone()),
-                );
+                if shared_widget_property_is_bindable(property) {
+                    let path = shared_widget_property_path(&property.name);
+                    data_model.insert(property.name.clone(), default.clone());
+                    props.insert(
+                        property.name.clone(),
+                        doofusdock_core::A2uiBoundValue::Path { path },
+                    );
+                } else {
+                    props.insert(
+                        property.name.clone(),
+                        doofusdock_core::A2uiBoundValue::Literal(default.clone()),
+                    );
+                }
             }
             None if property.required => {
                 return Err(format!(
@@ -49863,7 +49912,7 @@ fn open_shared_widget_preview_session(
             props,
             children: Vec::new(),
         }],
-        data_model: serde_json::Value::Object(serde_json::Map::new()),
+        data_model: serde_json::Value::Object(data_model),
         permissions: Vec::new(),
     };
     snapshot
@@ -49893,6 +49942,84 @@ fn open_shared_widget_preview_session(
         return Err("Canonical widget preview surface was not initialized".into());
     }
     Ok((surface_id, session))
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct SharedWidgetPreviewEventOutcome {
+    accepted: usize,
+    rejected: usize,
+    blocked_calls: usize,
+}
+
+fn shared_widget_property_is_bindable(property: &doofusdock_core::ucm::WidgetPropertySpec) -> bool {
+    property.bindable
+        && matches!(
+            property.value_type,
+            doofusdock_core::ucm::WidgetValueType::Boolean
+                | doofusdock_core::ucm::WidgetValueType::Integer
+                | doofusdock_core::ucm::WidgetValueType::Number
+                | doofusdock_core::ucm::WidgetValueType::String
+                | doofusdock_core::ucm::WidgetValueType::Color
+                | doofusdock_core::ucm::WidgetValueType::Enum
+        )
+}
+
+fn shared_widget_property_path(property_name: &str) -> String {
+    format!("/{}", property_name.replace('~', "~0").replace('/', "~1"))
+}
+
+fn apply_shared_widget_preview_events(
+    registry: &crate::widget_compiler::WidgetPackageRegistry,
+    capability_id: &str,
+    surface_id: &str,
+    session: &mut A2uiHostSession,
+    events: Vec<A2uiWidgetEvent>,
+) -> Result<SharedWidgetPreviewEventOutcome, String> {
+    let library = registry.library()?;
+    let capability = library
+        .get(capability_id)
+        .ok_or_else(|| format!("Widget capability '{capability_id}' is unavailable"))?;
+    let contract = capability
+        .widget_contract()?
+        .ok_or_else(|| format!("Capability '{capability_id}' has no widget contract"))?;
+
+    let mut outcome = SharedWidgetPreviewEventOutcome::default();
+    let mut inputs = Vec::new();
+    for event in events {
+        match event {
+            A2uiWidgetEvent::DataPatch { path, value } => {
+                let property = contract.properties.values().find(|property| {
+                    shared_widget_property_is_bindable(property)
+                        && shared_widget_property_path(&property.name) == path
+                });
+                match property {
+                    Some(property) if property.validate_value(&value).is_ok() => {
+                        inputs.push(A2uiHostWidgetInput::DataPatch { path, value });
+                    }
+                    _ => outcome.rejected += 1,
+                }
+            }
+            A2uiWidgetEvent::InvokeCall { .. } => outcome.blocked_calls += 1,
+        }
+    }
+
+    if !inputs.is_empty() {
+        let accepted = inputs.len();
+        let dispatched = session
+            .dispatch_widget_events(surface_id, inputs, None)
+            .map_err(|error| format!("dispatch transient preview values: {error}"))?;
+        if !dispatched.operations.is_empty()
+            || !dispatched.renderer_calls.is_empty()
+            || !dispatched.agent_calls.is_empty()
+            || session.pending_agent_event_count() != 0
+        {
+            return Err(
+                "preview input unexpectedly requested a host operation or agent call".into(),
+            );
+        }
+        outcome.accepted = accepted;
+    }
+    Ok(outcome)
 }
 
 fn widget_urne_inspector_rows(
@@ -82086,6 +82213,124 @@ mod tests {
         assert!(*rendered_nodes.borrow() > 0);
         drop(harness);
         drop(preview);
+        drop(registry);
+        std::fs::remove_dir_all(directory).expect("remove isolated registry directory");
+    }
+
+    #[test]
+    fn shared_widget_preview_applies_only_contract_valid_transient_inputs() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .expect("system clock")
+            .as_nanos();
+        let directory = std::env::temp_dir().join(format!(
+            "HermesNative-SharedWidgetPreviewInputs-{}-{nonce}",
+            std::process::id()
+        ));
+        std::fs::create_dir(&directory).expect("create isolated registry directory");
+        let library = doofusdock_core::discover_doofusdock_a2ui_capability_library()
+            .expect("discover canonical capability library");
+        let catalog = doofusdock_core::export_doofusdock_a2ui_catalog()
+            .expect("export canonical A2UI catalog");
+        let registry =
+            crate::widget_compiler::WidgetPackageRegistry::open(&directory, library, catalog)
+                .expect("open isolated canonical registry");
+        let (capability_id, property_name, initial_value) = registry
+            .library()
+            .expect("read canonical UCM library")
+            .query(
+                Some(doofusdock_core::ucm::CapabilityDomain::Ui),
+                Some(doofusdock_core::ucm::CapabilityKind::Component),
+                None,
+            )
+            .into_iter()
+            .find_map(|capability| {
+                let contract = capability.widget_contract().ok().flatten()?;
+                let property = contract.properties.values().find(|property| {
+                    shared_widget_property_is_bindable(property)
+                        && property
+                            .default
+                            .as_ref()
+                            .is_some_and(serde_json::Value::is_boolean)
+                })?;
+                Some((
+                    capability.id.clone(),
+                    property.name.clone(),
+                    property.default.as_ref()?.clone(),
+                ))
+            })
+            .expect("canonical widget has a bindable Boolean default");
+        let starting_revision = registry.revision().expect("read starting revision");
+        let (surface_id, mut session) =
+            open_shared_widget_preview_session(&registry, &capability_id)
+                .expect("open transient shared widget preview");
+        let initial_bool = initial_value
+            .as_bool()
+            .expect("selected property has a Boolean default");
+        let updated_value = json!(!initial_bool);
+        let data_path = shared_widget_property_path(&property_name);
+        let component = &session
+            .adapter()
+            .surface(&surface_id)
+            .expect("preview surface")
+            .components
+            .values()
+            .next()
+            .expect("preview component");
+        assert!(matches!(
+            component.props.get(&property_name),
+            Some(A2uiBoundValue::Path { path }) if path == &data_path
+        ));
+        assert_eq!(
+            session
+                .adapter()
+                .surface(&surface_id)
+                .expect("preview surface")
+                .data_model[&property_name],
+            initial_value
+        );
+
+        let outcome = apply_shared_widget_preview_events(
+            &registry,
+            &capability_id,
+            &surface_id,
+            &mut session,
+            vec![
+                A2uiWidgetEvent::DataPatch {
+                    path: data_path.clone(),
+                    value: updated_value.clone(),
+                },
+                A2uiWidgetEvent::DataPatch {
+                    path: data_path,
+                    value: json!("wrong-type"),
+                },
+                A2uiWidgetEvent::InvokeCall {
+                    call_id: "blocked-preview-call".into(),
+                    function: "example.action".into(),
+                    args: BTreeMap::new(),
+                },
+            ],
+        )
+        .expect("dispatch preview data patch and block action");
+
+        assert_eq!(outcome.accepted, 1);
+        assert_eq!(outcome.rejected, 1);
+        assert_eq!(outcome.blocked_calls, 1);
+        assert_eq!(
+            session
+                .adapter()
+                .surface(&surface_id)
+                .expect("updated preview surface")
+                .data_model[&property_name],
+            updated_value
+        );
+        assert_eq!(session.pending_agent_event_count(), 0);
+        assert_eq!(
+            registry.revision().expect("read ending revision"),
+            starting_revision,
+            "preview input must not persist or advance the profile registry"
+        );
+        drop(session);
         drop(registry);
         std::fs::remove_dir_all(directory).expect("remove isolated registry directory");
     }

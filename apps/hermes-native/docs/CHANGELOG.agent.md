@@ -4997,3 +4997,13 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No benchmark claim.
 - **risks:** User-configurable values, installation, live model output, and production data binding remain open.
 - **follow_up:** Add a guarded preview editor and reviewable install/update flow.
+- **id:** doofus-code-p0-ce05-shared-preview-transient-values-20261214
+- **timestamp:** 2026-12-14T18:29:06Z
+- **what:** Enabled transient, UCM-contract-validated input for the shared canonical widget A2UI preview; scalar bindings use the isolated host session data model and action calls remain blocked.
+- **why:** Make shared widgets interactively reviewable as a step toward live widget editing without installing components or persisting preview state.
+- **components:** Hermes Native Task Manager; UCM widget contracts; A2UI surface adapter and renderer; profile widget registry (read-only during preview).
+- **type:** product implementation and regression coverage.
+- **validation:** The focused transient input regression passed, proving a valid Boolean update, wrong-type rejection, blocked action call, empty agent queue, and unchanged registry revision. Locked all-target cargo check with agent-automation, rustfmt check, and git diff check passed. An initial invocation without the test feature and two compile errors were corrected before the passing run.
+- **performance:** No benchmark claim; event validation reads the current bounded profile-merged UCM library and dispatches only accepted preview data patches.
+- **risks:** Generated transcript package previews remain inert; production telemetry binding, model-generated widget acceptance, shared widget installation, UWS/native inspector breadth, and packaged Windows acceptance remain open.
+- **follow_up:** Continue CE-05 model-generated candidate acceptance and runtime discovery while preserving P0 evidence gates.
