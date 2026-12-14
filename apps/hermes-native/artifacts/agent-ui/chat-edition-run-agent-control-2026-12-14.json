@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "captured_at_utc": "2026-12-14T21:48:00Z",
+  "source_commit": "47baccf3ebb80cf00aec96f92679c8f485bed073",
+  "route": "/",
+  "interface_mode": "Simple",
+  "layout_profile": "sidebar-left",
+  "viewport_px": "1440x900",
+  "gateway": "disabled / isolated",
+  "capture": "agent-automation headless egui renderer",
+  "run_agent_control": "visible; disabled because Gateway is disconnected and the prompt is empty",
+  "app_sources_sha256": {
+    "apps/hermes-native/src/keybindings_ui.rs": "94963b5527e128b9a612b787676b5022857cb8dbced52f477da3c08bfa850fae",
+    "apps/hermes-native/src/keybindings.rs": "ada6a6cedf9d68cfae05e7fb179bcf5fa2199e39702f324053b89a6bf0bda0f7",
+    "apps/hermes-native/src/app.rs": "8c52608c1c4289e4b66845d0bf13dc28d5c2ede656b17756629a87fb552cf68f"
+  },
+  "executable_sha256": "52c6d17a404152d366cf9caf17cb541b1a9fba28e6a211fe78e30edcba3864b8",
+  "screenshot_sha256": "f2dc3da16c234c58ecb0be67c42ffc3b373d7a5dab197105d822430669ba42d8",
+  "validation_note": "Current-source offline UI frame. Does not prove foreground/native packaged, live Gateway/provider, task-plan, or reference-paired acceptance."
+}

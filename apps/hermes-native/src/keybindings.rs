@@ -50,6 +50,12 @@ impl ActionDefinition {
 /// actions are deliberately absent until their native handlers exist.
 pub const NATIVE_ACTIONS: &[ActionDefinition] = &[
     ActionDefinition {
+        id: "chat.send",
+        category: "chat",
+        defaults: &["f5"],
+        mac_defaults: None,
+    },
+    ActionDefinition {
         id: "nav.commandPalette",
         category: "navigation",
         defaults: &["mod+k", "mod+p"],
@@ -491,6 +497,7 @@ mod tests {
     fn defaults_are_available_without_creating_a_file() {
         let directory = TestDirectory::new();
         let store = KeybindingStore::load(directory.file(), KeyPlatform::Other).unwrap();
+        assert_eq!(store.bindings_for("chat.send").unwrap(), ["f5"]);
         assert_eq!(
             store.bindings_for("nav.commandPalette").unwrap(),
             ["mod+k", "mod+p"]

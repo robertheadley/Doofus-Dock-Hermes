@@ -380,6 +380,7 @@ fn key_token(key: Key) -> Option<&'static str> {
 
 fn category_name(category: &str) -> &'static str {
     match category {
+        "chat" => "Chat",
         "navigation" => "Navigation",
         "session" => "Session",
         "view" => "View",
@@ -389,6 +390,7 @@ fn category_name(category: &str) -> &'static str {
 
 fn action_name(action_id: &str) -> String {
     match action_id {
+        "chat.send" => "Run agent".to_owned(),
         "nav.commandPalette" => "Open command palette".to_owned(),
         "view.findInPage" => "Find in transcript".to_owned(),
         "view.findNext" => "Find next".to_owned(),
@@ -465,6 +467,11 @@ mod tests {
         let mut harness = harness(panel, state.store.clone());
         assert!(
             harness
+                .query_by_label("Record binding for chat.send")
+                .is_some()
+        );
+        assert!(
+            harness
                 .query_by_label("Record binding for nav.commandPalette")
                 .is_some()
         );
@@ -475,7 +482,11 @@ mod tests {
                 .query_by_label("Record binding for nav.commandPalette")
                 .is_none()
         );
-
+        assert!(
+            harness
+                .query_by_label("Record binding for chat.send")
+                .is_some()
+        );
         harness
             .get_by_label("Search keybindings")
             .type_text("find previous");
@@ -612,5 +623,15 @@ mod tests {
                 .unwrap(),
             ["x"]
         );
+    }
+
+    #[test]
+    fn function_key_binding_is_available_for_chat_composer() {
+        assert_eq!(
+            key_event_to_combo(egui::Key::F5, egui::Modifiers::NONE, KeyPlatform::Other),
+            Some("f5".into())
+        );
+        assert_eq!(action_name("chat.send"), "Run agent");
+        assert_eq!(category_name("chat"), "Chat");
     }
 }

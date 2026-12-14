@@ -8298,3 +8298,23 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance change or claim.
 - **risks:** Screenshot is from an offscreen renderer with Gateway disabled; packaged/foreground visual acceptance, live model/session and full mockup pairing remain open. One stale pre-build capture was detected by identical hash, removed, and recaptured after a clean binary rebuild.
 - **follow_up:** Continue the compact shell's data-backed cards and complete CE-01–03 live workflow acceptance; keep CE-07 visual/packaged acceptance open.
+- **id:** doofus-code-p0-ce01-run-agent-f5-20261214
+- **timestamp:** 2026-12-14T21:44:26Z
+- **what:** Added the mockup-facing Run Agent (F5) control to the wide New Chat/Session bar, registered the Chat / Run agent keybinding, and routed both entry points through existing guarded session creation/submission.
+- **why:** Add the primary task-start action shown in the operator's Doofus Code mockup while preserving existing Gateway ownership and prompt lifecycle safeguards.
+- **components:** Hermes Native chat context bar, editable keybinding catalog/settings, guarded prompt routing, CE-01 evidence and artifacts.
+- **type:** P0 product UI increment and regression coverage.
+- **validation:** Focused active-session submit, focused-composer F5, disconnected toolbar render, F5 default mapping, keybinding settings category/search tests passed. Locked all-target check, rustfmt, diff check, and an offline 1440x900 screenshot with source/executable/PNG SHA-256 receipt passed. One Windows rustc access violation under normal job scheduling cleared with the serial focused test rerun.
+- **performance:** No performance or latency claim; no benchmark run.
+- **risks:** Live Gateway/provider, New Chat live create through F5, foreground packaged interaction, canonical task-plan integration, and paired mockup acceptance remain open. Existing unused `RuntimeDescription::supports` warning remains.
+- **follow_up:** Continue CE-01–03 live first-usable workflow gates and bind the mockup's real task, tool, approval, verification and widget-editing cards to canonical runtime evidence; keep CE-01/P0 open.
+- **id:** doofus-code-p0-ce01-run-agent-newchat-validation-20261214
+- **timestamp:** 2026-12-14T21:48:00Z
+- **what:** Extended the New Chat create-then-submit regression to exercise the Run Agent button and verify the returned runtime session receives the original draft.
+- **why:** Prove the mockup-facing primary action works across both New Chat creation and active-session submission paths.
+- **components:** Hermes Native chat context bar, New Chat Gateway create/submit lifecycle, CE-01 regression evidence.
+- **type:** focused validation.
+- **validation:** `cargo test --locked --jobs 1 -p hermes-native --features agent-automation new_chat_run_agent_creates_session_then_submits_draft_on_runtime_id` passed; captured offline frame and validated its source/executable/screenshot receipt.
+- **performance:** No performance claim.
+- **risks:** Live Gateway/provider and packaged Windows acceptance remain open.
+- **follow_up:** Continue CE-01–03 live first-usable gates and mockup data-backed interaction slices; CE-01/P0 remain open.

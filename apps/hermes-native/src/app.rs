@@ -6714,6 +6714,30 @@ fn render_message() -> &'static str {
                     }
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    if matches!(self.route, AppRoute::NewChat | AppRoute::Session(_)) {
+                        let run_enabled = self.can_run_agent_from_current_chat();
+                        let run_accent = self
+                            .current_workbench()
+                            .map_or(ACCENT, |workbench| workbench.title);
+                        let run = ui
+                            .add_enabled(
+                                run_enabled,
+                                egui::Button::new(
+                                    RichText::new("Run Agent (F5)").strong().color(BG),
+                                )
+                                .fill(run_accent),
+                            )
+                            .accessible_name("Run Agent (F5)")
+                            .on_hover_text(if run_enabled {
+                                "Start this prompt with Hermes"
+                            } else {
+                                "Connect Hermes and enter a ready prompt to run the agent"
+                            });
+                        if run.clicked() {
+                            self.run_agent_from_current_chat();
+                        }
+                        ui.add_space(8.0);
+                    }
                     let color = if gateway_connected {
                         Color32::from_rgb(52, 211, 153)
                     } else {
@@ -23523,6 +23547,79 @@ fn render_message() -> &'static str {
             return;
         }
         self.begin_create_session(text);
+    }
+
+    fn can_run_agent_from_current_chat(&self) -> bool {
+        if !self.gateway_connected || self.gateway_discovery.is_none() {
+            return false;
+        }
+        if self.active_session_is_read_only() {
+            return false;
+        }
+        if self.message_edit.is_some() {
+            return false;
+        }
+
+        let session_id = match &self.route {
+            AppRoute::NewChat if self.active_runtime_session_id.is_none() => None,
+            AppRoute::Session(_) => {
+                let Some(session_id) = self.active_runtime_session_id.as_deref() else {
+                    return false;
+                };
+                Some(session_id)
+            }
+            _ => return false,
+        };
+
+        if session_id.is_none() && self.pending_create.is_some() {
+            return false;
+        }
+        if session_id.is_none()
+            && (self.gateway_endpoint.is_none() || self.gateway_runtime.is_none())
+        {
+            return false;
+        }
+        if let Some(session_id) = session_id {
+            let pending_key =
+                self.session_identity_key(session_id, self.active_session_profile.as_deref());
+            if self.pending_submissions.contains_key(&pending_key)
+                || self
+                    .pending_new_chat_workspace_set
+                    .as_ref()
+                    .is_some_and(|pending| pending.runtime_session_id == session_id)
+            {
+                return false;
+            }
+        }
+
+        let attachments_ready = self.composer_attachments.iter().all(|attachment| {
+            attachment.request_id.is_none()
+                && attachment.error.is_none()
+                && attachment.ref_text.is_some()
+                && attachment.attached_session_id.as_deref() == session_id
+        });
+        attachments_ready
+            && if session_id.is_some() {
+                !self.draft.trim().is_empty() || !self.composer_attachments.is_empty()
+            } else {
+                !self.draft.trim().is_empty()
+            }
+    }
+
+    fn run_agent_from_current_chat(&mut self) {
+        if !self.can_run_agent_from_current_chat() {
+            self.status = "Run Agent needs a connected writable chat and a ready prompt; resolve pending sends or attachments first.".into();
+            return;
+        }
+        match &self.route {
+            AppRoute::NewChat => self.create_session_from_draft(),
+            AppRoute::Session(_) => {
+                if let Some(session_id) = self.active_runtime_session_id.clone() {
+                    self.submit_prompt(session_id);
+                }
+            }
+            _ => {}
+        }
     }
 
     fn create_blank_session_tab(&mut self) {
@@ -56512,6 +56609,71 @@ mod tests {
     }
 
     #[test]
+    fn run_agent_submits_the_active_chat_through_the_existing_guarded_path() {
+        let (mut app, profile_dir) = isolated_app();
+        app.gateway_connected = true;
+        app.route = AppRoute::Session("stored-session".into());
+        app.active_runtime_session_id = Some("runtime-session".into());
+        app.active_session_profile = Some("work".into());
+        app.draft = "inspect the current implementation".into();
+        let (gateway, commands, _) = GatewayDiscovery::for_test_session_create_and_submit();
+        app.gateway_discovery = Some(gateway);
+
+        assert!(app.can_run_agent_from_current_chat());
+        app.run_agent_from_current_chat();
+
+        assert_eq!(app.draft, "");
+        let command = commands
+            .recv_timeout(std::time::Duration::from_secs(1))
+            .expect("Run Agent submits through the active Gateway session");
+        assert!(matches!(
+            command,
+            TestGatewayCommand::SubmitPrompt {
+                session_id,
+                profile: Some(profile),
+                text,
+                ..
+            } if session_id == "runtime-session"
+                && profile == "work"
+                && text == "inspect the current implementation"
+        ));
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn run_agent_f5_is_consumed_while_composer_requests_keyboard_input() {
+        let (mut app, profile_dir) = isolated_app();
+        let context = egui::Context::default();
+        let input = egui::RawInput {
+            events: vec![egui::Event::Key {
+                key: egui::Key::F5,
+                physical_key: Some(egui::Key::F5),
+                pressed: true,
+                repeat: false,
+                modifiers: egui::Modifiers::NONE,
+            }],
+            ..Default::default()
+        };
+        let mut draft = String::new();
+        let mut consumed = false;
+        context
+            .run_ui(input, |ui| {
+                let composer_id = ui.make_persistent_id("focused-run-agent-test-composer");
+                ui.memory_mut(|memory| memory.request_focus(composer_id));
+                ui.add(egui::TextEdit::singleline(&mut draft).id(composer_id));
+                let context = ui.ctx().clone();
+                assert!(context.egui_wants_keyboard_input());
+                consumed = app.consume_keybinding(&context, "chat.send");
+            })
+            .drop_without_applying_deltas();
+
+        assert!(consumed);
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
     fn composer_exposes_model_and_reasoning_controls_for_supported_session_model() {
         let (mut app, profile_dir) = isolated_app();
         app.route = AppRoute::Session("stored-session".into());
@@ -56628,6 +56790,8 @@ mod tests {
 
         let control = "Choose model or reasoning for this chat";
         assert!(harness.query_by_label(control).is_some());
+        assert!(harness.query_by_label("Run Agent (F5)").is_some());
+        assert!(!app.borrow().can_run_agent_from_current_chat());
         harness.get_by_label(control).click();
         harness.run();
         assert!(app.borrow().chat_model_picker_requested);
@@ -68369,7 +68533,7 @@ mod tests {
     }
 
     #[test]
-    fn new_chat_send_creates_session_then_submits_draft_on_runtime_id() {
+    fn new_chat_run_agent_creates_session_then_submits_draft_on_runtime_id() {
         let (mut app, profile_dir) = isolated_app();
         let (gateway, commands, events) = GatewayDiscovery::for_test_session_create_and_submit();
         app.gateway_discovery = Some(gateway);
@@ -68399,6 +68563,7 @@ mod tests {
             connection_id,
             effort: "high".into(),
         });
+        assert!(app.can_run_agent_from_current_chat());
 
         let frame_app = Rc::new(RefCell::new(app));
         let draw_app = Rc::clone(&frame_app);
@@ -68406,7 +68571,7 @@ mod tests {
             .with_size(egui::vec2(1100.0, 760.0))
             .build_ui(move |ui| draw_app.borrow_mut().draw(ui));
 
-        harness.get_by_label("Send").click();
+        harness.get_by_label("Run Agent (F5)").click();
         harness.run();
         let TestGatewayCommand::CreateSession { request_id, params } = commands
             .recv_timeout(std::time::Duration::from_secs(1))
@@ -83620,6 +83785,11 @@ impl HermesNativeApp {
             self.find_in_page_focus_pending = true;
             self.find_in_page_route = Some(self.route.path());
         }
+        let run_agent = matches!(self.route, AppRoute::NewChat | AppRoute::Session(_))
+            && self.consume_keybinding(&ctx, "chat.send");
+        if run_agent {
+            self.run_agent_from_current_chat();
+        }
         if self.find_in_page_open {
             let close_find = ctx.input_mut(|input| input.key_pressed(egui::Key::Escape));
             let next_find = self.consume_keybinding(&ctx, "view.findNext");
@@ -84241,7 +84411,24 @@ impl HermesNativeApp {
                 } => {
                     let combo = key_event_to_combo(*key, *modifiers, platform)?;
                     let has_modifier = combo.split('+').count() > 1;
-                    (!wants_keyboard || has_modifier)
+                    let is_function_key = matches!(
+                        key,
+                        egui::Key::F1
+                            | egui::Key::F2
+                            | egui::Key::F3
+                            | egui::Key::F4
+                            | egui::Key::F5
+                            | egui::Key::F6
+                            | egui::Key::F7
+                            | egui::Key::F8
+                            | egui::Key::F9
+                            | egui::Key::F10
+                            | egui::Key::F11
+                            | egui::Key::F12
+                    );
+                    (!wants_keyboard
+                        || has_modifier
+                        || (action_id == "chat.send" && is_function_key))
                         .then_some((combo, *key, *modifiers))
                         .filter(|(combo, _, _)| {
                             bindings.contains(combo)
