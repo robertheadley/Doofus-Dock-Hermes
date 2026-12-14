@@ -5007,3 +5007,13 @@ Published transcript-follow implementation commit `04743204c45ea5b4b9894166dbeba
 - **performance:** No benchmark claim; event validation reads the current bounded profile-merged UCM library and dispatches only accepted preview data patches.
 - **risks:** Generated transcript package previews remain inert; production telemetry binding, model-generated widget acceptance, shared widget installation, UWS/native inspector breadth, and packaged Windows acceptance remain open.
 - **follow_up:** Continue CE-05 model-generated candidate acceptance and runtime discovery while preserving P0 evidence gates.
+- **id:** doofus-code-p0-ce05-shared-preview-transient-values-publication-20261214
+- **timestamp:** 2026-12-14T18:31:57Z
+- **what:** Published implementation commit 137341750e63881f3c2eeb6e170eec3e707c2e67 to Doofus Code main and verified the remote SHA.
+- **why:** Deliver the tested contract-checked transient shared-widget preview interaction.
+- **components:** Doofus Code main; Hermes Native Task Manager; CE-05.
+- **type:** publication.
+- **validation:** Fast-forward push succeeded; git ls-remote origin refs/heads/main matched the implementation SHA. The embedded JSON execution receipt parses independently; changed local Markdown links and staged diff checks passed.
+- **performance:** No benchmark or performance claim.
+- **risks:** CE-05 and P0 remain open; generated widget acceptance, production data binding, and packaged UI acceptance remain outstanding.
+- **follow_up:** Continue the active P0 milestones, beginning with observed model-generated widget acceptance and the remaining CE-01–03 usable-agent gates.
