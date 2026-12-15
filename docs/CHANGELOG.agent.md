@@ -8761,3 +8761,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Reuses the existing five-second background sampler; no additional polling worker or performance claim.
 - **risks:** Source/headless evidence only; no live model-generated widget is proven to consume the binding. Existing unused `RuntimeDescription::supports` warning remains.
 - **follow_up:** Verify the rendered binding in a generated GPU widget, exercise unavailable/stale states, then complete packaged Windows and CE-07 acceptance.
+### CE-05 milestone wording reconciliation — 2026-12-15
+
+- **id:** `doofus-code-p0-ce05-ledger-reconcile-20261215`
+- **timestamp:** `2026-12-15T16:43:10Z`
+- **what:** Updated the CE-05 summary and remaining-work lists to record the new transient GPU data source while keeping live model-generated rendering and packaged acceptance open.
+- **why:** Keep the baseline status authority accurate after the source implementation landed.
+- **components:** Chat Edition baseline and widget backlog.
+- **type:** documentation.
+- **validation:** Exact source phrase checks passed; subsequent `git diff --check` passed.
+- **performance:** No behavior change.
+- **risks:** None beyond the existing lack of live model and packaged acceptance evidence.
+- **follow_up:** Obtain a real model-generated GPU widget and verify it on the packaged Windows app.
