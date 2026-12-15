@@ -2757,9 +2757,20 @@ struct ApprovalPrompt {
     server_request_id: Option<String>,
     command: String,
     description: String,
+    working_directory: Option<String>,
     choices: Vec<String>,
     response_pending: Option<(String, String)>,
     response_unknown: bool,
+}
+
+fn approval_working_directory(params: &serde_json::Value) -> Option<String> {
+    let value = params
+        .get("working_directory")
+        .or_else(|| params.get("cwd"))?
+        .as_str()?
+        .trim();
+    (!value.is_empty() && value.len() <= 4096 && !value.chars().any(char::is_control))
+        .then(|| value.to_owned())
 }
 
 struct SudoPrompt {
@@ -7524,6 +7535,10 @@ fn render_message() -> &'static str {
                         for (prompt_key, prompt) in &active_permission_prompts {
                             panel.separator();
                             panel.colored_label(ACCENT, "Permission required");
+                            panel.label(format!(
+                                "Working directory · {}",
+                                prompt.working_directory.as_deref().unwrap_or("not provided by Hermes")
+                            ));
                             if !prompt.command.is_empty() {
                                 panel
                                     .label(RichText::new(&prompt.command).monospace())
@@ -13515,6 +13530,10 @@ fn render_message() -> &'static str {
             ui.add_space(8.0);
             ui.group(|ui| {
                 ui.label(RichText::new("Permission required").strong().color(ACCENT));
+                ui.label(format!(
+                    "Working directory · {}",
+                    prompt.working_directory.as_deref().unwrap_or("not provided by Hermes")
+                ));
                 if !prompt.command.is_empty() {
                     ui.label(RichText::new(&prompt.command).monospace().color(TEXT))
                         .accessible_name(format!(
@@ -27881,6 +27900,7 @@ fn render_message() -> &'static str {
                     .and_then(|value| value.as_str())
                     .unwrap_or("dangerous command")
                     .to_owned();
+                prompt.working_directory = approval_working_directory(&params);
                 prompt.choices = choices;
                 prompt.response_pending = None;
                 prompt.response_unknown = false;
@@ -27914,6 +27934,7 @@ fn render_message() -> &'static str {
                     .and_then(|value| value.as_str())
                     .unwrap_or("dangerous command")
                     .to_owned(),
+                working_directory: approval_working_directory(&params),
                 choices,
                 response_pending: None,
                 response_unknown: false,
@@ -30076,6 +30097,7 @@ fn render_message() -> &'static str {
                                 .and_then(|value| value.as_str())
                                 .unwrap_or_default()
                                 .to_owned(),
+                            working_directory: approval_working_directory(&payload),
                             choices,
                             response_pending: None,
                             response_unknown: false,
@@ -77425,6 +77447,7 @@ mod tests {
             server_request_id: Some("reused-server-request".into()),
             command: "run tool".into(),
             description: "test request".into(),
+            working_directory: None,
             choices: vec!["once".into(), "deny".into()],
             response_pending: Some(("local-request".into(), "once".into())),
             response_unknown: false,
@@ -83609,6 +83632,7 @@ mod tests {
                 "profile":"work-profile",
                 "request_id":"task-panel-approval",
                 "command":"cargo test --locked",
+                "working_directory":"D:/fixture/workspace",
                 "description":"Run the workspace checks",
                 "choices":["once","deny"]
             }),
@@ -83625,6 +83649,7 @@ mod tests {
                 server_request_id: None,
                 command: "must not appear".into(),
                 description: "foreign profile".into(),
+                working_directory: None,
                 choices: vec!["once".into(), "deny".into()],
                 response_pending: None,
                 response_unknown: false,
@@ -83643,6 +83668,11 @@ mod tests {
                 .is_some()
         );
         assert!(harness.query_by_label("Permission required").is_some());
+        assert!(
+            harness
+                .query_by_label("Working directory · D:/fixture/workspace")
+                .is_some()
+        );
         assert!(harness.query_by_label("must not appear").is_none());
         assert!(
             harness

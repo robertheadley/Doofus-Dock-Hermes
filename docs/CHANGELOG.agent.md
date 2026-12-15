@@ -8700,3 +8700,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark claim.
 - **risks:** Does not prove live model update behavior or packaged acceptance.
 - **follow_up:** Continue live generated-widget and end-to-end review acceptance when available.
+## CE-03 approval directory provenance
+
+- **id:** `doofus-code-p0-ce03-approval-directory-provenance-20261215`
+- **timestamp:** `2026-12-15T15:28:52Z`
+- **what:** Approval requests retain a bounded provider-supplied `working_directory`/`cwd` value and show it on the transcript and Task Manager cards, with an explicit unavailable label when absent.
+- **why:** The mockup needs approval scope context; inferring a directory from the workspace could misrepresent where a command runs.
+- **components:** Hermes Native approval request projection and CE-03 evidence docs.
+- **type:** feature.
+- **validation:** Focused rendered Task Manager approval regression passed 1/1.
+- **performance:** No benchmark claim.
+- **risks:** This depends on Hermes supplying the field. Risk/purpose metadata, authenticated Gateway coverage and packaged acceptance remain open.
+- **follow_up:** Verify the pinned Gateway payload source and collect live approval evidence when the bridge is restored.

@@ -814,3 +814,7 @@ The direct appearance review now renders the requested built-in or saved user la
 ## CE-05 — target-bound widget update prompt (2026-12-15)
 
 The Task Manager can prepare an update request for exactly one selected installed widget. It includes that package's canonical UCM definition and package-default A2UI surface, while excluding persisted interaction state. The prompt requires the same capability ID and a higher semantic version; unknown targets fail closed. The generated response still follows normal validation, inert preview, explicit install, and revision/hash-bound migration review. This is prompt preparation and source/headless evidence only; live model generation, preview/install, hot-swap, and packaged Windows acceptance remain open.
+
+## CE-03 — approval working-directory provenance (2026-12-15)
+
+Pending approval cards now preserve and display `working_directory`/`cwd` only when supplied by Hermes, and state when it is missing. No directory is inferred from the workspace. The rendered fixture passes. Risk/purpose metadata, authenticated live Gateway behavior, and packaged acceptance remain open.
