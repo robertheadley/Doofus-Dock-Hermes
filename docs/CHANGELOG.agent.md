@@ -8896,3 +8896,17 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No runtime change.
 - **risks:** The execution log also contains Markdown and fenced JSON, so validators must parse structured record lines rather than assume the whole file is JSONL.
 - **follow_up:** Keep record-level validation aware of the mixed historical format.
+
+
+### CE-07 Task Manager and widget startup package check — 2026-12-15
+
+- **id:** `doofus-code-p0-ce07-task-manager-package-smoke-20261215`
+- **timestamp:** `2026-12-15T18:08:44Z`
+- **what:** Extended the Windows package smoke to require the Task Manager visibility toggle and Reusable widgets entry at startup, then ran it against a package built from the exact checked-out commit.
+- **why:** The mockup's key task and widget surfaces should be verified in the packaged app, not inferred from a route-only smoke.
+- **components:** Hermes Native portable package, Task Manager/widget startup surface, package acceptance runner and CE-07 records.
+- **type:** acceptance improvement.
+- **validation:** Source-matched package passed 13 route/surface checks; all four payload hashes matched; Gateway remained isolated. `node --check`, `git diff --check`, relative documentation links, and task ledger validation passed.
+- **performance:** Release binary was already cached; package build completed in about one second, smoke in about ten seconds.
+- **risks:** This remains off-screen and offline; live provider workflow, generated widget lifecycle and physical display are not proven.
+- **follow_up:** Continue toward live coding/provider acceptance and generated-widget preview/install; reconcile hosted DoofusDock promotion before publishing.

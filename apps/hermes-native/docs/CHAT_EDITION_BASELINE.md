@@ -349,3 +349,7 @@ The package built from Hermes commit `7291be09bc5a979b07149f40d72a06fda0464c2f`,
 ## CE-03 canonical task-plan bridge availability — 2026-12-15
 
 Hermes Bridge `health` and `list_projects` reads both returned `tunnel_client_not_seen`. The installed `doofus-hermes` tunnel runtime reports `stopped`, `ready=false`, no local health URL, and `OPENAI_ADMIN_KEY` unset. No tunnel restart was attempted without the externally managed admin credential. Canonical task/requirement progress therefore remains unavailable in the Task Manager; observed cargo output is still kept separate from requirement verification. Continue independent P0 work and retry authenticated bridge reads after the managed tunnel reconnects.
+
+## CE-07 source-matched Task Manager package smoke — 2026-12-15
+
+The package built from Hermes commit `1ff5b7853dabc0cb30270efddb2ad2ff705e396e`, Hermes source `8783054ef6cbafd86f10892241436862c1171a66`, and DoofusDock `3024b426483460d029e9d737e5c5b01d11f9e3a0` passed the stronger off-screen Windows smoke. In addition to 12 route/tab checks, the runner requires the visible **Hide Task Manager** toggle and **Reusable widgets** control at startup; the full receipt records 13 checks and matching hashes for all four package payloads while keeping the Gateway isolated: [receipt](../artifacts/agent-ui/portable-package-ui-smoke-1ff5b785-2026-12-15T18-08-44-111Z.json). This verifies a packaged Task Manager/widget entry surface, not live coding, model-generated widgets, physical display or CE-07/P0 acceptance.

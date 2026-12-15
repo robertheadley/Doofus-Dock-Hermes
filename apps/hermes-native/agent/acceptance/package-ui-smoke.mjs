@@ -68,6 +68,8 @@ try {
   assert.equal(initial.route?.path, "/", "Package did not open the New session view.");
   assert.equal(initial.snapshot?.gateway?.state, "isolated", "Package smoke must have the Gateway disabled.");
   assert.equal(initial.snapshot?.gateway?.session_count, 0, "Offline package helper must not attach to sessions.");
+  await page.getByRole("Button", { name: "Hide Task Manager" }).waitFor();
+  await page.getByRole("Button", { name: "Reusable widgets" }).waitFor();
   receipt.gateway_disabled = true;
 
   const capture = async (name, expectedPath, expectedTab = undefined) => {
@@ -79,6 +81,7 @@ try {
   };
 
   receipt.navigation.push({ control: "startup", route: initial.route.path, title: initial.route.title, capability_tab: initial.snapshot.capabilities.tab });
+  receipt.navigation.push({ control: "Task Manager and reusable-widget entry", route: initial.route.path, title: initial.route.title, capability_tab: initial.snapshot.capabilities.tab });
   await capture("Settings", "/settings");
   await page.getByRole("Button", { name: "Sessions" }).click();
   const settingsWithNavigation = await page.state();

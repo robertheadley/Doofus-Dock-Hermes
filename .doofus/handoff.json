@@ -193,8 +193,8 @@
     {
       "kind": "github_actions_workflow",
       "model": null,
-      "note": "Polled exact run 49598905009 at 2026-12-15T17:52Z. Run remains in progress in Hermes Native integration/acceptance tests; earlier vendor audit, API comparison, URNE projection, sync tests, format and Clippy passed. Verify the terminal conclusion and any automated DoofusDock main promotion before syncing or publishing local CE-03/CE-07 work.",
-      "observed_at": "2026-12-15T17:54:39Z",
+      "note": "Polled exact run 49598905009 at 2026-12-15T18:06:40Z. Hermes Native workspace integration/acceptance tests completed at 18:06:33Z; Verify refreshed pin and vendor sources is now in progress. Vendor contract suites, receipt, status artifact and automatic DoofusDock promotion remain pending. origin/main is still 56e6340; local package/navigation commit 1ff5b78 and CE-03 commit 7291be09 remain local.",
+      "observed_at": "2026-12-15T18:07:07Z",
       "pid": null,
       "process_id": "gh-run-49598905009",
       "provider": "codex",
@@ -1064,44 +1064,8 @@
     },
     {
       "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": ".doofus/handoff.json",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/agent/acceptance/README.md",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
       "owner": "codex",
-      "path": "apps/hermes-native/agent/acceptance/package-ui-smoke.mjs",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/docs/BACKLOG.md",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/docs/CHAT_EDITION_BASELINE.md",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "docs/CHANGELOG.agent.md",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "docs/EXECUTION_LOGS.md",
+      "path": ".doofus/handoff.json",
       "status": " M"
     },
     {
@@ -1120,18 +1084,6 @@
       "change_type": "untracked",
       "owner": "unattributed_preexisting",
       "path": "apps/hermes-native/artifacts/agent-ui/doofus-code-widget-browser-2026-12-14.png",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/portable-package-ui-smoke-7291be09-2026-12-15T17-45-49-882Z.json",
-      "status": "??"
-    },
-    {
-      "change_type": "untracked",
-      "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/artifacts/agent-ui/portable-package-ui-smoke-7291be09-2026-12-15T17-50-58-886Z.json",
       "status": "??"
     },
     {
@@ -1340,13 +1292,11 @@
     }
   ],
   "checkpoint": {
-    "command": "python apps/hermes-native/tools/doofus_task.py process record; python apps/hermes-native/tools/doofus_task.py checkpoint",
-    "evidence": [
-      "apps/hermes-native/artifacts/agent-ui/portable-package-ui-smoke-7291be09-2026-12-15T17-50-58-886Z.json#navigation"
-    ],
+    "command": "gh api repos/robertheadley/Doofus-Dock-Hermes/actions/jobs/152736421084",
+    "evidence": [],
     "state": "in_progress",
-    "summary": "Corrected CE-07 packaged offline navigation: opening the Sessions panel exposes Capabilities/Messaging/Artifacts/Scheduled jobs in Simple mode. Fresh package smoke passed 12 route/tab checks and verified four hashes; failure receipt retained. CE-03 disclosure commit 7291be09 remains local; origin/main is 56e6340. DoofusDock integration run 49598905009 is still live in Hermes acceptance tests, with possible automatic main promotion.",
-    "verified_at": "2026-12-15T17:54:54Z"
+    "summary": "CE-07 correction is committed locally as 1ff5b78: fresh package route smoke passed 12/12 states with four hashes and Gateway isolated. Hosted DoofusDock run 49598905009 advanced: Hermes workspace integration/acceptance tests passed and vendor pin verification is now in progress; main remains 56e6340. Canonical task-plan bridge still unavailable because managed tunnel is stopped and OPENAI_ADMIN_KEY is unset; provider-backed package/widget acceptance remains open.",
+    "verified_at": "2026-12-15T18:07:11Z"
   },
   "completed_subtasks": [
     "hermes-par-0017",
@@ -1442,7 +1392,7 @@
   ],
   "created_at": "2026-11-17T01:04:31Z",
   "current_owner": {
-    "lease_expires_at": "2026-12-15T18:54:54Z",
+    "lease_expires_at": "2026-12-15T19:07:11Z",
     "lease_id": "51f19b00-6857-4ca8-a9df-6689aeb3baf9",
     "model": null,
     "ownership_state": "active",
@@ -4771,9 +4721,9 @@
       "state": "failed"
     }
   ],
-  "last_event_id": "doofus-code-p0-checkpoint-20261215-1752-retry1",
+  "last_event_id": "doofus-code-p0-checkpoint-20261215-1806",
   "last_operation": {
-    "request_id": "doofus-code-p0-checkpoint-20261215-1752-retry1",
+    "request_id": "doofus-code-p0-checkpoint-20261215-1806",
     "state": "committed",
     "type": "task.checkpointed"
   },
@@ -4809,7 +4759,7 @@
     "provider": "codex"
   },
   "project_id": "doofus-dock-hermes",
-  "recommended_next_action": "Keep advancing P0 independently; poll exact hosted run 49598905009 and reconcile main promotion before committing/publishing the scoped package-smoke fix and local CE-03 commit. Next release-critical evidence: full live task-plan/requirement verification and provider-backed packaged coding plus recovery.",
+  "recommended_next_action": "Poll run 49598905009 through vendor contract validation and automatic promotion; reconcile resulting main before publishing local commits. Continue source-backed P0 work while external canonical task bridge and provider credential remain unavailable.",
   "remaining_subtasks": [
     "hermes-native-project",
     "hermes-native-ui-parity",
@@ -5226,7 +5176,7 @@
   ],
   "repository": {
     "branch": "codex/doofus-code-p0",
-    "change_fingerprint": "3bd6a2cd1519eb008efba65ca6ad1b170f3000167a30a29efb6c7d15f7d635a3",
+    "change_fingerprint": "e49c06a763719ea48899d8d5134a20e42df9342e6ea5527a153498642a4960cc",
     "changed_files": [
       {
         "path": ".doofus/events.jsonl",
@@ -5234,30 +5184,6 @@
       },
       {
         "path": ".doofus/handoff.json",
-        "status": " M"
-      },
-      {
-        "path": "apps/hermes-native/agent/acceptance/README.md",
-        "status": " M"
-      },
-      {
-        "path": "apps/hermes-native/agent/acceptance/package-ui-smoke.mjs",
-        "status": " M"
-      },
-      {
-        "path": "apps/hermes-native/docs/BACKLOG.md",
-        "status": " M"
-      },
-      {
-        "path": "apps/hermes-native/docs/CHAT_EDITION_BASELINE.md",
-        "status": " M"
-      },
-      {
-        "path": "docs/CHANGELOG.agent.md",
-        "status": " M"
-      },
-      {
-        "path": "docs/EXECUTION_LOGS.md",
         "status": " M"
       },
       {
@@ -5270,14 +5196,6 @@
       },
       {
         "path": "apps/hermes-native/artifacts/agent-ui/doofus-code-widget-browser-2026-12-14.png",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/portable-package-ui-smoke-7291be09-2026-12-15T17-45-49-882Z.json",
-        "status": "??"
-      },
-      {
-        "path": "apps/hermes-native/artifacts/agent-ui/portable-package-ui-smoke-7291be09-2026-12-15T17-50-58-886Z.json",
         "status": "??"
       },
       {
@@ -5417,14 +5335,14 @@
         "status": "??"
       }
     ],
-    "head_commit": "7291be09bc5a979b07149f40d72a06fda0464c2f",
+    "head_commit": "1ff5b7853dabc0cb30270efddb2ad2ff705e396e",
     "repository_identity": "https://github.com/robertheadley/Doofus-Dock-Hermes.git",
     "worktree_id": "fcfba3f735686c59b5917cda"
   },
-  "revision": 1499,
+  "revision": 1501,
   "schema_version": 1,
   "scope_task_id": "hermes-native-project",
-  "state_revision": 1499,
+  "state_revision": 1501,
   "task_description": "Deliver a first usable native Hermes agent-workflow UI on DoofusDock against pinned downloaded source 8783054ef6cbafd86f10892241436862c1171a66, covering model/provider connection, chat and prompt lifecycle, tools, skills, plugins/MCP and required supporting context/attachments. Visual polish and unrelated Desktop administration are deferred.",
   "task_id": "hermes-native-ui-parity",
   "task_ledger_revision": 209,
@@ -8323,9 +8241,14 @@
       "command": "node apps/hermes-native/agent/acceptance/package-ui-smoke.mjs; node --check apps/hermes-native/agent/acceptance/package-ui-smoke.mjs; git diff --check; python apps/hermes-native/tools/doofus_task.py validate",
       "result": "PASS: corrected package smoke 12/12 routes/tabs, 4/4 payload hashes, Gateway isolated; runner syntax, diff and task ledger validation pass.",
       "timestamp": "2026-12-15T17:54:54Z"
+    },
+    {
+      "command": "python apps/hermes-native/tools/doofus_task.py validate",
+      "result": "PASS: task ledger/event validation valid; hosted integration test step is terminal success and vendor pin verification is live.",
+      "timestamp": "2026-12-15T18:07:11Z"
     }
   ],
   "uncertain_operations": [],
   "unresolved_questions": [],
-  "updated_at": "2026-12-15T17:54:54Z"
+  "updated_at": "2026-12-15T18:07:11Z"
 }
