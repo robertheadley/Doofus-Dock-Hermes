@@ -1,16 +1,23 @@
 {
   "schema_version": 1,
-  "from_revision": "working-tree",
-  "to_revision": "working-tree",
-  "from_manifest_sha256": "d0f080573bc9396da529dc72cbacb28830fbc0a947700b318e3a65f6363617b1",
-  "to_manifest_sha256": "d0f080573bc9396da529dc72cbacb28830fbc0a947700b318e3a65f6363617b1",
+  "from_revision": "e85525334b62c18eb7dae4b7f655f86fafd37753",
+  "to_revision": "e85525334b62c18eb7dae4b7f655f86fafd37753",
+  "from_manifest_sha256": "fa95df8318ceea41f7ea641337e8997a8b2e696ca3a0c17634b59838506b4a6b",
+  "to_manifest_sha256": "fa95df8318ceea41f7ea641337e8997a8b2e696ca3a0c17634b59838506b4a6b",
   "added_capabilities": [],
   "modified_capabilities": [],
   "removed_or_deprecated_capabilities": [],
   "public_api_changes": [],
   "behavioral_changes": [
-    "1abdf98 ci: cover opt-in native Markdown in Dock workspace checks",
-    "081f161 Support selection across Markdown formatting"
+    "fd51326 docs: add research-backed continuous verification and optimization roadmap",
+    "498108b docs: consolidate engineering review follow-on after Chat Edition gate",
+    "13596cd docs: queue local-first CI after first usable Chat Edition",
+    "0a623ef docs: add SDF abstraction volumetric and shader research sources",
+    "1acfeb6 docs: add Simon Schreibt Game Art Tricks research reference",
+    "59521ce docs: record Fairlight and Alcatraz audiovisual research influences",
+    "f28ab27 docs: identify Farbrausch as primary procedural generation research reference",
+    "0087630 docs: record procedural visual composition north star and research sources",
+    "d4671f1 docs: defer physical display profiles and irregular interaction geometry"
   ],
   "bug_fixes": [],
   "performance_improvements": [],
@@ -37,5 +44,5 @@
   ],
   "recommended_integration_actions": [],
   "has_breaking_changes": false,
-  "change_manifest_sha256": "f376aa46d17bb59f0c15ed2d563ffdec93b8eaf3151c703b00e2c638fba4012e"
+  "change_manifest_sha256": "85f72a79838a8d290ce73ff8d9460815b760efb5d562b11fcf288b3719190eb2"
 }
