@@ -23,6 +23,8 @@ pub struct UiPatchParameters {
     pub accent: Option<UiPatchAccent>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub activity_rail_visible: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_panel_visible: Option<bool>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -211,6 +213,7 @@ mod tests {
         assert_eq!(proposal.parameters.task_panel_width_px, None);
         assert_eq!(proposal.parameters.accent, None);
         assert_eq!(proposal.parameters.activity_rail_visible, None);
+        assert_eq!(proposal.parameters.task_panel_visible, None);
     }
 
     #[test]
@@ -274,6 +277,17 @@ mod tests {
                 .activity_rail_visible,
             Some(false)
         );
+        let hidden_task_panel = VALID.replace(
+            "\"widget_radius_px\": 6",
+            "\"widget_radius_px\": 6, \"task_panel_visible\": false",
+        );
+        assert_eq!(
+            UiPatchProposal::parse_json(&hidden_task_panel)
+                .unwrap()
+                .parameters
+                .task_panel_visible,
+            Some(false)
+        );
     }
 
     #[test]
@@ -308,6 +322,12 @@ mod tests {
             preferences
                 .current
                 .and_then(|value| value.activity_rail_visible),
+            None
+        );
+        assert_eq!(
+            preferences
+                .current
+                .and_then(|value| value.task_panel_visible),
             None
         );
     }

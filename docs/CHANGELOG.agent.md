@@ -8472,3 +8472,43 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark claim.
 - **risks:** The test uses synthetic malformed candidate JSON; live model generation and successful install remain open.
 - **follow_up:** Validate a real model-created package and packaged preview/install/hot-swap when the authenticated service path is available.
+
+
+## 2026-12-14 — Reviewable Task Manager sidebar visibility
+
+- **id:** `doofus-code-p0-ce04-task-panel-visibility-20261214`
+- **timestamp:** `2026-12-14T23:45:32Z`
+- **what:** Added optional `task_panel_visible` to the owner-scoped UI patch so preview, apply, persisted receipt, and rollback include the right Task Manager sidebar. Added a per-window toolbar show/hide recovery control and updated the proposal summary.
+- **why:** The P0 visual target includes a live-editable Task Manager sidebar; existing patch controls could change rail visibility and panel width but could not hide or restore this sidebar.
+- **components:** Native UI-patch schema, preferences, wide-shell geometry, toolbar, baseline, architecture, README and backlog.
+- **type:** P0 CE-04 feature.
+- **validation:** Focused UI-patch tests passed 14/14; parser/card/persistence test coverage includes optional-field compatibility and rollback; rustfmt and diff checks passed. Locked all-target compile and documentation checks remain pending.
+- **performance:** No benchmark; the change affects derived shell geometry and performs no additional polling or service calls.
+- **risks:** The per-window toolbar override is transient; persisted visibility is changed through the reviewed proposal. Live-model editing, active-stream continuity and packaged visual acceptance remain open.
+- **follow_up:** Verify the completed docs and checks, then continue CE-04 `theme.apply` preview/undo and live-stream interaction acceptance.
+
+## 2026-12-15 — Task Manager sidebar visibility validation
+
+- **id:** `doofus-code-p0-ce04-task-panel-visibility-verification-20261215`
+- **timestamp:** `2026-12-15T00:06:25Z`
+- **what:** Recorded final validation and corrected focused-test issues: duplicate accessibility text, the effective-settings geometry fixture, app teardown before temporary-profile cleanup, and a receipt-writer retry before any file write.
+- **why:** Make the source/headless UI-editing slice reviewable with exact evidence and disclose retries.
+- **components:** Native UI patch, sidebar geometry and toolbar recovery; execution and change journals.
+- **type:** Validation and test correction.
+- **validation:** UI-patch suite 14/14; rendered-card, geometry and toolbar-recovery tests 1/1 each; locked all-target check, rustfmt, diff check and changed-document local-link audit passed.
+- **performance:** No benchmark performed.
+- **risks:** Live model-driven editing, active-stream continuity and packaged visual acceptance remain open.
+- **follow_up:** Continue CE-04 `theme.apply` preview/undo and live-stream acceptance; keep P0 active.
+
+## 2026-12-15 — Execution receipt audit retry
+
+- **id:** `doofus-code-p0-ce04-task-panel-visibility-docs-audit-retry-20261215`
+- **timestamp:** `2026-12-15T00:08:27Z`
+- **what:** Corrected the documentation check to match the parsed `request_id` field exactly instead of counting substring mentions.
+- **why:** The validation receipt references the implementation request ID, so a text count reports two matches even though there is one execution record.
+- **components:** Execution log validation.
+- **type:** Audit correction.
+- **validation:** Both new compact JSON receipts parse with all required fields and exact unique IDs.
+- **performance:** No runtime impact.
+- **risks:** None to product behavior.
+- **follow_up:** Continue the active P0 plan.

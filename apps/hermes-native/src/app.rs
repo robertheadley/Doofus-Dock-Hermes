@@ -873,7 +873,7 @@ pub fn registered_ui_action_catalog() -> serde_json::Value {
             {"type":"toggle_pane","permission":"ui_interaction","mutates":true,"schema":{"panel":[SESSIONS,BOTS,REVIEW,FILES,TERMINAL,"chat-sidebar","file-browser","bots"]}},
             {"type":"set_interface_mode","permission":"ui_interaction","mutates":true,"schema":{"mode":["advanced","simple"]}},
             {"type":"select_layout_profile","permission":"ui_interaction","mutates":true,"schema":{"profile_id":"one of the profiles available in the selected interface mode"}},
-            {"type":"propose_ui_patch","permission":"ui_interaction","mutates":true,"schema":{"owner":"exact object from state.get.ui_patch_context; connection_id, profile, stored_session_id, runtime_session_id must match the live active view","proposal":{"schema_version":1,"title":"1-96 printable characters","summary":"1-320 printable characters","parameters":{"compact_spacing_px":"integer 2..24","widget_radius_px":"integer 0..16","task_panel_width_px":"optional integer 220..480; omit to preserve current width","accent":"optional enum theme, mono, green, cyan, nous, violet, red, orange; omit to preserve current accent","activity_rail_visible":"optional boolean; omit to preserve current visibility"}}},"effect":"stages a review card only; it never previews or applies the patch"}
+            {"type":"propose_ui_patch","permission":"ui_interaction","mutates":true,"schema":{"owner":"exact object from state.get.ui_patch_context; connection_id, profile, stored_session_id, runtime_session_id must match the live active view","proposal":{"schema_version":1,"title":"1-96 printable characters","summary":"1-320 printable characters","parameters":{"compact_spacing_px":"integer 2..24","widget_radius_px":"integer 0..16","task_panel_width_px":"optional integer 220..480; omit to preserve current width","accent":"optional enum theme, mono, green, cyan, nous, violet, red, orange; omit to preserve current accent","activity_rail_visible":"optional boolean; omit to preserve current visibility","task_panel_visible":"optional boolean; omit to preserve current visibility"}}},"effect":"stages a review card only; it never previews or applies the patch"}
             ,{"type":"select_capabilities_tab","permission":"ui_interaction","mutates":true,"schema":{"tab":["skills","plugins","connectors","toolsets","doofusdock"]}}
             ,{"type":"refresh_capabilities","permission":"ui_interaction","mutates":false,"schema":{}}
             ,{"type":"refresh_plugin_catalog","permission":"ui_interaction","mutates":false,"schema":{}}
@@ -3381,6 +3381,7 @@ pub struct HermesNativeApp {
     widget_candidate_preview_keys: BTreeSet<String>,
     pending_a2ui_ui_patch_calls: VecDeque<QueuedA2uiUiPatchCall>,
     ui_patch_preview: Option<UiPatchPreview>,
+    mockup_task_panel_visibility_override: Option<bool>,
     ui_patch_base_style: Option<egui::Style>,
     agent_ui_patch_proposals: BTreeMap<String, AgentUiPatchProposal>,
     pending_theme_pickers: BTreeMap<String, PendingThemePicker>,
@@ -6148,6 +6149,7 @@ fn render_message() -> &'static str {
             widget_candidate_preview_keys: BTreeSet::new(),
             pending_a2ui_ui_patch_calls: VecDeque::new(),
             ui_patch_preview: None,
+            mockup_task_panel_visibility_override: None,
             ui_patch_base_style: None,
             agent_ui_patch_proposals: BTreeMap::new(),
             pending_theme_pickers: BTreeMap::new(),
@@ -6271,6 +6273,28 @@ fn render_message() -> &'static str {
                         }
                     }
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if !self.narrow_viewport
+                            && matches!(&self.route, AppRoute::NewChat | AppRoute::Session(_))
+                        {
+                            let saved_visibility = effective_ui_patch_parameters(
+                                self.ui_patch_preview
+                                    .as_ref()
+                                    .map(|preview| preview.proposal.parameters),
+                                self.workspace.preferences.ui_patch.current,
+                            )
+                            .and_then(|parameters| parameters.task_panel_visible)
+                            .unwrap_or(true);
+                            let visible = self
+                                .mockup_task_panel_visibility_override
+                                .unwrap_or(saved_visibility);
+                            if ui
+                                .button(if visible { "Hide Task Manager" } else { "Show Task Manager" })
+                                .on_hover_text("Toggle the right-side Task Manager for this window")
+                                .clicked()
+                            {
+                                self.mockup_task_panel_visibility_override = Some(!visible);
+                            }
+                        }
                         if ui.button("New window").clicked() {
                             self.execute_registered_action(RegisteredUiAction::OpenNewWindow)
                                 .unwrap_or_else(|error| self.status = error);
@@ -12812,6 +12836,8 @@ fn render_message() -> &'static str {
                                 "UI patch apply refused · matching preview is unavailable".into();
                             continue;
                         };
+                        let changes_task_panel_visibility =
+                            preview.proposal.parameters.task_panel_visible.is_some();
                         match self.workspace.apply_ui_patch(
                             preview.expected_revision,
                             &preview.proposal_id,
@@ -12820,6 +12846,9 @@ fn render_message() -> &'static str {
                         ) {
                             Ok(receipt) => {
                                 self.ui_patch_preview = None;
+                                if changes_task_panel_visibility {
+                                    self.mockup_task_panel_visibility_override = None;
+                                }
                                 self.status = format!(
                                     "UI patch applied · revision {}",
                                     receipt.applied_revision
@@ -12830,9 +12859,22 @@ fn render_message() -> &'static str {
                     }
                     UiPatchCardAction::Rollback => {
                         let revision = self.workspace.preferences.ui_patch.revision;
+                        let changes_task_panel_visibility = self
+                            .workspace
+                            .preferences
+                            .ui_patch
+                            .last_receipt
+                            .as_ref()
+                            .is_some_and(|receipt| {
+                                receipt.after.task_panel_visible
+                                    != receipt.before.and_then(|before| before.task_panel_visible)
+                            });
                         match self.workspace.rollback_ui_patch(revision, &id) {
                             Ok(receipt) => {
                                 self.ui_patch_preview = None;
+                                if changes_task_panel_visibility {
+                                    self.mockup_task_panel_visibility_override = None;
+                                }
                                 self.status = format!(
                                     "UI patch rolled back · revision {}",
                                     receipt.rollback_revision.unwrap_or(revision)
@@ -48445,8 +48487,14 @@ fn mockup_task_panel_width(
     content_width: f32,
     rail_width: f32,
     parameters: Option<UiPatchParameters>,
+    visibility_override: Option<bool>,
 ) -> f32 {
-    if content_width < 1120.0 {
+    if visibility_override
+        .or_else(|| parameters.and_then(|parameters| parameters.task_panel_visible))
+        .unwrap_or(true)
+        == false
+        || content_width < 1120.0
+    {
         return 0.0;
     }
     let maximum = (content_width - rail_width - 320.0).clamp(220.0, 480.0);
@@ -48492,6 +48540,9 @@ fn effective_ui_patch_parameters(
             activity_rail_visible: preview
                 .activity_rail_visible
                 .or_else(|| current.and_then(|value| value.activity_rail_visible)),
+            task_panel_visible: preview
+                .task_panel_visible
+                .or_else(|| current.and_then(|value| value.task_panel_visible)),
             ..preview
         })
     })
@@ -50721,8 +50772,24 @@ fn render_ui_patch_card(
                     },
                 ));
                 ui.end_row();
+                ui.label("Task Manager sidebar");
+                ui.label(proposal.parameters.task_panel_visible.map_or_else(
+                    || "unchanged".into(),
+                    |visible| {
+                        format!(
+                            "Task Manager {} to {}",
+                            if current.and_then(|value| value.task_panel_visible).unwrap_or(true) {
+                                "visible"
+                            } else {
+                                "hidden"
+                            },
+                            if visible { "visible" } else { "hidden" }
+                        )
+                    },
+                ));
+                ui.end_row();
             });
-        ui.weak("Preview includes the compact shell panel width and activity rail. Apply stores these settings; session and agent state are untouched.");
+        ui.weak("Preview includes compact shell spacing, panel width, and sidebars. Apply stores these settings; session and agent state are untouched.");
 
         if let Some(receipt) = receipt {
             if let Some(rollback_revision) = receipt.rollback_revision {
@@ -51311,6 +51378,7 @@ mod transcript_a2ui_tests {
             parameters: UiPatchParameters {
                 task_panel_width_px: Some(340),
                 activity_rail_visible: Some(false),
+                task_panel_visible: Some(false),
                 ..proposal.parameters
             },
             ..proposal
@@ -51346,7 +51414,12 @@ mod transcript_a2ui_tests {
         assert!(harness.query_by_label("Task panel width").is_some());
         assert!(harness.query_by_label("default px to 340 px").is_some());
         assert!(harness.query_by_label("Activity rail").is_some());
-        assert!(harness.query_by_label("visible to hidden").is_some());
+        assert!(harness.query_by_label("Task Manager sidebar").is_some());
+        assert!(
+            harness
+                .query_by_label("Task Manager visible to hidden")
+                .is_some()
+        );
 
         harness.get_by_label("Preview UI patch").click();
         harness.run();
@@ -64127,6 +64200,10 @@ mod tests {
             propose_ui_patch["schema"]["proposal"]["parameters"]["activity_rail_visible"],
             "optional boolean; omit to preserve current visibility"
         );
+        assert_eq!(
+            propose_ui_patch["schema"]["proposal"]["parameters"]["task_panel_visible"],
+            "optional boolean; omit to preserve current visibility"
+        );
     }
 
     #[test]
@@ -64148,6 +64225,7 @@ mod tests {
                 task_panel_width_px: Some(340),
                 accent: None,
                 activity_rail_visible: None,
+                task_panel_visible: None,
             },
         };
         let owner = UiPatchOwner {
@@ -82105,6 +82183,31 @@ mod tests {
     }
 
     #[test]
+    fn mockup_task_manager_toolbar_recovers_a_hidden_saved_sidebar() {
+        let (mut app, profile_dir) = isolated_app();
+        app.route = AppRoute::NewChat;
+        app.narrow_viewport = false;
+        app.workspace.preferences.ui_patch.current = Some(UiPatchParameters {
+            compact_spacing_px: 8,
+            widget_radius_px: 6,
+            task_panel_width_px: None,
+            accent: None,
+            activity_rail_visible: None,
+            task_panel_visible: Some(false),
+        });
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1440.0, 64.0))
+            .build_ui(|ui| app.toolbar(ui));
+        assert!(harness.query_by_label("Show Task Manager").is_some());
+        harness.get_by_label("Show Task Manager").click();
+        harness.run();
+        drop(harness);
+        assert_eq!(app.mockup_task_panel_visibility_override, Some(true));
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).unwrap();
+    }
+
+    #[test]
     fn task_panel_width_preview_is_bounded_and_preserves_unspecified_width() {
         let current = UiPatchParameters {
             compact_spacing_px: 8,
@@ -82112,6 +82215,7 @@ mod tests {
             task_panel_width_px: Some(360),
             accent: None,
             activity_rail_visible: Some(true),
+            task_panel_visible: Some(true),
         };
         let preview = UiPatchParameters {
             compact_spacing_px: 4,
@@ -82119,6 +82223,7 @@ mod tests {
             task_panel_width_px: None,
             accent: Some(UiPatchAccent::Cyan),
             activity_rail_visible: Some(false),
+            task_panel_visible: Some(false),
         };
         assert_eq!(
             effective_ui_patch_parameters(Some(preview), Some(current))
@@ -82135,6 +82240,11 @@ mod tests {
                 .and_then(|value| value.activity_rail_visible),
             Some(false)
         );
+        assert_eq!(
+            effective_ui_patch_parameters(Some(preview), Some(current))
+                .and_then(|value| value.task_panel_visible),
+            Some(false)
+        );
         let omitted_rail = UiPatchParameters {
             activity_rail_visible: None,
             ..preview
@@ -82144,12 +82254,44 @@ mod tests {
                 .and_then(|value| value.activity_rail_visible),
             Some(true)
         );
-        assert_eq!(mockup_task_panel_width(1440.0, 72.0, Some(current)), 360.0);
-        assert_eq!(mockup_task_panel_width(1440.0, 72.0, None), 280.0);
+        let omitted_panel_visibility = UiPatchParameters {
+            task_panel_visible: None,
+            ..preview
+        };
+        assert_eq!(
+            effective_ui_patch_parameters(Some(omitted_panel_visibility), Some(current))
+                .and_then(|value| value.task_panel_visible),
+            Some(true)
+        );
+        assert_eq!(
+            mockup_task_panel_width(1440.0, 72.0, Some(current), None),
+            360.0
+        );
+        assert_eq!(mockup_task_panel_width(1440.0, 72.0, None, None), 280.0);
+        assert_eq!(
+            mockup_task_panel_width(1440.0, 72.0, Some(current), Some(false)),
+            0.0
+        );
+        assert_eq!(
+            mockup_task_panel_width(1440.0, 72.0, Some(preview), None),
+            0.0
+        );
+        assert_eq!(
+            mockup_task_panel_width(
+                1440.0,
+                72.0,
+                effective_ui_patch_parameters(Some(preview), Some(current)),
+                Some(true)
+            ),
+            360.0
+        );
         assert_eq!(mockup_activity_rail_width(1440.0, Some(current)), 72.0);
         assert_eq!(mockup_activity_rail_width(1440.0, Some(preview)), 0.0);
         assert_eq!(mockup_activity_rail_width(1000.0, None), 58.0);
-        assert_eq!(mockup_task_panel_width(1119.0, 72.0, Some(current)), 0.0);
+        assert_eq!(
+            mockup_task_panel_width(1119.0, 72.0, Some(current), None),
+            0.0
+        );
         assert_eq!(
             mockup_task_panel_width(
                 1200.0,
@@ -82157,7 +82299,8 @@ mod tests {
                 Some(UiPatchParameters {
                     task_panel_width_px: Some(480),
                     ..current
-                })
+                }),
+                None
             ),
             480.0
         );
@@ -82168,7 +82311,8 @@ mod tests {
                 Some(UiPatchParameters {
                     task_panel_width_px: Some(600),
                     ..current
-                })
+                }),
+                None
             ),
             280.0
         );
@@ -84330,8 +84474,12 @@ impl HermesNativeApp {
         let mut dock_rect = content_rect;
         if mockup_shell {
             let rail_width = mockup_activity_rail_width(content_rect.width(), ui_patch_parameters);
-            let task_width =
-                mockup_task_panel_width(content_rect.width(), rail_width, ui_patch_parameters);
+            let task_width = mockup_task_panel_width(
+                content_rect.width(),
+                rail_width,
+                ui_patch_parameters,
+                self.mockup_task_panel_visibility_override,
+            );
             let rail_rect = Rect::from_min_max(
                 content_rect.min,
                 egui::pos2(content_rect.left() + rail_width, content_rect.bottom()),

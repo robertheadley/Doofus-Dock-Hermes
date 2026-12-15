@@ -789,3 +789,8 @@ Remaining: live model-generated widget/update acceptance, second independent wid
 
 - [x] Rerun cargo test --locked -p hermes-native --all-targets --features agent-automation -- --test-threads=1 after the current preview slice: 1,034 library + 17 automation-protocol + 3 launcher tests passed.
 - [ ] Restore the Hermes bridge tunnel client and obtain canonical project/task-plan receipts; current read-only bridge calls fail with 	unnel_client_not_seen. See [Chat Edition plan](../../../docs/CHAT_EDITION_PLAN.md) and [baseline](CHAT_EDITION_BASELINE.md). CE-01–03/P0 remain open.
+
+
+## CE-04 — reviewable Task Manager sidebar visibility (2026-12-14)
+
+Add optional Task Manager sidebar visibility to the existing owner-scoped UI patch. Preview reflows the wide shell; Apply and Rollback use the same revisioned preference receipt; omission preserves the prior value. Keep a toolbar recovery toggle available when hidden. Focused parser, rendered card, persistence/rollback, and geometry tests pass. This source/headless slice does not close CE-04/P0; live model-driven editing, active-stream continuity, and packaged interaction remain open.
