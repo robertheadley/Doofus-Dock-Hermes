@@ -8638,3 +8638,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark claim.
 - **risks:** Thumbnail does not reflow the active workspace; live stream and packaged acceptance remain open. CE-04/P0 are not accepted.
 - **follow_up:** Continue the full CE-00–CE-07 P0 objective.
+
+## P0 live acceptance bridge probe — 2026-12-15
+
+- **id:** `doofus-code-p0-bridge-live-acceptance-probe-20261215`
+- **timestamp:** `2026-12-15T01:57:50Z`
+- **what:** Rechecked canonical Hermes bridge health and local tunnel prerequisites; the bridge reports `tunnel_client_not_seen`, the executable and process are absent, and `OPENAI_ADMIN_KEY` is unset. Credential values were not read.
+- **why:** Live canonical task/plan receipts are required for CE-01–03 acceptance.
+- **components:** Doofus Code P0 external Hermes/Doofus bridge validation.
+- **type:** validation
+- **validation:** Read-only bridge health and local executable/process/variable-presence checks completed.
+- **performance:** Not applicable.
+- **risks:** Live acceptance cannot currently be obtained through the managed bridge; source/headless work remains possible. No live model or task was attempted.
+- **follow_up:** Continue independent source/packaged gates and retry live canonical acceptance after the managed tunnel runtime is restored.
