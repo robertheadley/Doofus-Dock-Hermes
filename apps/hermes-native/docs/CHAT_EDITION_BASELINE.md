@@ -319,7 +319,7 @@ Direct `theme.apply` now waits in the owning chat for explicit review. Preview t
 
 ### CE-03 provider-sourced approval directory — 2026-12-15
 
-Approval requests now retain an optional working directory supplied by Hermes (`working_directory` or `cwd`). The Task Manager and transcript approval card display that exact value, or explicitly say Hermes did not provide one. The app does not infer it from the active workspace. A rendered fixture confirms the provider value is visible alongside the existing owner-scoped choices. Risk and purpose metadata, live Gateway coverage, and packaged Windows acceptance remain open; CE-03/P0 stay unaccepted.
+Approval requests now retain provider-supplied working directory (`working_directory`/`cwd`), purpose, and risk fields with bounded control-character-free parsing. The Task Manager and transcript card display exact supplied values or say Hermes did not provide them; none are inferred. A rendered fixture verifies all three fields alongside owner-scoped choices. Live Gateway coverage and packaged Windows acceptance remain open; CE-03/P0 stay unaccepted.
 
 ### CE-05 target-bound widget update prompt — 2026-12-15
 

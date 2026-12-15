@@ -2758,6 +2758,8 @@ struct ApprovalPrompt {
     command: String,
     description: String,
     working_directory: Option<String>,
+    purpose: Option<String>,
+    risk: Option<String>,
     choices: Vec<String>,
     response_pending: Option<(String, String)>,
     response_unknown: bool,
@@ -2770,6 +2772,12 @@ fn approval_working_directory(params: &serde_json::Value) -> Option<String> {
         .as_str()?
         .trim();
     (!value.is_empty() && value.len() <= 4096 && !value.chars().any(char::is_control))
+        .then(|| value.to_owned())
+}
+
+fn approval_metadata(params: &serde_json::Value, field: &str) -> Option<String> {
+    let value = params.get(field)?.as_str()?.trim();
+    (!value.is_empty() && value.len() <= 2048 && !value.chars().any(char::is_control))
         .then(|| value.to_owned())
 }
 
@@ -7538,6 +7546,14 @@ fn render_message() -> &'static str {
                             panel.label(format!(
                                 "Working directory · {}",
                                 prompt.working_directory.as_deref().unwrap_or("not provided by Hermes")
+                            ));
+                            panel.label(format!(
+                                "Purpose · {}",
+                                prompt.purpose.as_deref().unwrap_or("not provided by Hermes")
+                            ));
+                            panel.label(format!(
+                                "Risk · {}",
+                                prompt.risk.as_deref().unwrap_or("not provided by Hermes")
                             ));
                             if !prompt.command.is_empty() {
                                 panel
@@ -13533,6 +13549,14 @@ fn render_message() -> &'static str {
                 ui.label(format!(
                     "Working directory · {}",
                     prompt.working_directory.as_deref().unwrap_or("not provided by Hermes")
+                ));
+                ui.label(format!(
+                    "Purpose · {}",
+                    prompt.purpose.as_deref().unwrap_or("not provided by Hermes")
+                ));
+                ui.label(format!(
+                    "Risk · {}",
+                    prompt.risk.as_deref().unwrap_or("not provided by Hermes")
                 ));
                 if !prompt.command.is_empty() {
                     ui.label(RichText::new(&prompt.command).monospace().color(TEXT))
@@ -27901,6 +27925,8 @@ fn render_message() -> &'static str {
                     .unwrap_or("dangerous command")
                     .to_owned();
                 prompt.working_directory = approval_working_directory(&params);
+                prompt.purpose = approval_metadata(&params, "purpose");
+                prompt.risk = approval_metadata(&params, "risk");
                 prompt.choices = choices;
                 prompt.response_pending = None;
                 prompt.response_unknown = false;
@@ -27935,6 +27961,8 @@ fn render_message() -> &'static str {
                     .unwrap_or("dangerous command")
                     .to_owned(),
                 working_directory: approval_working_directory(&params),
+                purpose: approval_metadata(&params, "purpose"),
+                risk: approval_metadata(&params, "risk"),
                 choices,
                 response_pending: None,
                 response_unknown: false,
@@ -30098,6 +30126,8 @@ fn render_message() -> &'static str {
                                 .unwrap_or_default()
                                 .to_owned(),
                             working_directory: approval_working_directory(&payload),
+                            purpose: approval_metadata(&payload, "purpose"),
+                            risk: approval_metadata(&payload, "risk"),
                             choices,
                             response_pending: None,
                             response_unknown: false,
@@ -77448,6 +77478,8 @@ mod tests {
             command: "run tool".into(),
             description: "test request".into(),
             working_directory: None,
+            purpose: None,
+            risk: None,
             choices: vec!["once".into(), "deny".into()],
             response_pending: Some(("local-request".into(), "once".into())),
             response_unknown: false,
@@ -83634,6 +83666,8 @@ mod tests {
                 "command":"cargo test --locked",
                 "working_directory":"D:/fixture/workspace",
                 "description":"Run the workspace checks",
+                "purpose":"Validate the current workspace",
+                "risk":"Local test execution",
                 "choices":["once","deny"]
             }),
             Some("gateway-task-panel-approval".into()),
@@ -83650,6 +83684,8 @@ mod tests {
                 command: "must not appear".into(),
                 description: "foreign profile".into(),
                 working_directory: None,
+                purpose: None,
+                risk: None,
                 choices: vec!["once".into(), "deny".into()],
                 response_pending: None,
                 response_unknown: false,
@@ -83671,6 +83707,16 @@ mod tests {
         assert!(
             harness
                 .query_by_label("Working directory · D:/fixture/workspace")
+                .is_some()
+        );
+        assert!(
+            harness
+                .query_by_label("Purpose · Validate the current workspace")
+                .is_some()
+        );
+        assert!(
+            harness
+                .query_by_label("Risk · Local test execution")
                 .is_some()
         );
         assert!(harness.query_by_label("must not appear").is_none());

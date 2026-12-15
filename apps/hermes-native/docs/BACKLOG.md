@@ -817,4 +817,4 @@ The Task Manager can prepare an update request for exactly one selected installe
 
 ## CE-03 — approval working-directory provenance (2026-12-15)
 
-Pending approval cards now preserve and display `working_directory`/`cwd` only when supplied by Hermes, and state when it is missing. No directory is inferred from the workspace. The rendered fixture passes. Risk/purpose metadata, authenticated live Gateway behavior, and packaged acceptance remain open.
+Pending approval cards now preserve provider-supplied `working_directory`/`cwd`, `purpose`, and `risk` fields, with an explicit unavailable label for each missing value. Values are bounded and are never inferred. The rendered fixture passes. Authenticated live Gateway behavior and packaged acceptance remain open.

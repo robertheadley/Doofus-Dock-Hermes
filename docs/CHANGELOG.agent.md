@@ -8712,3 +8712,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark claim.
 - **risks:** This depends on Hermes supplying the field. Risk/purpose metadata, authenticated Gateway coverage and packaged acceptance remain open.
 - **follow_up:** Verify the pinned Gateway payload source and collect live approval evidence when the bridge is restored.
+## CE-03 approval purpose and risk provenance
+
+- **id:** `doofus-code-p0-ce03-approval-purpose-risk-provenance-20261215`
+- **timestamp:** `2026-12-15T15:36:56Z`
+- **what:** Approval requests retain bounded provider-supplied `purpose` and `risk` fields and show them in both transcript and Task Manager cards, with explicit unavailable labels when absent.
+- **why:** The permission surface should expose the context Hermes actually supplied without inventing a purpose or rating.
+- **components:** Hermes Native approval projection, transcript card, Task Manager card, CE-03 baseline and backlog.
+- **type:** feature.
+- **validation:** Focused rendered regression passed 1/1; `cargo fmt --all -- --check` and `git diff --check` passed.
+- **performance:** No benchmark claim.
+- **risks:** Depends on provider payload fields; authenticated live Gateway and packaged Windows acceptance remain open.
+- **follow_up:** Verify field presence against live Gateway traffic when the bridge/provider path is available.
