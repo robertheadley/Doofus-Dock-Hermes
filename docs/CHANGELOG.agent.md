@@ -8748,3 +8748,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark claim.
 - **risks:** Rendered/headless evidence only; live driver sample rendering and packaged Windows acceptance remain open.
 - **follow_up:** Capture and inspect the packaged Windows Task Manager with a fresh driver sample during CE-07 acceptance.
+
+### CE-05 transient host GPU widget bindings — 2026-12-15
+
+- **id:** `doofus-code-p0-ce05-transient-widget-gpu-20261215`
+- **timestamp:** `2026-12-15T16:39:50Z`
+- **what:** Bound truthful NVIDIA host telemetry into installed A2UI widget sessions under read-only `_host.gpu`; rejected package defaults and widget patches to that namespace; excluded host values from profile interaction-state writes and migration comparisons; documented the contract in generation prompts.
+- **why:** Let generated widgets display live host state without inventing values or allowing packages to persist/manipulate operator hardware telemetry.
+- **components:** Hermes Native host telemetry, generated-widget prompt and validator, installed-widget A2UI session, profile widget-state persistence, CE-05 docs.
+- **type:** feature.
+- **validation:** Focused telemetry tests 6/6 and widget compiler tests 10/10 passed; locked all-target cargo check passed. `cargo fmt --all` completed. Rendered live widget/model and packaged acceptance were not run.
+- **performance:** Reuses the existing five-second background sampler; no additional polling worker or performance claim.
+- **risks:** Source/headless evidence only; no live model-generated widget is proven to consume the binding. Existing unused `RuntimeDescription::supports` warning remains.
+- **follow_up:** Verify the rendered binding in a generated GPU widget, exercise unavailable/stale states, then complete packaged Windows and CE-07 acceptance.

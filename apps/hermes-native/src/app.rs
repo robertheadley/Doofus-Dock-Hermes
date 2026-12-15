@@ -7119,6 +7119,9 @@ fn render_message() -> &'static str {
 
     fn mockup_task_panel(&mut self, ui: &mut Ui, rect: Rect) {
         let gpu_telemetry = self.host_gpu_telemetry.poll(ui.ctx());
+        if let Some((_, surface_id, session)) = self.installed_widget_instance.as_mut() {
+            let _ = apply_host_gpu_data_to_widget(session, surface_id, &gpu_telemetry);
+        }
         let active_permission_prompts = if self.active_session_is_read_only() {
             Vec::new()
         } else {
@@ -7892,10 +7895,9 @@ fn render_message() -> &'static str {
                 .as_ref()
                 .filter(|(id, _, _)| id == &widget_id)
                 .and_then(|(_, surface_id, session)| {
-                    session
-                        .adapter()
-                        .surface(surface_id)
-                        .map(|surface| surface.data_model.clone())
+                    session.adapter().surface(surface_id).map(|surface| {
+                        crate::host_gpu_telemetry::persistent_widget_data_model(&surface.data_model)
+                    })
                 });
             let compatibility = match (prior_data_model.as_ref(), old_default_data_model.as_ref()) {
                 (Some(live_state), Some(old_defaults)) => self
@@ -7969,10 +7971,15 @@ fn render_message() -> &'static str {
         for (surface_id, events) in pending_installed_widget_events {
             let mut inputs = Vec::new();
             let mut blocked_calls = 0usize;
+            let mut blocked_host_data_patches = 0usize;
             for event in events {
                 match event {
                     A2uiWidgetEvent::DataPatch { path, value } => {
-                        inputs.push(A2uiHostWidgetInput::DataPatch { path, value });
+                        if crate::host_gpu_telemetry::is_host_widget_data_path(&path) {
+                            blocked_host_data_patches += 1;
+                        } else {
+                            inputs.push(A2uiHostWidgetInput::DataPatch { path, value });
+                        }
                     }
                     A2uiWidgetEvent::InvokeCall { .. } => blocked_calls += 1,
                 }
@@ -7997,7 +8004,11 @@ fn render_message() -> &'static str {
                         session
                             .adapter()
                             .surface(&surface_id)
-                            .map(|surface| surface.data_model.clone())
+                            .map(|surface| {
+                                crate::host_gpu_telemetry::persistent_widget_data_model(
+                                    &surface.data_model,
+                                )
+                            })
                             .ok_or_else(|| "the updated widget surface is unavailable".to_owned())
                     })
                     .and_then(|data_model| {
@@ -8015,13 +8026,23 @@ fn render_message() -> &'static str {
                     })
             };
             match update {
-                Ok(()) if blocked_calls > 0 => {
+                Ok(()) if blocked_calls > 0 || blocked_host_data_patches > 0 => {
+                    let mut blocked = Vec::new();
+                    if blocked_calls > 0 {
+                        blocked.push(format!("{blocked_calls} function call(s)"));
+                    }
+                    if blocked_host_data_patches > 0 {
+                        blocked.push(format!(
+                            "{blocked_host_data_patches} read-only host data update(s)"
+                        ));
+                    }
                     self.status = if has_data_updates {
                         format!(
-                            "Updated local widget values · blocked {blocked_calls} function call(s)"
+                            "Updated local widget values · blocked {}",
+                            blocked.join(" and ")
                         )
                     } else {
-                        format!("Blocked {blocked_calls} widget function call(s)")
+                        format!("Blocked {}", blocked.join(" and "))
                     };
                     ui.ctx().request_repaint();
                 }
@@ -12865,7 +12886,11 @@ fn render_message() -> &'static str {
                             if active_id != &review.widget_id {
                                 return None;
                             }
-                            let live = session.adapter().surface(surface_id)?.data_model.clone();
+                            let live = session.adapter().surface(surface_id).map(|surface| {
+                                crate::host_gpu_telemetry::persistent_widget_data_model(
+                                    &surface.data_model,
+                                )
+                            })?;
                             let candidate_defaults =
                                 candidate.as_ref()?.package.surface.data_model.clone();
                             Some(widget_state_migration_changes(
@@ -12919,10 +12944,11 @@ fn render_message() -> &'static str {
                     .flatten()
                     .filter(|(id, _, _)| id == &candidate.package.capability.id)
                     .and_then(|(_, surface_id, session)| {
-                        session
-                            .adapter()
-                            .surface(surface_id)
-                            .map(|surface| surface.data_model.clone())
+                        session.adapter().surface(surface_id).map(|surface| {
+                            crate::host_gpu_telemetry::persistent_widget_data_model(
+                                &surface.data_model,
+                            )
+                        })
                     });
                 let migration_changes: Result<Vec<WidgetMigrationChange>, String> = match (
                     is_update,
@@ -51003,9 +51029,11 @@ fn open_installed_widget_session(
         return Err("Installed widget unexpectedly declares permissions".into());
     }
     let preserved_values = match (prior_data_model, old_default_data_model) {
-        (Some(previous), Some(old_defaults)) => {
-            preserve_compatible_widget_values(previous, old_defaults, &mut snapshot.data_model)
-        }
+        (Some(previous), Some(old_defaults)) => preserve_compatible_widget_values(
+            &crate::host_gpu_telemetry::persistent_widget_data_model(previous),
+            old_defaults,
+            &mut snapshot.data_model,
+        ),
         _ => 0,
     };
     let surface_id = snapshot.surface_id.clone();
@@ -51032,6 +51060,42 @@ fn open_installed_widget_session(
         return Err("Restored installed widget surface is unavailable".into());
     }
     Ok((surface_id, session, preserved_values, package_sha256))
+}
+
+fn apply_host_gpu_data_to_widget(
+    session: &mut A2uiHostSession,
+    surface_id: &str,
+    telemetry: &crate::host_gpu_telemetry::GpuTelemetryState,
+) -> Result<bool, String> {
+    let data = crate::host_gpu_telemetry::widget_runtime_data_model(telemetry);
+    let surface = session
+        .adapter()
+        .surface(surface_id)
+        .ok_or_else(|| "The installed widget surface is unavailable".to_owned())?;
+    if !surface.data_model.is_object() {
+        return Err("The installed widget data model is not an object".into());
+    }
+    if surface
+        .data_model
+        .get(crate::host_gpu_telemetry::HOST_WIDGET_DATA_KEY)
+        == Some(&data)
+    {
+        return Ok(false);
+    }
+    session
+        .adapter_mut()
+        .apply_message(
+            doofusdock_core::A2uiMessage::UpdateDataModel {
+                surface_id: surface_id.to_owned(),
+                ops: vec![doofusdock_core::A2uiDataPatchOp::Set {
+                    path: format!("/{}", crate::host_gpu_telemetry::HOST_WIDGET_DATA_KEY),
+                    value: data,
+                }],
+            },
+            None,
+        )
+        .map_err(|error| format!("Update transient widget GPU telemetry: {error}"))?;
+    Ok(true)
 }
 
 fn preserve_compatible_widget_values(

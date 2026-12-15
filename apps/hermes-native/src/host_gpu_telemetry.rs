@@ -10,6 +10,7 @@ const STALE_AFTER: Duration = Duration::from_secs(15);
 const PROBE_TIMEOUT: Duration = Duration::from_secs(2);
 const MAX_OUTPUT_BYTES: usize = 8 * 1024;
 const QUERY: &str = "--query-gpu=uuid,utilization.gpu,memory.free,memory.total,name";
+pub const HOST_WIDGET_DATA_KEY: &str = "_host";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GpuSample {
@@ -25,6 +26,49 @@ pub enum GpuTelemetryState {
     Checking,
     Available { sample: GpuSample, stale: bool },
     Unavailable(String),
+}
+
+/// Build the reserved, read-only runtime namespace exposed to an installed widget.
+pub fn widget_runtime_data_model(state: &GpuTelemetryState) -> serde_json::Value {
+    use serde_json::json;
+
+    let gpu = match state {
+        GpuTelemetryState::Checking => json!({
+            "available": false,
+            "stale": false,
+            "status": "Checking NVIDIA driver"
+        }),
+        GpuTelemetryState::Unavailable(_) => json!({
+            "available": false,
+            "stale": false,
+            "status": "GPU telemetry unavailable"
+        }),
+        GpuTelemetryState::Available { sample, stale } => json!({
+            "available": true,
+            "stale": stale,
+            "status": if *stale { "Stale NVIDIA driver sample" } else { "Live NVIDIA driver sample" },
+            "name": sample.name,
+            "utilization_percent": sample.utilization_percent,
+            "memory_free_mib": sample.memory_free_mib,
+            "memory_total_mib": sample.memory_total_mib
+        }),
+    };
+    json!({"gpu": gpu})
+}
+
+/// Return an interaction model with host-owned runtime values removed.
+pub fn persistent_widget_data_model(model: &serde_json::Value) -> serde_json::Value {
+    let mut persistent = model.clone();
+    if let Some(object) = persistent.as_object_mut() {
+        object.remove(HOST_WIDGET_DATA_KEY);
+    }
+    persistent
+}
+
+/// Host telemetry is read-only; widgets cannot write into its reserved JSON Pointer root.
+pub fn is_host_widget_data_path(path: &str) -> bool {
+    path.strip_prefix('/')
+        .is_some_and(|rest| rest == HOST_WIDGET_DATA_KEY || rest.starts_with("_host/"))
 }
 
 pub struct HostGpuTelemetry {
@@ -283,5 +327,54 @@ mod tests {
             parse_nvidia_smi_csv(output).unwrap_err(),
             "nvidia-smi returned more than one GPU; selection is not configured"
         );
+    }
+
+    #[test]
+    fn widget_runtime_namespace_is_typed_transient_and_marks_stale_data() {
+        let sample = GpuSample {
+            uuid: "GPU-test".into(),
+            utilization_percent: 42,
+            memory_free_mib: 8192,
+            memory_total_mib: 16384,
+            name: "NVIDIA Test Adapter".into(),
+        };
+        let live = widget_runtime_data_model(&GpuTelemetryState::Available {
+            sample: sample.clone(),
+            stale: false,
+        });
+        assert_eq!(live["gpu"]["available"], true);
+        assert_eq!(live["gpu"]["utilization_percent"], 42);
+        assert_eq!(live["gpu"]["memory_free_mib"], 8192);
+        assert_eq!(live["gpu"]["status"], "Live NVIDIA driver sample");
+
+        let stale = widget_runtime_data_model(&GpuTelemetryState::Available {
+            sample,
+            stale: true,
+        });
+        assert_eq!(stale["gpu"]["stale"], true);
+        assert_eq!(stale["gpu"]["status"], "Stale NVIDIA driver sample");
+
+        let unavailable = widget_runtime_data_model(&GpuTelemetryState::Unavailable(
+            "private process detail".into(),
+        ));
+        assert_eq!(unavailable["gpu"]["available"], false);
+        assert!(unavailable["gpu"].get("utilization_percent").is_none());
+        assert!(!unavailable.to_string().contains("private process detail"));
+    }
+
+    #[test]
+    fn host_widget_values_are_removed_before_profile_persistence_and_cannot_be_patched() {
+        let current = serde_json::json!({
+            "enabled": true,
+            "_host": {"gpu": {"utilization_percent": 99}}
+        });
+        assert_eq!(
+            persistent_widget_data_model(&current),
+            serde_json::json!({"enabled": true})
+        );
+        assert!(is_host_widget_data_path("/_host"));
+        assert!(is_host_widget_data_path("/_host/gpu/utilization_percent"));
+        assert!(!is_host_widget_data_path("/enabled"));
+        assert!(!is_host_widget_data_path("/_hostile/gpu"));
     }
 }

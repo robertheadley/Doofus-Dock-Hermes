@@ -280,3 +280,7 @@ Added an exact-owner toolbar Undo for successful `theme.apply` and `theme.pick` 
 ### CE-04 persistent UI-patch redo — 2026-12-15
 
 UI-patch receipts now record the latest redo revision and support revision-checked repeated Undo/Redo cycles. Rollback restores the receipt's before-values and advances the preference revision; Redo restores its after-values at another revision. Either action is refused after an intervening settings change, and the receipt survives preference reload. Older receipts deserialize with no redo revision. The review card exposes Undo or Redo according to the current receipt state. This closes only the UI-patch Undo/Redo transaction slice; direct `theme.apply` remains immediate with only transient Undo, and live model/stream continuity and packaged acceptance remain open.
+
+### CE-05 follow-up — transient host GPU data for installed widgets (2026-12-15)
+
+The local GPU telemetry source is now available to installed A2UI widget sessions through reserved read-only `_host.gpu` bindings. Host telemetry remains in memory only, generated package defaults cannot claim the namespace, and widget-originated patches are blocked. See the [baseline receipt](../apps/hermes-native/docs/CHAT_EDITION_BASELINE.md#ce-05-transient-host-gpu-binding--2026-12-15). Model-generated widget rendering and packaged acceptance remain open.

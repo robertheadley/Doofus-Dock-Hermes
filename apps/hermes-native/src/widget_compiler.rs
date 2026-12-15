@@ -1268,6 +1268,7 @@ pub fn generation_prompt(
          The surface must use catalog_sha256={} and only basic_catalog or doofusdock_catalog. The full catalog remains the validation authority.\n\
          Do not include permissions, renderer calls, agent calls, executable code, scripts, URLs, or external resources.\n\
          Use @path bindings only for values in the surface data_model. Mark simulated values explicitly in fixtures; production data must remain unavailable until an authoritative host data source is bound.\n\
+         The host exposes read-only live NVIDIA telemetry under the reserved runtime namespace _host.gpu: available, stale, status, and, only when available, name, utilization_percent, memory_free_mib, and memory_total_mib. Bind telemetry with @path values such as /_host/gpu/utilization_percent. Never declare _host in package data_model; the host injects it transiently and removes it before profile persistence. Treat these values as display-only data, not permissions or executable capabilities. Render status and avoid numeric telemetry fields when available is false.\n\
          The capability must be a user.widget.* UI component with a valid x-doofusdock-widget contract.\n\
          Existing installed widget IDs: {}\n\
          For a new widget, choose a new ID. Only reuse an existing ID when the user explicitly asked to update that widget; then increment its numeric major.minor.patch version.\n\
@@ -1391,6 +1392,17 @@ pub fn validate_generated_widget(
     }
     if !package.surface.permissions.is_empty() {
         return Err("Generated widget candidates cannot declare permissions.".into());
+    }
+    if package
+        .surface
+        .data_model
+        .get(crate::host_gpu_telemetry::HOST_WIDGET_DATA_KEY)
+        .is_some()
+    {
+        return Err(
+            "Generated widgets cannot declare the reserved _host runtime telemetry namespace."
+                .into(),
+        );
     }
     package
         .surface
@@ -1566,6 +1578,8 @@ mod tests {
         let prompt = generation_prompt("Build a GPU monitor", &library, &catalog).unwrap();
         assert!(prompt.contains("basic_catalog::"));
         assert!(prompt.contains(&catalog.catalog_sha256));
+        assert!(prompt.contains("reserved runtime namespace _host.gpu"));
+        assert!(prompt.contains("memory_total_mib"));
         assert!(generation_prompt(" ", &library, &catalog).is_err());
     }
 
@@ -1679,6 +1693,21 @@ mod tests {
             validate_generated_widget(&value.to_string(), &library, &catalog)
                 .unwrap_err()
                 .contains("provided-capability claims")
+        );
+    }
+
+    #[test]
+    fn rejects_package_defaults_in_reserved_host_runtime_namespace() {
+        let catalog = catalog();
+        let library = library();
+        let mut value = package_json();
+        value["surface"]["data_model"] = json!({
+            "_host": {"gpu": {"utilization_percent": 0}}
+        });
+        assert!(
+            validate_generated_widget(&value.to_string(), &library, &catalog)
+                .unwrap_err()
+                .contains("reserved _host runtime telemetry namespace")
         );
     }
 
