@@ -332,3 +332,12 @@ The Task Manager now reads a local NVIDIA driver sample through a bounded, async
 ### CE-05 transient host GPU binding — 2026-12-15
 
 Installed widget sessions receive a host-owned `_host.gpu` runtime object with availability, stale state, status, adapter name and utilization/free/total memory when the driver sample is valid. It is applied in memory through the pinned A2UI adapter, omitted from package defaults, blocked from widget-originated DataPatch inputs, and stripped before interaction-state persistence and update/rollback migration comparisons. The generation prompt describes the typed read-only contract and tells widgets to omit unavailable numeric fields. Focused telemetry tests passed 6/6, widget compiler tests passed 10/10, the rendered host-binding test passed 1/1 against the canonical A2UI renderer, and the locked all-target check passed. This is source/headless validation: no model response, preview/install cycle, packaged UI, or live widget rendering receipt was produced. CE-05/P0 remain open.
+
+## CE-03 transcript-bound Rust test failure details — 2026-12-15
+
+The Task Manager Verification summary now exposes a collapsed **Failure details** disclosure when observed Rust harness output contains failures. It is derived only from the matching terminal tool call in the active transcript, preserves the harness failure section as reported, and caps displayed detail at 6 KiB. If a failed harness omits its failure block, the panel says so. The UI explicitly labels the text as captured output and makes no correction suggestion. Focused parser, 6 KiB bound, rendered disclosure and accessibility tests pass. This remains headless/source evidence; packaged interaction, live task-plan requirement verification and reference visual pairing remain open, so CE-03/P0 stay in progress.
+
+
+## CE-07 hosted Windows package smoke — 2026-12-15
+
+Workflow 49595418180 built the portable Windows package from Hermes commit `65a767ea05727eddfaabcb35b93c84ecd89a8737`; package provenance, payload hashes, legacy memory/URNE, and task-context/code-index checks passed. The separate off-screen UI smoke failed before navigation because hosted `egui_glow` could not create an OpenGL 2.0+ context. The package artifact (workflow artifact 16909266315) remains useful build/provenance evidence, but this run is not Windows UI acceptance. Retry visual/native interaction on a runner with a supported graphics context or a packaged local acceptance host.

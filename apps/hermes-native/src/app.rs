@@ -7668,7 +7668,7 @@ fn render_message() -> &'static str {
                 panel.group(|panel| {
                     panel.label(RichText::new("Verification summary").strong());
                     panel.label("Requirements · unavailable (no connected task plan)");
-                    if let Some(summary) = test_summary {
+                    if let Some(summary) = test_summary.as_ref() {
                         let harnesses = if summary.harnesses == 1 {
                             "1 Rust harness".to_owned()
                         } else {
@@ -7688,6 +7688,27 @@ fn render_message() -> &'static str {
                         );
                     } else {
                         panel.label("Tests · no observed cargo test output");
+                    }
+                    if let Some(summary) = test_summary.as_ref().filter(|summary| summary.failed > 0) {
+                        egui::CollapsingHeader::new(format!(
+                            "Failure details · {} failed tests",
+                            summary.failed
+                        ))
+                        .id_salt("task-panel-test-failure-details")
+                        .show(panel, |panel| {
+                            panel.label(
+                                RichText::new(
+                                    "Captured from the matching cargo test output; no correction is inferred.",
+                                )
+                                .size(MICRO_TEXT_SIZE)
+                                .color(MUTED),
+                            );
+                            if let Some(details) = summary.failure_details.as_deref() {
+                                panel.add(egui::Label::new(RichText::new(details).monospace()).wrap());
+                            } else {
+                                panel.label("Failure output was not included in the transcript.");
+                            }
+                        });
                     }
                     panel.label("Unverified claims · not audited");
                     panel.label("Merge readiness · not assessed");
@@ -49055,7 +49076,7 @@ struct TranscriptCommandOutcomes {
     pending: usize,
 }
 
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
 struct TranscriptRustTestOutputSummary {
     harnesses: usize,
     passed: usize,
@@ -49063,6 +49084,7 @@ struct TranscriptRustTestOutputSummary {
     ignored: usize,
     measured: usize,
     filtered: usize,
+    failure_details: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -49214,6 +49236,7 @@ fn transcript_rust_test_output_summary(
             continue;
         };
         for output in terminal_result_output_text(&result.details) {
+            let mut output_has_failures = false;
             for line in output.lines() {
                 let Some((passed, failed, ignored, measured, filtered)) =
                     parse_rust_test_result_line(line)
@@ -49226,10 +49249,61 @@ fn transcript_rust_test_output_summary(
                 summary.ignored = summary.ignored.saturating_add(ignored);
                 summary.measured = summary.measured.saturating_add(measured);
                 summary.filtered = summary.filtered.saturating_add(filtered);
+                output_has_failures |= failed > 0;
+            }
+            if output_has_failures {
+                if let Some(details) = parse_rust_test_failure_details(&output) {
+                    let combined = match summary.failure_details.take() {
+                        Some(existing) => format!("{existing}\n\n{details}"),
+                        None => details,
+                    };
+                    summary.failure_details = Some(truncate_utf8_to_bytes(
+                        combined,
+                        MAX_RUST_TEST_FAILURE_DETAILS_BYTES,
+                    ));
+                }
             }
         }
     }
     (summary.harnesses > 0).then_some(summary)
+}
+
+const MAX_RUST_TEST_FAILURE_DETAILS_BYTES: usize = 6 * 1024;
+
+fn parse_rust_test_failure_details(output: &str) -> Option<String> {
+    let mut capturing = false;
+    let mut details = String::new();
+    for line in output.lines() {
+        if line.trim() == "failures:" {
+            if !details.is_empty() {
+                details.push('\n');
+            }
+            details.push_str(line);
+            capturing = true;
+        } else if capturing && line.trim_start().starts_with("test result:") {
+            capturing = false;
+        } else if capturing {
+            details.push('\n');
+            details.push_str(line);
+        }
+    }
+    let details = details.trim().to_owned();
+    (!details.is_empty())
+        .then(|| truncate_utf8_to_bytes(details, MAX_RUST_TEST_FAILURE_DETAILS_BYTES))
+}
+
+fn truncate_utf8_to_bytes(mut text: String, maximum: usize) -> String {
+    if text.len() <= maximum {
+        return text;
+    }
+    let marker = "\n[output truncated]";
+    let mut end = maximum.saturating_sub(marker.len());
+    while !text.is_char_boundary(end) {
+        end = end.saturating_sub(1);
+    }
+    text.truncate(end);
+    text.push_str(marker);
+    text
 }
 
 fn terminal_result_output_text(details: &str) -> Vec<String> {
@@ -83640,7 +83714,7 @@ mod tests {
                 "tool_call_id":"cargo-test-summary",
                 "content":json!({
                     "exit_code":101,
-                    "stdout":"test result: ok. 146 passed; 0 failed; 2 ignored; 0 measured; 1 filtered out; finished in 2.4s\ntest result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.2s"
+                    "stdout":"test result: ok. 146 passed; 0 failed; 2 ignored; 0 measured; 1 filtered out; finished in 2.4s\ntest app::tab_order ... FAILED\nfailures:\n\n---- app::tab_order stdout ----\nassertion failed: left == right\n  left: 42\n right: 39\n\nfailures:\n    app::tab_order\n\ntest result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.2s"
                 }).to_string()
             }),
         ];
@@ -83654,8 +83728,21 @@ mod tests {
                 ignored: 2,
                 measured: 0,
                 filtered: 1,
+                failure_details: Some("failures:\n\n---- app::tab_order stdout ----\nassertion failed: left == right\n  left: 42\n right: 39\n\nfailures:\n    app::tab_order".into()),
             })
         );
+    }
+
+    #[test]
+    fn task_panel_rust_test_failure_details_are_bounded() {
+        let output = format!(
+            "failures:\n\n---- app::large_failure stdout ----\n{}\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.0s",
+            "failure detail ".repeat(800)
+        );
+        let details =
+            parse_rust_test_failure_details(&output).expect("failure details are present");
+        assert!(details.len() <= MAX_RUST_TEST_FAILURE_DETAILS_BYTES);
+        assert!(details.ends_with("\n[output truncated]"));
     }
 
     #[test]
@@ -83704,8 +83791,24 @@ mod tests {
                     "stdout":"test result: ok. 146 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 1.0s"
                 }).to_string()
             }),
+            json!({
+                "role":"assistant",
+                "tool_calls":[{
+                    "id":"rendered-cargo-test-failure",
+                    "function":{"name":"terminal","arguments":r#"{"command":"cargo test --locked"}"#}
+                }]
+            }),
+            json!({"type":"tool_call","tool_call_id":"rendered-cargo-test-failure","name":"terminal","status":"complete"}),
+            json!({
+                "role":"tool",
+                "tool_call_id":"rendered-cargo-test-failure",
+                "content":json!({
+                    "exit_code":101,
+                    "stdout":"test app::tab_order ... FAILED\nfailures:\n\n---- app::tab_order stdout ----\nassertion failed: left == right\n\nfailures:\n    app::tab_order\n\ntest result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.2s"
+                }).to_string()
+            }),
         ];
-        let harness = egui_kittest::Harness::builder()
+        let mut harness = egui_kittest::Harness::builder()
             .with_size(egui::vec2(420.0, 620.0))
             .build_ui(move |ui| {
                 let rect = ui.max_rect();
@@ -83721,7 +83824,24 @@ mod tests {
         );
         assert!(
             harness
-                .query_by_label("Tests · 1 Rust harness · 146 passed · 0 failed · 2 ignored")
+                .query_by_label("Tests · 2 Rust harnesses · 150 passed · 2 failed · 2 ignored")
+                .is_some()
+        );
+        assert!(
+            harness
+                .query_by_label("Failure details · 2 failed tests")
+                .is_some()
+        );
+        harness
+            .get_by_label("Failure details · 2 failed tests")
+            .click();
+        harness.run();
+        assert!(harness.query_by_label("failures:\n\n---- app::tab_order stdout ----\nassertion failed: left == right\n\nfailures:\n    app::tab_order").is_some());
+        assert!(
+            harness
+                .query_by_label(
+                    "Captured from the matching cargo test output; no correction is inferred."
+                )
                 .is_some()
         );
         assert!(

@@ -8798,3 +8798,45 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No runtime or performance behavior changed.
 - **risks:** Hosted revalidation is pending. The overlay remains Hermes-specific and must be preserved during future DoofusDock refreshes.
 - **follow_up:** Publish the scoped fix to `main`; confirm the new DoofusDock integration workflow passes and the existing portable package smoke reaches a terminal state.
+
+
+### DoofusDock overlay audit fix published — 2026-12-15
+
+- **id:** `doofus-code-p0-ce00-overlay-publish-20261215`
+- **timestamp:** `2026-12-15T17:11:22Z`
+- **what:** Published commit `56e6340f411af65c83ec5dd98e7d14c6eda2b56f` to `main` with the declared A2UI three-way overlay and merge regression.
+- **why:** Restore the required hosted vendor-audit gate while retaining Hermes' host-capability A2UI behavior.
+- **components:** DoofusDock sync gate, source audit, CE-00 backlog and task records.
+- **type:** publication.
+- **validation:** Local sync suite passed 15/15 and exact candidate source audit reported zero vendor mismatches. `git ls-remote` matched the pushed commit. New hosted integration run 49598905009 is still running; the prior portable package run 49595418180 is still building.
+- **performance:** No runtime performance claim.
+- **risks:** Hosted compatibility and package acceptance are not yet terminal.
+- **follow_up:** Poll both exact workflow handles and continue the first-usable P0 critical path after their results.
+
+
+### CE-03 transcript-bound test failure details — 2026-12-15
+
+- **id:** `doofus-code-p0-ce03-test-failure-details-20261215`
+- **timestamp:** `2026-12-15T17:29:14Z`
+- **what:** Added a collapsed Task Manager disclosure for failed Rust test output from matching active-transcript terminal events, capped at 6 KiB.
+- **why:** Bring the mockup's verification failure details into the product using observed run data, without presenting invented causes or corrections.
+- **components:** Hermes Native Task Manager, transcript test-output projection, CE-03 baseline/plan/backlog.
+- **type:** feature.
+- **validation:** Focused parser/bounds regressions passed 3/3; rendered Verification summary and disclosure tests passed 2/2; all-workspace rustfmt and diff checks passed.
+- **performance:** Bounded text extraction only; no benchmark claim.
+- **risks:** Source/headless evidence only; packaged interaction and live task-plan verification remain open.
+- **follow_up:** Verify the failure disclosure in the packaged Windows app using an actual cargo test failure and complete CE-03 live-stream/task integration.
+
+
+### CE-07 hosted package smoke reconciliation — 2026-12-15
+
+- **id:** `doofus-code-p0-ce07-hosted-package-smoke-20261215`
+- **timestamp:** `2026-12-15T17:30:43Z`
+- **what:** Recorded Windows package build/provenance success separately from the failed off-screen UI smoke on workflow run 49595418180.
+- **why:** The hosted graphics runner could not initialize OpenGL 2.0+, so the UI interaction result does not establish app behavior.
+- **components:** Windows package workflow, CE-07 baseline and execution log.
+- **type:** verification.
+- **validation:** Exact run finished; package build and provenance/task-context checks passed; UI smoke failed before navigation; artifact 16909266315 uploaded.
+- **performance:** No performance evidence.
+- **risks:** No hosted visible/native UI acceptance from this run.
+- **follow_up:** Use a Windows acceptance host with supported graphics context; do not rerun the same hosted setup unchanged.

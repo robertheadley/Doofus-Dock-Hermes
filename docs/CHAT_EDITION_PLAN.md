@@ -284,3 +284,7 @@ UI-patch receipts now record the latest redo revision and support revision-check
 ### CE-05 follow-up — transient host GPU data for installed widgets (2026-12-15)
 
 The local GPU telemetry source is now available to installed A2UI widget sessions through reserved read-only `_host.gpu` bindings. Host telemetry remains in memory only, generated package defaults cannot claim the namespace, and widget-originated patches are blocked. See the [baseline receipt](../apps/hermes-native/docs/CHAT_EDITION_BASELINE.md#ce-05-transient-host-gpu-binding--2026-12-15). Model-generated widget rendering and packaged acceptance remain open.
+
+### CE-03 transcript-bound Rust test failure details — 2026-12-15
+
+The Verification summary now offers a collapsed failure disclosure for failed `cargo test` harness output associated with the matching terminal transcript event. Details are capped at 6 KiB, omitted when unavailable, and labeled as captured output; the UI does not infer causes or propose corrections. Focused parser (including the size limit) and rendered-accessibility tests pass. This advances the mockup's failure-detail surface without presenting illustrative claims as runtime facts. Live stream, canonical task-plan verification, packaged interaction and visual pairing remain open; CE-03/P0 are not accepted.
