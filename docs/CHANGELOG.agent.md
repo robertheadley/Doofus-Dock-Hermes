@@ -8625,3 +8625,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark claim.
 - **risks:** The preview is a thumbnail and does not reflow the active workspace. No live model, stream-continuity, foreground packaged or visual-reference acceptance is claimed. Existing `RuntimeDescription::supports` dead-code warning remains.
 - **follow_up:** Continue toward full workspace reflow preview and live CE-04 acceptance; all CE-00–CE-07 P0 gates remain in scope.
+
+## CE-04 layout thumbnail preview publication — 2026-12-15
+
+- **id:** `doofus-code-p0-ce04-layout-thumbnail-publication-20261215`
+- **timestamp:** `2026-12-15T01:56:25Z`
+- **what:** Published `034b4a7120dc726107da4a9cfbc8f071936bf999` to `main` and verified the remote reference.
+- **why:** Deliver the tested, isolated layout thumbnail review on the canonical branch.
+- **components:** Doofus Code `main`, CE-04 direct appearance review.
+- **type:** publication
+- **validation:** Push succeeded and `git ls-remote origin refs/heads/main` matched the implementation SHA; source and focused tests passed before publication.
+- **performance:** No benchmark claim.
+- **risks:** Thumbnail does not reflow the active workspace; live stream and packaged acceptance remain open. CE-04/P0 are not accepted.
+- **follow_up:** Continue the full CE-00–CE-07 P0 objective.
