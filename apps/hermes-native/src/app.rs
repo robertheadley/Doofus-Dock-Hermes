@@ -2684,6 +2684,53 @@ struct PendingThemePicker {
     owner: UiPatchOwner,
 }
 
+#[derive(Clone, Debug)]
+struct ValidatedThemeApply {
+    accent_input: Option<String>,
+    accent: Option<(Option<String>, Option<String>)>,
+    mode: Option<String>,
+    layout: Option<String>,
+}
+
+impl ValidatedThemeApply {
+    fn applied_values(&self) -> serde_json::Value {
+        let mut applied = serde_json::Map::new();
+        if let Some((_, accent_id)) = &self.accent {
+            applied.insert(
+                "accent".into(),
+                accent_id
+                    .clone()
+                    .map_or(serde_json::Value::Null, serde_json::Value::String),
+            );
+        }
+        if let Some(mode) = &self.mode {
+            applied.insert("mode".into(), mode.clone().into());
+        }
+        if let Some(layout) = &self.layout {
+            applied.insert("layout".into(), layout.clone().into());
+        }
+        serde_json::Value::Object(applied)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ThemeApplyAction {
+    Preview,
+    Apply,
+    Cancel,
+    RetryResponse,
+}
+
+#[derive(Clone, Debug)]
+struct PendingThemeApply {
+    server_request_id: String,
+    owner: UiPatchOwner,
+    request: ValidatedThemeApply,
+    before: ThemeAppearanceSnapshot,
+    preview_active: bool,
+    response_to_send: Option<serde_json::Value>,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct ThemeAppearanceSnapshot {
     layout: String,
@@ -3400,6 +3447,7 @@ pub struct HermesNativeApp {
     ui_patch_base_style: Option<egui::Style>,
     agent_ui_patch_proposals: BTreeMap<String, AgentUiPatchProposal>,
     pending_theme_pickers: BTreeMap<String, PendingThemePicker>,
+    pending_theme_applies: BTreeMap<String, PendingThemeApply>,
     theme_appearance_undo: Option<ThemeAppearanceUndo>,
     active_runtime_session_id: Option<String>,
     active_session_profile: Option<String>,
@@ -6169,6 +6217,7 @@ fn render_message() -> &'static str {
             ui_patch_base_style: None,
             agent_ui_patch_proposals: BTreeMap::new(),
             pending_theme_pickers: BTreeMap::new(),
+            pending_theme_applies: BTreeMap::new(),
             theme_appearance_undo: None,
             active_runtime_session_id: None,
             active_session_profile: None,
@@ -6233,9 +6282,31 @@ fn render_message() -> &'static str {
     }
 
     fn current_workbench(&self) -> Option<crate::workbench_theme::Workbench> {
-        crate::workbench_theme::active_with_accent(
-            self.workspace.preferences.workbench_accent_hex.as_deref(),
-        )
+        let preview = self.current_theme_apply_preview();
+        let accent = preview
+            .and_then(|pending| {
+                pending
+                    .request
+                    .accent
+                    .as_ref()
+                    .map(|(hex, _)| hex.as_deref())
+            })
+            .unwrap_or(self.workspace.preferences.workbench_accent_hex.as_deref());
+        crate::workbench_theme::active_with_accent(accent)
+    }
+
+    fn current_theme_apply_preview(&self) -> Option<&PendingThemeApply> {
+        let owner = self.current_ui_patch_owner()?;
+        let key = self.session_identity_key_for_connection(
+            Some(&owner.connection_id),
+            &owner.stored_session_id,
+            owner.profile.as_deref(),
+        );
+        self.pending_theme_applies.get(&key).filter(|pending| {
+            pending.preview_active
+                && pending.owner == owner
+                && self.theme_appearance_snapshot() == pending.before
+        })
     }
 
     fn theme_appearance_snapshot(&self) -> ThemeAppearanceSnapshot {
@@ -11377,6 +11448,11 @@ fn render_message() -> &'static str {
                 .get(&transcript_scroll_key)
                 .filter(|pending| active_ui_patch_owner.as_ref() == Some(&pending.owner))
                 .cloned();
+            let pending_theme_apply = self
+                .pending_theme_applies
+                .get(&transcript_scroll_key)
+                .filter(|pending| active_ui_patch_owner.as_ref() == Some(&pending.owner))
+                .cloned();
             let mut theme_picker_layouts = vec![
                 "sidebar-left".to_owned(),
                 "sidebar-right".to_owned(),
@@ -11421,6 +11497,7 @@ fn render_message() -> &'static str {
             let mut pending_widget_installs = Vec::new();
             let mut pending_widget_migration_actions = Vec::new();
             let mut pending_theme_picker_actions = Vec::new();
+            let mut pending_theme_apply_actions = Vec::new();
             let mut continue_cut_off_reply = false;
             let mut transcript_scroll =
                 transcript_scroll_area(&transcript_scroll_key).stick_to_bottom(false);
@@ -12655,6 +12732,15 @@ fn render_message() -> &'static str {
                             &mut pending_theme_picker_actions,
                         );
                     }
+                    if let Some(pending) = &pending_theme_apply {
+                        ui.separator();
+                        render_theme_apply_review_card(
+                            ui,
+                            &transcript_scroll_key,
+                            pending,
+                            &mut pending_theme_apply_actions,
+                        );
+                    }
                 });
             for (source_key, action) in pending_widget_migration_actions {
                 match action {
@@ -13143,6 +13229,10 @@ fn render_message() -> &'static str {
             drop(messages);
             for (key, choice) in pending_theme_picker_actions {
                 self.answer_theme_picker(&key, choice);
+                ui.ctx().request_repaint();
+            }
+            for (key, action) in pending_theme_apply_actions {
+                self.answer_theme_apply(&key, action);
                 ui.ctx().request_repaint();
             }
             if request_prompt_timeline_load {
@@ -27823,23 +27913,182 @@ fn render_message() -> &'static str {
         connection_id: Option<String>,
         replayed: bool,
     ) {
-        let before = self.theme_appearance_snapshot();
-        let response = self.theme_apply_result(
+        let validated = self.validate_theme_apply_request(
             &params,
             request_profile.as_deref(),
             connection_id.as_deref(),
             replayed,
         );
-        if response["success"] == true
-            && let Some(owner) = self.current_ui_patch_owner()
+        let (owner, request) = match validated {
+            Ok(validated) => validated,
+            Err(response) => {
+                if let Some(gateway) = &self.gateway_discovery
+                    && let Err(error) = gateway.respond_server_request(
+                        server_request_id,
+                        request_profile,
+                        Ok(response),
+                    )
+                {
+                    self.status = format!("Could not answer Hermes theme request: {error}");
+                }
+                return;
+            }
+        };
+        let key = self.session_identity_key_for_connection(
+            Some(&owner.connection_id),
+            &owner.stored_session_id,
+            owner.profile.as_deref(),
+        );
+        if self.pending_theme_applies.contains_key(&key)
+            || self.pending_theme_applies.len() >= 16
+            || self.ui_patch_preview.is_some()
+            || self.pending_theme_pickers.contains_key(&key)
         {
-            self.record_theme_appearance_undo(owner, before);
+            let response = json!({
+                "success": false,
+                "error": if self.ui_patch_preview.is_some() {
+                    "Finish or cancel the current UI patch preview before reviewing this appearance request"
+                } else if self.pending_theme_pickers.contains_key(&key) {
+                    "Finish or cancel the current appearance picker before reviewing this appearance request"
+                } else {
+                    "An appearance review is already pending or the review limit was reached"
+                }
+            });
+            if let Some(gateway) = &self.gateway_discovery
+                && let Err(error) =
+                    gateway.respond_server_request(server_request_id, request_profile, Ok(response))
+            {
+                self.status = format!("Could not answer Hermes theme request: {error}");
+            }
+            return;
         }
-        if let Some(gateway) = &self.gateway_discovery
-            && let Err(error) =
-                gateway.respond_server_request(server_request_id, request_profile, Ok(response))
+        self.pending_theme_applies.insert(
+            key,
+            PendingThemeApply {
+                server_request_id,
+                owner,
+                request,
+                before: self.theme_appearance_snapshot(),
+                preview_active: false,
+                response_to_send: None,
+            },
+        );
+        self.status = "Hermes is waiting for appearance preview and confirmation".into();
+    }
+
+    fn send_theme_apply_response(
+        &self,
+        pending: &PendingThemeApply,
+        response: serde_json::Value,
+    ) -> Result<(), String> {
+        let gateway = self
+            .gateway_discovery
+            .as_ref()
+            .ok_or_else(|| "Gateway connection is unavailable".to_owned())?;
+        gateway
+            .respond_server_request(
+                pending.server_request_id.clone(),
+                pending.owner.profile.clone(),
+                Ok(response),
+            )
+            .map_err(|error| format!("Could not answer Hermes theme request: {error}"))
+    }
+
+    fn answer_theme_apply(&mut self, key: &str, action: ThemeApplyAction) {
+        let Some(mut pending) = self.pending_theme_applies.get(key).cloned() else {
+            return;
+        };
+        if pending.response_to_send.is_some() && action != ThemeApplyAction::RetryResponse {
+            return;
+        }
+        if self.current_ui_patch_owner().as_ref() != Some(&pending.owner)
+            || !self.session_runtime_is_known(
+                &pending.owner.runtime_session_id,
+                pending.owner.profile.as_deref(),
+                Some(&pending.owner.connection_id),
+            )
         {
-            self.status = format!("Could not answer Hermes theme request: {error}");
+            pending.preview_active = false;
+            pending.response_to_send = Some(json!({
+                "success": false,
+                "error": "Appearance review expired because the active chat changed"
+            }));
+        } else if pending.response_to_send.is_none() {
+            match action {
+                ThemeApplyAction::Preview => {
+                    if self.theme_appearance_snapshot() != pending.before {
+                        pending.response_to_send = Some(json!({
+                            "success": false,
+                            "error": "Appearance preview expired because workspace settings changed"
+                        }));
+                    } else {
+                        pending.preview_active = true;
+                        self.status = "Appearance preview active · changes are not saved".into();
+                    }
+                }
+                ThemeApplyAction::Cancel => {
+                    pending.preview_active = false;
+                    pending.response_to_send = Some(json!({"cancelled":true}));
+                }
+                ThemeApplyAction::Apply => {
+                    if self.theme_appearance_snapshot() != pending.before {
+                        pending.preview_active = false;
+                        pending.response_to_send = Some(json!({
+                            "success": false,
+                            "error": "Appearance review is stale because workspace settings changed"
+                        }));
+                    } else {
+                        let response = self.theme_apply_result(
+                            &json!({
+                                "session_id": pending.owner.runtime_session_id.clone(),
+                                "profile": pending.owner.profile.clone(),
+                                "accent": pending.request.accent_input.clone(),
+                                "mode": pending.request.mode.clone(),
+                                "layout": pending.request.layout.clone()
+                            }),
+                            pending.owner.profile.as_deref(),
+                            Some(&pending.owner.connection_id),
+                            false,
+                        );
+                        if response["success"] == true {
+                            self.record_theme_appearance_undo(
+                                pending.owner.clone(),
+                                pending.before.clone(),
+                            );
+                            pending.preview_active = false;
+                            self.status = "Appearance change applied".into();
+                        } else {
+                            self.status = format!(
+                                "Appearance change failed · {}",
+                                response["error"].as_str().unwrap_or("unknown error")
+                            );
+                        }
+                        pending.response_to_send = Some(response);
+                    }
+                }
+                ThemeApplyAction::RetryResponse => {}
+            }
+        }
+        let Some(response) = pending.response_to_send.clone() else {
+            self.pending_theme_applies.insert(key.to_owned(), pending);
+            return;
+        };
+        match self.send_theme_apply_response(&pending, response.clone()) {
+            Ok(()) => {
+                self.pending_theme_applies.remove(key);
+                if response["cancelled"] == true {
+                    self.status = "Appearance change cancelled".into();
+                } else if response["success"] == false {
+                    self.status = format!(
+                        "Appearance request refused · {}",
+                        response["error"].as_str().unwrap_or("cancelled")
+                    );
+                }
+            }
+            Err(error) => {
+                self.status = format!("{error}. Use Retry response to deliver the saved result.");
+                self.pending_theme_applies.insert(key.to_owned(), pending);
+            }
         }
     }
 
@@ -27917,7 +28166,10 @@ fn render_message() -> &'static str {
             &owner.stored_session_id,
             owner.profile.as_deref(),
         );
-        if self.pending_theme_pickers.contains_key(&key) || self.pending_theme_pickers.len() >= 16 {
+        if self.pending_theme_pickers.contains_key(&key)
+            || self.pending_theme_pickers.len() >= 16
+            || self.pending_theme_applies.contains_key(&key)
+        {
             respond(self, json!({"cancelled":true}));
             return;
         }
@@ -28015,13 +28267,13 @@ fn render_message() -> &'static str {
             .map_err(|error| format!("Could not answer Hermes theme picker: {error}"))
     }
 
-    fn theme_apply_result(
-        &mut self,
+    fn validate_theme_apply_request(
+        &self,
         params: &serde_json::Value,
         request_profile: Option<&str>,
         connection_id: Option<&str>,
         replayed: bool,
-    ) -> serde_json::Value {
+    ) -> Result<(UiPatchOwner, ValidatedThemeApply), serde_json::Value> {
         let fail = |message: String, available: Option<serde_json::Value>| {
             let mut result = json!({"success":false,"error":message});
             if let Some(available) = available {
@@ -28030,20 +28282,29 @@ fn render_message() -> &'static str {
             result
         };
         if replayed {
-            return fail(
+            return Err(fail(
                 "Appearance requests are not replayed after reconnect".into(),
                 None,
-            );
+            ));
         }
         let Some(object) = params.as_object() else {
-            return fail(
+            return Err(fail(
                 "Appearance request parameters must be an object".into(),
                 None,
-            );
+            ));
         };
         const ALLOWED: &[&str] = &["session_id", "profile", "accent", "mode", "layout"];
         if let Some(key) = object.keys().find(|key| !ALLOWED.contains(&key.as_str())) {
-            return fail(format!("Unsupported appearance field {key:?}"), None);
+            return Err(fail(format!("Unsupported appearance field {key:?}"), None));
+        }
+        if object
+            .get("profile")
+            .is_some_and(|profile| !profile.is_null() && !profile.is_string())
+        {
+            return Err(fail(
+                "Appearance field \"profile\" must be a string or null".into(),
+                None,
+            ));
         }
         let Some(session_id) = object
             .get("session_id")
@@ -28052,25 +28313,32 @@ fn render_message() -> &'static str {
                 !value.is_empty() && value.len() <= 512 && !value.chars().any(char::is_control)
             })
         else {
-            return fail("Appearance request omitted a valid session ID".into(), None);
+            return Err(fail(
+                "Appearance request omitted a valid session ID".into(),
+                None,
+            ));
         };
         let owner = self.current_ui_patch_owner();
         if owner.as_ref().is_none_or(|owner| {
             owner.runtime_session_id != session_id
                 || owner.profile.as_deref() != request_profile
+                || object
+                    .get("profile")
+                    .and_then(serde_json::Value::as_str)
+                    .is_some_and(|profile| request_profile != Some(profile))
                 || connection_id.is_some_and(|connection| owner.connection_id != connection)
                 || !self.session_runtime_is_known(session_id, request_profile, connection_id)
         }) {
-            return fail(
+            return Err(fail(
                 "Appearance changes are available only in the window showing this chat".into(),
                 None,
-            );
+            ));
         }
         if self.active_session_is_read_only() {
-            return fail(
+            return Err(fail(
                 "Appearance changes are unavailable for a read-only transcript".into(),
                 None,
-            );
+            ));
         }
 
         let read_optional_string = |field: &str| -> Result<Option<String>, String> {
@@ -28084,28 +28352,23 @@ fn render_message() -> &'static str {
                 )),
             }
         };
-        let accent = match read_optional_string("accent") {
-            Ok(accent) => accent,
-            Err(error) => return fail(error, None),
-        };
-        let mode = match read_optional_string("mode") {
-            Ok(mode) => mode,
-            Err(error) => return fail(error, None),
-        };
-        let layout = match read_optional_string("layout") {
-            Ok(layout) => layout,
-            Err(error) => return fail(error, None),
-        };
+        let accent = read_optional_string("accent").map_err(|error| fail(error, None))?;
+        let accent_input = accent.clone();
+        let mode = read_optional_string("mode").map_err(|error| fail(error, None))?;
+        let layout = read_optional_string("layout").map_err(|error| fail(error, None))?;
         if accent.is_none() && mode.is_none() && layout.is_none() {
-            return fail("Pass at least one supported appearance value".into(), None);
+            return Err(fail(
+                "Pass at least one supported appearance value".into(),
+                None,
+            ));
         }
         if let Some(mode) = mode.as_deref()
             && mode != "dark"
         {
-            return fail(
+            return Err(fail(
                 format!("Unknown or unsupported mode {mode:?}; this workspace supports dark mode"),
                 Some(json!(["dark"])),
-            );
+            ));
         }
         let accent = match accent
             .as_deref()
@@ -28113,13 +28376,13 @@ fn render_message() -> &'static str {
         {
             Some(Ok(accent)) => Some(accent),
             Some(Err(error)) => {
-                return fail(
+                return Err(fail(
                     error,
                     Some(json!([
                         "mono", "green", "cyan", "nous", "violet", "red", "orange", "theme",
                         "#rrggbb"
                     ])),
-                );
+                ));
             }
             None => None,
         };
@@ -28140,7 +28403,7 @@ fn render_message() -> &'static str {
                 .user_layout_presets
                 .contains_key(layout)
         {
-            return fail(
+            return Err(fail(
                 format!("Unknown layout {layout:?}"),
                 Some(json!([
                     "sidebar-left",
@@ -28151,28 +28414,42 @@ fn render_message() -> &'static str {
                     "terminal-deck",
                     "quad"
                 ])),
-            );
+            ));
         }
-        if let Err(error) = self
-            .workspace
-            .apply_agent_appearance(layout.as_deref(), accent.clone().map(|(hex, _)| hex))
-        {
-            return fail(error, None);
+        Ok((
+            owner.expect("appearance owner validated"),
+            ValidatedThemeApply {
+                accent_input,
+                accent,
+                mode,
+                layout,
+            },
+        ))
+    }
+
+    fn theme_apply_result(
+        &mut self,
+        params: &serde_json::Value,
+        request_profile: Option<&str>,
+        connection_id: Option<&str>,
+        replayed: bool,
+    ) -> serde_json::Value {
+        let (_, request) = match self.validate_theme_apply_request(
+            params,
+            request_profile,
+            connection_id,
+            replayed,
+        ) {
+            Ok(request) => request,
+            Err(error) => return error,
+        };
+        if let Err(error) = self.workspace.apply_agent_appearance(
+            request.layout.as_deref(),
+            request.accent.as_ref().map(|(hex, _)| hex.clone()),
+        ) {
+            return json!({"success":false,"error":error});
         }
-        let mut applied = serde_json::Map::new();
-        if let Some((_, accent_id)) = accent {
-            applied.insert(
-                "accent".into(),
-                accent_id.map_or(serde_json::Value::Null, serde_json::Value::String),
-            );
-        }
-        if let Some(mode) = mode {
-            applied.insert("mode".into(), mode.into());
-        }
-        if let Some(layout) = layout {
-            applied.insert("layout".into(), layout.into());
-        }
-        json!({"success":true,"applied":applied})
+        json!({"success":true,"applied":request.applied_values()})
     }
 
     fn handle_sudo_request(
@@ -28606,6 +28883,31 @@ fn render_message() -> &'static str {
         if let Some(key) = theme_picker_key {
             self.pending_theme_pickers.remove(&key);
             self.status = "Hermes withdrew the appearance picker".into();
+            return;
+        }
+
+        let theme_apply_key = self
+            .pending_theme_applies
+            .iter()
+            .find_map(|(key, pending)| {
+                (pending.server_request_id == server_request_id
+                    && server_request_owner_matches(
+                        Some(&pending.owner.connection_id),
+                        pending.owner.profile.as_deref(),
+                        connection_id,
+                        event_profile,
+                    ))
+                .then(|| key.clone())
+            });
+        if let Some(key) = theme_apply_key {
+            if self.pending_theme_applies[&key].response_to_send.is_none() {
+                self.pending_theme_applies.remove(&key);
+                self.status = "Hermes withdrew the appearance review".into();
+            } else {
+                self.status =
+                    "Hermes withdrew after appearance resolution; response remains retryable"
+                        .into();
+            }
         }
     }
 
@@ -32210,6 +32512,11 @@ fn render_message() -> &'static str {
                     &owner.stored_session_id,
                     owner.profile.as_deref(),
                 );
+                if self.pending_theme_applies.contains_key(&source_key) {
+                    return Err(
+                        "Resolve the pending appearance review before staging a UI patch".into(),
+                    );
+                }
                 if let Some(existing) = self.agent_ui_patch_proposals.get(&source_key) {
                     let existing_id = proposal_id(&source_key, &existing.proposal);
                     let new_id = proposal_id(&source_key, &proposal);
@@ -50969,6 +51276,63 @@ fn render_ui_patch_card(
     });
 }
 
+fn render_theme_apply_review_card(
+    ui: &mut Ui,
+    owner_key: &str,
+    pending: &PendingThemeApply,
+    actions: &mut Vec<(String, ThemeApplyAction)>,
+) {
+    ui.group(|ui| {
+        ui.horizontal(|ui| {
+            ui.strong("Appearance change request");
+            ui.weak("Review before applying");
+        });
+        egui::Grid::new(("theme-apply-review", owner_key, pending.server_request_id.as_str()))
+            .striped(true)
+            .show(ui, |ui| {
+                ui.label("Accent");
+                ui.label(pending.request.accent_input.as_deref().unwrap_or("unchanged"));
+                ui.end_row();
+                ui.label("Layout");
+                ui.label(pending.request.layout.as_deref().unwrap_or("unchanged"));
+                ui.end_row();
+                ui.label("Mode");
+                ui.label(pending.request.mode.as_deref().unwrap_or("unchanged"));
+                ui.end_row();
+            });
+        if pending.preview_active {
+            ui.weak("Accent preview is active and not saved. Layout changes are shown as a staged profile and apply only after confirmation.");
+        } else if pending.response_to_send.is_some() {
+            ui.weak("The appearance result is ready but Hermes has not received it yet.");
+        } else {
+            ui.weak("Preview changes the accent temporarily. Layout remains unchanged until Apply; Cancel leaves workspace settings untouched.");
+        }
+        if pending.response_to_send.is_some() {
+            if ui.button("Retry response").clicked() {
+                actions.push((owner_key.to_owned(), ThemeApplyAction::RetryResponse));
+            }
+        } else if pending.preview_active {
+            ui.horizontal(|ui| {
+                if ui.button("Apply appearance").clicked() {
+                    actions.push((owner_key.to_owned(), ThemeApplyAction::Apply));
+                }
+                if ui.button("Cancel appearance").clicked() {
+                    actions.push((owner_key.to_owned(), ThemeApplyAction::Cancel));
+                }
+            });
+        } else {
+            ui.horizontal(|ui| {
+                if ui.button("Preview appearance").clicked() {
+                    actions.push((owner_key.to_owned(), ThemeApplyAction::Preview));
+                }
+                if ui.button("Cancel appearance").clicked() {
+                    actions.push((owner_key.to_owned(), ThemeApplyAction::Cancel));
+                }
+            });
+        }
+    });
+}
+
 fn render_theme_picker_card(
     ui: &mut Ui,
     owner_key: &str,
@@ -51701,6 +52065,109 @@ mod transcript_a2ui_tests {
         assert_eq!(
             actions.borrow_mut().pop().unwrap(),
             ("theme-picker-owner".to_owned(), None)
+        );
+    }
+
+    #[test]
+    fn rendered_theme_apply_review_exposes_preview_apply_cancel_and_retry() {
+        use std::{cell::RefCell, rc::Rc};
+
+        let owner_key = "theme-apply-owner".to_owned();
+        let pending = PendingThemeApply {
+            server_request_id: "theme-apply-rendered".into(),
+            owner: UiPatchOwner {
+                connection_id: "gateway".into(),
+                profile: Some("profile".into()),
+                stored_session_id: "stored".into(),
+                runtime_session_id: "runtime".into(),
+            },
+            request: ValidatedThemeApply {
+                accent_input: Some("cyan".into()),
+                accent: Some((Some("#00d5ff".into()), Some("cyan".into()))),
+                mode: Some("dark".into()),
+                layout: Some("terminal-deck".into()),
+            },
+            before: ThemeAppearanceSnapshot {
+                layout: "sidebar-left".into(),
+                accent_hex: None,
+                ui_patch_revision: 0,
+                dock_revision: 0,
+            },
+            preview_active: false,
+            response_to_send: None,
+        };
+
+        let actions = Rc::new(RefCell::new(Vec::new()));
+        let actions_for_ui = actions.clone();
+        let owner_for_ui = owner_key.clone();
+        let pending_for_ui = pending.clone();
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(700.0, 300.0))
+            .build_ui(move |ui| {
+                render_theme_apply_review_card(
+                    ui,
+                    &owner_for_ui,
+                    &pending_for_ui,
+                    &mut actions_for_ui.borrow_mut(),
+                );
+            });
+        harness.get_by_label("Preview appearance").click();
+        harness.run();
+        assert_eq!(
+            actions.borrow_mut().pop().unwrap(),
+            (owner_key.clone(), ThemeApplyAction::Preview)
+        );
+        drop(harness);
+
+        let mut previewing = pending.clone();
+        previewing.preview_active = true;
+        let actions_for_ui = actions.clone();
+        let owner_for_ui = owner_key.clone();
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(700.0, 300.0))
+            .build_ui(move |ui| {
+                render_theme_apply_review_card(
+                    ui,
+                    &owner_for_ui,
+                    &previewing,
+                    &mut actions_for_ui.borrow_mut(),
+                );
+            });
+        harness.get_by_label("Apply appearance").click();
+        harness.run();
+        assert_eq!(
+            actions.borrow_mut().pop().unwrap(),
+            (owner_key.clone(), ThemeApplyAction::Apply)
+        );
+        harness.get_by_label("Cancel appearance").click();
+        harness.run();
+        assert_eq!(
+            actions.borrow_mut().pop().unwrap(),
+            (owner_key.clone(), ThemeApplyAction::Cancel)
+        );
+        drop(harness);
+
+        let mut retrying = pending;
+        retrying.response_to_send = Some(json!({"success":true,"applied":{"accent":"cyan"}}));
+        let actions_for_ui = actions.clone();
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(700.0, 300.0))
+            .build_ui(move |ui| {
+                render_theme_apply_review_card(
+                    ui,
+                    &owner_key,
+                    &retrying,
+                    &mut actions_for_ui.borrow_mut(),
+                );
+            });
+        harness.get_by_label("Retry response").click();
+        harness.run();
+        assert_eq!(
+            actions.borrow_mut().pop().unwrap(),
+            (
+                "theme-apply-owner".to_owned(),
+                ThemeApplyAction::RetryResponse
+            )
         );
     }
 
@@ -64692,6 +65159,36 @@ mod tests {
             Some("gateway-theme".into()),
         );
         assert!(matches!(
+            commands.try_recv(),
+            Err(std::sync::mpsc::TryRecvError::Empty)
+        ));
+        assert_eq!(app.workspace.active_profile(), "sidebar-left");
+        assert_eq!(app.workspace.preferences.workbench_accent_hex, None);
+        let key = app.session_identity_key_for_connection(
+            Some("gateway-theme"),
+            "stored-theme",
+            Some("profile-theme"),
+        );
+        app.answer_theme_apply(&key, ThemeApplyAction::Preview);
+        assert!(matches!(
+            commands.try_recv(),
+            Err(std::sync::mpsc::TryRecvError::Empty)
+        ));
+        assert_eq!(app.workspace.active_profile(), "sidebar-left");
+        assert_eq!(app.workspace.preferences.workbench_accent_hex, None);
+        let preview_theme = app.current_workbench().expect("preview accent theme");
+        assert_ne!(
+            preview_theme.title,
+            crate::workbench_theme::active().unwrap().title
+        );
+        assert!(
+            app.pending_theme_applies
+                .get(&key)
+                .is_some_and(|pending| pending.preview_active)
+        );
+
+        app.answer_theme_apply(&key, ThemeApplyAction::Apply);
+        assert!(matches!(
             commands.recv_timeout(std::time::Duration::from_secs(1)),
             Ok(crate::gateway::TestGatewayCommand::RespondServerRequest {
                 id,
@@ -64802,6 +65299,28 @@ mod tests {
             app.workspace.preferences.workbench_accent_hex.as_deref(),
             Some("#00d5ff")
         );
+
+        app.handle_server_request_from_connection(
+            "theme-apply-invalid-profile".into(),
+            "theme.apply".into(),
+            json!({
+                "session_id":"runtime-theme",
+                "profile":17,
+                "accent":"red"
+            }),
+            Some("gateway-theme".into()),
+        );
+        assert!(matches!(
+            commands.recv_timeout(std::time::Duration::from_secs(1)),
+            Ok(crate::gateway::TestGatewayCommand::RespondServerRequest {
+                id,
+                response: Ok(value),
+                ..
+            }) if id == "theme-apply-invalid-profile"
+                && value["success"] == false
+                && value["error"].as_str().unwrap_or_default().contains("profile")
+        ));
+        assert!(app.pending_theme_applies.is_empty());
         drop(app);
 
         let reloaded = Workspace::load_isolated(profile_dir.clone()).expect("reload preferences");
@@ -64838,6 +65357,22 @@ mod tests {
             Some("gateway-theme-undo".into()),
         );
         assert!(matches!(
+            commands.try_recv(),
+            Err(std::sync::mpsc::TryRecvError::Empty)
+        ));
+        assert_eq!(app.workspace.active_profile(), "sidebar-left");
+        let key = app.session_identity_key_for_connection(
+            Some("gateway-theme-undo"),
+            "stored-theme-undo",
+            Some("profile-theme-undo"),
+        );
+        app.answer_theme_apply(&key, ThemeApplyAction::Preview);
+        assert!(matches!(
+            commands.try_recv(),
+            Err(std::sync::mpsc::TryRecvError::Empty)
+        ));
+        app.answer_theme_apply(&key, ThemeApplyAction::Apply);
+        assert!(matches!(
             commands.recv_timeout(std::time::Duration::from_secs(1)),
             Ok(crate::gateway::TestGatewayCommand::RespondServerRequest {
                 id,
@@ -64864,6 +65399,82 @@ mod tests {
             app.active_runtime_session_id.as_deref(),
             Some("runtime-theme-undo")
         );
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn theme_apply_cancel_and_stale_settings_do_not_commit_reviewed_values() {
+        let (mut app, profile_dir) = isolated_app();
+        let (gateway, commands, _events) = GatewayDiscovery::for_test_session_create_and_submit();
+        app.gateway_discovery = Some(gateway);
+        app.gateway_connected = true;
+        app.gateway_connection_id = Some("gateway-theme-review".into());
+        app.active_session_profile = Some("profile-theme-review".into());
+        app.active_runtime_session_id = Some("runtime-theme-review".into());
+        app.route = AppRoute::Session("stored-theme-review".into());
+
+        app.handle_server_request_from_connection(
+            "theme-apply-cancel".into(),
+            "theme.apply".into(),
+            json!({
+                "session_id":"runtime-theme-review",
+                "profile":"profile-theme-review",
+                "accent":"cyan",
+                "layout":"focus"
+            }),
+            Some("gateway-theme-review".into()),
+        );
+        let key = app.session_identity_key_for_connection(
+            Some("gateway-theme-review"),
+            "stored-theme-review",
+            Some("profile-theme-review"),
+        );
+        app.answer_theme_apply(&key, ThemeApplyAction::Cancel);
+        assert!(matches!(
+            commands.recv_timeout(std::time::Duration::from_secs(1)),
+            Ok(crate::gateway::TestGatewayCommand::RespondServerRequest {
+                id,
+                response: Ok(value),
+                ..
+            }) if id == "theme-apply-cancel" && value == json!({"cancelled":true})
+        ));
+        assert_eq!(app.workspace.active_profile(), "sidebar-left");
+        assert_eq!(app.workspace.preferences.workbench_accent_hex, None);
+        assert!(!app.theme_apply_undo_available());
+        assert!(app.pending_theme_applies.is_empty());
+
+        app.handle_server_request_from_connection(
+            "theme-apply-stale".into(),
+            "theme.apply".into(),
+            json!({
+                "session_id":"runtime-theme-review",
+                "profile":"profile-theme-review",
+                "accent":"cyan",
+                "layout":"focus"
+            }),
+            Some("gateway-theme-review".into()),
+        );
+        app.answer_theme_apply(&key, ThemeApplyAction::Preview);
+        assert!(app.current_theme_apply_preview().is_some());
+        app.workspace.set_profile("sidebar-right").unwrap();
+        assert!(app.current_theme_apply_preview().is_none());
+        app.answer_theme_apply(&key, ThemeApplyAction::Apply);
+        assert!(matches!(
+            commands.recv_timeout(std::time::Duration::from_secs(1)),
+            Ok(crate::gateway::TestGatewayCommand::RespondServerRequest {
+                id,
+                response: Ok(value),
+                ..
+            }) if id == "theme-apply-stale"
+                && value["success"] == false
+                && value["error"].as_str().unwrap_or_default().contains("stale")
+        ));
+        assert_eq!(app.workspace.active_profile(), "sidebar-right");
+        assert_eq!(app.workspace.preferences.workbench_accent_hex, None);
+        assert!(!app.theme_apply_undo_available());
+        assert!(app.pending_theme_applies.is_empty());
+
         drop(app);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
     }

@@ -802,3 +802,7 @@ Add optional Task Manager sidebar visibility to the existing owner-scoped UI pat
 ## CE-04 — persistent UI-patch Undo/Redo (2026-12-15)
 
 The owner-scoped review card can repeatedly Undo and Redo the latest applied patch using its persisted receipt and optimistic settings revision. Intervening preference writes make either action stale; the UI stays explicit about the current revision. Existing receipts without the redo field remain compatible. Source tests cover a repeated cycle, persisted reopen, rendered action dispatch and legacy deserialization. CE-04/P0 remain open for direct `theme.apply` preview, active-stream continuity, broader semantic editing, and live packaged acceptance.
+
+## CE-04 — staged direct appearance review (2026-12-15)
+
+Direct `theme.apply` now waits for an owner-scoped review in the active transcript. Temporary accent preview does not persist preferences; Apply commits and exposes the existing Undo; Cancel leaves appearance untouched. Stale owner/settings fail closed, the resolved Gateway response can be retried, and direct appearance requests, theme pickers and reviewable UI patches cannot stack for the same chat. Focused tests cover lifecycle and rendered controls. Layout is still only staged, not visually previewed. Live stream continuity and packaged interaction remain open, so CE-04/P0 are not complete.

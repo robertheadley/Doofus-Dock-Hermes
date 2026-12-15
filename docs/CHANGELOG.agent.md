@@ -8573,3 +8573,29 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark claim.
 - **risks:** CE-04 and P0 acceptance remain open.
 - **follow_up:** Continue direct appearance preview, active-stream editing acceptance, live widget generation and the remaining P0 gates.
+
+## CE-04 direct appearance review — 2026-12-15
+
+- **id:** `doofus-code-p0-ce04-theme-apply-review-20261215`
+- **timestamp:** `2026-12-15T01:26:11Z`
+- **what:** `theme.apply` now stages an exact-owner review in the owning transcript. Accent Preview is temporary; Apply commits through the existing appearance transaction; Cancel leaves settings unchanged; undelivered results remain retryable. Stale owner/settings are refused, and appearance picker/UI patch review conflicts are blocked.
+- **why:** Direct model appearance requests previously applied immediately and could not be reviewed before changing the user's workspace.
+- **components:** Hermes Native theme request handler, workbench preview projection, transcript review card, CE-04 plan/baseline/backlog, README and architecture docs.
+- **type:** feature
+- **validation:** Focused theme_apply tests 4/4; locked all-target check; rustfmt; five-file local Markdown-link audit; `git diff --check`.
+- **performance:** No benchmark claim.
+- **risks:** Accent is previewed, but layout remains staged until Apply. No live model, stream-continuity, foreground packaged or visual-reference acceptance is claimed. Existing `RuntimeDescription::supports` dead-code warning remains.
+- **follow_up:** Add actual layout preview, then continue CE-04 live streaming and widget-edit acceptance; CE-00–03 and CE-05–07 gates remain open.
+
+## CE-04 validation scope note — 2026-12-15
+
+- **id:** `doofus-code-p0-ce04-full-library-suite-scope-20261215`
+- **timestamp:** `2026-12-15T01:31:58Z`
+- **what:** The full 1048-test serial Hermes Native library suite was started but stopped after early unrelated UI tests; it is not a passing result. The four focused CE-04 tests and locked all-target check remain the completed validation for this increment.
+- **why:** Preserve honest validation scope while keeping progress on the multi-milestone P0 objective.
+- **components:** CE-04 validation receipt.
+- **type:** validation
+- **validation:** Focused lifecycle/rendered tests 4/4, locked all-target check, rustfmt, Markdown links and diff checks passed; full serial suite incomplete.
+- **performance:** No benchmark claim.
+- **risks:** Unrelated native-app regressions outside focused coverage are not ruled out by this increment.
+- **follow_up:** Continue acceptance-focused tests and remaining CE-00–CE-07 gates.
