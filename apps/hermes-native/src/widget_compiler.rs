@@ -1581,13 +1581,19 @@ mod tests {
         std::fs::create_dir(&directory).expect("create update-prompt fixture registry");
         let mut registry = WidgetPackageRegistry::open(&directory, library, catalog.clone())
             .expect("open update-prompt registry");
-        let candidate = validate_generated_widget(
-            &package_json().to_string(),
-            &registry.library().unwrap(),
-            &catalog,
-        )
-        .expect("validate widget fixture");
-        registry.install(&candidate).expect("install fixture");
+        let mut package = package_json();
+        package["surface"]["data_model"] = json!({"enabled": false});
+        let candidate =
+            validate_generated_widget(&package.to_string(), &registry.library().unwrap(), &catalog)
+                .expect("validate widget fixture");
+        let receipt = registry.install(&candidate).expect("install fixture");
+        registry
+            .save_interaction_state(
+                "user.widget.fixture",
+                &receipt.package_sha256,
+                &json!({"enabled": true}),
+            )
+            .expect("persist user-edited state");
         let prompt = registry
             .update_generation_prompt("Add a threshold control", "user.widget.fixture")
             .expect("build target-bound update prompt");
@@ -1602,6 +1608,8 @@ mod tests {
             .clone();
         assert!(prompt.contains(&format!("\"version\":\"{version}\"")));
         assert!(prompt.contains("\"title\":\"Fixture widget\""));
+        assert!(prompt.contains("\"enabled\":false"));
+        assert!(!prompt.contains("\"enabled\":true"));
         assert!(
             registry
                 .update_generation_prompt("Update it", "user.widget.unknown")

@@ -8688,3 +8688,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark claim.
 - **risks:** Fixture-backed UI evidence only; no live model call, packaged Windows interaction, or generated update install was performed.
 - **follow_up:** Perform live model-generated update acceptance when the provider/Gateway path is available.
+## CE-05 widget update prompt state isolation
+
+- **id:** `doofus-code-p0-ce05-update-prompt-state-isolation-20261215`
+- **timestamp:** `2026-12-15T15:19:00Z`
+- **what:** Strengthened the update-prompt test to persist a user-edited value and prove it is excluded from model context while the package default remains available.
+- **why:** The feature contract separates package definition/defaults from private profile interaction state.
+- **components:** Hermes Native widget registry and update prompt.
+- **type:** test.
+- **validation:** Focused registry regression passed 1/1; rustfmt and `git diff --check` passed.
+- **performance:** No benchmark claim.
+- **risks:** Does not prove live model update behavior or packaged acceptance.
+- **follow_up:** Continue live generated-widget and end-to-end review acceptance when available.
