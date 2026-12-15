@@ -8599,3 +8599,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark claim.
 - **risks:** Unrelated native-app regressions outside focused coverage are not ruled out by this increment.
 - **follow_up:** Continue acceptance-focused tests and remaining CE-00–CE-07 gates.
+
+## CE-04 direct appearance review publication — 2026-12-15
+
+- **id:** `doofus-code-p0-ce04-theme-apply-review-publication-20261215`
+- **timestamp:** `2026-12-15T01:33:01Z`
+- **what:** Published implementation commit `10c67d944cb9b62718665966010361725a756a6f` to `main` and verified the remote ref.
+- **why:** Deliver the tested owner-scoped direct appearance review on the canonical branch.
+- **components:** Doofus Code `main`, CE-04 staged direct appearance review.
+- **type:** publication
+- **validation:** Push succeeded; `git ls-remote origin refs/heads/main` matched the implementation SHA. Focused tests and all-target check were completed before publication; the full serial library suite is recorded as incomplete.
+- **performance:** No benchmark claim.
+- **risks:** Layout visual preview, live stream continuity/model acceptance, and packaged interaction remain open. CE-04/P0 are not accepted.
+- **follow_up:** Continue remaining CE-00–CE-07 acceptance work.
