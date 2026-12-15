@@ -8924,3 +8924,17 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Release package rebuild took 9m 22s; all-target tests completed successfully against the new pinned dependency revision.
 - **risks:** Offline/headless package smoke does not prove live provider/model widget generation, authenticated Hermes-Doofus task/plan integration, physical display behavior, or CE-07 reference/performance acceptance. One existing dead-code warning remains.
 - **follow_up:** Publish the validated three-commit slice after recording the terminal hosted run and exact package evidence; continue P0 with live connected task flow and model-generated widget/UI editing.
+
+
+### Published rebased Doofus Code P0 slice — 2026-12-15
+
+- **id:** `doofus-code-p0-publish-rebased-slice-20261215`
+- **timestamp:** `2026-12-15T19:24:20Z`
+- **what:** Published the Task Manager test-failure disclosure, corrected package UI navigation smoke, startup surface assertions, and their exact-source acceptance receipt to Hermes main.
+- **why:** The validated DoofusDock fd51326 integration had advanced Hermes main while the P0 work remained on the previous base.
+- **components:** Doofus Code P0 native Task Manager, portable package acceptance, execution evidence.
+- **type:** publication.
+- **validation:** Post-push fetch confirmed `origin/main` equals `31729a35d44038a2da73f576fd26e2b9445a4064`; pre-push validation passed 1060 library, 17 automation-protocol, and 3 launcher tests, plus exact-source package smoke 13/13 and payload hashes 4/4. Task ledger and diff checks passed.
+- **performance:** Push and remote verification completed in approximately 70 seconds.
+- **risks:** This is an incremental P0 slice. CE-01–07 remain open; live provider/widget generation, authenticated task-plan integration, packaged visible interaction, and release parity remain unaccepted.
+- **follow_up:** Continue live task-plan and model-generated widget/UI editing acceptance, preserving the distinction between offline package evidence and connected runtime proof.
