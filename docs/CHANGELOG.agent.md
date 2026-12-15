@@ -8537,3 +8537,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark claim.
 - **risks:** Direct changes still apply without preview; Undo is transient and lost on restart. Live stream continuity and packaged visual acceptance remain unverified.
 - **follow_up:** Implement preview for direct `theme.apply`, then continue CE-04 live widget/UI editing and remaining P0 acceptance.
+## CE-04 direct appearance Undo publication — 2026-12-15
+
+- **id:** doofus-code-p0-ce04-appearance-undo-publication-20261215
+- **timestamp:** 2026-12-15T00:33:45Z
+- **what:** Published implementation commit `75671b360ee1a937467c1a2d8e394b5bbdf213d4` to `main` and verified the remote ref.
+- **why:** Make the validated owner-scoped Undo slice available on the canonical branch.
+- **components:** Doofus Code `main`, CE-04 direct appearance Undo.
+- **type:** publication
+- **validation:** `git push origin HEAD:main` succeeded; `git ls-remote origin refs/heads/main` matched the implementation SHA.
+- **performance:** No benchmark claim.
+- **risks:** CE-04 and P0 acceptance remain open.
+- **follow_up:** Continue with direct theme preview and live UI/widget editing acceptance.
