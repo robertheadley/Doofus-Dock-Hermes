@@ -8525,3 +8525,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark claim.
 - **risks:** Live model editing, stream continuity and packaged visual acceptance remain open.
 - **follow_up:** Continue CE-04 `theme.apply` preview/undo and remaining P0 acceptance.
+## CE-04 direct appearance Undo — 2026-12-15
+
+- **id:** doofus-code-p0-ce04-direct-appearance-undo-20261215
+- **timestamp:** 2026-12-15T00:33:00Z
+- **what:** Added exact-owner toolbar Undo for successful `theme.apply` and `theme.pick` changes. The transient receipt expires when owner, appearance, UI-patch, or DoofusDock revisions change. A rendered regression confirms layout/accent restoration while preserving the draft and runtime session.
+- **why:** Direct model-driven appearance changes needed a recovery action aligned with the mockup's reviewable editing workflow.
+- **components:** Hermes Native appearance transaction, toolbar, theme request/picker handling, CE-04 plan and acceptance notes.
+- **type:** feature
+- **validation:** Focused theme request and picker tests, locked all-target feature check, rustfmt check, and `git diff --check` passed.
+- **performance:** No benchmark claim.
+- **risks:** Direct changes still apply without preview; Undo is transient and lost on restart. Live stream continuity and packaged visual acceptance remain unverified.
+- **follow_up:** Implement preview for direct `theme.apply`, then continue CE-04 live widget/UI editing and remaining P0 acceptance.

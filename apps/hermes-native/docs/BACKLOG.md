@@ -794,3 +794,7 @@ Remaining: live model-generated widget/update acceptance, second independent wid
 ## CE-04 — reviewable Task Manager sidebar visibility (2026-12-14)
 
 Add optional Task Manager sidebar visibility to the existing owner-scoped UI patch. Preview reflows the wide shell; Apply and Rollback use the same revisioned preference receipt; omission preserves the prior value. Keep a toolbar recovery toggle available when hidden. Focused parser, rendered card, persistence/rollback, and geometry tests pass. This source/headless slice does not close CE-04/P0; live model-driven editing, active-stream continuity, and packaged interaction remain open.
+
+## CE-04 — exact-owner direct appearance Undo (2026-12-15)
+
+`theme.apply` and `theme.pick` now retain an in-memory, exact-owner Undo in the toolbar after a change. Undo is offered only while the active session/profile/connection, effective appearance, UI-patch revision and DoofusDock layout revision still match the receipt; applying another appearance replaces it, and unrelated layout/UI-patch changes make it unavailable. A rendered toolbar test applies an accent/profile change, clicks Undo and confirms the prior appearance returns while the draft and runtime session remain intact. This does not preview the direct change and does not survive restart; CE-04/P0 remain open.

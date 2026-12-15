@@ -2684,6 +2684,21 @@ struct PendingThemePicker {
     owner: UiPatchOwner,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct ThemeAppearanceSnapshot {
+    layout: String,
+    accent_hex: Option<String>,
+    ui_patch_revision: u64,
+    dock_revision: u64,
+}
+
+#[derive(Clone, Debug)]
+struct ThemeAppearanceUndo {
+    owner: UiPatchOwner,
+    before: ThemeAppearanceSnapshot,
+    after: ThemeAppearanceSnapshot,
+}
+
 #[derive(Clone, Debug)]
 struct ApprovalPrompt {
     session_id: String,
@@ -3385,6 +3400,7 @@ pub struct HermesNativeApp {
     ui_patch_base_style: Option<egui::Style>,
     agent_ui_patch_proposals: BTreeMap<String, AgentUiPatchProposal>,
     pending_theme_pickers: BTreeMap<String, PendingThemePicker>,
+    theme_appearance_undo: Option<ThemeAppearanceUndo>,
     active_runtime_session_id: Option<String>,
     active_session_profile: Option<String>,
     draft: String,
@@ -6153,6 +6169,7 @@ fn render_message() -> &'static str {
             ui_patch_base_style: None,
             agent_ui_patch_proposals: BTreeMap::new(),
             pending_theme_pickers: BTreeMap::new(),
+            theme_appearance_undo: None,
             active_runtime_session_id: None,
             active_session_profile: None,
             draft: String::new(),
@@ -6219,6 +6236,88 @@ fn render_message() -> &'static str {
         crate::workbench_theme::active_with_accent(
             self.workspace.preferences.workbench_accent_hex.as_deref(),
         )
+    }
+
+    fn theme_appearance_snapshot(&self) -> ThemeAppearanceSnapshot {
+        let preferences = &self.workspace.preferences;
+        let layout = match preferences.mode {
+            InterfaceMode::Simple if preferences.simple_sidebar_right => "sidebar-right".into(),
+            InterfaceMode::Simple => "sidebar-left".into(),
+            InterfaceMode::Advanced => preferences.advanced_profile.clone(),
+        };
+        let patch_accent = preferences
+            .ui_patch
+            .current
+            .and_then(|parameters| parameters.accent)
+            .and_then(|accent| {
+                crate::workbench_theme::resolve_accent_pick(accent.as_str())
+                    .ok()
+                    .and_then(|(hex, _)| hex)
+            });
+        ThemeAppearanceSnapshot {
+            layout,
+            accent_hex: patch_accent.or_else(|| preferences.workbench_accent_hex.clone()),
+            ui_patch_revision: preferences.ui_patch.revision,
+            dock_revision: self.workspace.dock.snapshot().revision,
+        }
+    }
+
+    fn record_theme_appearance_undo(
+        &mut self,
+        owner: UiPatchOwner,
+        before: ThemeAppearanceSnapshot,
+    ) {
+        if self.current_ui_patch_owner().as_ref() != Some(&owner) {
+            return;
+        }
+        let after = self.theme_appearance_snapshot();
+        self.theme_appearance_undo = (before != after).then_some(ThemeAppearanceUndo {
+            owner,
+            before,
+            after,
+        });
+    }
+
+    fn theme_apply_undo_available(&self) -> bool {
+        let Some(undo) = &self.theme_appearance_undo else {
+            return false;
+        };
+        self.current_ui_patch_owner().as_ref() == Some(&undo.owner)
+            && !self.active_session_is_read_only()
+            && self.session_runtime_is_known(
+                &undo.owner.runtime_session_id,
+                undo.owner.profile.as_deref(),
+                Some(&undo.owner.connection_id),
+            )
+            && self.theme_appearance_snapshot() == undo.after
+    }
+
+    fn undo_theme_apply(&mut self) {
+        let Some(undo) = self.theme_appearance_undo.clone() else {
+            return;
+        };
+        if !self.theme_apply_undo_available() {
+            self.theme_appearance_undo = None;
+            self.status = "Appearance undo expired because the chat or UI changed".into();
+            return;
+        }
+        match self.workspace.apply_agent_appearance(
+            Some(&undo.before.layout),
+            Some(undo.before.accent_hex.clone()),
+        ) {
+            Ok(()) => {
+                let restored = self.theme_appearance_snapshot();
+                if restored.layout == undo.before.layout
+                    && restored.accent_hex == undo.before.accent_hex
+                {
+                    self.theme_appearance_undo = None;
+                    self.status = "Previous appearance restored".into();
+                } else {
+                    self.status = "Appearance undo did not restore the previous settings".into();
+                }
+            }
+            Err(error) => self.status = format!("Could not undo appearance change: {error}"),
+        }
     }
 
     fn chrome_style(workbench: Option<&crate::workbench_theme::Workbench>) -> PanelChromeStyle {
@@ -6294,6 +6393,14 @@ fn render_message() -> &'static str {
                             {
                                 self.mockup_task_panel_visibility_override = Some(!visible);
                             }
+                        }
+                        if self.theme_apply_undo_available()
+                            && ui
+                                .button("Undo appearance")
+                                .on_hover_text("Restore the previous appearance for this chat")
+                                .clicked()
+                        {
+                            self.undo_theme_apply();
                         }
                         if ui.button("New window").clicked() {
                             self.execute_registered_action(RegisteredUiAction::OpenNewWindow)
@@ -27691,12 +27798,18 @@ fn render_message() -> &'static str {
         connection_id: Option<String>,
         replayed: bool,
     ) {
+        let before = self.theme_appearance_snapshot();
         let response = self.theme_apply_result(
             &params,
             request_profile.as_deref(),
             connection_id.as_deref(),
             replayed,
         );
+        if response["success"] == true
+            && let Some(owner) = self.current_ui_patch_owner()
+        {
+            self.record_theme_appearance_undo(owner, before);
+        }
         if let Some(gateway) = &self.gateway_discovery
             && let Err(error) =
                 gateway.respond_server_request(server_request_id, request_profile, Ok(response))
@@ -27816,6 +27929,7 @@ fn render_message() -> &'static str {
             };
             return;
         }
+        let before = self.theme_appearance_snapshot();
         let result = match (pending.picker, choice.as_deref()) {
             (_, None) => json!({"cancelled":true}),
             (ThemePickerKind::Accent, Some(accent)) => {
@@ -27838,6 +27952,9 @@ fn render_message() -> &'static str {
                 json!({"picked":{"layout":layout}})
             }
         };
+        if choice.is_some() {
+            self.record_theme_appearance_undo(pending.owner.clone(), before);
+        }
         match self.respond_theme_picker_result(&pending, result) {
             Ok(()) => {
                 self.pending_theme_pickers.remove(key);
@@ -64648,6 +64765,60 @@ mod tests {
     }
 
     #[test]
+    fn gateway_theme_apply_exposes_owner_scoped_undo_and_toolbar_restores_prior_appearance() {
+        let (mut app, profile_dir) = isolated_app();
+        let (gateway, commands, _events) = GatewayDiscovery::for_test_session_create_and_submit();
+        app.gateway_discovery = Some(gateway);
+        app.gateway_connected = true;
+        app.gateway_connection_id = Some("gateway-theme-undo".into());
+        app.active_session_profile = Some("profile-theme-undo".into());
+        app.active_runtime_session_id = Some("runtime-theme-undo".into());
+        app.route = AppRoute::Session("stored-theme-undo".into());
+        app.draft = "preserve the unsent draft".into();
+
+        app.handle_server_request_from_connection(
+            "theme-apply-undo".into(),
+            "theme.apply".into(),
+            json!({
+                "session_id":"runtime-theme-undo",
+                "profile":"profile-theme-undo",
+                "accent":"cyan",
+                "layout":"focus"
+            }),
+            Some("gateway-theme-undo".into()),
+        );
+        assert!(matches!(
+            commands.recv_timeout(std::time::Duration::from_secs(1)),
+            Ok(crate::gateway::TestGatewayCommand::RespondServerRequest {
+                id,
+                response: Ok(value),
+                ..
+            }) if id == "theme-apply-undo" && value["success"] == true
+        ));
+        assert_eq!(app.workspace.active_profile(), "focus");
+        assert!(app.theme_apply_undo_available());
+
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(2000.0, 64.0))
+            .build_ui(|ui| app.toolbar(ui));
+        assert!(harness.query_by_label("Undo appearance").is_some());
+        harness.get_by_label("Undo appearance").click();
+        harness.run();
+        drop(harness);
+
+        assert_eq!(app.workspace.active_profile(), "sidebar-left");
+        assert_eq!(app.workspace.preferences.workbench_accent_hex, None);
+        assert!(!app.theme_apply_undo_available());
+        assert_eq!(app.draft, "preserve the unsent draft");
+        assert_eq!(
+            app.active_runtime_session_id.as_deref(),
+            Some("runtime-theme-undo")
+        );
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
     fn theme_picker_waits_for_the_exact_active_chat_choice_then_returns_applied_values() {
         let (mut app, profile_dir) = isolated_app();
         let (gateway, commands, _events) = GatewayDiscovery::for_test_session_create_and_submit();
@@ -64704,6 +64875,7 @@ mod tests {
             app.workspace.preferences.workbench_accent_hex.as_deref(),
             Some("#00d5ff")
         );
+        assert!(app.theme_apply_undo_available());
         assert_eq!(app.draft, "keep the current draft");
         assert_eq!(
             app.active_runtime_session_id.as_deref(),
