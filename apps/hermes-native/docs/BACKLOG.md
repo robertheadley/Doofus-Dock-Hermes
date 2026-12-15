@@ -798,3 +798,7 @@ Add optional Task Manager sidebar visibility to the existing owner-scoped UI pat
 ## CE-04 — exact-owner direct appearance Undo (2026-12-15)
 
 `theme.apply` and `theme.pick` now retain an in-memory, exact-owner Undo in the toolbar after a change. Undo is offered only while the active session/profile/connection, effective appearance, UI-patch revision and DoofusDock layout revision still match the receipt; applying another appearance replaces it, and unrelated layout/UI-patch changes make it unavailable. A rendered toolbar test applies an accent/profile change, clicks Undo and confirms the prior appearance returns while the draft and runtime session remain intact. This does not preview the direct change and does not survive restart; CE-04/P0 remain open.
+
+## CE-04 — persistent UI-patch Undo/Redo (2026-12-15)
+
+The owner-scoped review card can repeatedly Undo and Redo the latest applied patch using its persisted receipt and optimistic settings revision. Intervening preference writes make either action stale; the UI stays explicit about the current revision. Existing receipts without the redo field remain compatible. Source tests cover a repeated cycle, persisted reopen, rendered action dispatch and legacy deserialization. CE-04/P0 remain open for direct `theme.apply` preview, active-stream continuity, broader semantic editing, and live packaged acceptance.

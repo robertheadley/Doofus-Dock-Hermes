@@ -12964,6 +12964,31 @@ fn render_message() -> &'static str {
                             Err(error) => self.status = format!("UI patch apply failed · {error}"),
                         }
                     }
+                    UiPatchCardAction::Redo => {
+                        let revision = self.workspace.preferences.ui_patch.revision;
+                        let changes_task_panel_visibility = self
+                            .workspace
+                            .preferences
+                            .ui_patch
+                            .last_receipt
+                            .as_ref()
+                            .is_some_and(|receipt| {
+                                receipt.after.task_panel_visible
+                                    != receipt.before.and_then(|before| before.task_panel_visible)
+                            });
+                        match self.workspace.redo_ui_patch(revision, &id) {
+                            Ok(receipt) => {
+                                if changes_task_panel_visibility {
+                                    self.mockup_task_panel_visibility_override = None;
+                                }
+                                self.status = format!(
+                                    "UI patch reapplied · revision {}",
+                                    receipt.redo_revision.unwrap_or(revision)
+                                );
+                            }
+                            Err(error) => self.status = format!("UI patch redo failed · {error}"),
+                        }
+                    }
                     UiPatchCardAction::Rollback => {
                         let revision = self.workspace.preferences.ui_patch.revision;
                         let changes_task_panel_visibility = self
@@ -50911,6 +50936,14 @@ fn render_ui_patch_card(
         if let Some(receipt) = receipt {
             if let Some(rollback_revision) = receipt.rollback_revision {
                 ui.weak(format!("Rolled back at UI revision {rollback_revision}."));
+                if let Some(redo_revision) = receipt.redo_revision {
+                    ui.weak(format!("Reapplied at UI revision {redo_revision}."));
+                    if ui.button("Undo UI patch").accessible_name("Undo UI patch").clicked() {
+                        actions.push((source_key.to_owned(), id.to_owned(), proposal.clone(), revision, UiPatchCardAction::Rollback));
+                    }
+                } else if ui.button("Redo UI patch").accessible_name("Redo UI patch").clicked() {
+                    actions.push((source_key.to_owned(), id.to_owned(), proposal.clone(), revision, UiPatchCardAction::Redo));
+                }
                 if ui.button("Preview again").clicked() {
                     actions.push((source_key.to_owned(), id.to_owned(), proposal.clone(), revision, UiPatchCardAction::Preview));
                 }
@@ -51579,10 +51612,27 @@ mod transcript_a2ui_tests {
             after: proposal.parameters,
             applied_revision: 1,
             rollback_revision: None,
+            redo_revision: None,
         });
         harness.run();
 
         harness.get_by_label("Rollback UI patch").click();
+        harness.run();
+        assert_eq!(
+            actions.borrow_mut().pop().unwrap().4,
+            UiPatchCardAction::Rollback
+        );
+        receipt.borrow_mut().as_mut().unwrap().rollback_revision = Some(2);
+        harness.run();
+        harness.get_by_label("Redo UI patch").click();
+        harness.run();
+        assert_eq!(
+            actions.borrow_mut().pop().unwrap().4,
+            UiPatchCardAction::Redo
+        );
+        receipt.borrow_mut().as_mut().unwrap().redo_revision = Some(3);
+        harness.run();
+        harness.get_by_label("Undo UI patch").click();
         harness.run();
         assert_eq!(
             actions.borrow_mut().pop().unwrap().4,

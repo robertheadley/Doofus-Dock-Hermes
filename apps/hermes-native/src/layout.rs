@@ -1389,6 +1389,7 @@ impl Workspace {
             after: parameters,
             applied_revision,
             rollback_revision: None,
+            redo_revision: None,
         };
         let mut next = self.preferences.clone();
         next.ui_patch.revision = applied_revision;
@@ -1417,10 +1418,12 @@ impl Workspace {
             .clone()
             .filter(|receipt| receipt.proposal_id == proposal_id)
             .ok_or_else(|| "The requested UI patch is not the latest applied patch".to_owned())?;
-        if receipt.rollback_revision.is_some()
-            || current.revision != receipt.applied_revision
-            || current.current != Some(receipt.after)
-        {
+        let can_rollback_applied = receipt.rollback_revision.is_none()
+            && current.revision == receipt.applied_revision
+            && current.current == Some(receipt.after);
+        let can_undo_redo = receipt.redo_revision == Some(current.revision)
+            && current.current == Some(receipt.after);
+        if !can_rollback_applied && !can_undo_redo {
             return Err("The requested UI patch is no longer eligible for rollback".into());
         }
         let rollback_revision = current
@@ -1431,6 +1434,43 @@ impl Workspace {
         next.ui_patch.revision = rollback_revision;
         next.ui_patch.current = receipt.before;
         receipt.rollback_revision = Some(rollback_revision);
+        receipt.redo_revision = None;
+        next.ui_patch.last_receipt = Some(receipt.clone());
+        self.persist_preferences(next)?;
+        Ok(receipt)
+    }
+
+    /// Reapply only the latest still-current UI patch after its rollback.
+    /// Any intervening preference transaction invalidates this receipt.
+    pub fn redo_ui_patch(
+        &mut self,
+        expected_revision: u64,
+        proposal_id: &str,
+    ) -> Result<UiPatchReceipt, String> {
+        let current = &self.preferences.ui_patch;
+        if current.revision != expected_revision {
+            return Err(format!(
+                "UI patch redo is stale: expected revision {expected_revision}, current revision is {}",
+                current.revision
+            ));
+        }
+        let mut receipt = current
+            .last_receipt
+            .clone()
+            .filter(|receipt| receipt.proposal_id == proposal_id)
+            .ok_or_else(|| "The requested UI patch is not the latest applied patch".to_owned())?;
+        if receipt.rollback_revision != Some(current.revision) || current.current != receipt.before
+        {
+            return Err("The requested UI patch is not eligible for redo".into());
+        }
+        let redo_revision = current
+            .revision
+            .checked_add(1)
+            .ok_or_else(|| "UI patch revision is exhausted".to_owned())?;
+        let mut next = self.preferences.clone();
+        next.ui_patch.revision = redo_revision;
+        next.ui_patch.current = Some(receipt.after);
+        receipt.redo_revision = Some(redo_revision);
         next.ui_patch.last_receipt = Some(receipt.clone());
         self.persist_preferences(next)?;
         Ok(receipt)
@@ -5670,7 +5710,22 @@ mod tests {
         assert_eq!(workspace.preferences.ui_patch.revision, 2);
         assert_eq!(workspace.preferences.ui_patch.current, None);
         assert!(workspace.rollback_ui_patch(2, &proposal_id).is_err());
-        assert_eq!(workspace.dock.snapshot().revision, layout_revision);
+        let receipt = workspace.redo_ui_patch(2, &proposal_id).unwrap();
+        assert_eq!(receipt.redo_revision, Some(3));
+        assert_eq!(workspace.preferences.ui_patch.revision, 3);
+        assert_eq!(workspace.preferences.ui_patch.current, Some(parameters));
+        assert!(workspace.redo_ui_patch(3, &proposal_id).is_err());
+        let receipt = workspace.rollback_ui_patch(3, &proposal_id).unwrap();
+        assert_eq!(receipt.rollback_revision, Some(4));
+        assert_eq!(receipt.redo_revision, None);
+        assert_eq!(workspace.preferences.ui_patch.current, None);
+        let receipt = workspace.redo_ui_patch(4, &proposal_id).unwrap();
+        assert_eq!(receipt.redo_revision, Some(5));
+        let reloaded = Workspace::load_from(directory.clone()).unwrap();
+        assert_eq!(reloaded.preferences.ui_patch.current, Some(parameters));
+        assert_eq!(reloaded.preferences.ui_patch.last_receipt, Some(receipt));
+        assert_eq!(reloaded.dock.snapshot().revision, layout_revision);
+        drop(reloaded);
         drop(workspace);
         std::fs::remove_dir_all(directory).unwrap();
     }

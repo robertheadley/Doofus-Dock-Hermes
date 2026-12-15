@@ -72,6 +72,8 @@ pub struct UiPatchReceipt {
     pub after: UiPatchParameters,
     pub applied_revision: u64,
     pub rollback_revision: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub redo_revision: Option<u64>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -130,6 +132,7 @@ pub enum UiPatchCardAction {
     Apply,
     Cancel,
     Rollback,
+    Redo,
 }
 
 impl UiPatchProposal {
@@ -330,6 +333,21 @@ mod tests {
                 .and_then(|value| value.task_panel_visible),
             None
         );
+    }
+
+    #[test]
+    fn legacy_ui_patch_receipts_default_to_no_redo_revision() {
+        let receipt: UiPatchReceipt = serde_json::from_value(serde_json::json!({
+            "proposal_id": "ab".repeat(32),
+            "title": "Compact chat",
+            "before": null,
+            "after": {"compact_spacing_px": 4, "widget_radius_px": 6},
+            "applied_revision": 1,
+            "rollback_revision": 2
+        }))
+        .unwrap();
+        assert_eq!(receipt.rollback_revision, Some(2));
+        assert_eq!(receipt.redo_revision, None);
     }
 
     #[test]

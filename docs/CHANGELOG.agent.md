@@ -8549,3 +8549,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark claim.
 - **risks:** CE-04 and P0 acceptance remain open.
 - **follow_up:** Continue with direct theme preview and live UI/widget editing acceptance.
+## CE-04 persistent UI-patch Undo/Redo — 2026-12-15
+
+- **id:** doofus-code-p0-ce04-ui-patch-redo-20261215
+- **timestamp:** 2026-12-15T00:47:56Z
+- **what:** Added durable revision-checked Redo to the UI-patch receipt and review card. Undo and Redo can alternate repeatedly; intervening preference changes make stale actions fail closed. Older receipts load with no redo revision.
+- **why:** The mockup's reviewable UI edit needs recovery after Apply, including after preference reload.
+- **components:** Hermes Native UI patch persistence, rendered proposal card, CE-04 plan and acceptance notes.
+- **type:** feature
+- **validation:** Repeated rollback/redo and preference reopen passed; rendered Undo/Redo dispatch and legacy receipt deserialization passed; locked all-target check, rustfmt and diff checks passed.
+- **performance:** No benchmark claim.
+- **risks:** This covers the latest UI patch receipt only. Direct `theme.apply` still has no preview and its Undo is transient. Live model editing, streaming continuity and packaged acceptance remain open.
+- **follow_up:** Add review/preview to direct model appearance requests and continue live CE-04 acceptance.
