@@ -8910,3 +8910,17 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Release binary was already cached; package build completed in about one second, smoke in about ten seconds.
 - **risks:** This remains off-screen and offline; live provider workflow, generated widget lifecycle and physical display are not proven.
 - **follow_up:** Continue toward live coding/provider acceptance and generated-widget preview/install; reconcile hosted DoofusDock promotion before publishing.
+
+
+### DoofusDock promotion reconciliation and P0 package validation — 2026-12-15
+
+- **id:** `doofus-code-p0-ce07-sync-rebase-validation-20261215`
+- **timestamp:** `2026-12-15T19:17:53Z`
+- **what:** Rebased the three validated Task Manager/package-acceptance commits onto Hermes main after hosted DoofusDock promotion, then reran the full native suite and a newly built, exact-source Windows package smoke.
+- **why:** DoofusDock fd51326 had been validated and promoted as Hermes main 828f4d2 while this P0 branch still used the previous base.
+- **components:** Doofus Code P0 branch, DoofusDock dependency sync, Task Manager failure details, portable package UI acceptance.
+- **type:** integration reconciliation and acceptance verification.
+- **validation:** 1060 library + 17 automation-protocol + 3 launcher tests passed; `cargo fmt --all -- --check`, `git diff --check`, package-runner syntax, task ledger validation, and exact-source package smoke passed. Package smoke verified 13 route/surface checks and four payload hashes with Gateway isolated.
+- **performance:** Release package rebuild took 9m 22s; all-target tests completed successfully against the new pinned dependency revision.
+- **risks:** Offline/headless package smoke does not prove live provider/model widget generation, authenticated Hermes-Doofus task/plan integration, physical display behavior, or CE-07 reference/performance acceptance. One existing dead-code warning remains.
+- **follow_up:** Publish the validated three-commit slice after recording the terminal hosted run and exact package evidence; continue P0 with live connected task flow and model-generated widget/UI editing.
