@@ -8651,3 +8651,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Not applicable.
 - **risks:** Live acceptance cannot currently be obtained through the managed bridge; source/headless work remains possible. No live model or task was attempted.
 - **follow_up:** Continue independent source/packaged gates and retry live canonical acceptance after the managed tunnel runtime is restored.
+## CE-01 baseline status reconciliation
+
+- **id:** `doofus-code-p0-ce01-baseline-reconciliation-20261215`
+- **timestamp:** `2026-12-15T15:04:30Z`
+- **what:** Corrected the CE-01 matrix to record that the in-app model/reasoning picker exists with focused rendered coverage, while live/packaged acceptance, recovery, stop behavior, and reference pairing remain open.
+- **why:** The prior matrix described implemented picker behavior as missing, which obscured the actual source-versus-acceptance boundary.
+- **components:** Hermes Native model bar, P0 baseline.
+- **type:** documentation reconciliation.
+- **validation:** `cargo test --locked --jobs 1 -p hermes-native --lib --features agent-automation workspace_model_bar_ -- --test-threads=1` passed 2/2; `git diff --check` passed.
+- **performance:** No benchmark claim.
+- **risks:** Does not establish live/provider or packaged Windows acceptance; CE-01/P0 remain open.
+- **follow_up:** Continue first-usable shell and live agent acceptance work.
