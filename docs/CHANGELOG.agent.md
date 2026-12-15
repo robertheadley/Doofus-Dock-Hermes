@@ -8512,3 +8512,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No runtime impact.
 - **risks:** None to product behavior.
 - **follow_up:** Continue the active P0 plan.
+
+## 2026-12-15 — Task Manager sidebar visibility published
+
+- **id:** `doofus-code-p0-ce04-task-panel-visibility-publication-20261215`
+- **timestamp:** `2026-12-15T00:09:21Z`
+- **what:** Published implementation commit `43e23f18f6a160e41caf06ba267ce40f32d1cf36` to `main` and verified the remote reference.
+- **why:** Deliver the tested CE-04 UI-editing slice on the operator-directed main branch.
+- **components:** Doofus Code main; reviewable Task Manager sidebar visibility.
+- **type:** Publication.
+- **validation:** Focused UI-patch suite 14/14; rendered card, geometry and toolbar recovery each 1/1; locked all-target check, rustfmt, diff, Markdown-link and execution-receipt checks passed before push; `git ls-remote` matched the commit.
+- **performance:** No benchmark claim.
+- **risks:** Live model editing, stream continuity and packaged visual acceptance remain open.
+- **follow_up:** Continue CE-04 `theme.apply` preview/undo and remaining P0 acceptance.
