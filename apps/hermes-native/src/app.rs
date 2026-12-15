@@ -83876,6 +83876,109 @@ mod tests {
     }
 
     #[test]
+    fn installed_widget_renders_transient_host_gpu_binding_without_persisting_it() {
+        let (app, profile_dir) = isolated_app();
+        let catalog = app
+            .widget_package_registry
+            .as_ref()
+            .expect("profile widget registry")
+            .catalog()
+            .clone();
+        let snapshot = doofusdock_core::A2uiSurfaceSnapshot {
+            schema_version: 1,
+            protocol_version: catalog.protocol_version.clone(),
+            catalog_sha256: catalog.catalog_sha256.clone(),
+            surface_id: "gpu_binding_fixture".into(),
+            title: "GPU binding fixture".into(),
+            role: Some("status".into()),
+            catalog_ids: vec!["basic_catalog".into()],
+            root_id: "gpu_value".into(),
+            components: vec![doofusdock_core::A2uiComponentNode {
+                id: "gpu_value".into(),
+                catalog_id: "basic_catalog".into(),
+                component_type: "Text".into(),
+                props: [(
+                    "text".into(),
+                    doofusdock_core::A2uiBoundValue::Path {
+                        path: "/_host/gpu/utilization_percent".into(),
+                    },
+                )]
+                .into_iter()
+                .collect(),
+                children: Vec::new(),
+            }],
+            data_model: serde_json::json!({}),
+            permissions: Vec::new(),
+        };
+        let mut session = A2uiHostSession::new(catalog.clone(), Vec::new())
+            .expect("create isolated widget host session");
+        let restored = session
+            .adapter_mut()
+            .restore_surface_snapshot(
+                snapshot,
+                A2uiPlacement::Inline {
+                    conversation_id: "gpu-binding-test".into(),
+                    turn_id: None,
+                    max_height_px: Some(240.0),
+                },
+            )
+            .expect("restore a package-default surface with a host data binding");
+        assert!(restored.operations.is_empty());
+        let sample = crate::host_gpu_telemetry::GpuSample {
+            uuid: "GPU-fixture".into(),
+            utilization_percent: 42,
+            memory_free_mib: 8192,
+            memory_total_mib: 16384,
+            name: "NVIDIA Test Adapter".into(),
+        };
+        assert!(
+            apply_host_gpu_data_to_widget(
+                &mut session,
+                "gpu_binding_fixture",
+                &crate::host_gpu_telemetry::GpuTelemetryState::Available {
+                    sample,
+                    stale: false,
+                },
+            )
+            .expect("inject transient host telemetry")
+        );
+        assert_eq!(
+            session
+                .adapter()
+                .surface("gpu_binding_fixture")
+                .expect("active test widget")
+                .data_model["_host"]["gpu"]["utilization_percent"],
+            42
+        );
+        let surface = session
+            .adapter()
+            .surface("gpu_binding_fixture")
+            .expect("active test widget")
+            .clone();
+        let harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(320.0, 160.0))
+            .build_ui(move |ui| {
+                let report = render_a2ui_surface_with_catalog(ui, &surface, &catalog, None, None);
+                assert_eq!(report.rendered_nodes, 1);
+                assert!(report.events.is_empty());
+            });
+        assert!(harness.query_by_label("42").is_some());
+        assert_eq!(
+            crate::host_gpu_telemetry::persistent_widget_data_model(
+                &session
+                    .adapter()
+                    .surface("gpu_binding_fixture")
+                    .expect("active test widget")
+                    .data_model
+            ),
+            serde_json::json!({})
+        );
+        drop(harness);
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
     fn widget_capability_inspector_projects_the_canonical_contract_without_promoting_claims() {
         let library = doofusdock_core::discover_doofusdock_a2ui_capability_library()
             .expect("discover the pinned canonical UCM capability library");

@@ -8773,3 +8773,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No behavior change.
 - **risks:** None beyond the existing lack of live model and packaged acceptance evidence.
 - **follow_up:** Obtain a real model-generated GPU widget and verify it on the packaged Windows app.
+### CE-05 rendered transient GPU widget binding — 2026-12-15
+
+- **id:** `doofus-code-p0-ce05-widget-gpu-render-20261215`
+- **timestamp:** `2026-12-15T16:48:50Z`
+- **what:** Added a canonical A2UI Text renderer regression bound to `/_host/gpu/utilization_percent` and checked that host values disappear from the persistence projection.
+- **why:** Prove that the transient adapter update reaches an actual rendered widget value rather than stopping at data-model mutation.
+- **components:** Hermes Native installed-widget session helper, A2UI renderer, CE-05 evidence.
+- **type:** test.
+- **validation:** Focused rendered test passed 1/1; the fixture rendered the injected value `42` and persistence projection was empty.
+- **performance:** No performance claim.
+- **risks:** Synthetic source fixture; no model-generated package or packaged Windows behavior was exercised.
+- **follow_up:** Run the same path with a real model-generated GPU widget after the secured provider key is available.
