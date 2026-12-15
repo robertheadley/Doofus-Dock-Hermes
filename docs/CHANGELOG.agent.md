@@ -8840,3 +8840,59 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance evidence.
 - **risks:** No hosted visible/native UI acceptance from this run.
 - **follow_up:** Use a Windows acceptance host with supported graphics context; do not rerun the same hosted setup unchanged.
+
+
+### CE-07 local portable UI smoke navigation corrected — 2026-12-15
+
+- **id:** `doofus-code-p0-ce07-local-package-smoke-corrective-20261215`
+- **timestamp:** `2026-12-15T17:51:58Z`
+- **what:** Updated the packaged UI smoke to reveal the Sessions navigation panel before opening nested Capabilities, Messaging, Artifacts, and Scheduled jobs routes in Simple mode.
+- **why:** The prior smoke looked for Capabilities while the panel that owns that route was closed, so it reported a false navigation failure after Settings.
+- **components:** Windows portable package acceptance runner, acceptance guidance, CE-07 backlog and baseline.
+- **type:** verification fix.
+- **validation:** Corrected smoke passed against the freshly built package: 12 route/tab states, four payload hashes, isolated Gateway. `node --check` and `git diff --check` passed.
+- **performance:** No product performance change; smoke rerun completed in about 9.8 seconds.
+- **risks:** Offline/headless navigation does not verify provider-backed coding, physical display, or full release acceptance. The earlier failure receipt remains preserved.
+- **follow_up:** Reconcile hosted DoofusDock workflow 49598905009, publish only after its promotion state is terminal, then continue live-stream/task-plan and provider-backed package acceptance.
+
+
+### CE-07 backlog link validation repair — 2026-12-15
+
+- **id:** `doofus-code-p0-doc-link-check-repair-20261215`
+- **timestamp:** `2026-12-15T17:56:48Z`
+- **what:** Corrected the CE-03 backlog link to the root Chat Edition plan.
+- **why:** The local Markdown audit showed the existing relative target escaped to a nonexistent path.
+- **components:** Hermes Native backlog documentation.
+- **type:** documentation fix.
+- **validation:** All 83 relative Markdown links checked in the changed documents resolve; `git diff --check` passes.
+- **performance:** No runtime change.
+- **risks:** None beyond documentation discoverability if the link becomes stale again.
+- **follow_up:** Keep relative Markdown link checks in future backlog edits.
+
+
+### CE-03 canonical task-plan bridge availability checked — 2026-12-15
+
+- **id:** `doofus-code-p0-ce03-canonical-bridge-reachability-20261215`
+- **timestamp:** `2026-12-15T18:00:12Z`
+- **what:** Rechecked read-only Hermes Bridge health/project access and the managed tunnel runtime; recorded its current unavailable state in the P0 plan, baseline and backlog.
+- **why:** The Task Manager must show canonical requirement and plan status only when those authoritative sources are reachable.
+- **components:** CE-03 Task Manager verification, Hermes Bridge reachability, P0 backlog and acceptance records.
+- **type:** verification.
+- **validation:** Both bridge reads returned `tunnel_client_not_seen`; runtime status is stopped/not-ready, with no health URL and `OPENAI_ADMIN_KEY` unset.
+- **performance:** No product runtime change.
+- **risks:** Canonical task progress, requirement verification, claim audit and merge readiness remain unavailable until the externally managed tunnel reconnects.
+- **follow_up:** Continue independent P0 work; retry authenticated reads after the tunnel is restored without reading or logging secret material.
+
+
+### Execution log record boundaries restored — 2026-12-15
+
+- **id:** `doofus-code-p0-execution-log-boundaries-20261215`
+- **timestamp:** `2026-12-15T18:04:43Z`
+- **what:** Restored missing line separators between four adjacent historic CE-05 execution records without changing record content.
+- **why:** A structured record audit exposed a concatenated log line that could not be parsed as separate records.
+- **components:** Append-only execution log formatting.
+- **type:** documentation integrity fix.
+- **validation:** Parsed all four original request IDs before the atomic edit and each record independently afterward; repository execution ledger validation remains separate.
+- **performance:** No runtime change.
+- **risks:** The execution log also contains Markdown and fenced JSON, so validators must parse structured record lines rather than assume the whole file is JSONL.
+- **follow_up:** Keep record-level validation aware of the mixed historical format.

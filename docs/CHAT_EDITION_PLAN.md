@@ -288,3 +288,7 @@ The local GPU telemetry source is now available to installed A2UI widget session
 ### CE-03 transcript-bound Rust test failure details — 2026-12-15
 
 The Verification summary now offers a collapsed failure disclosure for failed `cargo test` harness output associated with the matching terminal transcript event. Details are capped at 6 KiB, omitted when unavailable, and labeled as captured output; the UI does not infer causes or propose corrections. Focused parser (including the size limit) and rendered-accessibility tests pass. This advances the mockup's failure-detail surface without presenting illustrative claims as runtime facts. Live stream, canonical task-plan verification, packaged interaction and visual pairing remain open; CE-03/P0 are not accepted.
+
+### CE-03 canonical task-plan bridge unavailable — 2026-12-15
+
+Fresh Hermes Bridge `health` and `list_projects` reads both returned `tunnel_client_not_seen`. The installed `doofus-hermes` tunnel runtime reports stopped/not-ready and no local health URL; its status says `OPENAI_ADMIN_KEY` is unset. No reconnect was attempted without the externally managed admin credential. Canonical requirement counts, claim auditing and merge-readiness evidence remain unavailable in the Task Manager. Keep independent P0 work moving and retry bridge reads after the managed tunnel reconnects.

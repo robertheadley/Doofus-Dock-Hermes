@@ -80,6 +80,11 @@ try {
 
   receipt.navigation.push({ control: "startup", route: initial.route.path, title: initial.route.title, capability_tab: initial.snapshot.capabilities.tab });
   await capture("Settings", "/settings");
+  await page.getByRole("Button", { name: "Sessions" }).click();
+  const settingsWithNavigation = await page.state();
+  assert.equal(settingsWithNavigation.route?.path, "/settings", "Opening the Sessions navigation panel must preserve the current route.");
+  await page.getByRole("Button", { name: "Capabilities" }).waitFor();
+  receipt.navigation.push({ control: "Sessions navigation panel", route: settingsWithNavigation.route.path, title: settingsWithNavigation.route.title, capability_tab: settingsWithNavigation.snapshot?.capabilities?.tab ?? null });
   await capture("Capabilities", "/capabilities");
   await capture("Messaging", "/messaging");
   await capture("Artifacts", "/artifacts");
