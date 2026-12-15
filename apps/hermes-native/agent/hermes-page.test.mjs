@@ -15,7 +15,9 @@ readline.createInterface({input:process.stdin}).on("line", line => {
   requestCount += 1;
   const request = JSON.parse(line);
   let result = {};
-  if (request.method === "ui.tree") result = tree;
+  if (request.method === "ui.tree") result = request.params.filter
+    ? { ...tree, children: [tree.children[0]], filtered: true, returned_count: 1, truncated: false }
+    : tree;
   if (request.method === "state.get") result = {state_generation:generation,request_count:requestCount};
   if (request.method === "ui.wait_for") result = {role:request.params.role,name:request.params.name,visible:true,state_generation:generation};
   if (request.method.startsWith("actions.")) {
@@ -93,6 +95,10 @@ test("HermesPage drives semantic locators and tracks action generations", async 
     assert.equal(await capabilities.isVisible(), true);
     assert.equal(await capabilities.isEnabled(), true);
     assert.deepEqual(await capabilities.boundingBox(), { x: 8, y: 8, width: 120, height: 32 });
+    const filtered = await page.tree({ filter: { role: "Button", name: "Capabilities" } });
+    assert.equal(filtered.filtered, true);
+    assert.equal(filtered.returned_count, 1);
+    assert.equal(filtered.children[0].name, "Capabilities");
     assert.equal((await capabilities.waitFor()).visible, true);
 
     const receipt = await page.getByTestId("route.capabilities").click();

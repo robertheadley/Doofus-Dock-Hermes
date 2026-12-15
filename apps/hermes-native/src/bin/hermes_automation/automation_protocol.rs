@@ -230,7 +230,21 @@ impl ProtocolState {
                 harness.run_steps(2);
                 success(id.clone(), snapshot(app, self.generation))
             }
-            "ui.tree" => success(id.clone(), describe_node(harness.root(), None)),
+            "ui.tree" => {
+                let filter = params.get("filter");
+                match filter {
+                    Some(filter) if !filter.is_object() => failure(
+                        id.clone(),
+                        "invalid_argument",
+                        "ui.tree filter must be an object".into(),
+                    ),
+                    Some(filter) => match describe_filtered_tree(harness.root(), filter) {
+                        Ok(tree) => success(id.clone(), tree),
+                        Err(error) => failure(id.clone(), "invalid_argument", error),
+                    },
+                    None => success(id.clone(), describe_node(harness.root(), None)),
+                }
+            }
             "app.action.execute" => {
                 let Some(action_value) = params.get("action").cloned() else {
                     return failure(id.clone(), "invalid_argument", "action is required".into());
@@ -1304,6 +1318,121 @@ fn modifier_names(modifiers: &egui::Modifiers) -> Vec<&'static str> {
     names
 }
 
+const FILTERED_TREE_MATCH_LIMIT: usize = 64;
+const FILTERED_TREE_TEXT_LIMIT: usize = 512;
+
+fn describe_filtered_tree(node: egui_kittest::Node<'_>, filter: &Value) -> Result<Value, String> {
+    let role = string_param(filter, "role");
+    let name = string_param(filter, "name");
+    let test_id = string_param(filter, "test_id");
+    let contains = string_param(filter, "contains");
+    if role.is_none() && name.is_none() && test_id.is_none() && contains.is_none() {
+        return Err("ui.tree filter needs role, name, test_id, or contains".into());
+    }
+    if filter.as_object().is_some_and(|fields| {
+        fields
+            .keys()
+            .any(|key| !["role", "name", "test_id", "contains"].contains(&key.as_str()))
+    }) {
+        return Err("ui.tree filter contains an unsupported field".into());
+    }
+    let mut matches = Vec::new();
+    collect_filtered_nodes(node, role, name, test_id, contains, &mut matches);
+    let truncated = matches.len() > FILTERED_TREE_MATCH_LIMIT;
+    let returned_count = matches.len().min(FILTERED_TREE_MATCH_LIMIT);
+    matches.truncate(FILTERED_TREE_MATCH_LIMIT);
+    let mut root = describe_node_shallow(node, None);
+    root["children"] = Value::Array(matches);
+    root["filtered"] = json!(true);
+    root["returned_count"] = json!(returned_count);
+    root["truncated"] = json!(truncated);
+    Ok(root)
+}
+
+fn collect_filtered_nodes(
+    node: egui_kittest::Node<'_>,
+    role_filter: Option<&str>,
+    name_filter: Option<&str>,
+    test_id_filter: Option<&str>,
+    contains_filter: Option<&str>,
+    matches: &mut Vec<Value>,
+) {
+    let access = node.accesskit_node();
+    let role = format!("{:?}", access.role());
+    let name = access.label();
+    let description = access.description();
+    let value = access.value();
+    let test_id = name.as_deref().and_then(|name| stable_test_id(&role, name));
+    let exact_filters_match = role_filter.is_none_or(|expected| role == expected)
+        && name_filter.is_none_or(|expected| name.as_deref() == Some(expected))
+        && test_id_filter.is_none_or(|expected| test_id.as_deref() == Some(expected));
+    let contains_matches = contains_filter.is_none_or(|query| {
+        let query = query.to_lowercase();
+        [name.as_deref(), description.as_deref(), value.as_deref()]
+            .into_iter()
+            .flatten()
+            .any(|text| text.to_lowercase().contains(&query))
+    });
+    if exact_filters_match && contains_matches {
+        matches.push(describe_node_shallow(node, None));
+    }
+    for child in node.children() {
+        collect_filtered_nodes(
+            child,
+            role_filter,
+            name_filter,
+            test_id_filter,
+            contains_filter,
+            matches,
+        );
+    }
+}
+
+fn describe_node_shallow(node: egui_kittest::Node<'_>, parent_id: Option<String>) -> Value {
+    let access = node.accesskit_node();
+    let node_id = format!("{:?}", access.id());
+    let role = format!("{:?}", access.role());
+    let name = access.label();
+    let test_id = name.as_deref().and_then(|name| stable_test_id(&role, name));
+    let bounds_rect = access.bounding_box();
+    let bounds = bounds_rect.as_ref().map(
+        |rect| json!({"x":rect.x0,"y":rect.y0,"width":rect.x1-rect.x0,"height":rect.y1-rect.y0}),
+    );
+    let disabled = access.is_disabled();
+    let visible = !access.is_hidden()
+        && bounds_rect
+            .as_ref()
+            .is_some_and(|rect| rect.x1 > rect.x0 && rect.y1 > rect.y0);
+    let bounded = |text: Option<String>| text.map(truncate_accessibility_text);
+    json!({
+        "id": node_id,
+        "parent_id": parent_id,
+        "role": role,
+        "name": bounded(name),
+        "test_id": test_id,
+        "description": bounded(access.description()),
+        "value": bounded(access.value()),
+        "visible": visible,
+        "enabled": !disabled,
+        "disabled": disabled,
+        "focused": node.is_focused(),
+        "bounds": bounds,
+        "children": []
+    })
+}
+
+fn truncate_accessibility_text(text: String) -> String {
+    let mut end = 0;
+    for (index, character) in text.char_indices() {
+        let next = index + character.len_utf8();
+        if next > FILTERED_TREE_TEXT_LIMIT {
+            break;
+        }
+        end = next;
+    }
+    text[..end].to_owned()
+}
+
 fn describe_node(node: egui_kittest::Node<'_>, parent_id: Option<String>) -> Value {
     let access = node.accesskit_node();
     let node_id = format!("{:?}", access.id());
@@ -2187,6 +2316,23 @@ mod tests {
             .with_size(egui::vec2(1440.0, 900.0))
             .build_ui(move |ui| frame_app.borrow_mut().draw(ui));
         let tree = describe_node(harness.root(), None);
+        let filtered =
+            describe_filtered_tree(harness.root(), &json!({"test_id":"route.capabilities"}))
+                .expect("filtered accessibility tree");
+        assert_eq!(filtered["filtered"], true);
+        assert_eq!(filtered["returned_count"], 1);
+        assert_eq!(filtered["children"][0]["test_id"], "route.capabilities");
+        assert!(
+            filtered["children"][0]["children"]
+                .as_array()
+                .unwrap()
+                .is_empty()
+        );
+        assert!(filtered.to_string().len() < tree.to_string().len());
+        assert!(describe_filtered_tree(harness.root(), &json!({})).is_err());
+        let multibyte = truncate_accessibility_text("😀".repeat(200));
+        assert_eq!(multibyte.len(), FILTERED_TREE_TEXT_LIMIT);
+        assert!(std::str::from_utf8(multibyte.as_bytes()).is_ok());
         assert_eq!(
             matching_test_id_nodes(&harness, "route.capabilities").len(),
             1

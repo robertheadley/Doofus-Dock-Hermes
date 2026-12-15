@@ -8962,3 +8962,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Three local model turns completed in under three minutes; no benchmark claim.
 - **risks:** Qwen tool-use behavior is insufficient for CE-02 acceptance. Local model evidence does not establish CheaperInference or remote-provider quality.
 - **follow_up:** Continue source-backed P0 work and retry live acceptance when the CheaperInference credential is available in the isolated profile.
+### Bounded live widget transcript capture — 2026-12-15
+
+- **id:** `hermes-p0-widget-capture-filter-20261215`
+- **timestamp:** `2026-12-15T20:56:17Z`
+- **what:** Added bounded filtered accessibility-tree reads for live widget acceptance and corrected the runner to list only captured screenshots.
+- **why:** A completed model response made the full UI tree exceed the 256 KiB protocol response limit, preventing acceptance checks.
+- **components:** Hermes Native stdio automation protocol, HermesPage, widget acceptance runner, P0 plan and architecture docs.
+- **type:** Acceptance harness and protocol improvement.
+- **validation:** cargo fmt --all -- --check; focused Rust automation protocol test 1/1; HermesPage Node tests 5/5; JavaScript syntax checks; git diff --check; isolated Gateway/Qwen response capture. No accepted widget was produced.
+- **performance:** Filtered reads cap results at 64 shallow controls and each accessible text field at 512 UTF-8 bytes; no latency benchmark was run.
+- **risks:** The local Qwen output does not follow the package fence request. DeepSeek provider acceptance remains unverified. The historical run receipt retains one path for a screenshot that was not captured.
+- **follow_up:** Retry with the configured DeepSeek model when the isolated credential is available; preserve package validation, preview, explicit install and persistence gates.

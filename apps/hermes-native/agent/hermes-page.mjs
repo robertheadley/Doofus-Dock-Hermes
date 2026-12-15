@@ -188,8 +188,9 @@ export class HermesPage {
   }
 
   state() { return this.request("state.get"); }
-  async tree() {
-    const result = await this.request("ui.tree");
+  async tree(options = {}) {
+    const params = options.filter ? { filter: options.filter } : {};
+    const result = await this.request("ui.tree", params);
     if (this.protocol !== "hermes-native-window/1" || !Array.isArray(result.tree?.nodes)) return result;
     const source = result.tree;
     const rootIndex = source.root;

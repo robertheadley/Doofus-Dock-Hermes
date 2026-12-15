@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "kind": "hermes_native_live_widget_generation",
+  "started_at": "2026-12-15T20-43-45-572Z",
+  "finished_at": "2026-12-15T20:44:34.482Z",
+  "model": "qwen3:8b",
+  "provider": null,
+  "outcome": "model_response_without_valid_candidate",
+  "prompt_sent": true,
+  "gateway_state": "connected",
+  "runtime_session_id": "local-14c53d8067850b89f97fd42868c929764696aa19c03fe8c7bcf7ad4d25394b9c",
+  "transcript_message_count": 2,
+  "app_status": "Hermes response complete",
+  "submission_pending_count": 0,
+  "capture": {
+    "controls": [
+      {
+        "role": "DisclosureTriangle",
+        "name": "Reusable widgets",
+        "value": null
+      },
+      {
+        "role": "DisclosureTriangle",
+        "name": "Browse canonical UCM widget catalog",
+        "value": null
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "No installed reusable widgets"
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "No installed reusable widgets"
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "Describe a widget to generate with the selected chat model."
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "Describe a widget to generate with the "
+      },
+      {
+        "role": "MultilineTextInput",
+        "name": "Reusable widget request",
+        "value": "A compact GPU monitor card with current NVIDIA utilization and free/total VRAM, a small utilization sparkline, and a warning threshold slider. Bind readings only to the host telemetry values already described in the request; show unavailable state without fake readings."
+      },
+      {
+        "role": "Button",
+        "name": "Prepare widget request",
+        "value": null
+      },
+      {
+        "role": "Button",
+        "name": "Prepare update for selected widget",
+        "value": null
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "Create one reusable declarative widget package for this request:"
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "doofus-widget-package-json"
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": " fenced block containing only JSON matching GeneratedWidgetPackage schema version 1."
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "Use this valid canonical UCM capability shape; replace its identity and keep capability version, widget-contract version, and capability_id identical. Preserve the x-doofusdock-widget extension and empty execution/evidence fields:"
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "\"id\": \"user.widget.example\","
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "\"name\": \"Example reusable widget\","
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "\"x-doofusdock-widget-value-type\": \"action\","
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "\"x-doofusdock-widget\": {"
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "The capability must be a user.widget."
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "The capability must be a user.widget."
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": " UI component with a valid x-doofusdock-widget contract."
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "x-doofusdock-widget contract."
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "Existing installed widget IDs:"
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "Existing installed widget IDs:"
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "For a new widget, choose a new ID. Only reuse an existing ID when the user explicitly asked to update that widget; then increment its numeric major.minor.patch version."
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "For a new widget, choose a new ID. Only reuse an existing ID when the "
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "user explicitly asked to update that widget; then increment its numeric major.minor.patch version."
+      },
+      {
+        "role": "Group",
+        "name": "user: Create one reusable declarative widget package for this request:\nA compact GPU monitor card with current NVIDIA utilization and free/total VRAM, a small utilization sparkline, and a warning threshold slider. Bind readings only to the host telemetry values already described in the request; show unavailable state without fake readings.\nReturn exactly one `doofus-widget-package-json` fenced block containing only JSON matching GeneratedWidgetPackage schema version 1.\nUse this valid canonical UCM capabilit",
+        "value": null
+      }
+    ],
+    "candidate_found": false,
+    "preview_available": false
+  },
+  "screenshots": [
+    "apps/hermes-native/artifacts/agent-ui/live-widget-before-2026-12-15T20-43-45-572Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-widget-candidate-2026-12-15T20-43-45-572Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-widget-installed-2026-12-15T20-43-45-572Z.png"
+  ]
+}
