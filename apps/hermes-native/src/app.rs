@@ -3060,6 +3060,7 @@ pub struct HermesNativeApp {
     gateway_event_deduplicator: GatewayEventDeduplicator,
     gateway_endpoint: Option<GatewayEndpoint>,
     gateway_runtime: Option<crate::gateway_runtime::RuntimeDescription>,
+    host_gpu_telemetry: crate::host_gpu_telemetry::HostGpuTelemetry,
     widget_package_registry: Option<crate::widget_compiler::WidgetPackageRegistry>,
     widget_package_registry_error: Option<String>,
     installed_widget_ids: Vec<String>,
@@ -5829,6 +5830,7 @@ fn render_message() -> &'static str {
             gateway_event_deduplicator: GatewayEventDeduplicator::default(),
             gateway_endpoint: None,
             gateway_runtime: None,
+            host_gpu_telemetry: crate::host_gpu_telemetry::HostGpuTelemetry::default(),
             widget_package_registry,
             widget_package_registry_error,
             installed_widget_ids,
@@ -7116,6 +7118,7 @@ fn render_message() -> &'static str {
     }
 
     fn mockup_task_panel(&mut self, ui: &mut Ui, rect: Rect) {
+        let gpu_telemetry = self.host_gpu_telemetry.poll(ui.ctx());
         let active_permission_prompts = if self.active_session_is_read_only() {
             Vec::new()
         } else {
@@ -7171,6 +7174,34 @@ fn render_message() -> &'static str {
                 panel.heading("Task Manager");
                 panel.separator();
                 panel.add_space(6.0);
+                panel.group(|panel| {
+                    panel.label(RichText::new("Local GPU telemetry").strong());
+                    match &gpu_telemetry {
+                        crate::host_gpu_telemetry::GpuTelemetryState::Checking => {
+                            panel.label("Reading GPU telemetry from the NVIDIA driver…");
+                        }
+                        crate::host_gpu_telemetry::GpuTelemetryState::Available { sample, stale } => {
+                            let free_gib = sample.memory_free_mib as f64 / 1024.0;
+                            let total_gib = sample.memory_total_mib as f64 / 1024.0;
+                            panel.label(format!(
+                                "{} · {}% utilization · {:.1} / {:.1} GiB free",
+                                sample.name, sample.utilization_percent, free_gib, total_gib
+                            ));
+                            if *stale {
+                                panel.colored_label(
+                                    Color32::YELLOW,
+                                    "Reading is stale · waiting for the next driver sample.",
+                                );
+                            } else {
+                                panel.weak("NVIDIA driver reading · refreshed every 5 seconds");
+                            }
+                        }
+                        crate::host_gpu_telemetry::GpuTelemetryState::Unavailable(error) => {
+                            panel.label(format!("GPU telemetry unavailable · {error}"));
+                        }
+                    }
+                });
+                panel.add_space(8.0);
                 egui::CollapsingHeader::new("Reusable widgets")
                     .id_salt("mockup-reusable-widgets")
                     .show(panel, |panel| {
@@ -83618,6 +83649,7 @@ mod tests {
             });
 
         assert!(harness.query_by_label("Verification summary").is_some());
+        assert!(harness.query_by_label("Local GPU telemetry").is_some());
         assert!(
             harness
                 .query_by_label("Requirements · unavailable (no connected task plan)")

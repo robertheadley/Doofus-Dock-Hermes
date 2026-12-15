@@ -818,3 +818,7 @@ The Task Manager can prepare an update request for exactly one selected installe
 ## CE-03 — approval working-directory provenance (2026-12-15)
 
 Pending approval cards now preserve provider-supplied `working_directory`/`cwd`, `purpose`, and `risk` fields, with an explicit unavailable label for each missing value. Values are bounded and are never inferred. The rendered fixture passes. Authenticated live Gateway behavior and packaged acceptance remain open.
+
+## CE-05 — truthful local GPU telemetry (2026-12-15)
+
+The Task Manager now asynchronously samples one NVIDIA adapter from the fixed Windows driver locations (or fixed system locations on Linux) with a two-second process timeout and an 8 KiB output cap. It shows the actual adapter name, utilization and free/total VRAM at five-second intervals, marks readings stale after 15 seconds, and reports unavailable instead of substituting defaults. A direct host query observed an NVIDIA GeForce RTX 4080 SUPER with 33% utilization and 14,631 MiB free of 16,376 MiB on 2026-12-15. The UUID is not persisted. Source tests validate parsing, quoted names, missing/invalid values and explicit multi-adapter unavailability. This card is a real local signal, but generated widget surfaces still do not receive a telemetry data binding; multi-adapter selection, model-generated monitor acceptance and packaged Windows acceptance remain open. CE-05/P0 remain open.

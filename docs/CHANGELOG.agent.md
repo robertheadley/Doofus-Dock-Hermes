@@ -8724,3 +8724,27 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark claim.
 - **risks:** Depends on provider payload fields; authenticated live Gateway and packaged Windows acceptance remain open.
 - **follow_up:** Verify field presence against live Gateway traffic when the bridge/provider path is available.
+## CE-05 local NVIDIA GPU telemetry
+
+- **id:** `doofus-code-p0-ce05-local-gpu-telemetry-20261215`
+- **timestamp:** `2026-12-15T16:21:35Z`
+- **what:** Added a bounded background `nvidia-smi` probe and a Task Manager card for the reported adapter name, utilization and free/total memory, with explicit stale, unsupported and multi-adapter states.
+- **why:** The mockup includes local GPU status; live host readings must replace static or invented values.
+- **components:** Hermes Native Task Manager, host telemetry module, CE-05 documentation.
+- **type:** feature.
+- **validation:** Host query reported RTX 4080 SUPER, 33% utilization, 14,631/16,376 MiB free; four telemetry parser tests, all-target check, 1,055 library + 17 automation + 3 launcher tests, rustfmt, and diff checks passed.
+- **performance:** Probe runs on a background thread every 5 seconds with a 2-second timeout; no performance-improvement claim.
+- **risks:** NVIDIA only; multiple adapters are explicitly unavailable; telemetry is not yet bound into generated widgets; live model and packaged acceptance remain open.
+- **follow_up:** Bind only approved, typed host telemetry fields into model-generated widget sessions and validate one real generated monitor when provider and Gateway services are available.
+## CE-05 rendered GPU telemetry card verification
+
+- **id:** `doofus-code-p0-ce05-gpu-card-rendered-regression-20261215`
+- **timestamp:** `2026-12-15T16:25:31Z`
+- **what:** Added a rendered assertion that the Task Manager exposes the local GPU telemetry card alongside the existing truthful verification summary.
+- **why:** Parser and compile checks alone did not prove the host status appeared in the actual Task Manager layout.
+- **components:** Hermes Native Task Manager and rendered UI regression.
+- **type:** test.
+- **validation:** Focused rendered test passed 1/1; rustfmt and `git diff --check` passed.
+- **performance:** No benchmark claim.
+- **risks:** Rendered/headless evidence only; live driver sample rendering and packaged Windows acceptance remain open.
+- **follow_up:** Capture and inspect the packaged Windows Task Manager with a fresh driver sample during CE-07 acceptance.
