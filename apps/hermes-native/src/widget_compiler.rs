@@ -132,6 +132,40 @@ impl WidgetPackageRegistry {
         generation_prompt(request, &library, &self.catalog)
     }
 
+    /// Ground an explicit update request in one installed widget's canonical
+    /// definition and package defaults. Persisted interaction state is never
+    /// included in model context; the migration path handles it separately.
+    pub fn update_generation_prompt(
+        &self,
+        request: &str,
+        capability_id: &str,
+    ) -> Result<String, String> {
+        if !capability_id.starts_with("user.widget.") || !self.is_installed_widget(capability_id)? {
+            return Err("Select one installed user.widget.* package to update.".into());
+        }
+        let library = self.library()?;
+        let capability = library
+            .get(capability_id)
+            .ok_or_else(|| format!("Installed widget '{capability_id}' is absent from UCM."))?;
+        let surface = self
+            .surface(capability_id)?
+            .ok_or_else(|| format!("Installed widget '{capability_id}' has no surface."))?;
+        let definition = serde_json::json!({"capability": capability, "surface": surface});
+        let encoded = serde_json::to_vec(&definition)
+            .map_err(|error| format!("encode installed widget definition: {error}"))?;
+        if encoded.len() > MAX_GENERATED_WIDGET_PACKAGE_BYTES {
+            return Err(
+                "Installed widget definition is too large to include in an update prompt.".into(),
+            );
+        }
+        let base = generation_prompt(request, &library, &self.catalog)?;
+        let definition = String::from_utf8(encoded)
+            .map_err(|error| format!("installed widget definition is not UTF-8: {error}"))?;
+        Ok(format!(
+            "{base}\n\nUPDATE MODE: Update exactly the installed widget below. Keep its capability ID unchanged, increment its numeric semantic version, and return the complete replacement package. Do not include persisted user interaction values; the host migrates compatible values separately and asks before resetting incompatible values. The package shown here contains only the installed definition and defaults.\nInstalled package:\n{definition}"
+        ))
+    }
+
     /// Validates a model response against the current profile registry and the
     /// exact canonical catalog used to build its generation prompt.
     pub fn validate_candidate_json(&self, raw: &str) -> Result<ValidatedWidgetCandidate, String> {
@@ -1533,6 +1567,48 @@ mod tests {
         assert!(prompt.contains("basic_catalog::"));
         assert!(prompt.contains(&catalog.catalog_sha256));
         assert!(generation_prompt(" ", &library, &catalog).is_err());
+    }
+
+    #[test]
+    fn update_prompt_is_bound_to_one_installed_definition_without_saved_state() {
+        let catalog = catalog();
+        let library = library();
+        let directory = std::env::temp_dir().join(format!(
+            "HermesNative-widget-update-prompt-{}-{}",
+            std::process::id(),
+            TEST_DIRECTORY_SEQUENCE.fetch_add(1, Ordering::Relaxed)
+        ));
+        std::fs::create_dir(&directory).expect("create update-prompt fixture registry");
+        let mut registry = WidgetPackageRegistry::open(&directory, library, catalog.clone())
+            .expect("open update-prompt registry");
+        let candidate = validate_generated_widget(
+            &package_json().to_string(),
+            &registry.library().unwrap(),
+            &catalog,
+        )
+        .expect("validate widget fixture");
+        registry.install(&candidate).expect("install fixture");
+        let prompt = registry
+            .update_generation_prompt("Add a threshold control", "user.widget.fixture")
+            .expect("build target-bound update prompt");
+        assert!(prompt.contains("UPDATE MODE: Update exactly the installed widget"));
+        assert!(prompt.contains("user.widget.fixture"));
+        let version = registry
+            .library()
+            .expect("read installed fixture library")
+            .get("user.widget.fixture")
+            .expect("installed fixture capability")
+            .version
+            .clone();
+        assert!(prompt.contains(&format!("\"version\":\"{version}\"")));
+        assert!(prompt.contains("\"title\":\"Fixture widget\""));
+        assert!(
+            registry
+                .update_generation_prompt("Update it", "user.widget.unknown")
+                .is_err()
+        );
+        drop(registry);
+        std::fs::remove_dir_all(directory).expect("remove update-prompt fixture registry");
     }
 
     #[test]

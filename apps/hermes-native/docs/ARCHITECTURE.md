@@ -1,5 +1,9 @@
 # Hermes Native architecture and ownership
 
+## Generated widget update targeting
+
+When a user chooses **Prepare update for selected widget**, the profile registry resolves the exact installed `user.widget.*` package and supplies its canonical UCM capability and stored package-default A2UI surface to the catalog-grounded prompt. The prompt requests a complete replacement at the same ID and a newer semantic version. Persisted interaction state is read through a separate API and is not added to model context; the existing package hash/revision migration review decides whether values transfer or require explicit reset approval. The user still reviews and sends the draft through the active chat, then validates, previews, and explicitly installs the returned candidate. This path does not make a model call by itself.
+
 ## Local terminal ownership
 
 The Terminal Dock panel owns one explicitly started local `portable-pty` process for the app lifetime. It does not infer that a local shell is a remote Hermes session and remains separately labeled when the Gateway is disconnected or remote. A worker thread owns process input/resize/stop; a reader thread parses bounded VT output and answers supported ConPTY device-status queries; egui polls the rendered screen. Closing or switching the Dock pane does not implicitly stop the shell. App shutdown or the explicit Stop action releases it. The current command entry is line-oriented, so full-screen TUI and key-by-key input remain unimplemented. Local terminal text is selectable and can be appended to the chat draft without submitting it.

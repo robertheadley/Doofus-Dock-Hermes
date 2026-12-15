@@ -7488,6 +7488,22 @@ fn render_message() -> &'static str {
                             generation_prompt_result =
                                 Some(registry.generation_prompt(generation_request));
                         }
+                        let update_target = installed_widget_selection.as_deref();
+                        let update = panel.add_enabled(
+                            registry.is_some()
+                                && update_target.is_some_and(|id| installed_widget_ids.iter().any(|installed| installed == id))
+                                && !generation_request.trim().is_empty(),
+                            egui::Button::new("Prepare update for selected widget"),
+                        );
+                        if update
+                            .on_hover_text("Adds the selected package definition and defaults to the normal chat draft. Saved interaction values are excluded; review the generated update before preview and install.")
+                            .clicked()
+                            && let (Some(registry), Some(target)) = (registry, update_target)
+                        {
+                            generation_prompt_result = Some(
+                                registry.update_generation_prompt(generation_request, target),
+                            );
+                        }
                     });
                 panel.add_space(6.0);
                 panel.label(

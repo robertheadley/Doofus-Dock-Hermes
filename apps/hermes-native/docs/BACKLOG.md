@@ -810,3 +810,7 @@ Direct `theme.apply` now waits for an owner-scoped review in the active transcri
 ## CE-04 — isolated layout thumbnail preview (2026-12-15)
 
 The direct appearance review now renders the requested built-in or saved user layout as a read-only thumbnail using DoofusDock's real projection engine. Preview builds from an isolated DockingService, keeps live session tabs in their target group, and leaves active Dock state/history, preferences and saved layout unchanged. Focused tests compare projected geometry, assert no persistence/revision change, cover saved user layouts and verify the rendered thumbnail appears only after Preview. This is a layout thumbnail, not full-workspace reflow. Live stream and packaged acceptance remain open; CE-04/P0 remain incomplete.
+
+## CE-05 — target-bound widget update prompt (2026-12-15)
+
+The Task Manager can prepare an update request for exactly one selected installed widget. It includes that package's canonical UCM definition and package-default A2UI surface, while excluding persisted interaction state. The prompt requires the same capability ID and a higher semantic version; unknown targets fail closed. The generated response still follows normal validation, inert preview, explicit install, and revision/hash-bound migration review. This is prompt preparation and source/headless evidence only; live model generation, preview/install, hot-swap, and packaged Windows acceptance remain open.

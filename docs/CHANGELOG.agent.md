@@ -8663,3 +8663,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark claim.
 - **risks:** Does not establish live/provider or packaged Windows acceptance; CE-01/P0 remain open.
 - **follow_up:** Continue first-usable shell and live agent acceptance work.
+
+## CE-05 target-bound widget update prompt
+
+- **id:** `doofus-code-p0-ce05-target-bound-widget-update-20261215`
+- **timestamp:** `2026-12-15T15:10:08Z`
+- **what:** Added a Task Manager action that prepares an update prompt for one selected installed widget using its canonical UCM definition and package-default A2UI surface. Persisted interaction values are excluded.
+- **why:** Generic widget generation did not tell the model which installed package to update or provide its current declared shape.
+- **components:** Hermes Native widget compiler/registry, Task Manager generation panel, CE-05/06 docs.
+- **type:** feature.
+- **validation:** Focused update prompt regression 1/1; locked all-target check, rustfmt and `git diff --check` passed.
+- **performance:** No benchmark claim.
+- **risks:** No live model response or install was exercised; generated changes still require normal validation, preview, explicit install, and migration review. Existing `RuntimeDescription::supports` dead-code warning remains.
+- **follow_up:** Exercise a real model-generated update and verify preview, approval, migration, persistence, and rollback in the packaged app.
