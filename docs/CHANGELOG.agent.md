@@ -8938,3 +8938,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Push and remote verification completed in approximately 70 seconds.
 - **risks:** This is an incremental P0 slice. CE-01–07 remain open; live provider/widget generation, authenticated task-plan integration, packaged visible interaction, and release parity remain unaccepted.
 - **follow_up:** Continue live task-plan and model-generated widget/UI editing acceptance, preserving the distinction between offline package evidence and connected runtime proof.
+### Live coding acceptance fresh-session guard — 2026-12-15
+
+- **id:** `doofus-code-p0-live-acceptance-fresh-session-guard-20261215`
+- **timestamp:** `2026-12-15T19:44:30Z`
+- **what:** Replaced obsolete Settings open/close steps with explicit Gateway/model readiness and untouched New session checks before prompt submission.
+- **why:** The prior attempt navigated to Settings and failed before sending a prompt, so the harness must verify the acceptance precondition instead of manipulating UI state.
+- **components:** Hermes Native live coding assignment runner and self-check.
+- **type:** test harness correction.
+- **validation:** JavaScript syntax checks, focused Node test 1/1, self-check 12 completion cases, 7 tool-evidence cases, 4 venv path cases, and 4 fresh-session cases passed. A live Qwen attempt reached the provider but failed before tools because the served 40960-token context is below Hermes' 64000-token minimum. Fixture and isolated config were restored from hash-verified backups; only the temporary Gateway was stopped.
+- **performance:** Focused validation completed in under one second; the live attempt settled in approximately 23 seconds.
+- **risks:** No live coding acceptance was achieved. The isolated CheaperInference key slot is empty, and the local Qwen context is insufficient. No agent tools ran and no fixture files changed.
+- **follow_up:** Resume live acceptance when the isolated profile has a valid provider credential or an Ollama model server configured for at least 64000 context; keep task-plan integration, connected widgets and packaged interaction open.

@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "started_at": "2026-12-15T19:42:59.328Z",
+  "finished_at": "2026-12-15T19:43:22.487Z",
+  "outcome": "agent_turn_failed",
+  "failure_summary": "assistant · Error",
+  "gateway_state": "connected",
+  "active_runtime_session_id": "local-dc8d6a989fb53e6d7e95e5b1a74a9a8704ccc9b42a435ce13155ccaeee96735a",
+  "transcript_message_count": 0,
+  "tree_read_error": null,
+  "app_status": "Hermes turn failed",
+  "submission_pending": false,
+  "submission_pending_count": 0,
+  "submission_uncertain": false,
+  "approval_pending_count": 0,
+  "clarify_pending_count": 0,
+  "transcript_scrolls_for_evidence": 12,
+  "changed_files": [],
+  "tool_evidence": {
+    "passed": false,
+    "checks": {
+      "read_complete_calc": false,
+      "read_complete_test_fixture": false,
+      "patch_only_calc": false,
+      "run_required_unittest_command": false,
+      "required_tool_order": false,
+      "visible_named_tool_cards": false,
+      "only_calc_changed": false,
+      "test_fixture_unchanged": true,
+      "fixture_tests_passed": false
+    },
+    "observed_tool_calls": [],
+    "persisted_tool_sequence": []
+  },
+  "persisted_tool_evidence": {
+    "passed": false,
+    "files": {
+      "calc.py": {
+        "complete": false,
+        "pages": 0,
+        "total_lines": null
+      },
+      "test_calc.py": {
+        "complete": false,
+        "pages": 0,
+        "total_lines": null
+      }
+    },
+    "tool_order_ok": false,
+    "patch_calc_succeeded": false,
+    "required_unittest_succeeded": false,
+    "tool_sequence": []
+  },
+  "persisted_tool_evidence_error": null,
+  "unit_test": {
+    "status": "not_run",
+    "exit_code": null,
+    "output": ""
+  },
+  "visible_controls": [
+    {
+      "role": "Label",
+      "name": null,
+      "value": "Hermes turn failed"
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "Hermes turn failed"
+    },
+    {
+      "role": "Label",
+      "name": "Session context: profile C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261213-0049\\gateway-profile; Gateway Local Hermes; connection state Connected",
+      "value": "Profile C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261213-0049\\gateway-profile · Local Hermes · Connected"
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "Profile C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261213-0049\\gateway-profile · Local Hermes · Connected"
+    },
+    {
+      "role": "Button",
+      "name": "Terminal",
+      "value": null
+    },
+    {
+      "role": "Label",
+      "name": null,
+      "value": "Tool activity will appear here when this session runs tools."
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "Tool activity will appear here when this session "
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "runs tools."
+    },
+    {
+      "role": "Button",
+      "name": "Edit this failed prompt without truncating session history",
+      "value": null
+    },
+    {
+      "role": "Label",
+      "name": null,
+      "value": "The only authorized project root is C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261213-0049\\project. The active session may start in another working directory. Use Hermes tools on these exact absolute paths: C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261213-0049\\project\\calc.py and C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261213-0049\\project\\test_calc.py. Fix add(a, b) in calc.py so it performs ordinary integer addition for positive and negative values. First use read_file on both exact paths with no offset or limit so you have read the complete current contents. Keep test_calc.py unchanged. Then use patch on calc.py with path, old_string, new_string, and replace_all=false; copy old_string exactly from the read_file result. Do not use write_file or create a replacement file for either existing fixture. Use the terminal only to run "
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "The only authorized project root is C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261213-0049\\project. The "
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "active session may start in another working directory. Use Hermes tools on these exact absolute paths: "
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261213-0049\\project\\calc.py and "
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261213-0049\\project\\test_calc.py. Fix add(a, b) in calc.py so it "
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "performs ordinary integer addition for positive and negative values. First use read_file on both exact paths with no offset or limit so "
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "you have read the complete current contents. Keep test_calc.py unchanged. Then use patch on calc.py with path, old_string, "
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "new_string, and replace_all=false; copy old_string exactly from the read_file result. Do not use write_file or create a replacement file "
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "for either existing fixture. Use the terminal only to run "
+    },
+    {
+      "role": "Label",
+      "name": null,
+      "value": "python -m unittest -q"
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "python -m unittest -q"
+    },
+    {
+      "role": "Label",
+      "name": null,
+      "value": " with working directory C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261213-0049\\project. Do not read or change files outside C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261213-0049\\project and do not use network access. Then summarize files changed and the test result."
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261213-0049\\project. Do not read or change files outside "
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261213-0049\\project and do not use network access. Then "
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "summarize files changed and the test result."
+    },
+    {
+      "role": "Group",
+      "name": "user: The only authorized project root is C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261213-0049\\project. The active session may start in another working directory. Use Hermes tools on these exact absolute paths: C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261213-0049\\project\\calc.py and C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261213-0049\\project\\test_calc.py. Fix add(a, b) in calc.py so it performs ordinary integer addition for positive and negative values. First use read_file on both exact paths with no offset or limit so you have read the complete current contents. Keep test_calc.py unchanged. Then use patch on calc.py with path, old_string, new_string, and replace_all=false; copy old_string exactly from the read_file result. Do not use write_file or create a replacement file for either existing fixture. Use the terminal only to run `python -m unittest -q` with working directory C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261213-0049\\project. Do not read or change files outside C:\\Users\\orphe\\AppData\\Local\\Temp\\HermesNative-Delivery-Test-20261213-0049\\project and do not use network access. Then summarize files changed and the test result.",
+      "value": null
+    },
+    {
+      "role": "Label",
+      "name": null,
+      "value": "assistant · Error"
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "assistant · Error"
+    },
+    {
+      "role": "Label",
+      "name": null,
+      "value": "Provider compatibility error"
+    },
+    {
+      "role": "TextRun",
+      "name": null,
+      "value": "Provider compatibility error"
+    },
+    {
+      "role": "Button",
+      "name": "Retry failed message with original submission ID",
+      "value": null
+    },
+    {
+      "role": "Group",
+      "name": "assistant · Error: ⚠️ Something went wrong and I couldn't finish this reply.\nUse /retry to try again, or /new to start a fresh conversation. Technical details are in the gateway log (`hermes logs`).\n\nThis turn did not complete. Some actions may already have run; verify their effects before resending.",
+      "value": null
+    }
+  ],
+  "screenshot_files": [
+    "apps/hermes-native/artifacts/agent-ui/live-coding-before-2026-12-15T19-42-59-328Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-coding-tools-2026-12-15T19-42-59-328Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-coding-after-2026-12-15T19-42-59-328Z.png"
+  ]
+}

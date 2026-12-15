@@ -13,6 +13,12 @@ export function isPinnedHermesScriptsDirectory(scriptsDirectory, profileRoot, te
   return allowed.some((candidate) => normalize(candidate) === normalize(scriptsDirectory));
 }
 
+export function isFreshNewSession(state) {
+  return state?.route_title === "New session"
+    && !state?.chat?.active_runtime_session_id
+    && state?.chat?.transcript_total_message_count === 0;
+}
+
 function pendingSubmissionCount(state) {
   const count = state?.chat?.submission_pending_count;
   if (Number.isSafeInteger(count) && count >= 0) return count;
@@ -429,7 +435,17 @@ function selfCheck() {
     const actual = isPinnedHermesScriptsDirectory(scriptsDirectory, selfCheckRoot, selfCheckTemp);
     if (actual !== expected) throw new Error(`pinned venv path check failed: expected ${expected}, got ${actual}`);
   }
-  process.stdout.write(`live coding acceptance self-check passed (${checks.length} completion cases, ${invalidEvidence.length + 3} tool-evidence cases, ${scriptsPathChecks.length} venv-path cases)\n`);
+  const freshSessionChecks = [
+    [{ route_title: "New session", chat: { active_runtime_session_id: null, transcript_total_message_count: 0 } }, true],
+    [{ route_title: "New session", chat: { active_runtime_session_id: "existing", transcript_total_message_count: 0 } }, false],
+    [{ route_title: "New session", chat: { active_runtime_session_id: null, transcript_total_message_count: 1 } }, false],
+    [{ route_title: "Settings", chat: { active_runtime_session_id: null, transcript_total_message_count: 0 } }, false],
+  ];
+  for (const [state, expected] of freshSessionChecks) {
+    const actual = isFreshNewSession(state);
+    if (actual !== expected) throw new Error(`fresh-session check failed: expected ${expected}, got ${actual}`);
+  }
+  process.stdout.write(`live coding acceptance self-check passed (${checks.length} completion cases, ${invalidEvidence.length + 3} tool-evidence cases, ${scriptsPathChecks.length} venv-path cases, ${freshSessionChecks.length} fresh-session cases)\n`);
 }
 
 if (process.argv.includes("--self-check")) {
@@ -523,18 +539,21 @@ const artifactDir = path.resolve("apps/hermes-native/artifacts/agent-ui");
 await mkdir(artifactDir, { recursive: true });
 
 try {
-  await page.getByRole("Button", { name: "Settings" }).click();
-  await sleep(2_500);
-  await page.getByRole("Button", { name: "Close" }).click();
   let attached;
   const attachDeadline = Date.now() + 60_000;
   do {
     attached = await page.state();
-    if (attached.gateway?.state === "connected") break;
+    if (attached.gateway?.state === "connected" && attached.chat?.new_chat_model_selection?.status === "ready") break;
     await sleep(1_000);
   } while (Date.now() < attachDeadline);
   if (attached.gateway?.state !== "connected") {
     throw new Error(`Isolated Gateway connection failed: ${attached.gateway?.state ?? "missing state"}`);
+  }
+  if (attached.chat?.new_chat_model_selection?.status !== "ready") {
+    throw new Error("Fresh chat model selection did not finish loading");
+  }
+  if (!isFreshNewSession(attached)) {
+    throw new Error(`Acceptance requires an untouched New session draft; observed route ${attached.route_title ?? "unknown"}`);
   }
   const beforeScreenshot = `live-coding-before-${stamp}.png`;
   const afterScreenshot = `live-coding-after-${stamp}.png`;
@@ -555,6 +574,9 @@ try {
   ].join(" ");
   await page.getByRole("MultilineTextInput", { name: "Message composer" }).fill(prompt);
   const beforeSubmit = await page.state();
+  if (!isFreshNewSession(beforeSubmit)) {
+    throw new Error(`New session draft changed before prompt submission; observed route ${beforeSubmit.route_title ?? "unknown"}`);
+  }
   const priorTranscriptCount = beforeSubmit.chat?.transcript_total_message_count
     ?? beforeSubmit.chat?.transcript_visible_message_count
     ?? beforeSubmit.transcript_message_count;
