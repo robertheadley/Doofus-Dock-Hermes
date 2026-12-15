@@ -8950,3 +8950,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Focused validation completed in under one second; the live attempt settled in approximately 23 seconds.
 - **risks:** No live coding acceptance was achieved. The isolated CheaperInference key slot is empty, and the local Qwen context is insufficient. No agent tools ran and no fixture files changed.
 - **follow_up:** Resume live acceptance when the isolated profile has a valid provider credential or an Ollama model server configured for at least 64000 context; keep task-plan integration, connected widgets and packaged interaction open.
+### Local Qwen tool-use acceptance attempt — 2026-12-15
+
+- **id:** `doofus-code-p0-local-model-tool-acceptance-20261215`
+- **timestamp:** `2026-12-15T20:16:01Z`
+- **what:** Tested the native Hermes coding flow with local Qwen at 64K request context, including progressive and direct tool exposure.
+- **why:** The configured remote provider credential was unavailable in the isolated profile; this bounded local fallback could still verify Gateway connection and tool handoff.
+- **components:** Hermes Native isolated Windows live acceptance, local Ollama profile.
+- **type:** acceptance attempt.
+- **validation:** Gateway connected. Progressive tool mode produced invalid calls. Direct tool mode read both complete fixture files but did not patch or run tests. High-reasoning mode read partial excerpts and stopped. No model file writes occurred. Temporary Gateway stopped; profile and fixtures restored to exact recorded SHA-256 values.
+- **performance:** Three local model turns completed in under three minutes; no benchmark claim.
+- **risks:** Qwen tool-use behavior is insufficient for CE-02 acceptance. Local model evidence does not establish CheaperInference or remote-provider quality.
+- **follow_up:** Continue source-backed P0 work and retry live acceptance when the CheaperInference credential is available in the isolated profile.
