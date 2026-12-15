@@ -8676,3 +8676,15 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No benchmark claim.
 - **risks:** No live model response or install was exercised; generated changes still require normal validation, preview, explicit install, and migration review. Existing `RuntimeDescription::supports` dead-code warning remains.
 - **follow_up:** Exercise a real model-generated update and verify preview, approval, migration, persistence, and rollback in the packaged app.
+## CE-05 rendered update-preparation continuity regression
+
+- **id:** `doofus-code-p0-ce05-update-action-ui-regression-20261215`
+- **timestamp:** `2026-12-15T15:15:00Z`
+- **what:** Added an isolated rendered Task Manager interaction test for the selected-widget update action.
+- **why:** The compiler-level test did not prove the user-facing action writes the target-bound prompt into the active chat draft.
+- **components:** Hermes Native Task Manager widget panel and chat composer state.
+- **type:** test.
+- **validation:** Focused rendered test passed 1/1; it confirms prior draft text and the active runtime session remain intact.
+- **performance:** No benchmark claim.
+- **risks:** Fixture-backed UI evidence only; no live model call, packaged Windows interaction, or generated update install was performed.
+- **follow_up:** Perform live model-generated update acceptance when the provider/Gateway path is available.

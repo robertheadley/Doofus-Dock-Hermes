@@ -83748,6 +83748,113 @@ mod tests {
     }
 
     #[test]
+    fn task_manager_update_action_prepares_selected_widget_in_chat_draft() {
+        let (mut app, profile_dir) = isolated_app();
+        let catalog = app
+            .widget_package_registry
+            .as_ref()
+            .expect("profile widget registry")
+            .catalog()
+            .clone();
+        let library = app
+            .widget_package_registry
+            .as_ref()
+            .expect("profile widget registry")
+            .library()
+            .expect("canonical widget library");
+        let mut capability = library
+            .capabilities
+            .values()
+            .find(|candidate| candidate.widget_contract().ok().flatten().is_some())
+            .expect("canonical widget template")
+            .clone();
+        let mut contract = capability
+            .widget_contract()
+            .expect("widget contract")
+            .expect("contract exists");
+        capability.id = "user.widget.task_manager_update_fixture".into();
+        capability.version = "1.0.0".into();
+        capability.name = "Task Manager update fixture".into();
+        capability.contracts.required_operations.clear();
+        capability.requires.clear();
+        capability.provides.clear();
+        capability.implementations.clear();
+        capability.evidence.clear();
+        capability.provenance = None;
+        contract.capability_id = capability.id.clone();
+        contract.version = capability.version.clone();
+        contract.events.clear();
+        contract.interactions.clear();
+        contract.renderers.clear();
+        contract.maturity = doofusdock_core::ucm::WidgetImplementationMaturity::Declared;
+        capability
+            .set_widget_contract(&contract)
+            .expect("set fixture identity");
+        let package = json!({
+            "schema_version": 1,
+            "capability": capability,
+            "surface": {
+                "schema_version": 1,
+                "protocol_version": catalog.protocol_version,
+                "catalog_sha256": catalog.catalog_sha256,
+                "surface_id": "task_manager_update_fixture_surface",
+                "title": "Task Manager update fixture",
+                "catalog_ids": ["basic_catalog"],
+                "root_id": "root",
+                "components": [{
+                    "id": "root", "catalog_id": "basic_catalog",
+                    "component_type": "Column", "props": {}, "children": []
+                }],
+                "data_model": {},
+                "permissions": []
+            }
+        });
+        let registry = app.widget_package_registry.as_mut().unwrap();
+        let candidate = registry
+            .validate_candidate_json(&package.to_string())
+            .expect("validate installed widget fixture");
+        registry
+            .install(&candidate)
+            .expect("install fixture widget");
+        let widget_id = "user.widget.task_manager_update_fixture".to_owned();
+        app.installed_widget_ids = vec![widget_id.clone()];
+        app.installed_widget_selection = Some(widget_id.clone());
+        app.widget_generation_request_draft = "Add one threshold control".into();
+        app.draft = "Keep this existing chat draft".into();
+        app.active_runtime_session_id = Some("runtime-update-prompt".into());
+
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(800.0, 4200.0))
+            .build_ui(|ui| {
+                let rect = ui.max_rect();
+                app.mockup_task_panel(ui, rect);
+            });
+        if harness.query_by_label("Reusable widgets").is_some() {
+            harness.get_by_label("Reusable widgets").click();
+            harness.run();
+        }
+        harness
+            .get_by_label("Prepare update for selected widget")
+            .click();
+        harness.run();
+        drop(harness);
+
+        assert!(app.draft.contains("Keep this existing chat draft"));
+        assert!(
+            app.draft
+                .contains("UPDATE MODE: Update exactly the installed widget")
+        );
+        assert!(app.draft.contains(&widget_id));
+        assert!(app.draft.contains("Task Manager update fixture"));
+        assert_eq!(
+            app.active_runtime_session_id.as_deref(),
+            Some("runtime-update-prompt")
+        );
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
     fn widget_urne_inspector_projects_and_validates_the_active_a2ui_surface() {
         let catalog = doofusdock_core::export_doofusdock_a2ui_catalog()
             .expect("export the pinned canonical A2UI catalog");
