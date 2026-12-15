@@ -276,10 +276,17 @@
   },
   "schema_version": 1,
   "source_changes": {
-    "changed_paths": [],
+    "changed_paths": [
+      {
+        "path": "docs/BACKLOG.md",
+        "status": "M"
+      }
+    ],
     "public_declarations": [],
     "review_categories": {
-      "other": [],
+      "other": [
+        "docs/BACKLOG.md"
+      ],
       "persistence_and_migrations": [],
       "public_interfaces": [],
       "themes_and_rendering": [],
@@ -287,9 +294,9 @@
       "urne_and_debug_bridge": []
     }
   },
-  "update_available": false,
+  "update_available": true,
   "upstream": {
-    "available_revision": "3024b426483460d029e9d737e5c5b01d11f9e3a0",
+    "available_revision": "fd51326dcccc09fe1c023a0b2b05e48e183cea7e",
     "repository": "https://github.com/robertheadley/doofusdock.git"
   },
   "vendor": {
@@ -306,6 +313,7 @@
       "matches_pin": true,
       "mismatches": [],
       "preserved_hermes_overlays": [
+        "src/a2ui.rs",
         "tests/group_minimize_contract.rs"
       ],
       "source_revision": "3024b426483460d029e9d737e5c5b01d11f9e3a0",

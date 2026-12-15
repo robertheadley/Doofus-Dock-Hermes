@@ -39,6 +39,8 @@ class DoofusDockSyncAuditTests(unittest.TestCase):
             source = package_root / "src" / "lib.rs"
             source.parent.mkdir(parents=True, exist_ok=True)
             source.write_text("// source\n\npub fn value() -> u8 { 1 }\n\npub fn stable() {}\n", encoding="utf-8")
+            if package == "doofusdock-core":
+                (source.parent / "a2ui.rs").write_text("// A2UI source\npub fn export_catalog() {}\n", encoding="utf-8")
             (package_root / "Cargo.toml").write_text(
                 f'[package]\nname = "{package}"\nversion = "0.2.0"\n', encoding="utf-8"
             )
@@ -63,6 +65,9 @@ class DoofusDockSyncAuditTests(unittest.TestCase):
             file.parent.mkdir(parents=True, exist_ok=True)
             source = (self.upstream / source_prefix / "src/lib.rs").read_bytes()
             file.write_bytes(source)
+            if package == "doofusdock-core":
+                a2ui = vendor / "src/a2ui.rs"
+                a2ui.write_bytes((self.upstream / source_prefix / "src/a2ui.rs").read_bytes())
             upstream_manifest = (self.upstream / source_prefix / "Cargo.toml").read_text(encoding="utf-8")
             (vendor / "Cargo.toml").write_text(
                 upstream_manifest + f'\n[package.metadata.doofusdock-vendor]\nsource_revision = "{self.revision}"\n',
@@ -120,6 +125,36 @@ class DoofusDockSyncAuditTests(unittest.TestCase):
         row = sync.vendor_audit(self.hermes, self.revision, self.upstream)["doofusdock-core"]
         self.assertEqual(row["upstream_comparison"], "matched_with_declared_overlays")
         self.assertNotIn("tests/group_minimize_contract.rs", row["mismatches"])
+
+    def test_core_a2ui_capability_extension_is_a_three_way_overlay(self) -> None:
+        relative = "src/a2ui.rs"
+        self.assertIn(relative, sync.THREE_WAY_OVERLAYS["doofusdock-core"])
+        self.assertNotIn(relative, sync.OVERLAYS["doofusdock-core"])
+
+        local = self.hermes / "apps/hermes-native/vendor/doofusdock-core" / relative
+        local.write_text(
+            local.read_text(encoding="utf-8") + "pub fn export_with_host_capabilities() {}\n",
+            encoding="utf-8",
+        )
+        row = sync.vendor_audit(self.hermes, self.revision, self.upstream)["doofusdock-core"]
+        self.assertEqual(row["upstream_comparison"], "matched_with_declared_overlays")
+        self.assertNotIn(relative, row["mismatches"])
+
+        upstream = self.upstream / "crates/doofusdock-core" / relative
+        upstream.write_text(
+            "// Updated upstream A2UI source\n" + upstream.read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
+        run_git(self.upstream, "add", ".")
+        run_git(self.upstream, "commit", "-m", "upstream A2UI maintenance")
+        target = run_git(self.upstream, "rev-parse", "HEAD")
+
+        result = sync.prepare_update(self.hermes, self.upstream, target)
+
+        self.assertEqual(result["result"], "prepared")
+        updated = local.read_text(encoding="utf-8")
+        self.assertIn("// Updated upstream A2UI source", updated)
+        self.assertIn("pub fn export_with_host_capabilities() {}", updated)
 
     def test_new_upstream_revision_is_visible_without_mutation(self) -> None:
         source = self.upstream / "crates/doofusdock-core/src/new.rs"

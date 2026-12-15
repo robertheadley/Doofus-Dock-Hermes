@@ -8785,3 +8785,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** No performance claim.
 - **risks:** Synthetic source fixture; no model-generated package or packaged Windows behavior was exercised.
 - **follow_up:** Run the same path with a real model-generated GPU widget after the secured provider key is available.
+
+### DoofusDock A2UI vendor overlay audit — 2026-12-15
+
+- **id:** `doofus-code-p0-ce00-a2ui-overlay-audit-fix-20261215`
+- **timestamp:** `2026-12-15T17:08:26Z`
+- **what:** Declared Hermes' host-capability extension in `doofusdock-core/src/a2ui.rs` as a three-way vendor overlay; added an isolated refresh regression and refreshed the exact-source audit and P0 backlog.
+- **why:** The hosted compatibility workflow was failing on a real, intentional source delta that the vendor-sync policy did not classify.
+- **components:** DoofusDock sync tool, sync tests, core vendor notes, generated source audit, CE-00 backlog.
+- **type:** fix.
+- **validation:** Focused sync suite passed 15/15. Full source audit against pinned `3024b426` and upstream `fd51326d` reports zero vendor mismatches; only upstream `docs/BACKLOG.md` changed, with no public declarations. `git diff --check` passed before final receipt append.
+- **performance:** No runtime or performance behavior changed.
+- **risks:** Hosted revalidation is pending. The overlay remains Hermes-specific and must be preserved during future DoofusDock refreshes.
+- **follow_up:** Publish the scoped fix to `main`; confirm the new DoofusDock integration workflow passes and the existing portable package smoke reaches a terminal state.

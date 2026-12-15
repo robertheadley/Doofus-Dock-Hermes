@@ -171,6 +171,26 @@
       "state": "stopped"
     },
     {
+      "kind": "github_actions_workflow",
+      "model": null,
+      "note": "Observed terminal GitHub run 49595418178 for 65a767e: completed failure at vendor overlay audit. The failure exposed the undeclared Hermes three-way overlay apps/hermes-native/vendor/doofusdock-core/src/a2ui.rs; implementation now declares it and adds merge regression coverage.",
+      "observed_at": "2026-12-15T17:06:04Z",
+      "pid": null,
+      "process_id": "gh-run-49595418178",
+      "provider": "codex",
+      "state": "stopped"
+    },
+    {
+      "kind": "github_actions_workflow",
+      "model": null,
+      "note": "Re-polled run 49595418180 for 65a767e: package-smoke job remains in progress at Build the exact portable package; continuing to observe the same run.",
+      "observed_at": "2026-12-15T17:06:08Z",
+      "pid": null,
+      "process_id": "gh-run-49595418180",
+      "provider": "codex",
+      "state": "running"
+    },
+    {
       "kind": "isolated_test_gateway",
       "model": null,
       "note": "Stopped owned idle Gateway process for isolated TEMP acceptance profile HermesNative-Delivery-Test-20261126-0055 after terminal admission and zero active workers; retained profile and fixture for evidence.",
@@ -1041,31 +1061,19 @@
     {
       "change_type": "modified",
       "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/docs/BACKLOG.md",
+      "path": "apps/hermes-native/tools/doofusdock_sync.py",
       "status": " M"
     },
     {
       "change_type": "modified",
       "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/docs/CHAT_EDITION_BASELINE.md",
+      "path": "apps/hermes-native/tools/test_doofusdock_sync.py",
       "status": " M"
     },
     {
       "change_type": "modified",
       "owner": "unattributed_preexisting",
-      "path": "apps/hermes-native/src/app.rs",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "docs/CHANGELOG.agent.md",
-      "status": " M"
-    },
-    {
-      "change_type": "modified",
-      "owner": "unattributed_preexisting",
-      "path": "docs/EXECUTION_LOGS.md",
+      "path": "apps/hermes-native/vendor/doofusdock-core/VENDOR_NOTES.md",
       "status": " M"
     },
     {
@@ -1295,8 +1303,8 @@
     "command": null,
     "evidence": [],
     "state": "in_progress",
-    "summary": "CE-05 source now feeds typed host NVIDIA data into installed widget sessions; a focused canonical renderer regression displays /_host/gpu/utilization_percent and proves the persistence projection strips _host. The secure CheaperInference profile file exists but its expected key variable is empty, so no provider request was made. P0 remains open.",
-    "verified_at": "2026-12-15T16:53:29Z"
+    "summary": "Declared the Hermes a2ui.rs core vendor extension as a three-way overlay; focused sync suite passes 15/15; candidate fd51326 audit shows zero vendor mismatches and only docs/BACKLOG.md changed upstream. Existing Windows package run for prior commit remains active.",
+    "verified_at": "2026-12-15T17:06:13Z"
   },
   "completed_subtasks": [
     "hermes-par-0017",
@@ -1392,7 +1400,7 @@
   ],
   "created_at": "2026-11-17T01:04:31Z",
   "current_owner": {
-    "lease_expires_at": "2026-12-15T17:53:29Z",
+    "lease_expires_at": "2026-12-15T18:06:13Z",
     "lease_id": "51f19b00-6857-4ca8-a9df-6689aeb3baf9",
     "model": null,
     "ownership_state": "active",
@@ -4707,9 +4715,9 @@
       "state": "failed"
     }
   ],
-  "last_event_id": "doofus-code-p0-ce05-render-checkpoint-20261215-1653",
+  "last_event_id": "e753f823-5dbd-4e72-9d38-60ba5cee59a7",
   "last_operation": {
-    "request_id": "doofus-code-p0-ce05-render-checkpoint-20261215-1653",
+    "request_id": "e753f823-5dbd-4e72-9d38-60ba5cee59a7",
     "state": "committed",
     "type": "task.checkpointed"
   },
@@ -4745,7 +4753,7 @@
     "provider": "codex"
   },
   "project_id": "doofus-dock-hermes",
-  "recommended_next_action": "Publish the rendered test/docs, then inspect the announced DoofusDock upstream main revision in an isolated checkout and prepare only a source-qualified Hermes compatibility audit; continue CE-05 live model acceptance when a nonempty key is available.",
+  "recommended_next_action": "Refresh canonical candidate source audit report, append backlog and audit receipts, rerun focused validation, then publish the overlay-audit fix and inspect its hosted integration run.",
   "remaining_subtasks": [
     "hermes-native-project",
     "hermes-native-ui-parity",
@@ -5162,7 +5170,7 @@
   ],
   "repository": {
     "branch": "codex/doofus-code-p0",
-    "change_fingerprint": "60e32bed890a29c10b87417e416f623ce29542021868a255dc13fca16b323fbc",
+    "change_fingerprint": "cd9ff64b9bde1857f0c536d575110e69989281fa3c43c902482a576def2e49e0",
     "changed_files": [
       {
         "path": ".doofus/events.jsonl",
@@ -5173,23 +5181,15 @@
         "status": " M"
       },
       {
-        "path": "apps/hermes-native/docs/BACKLOG.md",
+        "path": "apps/hermes-native/tools/doofusdock_sync.py",
         "status": " M"
       },
       {
-        "path": "apps/hermes-native/docs/CHAT_EDITION_BASELINE.md",
+        "path": "apps/hermes-native/tools/test_doofusdock_sync.py",
         "status": " M"
       },
       {
-        "path": "apps/hermes-native/src/app.rs",
-        "status": " M"
-      },
-      {
-        "path": "docs/CHANGELOG.agent.md",
-        "status": " M"
-      },
-      {
-        "path": "docs/EXECUTION_LOGS.md",
+        "path": "apps/hermes-native/vendor/doofusdock-core/VENDOR_NOTES.md",
         "status": " M"
       },
       {
@@ -5341,14 +5341,14 @@
         "status": "??"
       }
     ],
-    "head_commit": "459bd68f78cf8866105f72d0b224fb84ad9e86ab",
+    "head_commit": "65a767ea05727eddfaabcb35b93c84ecd89a8737",
     "repository_identity": "https://github.com/robertheadley/Doofus-Dock-Hermes.git",
     "worktree_id": "fcfba3f735686c59b5917cda"
   },
-  "revision": 1482,
+  "revision": 1488,
   "schema_version": 1,
   "scope_task_id": "hermes-native-project",
-  "state_revision": 1482,
+  "state_revision": 1488,
   "task_description": "Deliver a first usable native Hermes agent-workflow UI on DoofusDock against pinned downloaded source 8783054ef6cbafd86f10892241436862c1171a66, covering model/provider connection, chat and prompt lifecycle, tools, skills, plugins/MCP and required supporting context/attachments. Visual polish and unrelated Desktop administration are deferred.",
   "task_id": "hermes-native-ui-parity",
   "task_ledger_revision": 209,
@@ -8217,9 +8217,19 @@
       "command": "cargo test --locked --jobs 1 -p hermes-native --lib --features agent-automation installed_widget_renders_transient_host_gpu_binding_without_persisting_it -- --test-threads=1; cargo check --locked --jobs 1 -p hermes-native --all-targets --features agent-automation; cargo fmt --all -- --check; git diff --check",
       "result": "PASS: rendered widget test 1/1; all-target check, formatting, and diff checks pass. Provider preflight not sent because secure CHEAPERINFERENCE_API_KEY was empty.",
       "timestamp": "2026-12-15T16:53:29Z"
+    },
+    {
+      "command": "GitHub Actions runs 49595418178 and 49595418180",
+      "result": "IN PROGRESS: both push-triggered workflows observed live in GitHub; do not claim terminal success until polled.",
+      "timestamp": "2026-12-15T16:55:17Z"
+    },
+    {
+      "command": "python -m unittest apps.hermes-native.tools.test_doofusdock_sync -v; doofusdock_sync.py audit at pinned 3024b426 and candidate fd51326",
+      "result": "PASS 15/15 sync tests; PASS exact-source audit: zero vendor mismatches; only docs/BACKLOG.md differs from consumed pin.",
+      "timestamp": "2026-12-15T17:06:13Z"
     }
   ],
   "uncertain_operations": [],
   "unresolved_questions": [],
-  "updated_at": "2026-12-15T16:53:29Z"
+  "updated_at": "2026-12-15T17:06:13Z"
 }
