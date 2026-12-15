@@ -2690,6 +2690,7 @@ struct ValidatedThemeApply {
     accent: Option<(Option<String>, Option<String>)>,
     mode: Option<String>,
     layout: Option<String>,
+    layout_preview: Option<doofusdock_core::LayoutDocument>,
 }
 
 impl ValidatedThemeApply {
@@ -28416,6 +28417,19 @@ fn render_message() -> &'static str {
                 ])),
             ));
         }
+        let layout_preview = layout
+            .as_deref()
+            .map(|layout| {
+                self.workspace
+                    .preview_profile_document(layout)
+                    .map_err(|error| {
+                        fail(
+                            format!("Could not preview layout {layout:?}: {error}"),
+                            None,
+                        )
+                    })
+            })
+            .transpose()?;
         Ok((
             owner.expect("appearance owner validated"),
             ValidatedThemeApply {
@@ -28423,6 +28437,7 @@ fn render_message() -> &'static str {
                 accent,
                 mode,
                 layout,
+                layout_preview,
             },
         ))
     }
@@ -51301,11 +51316,18 @@ fn render_theme_apply_review_card(
                 ui.end_row();
             });
         if pending.preview_active {
-            ui.weak("Accent preview is active and not saved. Layout changes are shown as a staged profile and apply only after confirmation.");
+            ui.weak("Accent preview is active and not saved. The layout thumbnail shows the requested profile; Apply commits it.");
+            if let Some(layout_preview) = &pending.request.layout_preview {
+                render_theme_layout_preview(
+                    ui,
+                    layout_preview,
+                    pending.request.layout.as_deref().unwrap_or("layout"),
+                );
+            }
         } else if pending.response_to_send.is_some() {
             ui.weak("The appearance result is ready but Hermes has not received it yet.");
         } else {
-            ui.weak("Preview changes the accent temporarily. Layout remains unchanged until Apply; Cancel leaves workspace settings untouched.");
+            ui.weak("Preview shows the requested accent and layout without saving. Apply commits; Cancel leaves workspace settings untouched.");
         }
         if pending.response_to_send.is_some() {
             if ui.button("Retry response").clicked() {
@@ -51331,6 +51353,64 @@ fn render_theme_apply_review_card(
             });
         }
     });
+}
+
+fn render_theme_layout_preview(ui: &mut Ui, layout: &doofusdock_core::LayoutDocument, label: &str) {
+    ui.label(format!("Layout preview · {label}"));
+    let width = ui.available_width().clamp(220.0, 360.0);
+    let size = Vec2::new(width, 112.0);
+    let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
+    ui.painter().rect_filled(rect, 4.0, PANEL_ALT);
+    ui.painter().rect_stroke(
+        rect,
+        4.0,
+        Stroke::new(1.0, BORDER),
+        egui::StrokeKind::Inside,
+    );
+    let bounds = Box2 {
+        x: 0.0,
+        y: 0.0,
+        w: f64::from(rect.width()),
+        h: f64::from(rect.height()),
+    };
+    let Ok(snapshot) = project(layout, bounds) else {
+        ui.label("This layout could not be projected for preview.");
+        return;
+    };
+    for (panel, visual) in snapshot.panels {
+        if visual.opacity <= 0.0 || visual.bounds.w < 1.0 || visual.bounds.h < 1.0 {
+            continue;
+        }
+        let panel_rect = Rect::from_min_max(
+            egui::pos2(
+                rect.left() + visual.bounds.x as f32,
+                rect.top() + visual.bounds.y as f32,
+            ),
+            egui::pos2(
+                rect.left() + (visual.bounds.x + visual.bounds.w) as f32,
+                rect.top() + (visual.bounds.y + visual.bounds.h) as f32,
+            ),
+        );
+        ui.painter().rect_filled(panel_rect, 2.0, PANEL);
+        ui.painter().rect_stroke(
+            panel_rect,
+            2.0,
+            Stroke::new(1.0, BORDER),
+            egui::StrokeKind::Inside,
+        );
+        let title = if panel.0 == WORKSPACE {
+            "Chat"
+        } else {
+            panel.0.as_str()
+        };
+        ui.painter().text(
+            panel_rect.left_top() + Vec2::splat(3.0),
+            egui::Align2::LEFT_TOP,
+            title,
+            FontId::proportional(9.0),
+            Color32::from_rgb(210, 220, 232),
+        );
+    }
 }
 
 fn render_theme_picker_card(
@@ -52073,6 +52153,9 @@ mod transcript_a2ui_tests {
         use std::{cell::RefCell, rc::Rc};
 
         let owner_key = "theme-apply-owner".to_owned();
+        let layout_preview = Workspace::load_fallback()
+            .preview_profile_document("terminal-deck")
+            .expect("project target layout for preview");
         let pending = PendingThemeApply {
             server_request_id: "theme-apply-rendered".into(),
             owner: UiPatchOwner {
@@ -52086,6 +52169,7 @@ mod transcript_a2ui_tests {
                 accent: Some((Some("#00d5ff".into()), Some("cyan".into()))),
                 mode: Some("dark".into()),
                 layout: Some("terminal-deck".into()),
+                layout_preview: Some(layout_preview),
             },
             before: ThemeAppearanceSnapshot {
                 layout: "sidebar-left".into(),
@@ -52111,6 +52195,11 @@ mod transcript_a2ui_tests {
                     &mut actions_for_ui.borrow_mut(),
                 );
             });
+        assert!(
+            harness
+                .query_by_label("Layout preview · terminal-deck")
+                .is_none()
+        );
         harness.get_by_label("Preview appearance").click();
         harness.run();
         assert_eq!(
@@ -52133,6 +52222,11 @@ mod transcript_a2ui_tests {
                     &mut actions_for_ui.borrow_mut(),
                 );
             });
+        assert!(
+            harness
+                .query_by_label("Layout preview · terminal-deck")
+                .is_some()
+        );
         harness.get_by_label("Apply appearance").click();
         harness.run();
         assert_eq!(

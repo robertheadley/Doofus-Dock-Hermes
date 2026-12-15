@@ -1038,6 +1038,38 @@ impl Workspace {
         active_profile_id(&self.preferences)
     }
 
+    /// Build an isolated target document for a layout preview without changing
+    /// workspace preferences, Dock history, events, or persistence.
+    pub fn preview_profile_document(&self, id: &str) -> Result<LayoutDocument, String> {
+        let current = self.dock.snapshot();
+        let mut staged = DockingService::new(current.document.clone(), 128)
+            .map_err(|error| error.to_string())?;
+        if let Some(saved) = self.preferences.user_layout_presets.get(id) {
+            let target = user_layout_target(&saved.document, &current.document)?;
+            staged
+                .apply_layout(current.revision, &target)
+                .map_err(|error| error.to_string())?;
+            return Ok(staged.snapshot().document);
+        }
+
+        let mut preferences = self.preferences.clone();
+        if matches!(id, "sidebar-left" | "sidebar-right") {
+            preferences.mode = InterfaceMode::Simple;
+            preferences.simple_sidebar_right = id == "sidebar-right";
+        } else {
+            preferences.mode = InterfaceMode::Advanced;
+            preferences.advanced_profile = id.to_owned();
+        }
+        let target_profile = profile(&self.profiles, id)?;
+        apply_profile_to_service(
+            &mut staged,
+            target_profile,
+            &preferences,
+            &self.session_reveals,
+        )?;
+        Ok(staged.snapshot().document)
+    }
+
     pub fn last_remote_gateway_url(&self) -> Option<&str> {
         self.preferences.last_remote_gateway_url.as_deref()
     }
@@ -2202,6 +2234,48 @@ impl Workspace {
             Err(error) => self.persistence_error = Some(error),
         }
     }
+}
+
+fn user_layout_target(
+    saved: &LayoutDocument,
+    current: &LayoutDocument,
+) -> Result<LayoutDocument, String> {
+    let mut target = saved.clone();
+    target.id = current.id.clone();
+    target.workspace = current.workspace.clone();
+    target.revision = current.revision;
+    let sessions = current
+        .panels
+        .iter()
+        .filter(|panel| panel.role == "hermes_session_tile")
+        .cloned()
+        .collect::<Vec<_>>();
+    let session_ids = sessions
+        .iter()
+        .map(|panel| panel.id.clone())
+        .collect::<BTreeSet<_>>();
+    let mut panels = target.panels.as_ref().clone();
+    panels.extend(sessions.iter().cloned());
+    target.panels = Arc::new(panels);
+    target
+        .closed_panels
+        .retain(|panel| !session_ids.contains(panel));
+    target.closed_panels.extend(
+        current
+            .closed_panels
+            .iter()
+            .filter(|panel| session_ids.contains(panel))
+            .cloned(),
+    );
+    target.closed_panels.sort();
+    target.closed_panels.dedup();
+    let live = sessions
+        .iter()
+        .filter(|panel| !current.closed_panels.contains(&panel.id))
+        .cloned()
+        .collect::<Vec<_>>();
+    target.root = adopt_live_sessions(target.root.take(), &live, current)?;
+    Ok(target)
 }
 
 fn positional_edge_node(document: &LayoutDocument, left: bool) -> Option<(&Node, PhysicalSide)> {
@@ -6026,6 +6100,19 @@ mod tests {
             "resting pane is retained in saved geometry"
         );
 
+        let current_before_preview = workspace.dock.snapshot();
+        let preferences_before_preview =
+            serde_json::to_vec(&workspace.preferences).expect("serialize preferences");
+        let preview = workspace
+            .preview_profile_document(&preset_id)
+            .expect("user layout preview");
+        assert!(preview.descriptor(&session).is_some());
+        assert_eq!(workspace.dock.snapshot(), current_before_preview);
+        assert_eq!(
+            serde_json::to_vec(&workspace.preferences).expect("serialize preferences"),
+            preferences_before_preview
+        );
+
         workspace.set_profile("focus").unwrap();
         workspace.set_profile(&preset_id).unwrap();
         let applied = workspace.dock.snapshot().document;
@@ -6066,6 +6153,68 @@ mod tests {
             "deletion persists across restart"
         );
         drop(after_delete);
+        std::fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn built_in_layout_preview_uses_isolated_dock_and_does_not_persist() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let directory = std::env::temp_dir().join(format!(
+            "HermesNative-layout-preview-{}-{nonce}",
+            std::process::id()
+        ));
+        let mut workspace = Workspace::load_from(directory.clone()).unwrap();
+        let session = workspace
+            .open_session_pane(
+                Some("preview-profile"),
+                "preview-session",
+                "Preview session",
+            )
+            .unwrap();
+        if !workspace.pane_is_open(FILES) {
+            workspace.toggle_pane(FILES).unwrap();
+        }
+        let current = workspace.dock.snapshot();
+        let persisted_before = workspace.store.load(&current.document.id).ok();
+        let preferences =
+            serde_json::to_vec(&workspace.preferences).expect("serialize preferences");
+        let preferences_file = std::fs::read(directory.join("ui-preferences.json")).ok();
+        let preview = workspace
+            .preview_profile_document("terminal-deck")
+            .expect("built-in layout preview");
+
+        assert_ne!(preview.root, current.document.root);
+        assert!(preview.descriptor(&session).is_some());
+        let bounds = doofusdock_presentation::Box2 {
+            x: 0.0,
+            y: 0.0,
+            w: 1200.0,
+            h: 720.0,
+        };
+        let before_projection = doofusdock_presentation::project(&current.document, bounds)
+            .expect("project current layout");
+        let preview_projection =
+            doofusdock_presentation::project(&preview, bounds).expect("project target layout");
+        assert_ne!(before_projection.nodes, preview_projection.nodes);
+        assert_eq!(workspace.dock.snapshot(), current);
+        assert_eq!(
+            serde_json::to_vec(&workspace.preferences).expect("serialize preferences"),
+            preferences
+        );
+        assert_eq!(
+            std::fs::read(directory.join("ui-preferences.json")).ok(),
+            preferences_file
+        );
+
+        assert_eq!(
+            workspace.store.load(&current.document.id).ok(),
+            persisted_before
+        );
+        assert_eq!(workspace.active_profile(), "sidebar-left");
+        drop(workspace);
         std::fs::remove_dir_all(directory).unwrap();
     }
 }
