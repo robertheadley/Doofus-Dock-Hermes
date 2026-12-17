@@ -9282,3 +9282,17 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: Three Windows process samples and live UI timings recorded in benchmarks. Physical writes and event-loop lag remain unmeasured.
 - risks: Managed tunnel unavailable, planning can fail on individual attempts, visual tolerances and physical DPI remain open.
 - follow_up: Continue outstanding CE-00–07 acceptance criteria in the canonical plan.
+
+
+## Shared widget discovery and native probes — 2026-12-17
+
+- id: doofus-code-p0-discovery-probes-20261217
+- timestamp: 2026-12-17T22:40:36.936811+00:00
+- what: Added shared widget discovery, collision validation, live acceptance checks and Windows probes.
+- why: Verify profile widgets through framework projections and collect missing P0 measurements.
+- components: Native widget registry, inspector, automation protocol, acceptance runner, benchmark tools
+- type: implementation
+- validation: Focused collision tests, native message probe and physical disk counter probe passed. Full suite and live package checks are in progress.
+- performance: Baselines recorded in BENCHMARKS.md with scope limitations.
+- risks: Physical disk counters are machine-wide. Managed bridge and physical reference acceptance remain open.
+- follow_up: Record source-matched full-suite and live widget results before publication.

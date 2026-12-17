@@ -222,6 +222,66 @@ impl ProtocolState {
                 }),
             ),
             "capabilities.list" => success(id.clone(), capabilities()),
+            "widgets.list" => {
+                let after = match params.get("after") {
+                    None | Some(Value::Null) => None,
+                    Some(Value::String(value)) => Some(value.as_str()),
+                    _ => {
+                        return failure(
+                            id.clone(),
+                            "invalid_argument",
+                            "after must be a string".into(),
+                        );
+                    }
+                };
+                let limit = match params.get("limit") {
+                    None => 25,
+                    Some(value) => match value.as_u64().and_then(|n| usize::try_from(n).ok()) {
+                        Some(n) if (1..=50).contains(&n) => n,
+                        _ => {
+                            return failure(
+                                id.clone(),
+                                "invalid_argument",
+                                "limit must be 1..=50".into(),
+                            );
+                        }
+                    },
+                };
+                let revision = match params.get("registry_revision") {
+                    None | Some(Value::Null) => None,
+                    Some(value) => match value.as_u64() {
+                        Some(n) => Some(n),
+                        None => {
+                            return failure(
+                                id.clone(),
+                                "invalid_argument",
+                                "registry_revision must be an unsigned integer".into(),
+                            );
+                        }
+                    },
+                };
+                match app.borrow().widget_discovery_page(after, limit, revision) {
+                    Ok(page) => success(id.clone(), json!(page)),
+                    Err(error) => failure(id.clone(), "discovery_unavailable", error),
+                }
+            }
+            "widgets.inspect" => {
+                let Some(widget_id) = params
+                    .get("capability_id")
+                    .and_then(Value::as_str)
+                    .filter(|value| !value.is_empty() && value.len() <= 128)
+                else {
+                    return failure(
+                        id.clone(),
+                        "invalid_argument",
+                        "bounded capability_id is required".into(),
+                    );
+                };
+                match app.borrow().inspect_installed_widget(widget_id) {
+                    Ok(widget) => success(id.clone(), json!(widget)),
+                    Err(error) => failure(id.clone(), "discovery_unavailable", error),
+                }
+            }
             "app.actions.list" => success(id.clone(), registered_ui_action_catalog()),
             // The headless harness has no native event loop to repaint the app on its own.
             // Pump a bounded number of frames before reporting state so background Gateway
@@ -1653,6 +1713,8 @@ fn capabilities() -> Value {
         "capabilities": [
             {"id":"health.get","method":"health.get","permission":"read_only","implemented":true,"verification":"runtime"},
             {"id":"capabilities.list","method":"capabilities.list","permission":"read_only","implemented":true,"verification":"runtime"},
+            {"id":"widgets.list","method":"widgets.list","permission":"read_only","implemented":true,"verification":"runtime","description":"Page installed widget UCM, A2UI and URNE identities; use registry_revision on subsequent pages."},
+            {"id":"widgets.inspect","method":"widgets.inspect","permission":"read_only","implemented":true,"verification":"runtime","description":"Inspect one installed widget's shared identities and declared package defaults."},
             {"id":"state.get","method":"state.get","permission":"read_only","implemented":true,"verification":"runtime"},
             {"id":"ui.tree","method":"ui.tree","permission":"read_only","implemented":true,"verification":"runtime"},
             {"id":"app.actions.list","method":"app.actions.list","permission":"read_only","implemented":true,"verification":"runtime"},
@@ -2013,6 +2075,50 @@ mod tests {
         })
         .expect("explicitly open Sessions for sidebar interaction tests");
         app
+    }
+
+    #[test]
+    fn widget_discovery_queries_use_installed_profile_and_validate_arguments() {
+        let profile = super::super::TemporaryProfile::create().expect("isolated profile");
+        super::super::seed_installed_widget_fixture(&profile.0, false).expect("seed widget");
+        let app = Rc::new(RefCell::new(HermesNativeApp::new_for_automation(
+            profile.0.clone(),
+        )));
+        let frame_app = app.clone();
+        let mut harness = Harness::builder()
+            .with_size(egui::vec2(1440.0, 900.0))
+            .build_ui(move |ui| frame_app.borrow_mut().draw(ui));
+        let mut protocol = ProtocolState::default();
+        let listed = protocol.handle(
+            json!({"version":1,"id":"widgets-list","method":"widgets.list","params":{"limit":1}}),
+            &mut harness,
+            &app,
+        );
+        assert_eq!(listed["status"], "succeeded");
+        assert_eq!(listed["result"]["registry_revision"], 1);
+        let entry = &listed["result"]["entries"][0];
+        assert_eq!(entry["capability_id"], "user.widget.automation_fixture");
+        assert!(
+            entry["a2ui_components"]
+                .as_array()
+                .is_some_and(|items| !items.is_empty())
+        );
+        let inspected = protocol.handle(json!({"version":1,"id":"widget-inspect","method":"widgets.inspect","params":{"capability_id":"user.widget.automation_fixture"}}), &mut harness, &app);
+        assert_eq!(inspected["status"], "succeeded");
+        assert_eq!(inspected["result"]["capability_id"], entry["capability_id"]);
+        assert_eq!(inspected["result"]["urne_node_id"], entry["urne_node_id"]);
+        assert_eq!(
+            inspected["result"]["package"]["capability"]["id"],
+            entry["capability_id"]
+        );
+        assert!(inspected["result"]["package"]["surface"]["components"].is_array());
+        let stale = protocol.handle(json!({"version":1,"id":"widgets-stale","method":"widgets.list","params":{"registry_revision":0}}), &mut harness, &app);
+        assert_eq!(stale["error"]["code"], "discovery_unavailable");
+        let invalid = protocol.handle(json!({"version":1,"id":"widgets-invalid","method":"widgets.list","params":{"limit":51}}), &mut harness, &app);
+        assert_eq!(invalid["error"]["code"], "invalid_argument");
+        let missing = protocol.handle(json!({"version":1,"id":"widget-missing","method":"widgets.inspect","params":{"capability_id":"user.widget.missing"}}), &mut harness, &app);
+        assert_eq!(missing["error"]["code"], "discovery_unavailable");
+        assert_eq!(protocol.generation, 0);
     }
 
     #[test]

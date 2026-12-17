@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "kind": "windows_native_message_latency",
+  "timestamp_utc": "2026-12-17T22:35:24.808217+00:00",
+  "executable_sha256": "7032865eb45432b311fd90fc2bd3070c9510a904aafad2ac53e57ff359279915",
+  "sample_interval_ms": 100,
+  "requested_samples": 20,
+  "successful_samples": 20,
+  "timeouts": 0,
+  "p50_ms": 0.1164,
+  "p95_ms": 0.1513,
+  "max_ms": 0.1765,
+  "samples_ms": [
+    0.1427,
+    0.1011,
+    0.0914,
+    0.0993,
+    0.0998,
+    0.1164,
+    0.1071,
+    0.0946,
+    0.1256,
+    0.1128,
+    0.1218,
+    0.1213,
+    0.1513,
+    0.1164,
+    0.1197,
+    0.1765,
+    0.1369,
+    0.1222,
+    0.1117,
+    0.1174
+  ],
+  "event_loop_round_trip": {
+    "samples_ms": [
+      1.5518,
+      0.9494,
+      1.1277,
+      1.0571,
+      1.0471,
+      1.4163,
+      1.0346,
+      1.358,
+      1.2239,
+      1.065,
+      1.2674,
+      1.2384,
+      0.9471,
+      1.3771,
+      1.2829
+    ],
+    "p50_ms": 1.2239,
+    "p95_ms": 1.5518,
+    "max_ms": 1.5518,
+    "scope": "stdio state.get to native UI frame response, including repaint wake, snapshot and IPC overhead."
+  },
+  "scope": "Synchronous WM_NULL dispatch on the owned native window thread.",
+  "limitations": [
+    "Includes Windows scheduling and message handling.",
+    "Does not measure input-to-paint, presentation or isolated application event-loop lag."
+  ]
+}

@@ -866,3 +866,8 @@ The [scale captures](../artifacts/agent-ui/chat-edition-scale-20261217/receipt.j
 ### Packaged Chat Edition validation — 2026-12-17
 
 The [packaged live workflows](../artifacts/agent-ui/packaged-live-workflows-fed1b7ea.json), [approval](../artifacts/agent-ui/live-scoped-approval-e564887c7ac24bb6ba8e62c3ca78caaf.json), [recovery](../artifacts/agent-ui/live-error-recovery-645e120a49ec4442850814be182858fa.json) and [isolated task](../artifacts/agent-ui/live-native-doofus-task-aca2b11287bf4f33970d2bfad48cc718.json) passed for the published source. Continue the outstanding managed-service, semantic editing and discovery, and physical/reference acceptance gates in the [canonical plan](../../../docs/CHAT_EDITION_PLAN.md).
+
+
+### P0 discovery validation follow-up — 2026-12-17
+
+CE-05 and CE-06 remain open while the new shared catalog discovery and collision checks are validated against the live widget lifecycle. The native inspector and read-only automation protocol share derived UCM, A2UI and URNE identities. CE-04 general agent semantic editing, CE-02/03 managed bridge verification and CE-07 physical visual acceptance remain separate gates.

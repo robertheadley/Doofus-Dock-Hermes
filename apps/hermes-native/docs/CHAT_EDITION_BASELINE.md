@@ -438,3 +438,10 @@ Task Manager consumes the scoped service's lifecycle audit status, stale and ver
 The exact `fed1b7ea` source and Doofus UI `9d71c751` package passed [navigation](../artifacts/agent-ui/portable-package-ui-smoke-fed1b7ea-2026-12-17T21-01-18-588Z.json), [live widget and streaming editing](../artifacts/agent-ui/packaged-live-workflows-fed1b7ea.json), [scoped approval](../artifacts/agent-ui/live-scoped-approval-e564887c7ac24bb6ba8e62c3ca78caaf.json) and [error recovery](../artifacts/agent-ui/live-error-recovery-645e120a49ec4442850814be182858fa.json). The [isolated task receipt](../artifacts/agent-ui/live-native-doofus-task-aca2b11287bf4f33970d2bfad48cc718.json) confirms reviewed plan execution and a read-only fixture result. The managed tunnel remains unavailable. These tests use disposable profiles and off-screen interaction.
 
 The [scale replay](../artifacts/agent-ui/chat-edition-scale-replay-fed1b7ea.json) matches the four original captures. Physical display variants, agreed visual tolerances and managed audit/merge evidence remain open. See the [canonical plan](../../../docs/CHAT_EDITION_PLAN.md).
+
+
+### P0 shared widget discovery and native probes — 2026-12-17
+
+The profile registry projects installed widget definitions through the shared A2UI exporter and URNE graph. Read-only inspection returns declared defaults, and the native widget inspector shows the same identities. Discovery is revision-fenced and cached per registry revision. Candidate review and transactional writes reject conflicting aliases and normalized component names. Focused tests cover collision order, revision fences, update, rollback and reopen. The live widget runner now checks discovery after each lifecycle step.
+
+The Windows message probe measures synchronous WM_NULL dispatch and stdio state-to-frame round trips on an isolated native window. The physical disk probe reads cumulative Windows physical-disk counters. Both have explicit scope limits. Full source-matched suite and live package validation are in progress. General semantic agent editing, managed bridge acceptance and physical visual tolerances remain open.

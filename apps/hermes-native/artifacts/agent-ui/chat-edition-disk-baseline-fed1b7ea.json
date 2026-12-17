@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "kind": "windows_physical_disk_write_sample",
+  "timestamp_utc": "2026-12-17T22:31:13.6427230Z",
+  "executable_sha256": "7032865eb45432b311fd90fc2bd3070c9510a904aafad2ac53e57ff359279915",
+  "argument_count": 4,
+  "exit_code": 0,
+  "child_duration_ms": 820.2541,
+  "baseline_seconds": 2,
+  "drain_seconds": 2,
+  "baseline_physical_write_bytes_by_disk": {
+    "0 D:": 13803520,
+    "2 I:": 0,
+    "1 C:": 1117696,
+    "3 E:": 0
+  },
+  "workload_and_drain_physical_write_bytes_by_disk": {
+    "0 D:": 14524416,
+    "2 I:": 0,
+    "1 C:": 2603520,
+    "3 E:": 0
+  },
+  "scope": "Machine-wide physical disk writes including unrelated processes and delayed writes. No per-process attribution.",
+  "limitations": [
+    "Baseline and workload windows differ in duration.",
+    "Sampling and OS caching affect timing and attribution."
+  ]
+}

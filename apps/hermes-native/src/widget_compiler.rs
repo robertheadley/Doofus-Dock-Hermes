@@ -9,7 +9,8 @@ use doofusdock_core::{A2uiSurfaceSnapshot, ucm::A2uiCatalog};
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 use serde::{Deserialize, Serialize};
 use std::{
-    collections::BTreeSet,
+    cell::RefCell,
+    collections::{BTreeMap, BTreeSet},
     fs,
     path::{Path, PathBuf},
     time::Duration,
@@ -68,6 +69,36 @@ pub struct WidgetPackageRegistry {
     database_path: PathBuf,
     base_library: doofusdock_core::ucm::CapabilityLibrary,
     catalog: A2uiCatalog,
+    // Read-only projections derived from the authoritative profile UCM library.
+    discovery: RefCell<Option<(u64, BTreeMap<String, WidgetDiscovery>)>>,
+}
+
+/// Shared catalog and URNE identities for an installed declarative widget.
+/// The package retains its original base-catalog fingerprint for persistence.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WidgetDiscovery {
+    pub capability_id: String,
+    pub version: String,
+    pub catalog_sha256: String,
+    pub a2ui_components: Vec<String>,
+    pub urne_node_id: String,
+    pub urne_state: String,
+}
+
+/// Read-only installed definition for agent and studio consumers. The package
+/// contains declared defaults, never the user's saved interaction values.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct WidgetInspection {
+    #[serde(flatten)]
+    pub discovery: WidgetDiscovery,
+    pub package: GeneratedWidgetPackage,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WidgetDiscoveryPage {
+    pub registry_revision: u64,
+    pub entries: Vec<WidgetDiscovery>,
+    pub next: Option<String>,
 }
 
 impl WidgetPackageRegistry {
@@ -109,6 +140,7 @@ impl WidgetPackageRegistry {
             database_path,
             base_library,
             catalog,
+            discovery: RefCell::new(None),
         };
         registry.library()?;
         Ok(registry)
@@ -125,11 +157,180 @@ impl WidgetPackageRegistry {
         &self.catalog
     }
 
+    /// Discover an installed widget through the shared UCM, A2UI and URNE
+    /// projections. Rebuild only when the durable registry revision changes.
+    pub fn widget_discovery(&self, id: &str) -> Result<WidgetDiscovery, String> {
+        if !self.is_installed_widget(id)? {
+            return Err(format!("Widget '{id}' is not installed in this profile."));
+        }
+        let revision = self.revision()?;
+        let mut cache = self.discovery.borrow_mut();
+        if cache.as_ref().is_none_or(|(cached, _)| *cached != revision) {
+            let entries = self.build_widget_discovery()?;
+            if self.revision()? != revision {
+                return Err("Widget registry changed during discovery; retry.".into());
+            }
+            *cache = Some((revision, entries));
+        }
+        cache
+            .as_ref()
+            .expect("discovery cache initialized")
+            .1
+            .get(id)
+            .cloned()
+            .ok_or_else(|| format!("Widget '{id}' is missing from the shared projections."))
+    }
+
+    fn build_widget_discovery(&self) -> Result<BTreeMap<String, WidgetDiscovery>, String> {
+        let library = self.library()?;
+        let mut statement = self
+            .connection
+            .prepare("SELECT capability_id FROM widget_packages ORDER BY capability_id")
+            .map_err(|error| format!("prepare installed widget discovery: {error}"))?;
+        let ids = statement
+            .query_map([], |row| row.get::<_, String>(0))
+            .map_err(|error| format!("query installed widget discovery: {error}"))?
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|error| format!("read installed widget discovery: {error}"))?;
+        let installed = ids
+            .iter()
+            .map(|id| {
+                library
+                    .get(id)
+                    .cloned()
+                    .ok_or_else(|| format!("Installed widget '{id}' is missing from UCM."))
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        let catalog = doofusdock_core::export_doofusdock_a2ui_catalog_with_capabilities(&installed)
+            .map_err(|error| format!("project profile A2UI catalog: {error}"))?;
+        catalog.validate()?;
+        let projection = doofusdock_core::project_ucm_to_urne(&library, None)
+            .map_err(|error| format!("project profile UCM into URNE: {error}"))?;
+        doofusdock_core::validate_a2ui_urne_projection(&projection)?;
+        let mut entries = BTreeMap::new();
+        for capability in installed {
+            let components = catalog
+                .components
+                .values()
+                .filter(|component| component.ucm_id == capability.id)
+                .map(|component| format!("{}::{}", component.catalog_id, component.component_type))
+                .collect::<Vec<_>>();
+            if components.is_empty() {
+                return Err(format!(
+                    "Widget '{}' has no A2UI catalog entry.",
+                    capability.id
+                ));
+            }
+            let node = projection
+                .nodes
+                .iter()
+                .find(|node| node.node_type == "ucm_capability" && node.source_ref == capability.id)
+                .ok_or_else(|| {
+                    format!("Widget '{}' has no URNE capability node.", capability.id)
+                })?;
+            entries.insert(
+                capability.id.clone(),
+                WidgetDiscovery {
+                    capability_id: capability.id,
+                    version: capability.version,
+                    catalog_sha256: catalog.catalog_sha256.clone(),
+                    a2ui_components: components,
+                    urne_node_id: node.id.clone(),
+                    urne_state: node.state.clone(),
+                },
+            );
+        }
+        Ok(entries)
+    }
+
+    /// Page the current shared projections for read-only agent and inspector use.
+    /// A revision fence prevents combining pages from different installations.
+    pub fn widget_discovery_page(
+        &self,
+        after: Option<&str>,
+        limit: usize,
+        expected_revision: Option<u64>,
+    ) -> Result<WidgetDiscoveryPage, String> {
+        if !(1..=50).contains(&limit) || after.is_some_and(|id| id.len() > 128) {
+            return Err("Widget discovery requires a limit of 1..=50 and a bounded cursor.".into());
+        }
+        let revision = self.revision()?;
+        if expected_revision.is_some_and(|expected| expected != revision) {
+            return Err("Widget registry revision changed; restart discovery.".into());
+        }
+        let mut cache = self.discovery.borrow_mut();
+        if cache.as_ref().is_none_or(|(cached, _)| *cached != revision) {
+            let entries = self.build_widget_discovery()?;
+            if self.revision()? != revision {
+                return Err("Widget registry changed during discovery; retry.".into());
+            }
+            *cache = Some((revision, entries));
+        }
+        let entries = &cache.as_ref().expect("discovery cache initialized").1;
+        let mut page = entries
+            .values()
+            .filter(|entry| after.is_none_or(|cursor| entry.capability_id.as_str() > cursor))
+            .take(limit + 1)
+            .cloned()
+            .collect::<Vec<_>>();
+        let next = if page.len() > limit {
+            page.pop();
+            page.last().map(|entry| entry.capability_id.clone())
+        } else {
+            None
+        };
+        Ok(WidgetDiscoveryPage {
+            registry_revision: revision,
+            entries: page,
+            next,
+        })
+    }
+
+    /// Inspect the canonical definition without exposing saved user values.
+    pub fn inspect_widget(&self, id: &str) -> Result<WidgetInspection, String> {
+        let revision = self.revision()?;
+        let discovery = self.widget_discovery(id)?;
+        let library = self.library()?;
+        let capability = library
+            .get(id)
+            .cloned()
+            .ok_or_else(|| format!("Widget '{id}' is missing from UCM."))?;
+        let surface = self
+            .surface(id)?
+            .ok_or_else(|| format!("Widget '{id}' has no installed surface."))?;
+        if self.revision()? != revision {
+            return Err("Widget registry changed during inspection; retry.".into());
+        }
+        Ok(WidgetInspection {
+            discovery,
+            package: GeneratedWidgetPackage {
+                schema_version: GENERATED_WIDGET_PACKAGE_SCHEMA_VERSION,
+                capability,
+                surface,
+            },
+        })
+    }
+
     /// Ground a user request in the current installed UCM library and the same
     /// catalog this registry validates against.
     pub fn generation_prompt(&self, request: &str) -> Result<String, String> {
         let library = self.library()?;
-        generation_prompt(request, &library, &self.catalog)
+        let mut prompt = generation_prompt(request, &library, &self.catalog)?;
+        // Give the agent the same discoverable identities shown in the inspector.
+        // Limit context size for large profiles; the read-only API supports paging.
+        if library
+            .capabilities
+            .keys()
+            .any(|id| id.starts_with("user.widget."))
+        {
+            let page = self.widget_discovery_page(None, 20, None)?;
+            let encoded = serde_json::to_string(&page)
+                .map_err(|error| format!("Encode widget discovery context: {error}"))?;
+            prompt.push_str("\nInstalled widget discovery (read-only): ");
+            prompt.push_str(&encoded);
+            prompt.push_str("\nUse these UCM IDs to identify existing widgets. A2UI and URNE entries are derived projections. Catalog presence does not imply a native renderer.\n");
+        }
+        Ok(prompt)
     }
 
     /// Ground an update in one installed definition without exposing saved user state.
@@ -215,7 +416,69 @@ Installed package JSON:
             require_newer_widget_version(&existing.version, &package.capability.version)?;
             library.capabilities.remove(id);
         }
-        validate_generated_widget(raw, &library, &self.catalog)
+        let candidate = validate_generated_widget(raw, &library, &self.catalog)?;
+        Self::validate_shared_catalog_projection(&library, &candidate.package.capability)?;
+        Ok(candidate)
+    }
+
+    // Use the framework exporter to detect alias and component-name collisions
+    // before a candidate is reviewed. Existing package fingerprints remain bound
+    // to the base catalog, so the profile projection is never used for storage.
+    fn validate_shared_catalog_projection(
+        library: &doofusdock_core::ucm::CapabilityLibrary,
+        candidate: &doofusdock_core::ucm::CapabilitySpec,
+    ) -> Result<(), String> {
+        let mut installed = library
+            .capabilities
+            .values()
+            .filter(|capability| capability.id.starts_with("user.widget."))
+            .cloned()
+            .collect::<Vec<_>>();
+        // Check both directions. The exporter rejects alias collisions but
+        // canonical component names can normalize distinct UCM IDs to one key.
+        // Preserve existing keys and ensure every candidate key survives export.
+        let previous =
+            doofusdock_core::export_doofusdock_a2ui_catalog_with_capabilities(&installed)
+                .map_err(|error| format!("Export existing shared A2UI catalog: {error}"))?;
+        let candidate_catalog =
+            doofusdock_core::export_doofusdock_a2ui_catalog_with_capabilities(&[candidate.clone()])
+                .map_err(|error| {
+                    format!("Widget conflicts with the shared A2UI catalog: {error}")
+                })?;
+        installed.push(candidate.clone());
+        let projected = doofusdock_core::export_doofusdock_a2ui_catalog_with_capabilities(
+            &installed,
+        )
+        .map_err(|error| format!("Widget conflicts with the shared A2UI catalog: {error}"))?;
+        for (key, component) in previous.components.iter().chain(
+            candidate_catalog
+                .components
+                .iter()
+                .filter(|(_, entry)| entry.ucm_id == candidate.id),
+        ) {
+            if projected
+                .components
+                .get(key)
+                .is_none_or(|next| next.ucm_id != component.ucm_id)
+            {
+                return Err(format!(
+                    "Widget conflicts with shared A2UI component '{key}'."
+                ));
+            }
+        }
+        for capability in &installed {
+            if !projected
+                .components
+                .values()
+                .any(|component| component.ucm_id == capability.id)
+            {
+                return Err(format!(
+                    "Widget '{}' is missing from the shared A2UI catalog.",
+                    capability.id
+                ));
+            }
+        }
+        Ok(())
     }
 
     pub fn is_installed_widget(&self, capability_id: &str) -> Result<bool, String> {
@@ -258,6 +521,7 @@ Installed package JSON:
             .transaction_with_behavior(TransactionBehavior::Immediate)
             .map_err(|error| format!("begin widget install transaction: {error}"))?;
         let current_library = load_widget_library(&transaction, &self.base_library, &self.catalog)?;
+        Self::validate_shared_catalog_projection(&current_library, &candidate.package.capability)?;
         let encoded = serde_json::to_vec(&candidate.package)
             .map_err(|error| format!("encode widget package for install: {error}"))?;
         if encoded.len() > MAX_GENERATED_WIDGET_PACKAGE_BYTES {
@@ -394,6 +658,7 @@ Installed package JSON:
         let mut current_library =
             load_widget_library(&transaction, &self.base_library, &self.catalog)?;
         current_library.capabilities.remove(id);
+        Self::validate_shared_catalog_projection(&current_library, &candidate.package.capability)?;
         let validated = validate_generated_widget(
             std::str::from_utf8(&encoded)
                 .map_err(|error| format!("widget package encoding is not UTF-8: {error}"))?,
@@ -594,6 +859,7 @@ Installed package JSON:
         if package.capability.id != capability_id {
             return Err("Rollback package identity does not match its history key.".into());
         }
+        Self::validate_shared_catalog_projection(&library, &package.capability)?;
         let validated = validate_generated_widget(
             &serde_json::to_string(&package).map_err(|error| error.to_string())?,
             &library,
@@ -1399,6 +1665,9 @@ fn generation_capability_template(
     capability.contracts.required_operations.clear();
     contract.capability_id = capability.id.clone();
     contract.version = capability.version.clone();
+    // A new widget has its own identity. Built-in aliases belong to the
+    // template capability and would collide in the shared A2UI catalog.
+    contract.aliases.clear();
     contract.events.clear();
     contract.interactions.clear();
     contract.renderers.clear();
@@ -1601,6 +1870,7 @@ mod tests {
             .expect("catalog contains a widget contract")
             .clone();
         let mut contract = capability.widget_contract().unwrap().unwrap();
+        contract.aliases.clear();
         contract.events.clear();
         contract.interactions.clear();
         contract.renderers.clear();
@@ -1858,6 +2128,139 @@ mod tests {
                 .unwrap_err()
                 .contains("already exists in the canonical UCM library")
         );
+    }
+
+    #[test]
+    fn installed_widget_discovery_projects_catalog_and_urne_across_reopen() {
+        let directory = temporary_registry_directory();
+        let base = library();
+        let catalog = catalog();
+        let mut registry =
+            WidgetPackageRegistry::open(&directory, base.clone(), catalog.clone()).unwrap();
+        assert!(registry.widget_discovery("user.widget.fixture").is_err());
+        let candidate = validated_fixture_candidate();
+        registry.install(&candidate).unwrap();
+        let discovered = registry.widget_discovery("user.widget.fixture").unwrap();
+        assert_eq!(discovered.version, candidate.package.capability.version);
+        assert!(!discovered.a2ui_components.is_empty());
+        assert_ne!(discovered.catalog_sha256, catalog.catalog_sha256);
+        assert!(discovered.urne_node_id.starts_with("ucm_capability:"));
+        let page = registry.widget_discovery_page(None, 1, Some(1)).unwrap();
+        assert_eq!(page.entries, vec![discovered.clone()]);
+        assert!(page.next.is_none());
+        assert!(registry.widget_discovery_page(None, 0, None).is_err());
+        assert!(registry.widget_discovery_page(None, 1, Some(0)).is_err());
+        let inspection = registry.inspect_widget("user.widget.fixture").unwrap();
+        assert_eq!(inspection.discovery, discovered);
+        assert_eq!(inspection.package, candidate.package);
+        assert!(
+            registry
+                .generation_prompt("Create another widget")
+                .unwrap()
+                .contains(&discovered.urne_node_id)
+        );
+
+        let mut update = candidate.package.clone();
+        let mut contract = update.capability.widget_contract().unwrap().unwrap();
+        update.capability.version = "2.0.0".into();
+        contract.version = update.capability.version.clone();
+        update.capability.set_widget_contract(&contract).unwrap();
+        let update = registry
+            .validate_candidate_json(&serde_json::to_string(&update).unwrap())
+            .unwrap();
+        registry.update_at_revision(&update, 1).unwrap();
+        assert_eq!(
+            registry
+                .widget_discovery("user.widget.fixture")
+                .unwrap()
+                .version,
+            "2.0.0"
+        );
+        assert!(registry.widget_discovery_page(None, 1, Some(1)).is_err());
+        registry
+            .rollback_at_revision("user.widget.fixture", 2)
+            .unwrap();
+        assert_eq!(
+            registry
+                .widget_discovery("user.widget.fixture")
+                .unwrap()
+                .version,
+            discovered.version
+        );
+        drop(registry);
+
+        let reopened = WidgetPackageRegistry::open(&directory, base, catalog).unwrap();
+        assert_eq!(
+            reopened.widget_discovery("user.widget.fixture").unwrap(),
+            discovered
+        );
+        drop(reopened);
+        std::fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn shared_catalog_rejects_normalized_component_collisions_in_either_order() {
+        for (first_id, second_id) in [
+            ("user.widget.foo_bar", "user.widget.foo.bar"),
+            ("user.widget.foo.bar", "user.widget.foo_bar"),
+        ] {
+            let directory = temporary_registry_directory();
+            let mut registry =
+                WidgetPackageRegistry::open(&directory, library(), catalog()).unwrap();
+            let with_id = |id: &str| {
+                let mut package = validated_fixture_candidate().package;
+                package.capability.id = id.into();
+                let mut contract = package.capability.widget_contract().unwrap().unwrap();
+                contract.capability_id = id.into();
+                package.capability.set_widget_contract(&contract).unwrap();
+                serde_json::to_string(&package).unwrap()
+            };
+            let first = registry
+                .validate_candidate_json(&with_id(first_id))
+                .unwrap();
+            registry.install(&first).unwrap();
+            let error = registry
+                .validate_candidate_json(&with_id(second_id))
+                .unwrap_err();
+            assert!(
+                error.contains("conflicts with shared A2UI component"),
+                "{error}"
+            );
+            assert_eq!(registry.revision().unwrap(), 1);
+            drop(registry);
+            std::fs::remove_dir_all(directory).unwrap();
+        }
+    }
+
+    #[test]
+    fn shared_catalog_rejects_colliding_widget_aliases_before_install() {
+        let directory = temporary_registry_directory();
+        let mut registry = WidgetPackageRegistry::open(&directory, library(), catalog()).unwrap();
+        let mut package = validated_fixture_candidate().package;
+        let mut contract = package.capability.widget_contract().unwrap().unwrap();
+        contract.aliases = vec!["AbsoluteCanvas".into()];
+        package.capability.set_widget_contract(&contract).unwrap();
+        let error = registry
+            .validate_candidate_json(&serde_json::to_string(&package).unwrap())
+            .unwrap_err();
+        assert!(error.contains("shared A2UI catalog"), "{error}");
+        assert_eq!(registry.revision().unwrap(), 0);
+        // Direct callers cannot bypass the transaction's shared catalog check.
+        let candidate = validate_generated_widget(
+            &serde_json::to_string(&package).unwrap(),
+            &library(),
+            &catalog(),
+        )
+        .unwrap();
+        assert!(
+            registry
+                .install(&candidate)
+                .unwrap_err()
+                .contains("shared A2UI catalog")
+        );
+        assert_eq!(registry.revision().unwrap(), 0);
+        drop(registry);
+        std::fs::remove_dir_all(directory).unwrap();
     }
 
     #[test]

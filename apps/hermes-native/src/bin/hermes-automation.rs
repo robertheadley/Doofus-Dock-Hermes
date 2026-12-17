@@ -638,6 +638,7 @@ fn seed_installed_widget_fixture(
     capability.contracts.required_operations.clear();
     contract.capability_id = capability.id.clone();
     contract.version = capability.version.clone();
+    contract.aliases.clear();
     contract.events.clear();
     contract.interactions.clear();
     contract.renderers.clear();

@@ -7746,6 +7746,27 @@ fn render_message() -> &'static str {
                                                     panel.label(row);
                                                 }
                                                 panel.weak("Contract claims describe the canonical declaration; they do not establish live provider or renderer verification.");
+                                                egui::CollapsingHeader::new("Inspect shared catalog discovery")
+                                                    .id_salt(("widget-shared-discovery", widget_id))
+                                                    .show(panel, |panel| {
+                                                        match registry
+                                                            .ok_or_else(|| "Profile widget store is unavailable".to_owned())
+                                                            .and_then(|registry| registry.widget_discovery(widget_id))
+                                                        {
+                                                            Ok(discovery) => {
+                                                                panel.label(format!("UCM · {} · v{}", discovery.capability_id, discovery.version));
+                                                                for component in &discovery.a2ui_components {
+                                                                    panel.label(format!("A2UI · {component}"));
+                                                                }
+                                                                panel.label(format!("URNE · {} · {}", discovery.urne_node_id, discovery.urne_state));
+                                                                panel.weak(format!("Profile catalog · {}", discovery.catalog_sha256));
+                                                                panel.weak("Catalog presence alone does not establish a native renderer.");
+                                                            }
+                                                            Err(error) => {
+                                                                panel.colored_label(Color32::from_rgb(248, 113, 113), format!("Shared discovery unavailable · {error}"));
+                                                            }
+                                                        }
+                                                    });
                                                 if let Some((active_id, _, host_session)) =
                                                     installed_widget_instance
                                                         .as_ref()
@@ -49775,6 +49796,31 @@ fn effective_ui_patch_parameters(
     })
 }
 
+impl HermesNativeApp {
+    /// Read-only view of the same installed UCM/A2UI/URNE definitions used by the inspector.
+    pub fn widget_discovery_page(
+        &self,
+        after: Option<&str>,
+        limit: usize,
+        expected_revision: Option<u64>,
+    ) -> Result<crate::widget_compiler::WidgetDiscoveryPage, String> {
+        self.widget_package_registry
+            .as_ref()
+            .ok_or_else(|| "Profile widget store is unavailable.".to_owned())?
+            .widget_discovery_page(after, limit, expected_revision)
+    }
+
+    pub fn inspect_installed_widget(
+        &self,
+        id: &str,
+    ) -> Result<crate::widget_compiler::WidgetInspection, String> {
+        self.widget_package_registry
+            .as_ref()
+            .ok_or_else(|| "Profile widget store is unavailable.".to_owned())?
+            .inspect_widget(id)
+    }
+}
+
 fn open_profile_widget_package_registry(
     data_directory: &std::path::Path,
 ) -> Result<
@@ -85627,6 +85673,7 @@ mod tests {
         capability.provenance = None;
         contract.capability_id = capability.id.clone();
         contract.version = capability.version.clone();
+        contract.aliases.clear();
         contract.events.clear();
         contract.interactions.clear();
         contract.renderers.clear();

@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { mkdir, readFile, realpath, rename, writeFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
@@ -61,7 +62,7 @@ let outcome = "failed_before_prompt";
 let lastState;
 let capture = null;
 const timings = [];
-const lifecycle = { requested: process.env.HERMES_TEST_WIDGET_LIFECYCLE === "1", update: null, rollback: null, second_widget: null };
+const lifecycle = { requested: process.env.HERMES_TEST_WIDGET_LIFECYCLE === "1", update: null, rollback: null, second_widget: null, discovery: [] };
 const waitForStatus = async (pattern) => {
   const until = Date.now() + 20_000;
   do {
@@ -178,6 +179,36 @@ const registrySnapshot = async (widgetId) => {
       data_model: row.data_model_json ? JSON.parse(Buffer.from(row.data_model_json).toString("utf8")) : null } : null;
   } finally { db.close(); }
 };
+// Read the shared catalog exposed to automation clients. Saved interaction
+// values remain private and the inspected package retains declared defaults.
+const verifyDiscovery = async (widgetId, expectedVersion, phase) => {
+  let after;
+  let revision;
+  let entry;
+  for (let pageNumber = 0; pageNumber < 100; pageNumber += 1) {
+    const result = await page.request("widgets.list", {
+      limit: 50, ...(after ? { after } : {}), ...(revision === undefined ? {} : { registry_revision: revision }),
+    });
+    revision ??= result.registry_revision;
+    assert.equal(result.registry_revision, revision);
+    entry = result.entries.find(item => item.capability_id === widgetId);
+    if (entry || !result.next) break;
+    after = result.next;
+  }
+  assert.ok(entry, "Installed widget was not discoverable: " + widgetId);
+  assert.equal(entry.version, expectedVersion);
+  assert.ok(entry.a2ui_components.length > 0 && entry.urne_node_id && entry.catalog_sha256);
+  const inspection = await page.request("widgets.inspect", { capability_id: widgetId });
+  assert.equal(inspection.capability_id, widgetId);
+  assert.equal(inspection.version, expectedVersion);
+  assert.deepEqual(inspection.a2ui_components, entry.a2ui_components);
+  assert.equal(inspection.package.capability.id, widgetId);
+  const stored = await registrySnapshot(widgetId);
+  assert.deepEqual(inspection.package.surface.data_model, stored.defaults);
+  lifecycle.discovery.push({ phase, capability_id: widgetId, version: expectedVersion,
+    registry_revision: revision, catalog_sha256: entry.catalog_sha256, urne_node_id: entry.urne_node_id,
+    a2ui_components: entry.a2ui_components, declared_defaults_verified: true });
+};
 const capturedShots = [];
 const captureScreenshot = async (index) => {
   await page.screenshot(shots[index]);
@@ -263,7 +294,10 @@ try {
       if (installed) break;
       await sleep(500);
     } while (Date.now() < installDeadline);
-    if (installed) timings.push({ operation: "install_ui_to_registry", duration_ms: performance.now() - installStarted });
+    if (installed) {
+      timings.push({ operation: "install_ui_to_registry", duration_ms: performance.now() - installStarted });
+      await verifyDiscovery(initialId, initialVersion, "install");
+    }
     outcome = installed ? "model_widget_installed_to_disposable_profile" : "previewed_but_install_unconfirmed";
     await captureScreenshot(2);
     capture.install_confirmed = installed;
@@ -376,6 +410,7 @@ try {
         throw new Error("Widget update did not preserve the exercised threshold value");
       }
       lifecycle.update.persisted_values_preserved = true;
+      await verifyDiscovery(initialId, lifecycle.update.version, "update");
       const rollbackStarted = performance.now();
       await page.getByRole("Button", { name: `Rollback ${initialId} to last known-good version` }).activate();
       const rollbackDeadline = Date.now() + 20_000;
@@ -392,6 +427,7 @@ try {
       }
       timings.push({ operation: "rollback_ui_to_registry", duration_ms: performance.now() - rollbackStarted });
       lifecycle.rollback = { version: rolledBack.version, registry_revision: rolledBack.revision, persisted_values_preserved: true };
+      await verifyDiscovery(initialId, initialVersion, "rollback");
       await page.getByRole("Button", { name: "Open live widget" }).activate();
       await waitForStatus(/Opened transient widget instance/);
       const reopened = await registrySnapshot(initialId);
@@ -417,6 +453,7 @@ try {
         request: "Create a separate reusable focus timer settings card with a slider for session duration in minutes, a toggle for sound enabled, and a text label bound to the selected duration. Use only declarative local data and no external calls. Choose a new widget identity.",
         update: false, previousId: initialId,
       });
+      await verifyDiscovery(lifecycle.second_widget.capability_id, lifecycle.second_widget.version, "second_widget");
       outcome = "model_widget_lifecycle_verified_in_disposable_profile";
     }
   }
