@@ -41,10 +41,17 @@ const receipt={schema_version:1,kind:"hermes_native_streaming_ui_edit",started_a
 try {
   const ready=await wait(s=>s.gateway?.state==="connected" && s.chat?.new_chat_model_selection?.status==="ready","isolated Gateway");
   if (ready.route_title!=="New session" || ready.chat?.transcript_total_message_count!==0) throw new Error("Expected a fresh session");
-  await page.getByRole("DisclosureTriangle",{name:"Workspace UI editing"}).activate();
-  await page.getByRole("MultilineTextInput",{name:"Workspace UI edit request"}).fill("Use compact spacing of 6 pixels and widget radius of 8 pixels. Keep the Task Manager visible. Prepare a reviewable appearance proposal.");
-  await activate("Prepare workspace UI edit");
-  await wait(s=>/Workspace UI edit added to the chat draft/.test(s.status ?? ""),"prepared draft");
+  const request = "Use compact spacing of 6 pixels and widget radius of 8 pixels. Keep the Task Manager visible. Prepare a reviewable appearance proposal.";
+  if (process.env.HERMES_TEST_CHAT_UI_COMMANDS === "1") {
+    receipt.entry_point = "chat_command";
+    await page.getByRole("MultilineTextInput",{name:"Message composer"}).fill("/doofus-ui " + request);
+  } else {
+    receipt.entry_point = "workspace_panel";
+    await page.getByRole("DisclosureTriangle",{name:"Workspace UI editing"}).activate();
+    await page.getByRole("MultilineTextInput",{name:"Workspace UI edit request"}).fill(request);
+    await activate("Prepare workspace UI edit");
+    await wait(s=>/Workspace UI edit added to the chat draft/.test(s.status ?? ""),"prepared draft");
+  }
   await activate("Run Agent (F5)");
   const offered=await wait(async s=>(s.chat?.transcript_total_message_count ?? 0)>=2 && (await controls("Preview UI patch","Button")).length===1,"model proposal",180000);
   const owner=offered.chat?.active_runtime_session_id;
