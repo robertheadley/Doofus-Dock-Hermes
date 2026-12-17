@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
+import io
 import json
 import os
 import re
@@ -61,7 +63,18 @@ def write_atomic(path: Path, fieldnames: list[str], rows: list[dict[str, str]]) 
             os.unlink(temporary_name)
 
 
+def rendered_csv(fieldnames: list[str], rows: list[dict[str, str]]) -> bytes:
+    output = io.StringIO(newline="")
+    writer = csv.DictWriter(output, fieldnames=fieldnames, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return output.getvalue().encode("utf-8")
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Verify the generated CSV without writing it")
+    args = parser.parse_args()
     source_fields, source_rows = read_csv(SOURCE)
     _, scope_rows = read_csv(SCOPE)
     source_by_id = {row["test_id"]: row for row in source_rows}
@@ -80,7 +93,11 @@ def main() -> int:
 
     scoped_rows = [source_by_id[test_id] for test_id in scoped_ids]
     scoped_rows.sort(key=lambda row: row["test_id"])
-    write_atomic(OUTPUT, source_fields, scoped_rows)
+    if args.check:
+        if not OUTPUT.is_file() or OUTPUT.read_text(encoding="utf-8-sig").encode("utf-8") != rendered_csv(source_fields, scoped_rows):
+            raise ValueError(f"generated chat/tool progress is stale: {OUTPUT}")
+    else:
+        write_atomic(OUTPUT, source_fields, scoped_rows)
 
     states = Counter(row["implementation_state"] for row in scoped_rows)
     evidence = Counter(row["evidence_level"] for row in scoped_rows)

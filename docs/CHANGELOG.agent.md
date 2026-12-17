@@ -9208,3 +9208,21 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
   "follow_up": "Validate the new pinned portable package and record remaining acceptance gaps."
 }
 ```
+
+```json
+{
+  "id": "doofus-code-p0-index-check-20261217",
+  "timestamp": "2026-12-17T18:12:41Z",
+  "what": "Added a read-only chat/tool index drift check.",
+  "why": "The documented validation command previously regenerated the index even with --check.",
+  "components": [
+    "Chat/tool evidence index",
+    "P0 documentation validation"
+  ],
+  "type": "fix",
+  "validation": "The current 176-row index passes; two isolated tests verify stale output is detected without writes.",
+  "performance": "No performance change.",
+  "risks": "The check establishes generated-file consistency only.",
+  "follow_up": "Retain live and visual acceptance as separate gates."
+}
+```
