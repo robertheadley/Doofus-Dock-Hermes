@@ -34,8 +34,8 @@ use crate::gateway_event_dedup::GatewayEventDeduplicator;
 use crate::keybindings::{KeyPlatform, KeybindingStore};
 use crate::keybindings_ui::{KeybindingsPanel, key_event_to_combo};
 use crate::layout::{
-    BOTS, FILES, InterfaceMode, REVIEW, SESSION_COLOR_HUES, SESSIONS, TERMINAL, WORKSPACE,
-    Workspace,
+    BOTS, FILES, InterfaceMode, LIVE_WIDGET, LIVE_WIDGET_ROLE, REVIEW, SESSION_COLOR_HUES,
+    SESSIONS, TERMINAL, WORKSPACE, Workspace,
 };
 use crate::native_oauth::{NativeOAuthLoginWorker, NativeOAuthSession};
 use crate::native_window::{self, READINESS_TIMEOUT, ReadinessReceiver, ReadinessTarget};
@@ -2996,11 +2996,21 @@ struct QueuedA2uiUiPatchCall {
     owner: Option<UiPatchOwner>,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum ChatProductTab {
+    #[default]
+    Chat,
+    WorkLog,
+    Transcript,
+}
+
 pub struct HermesNativeApp {
     workspace: Workspace,
     narrow_viewport: bool,
+    fullscreen_requested: bool,
     narrow_pane_overlay: Option<NarrowPaneOverlay>,
     context_review: crate::context_review_ui::ContextReviewPane,
+    hermes_doofus_panel: crate::hermes_doofus_panel::TaskPanel,
     load_error: Option<String>,
     status: String,
     next_native_window_id: u64,
@@ -3075,6 +3085,7 @@ pub struct HermesNativeApp {
     pending_widget_migration_reviews: BTreeMap<String, PendingWidgetMigrationReview>,
     widget_state_reopen_probe: Option<serde_json::Value>,
     widget_generation_request_draft: String,
+    workspace_edit_request_draft: String,
     installed_profile_roster: Option<CachedHermesProfiles>,
     sessions: Vec<SessionSummary>,
     project_session_colors: BTreeMap<(String, String), Option<String>>,
@@ -3465,6 +3476,9 @@ pub struct HermesNativeApp {
     pending_a2ui_ui_patch_calls: VecDeque<QueuedA2uiUiPatchCall>,
     ui_patch_preview: Option<UiPatchPreview>,
     mockup_task_panel_visibility_override: Option<bool>,
+    layout_preset_editor_open: bool,
+    layout_preset_name: String,
+    chat_product_tab: ChatProductTab,
     ui_patch_base_style: Option<egui::Style>,
     agent_ui_patch_proposals: BTreeMap<String, AgentUiPatchProposal>,
     pending_theme_pickers: BTreeMap<String, PendingThemePicker>,
@@ -4901,6 +4915,8 @@ fn render_message() -> &'static str {
         let cwd = "D:/AI/AIProjects/hermes-agent";
         self.route = AppRoute::Session(session_id.into());
         self.active_session_profile = Some(profile.into());
+        self.last_chat_route = self.route.clone();
+        self.last_chat_profile = self.active_session_profile.clone();
         self.active_runtime_session_id = Some("runtime-cwd-demo-session".into());
         self.gateway_connected = true;
         self.gateway_connection_id = Some(connection_id.clone());
@@ -5756,8 +5772,10 @@ fn render_message() -> &'static str {
         Self {
             workspace,
             narrow_viewport: false,
+            fullscreen_requested: false,
             narrow_pane_overlay: None,
             context_review: crate::context_review_ui::ContextReviewPane::default(),
+            hermes_doofus_panel: crate::hermes_doofus_panel::TaskPanel::default(),
             load_error,
             status: gateway_start_error
                 .clone()
@@ -5844,6 +5862,7 @@ fn render_message() -> &'static str {
             pending_widget_migration_reviews: BTreeMap::new(),
             widget_state_reopen_probe: None,
             widget_generation_request_draft: String::new(),
+            workspace_edit_request_draft: String::new(),
             installed_profile_roster: None,
             sessions: Vec::new(),
             project_session_colors: BTreeMap::new(),
@@ -6236,6 +6255,9 @@ fn render_message() -> &'static str {
             pending_a2ui_ui_patch_calls: VecDeque::new(),
             ui_patch_preview: None,
             mockup_task_panel_visibility_override: None,
+            layout_preset_editor_open: false,
+            layout_preset_name: String::new(),
+            chat_product_tab: ChatProductTab::Chat,
             ui_patch_base_style: None,
             agent_ui_patch_proposals: BTreeMap::new(),
             pending_theme_pickers: BTreeMap::new(),
@@ -6440,31 +6462,153 @@ fn render_message() -> &'static str {
         }
     }
 
+    fn chat_product_session_route(&self) -> Option<String> {
+        match &self.route {
+            AppRoute::Session(session_id) => Some(session_id.clone()),
+            _ => match &self.last_chat_route {
+                AppRoute::Session(session_id) => Some(session_id.clone()),
+                _ => None,
+            },
+        }
+    }
+
+    fn select_chat_product_tab(&mut self, tab: ChatProductTab) {
+        let chat_route = matches!(self.route, AppRoute::NewChat | AppRoute::Session(_));
+        match tab {
+            ChatProductTab::Chat => {
+                self.chat_product_tab = ChatProductTab::Chat;
+                if !chat_route {
+                    let path = self
+                        .active_runtime_session_id
+                        .as_deref()
+                        .map(|session_id| AppRoute::Session(session_id.to_owned()).path())
+                        .unwrap_or_else(|| AppRoute::NewChat.path());
+                    self.execute_registered_action(RegisteredUiAction::Navigate { path })
+                        .unwrap_or_else(|error| self.status = error);
+                }
+            }
+            ChatProductTab::WorkLog | ChatProductTab::Transcript => {
+                let has_active_runtime_session = self
+                    .active_runtime_session_id
+                    .as_deref()
+                    .is_some_and(|session_id| !session_id.is_empty());
+                let Some(session_id) = self
+                    .chat_product_session_route()
+                    .filter(|_| has_active_runtime_session)
+                else {
+                    return;
+                };
+                self.chat_product_tab = tab;
+                if self.route != AppRoute::Session(session_id.clone()) {
+                    self.execute_registered_action(RegisteredUiAction::Navigate {
+                        path: AppRoute::Session(session_id).path(),
+                    })
+                    .unwrap_or_else(|error| self.status = error);
+                }
+            }
+        }
+    }
+
+    fn toggle_fullscreen(&mut self, ctx: &egui::Context) {
+        self.fullscreen_requested = !self.fullscreen_requested;
+        ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.fullscreen_requested));
+    }
+
+    fn chat_status_bar(&self, ui: &mut Ui, rect: Rect) {
+        let mut bar = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(rect)
+                .layout(Layout::left_to_right(Align::Center)),
+        );
+        bar.shrink_clip_rect(rect);
+        bar.painter().rect_filled(rect, 0.0, PANEL);
+        bar.painter().line_segment(
+            [rect.left_top(), rect.right_top()],
+            Stroke::new(1.0, Color32::from_rgb(48, 63, 82)),
+        );
+        bar.add_space(8.0);
+        let (connection, color) = if self.gateway_connected {
+            ("Hermes connected", Color32::from_rgb(52, 211, 153))
+        } else {
+            ("Hermes disconnected", MUTED)
+        };
+        bar.colored_label(color, connection);
+        bar.separator();
+        let activity = match (&self.route, self.active_runtime_session_id.as_deref()) {
+            (AppRoute::Session(stored), Some(runtime))
+                if self.session_runtime_is_busy(
+                    runtime,
+                    stored,
+                    self.active_session_profile.as_deref(),
+                    self.active_gateway_connection_id(),
+                ) =>
+            {
+                "Session active"
+            }
+            (AppRoute::Session(_), Some(_)) => "Session ready",
+            _ => "No active session",
+        };
+        bar.label(RichText::new(activity).size(CAPTION_TEXT_SIZE).color(MUTED));
+        if let Some(usage) = self.active_session_usage() {
+            let label = usage.status_label();
+            if !label.is_empty() {
+                bar.separator();
+                bar.add(
+                    egui::Label::new(RichText::new(label).size(CAPTION_TEXT_SIZE).color(MUTED))
+                        .truncate(),
+                )
+                .on_hover_text(if self.gateway_connected {
+                    "Latest usage reported for this session"
+                } else {
+                    "Latest usage reported for this session · cached while disconnected"
+                });
+            }
+        }
+        bar.separator();
+        bar.add(
+            egui::Label::new(
+                RichText::new(truncate_inspector_text(&self.status, 72))
+                    .size(CAPTION_TEXT_SIZE)
+                    .color(MUTED),
+            )
+            .truncate(),
+        )
+        .on_hover_text(&self.status);
+    }
+
     fn toolbar(&mut self, ui: &mut Ui) {
         ui.allocate_ui_with_layout(
-            Vec2::new(ui.available_width(), 48.0),
-            Layout::left_to_right(Align::Center),
+            Vec2::new(ui.available_width(), if self.narrow_viewport { 48.0 } else { 80.0 }),
+            Layout::top_down(Align::Min),
             |ui| {
-                ui.add_space(12.0);
-                ui.horizontal_centered(|ui| {
-                    ui.label(RichText::new("Doofus Code").monospace().size(17.0).strong().color(TEXT));
-                    ui.add_space(16.0);
-                    ui.label(RichText::new(&self.status).size(CAPTION_TEXT_SIZE).color(MUTED));
-                    let usage_belongs_in_chat_bar = !self.narrow_viewport
-                        && matches!(&self.route, AppRoute::NewChat | AppRoute::Session(_));
-                    if !usage_belongs_in_chat_bar {
-                        if let Some(usage) = self.active_session_usage() {
-                            let label = usage.status_label();
-                            if !label.is_empty() {
-                                ui.separator();
-                                ui.label(RichText::new(label).size(CAPTION_TEXT_SIZE).color(MUTED))
-                                    .on_hover_text(
-                                        "Latest usage reported for this Hermes session; the reading is cached while disconnected",
-                                    );
+                ui.allocate_ui_with_layout(
+                    Vec2::new(ui.available_width(), 48.0),
+                    Layout::left_to_right(Align::Center),
+                    |ui| {
+                        ui.add_space(12.0);
+                        ui.horizontal_centered(|ui| {
+                            ui.label(RichText::new("Doofus Code").monospace().size(17.0).strong().color(TEXT));
+                            ui.add_space(12.0);
+                            ui.separator();
+                            ui.add(egui::Label::new(
+                                RichText::new(truncate_inspector_text(&self.status, 42))
+                                    .size(CAPTION_TEXT_SIZE).color(MUTED)
+                            ).truncate()).on_hover_text(&self.status);
+                            let usage_belongs_in_chat_bar = !self.narrow_viewport
+                                && matches!(&self.route, AppRoute::NewChat | AppRoute::Session(_));
+                            if !usage_belongs_in_chat_bar {
+                                if let Some(usage) = self.active_session_usage() {
+                                    let label = usage.status_label();
+                                    if !label.is_empty() {
+                                        ui.separator();
+                                        ui.label(RichText::new(label).size(CAPTION_TEXT_SIZE).color(MUTED))
+                                            .on_hover_text(
+                                                "Latest usage reported for this Hermes session; the reading is cached while disconnected",
+                                            );
+                                    }
+                                }
                             }
-                        }
-                    }
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if !self.narrow_viewport
                             && matches!(&self.route, AppRoute::NewChat | AppRoute::Session(_))
                         {
@@ -6486,6 +6630,15 @@ fn render_message() -> &'static str {
                             {
                                 self.mockup_task_panel_visibility_override = Some(!visible);
                             }
+                        }
+                        ui.menu_button("Window", |ui| {
+                        if ui.button(if self.fullscreen_requested {
+                            "Exit fullscreen (F11)"
+                        } else {
+                            "Enter fullscreen (F11)"
+                        }).clicked() {
+                            self.toggle_fullscreen(ui.ctx());
+                            ui.close();
                         }
                         if self.theme_apply_undo_available()
                             && ui
@@ -6537,123 +6690,216 @@ fn render_message() -> &'static str {
                             })
                             .unwrap_or_else(|error| self.status = error);
                         }
-                        let previous = self.workspace.preferences.mode;
-                        let mut selected_mode = previous;
-                        egui::ComboBox::new("interface-mode", "Interface mode")
-                            .selected_text(match previous {
-                                InterfaceMode::Advanced => "Advanced",
-                                InterfaceMode::Simple => "Simple",
-                            })
-                            .show_ui(ui, |ui| {
-                                ui.selectable_value(
-                                    &mut selected_mode,
-                                    InterfaceMode::Advanced,
-                                    "Advanced",
-                                );
-                                ui.selectable_value(
-                                    &mut selected_mode,
-                                    InterfaceMode::Simple,
-                                    "Simple",
-                                );
+                        });
                             });
-                        if previous != selected_mode {
-                            self.execute_registered_action(RegisteredUiAction::SetInterfaceMode {
-                                mode: selected_mode,
-                            })
-                            .unwrap_or_else(|error| self.status = error);
+                        });
+                    },
+                );
+                if !self.narrow_viewport {
+                    ui.allocate_ui_with_layout(
+                        Vec2::new(ui.available_width(), 32.0),
+                        Layout::top_down(Align::Center),
+                        |ui| self.chat_product_navigation(ui),
+                    );
+                }
+            },
+        );
+    }
+
+    fn chat_product_navigation(&mut self, ui: &mut Ui) {
+        ui.horizontal(|ui| {
+            let tab_row_width = 320.0;
+            ui.add_space(((ui.available_width() - tab_row_width) * 0.5).max(0.0));
+            ui.add_space(12.0);
+            ui.separator();
+            let tabs = [
+                ("Chat", ChatProductTab::Chat),
+                ("Work Log", ChatProductTab::WorkLog),
+                ("Transcript", ChatProductTab::Transcript),
+            ];
+            let has_active_session = self
+                .active_runtime_session_id
+                .as_deref()
+                .is_some_and(|session_id| !session_id.is_empty());
+            let has_session = has_active_session && self.chat_product_session_route().is_some();
+            for (label, tab) in tabs {
+                let selected = matches!(self.route, AppRoute::NewChat | AppRoute::Session(_))
+                    && self.chat_product_tab == tab;
+                if ui
+                    .add_enabled(
+                        tab == ChatProductTab::Chat || has_session,
+                        egui::Button::selectable(selected, label),
+                    )
+                    .accessible_name(format!("Open {label} tab"))
+                    .on_hover_text(match tab {
+                        ChatProductTab::Chat => "Chat with the active Hermes session",
+                        ChatProductTab::WorkLog => {
+                            "Review tool activity recorded in this session transcript"
                         }
-                        let active = self.workspace.active_profile().to_owned();
-                        let options = self
-                            .workspace
-                            .profile_ids()
-                            .into_iter()
-                            .map(|option| {
-                                let title = self.workspace.profile_title(&option);
-                                (option, title)
-                            })
-                            .collect::<Vec<_>>();
-                        let title = self.workspace.profile_title(&active);
-                        let mut selected = active.clone();
-                        egui::ComboBox::new("layout-profile", "Layout profile")
-                            .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
-                            .selected_text(title)
-                            .show_ui(ui, |ui| {
-                                let preset_draft_id =
-                                    ui.scope_id().with("layout-preset-name-draft");
-                                let mut preset_name = ui.ctx().data(|data| {
-                                    data.get_temp::<String>(preset_draft_id).unwrap_or_default()
-                                });
-                                ui.horizontal(|ui| {
-                                    ui.add(
-                                        egui::TextEdit::singleline(&mut preset_name)
-                                            .hint_text("Save current layout as…")
-                                            .desired_width(150.0),
-                                    )
-                                    .accessible_name("Save current layout as…");
-                                    if ui
-                                        .button("Save")
-                                        .accessible_name("Save user layout")
-                                        .clicked()
-                                    {
-                                        match self.workspace.save_user_layout_preset(&preset_name) {
-                                            Ok(id) => {
-                                                selected = id.clone();
-                                                self.status = format!(
-                                                    "Saved layout: {}",
-                                                    self.workspace.profile_title(&id)
-                                                );
-                                                preset_name.clear();
-                                                ui.close();
-                                            }
-                                            Err(error) => self.status = error,
-                                        }
-                                    }
-                                });
-                                if self.workspace.is_user_profile(&active)
-                                    && ui.button("Delete selected user layout").clicked()
-                                {
-                                    match self.workspace.delete_user_layout_preset(&active) {
-                                        Ok(()) => {
-                                            selected = self.workspace.active_profile().to_owned();
-                                            self.status = "Deleted user layout".into();
-                                            ui.close();
-                                        }
-                                        Err(error) => self.status = error,
-                                    }
+                        ChatProductTab::Transcript => {
+                            "Read the active session transcript without the composer"
+                        }
+                    })
+                    .clicked()
+                {
+                    self.select_chat_product_tab(tab);
+                }
+            }
+            let artifacts_selected = self.route == AppRoute::Artifacts;
+            if ui
+                .add(egui::Button::selectable(artifacts_selected, "Artifacts"))
+                .accessible_name("Open Artifacts tab")
+                .on_hover_text("Browse artifacts from recent Hermes sessions")
+                .clicked()
+            {
+                self.execute_registered_action(RegisteredUiAction::Navigate {
+                    path: AppRoute::Artifacts.path(),
+                })
+                .unwrap_or_else(|error| self.status = error);
+            }
+            ui.separator();
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                ui.add_space(12.0);
+                let active = self.workspace.active_profile().to_owned();
+                let options = self
+                    .workspace
+                    .profile_ids()
+                    .into_iter()
+                    .map(|option| {
+                        let title = self.workspace.profile_title(&option);
+                        (option, title)
+                    })
+                    .collect::<Vec<_>>();
+                let title = self.workspace.profile_title(&active);
+                let mut selected = active.clone();
+                egui::ComboBox::new("layout-profile", "Layout profile")
+                    .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+                    .selected_text(title)
+                    .show_ui(ui, |ui| {
+                        if ui.button("Save current layout as…").clicked() {
+                            self.layout_preset_name.clear();
+                            self.layout_preset_editor_open = true;
+                            ui.close();
+                        }
+                        if self.workspace.is_user_profile(&active)
+                            && ui.button("Delete selected user layout").clicked()
+                        {
+                            match self.workspace.delete_user_layout_preset(&active) {
+                                Ok(()) => {
+                                    selected = self.workspace.active_profile().to_owned();
+                                    self.status = "Deleted user layout".into();
+                                    ui.close();
                                 }
-                                for (option, title) in options {
-                                    let response = ui.selectable_value(
-                                        &mut selected,
-                                        option.to_owned(),
-                                        title,
-                                    );
-                                    if response.clicked() {
-                                        ui.close();
-                                    }
-                                }
-                                ui.ctx().data_mut(|data| {
-                                    data.insert_temp(preset_draft_id, preset_name)
-                                });
-                            });
-                        if selected != active {
-                            if self
-                                .execute_registered_action(
-                                    RegisteredUiAction::SelectLayoutProfile {
-                                        profile_id: selected.clone(),
-                                    },
-                                )
-                                .is_err()
+                                Err(error) => self.status = error,
+                            }
+                        }
+                        for (option, title) in options {
+                            if ui
+                                .selectable_value(&mut selected, option.to_owned(), title)
+                                .clicked()
                             {
-                                self.status = format!(
-                                    "Could not apply {} layout",
-                                    self.workspace.profile_title(&selected)
-                                );
+                                ui.close();
                             }
                         }
                     });
+                if selected != active {
+                    self.execute_registered_action(RegisteredUiAction::SelectLayoutProfile {
+                        profile_id: selected.clone(),
+                    })
+                    .unwrap_or_else(|_| {
+                        self.status = format!(
+                            "Could not apply {} layout",
+                            self.workspace.profile_title(&selected)
+                        )
+                    });
+                }
+
+                let previous = self.workspace.preferences.mode;
+                let mut selected_mode = previous;
+                egui::ComboBox::new("interface-mode", "Interface mode")
+                    .selected_text(match previous {
+                        InterfaceMode::Advanced => "Advanced",
+                        InterfaceMode::Simple => "Simple",
+                    })
+                    .show_ui(ui, |ui| {
+                        ui.selectable_value(
+                            &mut selected_mode,
+                            InterfaceMode::Advanced,
+                            "Advanced",
+                        );
+                        ui.selectable_value(&mut selected_mode, InterfaceMode::Simple, "Simple");
+                    });
+                if previous != selected_mode {
+                    self.execute_registered_action(RegisteredUiAction::SetInterfaceMode {
+                        mode: selected_mode,
+                    })
+                    .unwrap_or_else(|error| self.status = error);
+                }
+            });
+        });
+    }
+
+    fn draw_layout_preset_editor(&mut self, ctx: &egui::Context) {
+        if !self.layout_preset_editor_open {
+            return;
+        }
+        let mut save_requested = false;
+        let mut cancel_requested = false;
+        egui::Window::new("Save layout profile")
+            .collapsible(false)
+            .resizable(false)
+            .open(&mut self.layout_preset_editor_open)
+            .show(ctx, |ui| {
+                ui.label("Name this saved layout profile.");
+                ui.add(
+                    egui::TextEdit::singleline(&mut self.layout_preset_name)
+                        .hint_text("Layout name")
+                        .desired_width(260.0),
+                )
+                .accessible_name("Layout preset name");
+                ui.horizontal(|ui| {
+                    if ui
+                        .add_enabled(
+                            !self.layout_preset_name.trim().is_empty(),
+                            egui::Button::new("Save"),
+                        )
+                        .accessible_name("Save user layout")
+                        .clicked()
+                    {
+                        save_requested = true;
+                    }
+                    if ui
+                        .button("Cancel")
+                        .accessible_name("Cancel layout save")
+                        .clicked()
+                    {
+                        cancel_requested = true;
+                    }
                 });
-            },
-        );
+            });
+        if cancel_requested {
+            self.layout_preset_editor_open = false;
+            self.layout_preset_name.clear();
+        } else if save_requested {
+            match self
+                .workspace
+                .save_user_layout_preset(&self.layout_preset_name)
+            {
+                Ok(id) => {
+                    self.status = format!("Saved layout: {}", self.workspace.profile_title(&id));
+                    if let Err(error) =
+                        self.execute_registered_action(RegisteredUiAction::SelectLayoutProfile {
+                            profile_id: id,
+                        })
+                    {
+                        self.status = error;
+                    }
+                    self.layout_preset_name.clear();
+                    self.layout_preset_editor_open = false;
+                }
+                Err(error) => self.status = error,
+            }
+        }
     }
 
     fn chat_workspace_model_bar(&mut self, ui: &mut Ui) {
@@ -6724,9 +6970,13 @@ fn render_message() -> &'static str {
                 .as_ref()
                 .map(|runtime| runtime.profile_id.as_str()),
         );
+        // Gateway labels may be full filesystem paths. Bound the visible
+        // summary while keeping the complete identity in the accessible name.
         let gateway_label = format!(
             "Profile {} · {} · {}",
-            gateway_context.profile, gateway_context.gateway, gateway_context.state
+            truncate_inspector_text(&gateway_context.profile, 18),
+            truncate_inspector_text(&gateway_context.gateway, 28),
+            gateway_context.state
         );
         let session_usage = if is_session {
             self.active_session_usage()
@@ -7145,6 +7395,7 @@ fn render_message() -> &'static str {
         };
         let registry = self.widget_package_registry.as_ref();
         let registry_error = self.widget_package_registry_error.as_deref();
+        let widget_docked = self.workspace.live_widget_pane_open();
         let installed_widget_ids = &self.installed_widget_ids;
         let registry_revision = self.widget_package_registry_revision.unwrap_or_default();
         let generation_request = &mut self.widget_generation_request_draft;
@@ -7154,7 +7405,9 @@ fn render_message() -> &'static str {
         let installed_widget_instance = &mut self.installed_widget_instance;
         let mut pending_permission_responses = Vec::new();
         let mut generation_prompt_result = None;
+        let mut workspace_edit_prompt_result = None;
         let mut pending_installed_widget_open = None;
+        let mut pending_widget_dock = false;
         let mut pending_shared_widget_preview = None;
         let mut close_shared_widget_preview = false;
         let mut pending_shared_widget_events: Option<(String, String, Vec<A2uiWidgetEvent>)> = None;
@@ -7172,10 +7425,23 @@ fn render_message() -> &'static str {
             .corner_radius(egui::CornerRadius::same(6))
             .inner_margin(egui::Margin::same(12))
             .show(&mut panel, |panel| {
+                egui::ScrollArea::vertical()
+                    .id_salt("chat-edition-task-manager")
+                    .auto_shrink([false, false])
+                    .show(panel, |panel| {
                 let available = panel.available_size();
                 panel.set_min_size(available);
                 panel.heading("Task Manager");
                 panel.separator();
+                panel.add_space(6.0);
+                self.hermes_doofus_panel.show(panel);
+                if self.hermes_doofus_panel.snapshot().is_none() {
+                    panel.label(
+                        RichText::new("Plan progress unavailable · no connected task plan")
+                            .size(CAPTION_TEXT_SIZE)
+                            .color(MUTED),
+                    );
+                }
                 panel.add_space(6.0);
                 panel.group(|panel| {
                     panel.label(RichText::new("Local GPU telemetry").strong());
@@ -7183,7 +7449,7 @@ fn render_message() -> &'static str {
                         crate::host_gpu_telemetry::GpuTelemetryState::Checking => {
                             panel.label("Reading GPU telemetry from the NVIDIA driver…");
                         }
-                        crate::host_gpu_telemetry::GpuTelemetryState::Available { sample, stale } => {
+                        crate::host_gpu_telemetry::GpuTelemetryState::Available { sample, stale, .. } => {
                             let free_gib = sample.memory_free_mib as f64 / 1024.0;
                             let total_gib = sample.memory_total_mib as f64 / 1024.0;
                             panel.label(format!(
@@ -7204,6 +7470,28 @@ fn render_message() -> &'static str {
                         }
                     }
                 });
+                panel.add_space(8.0);
+                egui::CollapsingHeader::new("Workspace UI editing")
+                    .id_salt("workspace-ui-editing")
+                    .show(panel, |panel| {
+                        panel.label("Describe an appearance change for the chat workspace.");
+                        panel.add(
+                            egui::TextEdit::multiline(&mut self.workspace_edit_request_draft)
+                                .desired_rows(2)
+                                .desired_width(f32::INFINITY),
+                        ).accessible_name("Workspace UI edit request");
+                        if panel.add_enabled(
+                            !self.workspace_edit_request_draft.trim().is_empty(),
+                            egui::Button::new("Prepare workspace UI edit"),
+                        ).clicked() {
+                            workspace_edit_prompt_result = Some(crate::ui_patch::workspace_edit_prompt(
+                                &self.workspace_edit_request_draft,
+                                self.workspace.preferences.ui_patch.current,
+                                self.workspace.preferences.ui_patch.revision,
+                            ));
+                        }
+                        panel.weak("The response opens a review card before any settings change.");
+                    });
                 panel.add_space(8.0);
                 egui::CollapsingHeader::new("Reusable widgets")
                     .id_salt("mockup-reusable-widgets")
@@ -7475,6 +7763,10 @@ fn render_message() -> &'static str {
                             panel.weak(
                                 "Inputs save to this profile and restore on reopen. Function calls are blocked.",
                             );
+                            if panel.button(if widget_docked { "Focus docked widget" } else { "Open widget in Dock" }).clicked() {
+                                pending_widget_dock = true;
+                            }
+                            if !widget_docked {
                             match host_session.adapter().surface(surface_id) {
                                 Some(surface) => {
                                     let report = render_a2ui_surface_with_catalog(
@@ -7498,6 +7790,7 @@ fn render_message() -> &'static str {
                                         "The active widget surface is unavailable.",
                                     );
                                 }
+                            }
                             }
                             let rollback_available = registry
                                 .and_then(|registry| registry.rollback_available(widget_id).ok())
@@ -7559,11 +7852,7 @@ fn render_message() -> &'static str {
                         }
                     });
                 panel.add_space(6.0);
-                panel.label(
-                    RichText::new("Plan progress unavailable · no connected task plan")
-                        .size(CAPTION_TEXT_SIZE)
-                        .color(MUTED),
-                );
+
                 if !active_permission_prompts.is_empty() {
                     panel.add_space(8.0);
                     panel.group(|panel| {
@@ -7667,7 +7956,12 @@ fn render_message() -> &'static str {
                 let test_summary = transcript_rust_test_output_summary(&self.transcript, 128);
                 panel.group(|panel| {
                     panel.label(RichText::new("Verification summary").strong());
-                    panel.label("Requirements · unavailable (no connected task plan)");
+                    if let Some(task) = self.hermes_doofus_panel.snapshot() {
+                        let verified = task.requirements.iter().filter(|r| r.status == "verified").count();
+                        panel.label(format!("Requirements · {} recorded · {verified} marked verified", task.requirements.len()));
+                    } else {
+                        panel.label("Requirements · unavailable (no connected task plan)");
+                    }
                     if let Some(summary) = test_summary.as_ref() {
                         let harnesses = if summary.harnesses == 1 {
                             "1 Rust harness".to_owned()
@@ -7710,7 +8004,11 @@ fn render_message() -> &'static str {
                             }
                         });
                     }
-                    panel.label("Unverified claims · not audited");
+                    if let Some(status) = self.hermes_doofus_panel.snapshot().and_then(|s| s.audit_status.as_ref()) {
+                        panel.label(format!("Service audit · {status}"));
+                    } else {
+                        panel.label("Unverified claims · not audited");
+                    }
                     panel.label("Merge readiness · not assessed");
                     panel.label(
                         RichText::new(
@@ -7821,6 +8119,7 @@ fn render_message() -> &'static str {
                             }
                         });
                 }
+                    });
             });
         for (prompt_id, choice) in pending_permission_responses {
             self.execute_registered_action(RegisteredUiAction::RespondApproval {
@@ -7884,6 +8183,13 @@ fn render_message() -> &'static str {
                 }
                 ui.ctx().request_repaint();
             }
+        }
+        if pending_widget_dock {
+            match self.workspace.open_live_widget_pane() {
+                Ok(()) => self.status = "Live widget opened in Dock".into(),
+                Err(error) => self.status = format!("Could not open live widget in Dock · {error}"),
+            }
+            ui.ctx().request_repaint();
         }
         if let Some(widget_id) = pending_installed_widget_open {
             let result = self
@@ -7989,6 +8295,46 @@ fn render_message() -> &'static str {
             }
             ui.ctx().request_repaint();
         }
+        self.apply_installed_widget_events(pending_installed_widget_events, ui.ctx());
+        if let Some(result) = workspace_edit_prompt_result {
+            match result {
+                Ok(prompt) => {
+                    if self.draft.trim().is_empty() {
+                        self.draft = prompt;
+                    } else {
+                        self.draft = format!("{}\n\n{prompt}", self.draft.trim_end());
+                    }
+                    self.status = "Workspace UI edit added to the chat draft".into();
+                    ui.ctx().request_repaint();
+                }
+                Err(error) => {
+                    self.status = format!("Could not prepare workspace UI edit · {error}")
+                }
+            }
+        }
+        if let Some(result) = generation_prompt_result {
+            match result {
+                Ok(prompt) => {
+                    if self.draft.trim().is_empty() {
+                        self.draft = prompt;
+                    } else {
+                        self.draft = format!("{}\n\n{prompt}", self.draft.trim_end());
+                    }
+                    self.status =
+                        "Widget request added to the chat draft · review and send when ready"
+                            .into();
+                    ui.ctx().request_repaint();
+                }
+                Err(error) => self.status = format!("Could not prepare widget request · {error}"),
+            }
+        }
+    }
+
+    fn apply_installed_widget_events(
+        &mut self,
+        pending_installed_widget_events: Vec<(String, Vec<A2uiWidgetEvent>)>,
+        ctx: &egui::Context,
+    ) {
         for (surface_id, events) in pending_installed_widget_events {
             let mut inputs = Vec::new();
             let mut blocked_calls = 0usize;
@@ -8065,11 +8411,11 @@ fn render_message() -> &'static str {
                     } else {
                         format!("Blocked {}", blocked.join(" and "))
                     };
-                    ui.ctx().request_repaint();
+                    ctx.request_repaint();
                 }
                 Ok(()) => {
                     self.status = "Widget values saved to this profile".into();
-                    ui.ctx().request_repaint();
+                    ctx.request_repaint();
                 }
                 Err(error) => {
                     if has_data_updates {
@@ -8109,25 +8455,33 @@ fn render_message() -> &'static str {
                     } else {
                         self.status = format!("Widget interaction rejected · {error}");
                     }
-                    ui.ctx().request_repaint();
+                    ctx.request_repaint();
                 }
             }
         }
-        if let Some(result) = generation_prompt_result {
-            match result {
-                Ok(prompt) => {
-                    if self.draft.trim().is_empty() {
-                        self.draft = prompt;
-                    } else {
-                        self.draft = format!("{}\n\n{prompt}", self.draft.trim_end());
-                    }
-                    self.status =
-                        "Widget request added to the chat draft · review and send when ready"
-                            .into();
-                    ui.ctx().request_repaint();
+    }
+
+    fn draw_live_widget_pane(&mut self, ui: &mut Ui) {
+        let telemetry = self.host_gpu_telemetry.poll(ui.ctx());
+        if let Some((_, surface_id, session)) = self.installed_widget_instance.as_mut() {
+            let _ = apply_host_gpu_data_to_widget(session, surface_id, &telemetry);
+            if let Some(surface) = session.adapter().surface(surface_id) {
+                let report = render_a2ui_surface_with_catalog(
+                    ui,
+                    surface,
+                    session.adapter().catalog(),
+                    None,
+                    None,
+                );
+                if !report.events.is_empty() {
+                    let id = surface_id.clone();
+                    self.apply_installed_widget_events(vec![(id, report.events)], ui.ctx());
                 }
-                Err(error) => self.status = format!("Could not prepare widget request · {error}"),
+            } else {
+                ui.label("The active widget surface is unavailable.");
             }
+        } else {
+            ui.label("No installed widget is open. Select one in the Task Manager.");
         }
     }
 
@@ -8487,6 +8841,9 @@ fn render_message() -> &'static str {
         let is_session_tile = descriptor
             .as_ref()
             .is_some_and(|descriptor| descriptor.role == "hermes_session_tile");
+        let is_live_widget = descriptor
+            .as_ref()
+            .is_some_and(|descriptor| descriptor.role == LIVE_WIDGET_ROLE);
         let is_file_preview = descriptor
             .as_ref()
             .is_some_and(|descriptor| descriptor.role == "hermes_file_preview");
@@ -8545,6 +8902,11 @@ fn render_message() -> &'static str {
             if !response.activated_controls.is_empty() {
                 if is_session_tile {
                     self.request_close_session_pane(&PanelId::from(id));
+                } else if is_live_widget {
+                    self.workspace
+                        .close_live_widget_pane()
+                        .unwrap_or_else(|error| self.status = error);
+                    ui.ctx().request_repaint();
                 } else if is_file_preview {
                     self.workspace
                         .close_file_preview(&PanelId::from(id))
@@ -8577,6 +8939,7 @@ fn render_message() -> &'static str {
                     descriptor.as_ref().expect("matched descriptor"),
                 );
             }
+            _ if is_live_widget => self.draw_live_widget_pane(&mut child),
             _ if is_file_preview => {
                 if let Some(path) = descriptor
                     .as_ref()
@@ -11098,16 +11461,84 @@ fn render_message() -> &'static str {
         }
     }
 
+    fn chat_controls_panel(&mut self, ui: &mut Ui) {
+        // Reserve the actual height of the composer and pending cards before
+        // laying out the transcript, so the controls stay inside the viewport.
+        let max_height = (ui.available_height() * 0.65).max(80.0);
+        let pending_cards = self.approval_prompts.len()
+            + self.sudo_prompts.len()
+            + self.vault_unlock_prompts.len()
+            + self.vault_agent_prompts.len()
+            + self.clarify_prompts.len()
+            + self.batch_clarify_prompts.len();
+        let owner = (
+            self.active_session_profile.clone(),
+            self.active_runtime_session_id.clone(),
+        );
+        let height_id = ui.make_persistent_id((
+            "chat-controls-height",
+            self.route.path(),
+            &owner,
+            pending_cards,
+        ));
+        let height = ui
+            .ctx()
+            .data(|data| data.get_temp::<f32>(height_id))
+            .unwrap_or(if pending_cards > 0 { max_height } else { 140.0 })
+            .clamp(40.0, max_height);
+        let panel_id = ui.make_persistent_id(("chat-controls", self.route.path(), &owner));
+        egui::Panel::bottom(panel_id)
+            .frame(egui::Frame::NONE)
+            .exact_size(height)
+            .show(ui, |ui| {
+                let scroll = egui::ScrollArea::vertical()
+                    .id_salt(("chat-controls-scroll", self.route.path(), &owner))
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| {
+                        self.approval_cards(ui);
+                        self.sudo_cards(ui);
+                        self.vault_unlock_cards(ui);
+                        self.vault_agent_request_cards(ui);
+                        self.clarify_cards(ui);
+                        self.batch_clarify_cards(ui);
+                        self.composer(ui);
+                    });
+                let measured = (scroll.content_size.y + 2.0).clamp(40.0, max_height);
+                if (measured - height).abs() > 1.0 {
+                    ui.ctx()
+                        .data_mut(|data| data.insert_temp(height_id, measured));
+                    ui.ctx().request_repaint();
+                }
+            });
+    }
+
     fn workspace_content(&mut self, ui: &mut egui::Ui) {
         self.clear_inactive_sudo_passwords(ui);
         self.clear_inactive_credential_prompt_secrets(ui);
         if self.route.is_overlay() {
             return;
         }
+        let show_chat_controls = matches!(self.route, AppRoute::NewChat)
+            || (matches!(self.route, AppRoute::Session(_))
+                && self.chat_product_tab == ChatProductTab::Chat);
+        if show_chat_controls {
+            self.chat_controls_panel(ui);
+        }
         ui.add_space(24.0);
         match self.route.clone() {
             AppRoute::NewChat => self.new_chat_content(ui),
-            AppRoute::Session(session_id) => self.session_content(ui, &session_id),
+            AppRoute::Session(session_id) => match self.chat_product_tab {
+                ChatProductTab::Chat => self.session_content(ui, &session_id),
+                ChatProductTab::WorkLog => self.session_work_log_content(ui),
+                ChatProductTab::Transcript => {
+                    ui.label(
+                        RichText::new("Read-only transcript · messages and recorded tool activity")
+                            .size(CAPTION_TEXT_SIZE)
+                            .color(MUTED),
+                    );
+                    self.session_content(ui, &session_id);
+                }
+            },
             AppRoute::Capabilities => self.capabilities_content(ui),
             AppRoute::Messaging => self.messaging_content(ui),
             AppRoute::Artifacts => self.artifacts_content(ui),
@@ -11124,15 +11555,52 @@ fn render_message() -> &'static str {
             }
             _ => self.route_unavailable(ui, "Connect to Hermes to continue."),
         }
-        if matches!(self.route, AppRoute::NewChat | AppRoute::Session(_)) {
-            self.approval_cards(ui);
-            self.sudo_cards(ui);
-            self.vault_unlock_cards(ui);
-            self.vault_agent_request_cards(ui);
-            self.clarify_cards(ui);
-            self.batch_clarify_cards(ui);
-            self.composer(ui);
+    }
+
+    fn session_work_log_content(&self, ui: &mut Ui) {
+        ui.heading("Work Log");
+        ui.label(
+            RichText::new("Recorded tool activity from the active Hermes session transcript.")
+                .size(CAPTION_TEXT_SIZE)
+                .color(MUTED),
+        );
+        ui.add_space(12.0);
+
+        let activity = transcript_tool_activity(&self.transcript, 128);
+        if activity.is_empty() {
+            ui.label(if self.gateway_connected {
+                "No tool activity has been recorded for this session."
+            } else {
+                "Tool activity is unavailable while disconnected."
+            });
+            return;
         }
+
+        egui::ScrollArea::vertical()
+            .id_salt("chat.session-work-log")
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                for item in activity {
+                    let header = format!(
+                        "{}  {}  ·  {}",
+                        item.status_symbol(),
+                        item.name,
+                        transcript_tool_activity_status_label(&item)
+                    );
+                    egui::CollapsingHeader::new(header)
+                        .id_salt(("chat.session-work-log-item", item.call_id.as_str()))
+                        .show(ui, |ui| {
+                            if let Some(progress) = item.progress.as_deref() {
+                                ui.label(format!("Progress: {progress}"));
+                            }
+                            if item.arguments.is_none() && item.result.is_none() {
+                                ui.label("No arguments or result details were recorded.");
+                            }
+                            render_transcript_tool_arguments_disclosure(ui, &item);
+                            render_transcript_tool_result_disclosure(ui, &item);
+                        });
+                }
+            });
     }
 
     fn step_transcript_find(&mut self, direction: isize) {
@@ -11243,10 +11711,11 @@ fn render_message() -> &'static str {
         self.transcript_find_bar(ui);
         let owner_key =
             self.session_identity_key(session_id, self.active_session_profile.as_deref());
-        let read_only_session = self
-            .session_chat_views
-            .get(&owner_key)
-            .is_some_and(|view| view.read_only_transcript);
+        let read_only_session = self.chat_product_tab == ChatProductTab::Transcript
+            || self
+                .session_chat_views
+                .get(&owner_key)
+                .is_some_and(|view| view.read_only_transcript);
         let cursor_page_pending = self
             .session_chat_views
             .get(&owner_key)
@@ -11256,35 +11725,6 @@ fn render_message() -> &'static str {
             .get(&owner_key)
             .filter(|view| view.read_only_transcript)
             .and_then(|view| view.owner_resolution_error.clone());
-        let visible_runtime_session_id = self
-            .active_runtime_session_id
-            .as_deref()
-            .unwrap_or(session_id);
-        let approval_card_reserve = if read_only_session {
-            0.0
-        } else {
-            self.approval_prompts
-                .values()
-                .filter(|prompt| {
-                    prompt.session_id == visible_runtime_session_id
-                        && prompt
-                            .connection_id
-                            .as_deref()
-                            .is_none_or(|owner| owner == self.active_gateway_connection_id())
-                        && prompt.profile == self.active_session_profile
-                })
-                .map(|prompt| {
-                    let command_wraps = prompt
-                        .command
-                        .chars()
-                        .count()
-                        .saturating_sub(88)
-                        .div_ceil(88);
-                    let description_wraps = prompt.description.chars().count().div_ceil(110);
-                    232.0 + (command_wraps + description_wraps) as f32 * 18.0
-                })
-                .sum::<f32>()
-        };
         if let Some(owner_error) = read_only_owner_error {
             ui.colored_label(
                 Color32::YELLOW,
@@ -11630,7 +12070,7 @@ fn render_message() -> &'static str {
             let mut transcript_prompt_tops = Vec::new();
             let transcript_scroll_output = transcript_scroll
                 .auto_shrink([false, false])
-                .max_height((ui.available_height() - 76.0 - approval_card_reserve).max(120.0))
+                .max_height(ui.available_height().max(0.0))
                 .show(ui, |ui| {
                     crate::workbench_theme::paper_surface(ui, workbench.as_ref());
                     apply_chat_typography(ui.style_mut());
@@ -12425,6 +12865,27 @@ fn render_message() -> &'static str {
                                                 });
                                         });
                                 }
+                            } else if role == Some("user")
+                                && let Some((preamble, request)) =
+                                    widget_generation_request_for_display(&display_body)
+                            {
+                                if !preamble.trim().is_empty() {
+                                    open_transcript_file =
+                                        render_transcript_markdown(ui, markdown_cache, preamble);
+                                }
+                                if let Some(path) = render_transcript_markdown(ui, markdown_cache, request) {
+                                    open_transcript_file = Some(path);
+                                }
+                                egui::CollapsingHeader::new("Widget generation instructions")
+                                    .id_salt(("widget-generation-instructions", session_id, index))
+                                    .default_open(false)
+                                    .show(ui, |ui| {
+                                        egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
+                                            ui.add(egui::Label::new(
+                                                RichText::new(display_body.as_ref()).monospace(),
+                                            ).wrap());
+                                        });
+                                    });
                             } else {
                                 open_transcript_file =
                                     render_transcript_markdown(ui, markdown_cache, &display_body);
@@ -12685,7 +13146,7 @@ fn render_message() -> &'static str {
                                         egui::Button::new("Retry same message"),
                                     )
                                     .accessible_name(
-                                        "Retry failed message with original submission ID",
+                                        "Retry failed message",
                                     );
                                 if retry.clicked() {
                                     retry_failed_submission = Some(submission_id.to_owned());
@@ -21029,11 +21490,12 @@ fn render_message() -> &'static str {
                     .color(TEXT),
             );
             ui.add_space(8.0);
-            ui.label(
-                RichText::new("Connect to your Hermes backend to begin a session.")
-                    .size(14.0)
-                    .color(MUTED),
-            );
+            let guidance = if self.gateway_connected {
+                "Write a message to begin a session."
+            } else {
+                "Connect to your Hermes backend to begin a session."
+            };
+            ui.label(RichText::new(guidance).size(14.0).color(MUTED));
         });
     }
 
@@ -27222,22 +27684,32 @@ fn render_message() -> &'static str {
             self.status = "Hermes gateway is unavailable".into();
             return;
         };
+        // A completed failure needs a new admission. Reusing the original ID
+        // returns the already-settled admission from Hermes' durable ledger.
+        // Uncertain submissions continue to use their original ID elsewhere.
+        let retry_id = operation_id("retry");
         if let Err(error) = gateway.submit_prompt_with_attachments(
             session_id.clone(),
             profile.clone(),
-            submission_id.to_owned(),
+            retry_id.clone(),
             text.clone(),
             attachments.clone(),
         ) {
             self.status = error;
             return;
         }
+        if let Some(transcript) = self.transcript_for_runtime_mut(&session_id, profile.as_deref()) {
+            transcript.push(serde_json::json!({
+                "id": retry_id, "submission_id": retry_id, "retry_of_submission_id": submission_id,
+                "role": "user", "content": display_text, "timestamp": unix_now_seconds()
+            }));
+        }
         self.pending_submissions.insert(
             key,
             PendingPrompt {
                 session_id,
                 profile,
-                submission_id: submission_id.to_owned(),
+                submission_id: retry_id,
                 text,
                 display_text,
                 attachments,
@@ -27248,7 +27720,7 @@ fn render_message() -> &'static str {
                 retrying_failed_turn: true,
             },
         );
-        self.status = "Retrying the same Hermes message".into();
+        self.status = "Retrying the failed Hermes message".into();
     }
 
     fn handle_timestamps_command(&mut self) -> bool {
@@ -27544,6 +28016,36 @@ fn render_message() -> &'static str {
                         }
                     }
                 }
+                if pending.retrying_failed_turn
+                    && let Some(transcript) =
+                        self.transcript_for_runtime_mut(&session_id, pending.profile.as_deref())
+                    && let Some(original_id) = transcript.iter().find_map(|message| {
+                        (message
+                            .get("submission_id")
+                            .and_then(serde_json::Value::as_str)
+                            == Some(submission_id.as_str()))
+                        .then(|| {
+                            message
+                                .get("retry_of_submission_id")
+                                .and_then(serde_json::Value::as_str)
+                        })
+                        .flatten()
+                        .map(str::to_owned)
+                    })
+                {
+                    // The original error remains in history. Only its retry action
+                    // is retired after the replacement admission is confirmed.
+                    for message in transcript {
+                        if message
+                            .get("retry_submission_id")
+                            .and_then(serde_json::Value::as_str)
+                            == Some(original_id.as_str())
+                            && let Some(object) = message.as_object_mut()
+                        {
+                            object.remove("retry_submission_id");
+                        }
+                    }
+                }
                 // A prepared draft is retired only after Hermes confirms admission.
                 // Using the draft ID as the submission ID keeps this correct if the
                 // user navigated away while the request was in flight.
@@ -27642,6 +28144,16 @@ fn render_message() -> &'static str {
                 }
                 let edit = self.pending_message_edits.remove(&submission_id);
                 let message = if pending.retrying_failed_turn {
+                    if let Some(transcript) =
+                        self.transcript_for_runtime_mut(&session_id, pending.profile.as_deref())
+                    {
+                        transcript.retain(|message| {
+                            message
+                                .get("submission_id")
+                                .and_then(serde_json::Value::as_str)
+                                != Some(submission_id.as_str())
+                        });
+                    }
                     None
                 } else {
                     self.transcript_for_runtime_mut(&session_id, pending.profile.as_deref())
@@ -30180,10 +30692,18 @@ fn render_message() -> &'static str {
                         .or_else(|| self.active_session_profile.clone());
                     let prompt_key =
                         gateway_prompt_key(connection_id_ref, profile.as_deref(), prompt_id);
-                    let server_request_id = self
-                        .approval_prompts
-                        .get(&prompt_key)
-                        .and_then(|current| current.server_request_id.clone());
+                    // A replay or duplicate event may arrive while the decision is in flight.
+                    // Preserve it only for the same owned prompt and execution generation.
+                    let previous = self.approval_prompts.get(&prompt_key).filter(|current| {
+                        current.session_id == active_session
+                            && current.execution_generation == execution_generation
+                    });
+                    let server_request_id =
+                        previous.and_then(|current| current.server_request_id.clone());
+                    let response_pending =
+                        previous.and_then(|current| current.response_pending.clone());
+                    let response_unknown = previous.is_some_and(|current| current.response_unknown);
+                    let waiting = response_pending.is_none();
                     self.approval_prompts.insert(
                         prompt_key,
                         ApprovalPrompt {
@@ -30207,11 +30727,13 @@ fn render_message() -> &'static str {
                             purpose: approval_metadata(&payload, "purpose"),
                             risk: approval_metadata(&payload, "risk"),
                             choices,
-                            response_pending: None,
-                            response_unknown: false,
+                            response_pending,
+                            response_unknown,
                         },
                     );
-                    self.status = "A tool approval is waiting for your decision".into();
+                    if waiting {
+                        self.status = "A tool approval is waiting for your decision".into();
+                    }
                 }
             }
             "approval.settled" => {
@@ -30265,6 +30787,10 @@ fn render_message() -> &'static str {
                         .or_else(|| self.active_session_profile.clone());
                     let prompt_key =
                         gateway_prompt_key(connection_id_ref, profile.as_deref(), prompt_id);
+                    let previous = self.clarify_prompts.get(&prompt_key).filter(|current| {
+                        current.session_id == active_session
+                            && current.execution_generation == execution_generation
+                    });
                     let mut clarify = ClarifyPrompt {
                         session_id: active_session.to_owned(),
                         profile,
@@ -30277,10 +30803,10 @@ fn render_message() -> &'static str {
                             .get("multi_select")
                             .and_then(|value| value.as_bool())
                             .unwrap_or(false),
-                        selected: Vec::new(),
-                        draft: String::new(),
-                        response_pending: None,
-                        response_unknown: false,
+                        selected: previous.map(|p| p.selected.clone()).unwrap_or_default(),
+                        draft: previous.map(|p| p.draft.clone()).unwrap_or_default(),
+                        response_pending: previous.and_then(|p| p.response_pending.clone()),
+                        response_unknown: previous.is_some_and(|p| p.response_unknown),
                     };
                     if let Some(answer) = payload
                         .get("answers")
@@ -30289,8 +30815,11 @@ fn render_message() -> &'static str {
                     {
                         stage_clarify_answer(&mut clarify, answer);
                     }
+                    let waiting = clarify.response_pending.is_none();
                     self.clarify_prompts.insert(prompt_key, clarify);
-                    self.status = "Hermes is waiting for your answer".into();
+                    if waiting {
+                        self.status = "Hermes is waiting for your answer".into();
+                    }
                 }
             }
             "clarify.settled" => {
@@ -35907,12 +36436,13 @@ fn render_message() -> &'static str {
             return Ok(());
         }
         let request_id = operation_id("approval");
+        let wire_prompt_id = prompt.prompt_id.clone();
         gateway.respond_approval(
             request_id.clone(),
             session_id,
             profile,
             generation,
-            prompt_id.clone(),
+            wire_prompt_id,
             choice.clone(),
         )?;
         if let Some(prompt) = self.approval_prompts.get_mut(&prompt_id) {
@@ -36024,6 +36554,7 @@ fn render_message() -> &'static str {
         let generation = prompt.execution_generation;
         let profile = prompt.profile.clone();
         let request_id = operation_id("clarify");
+        let wire_prompt_id = prompt.prompt_id.clone();
         self.gateway_discovery
             .as_ref()
             .ok_or_else(|| "Hermes gateway writer is unavailable".to_owned())?
@@ -36032,7 +36563,7 @@ fn render_message() -> &'static str {
                 session_id,
                 profile,
                 generation,
-                prompt_id.clone(),
+                wire_prompt_id,
                 answer.clone(),
             )?;
         if let Some(prompt) = self.clarify_prompts.get_mut(&prompt_id) {
@@ -40044,6 +40575,13 @@ fn render_message() -> &'static str {
             &session_id,
             profile.as_deref(),
         );
+        let product_tab = if self.route == AppRoute::Session(session_id.clone())
+            && self.active_session_profile == profile
+        {
+            self.chat_product_tab
+        } else {
+            ChatProductTab::Chat
+        };
 
         self.save_active_chat_view();
         let previous_route = self.route.clone();
@@ -40055,6 +40593,11 @@ fn render_message() -> &'static str {
         let previous_older_request = self.older_transcript_request.take();
         let previous_older_error = self.older_transcript_error.take();
         let previous_draft = std::mem::take(&mut self.draft);
+        let previous_attachments = std::mem::take(&mut self.composer_attachments);
+        let previous_prepared = self.active_prepared_image_draft_id.take();
+        let previous_restored = self.restored_prepared_image_draft_id.take();
+        let is_active_pane =
+            previous_route == AppRoute::Session(session_id.clone()) && previous_profile == profile;
 
         let view = self
             .session_chat_views
@@ -40073,16 +40616,29 @@ fn render_message() -> &'static str {
         self.older_transcript_request = view.older_transcript_request;
         self.older_transcript_error = view.older_transcript_error;
         self.draft = view.draft;
+        self.composer_attachments = view.composer_attachments;
+        self.active_prepared_image_draft_id = view.active_prepared_image_draft_id;
+        self.restored_prepared_image_draft_id = view.restored_prepared_image_draft_id;
 
         if self.active_runtime_session_id.is_none() {
             self.ensure_session_resume(&session_id, self.active_session_profile.clone());
         }
 
-        self.session_content(ui, &session_id);
-        self.approval_cards(ui);
-        self.clarify_cards(ui);
-        self.batch_clarify_cards(ui);
-        self.composer(ui);
+        if product_tab == ChatProductTab::Chat {
+            self.chat_controls_panel(ui);
+        }
+        match product_tab {
+            ChatProductTab::Chat => self.session_content(ui, &session_id),
+            ChatProductTab::WorkLog => self.session_work_log_content(ui),
+            ChatProductTab::Transcript => {
+                ui.label(
+                    RichText::new("Read-only transcript · messages and recorded tool activity")
+                        .size(CAPTION_TEXT_SIZE)
+                        .color(MUTED),
+                );
+                self.session_content(ui, &session_id);
+            }
+        }
         self.save_active_chat_view();
 
         self.route = previous_route;
@@ -40093,7 +40649,14 @@ fn render_message() -> &'static str {
         self.transcript_has_more = previous_has_more;
         self.older_transcript_request = previous_older_request;
         self.older_transcript_error = previous_older_error;
-        self.draft = previous_draft;
+        // The Dock renders each pane against its own view. Keep edits made by
+        // the active composer across frames and restore the outer view for peers.
+        if !is_active_pane {
+            self.draft = previous_draft;
+            self.composer_attachments = previous_attachments;
+            self.active_prepared_image_draft_id = previous_prepared;
+            self.restored_prepared_image_draft_id = previous_restored;
+        }
     }
 
     fn session_pane_is_busy(&self, panel: &PanelId) -> bool {
@@ -40270,6 +40833,10 @@ fn render_message() -> &'static str {
             .unwrap_or_else(|| workspace_panel.clone());
 
         if active_panel != workspace_panel {
+            if active_panel.0 == LIVE_WIDGET {
+                self.workspace.close_live_widget_pane()?;
+                return Ok(());
+            }
             if snapshot
                 .document
                 .descriptor(&active_panel)
@@ -50309,6 +50876,28 @@ const A2UI_UI_PATCH_PROPOSE_FUNCTION: &str = "doofus.propose-ui-patch";
 const UI_PATCH_FENCE: &str = "```doofus-ui-patch-json";
 const WIDGET_PACKAGE_FENCE: &str = "```doofus-widget-package-json";
 
+/// Project the request for display while retaining the full prompt in history.
+fn widget_generation_request_for_display(text: &str) -> Option<(&str, &str)> {
+    const PREFIX: &str = "Create one reusable declarative widget package for this request:\n";
+    const INSTRUCTIONS: &str = "Return exactly one `doofus-widget-package-json` fenced block";
+    let start = text.find(PREFIX)?;
+    if start > 0 && !text[..start].ends_with("\n\n") {
+        return None;
+    }
+    let rest = &text[start + PREFIX.len()..];
+    let (request, instructions) = rest.split_once(INSTRUCTIONS)?;
+    let request = request.strip_suffix('\n')?;
+    if request.trim().is_empty()
+        || request.chars().count() > 8_000
+        || !instructions.contains("GeneratedWidgetPackage schema version 1")
+        || !instructions.contains("complete package is a validated structural example")
+        || !instructions.contains("Model output is untrusted and will be validated")
+    {
+        return None;
+    }
+    Some((&text[..start], request))
+}
+
 /// Hide complete A2UI JSONL fences from the prose view while leaving incomplete
 /// fences visible during streaming. Multiple complete blocks share one ordered
 /// protocol stream so surface updates retain their message order.
@@ -52146,6 +52735,30 @@ mod transcript_a2ui_tests {
         assert!(streaming);
         assert!(proposal.is_none());
         assert!(visible.contains("doofus-ui-patch-json"));
+    }
+
+    #[test]
+    fn widget_generation_display_compacts_only_complete_envelopes() {
+        let library = doofusdock_core::discover_doofusdock_a2ui_capability_library().unwrap();
+        let catalog = doofusdock_core::export_doofusdock_a2ui_catalog().unwrap();
+        let prompt =
+            crate::widget_compiler::generation_prompt("Show GPU", &library, &catalog).unwrap();
+        assert_eq!(
+            widget_generation_request_for_display(&prompt),
+            Some(("", "Show GPU"))
+        );
+        let combined = format!("Keep this draft\n\n{prompt}");
+        assert_eq!(
+            widget_generation_request_for_display(&combined),
+            Some(("Keep this draft\n\n", "Show GPU"))
+        );
+        assert!(widget_generation_request_for_display("Ordinary user text").is_none());
+        assert!(
+            widget_generation_request_for_display(
+                &prompt.replace("Model output is untrusted", "Output")
+            )
+            .is_none()
+        );
     }
 
     #[test]
@@ -54720,7 +55333,14 @@ fn dock_tab_close_targets(
         .filter(|(candidate, panel)| *candidate > index && is_open_session_tile(panel))
         .map(|(_, panel)| panel.clone())
         .collect();
-    let closeable = group.panels.get(index).is_some_and(is_open_session_tile);
+    let closeable = group.panels.get(index).is_some_and(|panel| {
+        is_open_session_tile(panel)
+            || (panel.0 == LIVE_WIDGET
+                && document
+                    .descriptor(panel)
+                    .is_some_and(|descriptor| descriptor.role == LIVE_WIDGET_ROLE)
+                && !document.closed_panels.contains(panel))
+    });
     DockTabCloseTargets {
         closeable,
         others,
@@ -56049,9 +56669,7 @@ mod tests {
                 .is_some()
         );
         assert!(
-            harness
-                .query_by_label("Retry failed message with original submission ID")
-                .is_none(),
+            harness.query_by_label("Retry failed message").is_none(),
             "unconfirmed admission must not expose a potentially duplicate retry"
         );
         assert!(
@@ -56277,11 +56895,7 @@ mod tests {
         );
         let choose = "Choose a different model for this Hermes chat";
         assert!(harness.query_by_label(choose).is_some());
-        assert!(
-            harness
-                .query_by_label("Retry failed message with original submission ID")
-                .is_none()
-        );
+        assert!(harness.query_by_label("Retry failed message").is_none());
         harness.query_by_label(choose).unwrap().click();
         harness.run();
         assert!(app.borrow().chat_model_picker_requested);
@@ -65717,6 +66331,8 @@ mod tests {
         let mut harness = egui_kittest::Harness::builder()
             .with_size(egui::vec2(2000.0, 64.0))
             .build_ui(|ui| app.toolbar(ui));
+        harness.get_by_label("Window").click();
+        harness.run();
         assert!(harness.query_by_label("Undo appearance").is_some());
         harness.get_by_label("Undo appearance").click();
         harness.run();
@@ -66052,10 +66668,14 @@ mod tests {
         let mut harness = egui_kittest::Harness::builder()
             .with_size(egui::vec2(1440.0, 1000.0))
             .build_ui(|ui| app.draw(ui));
+        harness.get_by_label("Window").click();
+        harness.run();
         assert!(harness.query_by_label("Hide left side").is_some());
         assert!(harness.query_by_label("Show right side").is_some());
 
         harness.get_by_label("Show right side").click();
+        harness.run();
+        harness.get_by_label("Window").click();
         harness.run();
         let right_hide_label_is_visible = harness.query_by_label("Hide right side").is_some();
         drop(harness);
@@ -67572,7 +68192,9 @@ mod tests {
             .query_by_label("Open session: Recent alpha session")
             .expect("session opens through its actionable title")
             .click();
-        harness.run();
+        // The task panel schedules periodic GPU telemetry repaints. Process the
+        // interaction without waiting for a continuously updating UI to settle.
+        harness.run_steps(4);
         assert_eq!(app.borrow().route, AppRoute::Session("recent-alpha".into()));
         assert_eq!(
             app.borrow().active_session_profile.as_deref(),
@@ -69766,6 +70388,67 @@ mod tests {
         );
         drop(app_ref);
         drop(harness);
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn docked_active_composer_preserves_edits_across_frames_and_peer_renders() {
+        let (mut app, profile_dir) = isolated_app();
+        let owner = app.active_gateway_connection_id().to_owned();
+        let panel = app
+            .workspace
+            .open_session_pane_for_owner(Some(&owner), Some("work"), "active-session", "Active")
+            .expect("open active pane");
+        let peer = app
+            .workspace
+            .open_session_pane_for_owner(Some(&owner), Some("work"), "peer-session", "Peer")
+            .expect("open peer pane");
+        let document = app.workspace.dock.snapshot().document;
+        let active_descriptor = document
+            .descriptor(&panel)
+            .expect("active descriptor")
+            .clone();
+        let peer_descriptor = document.descriptor(&peer).expect("peer descriptor").clone();
+        app.route = AppRoute::Session("active-session".into());
+        app.active_session_profile = Some("work".into());
+        app.gateway_connection_id = Some(owner);
+        app.active_runtime_session_id = Some("active-runtime".into());
+        for (id, runtime, draft) in [
+            ("active-session", "active-runtime", ""),
+            ("peer-session", "peer-runtime", "peer draft"),
+        ] {
+            let key = app.session_identity_key(id, Some("work"));
+            app.session_chat_views.insert(
+                key,
+                SessionChatViewState {
+                    profile: Some("work".into()),
+                    runtime_session_id: Some(runtime.into()),
+                    draft: draft.into(),
+                    ..SessionChatViewState::default()
+                },
+            );
+        }
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1200.0, 900.0))
+            .build_ui(|ui| app.session_pane_content(ui, &active_descriptor));
+        harness.get_by_label("Message composer").click();
+        harness
+            .get_by_label("Message composer")
+            .type_text("next turn draft");
+        harness.run_steps(3);
+        drop(harness);
+        assert_eq!(app.draft, "next turn draft", "active draft survives redraw");
+        let harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1200.0, 900.0))
+            .build_ui(|ui| app.session_pane_content(ui, &peer_descriptor));
+        drop(harness);
+        assert_eq!(
+            app.draft, "next turn draft",
+            "peer render preserves active draft"
+        );
+        let key = app.session_identity_key("peer-session", Some("work"));
+        assert_eq!(app.session_chat_views[&key].draft, "peer draft");
         drop(app);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
     }
@@ -74356,12 +75039,16 @@ mod tests {
             .with_size(egui::vec2(1440.0, 900.0))
             .build_ui(move |ui| frame_app.borrow_mut().draw(ui));
 
+        assert!(harness.query_by_label("Layout profile").is_some());
         harness.get_by_label("Layout profile").click();
         harness.run();
-        assert!(harness.query_by_label("Save user layout").is_some());
+        assert!(harness.query_by_label("Save current layout as…").is_some());
         harness.get_by_label("Save current layout as…").click();
+        harness.run();
+        harness.get_by_label("Layout preset name").click();
+        harness.run();
         harness
-            .get_by_label("Save current layout as…")
+            .get_by_label("Layout preset name")
             .type_text("Headless user deck");
         harness.run();
         harness.get_by_label("Save user layout").click();
@@ -76492,7 +77179,7 @@ mod tests {
     }
 
     #[test]
-    fn retry_failed_turn_reuses_submission_id_and_keeps_one_user_row() {
+    fn retry_failed_turn_uses_new_admission_and_preserves_history() {
         let (mut app, profile_dir) = isolated_app();
         let connection_id = app.workspace.selected_gateway_connection_id().to_owned();
         let (gateway, commands, _) = crate::gateway::GatewayDiscovery::for_test_session_resume();
@@ -76547,7 +77234,7 @@ mod tests {
             "initial session render emits a setup gateway command before retry"
         );
         let retry = harness
-            .query_by_label("Retry failed message with original submission ID")
+            .query_by_label("Retry failed message")
             .expect("retryable failed turn exposes an accessible retry action");
         assert!(!retry.accesskit_node().is_disabled());
         retry.click();
@@ -76562,7 +77249,10 @@ mod tests {
             crate::gateway::TestGatewayCommand::SubmitPrompt {
                 session_id: "runtime-session".into(),
                 profile: Some("work".into()),
-                submission_id: "submission-1".into(),
+                submission_id: app.pending_submissions
+                    [&app.session_identity_key("runtime-session", Some("work"))]
+                    .submission_id
+                    .clone(),
                 text: "hello".into(),
                 attachments: vec![GatewayPromptAttachment {
                     path: "attachments/image.png".into(),
@@ -76574,15 +77264,12 @@ mod tests {
             commands.try_recv().is_err(),
             "one click sends one retry command"
         );
-        assert_eq!(
-            app.transcript.len(),
-            2,
-            "retry does not append another user row"
-        );
+        assert_eq!(app.transcript.len(), 3, "retry adds a new user turn");
         assert_eq!(app.transcript[0]["submission_id"], "submission-1");
+        assert_eq!(app.transcript[2]["retry_of_submission_id"], "submission-1");
         let key = app.session_identity_key("runtime-session", Some("work"));
         let pending = app.pending_submissions.get(&key).expect("retry is tracked");
-        assert_eq!(pending.submission_id, "submission-1");
+        assert_ne!(pending.submission_id, "submission-1");
         assert!(pending.retrying_failed_turn);
         drop(app);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
@@ -76661,23 +77348,22 @@ mod tests {
             crate::gateway::TestGatewayCommand::SubmitPrompt {
                 session_id: "runtime-session".into(),
                 profile: Some("work".into()),
-                submission_id: "submission-1".into(),
+                submission_id: app.pending_submissions
+                    [&app.session_identity_key("runtime-session", Some("work"))]
+                    .submission_id
+                    .clone(),
                 text: "hello".into(),
                 attachments: vec![],
             }
         );
         assert!(commands.try_recv().is_err(), "only one retry is emitted");
-        assert_eq!(
-            app.transcript.len(),
-            2,
-            "retry reuses the existing user row"
-        );
+        assert_eq!(app.transcript.len(), 3, "retry adds a new user turn");
         let pending_key = app.session_identity_key("runtime-session", Some("work"));
         let pending = app
             .pending_submissions
             .get(&pending_key)
             .expect("retry is tracked against the active session");
-        assert_eq!(pending.submission_id, "submission-1");
+        assert_ne!(pending.submission_id, "submission-1");
         assert!(pending.retrying_failed_turn);
         drop(app);
         std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
@@ -76753,18 +77439,17 @@ mod tests {
             crate::gateway::TestGatewayCommand::SubmitPrompt {
                 session_id: "runtime-session".into(),
                 profile: Some("work".into()),
-                submission_id: "submission-credits-1".into(),
+                submission_id: app.pending_submissions
+                    [&app.session_identity_key("runtime-session", Some("work"))]
+                    .submission_id
+                    .clone(),
                 text: "hello".into(),
                 attachments: vec![],
             }
         );
         assert!(commands.try_recv().is_err(), "only one retry is emitted");
         assert!(app.keep_going_on_credits_mutation.is_none());
-        assert_eq!(
-            app.transcript.len(),
-            2,
-            "retry preserves one optimistic user row"
-        );
+        assert_eq!(app.transcript.len(), 3, "retry adds a new user turn");
         let pending_key = app.session_identity_key("runtime-session", Some("work"));
         assert!(app.pending_submissions[&pending_key].retrying_failed_turn);
         drop(app);
@@ -77038,7 +77723,10 @@ mod tests {
             crate::gateway::TestGatewayCommand::SubmitPrompt {
                 session_id: "runtime-session".into(),
                 profile: Some("work".into()),
-                submission_id: "submission-1".into(),
+                submission_id: app.pending_submissions
+                    [&app.session_identity_key("runtime-session", Some("work"))]
+                    .submission_id
+                    .clone(),
                 text: "hello".into(),
                 attachments: Vec::new(),
             }
@@ -77512,6 +78200,45 @@ mod tests {
     }
 
     #[test]
+    fn automation_state_tracks_the_connection_scoped_pending_response() {
+        let (mut app, profile_dir) = isolated_app();
+        app.gateway_connected = true;
+        app.gateway_connection_id = Some("local".into());
+        app.active_runtime_session_id = Some("runtime-session".into());
+        app.active_session_profile = Some("work".into());
+        let key = app.session_identity_key("runtime-session", Some("work"));
+        assert_ne!(key, session_identity_key("runtime-session", Some("work")));
+        app.pending_submissions.insert(
+            key.clone(),
+            PendingPrompt {
+                session_id: "runtime-session".into(),
+                profile: Some("work".into()),
+                submission_id: "submission-1".into(),
+                text: "hello".into(),
+                display_text: "hello".into(),
+                attachments: Vec::new(),
+                uncertain: false,
+                admission_id: Some("admission-1".into()),
+                execution_generation: Some(7),
+                resolving_unknown: false,
+                retrying_failed_turn: false,
+            },
+        );
+        let state = app.automation_state();
+        assert_eq!(state["chat"]["submission_pending"], true);
+        assert_eq!(state["chat"]["can_stop"], true);
+        assert_eq!(state["chat"]["admission_id"], "admission-1");
+        app.pending_submissions.get_mut(&key).unwrap().uncertain = true;
+        let state = app.automation_state();
+        assert_eq!(state["chat"]["submission_uncertain"], true);
+        assert_eq!(state["chat"]["can_stop"], false);
+        app.gateway_connection_id = Some("other".into());
+        assert_eq!(app.automation_state()["chat"]["submission_pending"], false);
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
     fn pending_response_exposes_enabled_accessible_stop_control() {
         let (mut app, profile) = isolated_app();
         app.gateway_connected = true;
@@ -77538,6 +78265,130 @@ mod tests {
         drop(harness);
         drop(app);
         std::fs::remove_dir_all(profile).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn clicking_stop_response_queues_interrupt_for_active_session() {
+        let (mut app, profile_dir) = isolated_app();
+        let (gateway, commands, _events) = GatewayDiscovery::for_test_session_create_and_submit();
+        app.gateway_discovery = Some(gateway);
+        app.gateway_connected = true;
+        app.route = AppRoute::Session("stored-session".into());
+        app.active_runtime_session_id = Some("runtime-session".into());
+        app.active_session_profile = Some("work".into());
+        seed_pending_submission(&mut app, "submission-1", Some("admission-1"), false);
+        let pending_key = session_identity_key("runtime-session", Some("work"));
+        app.pending_submissions
+            .get_mut(&pending_key)
+            .expect("seeded pending submission")
+            .execution_generation = Some(7);
+
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1440.0, 4000.0))
+            .build_ui(|ui| app.draw(ui));
+        harness.get_by_label("Stop response").click();
+        harness.run();
+        drop(harness);
+
+        assert_eq!(
+            app.pending_interrupt
+                .as_ref()
+                .map(|(_, session)| session.as_str()),
+            Some("runtime-session")
+        );
+        match commands
+            .recv_timeout(std::time::Duration::from_secs(1))
+            .expect("Stop response must queue a Gateway interrupt")
+        {
+            crate::gateway::TestGatewayCommand::InterruptSession {
+                session_id,
+                stored_session_id,
+                profile,
+                execution_generation,
+                ..
+            } => {
+                assert_eq!(session_id, "runtime-session");
+                assert_eq!(stored_session_id.as_deref(), Some("stored-session"));
+                assert_eq!(profile.as_deref(), Some("work"));
+                assert_eq!(execution_generation, Some(7));
+            }
+            other => panic!("expected session interrupt, got {other:?}"),
+        }
+
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn ui_patch_preview_and_apply_preserve_pending_chat_state() {
+        let (mut app, profile_dir) = isolated_app();
+        app.gateway_connected = true;
+        app.route = AppRoute::Session("stored-session".into());
+        app.active_runtime_session_id = Some("runtime-session".into());
+        app.active_session_profile = Some("work".into());
+        app.draft = "keep this unsent draft".into();
+        seed_pending_submission(&mut app, "submission-1", Some("admission-1"), false);
+        let proposal_message = json!({
+            "role":"assistant",
+            "content":concat!(
+                "```doofus-ui-patch-json\n",
+                "{\"schema_version\":1,\"title\":\"Compact chat\",",
+                "\"summary\":\"Tighten the active chat layout.\",",
+                "\"parameters\":{\"compact_spacing_px\":4,\"widget_radius_px\":6}}\n",
+                "```"
+            )
+        });
+        app.transcript = vec![proposal_message.clone()];
+        let original_revision = app.workspace.preferences.ui_patch.revision;
+        let pending_key = session_identity_key("runtime-session", Some("work"));
+
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1440.0, 1000.0))
+            .build_ui(|ui| app.draw(ui));
+        assert!(harness.query_by_label("Preview UI patch").is_some());
+        assert!(harness.query_by_label("Stop response").is_some());
+        harness.get_by_label("Preview UI patch").click();
+        harness.run_steps(4);
+        drop(harness);
+
+        assert!(app.ui_patch_preview.is_some());
+        assert_eq!(
+            app.workspace.preferences.ui_patch.revision,
+            original_revision
+        );
+        assert_eq!(app.draft, "keep this unsent draft");
+        assert!(app.pending_submissions.contains_key(&pending_key));
+        assert_eq!(app.route, AppRoute::Session("stored-session".into()));
+        assert_eq!(
+            app.active_runtime_session_id.as_deref(),
+            Some("runtime-session")
+        );
+        assert_eq!(app.transcript, vec![proposal_message.clone()]);
+
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1440.0, 1000.0))
+            .build_ui(|ui| app.draw(ui));
+        assert!(harness.query_by_label("Apply UI patch").is_some());
+        harness.get_by_label("Apply UI patch").click();
+        harness.run_steps(4);
+        drop(harness);
+
+        assert!(app.ui_patch_preview.is_none());
+        assert_eq!(
+            app.workspace.preferences.ui_patch.revision,
+            original_revision + 1
+        );
+        assert_eq!(app.draft, "keep this unsent draft");
+        assert!(app.pending_submissions.contains_key(&pending_key));
+        assert_eq!(app.route, AppRoute::Session("stored-session".into()));
+        assert_eq!(
+            app.active_runtime_session_id.as_deref(),
+            Some("runtime-session")
+        );
+        assert_eq!(app.transcript, vec![proposal_message]);
+
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
     }
 
     #[test]
@@ -80390,6 +81241,115 @@ mod tests {
         assert_eq!(value["answers"]["q1"], "Desktop");
         assert_eq!(value["answers"]["q2"], "[\"Unit\",\"UI\"]");
         assert_eq!(value["answers"]["q3"], serde_json::Value::Null);
+    }
+
+    #[test]
+    fn scoped_prompt_actions_send_wire_ids_without_ui_owner_prefixes() {
+        let (mut app, profile_dir) = isolated_app();
+        app.gateway_connected = true;
+        app.gateway_connection_id = Some("gateway-a".into());
+        app.route = AppRoute::Session("stored-session".into());
+        app.active_runtime_session_id = Some("runtime-session".into());
+        app.active_session_profile = Some("work".into());
+        let (gateway, commands, _events) = GatewayDiscovery::for_test_session_create_and_submit();
+        app.gateway_discovery = Some(gateway);
+        let event = |kind: &str| {
+            json!({
+                "type":kind, "session_id":"runtime-session", "profile":"work",
+                "execution_generation":7,
+                "payload":{"prompt_id":"wire-prompt", "choices":["once","deny"], "question":"Choose"}
+            })
+        };
+        let key = gateway_prompt_key(Some("gateway-a"), Some("work"), "wire-prompt");
+        assert_ne!(key, "wire-prompt");
+        app.handle_server_event_from_connection(event("approval.request"), Some("gateway-a"));
+        app.respond_to_approval(key.clone(), "once".into())
+            .expect("approve");
+        assert_eq!(
+            commands
+                .recv_timeout(Duration::from_secs(1))
+                .expect("approval command"),
+            crate::gateway::TestGatewayCommand::RespondApproval {
+                session_id: "runtime-session".into(),
+                profile: Some("work".into()),
+                execution_generation: 7,
+                prompt_id: "wire-prompt".into(),
+                choice: "once".into()
+            }
+        );
+        app.handle_server_event_from_connection(event("clarify.request"), Some("gateway-a"));
+        app.respond_to_clarify(key, "blue".into()).expect("clarify");
+        assert_eq!(
+            commands
+                .recv_timeout(Duration::from_secs(1))
+                .expect("clarify command"),
+            crate::gateway::TestGatewayCommand::RespondClarify {
+                session_id: "runtime-session".into(),
+                profile: Some("work".into()),
+                execution_generation: 7,
+                prompt_id: "wire-prompt".into(),
+                answer: "blue".into()
+            }
+        );
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn repeated_prompt_events_preserve_scoped_inflight_responses() {
+        let (mut app, profile_dir) = isolated_app();
+        app.gateway_connection_id = Some("gateway-a".into());
+        app.route = AppRoute::Session("stored-session".into());
+        app.active_runtime_session_id = Some("runtime-session".into());
+        app.active_session_profile = Some("work".into());
+        let event = |kind: &str| {
+            json!({
+                "type":kind, "session_id":"runtime-session", "profile":"work",
+                "execution_generation":7,
+                "payload":{"prompt_id":"shared-prompt", "choices":["once","deny"],
+                           "question":"Choose a color"}
+            })
+        };
+        let key = gateway_prompt_key(Some("gateway-a"), Some("work"), "shared-prompt");
+        app.handle_server_event_from_connection(event("approval.request"), Some("gateway-a"));
+        app.approval_prompts
+            .get_mut(&key)
+            .expect("approval")
+            .response_pending = Some(("approval-request".into(), "once".into()));
+        app.handle_server_event_from_connection(event("approval.request"), Some("gateway-a"));
+        assert!(app.approval_prompts[&key].response_pending.is_some());
+        app.handle_approval_responded_from_connection(
+            "approval-request".into(),
+            "runtime-session".into(),
+            Some("work".into()),
+            "shared-prompt".into(),
+            "once".into(),
+            Ok(()),
+            false,
+            Some("gateway-a".into()),
+        );
+        assert!(!app.approval_prompts.contains_key(&key));
+
+        app.handle_server_event_from_connection(event("clarify.request"), Some("gateway-a"));
+        let prompt = app.clarify_prompts.get_mut(&key).expect("clarify");
+        prompt.draft = "blue".into();
+        prompt.response_pending = Some(("clarify-request".into(), "blue".into()));
+        app.handle_server_event_from_connection(event("clarify.request"), Some("gateway-a"));
+        assert_eq!(app.clarify_prompts[&key].draft, "blue");
+        assert!(app.clarify_prompts[&key].response_pending.is_some());
+        app.handle_clarify_responded_from_connection(
+            "clarify-request".into(),
+            "runtime-session".into(),
+            Some("work".into()),
+            "shared-prompt".into(),
+            "blue".into(),
+            Ok(()),
+            false,
+            Some("gateway-a".into()),
+        );
+        assert!(!app.clarify_prompts.contains_key(&key));
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
     }
 
     #[test]
@@ -83375,6 +84335,142 @@ mod tests {
     }
 
     #[test]
+    fn workspace_ui_edit_request_prepares_review_without_sending_or_overwriting_draft() {
+        let (mut app, profile_dir) = isolated_app();
+        app.draft = "Keep this draft".into();
+        app.workspace_edit_request_draft =
+            "Make the spacing compact and hide the task panel".into();
+        let revision = app.workspace.preferences.ui_patch.revision;
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(800.0, 1600.0))
+            .build_ui(|ui| app.mockup_task_panel(ui, ui.max_rect()));
+        harness.get_by_label("Workspace UI editing").click();
+        harness.run();
+        harness.get_by_label("Prepare workspace UI edit").click();
+        harness.run();
+        drop(harness);
+        assert!(app.draft.starts_with("Keep this draft"));
+        assert!(app.draft.contains("Make the spacing compact"));
+        assert!(app.draft.contains("doofus-ui-patch-json"));
+        assert!(app.draft.contains(&format!("UI revision {revision}")));
+        assert_eq!(app.workspace.preferences.ui_patch.revision, revision);
+        assert!(app.pending_submissions.is_empty());
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).unwrap();
+    }
+
+    #[test]
+    fn chat_composer_stays_inside_the_viewport_with_a_long_transcript() {
+        for size in [egui::vec2(1440.0, 900.0), egui::vec2(800.0, 600.0)] {
+            let (mut app, profile_dir) = isolated_app();
+            app.route = AppRoute::Session("composer-layout-session".into());
+            app.active_runtime_session_id = Some("composer-layout-runtime".into());
+            app.transcript = (0..24)
+                .map(|index| serde_json::json!({
+                    "role": if index % 2 == 0 { "user" } else { "assistant" },
+                    "content": format!("Message {index}: {}", "A long transcript line. ".repeat(12))
+                }))
+                .collect();
+            app.transcript_message_count = app.transcript.len();
+            app.draft = "Keep this draft visible".into();
+            let app = std::cell::RefCell::new(app);
+            let mut harness = egui_kittest::Harness::builder()
+                .with_size(size)
+                .build_ui(|ui| app.borrow_mut().draw(ui));
+            harness.run();
+            let composer = harness.get_by_label("Message composer").rect();
+            assert!(
+                composer.height() > 0.0 && composer.bottom() <= size.y,
+                "composer {composer:?} outside {size:?}"
+            );
+            assert!(
+                composer.left() >= 0.0 && composer.right() <= size.x,
+                "composer {composer:?} outside {size:?}"
+            );
+            assert_eq!(app.borrow().draft, "Keep this draft visible");
+            drop(harness);
+            drop(app);
+            std::fs::remove_dir_all(profile_dir).unwrap();
+        }
+    }
+
+    #[test]
+    fn chat_status_bar_and_fullscreen_controls_preserve_session_state() {
+        let (mut app, profile_dir) = isolated_app();
+        app.route = AppRoute::Session("status-session".into());
+        app.active_runtime_session_id = Some("status-runtime".into());
+        app.draft = "keep this draft".into();
+        let app = std::cell::RefCell::new(app);
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1440.0, 900.0))
+            .build_ui(|ui| app.borrow_mut().draw(ui));
+        assert!(harness.query_by_label("Hermes disconnected").is_some());
+        assert!(harness.query_by_label("Session ready").is_some());
+        harness.get_by_label("Window").click();
+        harness.run();
+        harness.get_by_label("Enter fullscreen (F11)").click();
+        harness.run();
+        assert!(app.borrow().fullscreen_requested);
+        harness.key_press(egui::Key::F11);
+        harness.run();
+        drop(harness);
+        let mut app = app.into_inner();
+        assert!(!app.fullscreen_requested);
+        assert_eq!(app.draft, "keep this draft");
+        assert_eq!(
+            app.active_runtime_session_id.as_deref(),
+            Some("status-runtime")
+        );
+        assert_eq!(app.route, AppRoute::Session("status-session".into()));
+
+        let ctx = egui::Context::default();
+        let mut output = ctx.run_ui(egui::RawInput::default(), |_| app.toggle_fullscreen(&ctx));
+        assert!(output.viewport_output.values().any(|viewport| {
+            viewport
+                .commands
+                .iter()
+                .any(|command| matches!(command, egui::ViewportCommand::Fullscreen(true)))
+        }));
+        output.textures_delta.clear();
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).unwrap();
+    }
+
+    #[test]
+    fn wide_session_toolbar_keeps_window_and_layout_actions_accessible() {
+        let (mut app, profile_dir) = isolated_app();
+        app.route = AppRoute::Session("toolbar-menu-session".into());
+        app.active_runtime_session_id = Some("toolbar-menu-runtime".into());
+        app.narrow_viewport = false;
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1440.0, 112.0))
+            .build_ui(|ui| app.toolbar(ui));
+
+        assert!(harness.query_by_label("Hide Task Manager").is_some());
+        assert!(harness.query_by_label("Window").is_some());
+        assert!(harness.query_by_label("Interface mode").is_some());
+        assert!(harness.query_by_label("Layout profile").is_some());
+        harness.get_by_label("Window").click();
+        harness.run();
+
+        for label in ["New window", "Move session to new window", "Settings"] {
+            assert!(harness.query_by_label(label).is_some(), "missing {label}");
+        }
+        assert!(
+            harness.query_by_label("Show left side").is_some()
+                || harness.query_by_label("Hide left side").is_some()
+        );
+        assert!(
+            harness.query_by_label("Show right side").is_some()
+                || harness.query_by_label("Hide right side").is_some()
+        );
+
+        drop(harness);
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).unwrap();
+    }
+
+    #[test]
     fn task_panel_width_preview_is_bounded_and_preserves_unspecified_width() {
         let current = UiPatchParameters {
             compact_spacing_px: 8,
@@ -83564,6 +84660,251 @@ mod tests {
         assert_eq!(activity[2].result, None);
         assert!(transcript_tool_activity(&messages, 0).is_empty());
         assert_eq!(transcript_tool_activity(&messages, 1), activity[..1]);
+    }
+
+    #[test]
+    fn work_log_renders_only_recorded_session_tool_activity() {
+        let (mut app, profile_dir) = isolated_app();
+        app.transcript = vec![
+            json!({
+                "role":"assistant",
+                "tool_calls":[{
+                    "id":"call-work-log",
+                    "function":{"name":"read_file","arguments":"{\"path\":\"README.md\"}"}
+                }]
+            }),
+            json!({
+                "type":"tool_call",
+                "tool_call_id":"call-work-log",
+                "name":"read_file",
+                "status":"complete",
+                "duration_s":0.124
+            }),
+            json!({
+                "role":"tool",
+                "tool_call_id":"call-work-log",
+                "content":"{\"success\":true}"
+            }),
+        ];
+
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(900.0, 700.0))
+            .build_ui(|ui| app.session_work_log_content(ui));
+        let activity_label = "+  read_file  ·  complete · 124 ms";
+        assert!(harness.query_by_label(activity_label).is_some());
+        harness.get_by_label(activity_label).click();
+        harness.run();
+        let labels = harness
+            .query_all_by(|_| true)
+            .filter_map(|node| node.accesskit_node().label())
+            .collect::<Vec<_>>();
+        assert!(labels.iter().any(|label| label.contains("Arguments")));
+        assert!(
+            labels
+                .iter()
+                .any(|label| label.contains("Result ·") && label.contains("README.md")),
+            "recorded result disclosure should be shown; labels: {labels:?}"
+        );
+        assert!(
+            !labels
+                .iter()
+                .any(|label| label.contains("requirement") || label.contains("verified"))
+        );
+
+        drop(harness);
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn session_destination_tabs_follow_the_active_runtime_session() {
+        let (mut app, profile_dir) = isolated_app();
+        app.active_runtime_session_id = Some("runtime-session-tabs".into());
+        app.route = AppRoute::Session("route-session-tabs".into());
+
+        app.select_chat_product_tab(ChatProductTab::WorkLog);
+        assert_eq!(app.route, AppRoute::Session("route-session-tabs".into()));
+        assert_eq!(app.chat_product_tab, ChatProductTab::WorkLog);
+
+        app.select_chat_product_tab(ChatProductTab::Transcript);
+        assert_eq!(app.route, AppRoute::Session("route-session-tabs".into()));
+        assert_eq!(app.chat_product_tab, ChatProductTab::Transcript);
+
+        app.route = AppRoute::Artifacts;
+        app.last_chat_route = AppRoute::Session("route-session-tabs".into());
+        app.select_chat_product_tab(ChatProductTab::WorkLog);
+        assert_eq!(app.route, AppRoute::Session("route-session-tabs".into()));
+        assert_eq!(app.chat_product_tab, ChatProductTab::WorkLog);
+
+        app.select_chat_product_tab(ChatProductTab::Chat);
+        assert_eq!(app.route, AppRoute::Session("route-session-tabs".into()));
+        assert_eq!(app.chat_product_tab, ChatProductTab::Chat);
+
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn transcript_destination_hides_chat_composer_controls() {
+        let (mut app, profile_dir) = isolated_app();
+        app.route = AppRoute::Session("session-transcript-view".into());
+        app.active_runtime_session_id = Some("session-transcript-view".into());
+        app.chat_product_tab = ChatProductTab::Transcript;
+        app.transcript = vec![json!({
+            "role":"assistant",
+            "content":"Recorded transcript answer"
+        })];
+
+        let harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1100.0, 700.0))
+            .build_ui(|ui| app.workspace_content(ui));
+        assert!(
+            harness
+                .query_by_label("Attach an image or file to this prompt")
+                .is_none()
+        );
+
+        drop(harness);
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn transcript_destination_hides_composer_in_the_matching_dock_session_pane() {
+        let (mut app, profile_dir) = isolated_app();
+        let session_id = "session-tab-pane";
+        let runtime_id = "runtime-session-tab-pane";
+        let profile = "fixture-profile";
+        let connection_id = app.active_gateway_connection_id().to_owned();
+        let panel = app
+            .workspace
+            .open_session_pane_for_owner(
+                Some(&connection_id),
+                Some(profile),
+                session_id,
+                "Transcript fixture",
+            )
+            .expect("open session pane for active owner");
+        let descriptor = app
+            .workspace
+            .dock
+            .snapshot()
+            .document
+            .descriptor(&panel)
+            .expect("read session pane descriptor")
+            .clone();
+        app.route = AppRoute::Session(session_id.into());
+        app.active_session_profile = Some(profile.into());
+        app.active_runtime_session_id = Some(runtime_id.into());
+        app.gateway_connection_id = Some(connection_id.clone());
+        app.chat_product_tab = ChatProductTab::Transcript;
+        let transcript = vec![json!({
+            "role":"assistant",
+            "content":"Transcript pane fixture answer"
+        })];
+        app.transcript = transcript.clone();
+        let session_view_key = app.session_identity_key(session_id, Some(profile));
+        app.session_chat_views.insert(
+            session_view_key,
+            SessionChatViewState {
+                profile: Some(profile.into()),
+                runtime_session_id: Some(runtime_id.into()),
+                transcript,
+                transcript_message_count: 1,
+                ..SessionChatViewState::default()
+            },
+        );
+
+        let harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(900.0, 700.0))
+            .build_ui(|ui| app.session_pane_content(ui, &descriptor));
+        assert!(
+            harness
+                .query_by_label("Attach an image or file to this prompt")
+                .is_none()
+        );
+        assert!(harness.query_by_label("Message composer").is_none());
+
+        drop(harness);
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
+    }
+
+    #[test]
+    fn work_log_destination_renders_in_the_matching_dock_session_pane() {
+        let (mut app, profile_dir) = isolated_app();
+        let session_id = "session-work-log-pane";
+        let runtime_id = "runtime-session-work-log-pane";
+        let profile = "fixture-profile";
+        let connection_id = app.active_gateway_connection_id().to_owned();
+        let panel = app
+            .workspace
+            .open_session_pane_for_owner(
+                Some(&connection_id),
+                Some(profile),
+                session_id,
+                "Work log fixture",
+            )
+            .expect("open session pane for active owner");
+        let descriptor = app
+            .workspace
+            .dock
+            .snapshot()
+            .document
+            .descriptor(&panel)
+            .expect("read session pane descriptor")
+            .clone();
+        let transcript = vec![
+            json!({
+                "role":"assistant",
+                "tool_calls":[{
+                    "id":"call-work-log-pane",
+                    "function":{"name":"read_file","arguments":"{\"path\":\"README.md\"}"}
+                }]
+            }),
+            json!({
+                "type":"tool_call",
+                "tool_call_id":"call-work-log-pane",
+                "name":"read_file",
+                "status":"complete"
+            }),
+            json!({
+                "role":"tool",
+                "tool_call_id":"call-work-log-pane",
+                "content":"{\"success\":true}"
+            }),
+        ];
+        app.route = AppRoute::Session(session_id.into());
+        app.active_session_profile = Some(profile.into());
+        app.active_runtime_session_id = Some(runtime_id.into());
+        app.gateway_connection_id = Some(connection_id.clone());
+        app.chat_product_tab = ChatProductTab::WorkLog;
+        app.transcript = transcript.clone();
+        let session_view_key = app.session_identity_key(session_id, Some(profile));
+        app.session_chat_views.insert(
+            session_view_key,
+            SessionChatViewState {
+                profile: Some(profile.into()),
+                runtime_session_id: Some(runtime_id.into()),
+                transcript,
+                transcript_message_count: 3,
+                ..SessionChatViewState::default()
+            },
+        );
+
+        let harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(900.0, 700.0))
+            .build_ui(|ui| app.session_pane_content(ui, &descriptor));
+        let labels = harness
+            .query_all_by(|_| true)
+            .filter_map(|node| node.accesskit_node().label())
+            .collect::<Vec<_>>();
+        assert!(labels.iter().any(|label| label.contains("read_file")));
+        assert!(!labels.iter().any(|label| label == "Message composer"));
+
+        drop(harness);
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).expect("remove isolated test profile");
     }
 
     #[test]
@@ -84058,6 +85399,7 @@ mod tests {
                 &crate::host_gpu_telemetry::GpuTelemetryState::Available {
                     sample,
                     stale: false,
+                    history: vec![20, 42],
                 },
             )
             .expect("inject transient host telemetry")
@@ -84237,7 +85579,7 @@ mod tests {
         assert!(app.draft.contains("Keep this existing chat draft"));
         assert!(
             app.draft
-                .contains("UPDATE MODE: Update exactly the installed widget")
+                .contains("UPDATE MODE: Modify the installed widget")
         );
         assert!(app.draft.contains(&widget_id));
         assert!(app.draft.contains("Task Manager update fixture"));
@@ -85457,6 +86799,26 @@ mod tests {
         drop(app);
         std::fs::remove_dir_all(profile_dir).unwrap();
     }
+    #[cfg(feature = "agent-automation")]
+    #[test]
+    fn new_chat_guidance_reflects_gateway_connection() {
+        let (mut app, profile_dir) = isolated_app();
+        app.route = AppRoute::NewChat;
+        for (connected, expected) in [
+            (false, "Connect to your Hermes backend to begin a session."),
+            (true, "Write a message to begin a session."),
+        ] {
+            app.gateway_connected = connected;
+            let harness = egui_kittest::Harness::builder()
+                .with_size(egui::vec2(1280.0, 800.0))
+                .build_ui(|ui| app.new_chat_content(ui));
+            let _ = harness.get_by_label(expected).accesskit_node();
+            drop(harness);
+        }
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).unwrap();
+    }
+
     #[test]
     fn new_chat_composer_draft_restores_after_restart_and_clear_removes_storage() {
         let (mut app, profile_dir) = isolated_app();
@@ -85756,6 +87118,12 @@ impl HermesNativeApp {
             self.narrow_pane_overlay = None;
         }
         self.narrow_viewport = narrow_viewport;
+        if let Some(fullscreen) = ctx.input(|input| input.viewport().fullscreen) {
+            self.fullscreen_requested = fullscreen;
+        }
+        if ctx.input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::F11)) {
+            self.toggle_fullscreen(&ctx);
+        }
         let focused = ctx.input(|input| input.focused);
         let now = std::time::Instant::now();
         self.recover_after_focus(focused, now);
@@ -85907,6 +87275,7 @@ impl HermesNativeApp {
 
         ui.painter().rect_filled(ui.max_rect(), 0.0, BG);
         self.toolbar(ui);
+        self.draw_layout_preset_editor(&ctx);
         let chat_route = matches!(self.route, AppRoute::NewChat | AppRoute::Session(_));
         let mockup_shell = chat_route && !self.narrow_viewport;
         if mockup_shell {
@@ -85915,7 +87284,15 @@ impl HermesNativeApp {
             self.session_gateway_indicator(ui);
             self.pane_controls(ui);
         }
-        let content_rect = ui.available_rect_before_wrap();
+        let mut content_rect = ui.available_rect_before_wrap();
+        if mockup_shell && content_rect.height() >= 100.0 {
+            let status_rect = Rect::from_min_max(
+                egui::pos2(content_rect.left(), content_rect.bottom() - 24.0),
+                content_rect.max,
+            );
+            self.chat_status_bar(ui, status_rect);
+            content_rect.max.y = status_rect.top();
+        }
         let mut dock_rect = content_rect;
         if mockup_shell {
             let rail_width = mockup_activity_rail_width(content_rect.width(), ui_patch_parameters);
@@ -86274,7 +87651,13 @@ impl HermesNativeApp {
                             self.start_session_pin_update(session, pinned);
                         }
                         DockTabContextCommand::Close(panel) => {
-                            self.request_close_session_pane(&panel);
+                            if panel.0 == LIVE_WIDGET {
+                                self.workspace
+                                    .close_live_widget_pane()
+                                    .unwrap_or_else(|error| self.status = error);
+                            } else {
+                                self.request_close_session_pane(&panel);
+                            }
                         }
                         DockTabContextCommand::CloseMany(panels) => {
                             self.request_close_session_panes(panels);
@@ -86308,6 +87691,15 @@ impl HermesNativeApp {
                         container: group.node.clone(),
                         target_index: None,
                     });
+                }
+                if let Some(index) = response.close
+                    && let Some(panel) = group.panels.get(index)
+                    && panel.0 == LIVE_WIDGET
+                {
+                    self.workspace
+                        .close_live_widget_pane()
+                        .unwrap_or_else(|error| self.status = error);
+                    break;
                 }
                 if let Some(index) = response.close
                     && let Some(panel) = group.panels.get(index)
@@ -86760,14 +88152,14 @@ impl HermesNativeApp {
         },
         "cached_session_view_count": self.session_chat_views.len(),
         "submission_pending": self.active_runtime_session_id.as_ref().is_some_and(|session_id| {
-            self.pending_submissions.contains_key(&session_identity_key(session_id, self.active_session_profile.as_deref()))
+            self.pending_submissions.contains_key(&self.session_identity_key(session_id, self.active_session_profile.as_deref()))
         }),
         "submission_pending_count": self.pending_submissions.len(),
         "submission_uncertain": self.active_runtime_session_id.as_ref().and_then(|session_id| {
-            self.pending_submissions.get(&session_identity_key(session_id, self.active_session_profile.as_deref()))
+            self.pending_submissions.get(&self.session_identity_key(session_id, self.active_session_profile.as_deref()))
         }).is_some_and(|pending| pending.uncertain),
         "admission_id": self.active_runtime_session_id.as_ref().and_then(|session_id| {
-            self.pending_submissions.get(&session_identity_key(session_id, self.active_session_profile.as_deref()))
+            self.pending_submissions.get(&self.session_identity_key(session_id, self.active_session_profile.as_deref()))
         }).and_then(|pending| pending.admission_id.as_deref()),
         "interrupt_pending": self.pending_interrupt.is_some(),
         "approval_pending_count": self.approval_prompts.len(),
@@ -86780,7 +88172,7 @@ impl HermesNativeApp {
         "clarify_pending_count": self.clarify_prompts.len() + self.batch_clarify_prompts.len(),
         "can_stop": self.gateway_connected
             && self.active_runtime_session_id.as_ref().is_some_and(|session_id| {
-                self.pending_submissions.get(&session_identity_key(session_id, self.active_session_profile.as_deref()))
+                self.pending_submissions.get(&self.session_identity_key(session_id, self.active_session_profile.as_deref()))
                     .is_some_and(|pending| !pending.uncertain)
             }),
             });

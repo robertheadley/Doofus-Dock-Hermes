@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "kind": "chat_edition_p0_local_benchmark",
+  "mode": "debug headless egui, local SQLite",
+  "viewport": [
+    1440,
+    900
+  ],
+  "app_construct_ms": 3897.0877,
+  "first_two_frames_ms": 10.5624,
+  "frame": {
+    "count": 200,
+    "p50_ms": 5.4912,
+    "p95_ms": 6.8926,
+    "max_ms": 10.2822
+  },
+  "composer_click_and_frame": {
+    "count": 20,
+    "p50_ms": 16.7779,
+    "p95_ms": 17.951700000000002,
+    "max_ms": 24.968400000000003
+  },
+  "install": {
+    "count": 10,
+    "p50_ms": 1185.1992,
+    "p95_ms": 2033.5807,
+    "max_ms": 2033.5807
+  },
+  "update": {
+    "count": 10,
+    "p50_ms": 1363.5774999999999,
+    "p95_ms": 2204.1317,
+    "max_ms": 2204.1317
+  },
+  "rollback": {
+    "count": 10,
+    "p50_ms": 1419.9858000000002,
+    "p95_ms": 2272.193,
+    "max_ms": 2272.193
+  },
+  "database_bytes_before": 32768,
+  "database_bytes_after_each_cycle": [
+    49152,
+    73728,
+    94208,
+    114688,
+    135168,
+    155648,
+    176128,
+    196608,
+    217088,
+    237568
+  ],
+  "job_duration_ms": 78994.8907,
+  "limitations": [
+    "Synthetic offline session, no screen presentation or OS input latency",
+    "SQLite file sizes are not physical write-byte counts",
+    "Debug build and background load affect timings",
+    "Live streaming and process resources are measured separately"
+  ],
+  "captured_at_utc": "2026-12-16T23:45:28.105846+00:00",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "architecture": "AMD64",
+    "logical_cpus": 16,
+    "build": "debug, agent-automation",
+    "background_load": "Concurrent Rust release compilation and full test suite"
+  },
+  "source_sha256": {
+    "apps/hermes-native/src/app.rs": "dfb9fe886f19383b98235ecdb366bd85bd6630f5cd67322583d476d524e7b248",
+    "apps/hermes-native/src/layout.rs": "af452f914e344840bec01d99a6bf69a904906e0f3170b87eb50acc0ceaf23676",
+    "apps/hermes-native/src/widget_compiler.rs": "358b4cf3eda84a033d6f57c10b5e8929b0f4c42c9046dae6eb84c38e737b0889",
+    "apps/hermes-native/examples/chat_edition_p0_bench.rs": "c234ccebfe4d7aa9f49585075c65bcc5bddc8ef852ed81590f914fb044784633"
+  }
+}

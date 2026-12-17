@@ -3340,7 +3340,12 @@ fn render_telemetry_card(
     {
         (value.clone(), unit.clone())
     } else {
-        (prop_str(ctx, node, "value"), prop_str(ctx, node, "unit"))
+        let value = prop_str(ctx, node, "value");
+        if value.is_empty() {
+            ("Unavailable".to_owned(), String::new())
+        } else {
+            (value, prop_str(ctx, node, "unit"))
+        }
     };
     let children = node.children.clone();
     paint_themed_frame(ui, ctx, "panel", |ui, ctx| {
@@ -3780,6 +3785,28 @@ fn extended_archetype(id: &str) -> &'static str {
 // InvokeCall for an `action` call prop). No native OS, media, map, audio,
 // document, or agent engine is faked here: engines and data stay host-owned,
 // rendering is bounded, and nothing is persisted (storage-endurance rule).
+
+/// Resolve numeric sparkline samples without manufacturing data for an unbound host.
+fn sparkline_samples(samples: Value, data_model: &Value) -> Vec<f32> {
+    samples
+        .as_array()
+        .into_iter()
+        .flatten()
+        .take(1024)
+        .filter_map(|value| {
+            let resolved = if value.get("@path").is_some() {
+                let bound = serde_json::from_value::<A2uiBoundValue>(value.clone()).ok()?;
+                evaluate_bound_value(&bound, data_model).ok()?
+            } else {
+                value.clone()
+            };
+            resolved
+                .as_f64()
+                .filter(|number| number.is_finite())
+                .map(|number| number as f32)
+        })
+        .collect()
+}
 
 fn ext_series(ctx: &RenderTraversalCtx<'_>, node: &A2uiComponentNode) -> Vec<f64> {
     let mut out: Vec<f64> = resolved_prop(ctx, node, "series")
@@ -4267,18 +4294,10 @@ fn render_extended_widget(
                     return;
                 }
                 "ui.sparkline_card" => {
-                    let samples: Vec<f32> = resolved_prop(ctx, node, "samples")
-                        .as_array()
-                        .map(|a| {
-                            a.iter()
-                                .filter_map(|v| v.as_f64())
-                                .map(|v| v as f32)
-                                .collect()
-                        })
-                        .filter(|v: &Vec<f32>| !v.is_empty())
-                        .unwrap_or_else(|| {
-                            ext_series(ctx, node).iter().map(|v| *v as f32).collect()
-                        });
+                    let samples = sparkline_samples(
+                        resolved_prop(ctx, node, "samples"),
+                        &ctx.surface.data_model,
+                    );
                     crate::cuivre_widgets::sparkline_card(
                         ui,
                         &{
@@ -4292,6 +4311,9 @@ fn render_extended_widget(
                         &prop_str(ctx, node, "value_label"),
                         &samples,
                     );
+                    if samples.len() < 2 {
+                        ui.weak("Waiting for samples");
+                    }
                     return;
                 }
                 "ui.piano_keyboard" => {
@@ -7587,6 +7609,19 @@ mod tests {
     #[cfg(feature = "markdown-rushdown")]
     use doofusdock_core::{SemanticBlock, SemanticInlineKind};
     use std::path::Path;
+
+    #[test]
+    fn sparkline_resolves_bound_samples_without_fabricating_history() {
+        let data = json!({"history": [12, 34], "current": 34});
+        assert_eq!(
+            sparkline_samples(json!([{"@path": "/current"}, 22]), &data),
+            vec![34.0, 22.0]
+        );
+        assert_eq!(sparkline_samples(json!([12, 34]), &data), vec![12.0, 34.0]);
+        assert!(sparkline_samples(json!([{"@path": "/missing"}]), &data).is_empty());
+        assert!(sparkline_samples(Value::Null, &data).is_empty());
+        assert!(sparkline_samples(json!([null, "invalid"]), &data).is_empty());
+    }
 
     #[test]
     fn declared_a2ui_egui_renderers_have_dispatch_and_unsupported_ids_are_explicit() {

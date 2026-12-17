@@ -6,6 +6,8 @@ For the isolated provider-backed coding acceptance runner, its bounded path chec
 
 Native Rust/egui client for Hermes agent workflows. Hermes Gateway remains authoritative for sessions, tools, models and approvals; DoofusDock supplies reusable workspace composition and windowing.
 
+The wide Chat Edition toolbar offers Chat, Work Log, Transcript and Artifacts destinations. Work Log displays only tool calls and results recorded in the selected session transcript; Transcript reuses the session renderer with editing and chat controls disabled. These views do not synthesize task-plan progress. Packaged Windows interaction and screenshot acceptance against the supplied mockup remain open.
+
 In the wide Chat Edition shell, the workspace/model bar shows a compact context meter from the active session's owner-scoped `session.usage` snapshot. Estimated readings are marked, missing counts stay unavailable instead of appearing as zero, and the tooltip explains that the latest reading is cached while disconnected. Narrow layouts keep the existing session usage summary. This meter reports session usage only; it does not imply task progress. The Task Manager Verification summary shows Cargo test counts only when observed in the active transcript, while canonical requirements, unverified-claim auditing, and merge readiness stay unavailable or unassessed until those sources are connected. Direct `theme.apply` waits for an owner-scoped review: accent preview is temporary, and layout Preview displays a thumbnail projected from an isolated copy of the target built-in or saved user layout. Apply persists, Cancel leaves settings untouched, and a failed Gateway response can be retried. The layout thumbnail is read-only; it does not reflow the live workspace. Direct `theme.apply` and `theme.pick` expose a toolbar Undo only while the active chat owner and appearance/UI-patch/DoofusDock revisions still match; that receipt is in-memory. The reviewable UI-patch receipt supports revision-checked persistent rollback and redo after preview and apply. In the wide chat shell, the Task Manager sidebar can be hidden per window from the toolbar or through the owner-scoped UI-patch review card; the reviewed visibility setting is previewed, persisted with a revision receipt, and rolled back through the same appearance transaction.
 
 New Simple-mode profiles start with the Sessions side pane collapsed so chat uses the compact activity rail and the available canvas; Sessions remains reachable from the rail and the pane can be restored with Show left side. Existing saved workspace preferences are preserved.
@@ -336,3 +338,25 @@ The wide Doofus Code Task Manager also surfaces pending approvals for the exact 
 Generated-widget transcript handling keeps incomplete `doofus-widget-package-json` fences visible and ineligible for validation; only one closed package within the message limit can proceed to profile-registry validation. Duplicate and oversized blocks fail closed. Parser regressions cover these boundaries; live model output and packaged widget acceptance remain open in the [Chat Edition P0 plan](../../docs/CHAT_EDITION_PLAN.md).
 
 The native transcript render path also defers candidate-card creation and profile-registry validation until the generated-widget package fence closes. Its app-level regression checks the visible streaming notice and empty validation cache before closure, then confirms validation starts after closure. It uses synthetic transcript data; live model generation and successful widget installation remain open.
+The wide session header keeps the Task Manager toggle visible and groups secondary window and layout actions in a Window menu to prevent toolbar overlap.
+## Chat Edition task connection and workspace editing
+
+In the wide Chat Edition Task Manager, open **Hermes-Doofus task connection**. Enter the authorized project scope ID and its bridge credential for the local MCP endpoint. The credential stays in the current application session. Connect to list tasks, open a task by ID, and inspect its service-reported plan, requirements, evidence count and progress. Task actions require a separate review and confirmation. An interrupted command retains its identity for a retry while the app remains open. Inspect the service state before abandoning a retry.
+
+Open **Workspace UI editing** to prepare an appearance request in the chat draft. The agent can propose a bounded UI patch for preview, apply, cancel and rollback. Preparing a request leaves the current draft and workspace unchanged until the user submits and approves a proposal.
+
+The task connection requires a separately running Hermes-Doofus service and an authorized credential. The isolated bridge fixture exercises the real MCP interface with a temporary ledger. Authenticated managed-host and packaged Windows acceptance remain open.
+
+The chat composer and pending approval or clarification cards share a measured, scrollable area above the status bar. Long Gateway identities are shortened in the toolbar and remain available through hover and accessibility.
+
+## Widget request display and live acceptance
+
+Prepared widget requests retain their full model instructions in the conversation. The transcript displays the request and places the generated instructions in a collapsed, scrollable disclosure. Expand Widget generation instructions to inspect the full message. The [live lifecycle receipt](artifacts/agent-ui/live-widget-result-2026-12-16T19-58-11-732Z.json) records a provider-backed install, update, rollback and second widget in a disposable profile. It predates the compact transcript display correction.
+
+The optional tools/test_live_doofus_planning.py fixture exercises a real scoped MCP service with an isolated temporary ledger. Set CHEAPERINFERENCE_API_KEY in the process environment and supply --hermes-root for the Hermes-Doofus checkout. The optional --gateway-root runs an isolated pinned Hermes host with a read-only fixture tool guard. It never connects to the operator's live host. Provider inference incurs usage. The fixture checks the terminal completion event and the actual allowed file read.
+
+### Live widgets in the Dock
+
+In Task Manager, select an installed reusable widget and choose **Open widget in Dock**. The live surface opens beside the chat. **Focus docked widget** returns to the same panel. Closing the panel leaves the installed package and its saved input values intact. The panel is transient across application restarts. Widget inputs use the same profile-scoped persistence and host data bindings in the sidebar and Dock.
+
+See the [live GPU widget](artifacts/agent-ui/live-widget-docked-2026-12-16T23-35-37-719Z.png) and [lifecycle receipt](artifacts/agent-ui/live-widget-result-2026-12-16T23-35-37-719Z.json). The evidence comes from an isolated native automation session with a real model.

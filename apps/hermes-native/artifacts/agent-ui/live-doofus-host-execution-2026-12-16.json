@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "kind": "isolated_real_doofus_host_execution",
+  "captured_at_utc": "2026-12-16T20:30:48+00:00",
+  "summary": {
+    "outcome": "verified_isolated_real_planning",
+    "task_id": "e36b90ac-f7fe-4ee2-a2de-fe82df1a4479",
+    "plan_id": "plan-7d4605259d6f",
+    "execution_before_acceptance": "refused",
+    "execution_after_acceptance": "admitted_and_host_turn_completed_with_verified_read"
+  },
+  "observed_events": [
+    "fixture_read",
+    "completion_complete"
+  ],
+  "provider": "cheaperinference",
+  "model": "models/deepseek-v4.1-flash-1017",
+  "hermes_source": "8783054ef6cbafd86f10892241436862c1171a66",
+  "provider_message_shapes": [
+    [
+      {
+        "role": "system",
+        "content_type": "str",
+        "has_tool_calls": false
+      },
+      {
+        "role": "user",
+        "content_type": "str",
+        "has_tool_calls": false
+      }
+    ],
+    [
+      {
+        "role": "system",
+        "content_type": "str",
+        "has_tool_calls": false
+      },
+      {
+        "role": "user",
+        "content_type": "str",
+        "has_tool_calls": false
+      },
+      {
+        "role": "assistant",
+        "content_type": "str",
+        "has_tool_calls": true
+      },
+      {
+        "role": "tool",
+        "content_type": "str",
+        "has_tool_calls": false
+      }
+    ],
+    [
+      {
+        "role": "system",
+        "content_type": "str",
+        "has_tool_calls": false
+      },
+      {
+        "role": "user",
+        "content_type": "str",
+        "has_tool_calls": false
+      }
+    ]
+  ],
+  "log_sha256": "03b54c9f0f792f64f24b1c3e0221a58727d0a3999110e52dec63b786382e6380",
+  "limits": [
+    "Actual scoped MCP service and isolated in-process pinned host; fixed host route redirected within the fixture.",
+    "Read-only fixture tool guard; no managed tunnel, native UI connection, cancellation or interactive permission acceptance."
+  ]
+}

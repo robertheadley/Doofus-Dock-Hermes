@@ -135,6 +135,40 @@ pub enum UiPatchCardAction {
     Redo,
 }
 
+/// Prepare the existing chat composer for a reviewable appearance change.
+/// The response is still parsed and validated independently before any preview.
+pub fn workspace_edit_prompt(
+    request: &str,
+    current: Option<UiPatchParameters>,
+    revision: u64,
+) -> Result<String, String> {
+    let request = request.trim();
+    if request.is_empty() || request.len() > 2048 {
+        return Err("Workspace edit request must be between 1 and 2048 bytes".into());
+    }
+    if request
+        .chars()
+        .any(|c| c.is_control() && c != '\n' && c != '\r' && c != '\t')
+    {
+        return Err("Workspace edit request contains unsupported control characters".into());
+    }
+    let current = serde_json::to_string(&current)
+        .map_err(|error| format!("Encode current appearance: {error}"))?;
+    Ok(format!(
+        "Prepare a workspace appearance edit for this request:\n{request}\n\n\
+         Current saved appearance at UI revision {revision}: {current}\n\
+         Return one fenced doofus-ui-patch-json block with a JSON object containing \
+         schema_version (1), title (1 to 96 printable characters), summary (1 to 320 printable characters), \
+         and parameters. Parameters require compact_spacing_px (integer 2 to 24) and widget_radius_px \
+         (integer 0 to 16). Optional parameters are task_panel_width_px (integer 220 to 480), \
+         accent (theme, mono, green, cyan, nous, violet, red or orange), activity_rail_visible \
+         (boolean) and task_panel_visible (boolean). Omit optional parameters that should stay unchanged. \
+         Use the current saved values for required parameters that are unchanged, or 8 and 6 when \
+         no saved appearance is present. The host will validate the proposal and show Preview, Apply \
+         and Cancel for user review. Do not claim the edit has been applied."
+    ))
+}
+
 impl UiPatchProposal {
     pub fn parse_json(raw: &str) -> Result<Self, String> {
         if raw.len() > MAX_UI_PATCH_BYTES {

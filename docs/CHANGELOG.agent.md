@@ -8974,3 +8974,237 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - **performance:** Filtered reads cap results at 64 shallow controls and each accessible text field at 512 UTF-8 bytes; no latency benchmark was run.
 - **risks:** The local Qwen output does not follow the package fence request. DeepSeek provider acceptance remains unverified. The historical run receipt retains one path for a screenshot that was not captured.
 - **follow_up:** Retry with the configured DeepSeek model when the isolated credential is available; preserve package validation, preview, explicit install and persistence gates.
+
+### Chat Edition session destinations — 2026-12-15
+
+- **id:** `doofus-code-p0-session-tabs-20261215`
+- **timestamp:** `2026-12-15T21:56:46Z`
+- **what:** Added Chat, Work Log, Transcript and Artifacts destinations to the wide native shell. Work Log projects bounded tool activity from the selected session transcript; Transcript is read-only and omits chat approval/composer controls.
+- **why:** Start the visible transition toward the operator's live widget/UI-editing mockup while keeping displayed activity grounded in session data.
+- **components:** Hermes Native toolbar, session content routing, transcript activity projection, P0 plan, README and architecture notes.
+- **type:** Product UI slice.
+- **validation:** `cargo fmt --all -- --check`; focused rendered Work Log regression passed 1/1. Packaged Windows interaction and screenshot pairing were not run.
+- **performance:** No benchmark run; activity rendering is capped at 128 transcript tool entries.
+- **risks:** Tab appearance and routing remain unpaired against a packaged Windows screenshot; transcript-derived activity is not canonical plan progress.
+- **follow_up:** Capture and inspect the running native shell, verify tab interaction and read-only transcript behavior on Windows, then continue binding only validated live tool/task/verification data.
+### Session destination validation follow-up — 2026-12-15
+
+- **id:** `doofus-code-p0-session-tabs-validation-followup-20261215`
+- **timestamp:** `2026-12-15T21:56:46Z`
+- **what:** Recorded validation corrections for the session-destination UI slice. The first compile identified the egui accessibility response placement, and early rendered assertions were adjusted to match the actual accessible tool-row and parsed result labels.
+- **why:** Keep the test evidence tied to behavior exposed by the real rendered Work Log.
+- **components:** Hermes Native Work Log test and execution-log validation.
+- **type:** Validation follow-up.
+- **validation:** Final focused Work Log test passed 1/1; local Markdown links resolved. The execution log uses mixed Markdown and JSON blocks, so the appended JSON record was validated directly rather than parsing the full file as JSONL.
+- **performance:** No benchmark run.
+- **risks:** Packaged Windows interaction and screenshot pairing remain unverified.
+- **follow_up:** Add tab-selection/read-only Transcript interaction coverage and capture the wide shell on Windows.
+### Session destination rendered coverage — 2026-12-15
+
+- **id:** `doofus-code-p0-session-tabs-rendered-coverage-20261215`
+- **timestamp:** `2026-12-15T22:15:00Z`
+- **what:** Added focused rendered regressions for Chat/Work Log/Transcript selection, recorded Work Log details, and composer suppression in Transcript.
+- **why:** Verify the mockup-facing navigation behavior against native egui rendering and current-session ownership.
+- **components:** Hermes Native session tabs and session content views.
+- **type:** Test coverage.
+- **validation:** Three focused native UI tests passed; `cargo fmt --all -- --check` and changed-document local-link checks passed.
+- **performance:** No benchmark run.
+- **risks:** No packaged Windows visual acceptance or tab screenshot pairing.
+- **follow_up:** Continue with live task/evidence cards and capture the current shell in a source-matched Windows run.
+### Session destinations toolbar fit — 2026-12-15
+
+- **id:** `doofus-code-p0-session-toolbar-fit-20261215`
+- **timestamp:** `2026-12-15T22:47:00Z`
+- **what:** Grouped secondary window and layout controls in an accessible Window menu after a 1440 px UI capture showed they overlapped the session status. Kept the Task Manager toggle visible and retained Chat, Work Log, Transcript, and Artifacts navigation.
+- **why:** The mockup-facing shell must remain usable at the measured viewport width, including with long session status text.
+- **components:** Hermes Native toolbar, session destinations, UI automation evidence, P0 plan.
+- **type:** Product UI correction.
+- **validation:** Five focused destination tests passed; offline AccessKit automation opened Work Log and Window and exposed all grouped controls. Captures are recorded in `docs/CHAT_EDITION_PLAN.md`.
+- **performance:** No benchmark run; no new background work or polling.
+- **risks:** Fixture automation is not packaged Windows visual acceptance or live Hermes/provider acceptance. Existing `RuntimeDescription::supports` warning remains.
+- **follow_up:** Continue CE-01/02/03 gates with live canonical session/task evidence and packaged Windows acceptance; do not close P0 based on this offline slice.
+### Wide toolbar menu regression — 2026-12-15
+
+- **id:** `doofus-code-p0-window-menu-regression-20261215`
+- **timestamp:** `2026-12-15T22:53:03Z`
+- **what:** Added a rendered regression ensuring the wide session toolbar's Window menu exposes window, dock-side, settings, interface-mode, and layout-profile actions while the Task Manager control stays visible.
+- **why:** Preserve usable access after consolidating controls to eliminate 1440 px toolbar overlap.
+- **components:** Hermes Native toolbar, rendered test coverage, P0 acceptance log.
+- **type:** Regression test.
+- **validation:** Focused egui harness passed 1/1. The initial Show-left expectation was corrected to accept the active layout's Show or Hide state; the test now checks either accessible label.
+- **performance:** No benchmark run.
+- **risks:** No live provider or packaged Windows claim. Bridge reads remain unavailable; the disposable test profile has no nonempty provider key. A nonempty key in the general Hermes profile was left untouched.
+- **follow_up:** Resume canonical task evidence and live model acceptance once the managed tunnel and dedicated test credential are available.
+### CE-01 completed-session Gateway-restart recovery evidence — 2026-12-15
+
+- **id:** `doofus-code-p0-ce01-cold-resume-20261215`
+- **timestamp:** `2026-12-15T23:16:53Z`
+- **what:** Hardened the cold Gateway resume acceptance to open Sessions, search for an exact saved session, and ensure its row is inside the viewport before interaction. Repaired the isolated TEMP test venv from local pinned Hermes source, then proved resume in a fresh app process before and after restarting that dedicated Gateway.
+- **why:** CE-01 requires reliable saved-session recovery across both app-process and Gateway-process restarts.
+- **components:** Hermes Native session-list automation, pinned Hermes TEMP acceptance environment, CE-01 evidence, baseline and P0 plan.
+- **type:** Acceptance harness correction and recovery evidence.
+- **validation:** Both phase receipts passed all 10 checks; same session ID active, nine transcript messages restored, matching profile identity, unique rows, no pending/uncertain submission or approval/clarification, and no prompt submitted. Exact profile Gateway was stopped and PID verified absent. Node syntax check passed.
+- **performance:** No benchmark run; restore observed within the acceptance deadline. No model call.
+- **risks:** One completed session/profile only. This does not prove live model selection, in-flight stream recovery, packaged Windows interaction or CE-01/P0 completion. Initial failed attempts were preserved and explained.
+- **follow_up:** Complete live/packaged fresh-session create, model choice, stop and failure/retry acceptance; then pair current UI to the supplied reference.
+
+### CE-01 rendered Stop response dispatch — 2026-12-15
+
+- **id:** `doofus-code-p0-ce01-stop-response-dispatch-20261215`
+- **timestamp:** `2026-12-15T23:30:32Z`
+- **what:** Added a rendered UI regression that clicks Stop response and checks the emitted Gateway interrupt matches the active runtime session, stored session, profile, and execution generation.
+- **why:** Verify the mockup-facing stop control dispatches the correct session operation, not only that the button is visible.
+- **components:** Hermes Native chat stop control, Gateway dispatch test, CE-01 baseline and plan.
+- **type:** Acceptance test coverage.
+- **validation:** Feature-enabled focused Cargo test passed 1/1; `cargo fmt --all -- --check` passed.
+- **performance:** No benchmark run.
+- **risks:** Local rendered source test only; live model, packaged Windows behavior, and reference pairing remain unverified. P0 remains open.
+- **follow_up:** Prove fresh-session create/stop/error recovery in the isolated runtime and continue remaining CE gates as their canonical services are available.
+### CE-04 pending-turn UI-patch continuity — 2026-12-15
+
+- **id:** `doofus-code-p0-ce04-pending-turn-edit-continuity-20261215`
+- **timestamp:** `2026-12-15T23:35:30Z`
+- **what:** Added a rendered app test that previews and applies an assistant UI patch while a session response remains pending, checking draft, transcript, route, active runtime, and pending submission preservation.
+- **why:** Validate that mockup-style live UI editing does not discard active chat state during layout reflow.
+- **components:** Hermes Native UI-patch review, active chat state, CE-04 baseline and backlog.
+- **type:** Product acceptance regression.
+- **validation:** Focused feature-enabled Cargo test passed 1/1; `cargo fmt --all` completed.
+- **performance:** No benchmark run.
+- **risks:** Synthetic pending-turn/source-renderer evidence only; provider-backed stream and packaged interaction remain unverified.
+- **follow_up:** Validate the same state transition against an actual live provider stream and packaged Windows UI; expand from appearance patches to semantic widget editing.
+### Window menu layout and preset interaction correction — 2026-12-16
+
+- **id:** `doofus-code-p0-toolbar-menu-layout-presets-20261216`
+- **timestamp:** `2026-12-16T00:21:02Z`
+- **what:** Replaced nested toolbar-menu ComboBoxes with direct interface/layout choices and a separate layout-save dialog; updated regressions to interact through Window.
+- **why:** The secondary controls were relocated to Window to prevent toolbar overlap, but nested combo popups dismissed when the preset name field was used and old tests still expected top-level controls.
+- **components:** Hermes Native toolbar, Window menu, layout presets, appearance Undo, side controls, CE-01/03 evidence.
+- **type:** UI interaction correction and regression coverage.
+- **validation:** Three former failures pass individually; wide-toolbar accessibility test passes; all-target locked `cargo check`, rustfmt, and `git diff --check` pass. The pre-fix full suite had 1,065 passes and 3 failures; post-fix full-suite rerun is still required.
+- **performance:** No benchmark run.
+- **risks:** Full suite and packaged Windows interaction remain unverified after this change.
+- **follow_up:** Rerun the locked serial all-target suite; then continue the remaining live-provider, canonical-plan, widget, and packaged P0 acceptance gates.
+### Toolbar stable-locator and layout-preset correction — 2026-12-16
+
+- **id:** `doofus-code-p0-toolbar-stable-locators-final-20261216`
+- **timestamp:** `2026-12-16T01:09:16Z`
+- **what:** Kept Interface mode and Layout profile as visible second-row ComboBoxes; retained Window for secondary window/side controls; opened a separate dialog for saving layout names.
+- **why:** Preserve the stable `app.interface-mode` locator and avoid ComboBox-popup focus loss when entering a layout preset name.
+- **components:** Hermes Native wide toolbar, layout preset persistence, automation protocol, CE-01/03 evidence.
+- **type:** UI interaction and automation compatibility correction.
+- **validation:** Focused layout/toolbar tests pass; automation protocol 17/17; launcher 3/3; all-target locked cargo check, formatting, diff, JS syntax, and task-ledger checks pass. The library suite passed 1,068/1,068 before this final relocation and has not been rerun after it.
+- **performance:** No benchmark run.
+- **risks:** Full post-relocation library run and packaged Windows interaction remain unverified.
+- **follow_up:** Continue live/provider and packaged P0 acceptance; rerun the full library suite if the toolbar changes again.
+
+### Doofus Code P0 live acceptance and transcript presentation — 2026-12-16
+
+- **id:** doofus-code-p0-live-acceptance-20261216
+- **timestamp:** 2026-12-16T20:29:49+00:00
+- **what:** Added live host GPU history and semantic automation activation, corrected widget lifecycle acceptance, added isolated scoped planning checks, and collapsed widget generation instructions in transcript display.
+- **why:** Support real widget creation and editing while keeping the chat readable and evidence tied to actual outcomes.
+- **components:** Native chat, widget compiler and host telemetry, automation, scoped Hermes-Doofus bridge, P0 documentation.
+- **type:** Feature, interaction correction and acceptance validation.
+- **validation:** Locked native suite 1075 library passed and one ignored; 18 automation and 3 launcher tests passed. Ignored bridge test and renderer sparkline test passed separately. Packaged smoke, live workspace edit and live widget lifecycle passed. New compact prompt regression passed.
+- **performance:** Five-run off-screen timing comparison recorded in docs/BENCHMARKS.md. No visible latency improvement established.
+- **risks:** Managed tunnel, physical display, reference parity, full metrics and live changed-value migration remain unverified.
+- **follow_up:** Complete remaining CE gates and revalidate the final package and full suite after the transcript correction.
+
+### Doofus Code P0 host execution and package validation — 2026-12-16
+
+- **id:** doofus-code-p0-host-package-20261216
+- **timestamp:** 2026-12-16T20:49:42+00:00
+- **what:** Recorded isolated scoped host execution and the rebuilt portable UI smoke.
+- **why:** Separate successful execution and package evidence from remaining live acceptance.
+- **components:** Native chat, Hermes-Doofus bridge, portable package and P0 documentation.
+- **type:** Acceptance validation
+- **validation:** Real host scoped read completed after acceptance and refused earlier execution. Portable smoke passed 13 navigation checks and four payload hashes.
+- **performance:** No new performance measurement.
+- **risks:** Managed tunnel, interactive recovery, live changed-value migration and physical reference parity remain open. A fresh migration attempt failed before prompt during Gateway attachment.
+- **follow_up:** Continue the remaining CE acceptance gates.
+
+### Doofus Code final-source regression and acceptance runners — 2026-12-16
+
+- **id:** doofus-code-p0-final-regression-20261216
+- **timestamp:** 2026-12-16T21:14:56+00:00
+- **what:** Validated final native library, automation and launcher targets and adjusted isolated live acceptance runners for current UI controls.
+- **why:** Exercise actual widget interaction, permissions and streaming while preserving scoped acceptance.
+- **components:** Native tests, live widget, read-only approval and streaming acceptance runners.
+- **type:** Validation and test harness correction
+- **validation:** 1076 library tests passed, one ignored, 18 automation and 3 launcher tests passed. Rebuilt package smoke passed.
+- **performance:** No additional performance measurement.
+- **risks:** Live changed-value migration and interactive acceptance remain unverified until their receipts pass.
+- **follow_up:** Inspect current live receipts and retain P0 open until remaining gates are evidenced.
+
+### Doofus Code scoped approval and Dock drafts — 2026-12-17
+
+- **id:** doofus-code-p0-live-scoped-dock-20261217
+- **timestamp:** 2026-12-17T15:06:31+00:00
+- **what:** Corrected scoped approval wire IDs, server responses during submission and active Dock composer draft retention.
+- **why:** Live denial and subsequent approval must work within the same session without losing typed input.
+- **components:** Native Gateway, Dock session panes and isolated live acceptance runner.
+- **type:** Fix and validation
+- **validation:** Focused Dock regression passed. The [live approval receipt](../apps/hermes-native/artifacts/agent-ui/live-scoped-approval-ce20f1ac346045bc80c89d0bdc031714.json) confirms denied content absent, approved content recorded and fixture unchanged.
+- **performance:** No performance change measured.
+- **risks:** Off-screen isolated run. Managed bridge and physical display acceptance remain open.
+- **follow_up:** Finish final package and full-source regression, then verify remaining CE gates.
+
+### doofus-code-p0-physical-widget-restart-ba81ae182658416192d951033443c242
+
+```json
+{
+  "id": "doofus-code-p0-physical-widget-restart-ba81ae182658416192d951033443c242",
+  "timestamp": "2026-12-17T15:28:37Z",
+  "what": "Recorded physical widget restart evidence and remaining gates.",
+  "why": "Distinguish visible Windows behavior from off-screen acceptance.",
+  "components": [
+    "Hermes Native",
+    "P0 acceptance"
+  ],
+  "type": "evidence",
+  "validation": "Read-only SQLite threshold and stopped supervisor verified; physical UI inspected.",
+  "performance": "Not measured.",
+  "risks": "DPI and agreed visual comparison remain unverified.",
+  "follow_up": "Validate latest source and portable package, then complete remaining acceptance gates."
+}
+```
+
+### doofus-code-p0-native-host-ee77df8d16d145b7a05e318de718d46d
+
+```json
+{
+  "id": "doofus-code-p0-native-host-ee77df8d16d145b7a05e318de718d46d",
+  "timestamp": "2026-12-17T17:17:19Z",
+  "what": "Added native task-panel live acceptance and reviewable plan retry; corrected two stale tests.",
+  "why": "Verify the first usable task workflow through the actual scoped host.",
+  "components": [
+    "Hermes Native",
+    "Hermes-Doofus bridge",
+    "P0 acceptance"
+  ],
+  "type": "fix",
+  "validation": "Isolated native host read and plan lifecycle passed; full Rust suite and rebuilt package are running.",
+  "performance": "No performance claim.",
+  "risks": "Managed tunnel unavailable; provider planning can be refused.",
+  "follow_up": "Validate rebuilt package and full suite, then verify managed deployment and visual acceptance."
+}
+```
+
+```json
+{
+  "id": "doofus-code-p0-process-counters-20261217",
+  "timestamp": "2026-12-17T18:06:39Z",
+  "what": "Pinned the published shared renderer and added Windows process counter measurements.",
+  "why": "Make P0 widget rendering and resource claims independently checkable.",
+  "components": [
+    "Hermes Native",
+    "Doofus UI renderer",
+    "P0 acceptance"
+  ],
+  "type": "validation",
+  "validation": "234 UI renderer tests and 3 process-counter tests passed; baseline process exited 0. Native pinned suite and package build are running.",
+  "performance": "Baseline peak working set 92,807,168 bytes and CPU 0.515625 seconds; concurrent build load limits comparison.",
+  "risks": "Process I/O includes non-disk transfers. Managed tunnel and physical DPI acceptance remain open.",
+  "follow_up": "Validate the new pinned portable package and record remaining acceptance gaps."
+}
+```

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "kind": "hermes_native_live_workspace_edit",
+  "started_at": "2026-12-16T19-26-38-926Z",
+  "outcome": "verified_in_disposable_profile",
+  "stages": [
+    "model_proposal",
+    "preview",
+    "apply",
+    "rollback",
+    "redo"
+  ],
+  "screenshots": [
+    "apps/hermes-native/artifacts/agent-ui/live-workspace-edit-proposal-2026-12-16T19-26-38-926Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-workspace-edit-preview-2026-12-16T19-26-38-926Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-workspace-edit-rollback-2026-12-16T19-26-38-926Z.png"
+  ],
+  "model": "models/deepseek-v4.1-flash-1017",
+  "session_id": "local-6be77748db6542997e9d7eea5fd114d4b02c7b394ccef820db984ebfc979b9ae",
+  "finished_at": "2026-12-16T19:27:03.758Z"
+}

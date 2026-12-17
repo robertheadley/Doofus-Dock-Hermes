@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "kind": "hermes_native_portable_package_ui_smoke",
+  "run_id": "c7afc215-dcd3-49fc-8bc3-2ee3a4c54034",
+  "captured_at_utc": "2026-12-16T20:38:42.374Z",
+  "status": "passed",
+  "source_commit": "78d3b689f7992fc17cd5bbb40587a9cf50311161",
+  "hermes_source": "8783054ef6cbafd86f10892241436862c1171a66",
+  "doofusdock_source": "fd51326dcccc09fe1c023a0b2b05e48e183cea7e",
+  "package_directory_name": "HermesNative-Package-Acceptance-20261216-P0-display",
+  "gateway_disabled": true,
+  "package_files": [
+    {
+      "path": "hermes-native.exe",
+      "bytes": 47923712,
+      "sha256": "28b1634c0a568e837ad6f72334ad4da23606a5349dbbeea2939ff1fb2d85e73c"
+    },
+    {
+      "path": "hermes-automation.exe",
+      "bytes": 56213504,
+      "sha256": "555630c876285d3f5cdc1b89cc7998b861c00ed4c41fc0c5e6d5381c11062737"
+    },
+    {
+      "path": "pdfium-8125.dll",
+      "bytes": 7586816,
+      "sha256": "4b0dec92555d69437bef0df37be630181ab3e83a6823ca264ede355a4f2ef994"
+    },
+    {
+      "path": "agent/hermes-page.mjs",
+      "bytes": 21609,
+      "sha256": "ac937c4110e4d3f79ceec571eae8ae5af2ce21c6d70e9c37f80ae6cf2554d2c0"
+    }
+  ],
+  "navigation": [
+    {
+      "control": "startup",
+      "route": "/",
+      "title": "New session",
+      "capability_tab": "skills"
+    },
+    {
+      "control": "Task Manager and reusable-widget entry",
+      "route": "/",
+      "title": "New session",
+      "capability_tab": "skills"
+    },
+    {
+      "control": "Settings",
+      "route": "/settings",
+      "title": "Settings",
+      "capability_tab": "skills"
+    },
+    {
+      "control": "Sessions navigation panel",
+      "route": "/settings",
+      "title": "Settings",
+      "capability_tab": "skills"
+    },
+    {
+      "control": "Capabilities",
+      "route": "/capabilities",
+      "title": "Capabilities",
+      "capability_tab": "skills"
+    },
+    {
+      "control": "Messaging",
+      "route": "/messaging",
+      "title": "Messaging",
+      "capability_tab": "skills"
+    },
+    {
+      "control": "Artifacts",
+      "route": "/artifacts",
+      "title": "Artifacts",
+      "capability_tab": "skills"
+    },
+    {
+      "control": "Scheduled jobs",
+      "route": "/cron",
+      "title": "Scheduled jobs",
+      "capability_tab": "skills"
+    },
+    {
+      "control": "Capabilities",
+      "route": "/capabilities",
+      "title": "Capabilities",
+      "capability_tab": "skills"
+    },
+    {
+      "control": "Skills",
+      "route": "/capabilities",
+      "title": "Capabilities",
+      "capability_tab": "skills"
+    },
+    {
+      "control": "Connectors",
+      "route": "/capabilities",
+      "title": "Capabilities",
+      "capability_tab": "connectors"
+    },
+    {
+      "control": "Toolsets",
+      "route": "/capabilities",
+      "title": "Capabilities",
+      "capability_tab": "toolsets"
+    },
+    {
+      "control": "Plugins",
+      "route": "/capabilities",
+      "title": "Capabilities",
+      "capability_tab": "plugins"
+    }
+  ],
+  "screenshot": null,
+  "limitations": [
+    "Headless/off-screen package interaction; no live Gateway, provider call, or physical display acceptance."
+  ]
+}

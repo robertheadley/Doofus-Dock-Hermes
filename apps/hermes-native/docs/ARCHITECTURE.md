@@ -1,5 +1,9 @@
 # Hermes Native architecture and ownership
 
+## Chat Edition session destinations
+
+The wide Chat Edition toolbar routes Chat, Work Log, Transcript and Artifacts. Work Log is a bounded projection of tool activity already recorded in the active session transcript and reuses the transcript's argument/result disclosures; it is not a task-plan store. Transcript reuses the normal session renderer with its existing read-only flag so message editing and regeneration are disabled, and the outer workspace omits approval and composer controls in that view. Artifacts remains the registered artifact route. Narrow layouts retain the existing navigation surfaces. Packaged Windows interaction and screenshot pairing are still required for P0 acceptance.
+
 ## Generated widget update targeting
 
 When a user chooses **Prepare update for selected widget**, the profile registry resolves the exact installed `user.widget.*` package and supplies its canonical UCM capability and stored package-default A2UI surface to the catalog-grounded prompt. The prompt requests a complete replacement at the same ID and a newer semantic version. Persisted interaction state is read through a separate API and is not added to model context; the existing package hash/revision migration review decides whether values transfer or require explicit reset approval. The user still reviews and sends the draft through the active chat, then validates, previews, and explicitly installs the returned candidate. This path does not make a model call by itself.
@@ -593,3 +597,25 @@ The rendered assistant transcript also keeps a streaming widget package out of `
 ## Local NVIDIA GPU telemetry
 
 The Task Manager's local GPU card uses a native background worker to invoke `nvidia-smi` without a shell, with fixed driver locations, no inherited stdin, discarded stderr, a two-second timeout, and an 8 KiB output limit. Its CSV parser validates UUID shape, utilization range, memory bounds, and adapter name before a reading reaches the UI. The UI refreshes every five seconds, marks readings stale after 15 seconds, and reports unsupported/missing telemetry explicitly. Only a single NVIDIA adapter is displayed; when multiple are present, the UI says selection is not configured instead of silently choosing one. Installed widget host sessions also receive this telemetry transiently under the reserved `_host.gpu` namespace. Generated package defaults cannot declare `_host`; widget patches to that path are rejected, and persistence plus migration snapshots remove the host-owned namespace. Unavailable states carry status without placeholder numeric fields. The values remain display-only and do not grant host operations. No live model-generated widget acceptance is implied.
+The wide session shell routes Chat, Work Log, Transcript, and Artifacts in a dedicated navigation row. Secondary window/layout controls are grouped in the Window menu, while the Task Manager toggle remains directly available.
+## Chat Edition scoped task connection
+
+`hermes_doofus_client` connects explicitly to an HTTP loopback `/mcp` endpoint with a session-only credential and project scope. It disables proxies and redirects, bounds response sizes and timeouts, and verifies response identity. The service owns task, plan, requirement, evidence and completion state. The native panel projects those records and leaves unmeasured progress unavailable. It does not create a competing ledger.
+
+Task submission, plan creation or correction, acceptance and execution are distinct reviewed actions. Acceptance and execution require a complete displayed plan and matching task, plan ID, revision and contents. The service remains the authorization and inspection authority. A missing response preserves the command ID for retry in memory. Abandoning the retry requires explicit acknowledgement that the service outcome may already have occurred. A restart does not preserve this local retry state.
+
+The workspace editing form prepares a bounded request in the normal composer without sending it. The existing UI patch validator and revision-checked appearance transaction control preview, apply and rollback. The widget-generation prompt includes a structurally valid package example validated against the current catalog. Only the model's returned package enters the usual validation and review path.
+
+## Chat controls layout
+
+The chat controls occupy a bottom panel measured from its contents and bounded to a portion of the available height. The transcript uses the remaining area. Pending approval, clarification and credential cards stay in the same scrollable controls region, including in detached session panes. Visible Gateway and status labels are bounded; the full Gateway identity remains in the accessible name and hover text.
+
+## Generated widget prompt presentation
+
+The native transcript recognizes the complete widget-generation prompt envelope and displays its request and any preceding draft text. A collapsed, bounded disclosure exposes the full instructions. This projection leaves the sent message, persisted history and package validation unchanged. Ordinary messages and incomplete envelopes follow the normal transcript renderer.
+
+## Live widget Dock panel
+
+The Task Manager opens or focuses a transient DoofusDock panel for the selected installed widget. Its descriptor uses the Dock never-persist policy. The widget package and compatible interaction values remain in the profile registry. Both placements render the same A2UI host session, inject the same read-only GPU telemetry, and route input through the existing revision-bound persistence path. Closing the panel does not delete the package. A new application session can reopen it from Task Manager.
+
+Update prompts use the installed package defaults and preserve the complete widget contract metadata. The next patch version is explicit. The host validates the replacement and migrates compatible user values through its existing transaction and requests review for incompatible state.

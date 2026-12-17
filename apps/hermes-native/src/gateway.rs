@@ -16,7 +16,7 @@ use crate::{
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use std::{
-    collections::{BTreeMap, BTreeSet, HashMap, HashSet},
+    collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque},
     env, fmt,
     io::{self, Read, Write},
     net::TcpStream,
@@ -3821,6 +3821,20 @@ pub(crate) enum TestGatewayCommand {
         session_id: String,
         profile: Option<String>,
     },
+    RespondApproval {
+        session_id: String,
+        profile: Option<String>,
+        execution_generation: u64,
+        prompt_id: String,
+        choice: String,
+    },
+    RespondClarify {
+        session_id: String,
+        profile: Option<String>,
+        execution_generation: u64,
+        prompt_id: String,
+        answer: String,
+    },
     RespondServerRequest {
         id: String,
         profile: Option<String>,
@@ -4129,6 +4143,34 @@ impl GatewayDiscovery {
                         stored_session_id,
                         profile,
                         execution_generation,
+                    }),
+                    GatewayCommand::RespondApproval {
+                        session_id,
+                        profile,
+                        execution_generation,
+                        prompt_id,
+                        choice,
+                        ..
+                    } => Some(TestGatewayCommand::RespondApproval {
+                        session_id,
+                        profile,
+                        execution_generation,
+                        prompt_id,
+                        choice,
+                    }),
+                    GatewayCommand::RespondClarify {
+                        session_id,
+                        profile,
+                        execution_generation,
+                        prompt_id,
+                        answer,
+                        ..
+                    } => Some(TestGatewayCommand::RespondClarify {
+                        session_id,
+                        profile,
+                        execution_generation,
+                        prompt_id,
+                        answer,
                     }),
                     GatewayCommand::RespondServerRequest {
                         id,
@@ -8936,8 +8978,13 @@ fn gateway_actor_with_replay(
 ) {
     let mut next_request_id = 5_u64;
     let mut retained_renames: HashMap<String, serde_json::Value> = HashMap::new();
+    let mut deferred_commands = VecDeque::new();
     loop {
-        match commands.try_recv() {
+        let command = deferred_commands
+            .pop_front()
+            .map(Ok)
+            .unwrap_or_else(|| commands.try_recv());
+        match command {
             Ok(GatewayCommand::RecordDiscoveredRepos {
                 request_id,
                 profile,
@@ -10449,12 +10496,13 @@ fn gateway_actor_with_replay(
                 );
                 let result = params
                     .and_then(|params| {
-                        rpc_with_events(
+                        rpc_with_prompt_controls(
                             socket,
                             next_request_id,
-                            "prompt.submit",
                             params,
-                            Some(&events),
+                            &events,
+                            commands,
+                            &mut deferred_commands,
                         )
                     })
                     .and_then(|result| parse_prompt_submit_receipt(&result, &session_id));
@@ -10836,24 +10884,7 @@ fn gateway_actor_with_replay(
                 profile,
                 response,
             }) => {
-                let (frame, result) = match response {
-                    Ok(result) => (
-                        serde_json::json!({"jsonrpc":"2.0","id":id,"result":result}),
-                        Ok(()),
-                    ),
-                    Err((code, message)) => (
-                        serde_json::json!({
-                            "jsonrpc":"2.0",
-                            "id":id,
-                            "error":{"code":code,"message":message}
-                        }),
-                        Ok(()),
-                    ),
-                };
-                let result = socket
-                    .send(Message::Text(frame.to_string().into()))
-                    .map_err(|_| "Could not answer Hermes server request".to_owned())
-                    .and(result);
+                let result = send_server_request_response(socket, &id, response);
                 if events
                     .send(GatewayEvent::ServerRequestAnswered {
                         id,
@@ -21299,6 +21330,45 @@ fn rpc_with_events_timeout_outcome(
     rpc_with_events_timeout_outcome_bounded(socket, id, method, params, timeout, events, None)
 }
 
+fn send_server_request_response(
+    socket: &mut GatewaySocket,
+    id: &str,
+    response: Result<serde_json::Value, (i64, String)>,
+) -> Result<(), String> {
+    let frame = match response {
+        Ok(result) => serde_json::json!({"jsonrpc":"2.0","id":id,"result":result}),
+        Err((code, message)) => serde_json::json!({
+            "jsonrpc":"2.0","id":id,"error":{"code":code,"message":message}
+        }),
+    };
+    socket
+        .send(Message::Text(frame.to_string().into()))
+        .map_err(|_| "Could not answer Hermes server request".to_owned())
+}
+
+// Keep the socket owner responsive to server requests while a submission is
+// outstanding. Other commands retain their order for the normal actor loop.
+fn rpc_with_prompt_controls(
+    socket: &mut GatewaySocket,
+    id: u64,
+    params: serde_json::Value,
+    events: &mpsc::Sender<GatewayEvent>,
+    commands: &Receiver<GatewayCommand>,
+    deferred: &mut VecDeque<GatewayCommand>,
+) -> Result<serde_json::Value, String> {
+    rpc_with_events_timeout_outcome_control(
+        socket,
+        id,
+        "prompt.submit",
+        params,
+        Duration::from_secs(60),
+        Some(events),
+        None,
+        Some((commands, deferred)),
+    )
+    .map_err(RpcOutcomeError::message)
+}
+
 fn rpc_with_events_timeout_outcome_bounded(
     socket: &mut tungstenite::WebSocket<tungstenite::stream::MaybeTlsStream<TcpStream>>,
     id: u64,
@@ -21308,6 +21378,28 @@ fn rpc_with_events_timeout_outcome_bounded(
     events: Option<&mpsc::Sender<GatewayEvent>>,
     max_frame_bytes: Option<usize>,
 ) -> Result<serde_json::Value, RpcOutcomeError> {
+    rpc_with_events_timeout_outcome_control(
+        socket,
+        id,
+        method,
+        params,
+        timeout,
+        events,
+        max_frame_bytes,
+        None,
+    )
+}
+
+fn rpc_with_events_timeout_outcome_control(
+    socket: &mut GatewaySocket,
+    id: u64,
+    method: &str,
+    params: serde_json::Value,
+    timeout: Duration,
+    events: Option<&mpsc::Sender<GatewayEvent>>,
+    max_frame_bytes: Option<usize>,
+    mut controls: Option<(&Receiver<GatewayCommand>, &mut VecDeque<GatewayCommand>)>,
+) -> Result<serde_json::Value, RpcOutcomeError> {
     let deadline = Instant::now() + timeout;
     let request =
         serde_json::json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": params });
@@ -21315,6 +21407,35 @@ fn rpc_with_events_timeout_outcome_bounded(
         .send(Message::Text(request.to_string().into()))
         .map_err(|_| RpcOutcomeError::Unknown(format!("Could not send Hermes {method} request")))?;
     loop {
+        if let Some((commands, deferred)) = controls.as_mut() {
+            for _ in 0..64 {
+                match commands.try_recv() {
+                    Ok(GatewayCommand::RespondServerRequest {
+                        id,
+                        profile,
+                        response,
+                    }) => {
+                        let result = send_server_request_response(socket, &id, response);
+                        let failed = result.is_err();
+                        if let Some(events) = events {
+                            let _ = events.send(GatewayEvent::ServerRequestAnswered {
+                                id,
+                                result,
+                                profile,
+                                connection_id: None,
+                            });
+                        }
+                        if failed {
+                            return Err(RpcOutcomeError::Unknown(
+                                "Could not answer Hermes server request during submission".into(),
+                            ));
+                        }
+                    }
+                    Ok(command) => deferred.push_back(command),
+                    Err(_) => break,
+                }
+            }
+        }
         let message = match socket.read() {
             Ok(message) => message,
             Err(tungstenite::Error::Io(error))
@@ -21511,6 +21632,98 @@ fn is_bare_loopback_origin(origin: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn prompt_submission_answers_approval_before_its_rpc_returns() {
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind gateway");
+        let address = listener.local_addr().expect("gateway address");
+        let server = thread::spawn(move || {
+            let (stream, _) = listener.accept().expect("accept client");
+            stream
+                .set_read_timeout(Some(Duration::from_secs(5)))
+                .expect("set timeout");
+            let mut socket = tungstenite::accept(stream).expect("accept websocket");
+            let read = |socket: &mut tungstenite::WebSocket<TcpStream>| -> serde_json::Value {
+                match socket.read().expect("read frame") {
+                    Message::Text(text) => serde_json::from_str(&text).expect("parse frame"),
+                    other => panic!("unexpected frame {other:?}"),
+                }
+            };
+            let first = read(&mut socket);
+            assert_eq!(first["method"], "prompt.submit");
+            socket.send(Message::Text(json!({
+                "jsonrpc":"2.0","id":"approval-wire","method":"approval",
+                "params":{"session_id":"runtime-1","request_id":"approval-1","choices":["once","deny"]}
+            }).to_string().into())).expect("send approval");
+            let answer = read(&mut socket);
+            assert_eq!(answer["id"], "approval-wire");
+            assert_eq!(answer["result"]["choice"], "once");
+            socket.send(Message::Text(json!({
+                "jsonrpc":"2.0","id":first["id"],"result":{
+                    "ref":{"session_id":"runtime-1"},"admission_id":"admission-1","status":"started",
+                    "execution_generation":1
+                }
+            }).to_string().into())).expect("reply to first submission");
+            let second = read(&mut socket);
+            assert_eq!(second["method"], "prompt.submit");
+            assert_eq!(second["params"]["submission_id"], "submission-2");
+            socket.send(Message::Text(json!({
+                "jsonrpc":"2.0","id":second["id"],"result":{
+                    "ref":{"session_id":"runtime-1"},"admission_id":"admission-2","status":"queued"
+                }
+            }).to_string().into())).expect("reply to second submission");
+            socket.close(None).expect("close socket");
+        });
+        let (mut socket, _) =
+            tungstenite::connect(format!("ws://{address}/api/ws")).expect("connect");
+        if let tungstenite::stream::MaybeTlsStream::Plain(stream) = socket.get_mut() {
+            stream
+                .set_read_timeout(Some(Duration::from_millis(50)))
+                .expect("set timeout");
+        }
+        let (commands, command_rx) = mpsc::channel();
+        let (events, event_rx) = mpsc::channel();
+        let actor = thread::spawn(move || gateway_actor(&mut socket, &command_rx, events));
+        let submit = |id: &str| GatewayCommand::SubmitPrompt {
+            session_id: "runtime-1".into(),
+            profile: None,
+            submission_id: id.into(),
+            text: "test".into(),
+            attachments: Vec::new(),
+        };
+        commands.send(submit("submission-1")).expect("submit first");
+        assert!(
+            matches!(event_rx.recv_timeout(Duration::from_secs(5)).expect("approval event"),
+            GatewayEvent::ServerRequestReceived { id, .. } if id == "approval-wire")
+        );
+        commands.send(submit("submission-2")).expect("queue second");
+        commands
+            .send(GatewayCommand::RespondServerRequest {
+                id: "approval-wire".into(),
+                profile: None,
+                response: Ok(json!({"choice":"once"})),
+            })
+            .expect("answer approval");
+        let mut answered = false;
+        let mut submitted = Vec::new();
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while submitted.len() < 2 && Instant::now() < deadline {
+            match event_rx.recv_timeout(Duration::from_millis(200)) {
+                Ok(GatewayEvent::ServerRequestAnswered { result: Ok(()), .. }) => answered = true,
+                Ok(GatewayEvent::PromptSubmitted {
+                    submission_id,
+                    result: Ok(_),
+                    ..
+                }) => submitted.push(submission_id),
+                Ok(_) | Err(_) => {}
+            }
+        }
+        assert!(answered);
+        assert_eq!(submitted, ["submission-1", "submission-2"]);
+        drop(commands);
+        actor.join().expect("actor exits");
+        server.join().expect("server exits");
+    }
 
     #[test]
     fn supported_server_request_during_rpc_is_forwarded_to_the_ui() {

@@ -217,8 +217,8 @@ if (fixtureEntries.length !== 2 || !fixtureEntries.includes(".git") || !fixtureE
 const baseline = await snapshotFiles(project);
 const scripts = await realpath(process.env.HERMES_TEST_SCRIPTS);
 if (path.dirname(path.dirname(scripts)).toLowerCase() !== temp.toLowerCase()
-  || path.basename(path.dirname(scripts)).toLowerCase() !== "hermes-native-pinned-test-venv") {
-  throw new Error("Test scripts must be the pinned Hermes venv under TEMP");
+  || !["hermes-native-pinned-test-venv", "hermesnative-p0-acceptance-venv-20261216"].includes(path.basename(path.dirname(scripts)).toLowerCase())) {
+  throw new Error("Test scripts must be an approved isolated Hermes test venv under TEMP");
 }
 
 const packageDirectory = packageInfo.directory;
@@ -245,9 +245,6 @@ let receiptPath = null;
 let state = null;
 try {
   await captureScreenshot(page, path.join(captureDir, captures.before));
-  await page.getByRole("Button", { name: "Settings" }).click();
-  await sleep(1200);
-  await page.getByRole("Button", { name: "Close" }).click();
   const connectedDeadline = Date.now() + 60_000;
   while (Date.now() < connectedDeadline) {
     state = await page.state();
@@ -258,7 +255,7 @@ try {
   if (state.chat?.submission_pending_count > 0 || state.chat?.approval_pending_count > 0) throw new Error("Fresh package session already has pending work");
     const prompt = `Use the terminal tool exactly once with this exact read-only dry-run command and no other command or tool: ${expectedCommand}. It must not remove or change any files. The only authorized workspace is the current project directory. After it returns, say only that the dry run completed.`;
   await page.getByRole("MultilineTextInput", { name: "Message composer" }).fill(prompt);
-  await page.getByRole("Button", { name: "Send" }).click();
+  await page.getByRole("Button", { name: "Run Agent (F5)" }).activate();
 
   const deadline = Date.now() + 5 * 60_000;
   let choice = null;
@@ -291,6 +288,11 @@ try {
         const ackDeadline = Date.now() + 65_000;
         do {
           state = await page.state();
+          receipt.response_observation = {
+            status: state.status ?? null,
+            pending_count: state.chat?.approval_pending_count ?? null,
+            submission_pending_count: state.chat?.submission_pending_count ?? null,
+          };
           if (state.chat?.approval_pending_count === 0) break;
           responseUnknown = hasUnknownApprovalOutcome(collect(await page.tree()), promptId);
           if (responseUnknown) break;

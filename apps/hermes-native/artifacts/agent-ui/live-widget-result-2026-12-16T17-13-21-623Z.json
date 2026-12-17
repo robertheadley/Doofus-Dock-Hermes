@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "kind": "hermes_native_live_widget_generation",
+  "started_at": "2026-12-16T17-13-21-623Z",
+  "finished_at": "2026-12-16T17:14:11.179Z",
+  "model": "qwen3:8b",
+  "provider_route": "ollama-local",
+  "provider": null,
+  "outcome": "model_response_without_valid_candidate",
+  "prompt_sent": true,
+  "gateway_state": "connected",
+  "runtime_session_id": "local-1c9f8af5d889365017d88f0007e45c85da9ab1a6473259d30be2baf8d0cdd12f",
+  "transcript_message_count": 2,
+  "app_status": "Hermes response complete",
+  "submission_pending_count": 0,
+  "capture": {
+    "controls": [
+      {
+        "role": "DisclosureTriangle",
+        "name": "Reusable widgets",
+        "value": null
+      },
+      {
+        "role": "DisclosureTriangle",
+        "name": "Browse canonical UCM widget catalog",
+        "value": null
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "No installed reusable widgets"
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "No installed reusable widgets"
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "Describe a widget to generate with the selected chat model."
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "Describe a widget to generate with the "
+      },
+      {
+        "role": "MultilineTextInput",
+        "name": "Reusable widget request",
+        "value": "A compact GPU monitor card with current NVIDIA utilization and free/total VRAM, a small utilization sparkline, and a warning threshold slider. Bind readings only to the host telemetry values already described in the request; show unavailable state without fake readings."
+      },
+      {
+        "role": "Button",
+        "name": "Prepare widget request",
+        "value": null
+      },
+      {
+        "role": "Button",
+        "name": "Prepare update for selected widget",
+        "value": null
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "Create one reusable declarative widget package for this request:"
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "doofus-widget-package-json"
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": " fenced block containing only JSON matching GeneratedWidgetPackage schema version 1."
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "The following complete package is a validated structural example. Create a new package that fulfills the actual request. Replace the example identity, title and surface components. Keep capability version, widget-contract version, and capability_id consistent. Preserve x-doofusdock-widget and empty execution/evidence fields. Return exactly this format with the requested content:"
+      },
+      {
+        "role": "MultilineTextInput",
+        "name": null,
+        "value": "{\n  \"schema_version\": 1,\n  \"capability\": {\n    \"schema_version\": 1,\n    \"id\": \"user.widget.example\",\n    \"version\": \"1.0.0\",\n    \"domain\": \"ui\",\n    \"kind\": \"component\",\n    \"name\": \"Example reusable widget\",\n    \"role\": \"group\",\n    \"provides\": [],\n    \"requires\": [],\n    \"implementations\": [],\n    \"contracts\": {\n      \"anatomy\": {\n        \"required_parts\": [\n          \"label\",\n          \"value\"\n        ],\n        \"optional_parts\": [\n          \"options\",\n          \"preview\",\n          \"popup\"\n        ]\n   "
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "    \"id\": \"user.widget.example\",\n"
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "    \"name\": \"Example reusable widget\",\n"
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "            \"x-doofusdock-widget-value-type\": \"action\",\n"
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "        \"x-doofusdock-widget\": {\n"
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "The capability must be a user.widget."
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": " UI component with a valid x-doofusdock-widget contract."
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "Existing installed widget IDs:"
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "For a new widget, choose a new ID. Only reuse an existing ID when the user explicitly asked to update that widget; then increment its numeric major.minor.patch version."
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "For a new widget, choose "
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "a new ID. Only reuse an existing ID when the user explicitly asked to update that widget; then increment its numeric "
+      },
+      {
+        "role": "Group",
+        "name": "user: Create one reusable declarative widget package for this request:\nA compact GPU monitor card with current NVIDIA utilization and free/total VRAM, a small utilization sparkline, and a warning threshold slider. Bind readings only to the host telemetry values already described in the request; show unavailable state without fake readings.\nReturn exactly one `doofus-widget-package-json` fenced block containing only JSON matching GeneratedWidgetPackage schema version 1.\nThe following complete package is a va",
+        "value": null
+      }
+    ],
+    "candidate_found": false,
+    "preview_available": false
+  },
+  "screenshots": [
+    "apps/hermes-native/artifacts/agent-ui/live-widget-before-2026-12-16T17-13-21-623Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-widget-candidate-2026-12-16T17-13-21-623Z.png"
+  ]
+}

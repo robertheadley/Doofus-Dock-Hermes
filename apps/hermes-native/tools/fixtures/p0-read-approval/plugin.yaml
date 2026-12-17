@@ -1,0 +1,5 @@
+name: p0-read-approval
+version: "1.0.0"
+description: "Require human approval for isolated read-only acceptance fixtures"
+provides_hooks:
+  - pre_tool_call

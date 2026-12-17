@@ -8,7 +8,7 @@ description = "Deterministic toolkit-neutral presentation"
 repository = "https://github.com/robertheadley/doofusdock"
 
 [package.metadata.doofusdock-vendor]
-source_revision = "fd51326dcccc09fe1c023a0b2b05e48e183cea7e"
+source_revision = "9d71c751ed9eff0ccbe62005d39f6f46cc61094c"
 local_changes = "Hermes GroupRail restore-rail projection extension; motion_blur test fixture initializes the Hermes snapshot extension"
 
 [dependencies]

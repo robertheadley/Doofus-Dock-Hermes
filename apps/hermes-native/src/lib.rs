@@ -30,6 +30,8 @@ pub mod gateway;
 mod gateway_attach;
 mod gateway_event_dedup;
 mod gateway_runtime;
+mod hermes_doofus_client;
+mod hermes_doofus_panel;
 pub mod host_gpu_telemetry;
 pub mod keybindings;
 pub mod keybindings_ui;

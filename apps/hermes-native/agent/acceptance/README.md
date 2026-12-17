@@ -210,3 +210,19 @@ The exact-main package from 1fd55ed73702cddd072def1c8e066ee07a958a6c failed befo
 ### Offscreen approval control handling
 
 The live approval runner requires the exact command row and enabled decision controls to have bounds fully inside the 1440×900 viewport. Approval command labels include the exact Gateway prompt ID and command so semantic automation can match the visible request to its decision buttons. If the card is below the transcript viewport, the runner scrolls, refreshes the UI tree and rechecks the exact label before choosing. It waits up to 65 seconds for the Gateway's approval response; otherwise it records `approval_action_not_acknowledged` and preserves the attached app. This hardens the harness; it does not establish live provider-backed approval success.
+
+## Chat Edition P0 widget and visual checks
+
+The live widget runner requires a disposable TEMP HermesNative-Delivery-Test profile, an explicitly selected provider credential in the child environment, and the built automation executable. Set HERMES_TEST_WIDGET_LIFECYCLE=1 to exercise a saved slider value, Dock placement, model-generated update, rollback, reopen and a second independent widget. The runner verifies the profile SQLite registry and records UI-to-registry elapsed times. Credentials are never written to the receipt.
+
+The streaming edit runner records elapsed time to the visible marker, preview, apply and stop acknowledgement. These measurements include polling and automation overhead. Both runners require HERMES_TEST_PROFILE, HERMES_TEST_EXE and HERMES_TEST_SCRIPTS. The streaming runner also requires CHEAPERINFERENCE_API_KEY in the process environment.
+
+Run the offline diagnostic with cargo run --locked -p hermes-native --features agent-automation --example chat_edition_p0_bench. The visual comparison tool in tools/compare-chat-edition-visual.ps1 measures same-size image regions and emits a JSON report and difference image. Its thresholds describe pixel differences and do not establish user-approved visual tolerances.
+
+### Scoped live approval and recovery
+
+Run the isolated acceptance tools with HERMES_TEST_SCRIPTS pointing to the pinned temporary Hermes installation, HERMES_TEST_EXE pointing to the native automation executable, and CHEAPERINFERENCE_API_KEY supplied only in the child process environment. Run python apps/hermes-native/tools/live_scoped_approval.py for denial followed by approval in the same session. The script verifies the persisted tool results and fixture hashes. Run python apps/hermes-native/tools/live_error_recovery.py for a controlled HTTP 503 followed by a real provider response. Each tool writes a redacted receipt under apps/hermes-native/artifacts/agent-ui/ and stops only its own Gateway. Both use isolated off-screen native UI and require an available provider. The recovery tool also supports --self-check without provider access.
+
+### Native task panel and isolated host
+
+The `live-doofus-task-panel.mjs` runner drives the native task panel using a scoped temporary bridge credential. `tools/test_live_doofus_planning.py` accepts `--native-exe` alongside the pinned `--hermes-root` and `--gateway-root`. Supply `CHEAPERINFERENCE_API_KEY` in the process environment. The fixture redirects the fixed host route in-process, admits only a read of its temporary README, and verifies the host read and unchanged file. The receipt does not establish managed tunnel availability.

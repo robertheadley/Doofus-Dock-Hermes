@@ -23,6 +23,8 @@ pub const WORKSPACE: &str = "workspace";
 pub const REVIEW: &str = "review";
 pub const FILES: &str = "files";
 pub const TERMINAL: &str = "terminal";
+pub const LIVE_WIDGET: &str = "live-widget";
+pub const LIVE_WIDGET_ROLE: &str = "hermes_live_widget";
 pub const SESSION_COLOR_HUES: [u16; 12] = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -775,6 +777,106 @@ impl Workspace {
             )
             .map_err(|error| error.to_string())?;
         Ok(panel)
+    }
+
+    /// Open the active installed widget in a transient Dock panel.
+    pub fn open_live_widget_pane(&mut self) -> Result<(), String> {
+        let panel = PanelId::from(LIVE_WIDGET);
+        let observed = self.dock.snapshot();
+        if let Some(existing) = observed.document.descriptor(&panel) {
+            if existing.role != LIVE_WIDGET_ROLE || existing.persistence != PersistencePolicy::Never
+            {
+                return Err("Live widget panel identity collision".into());
+            }
+            if !observed.document.closed_panels.contains(&panel) {
+                return self.select_panel(&panel);
+            }
+            let target =
+                find_tab_for_panel(observed.document.root.as_deref(), &PanelId::from(WORKSPACE))
+                    .map(|(tabs, _)| tabs)
+                    .or_else(|| find_panel_node(observed.document.root.as_deref(), WORKSPACE))
+                    .ok_or_else(|| "The workspace pane is unavailable".to_owned())?;
+            let index = find_tab_group(observed.document.root.as_deref(), &target)
+                .map_or(1, |(len, _)| len);
+            self.dock
+                .transact(
+                    observed.revision,
+                    layout_command("reopen-live-widget", observed.revision),
+                    [
+                        Operation::ReopenPanel {
+                            panel: panel.clone(),
+                            target_tabs: target,
+                            index,
+                        },
+                        Operation::SplitPanel {
+                            panel,
+                            target: find_panel_node(observed.document.root.as_deref(), WORKSPACE)
+                                .ok_or_else(|| {
+                                "The workspace pane is unavailable".to_owned()
+                            })?,
+                            orientation: Orientation::Horizontal,
+                            before: false,
+                            ratio: 0.38,
+                        },
+                    ],
+                )
+                .map_err(|error| error.to_string())?;
+        } else {
+            let target = find_panel_node(observed.document.root.as_deref(), WORKSPACE)
+                .ok_or_else(|| "The workspace pane is unavailable".to_owned())?;
+            let mut descriptor = PanelDescriptor::new(LIVE_WIDGET, "Live widget");
+            descriptor.role = LIVE_WIDGET_ROLE.into();
+            descriptor.persistence = PersistencePolicy::Never;
+            descriptor.minimum = doofusdock_core::Size::new(180, 140);
+            self.dock
+                .transact(
+                    observed.revision,
+                    layout_command("open-live-widget", observed.revision),
+                    [Operation::AddGroup {
+                        descriptor,
+                        target: Some(target),
+                        orientation: Orientation::Horizontal,
+                        before: false,
+                        ratio: 0.38,
+                    }],
+                )
+                .map_err(|error| error.to_string())?;
+        }
+        self.save_layout();
+        Ok(())
+    }
+
+    pub fn live_widget_pane_open(&self) -> bool {
+        let snapshot = self.dock.snapshot();
+        let panel = PanelId::from(LIVE_WIDGET);
+        snapshot
+            .document
+            .descriptor(&panel)
+            .is_some_and(|descriptor| descriptor.role == LIVE_WIDGET_ROLE)
+            && !snapshot.document.closed_panels.contains(&panel)
+    }
+
+    pub fn close_live_widget_pane(&mut self) -> Result<(), String> {
+        let observed = self.dock.snapshot();
+        let panel = PanelId::from(LIVE_WIDGET);
+        if !observed
+            .document
+            .descriptor(&panel)
+            .is_some_and(|descriptor| descriptor.role == LIVE_WIDGET_ROLE)
+        {
+            return Err("Live widget panel is not registered".into());
+        }
+        if !observed.document.closed_panels.contains(&panel) {
+            self.dock
+                .transact(
+                    observed.revision,
+                    layout_command("close-live-widget", observed.revision),
+                    [Operation::ClosePanel { panel }],
+                )
+                .map_err(|error| error.to_string())?;
+            self.save_layout();
+        }
+        Ok(())
     }
 
     pub fn close_file_preview(&mut self, panel: &PanelId) -> Result<(), String> {
@@ -5111,6 +5213,51 @@ mod tests {
             ["llama3.2:latest"]
         );
         assert!(reloaded.custom_model_ids("openai").is_empty());
+        std::fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn live_widget_dock_is_transient_and_reopenable() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let directory = std::env::temp_dir().join(format!(
+            "HermesNative-live-widget-dock-test-{}-{nonce}",
+            std::process::id()
+        ));
+        std::fs::create_dir(&directory).unwrap();
+        let mut workspace = Workspace::load_from(directory.clone()).unwrap();
+        let panel = PanelId::from(LIVE_WIDGET);
+        assert!(!workspace.live_widget_pane_open());
+        workspace.open_live_widget_pane().unwrap();
+        let first = workspace.dock.snapshot();
+        assert!(workspace.live_widget_pane_open());
+        assert_eq!(
+            first.document.descriptor(&panel).unwrap().role,
+            LIVE_WIDGET_ROLE
+        );
+        assert!(find_panel_node(first.document.root.as_deref(), LIVE_WIDGET).is_some());
+        workspace.open_live_widget_pane().unwrap();
+        assert_eq!(
+            workspace
+                .dock
+                .snapshot()
+                .document
+                .panels
+                .iter()
+                .filter(|p| p.id == panel)
+                .count(),
+            1
+        );
+        workspace.close_live_widget_pane().unwrap();
+        assert!(!workspace.live_widget_pane_open());
+        workspace.open_live_widget_pane().unwrap();
+        assert!(workspace.live_widget_pane_open());
+        let saved = persistent_layout(workspace.dock.snapshot().document);
+        assert!(saved.descriptor(&panel).is_none());
+        assert!(find_panel_node(saved.root.as_deref(), LIVE_WIDGET).is_none());
+        drop(workspace);
         std::fs::remove_dir_all(directory).unwrap();
     }
 

@@ -132,9 +132,7 @@ impl WidgetPackageRegistry {
         generation_prompt(request, &library, &self.catalog)
     }
 
-    /// Ground an explicit update request in one installed widget's canonical
-    /// definition and package defaults. Persisted interaction state is never
-    /// included in model context; the migration path handles it separately.
+    /// Ground an update in one installed definition without exposing saved user state.
     pub fn update_generation_prompt(
         &self,
         request: &str,
@@ -146,11 +144,15 @@ impl WidgetPackageRegistry {
         let library = self.library()?;
         let capability = library
             .get(capability_id)
-            .ok_or_else(|| format!("Installed widget '{capability_id}' is absent from UCM."))?;
+            .ok_or_else(|| format!("Installed widget '{capability_id}' is missing from UCM."))?;
         let surface = self
             .surface(capability_id)?
             .ok_or_else(|| format!("Installed widget '{capability_id}' has no surface."))?;
-        let definition = serde_json::json!({"capability": capability, "surface": surface});
+        let definition = serde_json::json!({
+            "schema_version": GENERATED_WIDGET_PACKAGE_SCHEMA_VERSION,
+            "capability": capability,
+            "surface": surface
+        });
         let encoded = serde_json::to_vec(&definition)
             .map_err(|error| format!("encode installed widget definition: {error}"))?;
         if encoded.len() > MAX_GENERATED_WIDGET_PACKAGE_BYTES {
@@ -158,11 +160,37 @@ impl WidgetPackageRegistry {
                 "Installed widget definition is too large to include in an update prompt.".into(),
             );
         }
-        let base = generation_prompt(request, &library, &self.catalog)?;
         let definition = String::from_utf8(encoded)
             .map_err(|error| format!("installed widget definition is not UTF-8: {error}"))?;
+        let next_version = next_widget_patch_version(&capability.version)?;
+        let request = request.trim();
+        if request.is_empty() || request.chars().count() > 8_000 {
+            return Err("Widget request must contain 1..=8000 characters.".into());
+        }
+        self.catalog.validate()?;
+        let mut components = self
+            .catalog
+            .components
+            .values()
+            .filter(|component| {
+                component.catalog_id == "basic_catalog"
+                    || (component.catalog_id == "doofusdock_catalog"
+                        && GENERATION_PROMPT_EXTENSION_WIDGETS.contains(&component.ucm_id.as_str()))
+            })
+            .map(|component| format!("{}::{}", component.catalog_id, component.component_type))
+            .collect::<Vec<_>>();
+        components.sort();
         Ok(format!(
-            "{base}\n\nUPDATE MODE: Update exactly the installed widget below. Keep its capability ID unchanged, increment its numeric semantic version, and return the complete replacement package. Do not include persisted user interaction values; the host migrates compatible values separately and asks before resetting incompatible values. The package shown here contains only the installed definition and defaults.\nInstalled package:\n{definition}"
+            r#"UPDATE MODE: Modify the installed widget JSON below for this request.
+Request: {request}
+Return exactly one doofus-widget-package-json fenced block containing JSON only.
+Copy the entire installed JSON as the starting point. Preserve schema_version, capability and surface. Preserve the entire capability.contracts.input_schema object, especially its required "x-doofusdock-widget" property and all nested fields. Preserve all capability.contracts fields and all other capability fields. Keep the capability ID unchanged. Set capability.version and capability.contracts.input_schema."x-doofusdock-widget".version to exactly "{next_version}".
+For layout or display changes, copy surface.data_model unchanged from the installed definition. Keep every existing local data key and JSON type, and each interactive control and its @path binding. Add the requested display component without replacing existing controls. Do not include persisted user interaction values. The host migrates compatible values separately and asks before resetting incompatible values.
+Use only these catalog components: {components}.
+The reserved _host GPU data is read-only and injected by the host. Keep its existing bindings. Do not add scripts, calls, permissions, URLs or external resources.
+Installed package JSON:
+{definition}"#,
+            components = components.join(", ")
         ))
     }
 
@@ -1106,6 +1134,26 @@ fn ensure_widget_history_capacity(
     Ok(())
 }
 
+fn next_widget_patch_version(current: &str) -> Result<String, String> {
+    let mut parts = current.split('.');
+    let (Some(major), Some(minor), Some(patch), None) =
+        (parts.next(), parts.next(), parts.next(), parts.next())
+    else {
+        return Err("Widget updates require numeric major.minor.patch versions.".into());
+    };
+    let (Ok(major), Ok(minor), Ok(patch)) = (
+        major.parse::<u64>(),
+        minor.parse::<u64>(),
+        patch.parse::<u64>(),
+    ) else {
+        return Err("Widget updates require numeric major.minor.patch versions.".into());
+    };
+    let patch = patch
+        .checked_add(1)
+        .ok_or_else(|| "Widget patch version overflow.".to_owned())?;
+    Ok(format!("{major}.{minor}.{patch}"))
+}
+
 fn require_newer_widget_version(current: &str, candidate: &str) -> Result<(), String> {
     fn release_tuple(version: &str) -> Option<(u64, u64, u64)> {
         let mut parts = version.split('.');
@@ -1220,7 +1268,7 @@ pub fn generation_prompt(
         return Err("Widget request must contain 1..=8000 characters.".into());
     }
     catalog.validate()?;
-    let capability_template = generation_capability_template(library)?;
+    let package_example = generation_package_example(library, catalog)?;
 
     let mut components = Vec::new();
     for component in catalog.components.values().filter(|component| {
@@ -1263,12 +1311,12 @@ pub fn generation_prompt(
     Ok(format!(
         "Create one reusable declarative widget package for this request:\n{request}\n\
          Return exactly one `doofus-widget-package-json` fenced block containing only JSON matching GeneratedWidgetPackage schema version 1.\n\
-         Use this valid canonical UCM capability shape; replace its identity and keep capability version, widget-contract version, and capability_id identical. Preserve the x-doofusdock-widget extension and empty execution/evidence fields:\n{capability_template}\n\
+         The following complete package is a validated structural example. Create a new package that fulfills the actual request. Replace the example identity, title and surface components. Copy the example capability.contracts.input_schema object in full. Its x-doofusdock-widget property is mandatory and must retain every nested field. Keep capability version and widget-contract version consistent. Preserve empty execution/evidence fields. Return exactly this format with the requested content:\n```doofus-widget-package-json\n{package_example}\n```\n\
          Prefer these catalog components and their listed properties; do not invent component schemas:\n{}\n\
          The surface must use catalog_sha256={} and only basic_catalog or doofusdock_catalog. The full catalog remains the validation authority.\n\
          Do not include permissions, renderer calls, agent calls, executable code, scripts, URLs, or external resources.\n\
-         Use @path bindings only for values in the surface data_model. Mark simulated values explicitly in fixtures; production data must remain unavailable until an authoritative host data source is bound.\n\
-         The host exposes read-only live NVIDIA telemetry under the reserved runtime namespace _host.gpu: available, stale, status, and, only when available, name, utilization_percent, memory_free_mib, and memory_total_mib. Bind telemetry with @path values such as /_host/gpu/utilization_percent. Never declare _host in package data_model; the host injects it transiently and removes it before profile persistence. Treat these values as display-only data, not permissions or executable capabilities. Render status and avoid numeric telemetry fields when available is false.\n\
+         Each component has a unique id, catalog_id, component_type, props and children. Children are arrays of component ID strings. Bind a value using {{\"@path\":\"/field\"}}. Include no surrounding prose. Use @path bindings only for values in the surface data_model. Mark simulated values explicitly in fixtures; production data must remain unavailable until an authoritative host data source is bound.\n\
+         The host exposes read-only live NVIDIA telemetry under the reserved runtime namespace _host.gpu: available, stale, status, and, only when available, name, utilization_percent, memory_free_mib, memory_total_mib, and utilization_history (up to 60 real samples). Bind telemetry with @path values such as /_host/gpu/utilization_percent. Bind sparkline samples to /_host/gpu/utilization_history using @path. Never declare _host in package data_model; the host injects it transiently and removes it before profile persistence. Treat these values as display-only data, not permissions or executable capabilities. Render status and avoid numeric telemetry fields when available is false.\n\
          The capability must be a user.widget.* UI component with a valid x-doofusdock-widget contract.\n\
          Existing installed widget IDs: {}\n\
          For a new widget, choose a new ID. Only reuse an existing ID when the user explicitly asked to update that widget; then increment its numeric major.minor.patch version.\n\
@@ -1277,6 +1325,40 @@ pub fn generation_prompt(
         catalog.catalog_sha256,
         existing_widget_ids.join(", ")
     ))
+}
+
+/// Build and validate a complete structural example from the current catalog.
+/// It is prompt context only and never becomes a candidate without model output.
+fn generation_package_example(
+    library: &doofusdock_core::ucm::CapabilityLibrary,
+    catalog: &A2uiCatalog,
+) -> Result<String, String> {
+    let capability: serde_json::Value =
+        serde_json::from_str(&generation_capability_template(library)?)
+            .map_err(|error| format!("Decode widget capability example: {error}"))?;
+    let example = serde_json::json!({
+        "schema_version": GENERATED_WIDGET_PACKAGE_SCHEMA_VERSION,
+        "capability": capability,
+        "surface": {
+            "schema_version": 1,
+            "protocol_version": catalog.protocol_version,
+            "catalog_sha256": catalog.catalog_sha256,
+            "surface_id": "example_surface",
+            "title": "Example status",
+            "catalog_ids": ["basic_catalog"],
+            "root_id": "root",
+            "components": [
+                {"id":"root","catalog_id":"basic_catalog","component_type":"Column","props":{},"children":["status"]},
+                {"id":"status","catalog_id":"basic_catalog","component_type":"Text","props":{"text":{"@path":"/status"}},"children":[]}
+            ],
+            "data_model": {"status":"Example status"},
+            "permissions": []
+        }
+    });
+    let raw = serde_json::to_string_pretty(&example)
+        .map_err(|error| format!("Serialize widget package example: {error}"))?;
+    validate_generated_widget(&raw, library, catalog)?;
+    Ok(raw)
 }
 
 /// Provide the model with a real, minimally declared widget capability shape from
@@ -1300,7 +1382,13 @@ fn generation_capability_template(
     let mut contract = capability
         .widget_contract()?
         .ok_or_else(|| "Canonical UCM widget template disappeared during lookup.".to_owned())?;
-    capability.id = "user.widget.example".into();
+    let mut example_id = "user.widget.example".to_owned();
+    let mut suffix = 1u32;
+    while library.get(&example_id).is_some() {
+        example_id = format!("user.widget.example{suffix}");
+        suffix += 1;
+    }
+    capability.id = example_id;
     capability.version = "1.0.0".into();
     capability.name = "Example reusable widget".into();
     capability.provides.clear();
@@ -1580,6 +1668,10 @@ mod tests {
         assert!(prompt.contains(&catalog.catalog_sha256));
         assert!(prompt.contains("reserved runtime namespace _host.gpu"));
         assert!(prompt.contains("memory_total_mib"));
+        assert!(prompt.contains("complete package is a validated structural example"));
+        let example = generation_package_example(&library, &catalog).unwrap();
+        assert!(validate_generated_widget(&example, &library, &catalog).is_ok());
+        assert!(prompt.contains(&example));
         assert!(generation_prompt(" ", &library, &catalog).is_err());
     }
 
@@ -1611,8 +1703,26 @@ mod tests {
         let prompt = registry
             .update_generation_prompt("Add a threshold control", "user.widget.fixture")
             .expect("build target-bound update prompt");
-        assert!(prompt.contains("UPDATE MODE: Update exactly the installed widget"));
+        assert!(prompt.contains("UPDATE MODE: Modify the installed widget"));
         assert!(prompt.contains("user.widget.fixture"));
+        let installed_version = registry
+            .library()
+            .unwrap()
+            .get("user.widget.fixture")
+            .unwrap()
+            .version
+            .clone();
+        let expected_version = next_widget_patch_version(&installed_version).unwrap();
+        assert!(prompt.contains("to exactly"));
+        assert!(prompt.contains(&expected_version));
+        assert!(prompt.contains("x-doofusdock-widget"));
+        assert!(prompt.contains("copy surface.data_model unchanged"));
+        assert!(prompt.contains("Preserve schema_version, capability and surface"));
+        assert!(prompt.contains("Preserve the entire capability.contracts.input_schema object"));
+        assert!(prompt.contains("\"schema_version\":1"));
+        assert_eq!(next_widget_patch_version("2.9.7").unwrap(), "2.9.8");
+        assert!(next_widget_patch_version("2.9").is_err());
+        assert!(next_widget_patch_version("2.9.18446744073709551615").is_err());
         let version = registry
             .library()
             .expect("read installed fixture library")

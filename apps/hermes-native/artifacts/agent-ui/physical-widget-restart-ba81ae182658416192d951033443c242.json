@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "kind": "hermes_native_windows_physical_widget_restart",
+  "timestamp": "2026-12-17T15:28:37Z",
+  "method": "Visible Windows native window and accessibility controls; read-only SQLite verification after restart",
+  "profile": "isolated temporary native and Gateway profiles",
+  "model": "models/deepseek-v4.1-flash-1017",
+  "provider_route": "cheaperinference",
+  "observations": {
+    "generated_previewed_installed_docked": true,
+    "widget_id": "user.widget.nvidia_gpu_monitor",
+    "threshold_before_percent": 80,
+    "threshold_persisted_percent": 48.812,
+    "threshold_after_restart_accessibility": 0.4881199896335602,
+    "live_gpu_telemetry_visible": true,
+    "default_and_f11_fullscreen_inspected": true,
+    "supervisor_stopped": true
+  },
+  "limitations": [
+    "Physical interaction was on the pre-guidance-copy build. The subsequent copy change requires separate source validation.",
+    "No physical DPI variants or agreed visual tolerance comparison were completed.",
+    "Screenshot linked in the plan is a separate off-screen native run."
+  ]
+}

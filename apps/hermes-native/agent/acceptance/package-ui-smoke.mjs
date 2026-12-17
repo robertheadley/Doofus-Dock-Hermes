@@ -17,7 +17,7 @@ const packageRelative = relative(tempRoot, packageDirectory);
 assert.ok(packageRelative && packageRelative !== ".." && !packageRelative.startsWith(`..${sep}`) && !isAbsolute(packageRelative), "Package must be inside the system temp directory.");
 assert.match(basename(packageDirectory), /^HermesNative-Package-Acceptance-[A-Za-z0-9-]+$/, "Package folder must use the dedicated acceptance prefix.");
 
-const packageManifest = JSON.parse(await readFile(join(packageDirectory, "PACKAGE.json"), "utf8"));
+const packageManifest = JSON.parse((await readFile(join(packageDirectory, "PACKAGE.json"), "utf8")).replace(/^﻿/, ""));
 const sourceCommit = execFileSync("git", ["-C", repo, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 const sourceManifest = await readFile(join(repo, "apps", "hermes-native", "Cargo.toml"), "utf8");
 const dockPins = [...new Set([...sourceManifest.matchAll(/doofusdock-[\w-]+\s*=\s*\{[^}]*rev\s*=\s*"([0-9a-f]{40})"/g)].map((match) => match[1]))];
@@ -82,6 +82,7 @@ try {
 
   receipt.navigation.push({ control: "startup", route: initial.route.path, title: initial.route.title, capability_tab: initial.snapshot.capabilities.tab });
   receipt.navigation.push({ control: "Task Manager and reusable-widget entry", route: initial.route.path, title: initial.route.title, capability_tab: initial.snapshot.capabilities.tab });
+  await page.getByRole("Button", { name: "Window" }).click();
   await capture("Settings", "/settings");
   await page.getByRole("Button", { name: "Sessions" }).click();
   const settingsWithNavigation = await page.state();

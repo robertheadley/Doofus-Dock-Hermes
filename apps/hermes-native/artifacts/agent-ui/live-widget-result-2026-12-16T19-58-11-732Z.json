@@ -1,0 +1,441 @@
+{
+  "schema_version": 1,
+  "kind": "hermes_native_live_widget_generation",
+  "started_at": "2026-12-16T19-58-11-732Z",
+  "finished_at": "2026-12-16T20:00:43.694Z",
+  "model": "models/deepseek-v4.1-flash-1017",
+  "provider_route": "cheaperinference",
+  "provider": null,
+  "outcome": "model_widget_lifecycle_verified_in_disposable_profile",
+  "prompt_sent": true,
+  "gateway_state": "connected",
+  "runtime_session_id": "local-86e1c491e1da768cb63bbc30918c7b5004ce9cca5cc2da699ee180a2cf81db96",
+  "transcript_message_count": 2,
+  "app_status": "Widget installed and opened · registry revision 1 · preserved 0 compatible value(s)",
+  "submission_pending_count": 0,
+  "capture": {
+    "controls": [
+      {
+        "role": "DisclosureTriangle",
+        "name": "Reusable widgets",
+        "value": null,
+        "enabled": true,
+        "bounds": {
+          "x": 1165,
+          "y": 392,
+          "width": 125.40625,
+          "height": 21
+        }
+      },
+      {
+        "role": "DisclosureTriangle",
+        "name": "Browse canonical UCM widget catalog",
+        "value": null,
+        "enabled": true,
+        "bounds": {
+          "x": 1183,
+          "y": 435,
+          "width": 245.1875,
+          "height": 21
+        }
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "No installed reusable widgets",
+        "enabled": true,
+        "bounds": {
+          "x": 1183,
+          "y": 459,
+          "width": 155.8125,
+          "height": 16
+        }
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "No installed reusable widgets",
+        "enabled": true,
+        "bounds": {
+          "x": 1183,
+          "y": 459,
+          "width": 155.8125,
+          "height": 16
+        }
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "Describe a widget to generate with the selected chat model.",
+        "enabled": true,
+        "bounds": {
+          "x": 1183,
+          "y": 484,
+          "width": 208.28125,
+          "height": 32
+        }
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "Describe a widget to generate with the ",
+        "enabled": true,
+        "bounds": {
+          "x": 1183,
+          "y": 484,
+          "width": 208.28125,
+          "height": 16
+        }
+      },
+      {
+        "role": "MultilineTextInput",
+        "name": "Reusable widget request",
+        "value": "A compact GPU monitor card with current NVIDIA utilization and free/total VRAM, a small utilization sparkline bound to /_host/gpu/utilization_history, and a warning threshold slider. Bind readings only to the host telemetry values already described in the request; show unavailable state without fake readings. Keep the example anatomy dimension, values and mutually_exclusive fields exactly as supplied. Do not add a name field to anatomy.",
+        "enabled": true,
+        "bounds": {
+          "x": 1183,
+          "y": 519,
+          "width": 245.1875,
+          "height": 242
+        }
+      },
+      {
+        "role": "Button",
+        "name": "Prepare widget request",
+        "value": null,
+        "enabled": true,
+        "bounds": {
+          "x": 1183,
+          "y": 764,
+          "width": 149.40625,
+          "height": 21
+        }
+      },
+      {
+        "role": "Button",
+        "name": "Prepare update for selected widget",
+        "value": null,
+        "enabled": false,
+        "bounds": {
+          "x": 1183,
+          "y": 788,
+          "width": 217.28125,
+          "height": 21
+        }
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "Create one reusable declarative widget package for this request:",
+        "enabled": true,
+        "bounds": {
+          "x": 99,
+          "y": -4336,
+          "width": 403.84375,
+          "height": 19
+        }
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "doofus-widget-package-json",
+        "enabled": true,
+        "bounds": {
+          "x": 127,
+          "y": -4260,
+          "width": 223,
+          "height": 19
+        }
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": " fenced block containing only JSON matching GeneratedWidgetPackage schema version 1.",
+        "enabled": true,
+        "bounds": {
+          "x": 350,
+          "y": -4260,
+          "width": 570.03125,
+          "height": 19
+        }
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "The following complete package is a validated structural example. Create a new package that fulfills the actual request. Replace the example identity, title and surface components. Keep capability version, widget-contract version, and capability_id consistent. Preserve x-doofusdock-widget and empty execution/evidence fields. Return exactly this format with the requested content:",
+        "enabled": true,
+        "bounds": {
+          "x": 99,
+          "y": -4260,
+          "width": 826.90625,
+          "height": 76
+        }
+      },
+      {
+        "role": "MultilineTextInput",
+        "name": null,
+        "value": "{\n  \"schema_version\": 1,\n  \"capability\": {\n    \"schema_version\": 1,\n    \"id\": \"user.widget.example\",\n    \"version\": \"1.0.0\",\n    \"domain\": \"ui\",\n    \"kind\": \"component\",\n    \"name\": \"Example reusable widget\",\n    \"role\": \"group\",\n    \"provides\": [],\n    \"requires\": [],\n    \"implementations\": [],\n    \"contracts\": {\n      \"anatomy\": {\n        \"required_parts\": [\n          \"label\",\n          \"value\"\n        ],\n        \"optional_parts\": [\n          \"options\",\n          \"preview\",\n          \"popup\"\n        ]\n   ",
+        "enabled": true,
+        "bounds": {
+          "x": 99,
+          "y": -4165,
+          "width": 834,
+          "height": 4032
+        }
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "    \"id\": \"user.widget.example\",\n",
+        "enabled": true,
+        "bounds": {
+          "x": 107,
+          "y": -4087,
+          "width": 274.5625,
+          "height": 19
+        }
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "    \"name\": \"Example reusable widget\",\n",
+        "enabled": true,
+        "bounds": {
+          "x": 107,
+          "y": -4011,
+          "width": 326.03125,
+          "height": 19
+        }
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "            \"x-doofusdock-widget-value-type\": \"action\",\n",
+        "enabled": true,
+        "bounds": {
+          "x": 107,
+          "y": -3517,
+          "width": 471.90625,
+          "height": 19
+        }
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "        \"x-doofusdock-widget\": {\n",
+        "enabled": true,
+        "bounds": {
+          "x": 107,
+          "y": -1731,
+          "width": 274.5625,
+          "height": 19
+        }
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "The capability must be a user.widget.",
+        "enabled": true,
+        "bounds": {
+          "x": 99,
+          "y": 399,
+          "width": 828.90625,
+          "height": 38
+        }
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "be a user.widget.",
+        "enabled": true,
+        "bounds": {
+          "x": 99,
+          "y": 418,
+          "width": 107.09375,
+          "height": 19
+        }
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": " UI component with a valid x-doofusdock-widget contract.",
+        "enabled": true,
+        "bounds": {
+          "x": 212,
+          "y": 418,
+          "width": 367.21875,
+          "height": 19
+        }
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": " UI component with a valid x-doofusdock-widget contract.",
+        "enabled": true,
+        "bounds": {
+          "x": 212,
+          "y": 418,
+          "width": 367.21875,
+          "height": 19
+        }
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "Existing installed widget IDs:",
+        "enabled": true,
+        "bounds": {
+          "x": 583,
+          "y": 418,
+          "width": 178.5625,
+          "height": 19
+        }
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "Existing installed widget IDs:",
+        "enabled": true,
+        "bounds": {
+          "x": 583,
+          "y": 418,
+          "width": 178.5625,
+          "height": 19
+        }
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "For a new widget, choose a new ID. Only reuse an existing ID when the user explicitly asked to update that widget; then increment its numeric major.minor.patch version.",
+        "enabled": true,
+        "bounds": {
+          "x": 99,
+          "y": 418,
+          "width": 829.90625,
+          "height": 57
+        }
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "For a new widget, choose ",
+        "enabled": true,
+        "bounds": {
+          "x": 765,
+          "y": 418,
+          "width": 163.90625,
+          "height": 19
+        }
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "a new ID. Only reuse an existing ID when the user explicitly asked to update that widget; then increment its numeric ",
+        "enabled": true,
+        "bounds": {
+          "x": 99,
+          "y": 437,
+          "width": 731.90625,
+          "height": 19
+        }
+      },
+      {
+        "role": "Group",
+        "name": "user: Create one reusable declarative widget package for this request:\nA compact GPU monitor card with current NVIDIA utilization and free/total VRAM, a small utilization sparkline bound to /_host/gpu/utilization_history, and a warning threshold slider. Bind readings only to the host telemetry values already described in the request; show unavailable state without fake readings. Keep the example anatomy dimension, values and mutually_exclusive fields exactly as supplied. Do not add a name field to anatomy.\n",
+        "value": null,
+        "enabled": true,
+        "bounds": {
+          "x": 80,
+          "y": -4368,
+          "width": 860,
+          "height": 4850
+        }
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "Generated widget candidate",
+        "enabled": true,
+        "bounds": {
+          "x": 94,
+          "y": 583,
+          "width": 178.53125,
+          "height": 19
+        }
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "Generated widget candidate",
+        "enabled": true,
+        "bounds": {
+          "x": 94,
+          "y": 583,
+          "width": 178.53125,
+          "height": 19
+        }
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "user.widget.gpu_monitor · version 1.0.0",
+        "enabled": true,
+        "bounds": {
+          "x": 94,
+          "y": 640,
+          "width": 246.5625,
+          "height": 19
+        }
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "user.widget.gpu_monitor · version 1.0.0",
+        "enabled": true,
+        "bounds": {
+          "x": 94,
+          "y": 640,
+          "width": 246.5625,
+          "height": 19
+        }
+      },
+      {
+        "role": "Button",
+        "name": "Preview generated widget",
+        "value": null,
+        "enabled": true,
+        "bounds": {
+          "x": 94,
+          "y": 715,
+          "width": 111.46875,
+          "height": 26
+        }
+      }
+    ],
+    "candidate_found": true,
+    "preview_available": true,
+    "install_confirmed": true,
+    "live_gpu_sample_visible": true,
+    "gpu_unavailable_visible": false
+  },
+  "lifecycle": {
+    "requested": true,
+    "update": {
+      "capability_id": "user.widget.gpu_monitor",
+      "version": "1.1.0",
+      "status": "Widget updated and opened · registry revision 2 · preserved 0 compatible value(s)"
+    },
+    "rollback": "Widget rolled back to 1.0.0 · registry revision 3 · preserved 0 compatible value(s)",
+    "second_widget": {
+      "capability_id": "user.widget.focus_timer_settings_card",
+      "version": "1.0.0",
+      "status": "Widget installed and opened · registry revision 1 · preserved 0 compatible value(s)"
+    },
+    "reopened": true
+  },
+  "screenshots": [
+    "apps/hermes-native/artifacts/agent-ui/live-widget-before-2026-12-16T19-58-11-732Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-widget-candidate-2026-12-16T19-58-11-732Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-widget-installed-2026-12-16T19-58-11-732Z.png"
+  ]
+}

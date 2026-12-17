@@ -1,0 +1,37 @@
+{
+  "schema": "hermes-native-cold-gateway-resume/1",
+  "phase": "before_gateway_restart",
+  "outcome": "pass",
+  "observed_at": "2026-12-15T23:15:37.284Z",
+  "source_commit": "78d3b689f7992fc17cd5bbb40587a9cf50311161",
+  "gateway_pid": 16208,
+  "session_id": "local-51075fea6befb0d63c25649afc2165ef17a949bef5c590d294aec22307dcba4a",
+  "session_count": 7,
+  "active_runtime_session_id": "local-51075fea6befb0d63c25649afc2165ef17a949bef5c590d294aec22307dcba4a",
+  "route_path": null,
+  "route_title": "Session",
+  "transcript_message_count": 9,
+  "transcript_page_loading": false,
+  "app_status": "Session open · 9 messages",
+  "visible_session_rows": 1,
+  "duplicate_session_ids": [],
+  "visible_session_ids": [
+    "local-51075fea6befb0d63c25649afc2165ef17a949bef5c590d294aec22307dcba4a"
+  ],
+  "target_row_before_resume": {
+    "id": "local-51075fea6befb0d63c25649afc2165ef17a949bef5c590d294aec22307dcba4a",
+    "enabled": true
+  },
+  "checks": {
+    "gateway_connected": true,
+    "profile_identity_matches": true,
+    "target_session_active": true,
+    "transcript_restored": true,
+    "no_pending_submission": true,
+    "no_uncertain_submission": true,
+    "no_pending_approval": true,
+    "no_pending_clarification": true,
+    "session_rows_unique": true,
+    "prompt_not_submitted": true
+  }
+}

@@ -311,6 +311,13 @@ export class HermesLocator {
       ? this._nativeAction(this.query, "click")
       : this.page._mutate("actions.click", { ...this.query });
   }
+
+  /** Activate an accessible control without relying on its scroll position. */
+  async activate() {
+    return this.page.protocol === "hermes-native-window/1"
+      ? this._nativeAction(this.query, "click")
+      : this.page._mutate("actions.activate", { ...this.query });
+  }
   async rightClick() { return this.page._mutate("actions.right_click", { ...this.query }); }
   async fill(text) {
     return this.page.protocol === "hermes-native-window/1"

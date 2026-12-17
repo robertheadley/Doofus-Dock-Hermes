@@ -50,6 +50,9 @@ const rows = async () => {
   return found;
 };
 let result;
+let beforeRows = [];
+let targetRows = [];
+let resumedState = null;
 try {
   let connected;
   const deadline = Date.now() + 60000;
@@ -59,36 +62,56 @@ try {
     await delay(500);
   } while (Date.now() < deadline);
 
-  const beforeRows = await rows();
+  const routeBeforeSessionPanel = connected.route?.path ?? null;
+  await page.getByRole("Button", { name: "Sessions" }).click();
+  const sessionPanelState = await page.state();
+  if ((sessionPanelState.route?.path ?? null) !== routeBeforeSessionPanel) {
+    throw new Error("Opening the Sessions panel changed the current route");
+  }
+  await page.getByRole("TextInput", { name: "Search sessions" }).fill(sessionId);
+  const targetRowId = "session.row." + sessionId;
+  const targetVisibleDeadline = Date.now() + 15000;
+  let targetNode = null;
+  do {
+    const filteredTree = await page.tree({ filter: { test_id: targetRowId } });
+    targetNode = filteredTree.children?.find((node) => node.test_id === targetRowId) ?? null;
+    const bounds = targetNode?.bounds;
+    if (targetNode?.enabled && bounds && bounds.y >= 0 && bounds.y + bounds.height <= 900) break;
+    await delay(250);
+  } while (Date.now() < targetVisibleDeadline);
+  if (!targetNode?.enabled || !targetNode.bounds || targetNode.bounds.y < 0 || targetNode.bounds.y + targetNode.bounds.height > 900) {
+    throw new Error("Target session did not become visible in the Sessions panel search results");
+  }
+
+  beforeRows = await rows();
   const duplicatesBefore = beforeRows.map((row) => row.id).filter((id, i, all) => all.indexOf(id) !== i);
-  const target = beforeRows.filter((row) => row.id === sessionId);
+  targetRows = beforeRows.filter((row) => row.id === sessionId);
   if (!connected.gateway || connected.gateway.state !== "connected") throw new Error("Fresh app did not connect to the isolated Gateway");
   if (duplicatesBefore.length) throw new Error("Duplicate session IDs appeared before resume");
-  if (target.length !== 1 || !target[0].enabled) throw new Error("Expected exactly one enabled target session row");
+  if (targetRows.length !== 1 || !targetRows[0].enabled) throw new Error("Expected exactly one enabled target session row");
 
   await page.getByTestId("session.row." + sessionId).click();
-  let resumed;
   const resumeDeadline = Date.now() + 30000;
   do {
-    resumed = await page.state();
-    if (resumed.chat && resumed.chat.active_runtime_session_id === sessionId
-      && Number.isSafeInteger(resumed.chat.transcript_total_message_count)
-      && resumed.chat.transcript_total_message_count >= 2
-      && resumed.chat.transcript_page_loading !== true) break;
+    resumedState = await page.state();
+    if (resumedState.chat && resumedState.chat.active_runtime_session_id === sessionId
+      && Number.isSafeInteger(resumedState.chat.transcript_total_message_count)
+      && resumedState.chat.transcript_total_message_count >= 2
+      && resumedState.chat.transcript_page_loading !== true) break;
     await delay(250);
   } while (Date.now() < resumeDeadline);
 
   const afterRows = await rows();
   const duplicatesAfter = afterRows.map((row) => row.id).filter((id, i, all) => all.indexOf(id) !== i);
   const checks = {
-    gateway_connected: resumed.gateway && resumed.gateway.state === "connected",
-    profile_identity_matches: resumed.chat && resumed.chat.gateway_identity && resumed.chat.gateway_identity.matches === true,
-    target_session_active: resumed.chat && resumed.chat.active_runtime_session_id === sessionId,
-    transcript_restored: resumed.chat && Number.isSafeInteger(resumed.chat.transcript_total_message_count) && resumed.chat.transcript_total_message_count >= 2,
-    no_pending_submission: resumed.chat && resumed.chat.submission_pending === false && resumed.chat.submission_pending_count === 0,
-    no_uncertain_submission: resumed.chat && resumed.chat.submission_uncertain === false,
-    no_pending_approval: resumed.chat && resumed.chat.approval_pending_count === 0,
-    no_pending_clarification: resumed.chat && resumed.chat.clarify_pending_count === 0,
+    gateway_connected: resumedState.gateway && resumedState.gateway.state === "connected",
+    profile_identity_matches: resumedState.chat && resumedState.chat.gateway_identity && resumedState.chat.gateway_identity.matches === true,
+    target_session_active: resumedState.chat && resumedState.chat.active_runtime_session_id === sessionId,
+    transcript_restored: resumedState.chat && Number.isSafeInteger(resumedState.chat.transcript_total_message_count) && resumedState.chat.transcript_total_message_count >= 2,
+    no_pending_submission: resumedState.chat && resumedState.chat.submission_pending === false && resumedState.chat.submission_pending_count === 0,
+    no_uncertain_submission: resumedState.chat && resumedState.chat.submission_uncertain === false,
+    no_pending_approval: resumedState.chat && resumedState.chat.approval_pending_count === 0,
+    no_pending_clarification: resumedState.chat && resumedState.chat.clarify_pending_count === 0,
     session_rows_unique: duplicatesAfter.length === 0 && afterRows.filter((row) => row.id === sessionId).length === 1,
     prompt_not_submitted: true,
   };
@@ -98,9 +121,16 @@ try {
     observed_at: new Date().toISOString(),
     source_commit: execFileSync("git", ["rev-parse", "HEAD"], { cwd: workspace, encoding: "utf8" }).trim(),
     gateway_pid: gateway.pid, session_id: sessionId,
-    session_count: resumed.gateway ? resumed.gateway.session_count : null,
-    transcript_message_count: resumed.chat ? resumed.chat.transcript_total_message_count : null,
+    session_count: resumedState.gateway ? resumedState.gateway.session_count : null,
+    active_runtime_session_id: resumedState.chat ? resumedState.chat.active_runtime_session_id : null,
+    route_path: resumedState.route?.path ?? resumedState.route_path ?? null,
+    route_title: resumedState.route?.title ?? resumedState.route_title ?? null,
+    transcript_message_count: resumedState.chat ? resumedState.chat.transcript_total_message_count : null,
+    transcript_page_loading: resumedState.chat ? resumedState.chat.transcript_page_loading : null,
+    app_status: resumedState.status ?? null,
     visible_session_rows: afterRows.length, duplicate_session_ids: Array.from(new Set(duplicatesAfter)),
+    visible_session_ids: afterRows.map((row) => row.id),
+    target_row_before_resume: targetRows[0] || null,
     checks,
   };
 } catch (error) {

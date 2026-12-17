@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "kind": "hermes_native_offscreen_package_timing",
+  "run_id": "196ae179-49d7-4f21-a972-b0a6e25c1aad",
+  "captured_at_utc": "2026-12-16T16:56:06.658Z",
+  "platform": "win32",
+  "arch": "x64",
+  "environment": {
+    "os_release": "10.0.26300",
+    "cpu": "AMD Ryzen 7 5700                               ",
+    "logical_cpus": 16,
+    "total_memory_bytes": 68581384192,
+    "free_memory_bytes_at_start": 46814781440,
+    "architecture": "x64"
+  },
+  "candidate_source_fingerprint": "93ad13ec152661a8a34df805d7bd1776a3baa772a17c71413b5495b0c3f333fb",
+  "runs_per_package": 5,
+  "method": "Fresh off-screen native process per run; startup to protocol ready; semantic click to acknowledgement; process CPU and memory snapshots.",
+  "limitations": [
+    "Off-screen automation and Gateway disabled.",
+    "Action acknowledgement is not input-to-paint or frame latency.",
+    "CPU delta covers navigation and sampling only. Streaming, visible startup, widget transactions, disk writes and native event-loop lag are unmeasured.",
+    "Baseline and candidate are measured sequentially; background load and package source differences may affect results."
+  ],
+  "baseline": {
+    "label": "baseline",
+    "source_commit": "1ff5b7853dabc0cb30270efddb2ad2ff705e396e",
+    "doofusdock_source": "3024b426483460d029e9d737e5c5b01d11f9e3a0",
+    "package_name": "HermesNative-Package-Acceptance-1ff5b78-20261215-1807",
+    "samples": [
+      {
+        "run": 1,
+        "startup_ready_ms": 299.21070000000003,
+        "actions": [
+          {
+            "control": "Settings",
+            "action_ms": 542.8829000000001
+          },
+          {
+            "control": "Sessions",
+            "action_ms": 543.6819
+          },
+          {
+            "control": "Capabilities",
+            "action_ms": 540.2438999999999
+          }
+        ],
+        "cpu_seconds_delta": 0.328125,
+        "working_set_bytes": 171552768,
+        "private_memory_bytes": 171913216
+      },
+      {
+        "run": 2,
+        "startup_ready_ms": 27.288400000000365,
+        "actions": [
+          {
+            "control": "Settings",
+            "action_ms": 540.1055999999999
+          },
+          {
+            "control": "Sessions",
+            "action_ms": 650.5340000000006
+          },
+          {
+            "control": "Capabilities",
+            "action_ms": 581.4087
+          }
+        ],
+        "cpu_seconds_delta": 0.46875,
+        "working_set_bytes": 158818304,
+        "private_memory_bytes": 172716032
+      },
+      {
+        "run": 3,
+        "startup_ready_ms": 36.26099999999951,
+        "actions": [
+          {
+            "control": "Settings",
+            "action_ms": 540.6810000000005
+          },
+          {
+            "control": "Sessions",
+            "action_ms": 567.6494000000002
+          },
+          {
+            "control": "Capabilities",
+            "action_ms": 519.6067999999996
+          }
+        ],
+        "cpu_seconds_delta": 0.4375,
+        "working_set_bytes": 158294016,
+        "private_memory_bytes": 171311104
+      },
+      {
+        "run": 4,
+        "startup_ready_ms": 26.139900000000125,
+        "actions": [
+          {
+            "control": "Settings",
+            "action_ms": 540.1498999999985
+          },
+          {
+            "control": "Sessions",
+            "action_ms": 546.1085999999996
+          },
+          {
+            "control": "Capabilities",
+            "action_ms": 536.6848000000009
+          }
+        ],
+        "cpu_seconds_delta": 0.421875,
+        "working_set_bytes": 159105024,
+        "private_memory_bytes": 172969984
+      },
+      {
+        "run": 5,
+        "startup_ready_ms": 28.187799999999697,
+        "actions": [
+          {
+            "control": "Settings",
+            "action_ms": 581.2393000000011
+          },
+          {
+            "control": "Sessions",
+            "action_ms": 590.7530000000006
+          },
+          {
+            "control": "Capabilities",
+            "action_ms": 581.859199999999
+          }
+        ],
+        "cpu_seconds_delta": 0.5625,
+        "working_set_bytes": 158228480,
+        "private_memory_bytes": 171401216
+      }
+    ],
+    "startup": {
+      "count": 5,
+      "min_ms": 26.139900000000125,
+      "p50_ms": 28.187799999999697,
+      "p95_ms": 299.21070000000003,
+      "max_ms": 299.21070000000003
+    },
+    "actions": {
+      "Settings": {
+        "count": 5,
+        "min_ms": 540.1055999999999,
+        "p50_ms": 540.6810000000005,
+        "p95_ms": 581.2393000000011,
+        "max_ms": 581.2393000000011
+      },
+      "Sessions": {
+        "count": 5,
+        "min_ms": 543.6819,
+        "p50_ms": 567.6494000000002,
+        "p95_ms": 650.5340000000006,
+        "max_ms": 650.5340000000006
+      },
+      "Capabilities": {
+        "count": 5,
+        "min_ms": 519.6067999999996,
+        "p50_ms": 540.2438999999999,
+        "p95_ms": 581.859199999999,
+        "max_ms": 581.859199999999
+      }
+    }
+  },
+  "candidate": {
+    "label": "candidate",
+    "source_commit": "78d3b689f7992fc17cd5bbb40587a9cf50311161",
+    "doofusdock_source": "fd51326dcccc09fe1c023a0b2b05e48e183cea7e",
+    "package_name": "HermesNative-Package-Acceptance-20261216-P0",
+    "samples": [
+      {
+        "run": 1,
+        "startup_ready_ms": 30.865900000000693,
+        "actions": [
+          {
+            "control": "Settings",
+            "action_ms": 578.043700000002
+          },
+          {
+            "control": "Sessions",
+            "action_ms": 567.7752
+          },
+          {
+            "control": "Capabilities",
+            "action_ms": 582.0472000000009
+          }
+        ],
+        "cpu_seconds_delta": 0.78125,
+        "working_set_bytes": 167358464,
+        "private_memory_bytes": 178782208
+      },
+      {
+        "run": 2,
+        "startup_ready_ms": 27.800799999997253,
+        "actions": [
+          {
+            "control": "Settings",
+            "action_ms": 561.7492999999995
+          },
+          {
+            "control": "Sessions",
+            "action_ms": 547.6208000000006
+          },
+          {
+            "control": "Capabilities",
+            "action_ms": 560.6403999999966
+          }
+        ],
+        "cpu_seconds_delta": 0.546875,
+        "working_set_bytes": 167661568,
+        "private_memory_bytes": 181252096
+      },
+      {
+        "run": 3,
+        "startup_ready_ms": 27.196799999997893,
+        "actions": [
+          {
+            "control": "Settings",
+            "action_ms": 599.3934000000008
+          },
+          {
+            "control": "Sessions",
+            "action_ms": 544.7780999999995
+          },
+          {
+            "control": "Capabilities",
+            "action_ms": 539.8542999999991
+          }
+        ],
+        "cpu_seconds_delta": 0.75,
+        "working_set_bytes": 167952384,
+        "private_memory_bytes": 183717888
+      },
+      {
+        "run": 4,
+        "startup_ready_ms": 27.241500000000087,
+        "actions": [
+          {
+            "control": "Settings",
+            "action_ms": 619.818299999999
+          },
+          {
+            "control": "Sessions",
+            "action_ms": 569.0150999999969
+          },
+          {
+            "control": "Capabilities",
+            "action_ms": 560.0236000000004
+          }
+        ],
+        "cpu_seconds_delta": 0.703125,
+        "working_set_bytes": 167743488,
+        "private_memory_bytes": 180449280
+      },
+      {
+        "run": 5,
+        "startup_ready_ms": 26.50100000000384,
+        "actions": [
+          {
+            "control": "Settings",
+            "action_ms": 580.7292999999991
+          },
+          {
+            "control": "Sessions",
+            "action_ms": 547.2260999999999
+          },
+          {
+            "control": "Capabilities",
+            "action_ms": 537.7357000000047
+          }
+        ],
+        "cpu_seconds_delta": 0.71875,
+        "working_set_bytes": 167329792,
+        "private_memory_bytes": 180768768
+      }
+    ],
+    "startup": {
+      "count": 5,
+      "min_ms": 26.50100000000384,
+      "p50_ms": 27.241500000000087,
+      "p95_ms": 30.865900000000693,
+      "max_ms": 30.865900000000693
+    },
+    "actions": {
+      "Settings": {
+        "count": 5,
+        "min_ms": 561.7492999999995,
+        "p50_ms": 580.7292999999991,
+        "p95_ms": 619.818299999999,
+        "max_ms": 619.818299999999
+      },
+      "Sessions": {
+        "count": 5,
+        "min_ms": 544.7780999999995,
+        "p50_ms": 547.6208000000006,
+        "p95_ms": 569.0150999999969,
+        "max_ms": 569.0150999999969
+      },
+      "Capabilities": {
+        "count": 5,
+        "min_ms": 537.7357000000047,
+        "p50_ms": 560.0236000000004,
+        "p95_ms": 582.0472000000009,
+        "max_ms": 582.0472000000009
+      }
+    }
+  },
+  "job_duration_ms": 40616.09420000001
+}

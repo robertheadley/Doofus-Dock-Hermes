@@ -46,3 +46,36 @@
 ### HUI-044 follow-up — accessibility label allocation (2026-12-03)
 
 Full candidate tests exposed that replacing transcript accessibility labels with a generic label hid assistant text and tool rows from assistive technology. The label now includes rendered message content again, which formats one accessible string per rendered row each frame. The optimization still avoids deep-cloning writable transcript JSON and reuses borrowed message text for Markdown; it does not remove every per-row allocation. The clean f654606 candidate passes 857 Hermes library, 17 automation protocol and 3 launcher tests after the fix. Visible frame and scroll timing remain unmeasured.
+
+## Doofus Code P0 portable navigation — 2026-12-16
+
+- **Scenario:** Five fresh off-screen processes per Windows package, Gateway disabled. Compare baseline 1ff5b785 with candidate 78d3b689, including uncommitted candidate source fingerprint 2f615fe2566be6c9d4eb9506971e229b031e8811c05338e16748083cdec12174.
+- **Method:** Run node apps/hermes-native/agent/acceptance/package-ui-timing.mjs with HERMES_BENCH_BASELINE and HERMES_BENCH_CANDIDATE pointing to verified package directories. The [raw receipt](../apps/hermes-native/artifacts/agent-ui/package-ui-timing-7ca8ac5c-c88d-4735-820a-c7070fcd49a2.json) contains all samples.
+- **Environment:** Windows 10.0.26300, AMD Ryzen 7 5700, 16 logical CPUs, x64. Baseline and candidate ran sequentially with background load.
+- **Startup to protocol ready:** p50 42.89 ms versus 43.11 ms. p95 95.51 ms versus 170.50 ms.
+- **Action acknowledgement p50, ms:** Baseline Settings 729.21, Sessions 759.73, Capabilities 751.22. Candidate Settings 770.76, Sessions 737.60, Capabilities 835.40.
+- **Memory:** Median working set 152.10 versus 155.43 MiB; private memory 163.66 versus 167.99 MiB.
+- **CPU:** Median process delta 0.234 versus 0.344 seconds during navigation and sampling.
+- **Job duration:** 61209 ms total.
+- **Limitations:** Small sequential sample with background load. No speedup claim. Input-to-paint, frame timing, streaming, storage writes, widget transactions and native event-loop lag require separate measurement.
+
+## Doofus Code P0 local widget and frame diagnostics — 2026-12-16
+
+- **Scenario:** 1440×900 synthetic session, 200 headless egui frames, 20 composer clicks and 10 isolated SQLite widget install/update/rollback cycles.
+- **Method:** cargo run --locked -p hermes-native --features agent-automation --example chat_edition_p0_bench. The [raw receipt](../apps/hermes-native/artifacts/agent-ui/chat-edition-p0-local-benchmark-20261216.json) includes source hashes and limitations.
+- **Environment:** Windows x64, AMD Ryzen 7 5700, 16 logical CPUs, debug build. Release compilation and a full suite ran concurrently.
+- **Startup:** App construction 3897.09 ms, first two headless frames 10.56 ms.
+- **Frame and input proxy:** Frame p50 5.49 ms, p95 6.89 ms. Composer click plus one frame p50 16.78 ms, p95 17.95 ms.
+- **Registry:** Install p50 1185.20 ms and p95 2033.58 ms. Update p50 1363.58 ms and p95 2204.13 ms. Rollback p50 1419.99 ms and p95 2272.19 ms.
+- **Storage:** SQLite file grew from 32,768 to 237,568 bytes across ten cycles. File size does not measure physical write traffic.
+- **Job duration:** 78,994.89 ms. CPU, memory and native event-loop lag were not isolated for this run.
+- **Live stream:** [Real-model receipt](../apps/hermes-native/artifacts/agent-ui/live-streaming-ui-edit-2026-12-16T23-21-27-727Z.json) measured send to visible marker 2515.81 ms, preview 123.78 ms, apply 162.19 ms, and stop acknowledgement 9586.26 ms.
+- **Live widget:** [Real-model receipt](../apps/hermes-native/artifacts/agent-ui/live-widget-result-2026-12-16T23-35-37-719Z.json) measured UI to observed registry install 2002.95 ms, update 3269.52 ms, rollback 3498.27 ms and second install 4121.82 ms. The polling interval and protocol overhead are included.
+- **Limitations:** Single-run diagnostics, synthetic headless frame and input proxies, and off-screen model interaction. No paired physical input-to-paint, write-byte tracing, event-loop lag or speedup claim. See the earlier portable navigation sample for process CPU and memory observations.
+
+
+## Doofus Code Windows process counters — 2026-12-17
+
+The [baseline receipt](../apps/hermes-native/artifacts/agent-ui/chat-edition-process-baseline-20261217.json) measures the portable automation helper running the offline 1440×900 session fixture and accessibility inspection. The package used Doofus UI fd51326 and Hermes Native base 78d3b689. It ran for 850.402 ms, with a peak working set of 92,807,168 bytes and 0.515625 CPU seconds. The receipt contains seven samples and Windows process I/O transfer counters.
+
+Reproduce with python apps/hermes-native/tools/measure_native_process.py --output <new-receipt.json> --scenario <description> --interval 0.1 -- <path-to-hermes-automation.exe> --viewport 1440x900 --session-cwd-fixture --inspect. The output path must be new. Counters cover the direct process, including non-disk I/O, and exclude child and GPU memory. They do not measure physical disk writes or application event-loop lag. The full Rust suite and release build ran concurrently, so timings are diagnostic.

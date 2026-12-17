@@ -308,6 +308,46 @@ impl ProtocolState {
                     "native_window": false
                 }),
             ),
+            "actions.activate" => {
+                let (role, name) = match resolve_locator(harness, &params, "") {
+                    Ok(locator) => locator,
+                    Err((code, message)) => return failure(id.clone(), code, message),
+                };
+                if let Err(error) = self.check_generation(&params) {
+                    return failure(id.clone(), error.0, error.1);
+                }
+                let matches = matching_nodes(harness, &role, &name);
+                if matches.len() != 1 {
+                    return failure(
+                        id.clone(),
+                        "ambiguous_or_missing_target".into(),
+                        format!(
+                            "expected one {role} named {name:?}, found {}",
+                            matches.len()
+                        ),
+                    );
+                }
+                if matches[0].accesskit_node().is_disabled() {
+                    return failure(
+                        id.clone(),
+                        "target_disabled".into(),
+                        format!("{role} named {name:?} is disabled"),
+                    );
+                }
+                let before_generation = self.generation;
+                let before_state = snapshot(app, before_generation);
+                matches[0].click_accesskit();
+                harness.run_steps(2);
+                self.generation = self.generation.saturating_add(1);
+                self.record_event(id, method, "succeeded", before_generation, self.generation);
+                success(
+                    id.clone(),
+                    json!({"request_id":request_id,"command":"ui.activate",
+                    "target":{"role":role,"name":name},"state_generation_before":before_generation,
+                    "state_generation_after":self.generation,"before":before_state,
+                    "after":snapshot(app,self.generation),"outcome":"succeeded"}),
+                )
+            }
             "actions.click" | "actions.right_click" => {
                 let (role, name) = match resolve_locator(harness, &params, "") {
                     Ok(locator) => locator,
@@ -1620,6 +1660,7 @@ fn capabilities() -> Value {
             {"id":"events.list","method":"events.list","permission":"read_only","implemented":true,"verification":"runtime"},
             {"id":"diagnostics.bundle","method":"diagnostics.bundle","permission":"read_only","implemented":true,"verification":"runtime"},
             {"id":"ui.click","method":"actions.click","permission":"ui_interaction","implemented":true,"verification":"headless_semantic"},
+            {"id":"ui.activate","method":"actions.activate","permission":"ui_interaction","implemented":true,"verification":"headless_accessibility_action"},
             {"id":"ui.right_click","method":"actions.right_click","permission":"ui_interaction","implemented":true,"verification":"headless_pointer_events"},
             {"id":"ui.scroll","method":"actions.scroll","permission":"ui_interaction","implemented":true,"verification":"headless_pointer_events"},
             {"id":"ui.scroll_at","method":"actions.scroll_at","permission":"ui_interaction","implemented":true,"verification":"headless_pointer_coordinates"},
@@ -1994,6 +2035,33 @@ mod tests {
         assert!(lines[0].len() < 1024);
         assert_eq!(second["id"], "state-2");
         assert_eq!(second["status"], "succeeded");
+    }
+
+    #[test]
+    fn accessible_activation_uses_the_control_action_and_rejects_disabled_targets() {
+        let profile = super::super::TemporaryProfile::create().expect("isolated profile");
+        let app = Rc::new(RefCell::new(app_with_sessions_sidebar(profile.0.clone())));
+        let frame_app = app.clone();
+        let mut harness = Harness::builder()
+            .with_size(egui::vec2(1440.0, 900.0))
+            .build_ui(move |ui| frame_app.borrow_mut().draw(ui));
+        let mut protocol = ProtocolState::default();
+        let result = protocol.handle(
+            json!({"version":1,"id":"activate-files","method":"actions.activate",
+            "params":{"test_id":"pane.files.toggle","expected_state_generation":0}}),
+            &mut harness,
+            &app,
+        );
+        assert_eq!(result["status"], "succeeded");
+        assert_eq!(result["result"]["after"]["panels"]["files"], true);
+        let disabled = protocol.handle(
+            json!({"version":1,"id":"activate-disabled","method":"actions.activate",
+            "params":{"role":"Button","name":"Run Agent (F5)","expected_state_generation":1}}),
+            &mut harness,
+            &app,
+        );
+        assert_eq!(disabled["error"]["code"], "target_disabled");
+        assert_eq!(protocol.generation, 1);
     }
 
     #[test]

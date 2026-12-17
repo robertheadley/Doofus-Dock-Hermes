@@ -1,4 +1,5 @@
 use std::{
+    collections::VecDeque,
     process::{Command, Stdio},
     sync::mpsc::{self, Receiver, Sender},
     thread,
@@ -9,6 +10,7 @@ const SAMPLE_INTERVAL: Duration = Duration::from_secs(5);
 const STALE_AFTER: Duration = Duration::from_secs(15);
 const PROBE_TIMEOUT: Duration = Duration::from_secs(2);
 const MAX_OUTPUT_BYTES: usize = 8 * 1024;
+const MAX_HISTORY_SAMPLES: usize = 60;
 const QUERY: &str = "--query-gpu=uuid,utilization.gpu,memory.free,memory.total,name";
 pub const HOST_WIDGET_DATA_KEY: &str = "_host";
 
@@ -24,7 +26,11 @@ pub struct GpuSample {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum GpuTelemetryState {
     Checking,
-    Available { sample: GpuSample, stale: bool },
+    Available {
+        sample: GpuSample,
+        stale: bool,
+        history: Vec<u8>,
+    },
     Unavailable(String),
 }
 
@@ -43,12 +49,17 @@ pub fn widget_runtime_data_model(state: &GpuTelemetryState) -> serde_json::Value
             "stale": false,
             "status": "GPU telemetry unavailable"
         }),
-        GpuTelemetryState::Available { sample, stale } => json!({
+        GpuTelemetryState::Available {
+            sample,
+            stale,
+            history,
+        } => json!({
             "available": true,
             "stale": stale,
             "status": if *stale { "Stale NVIDIA driver sample" } else { "Live NVIDIA driver sample" },
             "name": sample.name,
             "utilization_percent": sample.utilization_percent,
+            "utilization_history": history,
             "memory_free_mib": sample.memory_free_mib,
             "memory_total_mib": sample.memory_total_mib
         }),
@@ -75,6 +86,7 @@ pub struct HostGpuTelemetry {
     sender: Sender<Result<GpuSample, String>>,
     receiver: Receiver<Result<GpuSample, String>>,
     current: Option<(GpuSample, Instant)>,
+    history: VecDeque<u8>,
     error: Option<String>,
     next_probe: Instant,
     in_flight: bool,
@@ -87,6 +99,7 @@ impl Default for HostGpuTelemetry {
             sender,
             receiver,
             current: None,
+            history: VecDeque::with_capacity(MAX_HISTORY_SAMPLES),
             error: None,
             next_probe: Instant::now(),
             in_flight: false,
@@ -101,6 +114,17 @@ impl HostGpuTelemetry {
             self.in_flight = false;
             match result {
                 Ok(sample) => {
+                    if self
+                        .current
+                        .as_ref()
+                        .is_some_and(|(previous, _)| previous.uuid != sample.uuid)
+                    {
+                        self.history.clear();
+                    }
+                    if self.history.len() == MAX_HISTORY_SAMPLES {
+                        self.history.pop_front();
+                    }
+                    self.history.push_back(sample.utilization_percent);
                     self.current = Some((sample, Instant::now()));
                     self.error = None;
                 }
@@ -126,6 +150,7 @@ impl HostGpuTelemetry {
             GpuTelemetryState::Available {
                 sample: sample.clone(),
                 stale: now.duration_since(*sampled_at) > STALE_AFTER,
+                history: self.history.iter().copied().collect(),
             }
         } else if let Some(error) = &self.error {
             GpuTelemetryState::Unavailable(error.clone())
@@ -137,7 +162,13 @@ impl HostGpuTelemetry {
 
 fn query_gpu() -> Result<GpuSample, String> {
     let executable = nvidia_smi_path().ok_or_else(|| "nvidia-smi was not found".to_owned())?;
-    let mut child = Command::new(executable)
+    let mut command = Command::new(executable);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x08000000); // CREATE_NO_WINDOW
+    }
+    let mut child = command
         .args([QUERY, "--format=csv,noheader,nounits"])
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -341,15 +372,21 @@ mod tests {
         let live = widget_runtime_data_model(&GpuTelemetryState::Available {
             sample: sample.clone(),
             stale: false,
+            history: vec![21, 42],
         });
         assert_eq!(live["gpu"]["available"], true);
         assert_eq!(live["gpu"]["utilization_percent"], 42);
         assert_eq!(live["gpu"]["memory_free_mib"], 8192);
+        assert_eq!(
+            live["gpu"]["utilization_history"],
+            serde_json::json!([21, 42])
+        );
         assert_eq!(live["gpu"]["status"], "Live NVIDIA driver sample");
 
         let stale = widget_runtime_data_model(&GpuTelemetryState::Available {
             sample,
             stale: true,
+            history: vec![21, 42],
         });
         assert_eq!(stale["gpu"]["stale"], true);
         assert_eq!(stale["gpu"]["status"], "Stale NVIDIA driver sample");
@@ -360,6 +397,44 @@ mod tests {
         assert_eq!(unavailable["gpu"]["available"], false);
         assert!(unavailable["gpu"].get("utilization_percent").is_none());
         assert!(!unavailable.to_string().contains("private process detail"));
+    }
+
+    #[test]
+    fn history_is_bounded_and_resets_when_the_gpu_changes() {
+        let mut telemetry = HostGpuTelemetry::default();
+        telemetry.next_probe = Instant::now() + Duration::from_secs(60);
+        let ctx = egui::Context::default();
+        for value in 0..=MAX_HISTORY_SAMPLES {
+            telemetry
+                .sender
+                .send(Ok(GpuSample {
+                    uuid: "GPU-first".into(),
+                    utilization_percent: (value % 101) as u8,
+                    memory_free_mib: 10,
+                    memory_total_mib: 20,
+                    name: "Test GPU".into(),
+                }))
+                .expect("send fixture");
+        }
+        let GpuTelemetryState::Available { history, .. } = telemetry.poll(&ctx) else {
+            panic!("expected a sample");
+        };
+        assert_eq!(history.len(), MAX_HISTORY_SAMPLES);
+        assert_eq!(history[0], 1);
+        telemetry
+            .sender
+            .send(Ok(GpuSample {
+                uuid: "GPU-second".into(),
+                utilization_percent: 7,
+                memory_free_mib: 10,
+                memory_total_mib: 20,
+                name: "Second test GPU".into(),
+            }))
+            .expect("send second GPU fixture");
+        let GpuTelemetryState::Available { history, .. } = telemetry.poll(&ctx) else {
+            panic!("expected the second GPU");
+        };
+        assert_eq!(history, vec![7]);
     }
 
     #[test]
