@@ -67,3 +67,7 @@ required-features = ["agent-automation"]
 name = "html-preview-smoke"
 path = "src/bin/html-preview-smoke.rs"
 required-features = ["agent-automation"]
+
+[[example]]
+name = "chat_edition_visual_scales"
+required-features = ["agent-automation"]

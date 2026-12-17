@@ -38,6 +38,10 @@ pub(crate) struct TaskSnapshot {
     pub plan_pending: bool,
     pub plan_details: Option<String>,
     pub audit_status: Option<String>,
+    pub audit_stale: Option<bool>,
+    pub audit_verified: Option<bool>,
+    pub evidence_progress: Option<(u64, u64)>,
+    pub review_required: Option<bool>,
     pub complete: bool,
     pub progress: Option<(u64, u64)>,
     pub blocking_reason: Option<String>,
@@ -50,6 +54,42 @@ pub(crate) fn valid_id(value: &str) -> bool {
         && value
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b"._:-".contains(&b))
+}
+
+// Lifecycle evidence is a candidate projection. Only the audit can verify it.
+fn audit_projection(
+    data: &Value,
+) -> (
+    Option<String>,
+    Option<bool>,
+    Option<bool>,
+    Option<(u64, u64)>,
+    Option<bool>,
+) {
+    let audit = &data["lifecycle"]["audit"];
+    let status = audit["status"]
+        .as_str()
+        .filter(|s| safe_text(s, 64))
+        .map(str::to_owned);
+    let stale = audit["stale"].as_bool();
+    let verified = audit["verified"].as_bool().filter(|v| {
+        !*v || (stale == Some(false)
+            && status
+                .as_deref()
+                .is_some_and(|s| matches!(s, "verified" | "fully_verified" | "complete")))
+    });
+    let evidence = &data["lifecycle"]["evidence"];
+    let progress = evidence["verified"]
+        .as_u64()
+        .zip(evidence["total"].as_u64())
+        .filter(|(n, total)| *total > 0 && n <= total);
+    (
+        status,
+        stale,
+        verified,
+        progress,
+        data["handoff"]["review_required"].as_bool(),
+    )
 }
 
 fn safe_text(value: &str, max: usize) -> bool {
@@ -389,10 +429,8 @@ impl Client {
                 .ok()
                 .filter(|s| s.len() <= 32 * 1024 && safe_text(s, 32 * 1024))
         });
-        let audit_status = task["data"]["lifecycle"]["audit"]["status"]
-            .as_str()
-            .filter(|s| safe_text(s, 64))
-            .map(str::to_owned);
+        let (audit_status, audit_stale, audit_verified, evidence_progress, review_required) =
+            audit_projection(&task["data"]);
         let plan_pending = plan
             .as_ref()
             .is_some_and(|p| p["data"]["planning_pending"] == true);
@@ -452,6 +490,10 @@ impl Client {
             plan_pending,
             plan_details,
             audit_status,
+            audit_stale,
+            audit_verified,
+            evidence_progress,
+            review_required,
             complete: task["complete"] == true,
             progress: units,
             blocking_reason,
@@ -484,6 +526,9 @@ mod tests {
         assert_eq!(task.requirements[0].req_id, "REQ-001");
         assert_eq!(task.evidence_count, 1);
         assert!(!task.complete);
+        assert_eq!(task.audit_stale, Some(true));
+        assert_eq!(task.audit_verified, Some(false));
+        assert!(task.review_required.is_some());
         assert!(client.snapshot("other-task").is_err());
         let wrong_scope = Client::new(&endpoint, "other-scope", client.credential.clone()).unwrap();
         assert!(wrong_scope.list().is_err());
@@ -515,6 +560,27 @@ mod tests {
             })
             .is_err()
         );
+    }
+
+    #[test]
+    fn audit_projection_respects_freshness_and_separates_candidate_evidence() {
+        let mut data = json!({"lifecycle": {
+            "audit": {"status":"verified","stale":false,"verified":true},
+            "evidence": {"verified":3,"total":4}
+        }, "handoff":{"review_required":true}});
+        let (status, stale, verified, progress, review) = audit_projection(&data);
+        assert_eq!(status.as_deref(), Some("verified"));
+        assert_eq!(
+            (stale, verified, progress, review),
+            (Some(false), Some(true), Some((3, 4)), Some(true))
+        );
+        data["lifecycle"]["audit"]["stale"] = json!(true);
+        data["lifecycle"]["evidence"]["verified"] = json!(5);
+        let (_, stale, verified, progress, _) = audit_projection(&data);
+        assert_eq!((stale, verified, progress), (Some(true), None, None));
+        data["lifecycle"]["audit"] = json!({"status":"partial","stale":false,"verified":true});
+        assert_eq!(audit_projection(&data).2, None);
+        assert_eq!(audit_projection(&json!({})), (None, None, None, None, None));
     }
 
     #[test]

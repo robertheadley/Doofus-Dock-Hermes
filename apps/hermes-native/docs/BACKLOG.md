@@ -857,3 +857,8 @@ Keep CE-02 open for interactive approvals, cancellation and error recovery, desp
 - [x] Verify live workspace preview and apply while streaming, draft and session continuity, and stop acknowledgement. See the [receipt](../artifacts/agent-ui/live-streaming-ui-edit-2026-12-16T23-21-27-727Z.json).
 - [ ] Finish the scoped live approval, denial and error recovery gate, including durable receipts.
 - [ ] Verify the final portable package and physical display against agreed visual tolerances. Complete remaining performance and resource measurements in the [canonical plan](../../../docs/CHAT_EDITION_PLAN.md).
+
+
+### Responsive Chat Edition validation — 2026-12-17
+
+The [scale captures](../artifacts/agent-ui/chat-edition-scale-20261217/receipt.json) and [reference comparison](../artifacts/agent-ui/chat-edition-scale-reference-comparison-20261217.json) cover simulated UI scales. Keep CE-07 open for physical DPI and agreed visual tolerances. CE-02 and CE-03 still require managed bridge and authoritative audit acceptance. See the [canonical plan](../../../docs/CHAT_EDITION_PLAN.md).

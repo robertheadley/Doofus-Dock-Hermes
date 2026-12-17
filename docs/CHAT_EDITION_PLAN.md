@@ -389,3 +389,14 @@ The [live native task receipt](../apps/hermes-native/artifacts/agent-ui/live-nat
 The native app now pins separately published Doofus UI 9d71c751. Its shared renderer displays actual bound sparkline history and an unavailable state when data is missing. The [UI renderer commit](https://github.com/robertheadley/doofusdock/commit/9d71c751ed9eff0ccbe62005d39f6f46cc61094c) passed 234 renderer tests. The native vendor crosswalk matches the published source, and the locked dependency fetch passes. The [Windows process baseline](../apps/hermes-native/artifacts/agent-ui/chat-edition-process-baseline-20261217.json) adds CPU, memory and process I/O counters for an earlier portable package. Physical write bytes and event-loop lag remain unmeasured.
 
 Live widget generation, changed-value update/rollback, scoped approval/denial, error recovery and isolated host planning/execution have separate receipts above. The managed bridge still reports tunnel_client_not_seen. Reference tolerances and physical DPI variants remain unaccepted. CE-00–07 and P0 retain their open statuses pending their remaining gates.
+
+
+### P0 responsive reference captures — 2026-12-17
+
+The [scale capture receipt](../apps/hermes-native/artifacts/agent-ui/chat-edition-scale-20261217/receipt.json) records synthetic 100%, 125%, 150% and 200% native renders at 1672×941. Rendered checks cover header control separation and access to the compact Task Manager. The [reference comparison](../apps/hermes-native/artifacts/agent-ui/chat-edition-scale-reference-comparison-20261217.json) remains unassessed. The rail scrolls within the available height at higher scales. Physical monitor DPI, fullscreen reference pairing and agreed tolerances remain open.
+
+The [portable smoke](../apps/hermes-native/artifacts/agent-ui/portable-package-ui-smoke-ff158253-2026-12-17T18-26-45-009Z.json), [live widget lifecycle](../apps/hermes-native/artifacts/agent-ui/live-widget-result-2026-12-17T18-31-23-522Z.json), [scoped approval](../apps/hermes-native/artifacts/agent-ui/live-scoped-approval-7912986ee2014e0eb7410819f5dbae65.json), and [error recovery](../apps/hermes-native/artifacts/agent-ui/live-error-recovery-8de2d0dd2cf84c5a9a9c02fd472a5847.json) apply to package ff158253. A subsequent isolated planning attempt received a provider HTTP 500 and the client kept the plan unavailable. The earlier successful isolated task receipt remains valid for its run. Managed bridge access is still unverified.
+
+### P0 audit freshness projection — 2026-12-17
+
+The Task Manager now distinguishes the service's audit freshness and verified verdict from its evidence-candidate counts and review request. Missing, inconsistent or stale audit data cannot be shown as verified. Merge readiness remains unassessed because the bridge exposes no merge verdict. The isolated bridge and rendered/native tests cover this projection; managed tunnel access and an authoritative merge decision remain open.

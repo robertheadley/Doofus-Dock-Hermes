@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "kind": "chat_edition_synthetic_scale_captures",
+  "fixture": "offline session working-directory fixture",
+  "captures": [
+    {
+      "file": "chat-edition-scale-100pct.png",
+      "pixels_per_point": 1.0,
+      "physical_size": [
+        1672,
+        941
+      ],
+      "logical_size": [
+        1672.0,
+        941.0
+      ],
+      "sha256": "528f458dc4250a3073c7402929972d34baa5fe905f734bcf617ea1f779c6a5ca"
+    },
+    {
+      "file": "chat-edition-scale-125pct.png",
+      "pixels_per_point": 1.25,
+      "physical_size": [
+        1672,
+        941
+      ],
+      "logical_size": [
+        1337.5999755859375,
+        752.7999877929688
+      ],
+      "sha256": "47c5af10280df73eb4e217969ac50599ca492d9b58e87877cd216a0bb67d9808"
+    },
+    {
+      "file": "chat-edition-scale-150pct.png",
+      "pixels_per_point": 1.5,
+      "physical_size": [
+        1672,
+        941
+      ],
+      "logical_size": [
+        1114.6666259765625,
+        627.3333129882812
+      ],
+      "sha256": "d6560d1304310cf204fe8b5f1620b7e6da78d674e675dd7b01704faa8b1ec388"
+    },
+    {
+      "file": "chat-edition-scale-200pct.png",
+      "pixels_per_point": 2.0,
+      "physical_size": [
+        1672,
+        941
+      ],
+      "logical_size": [
+        836.0,
+        470.5
+      ],
+      "sha256": "834dc0015a4542e399bd2b137c56368e30cf358896fab7a593b0c7580352b94f"
+    }
+  ],
+  "acceptance": "unassessed",
+  "limitations": [
+    "Headless egui rendering at simulated scale factors.",
+    "Physical monitor DPI and operator-approved visual tolerances require separate acceptance."
+  ],
+  "source_sha256": {
+    "apps/hermes-native/src/app.rs": "95c85c6aa1de9b27a6e8f31a7387b9b0461254bd88353de0635bfdde4ca236c8",
+    "apps/hermes-native/examples/chat_edition_visual_scales.rs": "a92b6e4ce882b7bb47c9d569e380603f5d6b75c537cf27978634c35641df6b63"
+  }
+}

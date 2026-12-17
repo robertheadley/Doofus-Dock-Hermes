@@ -576,7 +576,18 @@ impl TaskPanel {
                 }
                 ui.label(format!("Service completion verdict · {}", if task.complete { "verified" } else { "open" }));
                 if let Some(status) = &task.audit_status {
-                    ui.label(format!("Service audit · {status}"));
+                    let freshness = match task.audit_stale {
+                        Some(true) => "stale",
+                        Some(false) => "current",
+                        None => "freshness unavailable",
+                    };
+                    ui.label(format!("Service audit · {status} · {freshness}"));
+                }
+                if let Some((verified, total)) = task.evidence_progress {
+                    ui.label(format!("Evidence candidates · {verified} / {total}"));
+                }
+                if task.review_required == Some(true) {
+                    ui.label("Service requests review");
                 }
                 if let Some(details) = &task.plan_details {
                     CollapsingHeader::new("Plan scope and validation")
@@ -636,6 +647,10 @@ mod tests {
             plan_pending: false,
             plan_details: Some(r#"{"goal":"Inspect source"}"#.into()),
             audit_status: None,
+            audit_stale: None,
+            audit_verified: None,
+            evidence_progress: None,
+            review_required: None,
             complete: false,
             progress: None,
             blocking_reason: None,

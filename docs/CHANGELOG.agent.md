@@ -9226,3 +9226,34 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
   "follow_up": "Retain live and visual acceptance as separate gates."
 }
 ```
+
+
+```json
+{
+  "id": "doofus-code-p0-responsive-scale-20261217",
+  "timestamp": "2026-12-17T20:34:26.583318+00:00",
+  "what": "Added simulated scale captures and responsive chat header, rail and Task Manager access.",
+  "why": "Rendered captures exposed overlap and overflow at high scaling.",
+  "components": [
+    "Native chat shell",
+    "Visual acceptance tooling"
+  ],
+  "type": "fix",
+  "validation": "Four rendered widths pass overlap checks; four scale captures and the reference comparison were validated.",
+  "performance": "No performance claim.",
+  "risks": "Headless scale simulation does not establish physical DPI or approved visual tolerance.",
+  "follow_up": "Complete physical display and full reference acceptance."
+}
+```
+
+## doofus-code-p0-audit-freshness-20261217
+- id: doofus-code-p0-audit-freshness-20261217
+- timestamp: 2026-12-17T20:45:18.979214+00:00
+- what: Added scoped audit freshness and evidence-candidate projection to Task Manager.
+- why: Avoid presenting stale audits or candidate evidence as verified requirements.
+- components: Hermes-Doofus client, native Task Manager, P0 documentation
+- type: fix
+- validation: Added projection regression and real-bridge assertions; full native suite and isolated bridge validation are being run.
+- performance: No additional bridge requests.
+- risks: Merge readiness is unassessed; managed bridge remains unavailable.
+- follow_up: Record final validation and packaged smoke results.

@@ -423,3 +423,12 @@ The [isolated live task receipt](../../../apps/hermes-native/artifacts/agent-ui/
 ## P0 pinned renderer and process counters — 2026-12-17
 
 The native manifest, lockfiles and vendored packages now use Doofus UI 9d71c751ed9eff0ccbe62005d39f6f46cc61094c. The shared renderer handles live bound sparkline samples and missing telemetry, with 234 renderer tests passing. The [process baseline](../artifacts/agent-ui/chat-edition-process-baseline-20261217.json) records Windows direct-child CPU, memory and I/O counters for the earlier portable package. See [benchmarks](../../../docs/BENCHMARKS.md) for the method and measurement limits. Managed bridge access, physical DPI variants and approved visual tolerances remain open.
+
+
+### Responsive reference and package validation — 2026-12-17
+
+The [four simulated scale captures](../artifacts/agent-ui/chat-edition-scale-20261217/receipt.json) and [reference comparison](../artifacts/agent-ui/chat-edition-scale-reference-comparison-20261217.json) expose layout at varied pixels per point. The responsive header and scrolling rail have rendered checks. Physical DPI and operator-approved tolerances remain open. Package ff158253 passed [navigation smoke](../artifacts/agent-ui/portable-package-ui-smoke-ff158253-2026-12-17T18-26-45-009Z.json), [widget lifecycle](../artifacts/agent-ui/live-widget-result-2026-12-17T18-31-23-522Z.json), [scoped approval](../artifacts/agent-ui/live-scoped-approval-7912986ee2014e0eb7410819f5dbae65.json) and [error recovery](../artifacts/agent-ui/live-error-recovery-8de2d0dd2cf84c5a9a9c02fd472a5847.json). A later task-planning attempt failed on a provider HTTP 500. Managed tunnel and authoritative audit acceptance remain open.
+
+### Audit freshness projection — 2026-12-17
+
+Task Manager consumes the scoped service's lifecycle audit status, stale and verified flags, candidate evidence counts and review request. Candidate counts remain separate from the audit verdict. Missing or inconsistent flags do not establish verification. Merge readiness remains unassessed. The managed bridge remains unavailable.

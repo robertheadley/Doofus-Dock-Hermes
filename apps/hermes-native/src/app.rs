@@ -6577,6 +6577,7 @@ fn render_message() -> &'static str {
     }
 
     fn toolbar(&mut self, ui: &mut Ui) {
+        let task_panel_docked = ui.available_width() >= 1120.0;
         ui.allocate_ui_with_layout(
             Vec2::new(ui.available_width(), if self.narrow_viewport { 48.0 } else { 80.0 }),
             Layout::top_down(Align::Min),
@@ -6609,8 +6610,7 @@ fn render_message() -> &'static str {
                                 }
                             }
                             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if !self.narrow_viewport
-                            && matches!(&self.route, AppRoute::NewChat | AppRoute::Session(_))
+                        if matches!(&self.route, AppRoute::NewChat | AppRoute::Session(_))
                         {
                             let saved_visibility = effective_ui_patch_parameters(
                                 self.ui_patch_preview
@@ -6620,9 +6620,8 @@ fn render_message() -> &'static str {
                             )
                             .and_then(|parameters| parameters.task_panel_visible)
                             .unwrap_or(true);
-                            let visible = self
-                                .mockup_task_panel_visibility_override
-                                .unwrap_or(saved_visibility);
+                            let visible = self.mockup_task_panel_visibility_override
+                                .unwrap_or(saved_visibility && task_panel_docked);
                             if ui
                                 .button(if visible { "Hide Task Manager" } else { "Show Task Manager" })
                                 .on_hover_text("Toggle the right-side Task Manager for this window")
@@ -6708,8 +6707,11 @@ fn render_message() -> &'static str {
 
     fn chat_product_navigation(&mut self, ui: &mut Ui) {
         ui.horizontal(|ui| {
-            let tab_row_width = 320.0;
-            ui.add_space(((ui.available_width() - tab_row_width) * 0.5).max(0.0));
+            let width = ui.available_width();
+            let compact = width < 1400.0;
+            if !compact {
+                ui.add_space(((width - 320.0) * 0.5).max(0.0));
+            }
             ui.add_space(12.0);
             ui.separator();
             let tabs = [
@@ -6760,83 +6762,87 @@ fn render_message() -> &'static str {
             ui.separator();
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.add_space(12.0);
-                let active = self.workspace.active_profile().to_owned();
-                let options = self
-                    .workspace
-                    .profile_ids()
-                    .into_iter()
-                    .map(|option| {
-                        let title = self.workspace.profile_title(&option);
-                        (option, title)
-                    })
-                    .collect::<Vec<_>>();
-                let title = self.workspace.profile_title(&active);
-                let mut selected = active.clone();
-                egui::ComboBox::new("layout-profile", "Layout profile")
-                    .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
-                    .selected_text(title)
-                    .show_ui(ui, |ui| {
-                        if ui.button("Save current layout as…").clicked() {
-                            self.layout_preset_name.clear();
-                            self.layout_preset_editor_open = true;
-                            ui.close();
-                        }
-                        if self.workspace.is_user_profile(&active)
-                            && ui.button("Delete selected user layout").clicked()
-                        {
-                            match self.workspace.delete_user_layout_preset(&active) {
-                                Ok(()) => {
-                                    selected = self.workspace.active_profile().to_owned();
-                                    self.status = "Deleted user layout".into();
-                                    ui.close();
-                                }
-                                Err(error) => self.status = error,
-                            }
-                        }
-                        for (option, title) in options {
-                            if ui
-                                .selectable_value(&mut selected, option.to_owned(), title)
-                                .clicked()
-                            {
-                                ui.close();
-                            }
-                        }
-                    });
-                if selected != active {
-                    self.execute_registered_action(RegisteredUiAction::SelectLayoutProfile {
-                        profile_id: selected.clone(),
-                    })
-                    .unwrap_or_else(|_| {
-                        self.status = format!(
-                            "Could not apply {} layout",
-                            self.workspace.profile_title(&selected)
-                        )
-                    });
-                }
-
-                let previous = self.workspace.preferences.mode;
-                let mut selected_mode = previous;
-                egui::ComboBox::new("interface-mode", "Interface mode")
-                    .selected_text(match previous {
-                        InterfaceMode::Advanced => "Advanced",
-                        InterfaceMode::Simple => "Simple",
-                    })
-                    .show_ui(ui, |ui| {
-                        ui.selectable_value(
-                            &mut selected_mode,
-                            InterfaceMode::Advanced,
-                            "Advanced",
-                        );
-                        ui.selectable_value(&mut selected_mode, InterfaceMode::Simple, "Simple");
-                    });
-                if previous != selected_mode {
-                    self.execute_registered_action(RegisteredUiAction::SetInterfaceMode {
-                        mode: selected_mode,
-                    })
-                    .unwrap_or_else(|error| self.status = error);
+                if compact {
+                    ui.menu_button("Layout", |ui| self.chat_layout_controls(ui));
+                } else {
+                    self.chat_layout_controls(ui);
                 }
             });
         });
+    }
+
+    fn chat_layout_controls(&mut self, ui: &mut Ui) {
+        let active = self.workspace.active_profile().to_owned();
+        let options = self
+            .workspace
+            .profile_ids()
+            .into_iter()
+            .map(|option| {
+                let title = self.workspace.profile_title(&option);
+                (option, title)
+            })
+            .collect::<Vec<_>>();
+        let title = self.workspace.profile_title(&active);
+        let mut selected = active.clone();
+        egui::ComboBox::new("layout-profile", "Layout profile")
+            .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+            .selected_text(title)
+            .show_ui(ui, |ui| {
+                if ui.button("Save current layout as…").clicked() {
+                    self.layout_preset_name.clear();
+                    self.layout_preset_editor_open = true;
+                    ui.close();
+                }
+                if self.workspace.is_user_profile(&active)
+                    && ui.button("Delete selected user layout").clicked()
+                {
+                    match self.workspace.delete_user_layout_preset(&active) {
+                        Ok(()) => {
+                            selected = self.workspace.active_profile().to_owned();
+                            self.status = "Deleted user layout".into();
+                            ui.close();
+                        }
+                        Err(error) => self.status = error,
+                    }
+                }
+                for (option, title) in options {
+                    if ui
+                        .selectable_value(&mut selected, option.to_owned(), title)
+                        .clicked()
+                    {
+                        ui.close();
+                    }
+                }
+            });
+        if selected != active {
+            self.execute_registered_action(RegisteredUiAction::SelectLayoutProfile {
+                profile_id: selected.clone(),
+            })
+            .unwrap_or_else(|_| {
+                self.status = format!(
+                    "Could not apply {} layout",
+                    self.workspace.profile_title(&selected)
+                )
+            });
+        }
+
+        let previous = self.workspace.preferences.mode;
+        let mut selected_mode = previous;
+        egui::ComboBox::new("interface-mode", "Interface mode")
+            .selected_text(match previous {
+                InterfaceMode::Advanced => "Advanced",
+                InterfaceMode::Simple => "Simple",
+            })
+            .show_ui(ui, |ui| {
+                ui.selectable_value(&mut selected_mode, InterfaceMode::Advanced, "Advanced");
+                ui.selectable_value(&mut selected_mode, InterfaceMode::Simple, "Simple");
+            });
+        if previous != selected_mode {
+            self.execute_registered_action(RegisteredUiAction::SetInterfaceMode {
+                mode: selected_mode,
+            })
+            .unwrap_or_else(|error| self.status = error);
+        }
     }
 
     fn draw_layout_preset_editor(&mut self, ctx: &egui::Context) {
@@ -7072,14 +7078,15 @@ fn render_message() -> &'static str {
             .and_then(|candidate| candidate.capabilities.get(&model))
             .map(|capabilities| capabilities.reasoning)
             .unwrap_or(true);
+        let compact = ui.available_width() < 1350.0;
         ui.allocate_ui_with_layout(
             Vec2::new(ui.available_width(), 38.0),
-            Layout::left_to_right(Align::Center),
+            Layout::left_to_right(Align::Center).with_main_wrap(true),
             |ui| {
                 ui.add_space(10.0);
                 if is_session {
                     let workspace_response = ui.label(
-                        RichText::new(format!("Workspace: {workspace_label}"))
+                        RichText::new(format!("Workspace: {}", truncate_inspector_text(&workspace_label, 32)))
                             .size(CAPTION_TEXT_SIZE)
                             .color(TEXT),
                     );
@@ -7095,7 +7102,7 @@ fn render_message() -> &'static str {
                         .as_ref()
                         .is_some_and(GatewayEndpoint::uses_local_loopback_gateway);
                     let response = ui.menu_button(
-                        RichText::new(format!("Workspace: {workspace_label}"))
+                        RichText::new(format!("Workspace: {}", truncate_inspector_text(&workspace_label, 32)))
                             .size(CAPTION_TEXT_SIZE),
                         |ui| {
                             ui.label(if local_gateway {
@@ -7165,7 +7172,7 @@ fn render_message() -> &'static str {
                 };
                 let model_button = ui.add_enabled(
                     can_change_model,
-                    egui::Button::new(RichText::new(model_label).size(CAPTION_TEXT_SIZE)),
+                    egui::Button::new(RichText::new(truncate_inspector_text(&model_label, 40)).size(CAPTION_TEXT_SIZE)).truncate(),
                 );
                 if model_button.clicked() {
                     if is_session {
@@ -7258,47 +7265,62 @@ fn render_message() -> &'static str {
                         );
                     }
                 }
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    if matches!(self.route, AppRoute::NewChat | AppRoute::Session(_)) {
-                        let run_enabled = self.can_run_agent_from_current_chat();
-                        let run_accent = self
-                            .current_workbench()
-                            .map_or(ACCENT, |workbench| workbench.title);
-                        let run = ui
-                            .add_enabled(
-                                run_enabled,
-                                egui::Button::new(
-                                    RichText::new("Run Agent (F5)").strong().color(BG),
-                                )
-                                .fill(run_accent),
-                            )
-                            .accessible_name("Run Agent (F5)")
-                            .on_hover_text(if run_enabled {
-                                "Start this prompt with Hermes"
-                            } else {
-                                "Connect Hermes and enter a ready prompt to run the agent"
-                            });
-                        if run.clicked() {
-                            self.run_agent_from_current_chat();
-                        }
-                        ui.add_space(8.0);
-                    }
-                    let color = if gateway_connected {
-                        Color32::from_rgb(52, 211, 153)
-                    } else {
-                        MUTED
-                    };
-                    ui.label(
-                        RichText::new(&gateway_label)
-                            .size(CAPTION_TEXT_SIZE)
-                            .color(color),
-                    )
-                    .accessible_name(&gateway_accessible_name)
-                    .on_hover_text(&gateway_accessible_name);
-                    ui.add_space(10.0);
-                });
+                if !compact {
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        self.chat_run_status(ui, &gateway_label, &gateway_accessible_name);
+                    });
+                }
             },
         );
+        if compact {
+            ui.allocate_ui_with_layout(
+                Vec2::new(ui.available_width(), 28.0),
+                Layout::right_to_left(Align::Center),
+                |ui| self.chat_run_status(ui, &gateway_label, &gateway_accessible_name),
+            );
+        }
+    }
+
+    fn chat_run_status(&mut self, ui: &mut Ui, gateway_label: &str, gateway_accessible_name: &str) {
+        let gateway_connected = self.gateway_connected;
+        if matches!(self.route, AppRoute::NewChat | AppRoute::Session(_)) {
+            let run_enabled = self.can_run_agent_from_current_chat();
+            let run_accent = self
+                .current_workbench()
+                .map_or(ACCENT, |workbench| workbench.title);
+            let run = ui
+                .add_enabled(
+                    run_enabled,
+                    egui::Button::new(RichText::new("Run Agent (F5)").strong().color(BG))
+                        .fill(run_accent),
+                )
+                .accessible_name("Run Agent (F5)")
+                .on_hover_text(if run_enabled {
+                    "Start this prompt with Hermes"
+                } else {
+                    "Connect Hermes and enter a ready prompt to run the agent"
+                });
+            if run.clicked() {
+                self.run_agent_from_current_chat();
+            }
+            ui.add_space(8.0);
+        }
+        let color = if gateway_connected {
+            Color32::from_rgb(52, 211, 153)
+        } else {
+            MUTED
+        };
+        ui.add(
+            egui::Label::new(
+                RichText::new(gateway_label)
+                    .size(CAPTION_TEXT_SIZE)
+                    .color(color),
+            )
+            .truncate(),
+        )
+        .accessible_name(gateway_accessible_name)
+        .on_hover_text(gateway_accessible_name);
+        ui.add_space(10.0);
     }
 
     fn mockup_activity_rail(&mut self, ui: &mut Ui, rect: Rect) {
@@ -7315,56 +7337,66 @@ fn render_message() -> &'static str {
             [rect.right_bottom(), rect.right_top()],
             Stroke::new(1.0, Color32::from_rgb(48, 63, 82)),
         );
-        rail.add_space(8.0);
-        let entries = [
-            ("Chat", "Open chat", Some("/"), None),
-            ("Sessions", "Toggle sessions panel", None, Some(SESSIONS)),
-            ("Bots", "Toggle Bots panel", None, Some(BOTS)),
-            ("Review", "Toggle review panel", None, Some(REVIEW)),
-            ("Files", "Toggle file browser", None, Some(FILES)),
-            ("Terminal", "Toggle terminal panel", None, Some(TERMINAL)),
-            ("Artifacts", "Open artifacts", Some("/artifacts"), None),
-        ];
-        for (label, description, route, panel) in entries {
-            let selected = match (route, panel) {
-                (Some("/"), _) => matches!(self.route, AppRoute::NewChat | AppRoute::Session(_)),
-                (Some(path), _) => self.route.path() == path,
-                (_, Some(panel)) => self.workspace.pane_is_open(panel),
-                _ => false,
-            };
-            let label = if selected {
-                RichText::new(label).size(11.0).color(active_accent)
-            } else {
-                RichText::new(label).size(11.0)
-            };
-            let stroke = if selected {
-                Stroke::new(1.0, active_accent)
-            } else {
-                Stroke::NONE
-            };
-            let response = rail
-                .add_sized(
-                    [rect.width() - 10.0, 44.0],
-                    egui::Button::selectable(selected, label)
-                        .fill(if selected { PANEL_ALT } else { PANEL })
-                        .stroke(stroke)
-                        .corner_radius(egui::CornerRadius::same(6)),
-                )
-                .on_hover_text(description);
-            if response.clicked() {
-                if let Some(path) = route {
-                    self.execute_registered_action(RegisteredUiAction::Navigate {
-                        path: path.to_owned(),
-                    })
-                    .unwrap_or_else(|error| self.status = error);
-                } else if let Some(panel) = panel {
-                    self.execute_registered_action(RegisteredUiAction::TogglePane {
-                        panel: panel.to_owned(),
-                    })
-                    .unwrap_or_else(|error| self.status = error);
+        rail.set_min_size(rect.size());
+        rail.shrink_clip_rect(rect);
+        egui::ScrollArea::vertical()
+            .id_salt("chat-edition-activity-rail")
+            .auto_shrink([false, false])
+            .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
+            .show(&mut rail, |rail| {
+                rail.add_space(8.0);
+                let entries = [
+                    ("Chat", "Open chat", Some("/"), None),
+                    ("Sessions", "Toggle sessions panel", None, Some(SESSIONS)),
+                    ("Bots", "Toggle Bots panel", None, Some(BOTS)),
+                    ("Review", "Toggle review panel", None, Some(REVIEW)),
+                    ("Files", "Toggle file browser", None, Some(FILES)),
+                    ("Terminal", "Toggle terminal panel", None, Some(TERMINAL)),
+                    ("Artifacts", "Open artifacts", Some("/artifacts"), None),
+                ];
+                for (label, description, route, panel) in entries {
+                    let selected = match (route, panel) {
+                        (Some("/"), _) => {
+                            matches!(self.route, AppRoute::NewChat | AppRoute::Session(_))
+                        }
+                        (Some(path), _) => self.route.path() == path,
+                        (_, Some(panel)) => self.workspace.pane_is_open(panel),
+                        _ => false,
+                    };
+                    let label = if selected {
+                        RichText::new(label).size(11.0).color(active_accent)
+                    } else {
+                        RichText::new(label).size(11.0)
+                    };
+                    let stroke = if selected {
+                        Stroke::new(1.0, active_accent)
+                    } else {
+                        Stroke::NONE
+                    };
+                    let response = rail
+                        .add_sized(
+                            [rect.width() - 10.0, 44.0],
+                            egui::Button::selectable(selected, label)
+                                .fill(if selected { PANEL_ALT } else { PANEL })
+                                .stroke(stroke)
+                                .corner_radius(egui::CornerRadius::same(6)),
+                        )
+                        .on_hover_text(description);
+                    if response.clicked() {
+                        if let Some(path) = route {
+                            self.execute_registered_action(RegisteredUiAction::Navigate {
+                                path: path.to_owned(),
+                            })
+                            .unwrap_or_else(|error| self.status = error);
+                        } else if let Some(panel) = panel {
+                            self.execute_registered_action(RegisteredUiAction::TogglePane {
+                                panel: panel.to_owned(),
+                            })
+                            .unwrap_or_else(|error| self.status = error);
+                        }
+                    }
                 }
-            }
-        }
+            });
     }
 
     fn mockup_task_panel(&mut self, ui: &mut Ui, rect: Rect) {
@@ -8004,8 +8036,23 @@ fn render_message() -> &'static str {
                             }
                         });
                     }
-                    if let Some(status) = self.hermes_doofus_panel.snapshot().and_then(|s| s.audit_status.as_ref()) {
-                        panel.label(format!("Service audit · {status}"));
+                    if let Some(task) = self.hermes_doofus_panel.snapshot().filter(|s| s.audit_status.is_some()) {
+                        let status = task.audit_status.as_deref().unwrap_or("unknown");
+                        let freshness = match task.audit_stale {
+                            Some(true) => "stale",
+                            Some(false) => "current",
+                            None => "freshness unavailable",
+                        };
+                        panel.label(format!("Service audit · {status} · {freshness}"));
+                        if task.audit_verified == Some(true) {
+                            panel.label("Service audit · verified");
+                        }
+                        if let Some((verified, total)) = task.evidence_progress {
+                            panel.label(format!("Evidence candidates · {verified} / {total}"));
+                        }
+                        if task.review_required == Some(true) {
+                            panel.label("Service requests review");
+                        }
                     } else {
                         panel.label("Unverified claims · not audited");
                     }
@@ -49688,8 +49735,10 @@ fn mockup_activity_rail_width(content_width: f32, parameters: Option<UiPatchPara
         0.0
     } else if content_width >= 1120.0 {
         72.0
+    } else if content_width >= 640.0 {
+        76.0
     } else {
-        58.0
+        0.0
     }
 }
 
@@ -84310,6 +84359,64 @@ mod tests {
     }
 
     #[test]
+    fn scaled_chat_header_controls_stay_visible_and_separate() {
+        use egui_kittest::kittest::Queryable;
+        for width in [836.0_f32, 1115.0, 1338.0, 1672.0] {
+            let (mut app, profile_dir) = isolated_app();
+            app.load_session_cwd_fixture_for_automation();
+            let mut harness = egui_kittest::Harness::builder()
+                .with_size(egui::vec2(width, 760.0))
+                .build_ui(|ui| app.draw(ui));
+            harness.run_steps(4);
+            let names = [
+                "Open Chat tab",
+                "Open Work Log tab",
+                "Open Transcript tab",
+                "Open Artifacts tab",
+                "Run Agent (F5)",
+            ];
+            let rects = names.map(|name| {
+                let rect = harness.get_by_label(name).rect();
+                assert!(
+                    rect.left() >= 0.0 && rect.right() <= width && rect.top() >= 0.0,
+                    "{name} outside {width}: {rect:?}"
+                );
+                rect
+            });
+            for (i, a) in rects.iter().enumerate() {
+                for b in &rects[i + 1..] {
+                    assert!(
+                        !a.intersects(*b),
+                        "Overlapping header at {width}: {a:?} {b:?}"
+                    );
+                }
+            }
+            let toggle = if width < 1120.0 {
+                "Show Task Manager"
+            } else {
+                "Hide Task Manager"
+            };
+            assert!(
+                harness.query_by_label(toggle).is_some(),
+                "{toggle} missing at {width}"
+            );
+            if width < 1120.0 {
+                harness.get_by_label(toggle).click();
+                harness.run_steps(4);
+                assert!(
+                    harness
+                        .query_all_by(|node| node.label().as_deref() == Some("Task Manager"))
+                        .next()
+                        .is_some()
+                );
+            }
+            drop(harness);
+            drop(app);
+            std::fs::remove_dir_all(profile_dir).unwrap();
+        }
+    }
+
+    #[test]
     fn mockup_task_manager_toolbar_recovers_a_hidden_saved_sidebar() {
         let (mut app, profile_dir) = isolated_app();
         app.route = AppRoute::NewChat;
@@ -84550,7 +84657,7 @@ mod tests {
         );
         assert_eq!(mockup_activity_rail_width(1440.0, Some(current)), 72.0);
         assert_eq!(mockup_activity_rail_width(1440.0, Some(preview)), 0.0);
-        assert_eq!(mockup_activity_rail_width(1000.0, None), 58.0);
+        assert_eq!(mockup_activity_rail_width(1000.0, None), 76.0);
         assert_eq!(
             mockup_task_panel_width(1119.0, 72.0, Some(current), None),
             0.0
@@ -87294,6 +87401,28 @@ impl HermesNativeApp {
             content_rect.max.y = status_rect.top();
         }
         let mut dock_rect = content_rect;
+        let compact_task_panel = chat_route
+            && ui.max_rect().width() < 1120.0
+            && self.mockup_task_panel_visibility_override == Some(true);
+        if compact_task_panel {
+            let mut open = true;
+            egui::Window::new("Task Manager")
+                .id(egui::Id::unique("compact-task-manager"))
+                .default_width(360.0)
+                .open(&mut open)
+                .show(&ctx, |ui| {
+                    let size = Vec2::new(
+                        ui.available_width().max(180.0),
+                        (ctx.content_rect().height() - 100.0).clamp(160.0, 480.0),
+                    );
+                    let rect = Rect::from_min_size(ui.cursor().min, size);
+                    self.mockup_task_panel(ui, rect);
+                    ui.allocate_space(size);
+                });
+            if !open {
+                self.mockup_task_panel_visibility_override = Some(false);
+            }
+        }
         if mockup_shell {
             let rail_width = mockup_activity_rail_width(content_rect.width(), ui_patch_parameters);
             let task_width = mockup_task_panel_width(

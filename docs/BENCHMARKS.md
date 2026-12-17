@@ -79,3 +79,8 @@ Full candidate tests exposed that replacing transcript accessibility labels with
 The [baseline receipt](../apps/hermes-native/artifacts/agent-ui/chat-edition-process-baseline-20261217.json) measures the portable automation helper running the offline 1440×900 session fixture and accessibility inspection. The package used Doofus UI fd51326 and Hermes Native base 78d3b689. It ran for 850.402 ms, with a peak working set of 92,807,168 bytes and 0.515625 CPU seconds. The receipt contains seven samples and Windows process I/O transfer counters.
 
 Reproduce with python apps/hermes-native/tools/measure_native_process.py --output <new-receipt.json> --scenario <description> --interval 0.1 -- <path-to-hermes-automation.exe> --viewport 1440x900 --session-cwd-fixture --inspect. The output path must be new. Counters cover the direct process, including non-disk I/O, and exclude child and GPU memory. They do not measure physical disk writes or application event-loop lag. The full Rust suite and release build ran concurrently, so timings are diagnostic.
+
+
+### Published package process counters — 2026-12-17
+
+The [candidate receipt](../apps/hermes-native/artifacts/agent-ui/chat-edition-process-candidate-ff158253.json) measures ff158253 with Doofus UI 9d71c751 using the same offline session inspection as the baseline. Duration was 609.634 ms, peak working set 91,660,288 bytes and CPU 0.53125 seconds. These single-run direct-process measurements include non-disk I/O and background-load effects. They do not establish a speedup or physical write volume.
