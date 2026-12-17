@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "kind": "hermes_native_live_doofus_task_panel",
+  "outcome": "passed",
+  "task_id": "6258b9b1-f2b8-41c0-ae19-00a89804dc7c",
+  "plan_id": "plan-1dc4143615b4",
+  "run_id": "713308a8-40df-4d3a-a94a-844ae14c725c",
+  "requirements_count": 4,
+  "stages": [
+    "submission_confirm_clicked",
+    "submitted",
+    "plan_requested",
+    "plan_created",
+    "plan_reviewed_accepted",
+    "execution_admitted"
+  ],
+  "host_read_verified": true,
+  "fixture_unchanged": true,
+  "provider": "cheaperinference",
+  "model": "models/deepseek-v4.1-flash-1017",
+  "limits": [
+    "Isolated real bridge and host with read-only fixture tools.",
+    "The fixed host route is redirected within the fixture process."
+  ]
+}

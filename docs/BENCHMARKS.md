@@ -84,3 +84,11 @@ Reproduce with python apps/hermes-native/tools/measure_native_process.py --outpu
 ### Published package process counters — 2026-12-17
 
 The [candidate receipt](../apps/hermes-native/artifacts/agent-ui/chat-edition-process-candidate-ff158253.json) measures ff158253 with Doofus UI 9d71c751 using the same offline session inspection as the baseline. Duration was 609.634 ms, peak working set 91,660,288 bytes and CPU 0.53125 seconds. These single-run direct-process measurements include non-disk I/O and background-load effects. They do not establish a speedup or physical write volume.
+
+## Doofus Code packaged P0 process and live timings — 2026-12-17
+
+Three sequential Windows x64 runs of the portable automation helper at source `fed1b7ea`, with Doofus UI `9d71c751`, inspected the offline 1440×900 session fixture. Each sampled direct-process counters every 100 ms on a 16-logical-CPU host. The raw [run 1](../apps/hermes-native/artifacts/agent-ui/chat-edition-process-fed1b7ea-1.json), [run 2](../apps/hermes-native/artifacts/agent-ui/chat-edition-process-fed1b7ea-2.json) and [run 3](../apps/hermes-native/artifacts/agent-ui/chat-edition-process-fed1b7ea-3.json) report durations of 608.251, 608.162 and 608.473 ms. Peak working sets were 92,827,648, 92,762,112 and 93,024,256 bytes. CPU times were 0.46875, 0.5 and 0.5 seconds.
+
+The [live streaming receipt](../apps/hermes-native/artifacts/agent-ui/live-streaming-ui-edit-2026-12-17T21-19-03-978Z.json) measured 3,139.96 ms from send to visible marker, 7.22 ms to preview, 17.27 ms to apply and 9,330.67 ms to stop acknowledgement. The [live widget receipt](../apps/hermes-native/artifacts/agent-ui/live-widget-result-2026-12-17T21-17-29-235Z.json) measured 341.84 ms to install, 493.93 ms to update, 551.59 ms to roll back and 282.33 ms to install a second widget. UI timings include polling and protocol overhead with a real provider in a disposable off-screen profile.
+
+Process I/O includes non-disk transfers and excludes child and GPU memory. These measurements do not establish physical write volume, visible input-to-paint latency, event-loop lag or a speedup against the earlier baseline. Reproduce using the command in the Windows process counters section above with a new output path.

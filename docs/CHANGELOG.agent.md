@@ -9257,3 +9257,28 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: No additional bridge requests.
 - risks: Merge readiness is unassessed; managed bridge remains unavailable.
 - follow_up: Record final validation and packaged smoke results.
+
+## doofus-code-p0-bridge-scale-replay-20261217
+- id: doofus-code-p0-bridge-scale-replay-20261217
+- timestamp: 2026-12-17T20:53:32.830796+00:00
+- what: Recorded isolated bridge and committed-source visual replay evidence.
+- why: Bind the audit projection and responsive captures to the new source revision.
+- components: Native Task Manager, visual scale example, evidence receipts
+- type: validation
+- validation: Real isolated bridge round trip passed; four replayed capture hashes match; documentation links and generated index passed.
+- performance: No new performance claim.
+- risks: Managed bridge and physical DPI remain unverified.
+- follow_up: Complete portable package smoke and full native suite.
+
+## Packaged P0 acceptance — 2026-12-17
+
+- id: doofus-code-p0-packaged-acceptance-20261217
+- timestamp: 2026-12-17T21:32:30.399485+00:00
+- what: Recorded published-source package, live workflows, isolated task planning and process measurements.
+- why: Bind acceptance evidence to the exact source and distinguish remaining managed and physical gates.
+- components: Native Chat Edition, Doofus UI 9d71c751, isolated Hermes bridge, evidence and benchmarks
+- type: validation
+- validation: 1086 library, 18 automation, 3 launcher, 1 separately run bridge and 234 UI tests passed. Portable smoke and live isolated workflows passed.
+- performance: Three Windows process samples and live UI timings recorded in benchmarks. Physical writes and event-loop lag remain unmeasured.
+- risks: Managed tunnel unavailable, planning can fail on individual attempts, visual tolerances and physical DPI remain open.
+- follow_up: Continue outstanding CE-00–07 acceptance criteria in the canonical plan.

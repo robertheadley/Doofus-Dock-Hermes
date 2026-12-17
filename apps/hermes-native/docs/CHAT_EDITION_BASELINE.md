@@ -432,3 +432,9 @@ The [four simulated scale captures](../artifacts/agent-ui/chat-edition-scale-202
 ### Audit freshness projection — 2026-12-17
 
 Task Manager consumes the scoped service's lifecycle audit status, stale and verified flags, candidate evidence counts and review request. Candidate counts remain separate from the audit verdict. Missing or inconsistent flags do not establish verification. Merge readiness remains unassessed. The managed bridge remains unavailable.
+
+### Packaged live validation — 2026-12-17
+
+The exact `fed1b7ea` source and Doofus UI `9d71c751` package passed [navigation](../artifacts/agent-ui/portable-package-ui-smoke-fed1b7ea-2026-12-17T21-01-18-588Z.json), [live widget and streaming editing](../artifacts/agent-ui/packaged-live-workflows-fed1b7ea.json), [scoped approval](../artifacts/agent-ui/live-scoped-approval-e564887c7ac24bb6ba8e62c3ca78caaf.json) and [error recovery](../artifacts/agent-ui/live-error-recovery-645e120a49ec4442850814be182858fa.json). The [isolated task receipt](../artifacts/agent-ui/live-native-doofus-task-aca2b11287bf4f33970d2bfad48cc718.json) confirms reviewed plan execution and a read-only fixture result. The managed tunnel remains unavailable. These tests use disposable profiles and off-screen interaction.
+
+The [scale replay](../artifacts/agent-ui/chat-edition-scale-replay-fed1b7ea.json) matches the four original captures. Physical display variants, agreed visual tolerances and managed audit/merge evidence remain open. See the [canonical plan](../../../docs/CHAT_EDITION_PLAN.md).

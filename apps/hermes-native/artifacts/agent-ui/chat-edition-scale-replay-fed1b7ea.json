@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "kind": "chat_edition_scale_replay",
+  "timestamp_utc": "2026-12-17T20:53:32.830796+00:00",
+  "source_commit": "fed1b7ea647821830eb6a248438490c38a827e76",
+  "source_sha256": {
+    "apps/hermes-native/src/app.rs": "a2f8b2b618876f2b1a517bdf1fdc331d2f637a6adaea09014055d68889eaf791",
+    "apps/hermes-native/src/hermes_doofus_client.rs": "f0510cbf733174c28a8821c4b4538eb8082058768530cd7147fa85639e35dafe",
+    "apps/hermes-native/src/hermes_doofus_panel.rs": "8304643dad582003cf5d4c591feb3dde9491b2b12284d8387e3c2010dae54d2e",
+    "apps/hermes-native/examples/chat_edition_visual_scales.rs": "a92b6e4ce882b7bb47c9d569e380603f5d6b75c537cf27978634c35641df6b63"
+  },
+  "captures": [
+    {
+      "file": "chat-edition-scale-100pct.png",
+      "pixels_per_point": 1.0,
+      "physical_size": [
+        1672,
+        941
+      ],
+      "logical_size": [
+        1672.0,
+        941.0
+      ],
+      "sha256": "528f458dc4250a3073c7402929972d34baa5fe905f734bcf617ea1f779c6a5ca"
+    },
+    {
+      "file": "chat-edition-scale-125pct.png",
+      "pixels_per_point": 1.25,
+      "physical_size": [
+        1672,
+        941
+      ],
+      "logical_size": [
+        1337.5999755859375,
+        752.7999877929688
+      ],
+      "sha256": "47c5af10280df73eb4e217969ac50599ca492d9b58e87877cd216a0bb67d9808"
+    },
+    {
+      "file": "chat-edition-scale-150pct.png",
+      "pixels_per_point": 1.5,
+      "physical_size": [
+        1672,
+        941
+      ],
+      "logical_size": [
+        1114.6666259765625,
+        627.3333129882812
+      ],
+      "sha256": "d6560d1304310cf204fe8b5f1620b7e6da78d674e675dd7b01704faa8b1ec388"
+    },
+    {
+      "file": "chat-edition-scale-200pct.png",
+      "pixels_per_point": 2.0,
+      "physical_size": [
+        1672,
+        941
+      ],
+      "logical_size": [
+        836.0,
+        470.5
+      ],
+      "sha256": "834dc0015a4542e399bd2b137c56368e30cf358896fab7a593b0c7580352b94f"
+    }
+  ],
+  "matches_previous_captures": true,
+  "acceptance": "unassessed",
+  "limitations": [
+    "Headless egui rendering at simulated scale factors.",
+    "Physical monitor DPI and operator-approved visual tolerances require separate acceptance."
+  ]
+}

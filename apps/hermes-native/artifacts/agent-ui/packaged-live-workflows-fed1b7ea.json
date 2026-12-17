@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "kind": "packaged_live_workflows",
+  "source_commit": "fed1b7ea647821830eb6a248438490c38a827e76",
+  "package_executable_sha256": "7032865eb45432b311fd90fc2bd3070c9510a904aafad2ac53e57ff359279915",
+  "results": [
+    {
+      "test": "live-widget-generation.mjs",
+      "outcome": "passed",
+      "summary": {
+        "outcome": "model_widget_lifecycle_verified_in_disposable_profile",
+        "result_file": "C:\\Users\\orphe\\.codex\\worktrees\\codex\\doofus-code-p0\\Doofus-Dock-Hermes\\apps\\hermes-native\\artifacts\\agent-ui\\live-widget-result-2026-12-17T21-17-29-235Z.json"
+      },
+      "duration_ms": 95787.74
+    },
+    {
+      "test": "live-streaming-ui-edit.mjs",
+      "outcome": "passed",
+      "summary": {
+        "outcome": "verified_in_disposable_profile",
+        "receipt": "apps/hermes-native/artifacts/agent-ui/live-streaming-ui-edit-2026-12-17T21-19-03-978Z.json",
+        "stages": [
+          "model_proposal",
+          "stream_observed",
+          "preview_while_streaming",
+          "apply_while_streaming",
+          "draft_preserved",
+          "same_session",
+          "stop_acknowledged"
+        ]
+      },
+      "duration_ms": 39379.12
+    }
+  ],
+  "limitations": [
+    "Disposable profiles, off-screen native UI and real provider.",
+    "No managed tunnel or physical display acceptance."
+  ]
+}

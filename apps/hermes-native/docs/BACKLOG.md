@@ -862,3 +862,7 @@ Keep CE-02 open for interactive approvals, cancellation and error recovery, desp
 ### Responsive Chat Edition validation — 2026-12-17
 
 The [scale captures](../artifacts/agent-ui/chat-edition-scale-20261217/receipt.json) and [reference comparison](../artifacts/agent-ui/chat-edition-scale-reference-comparison-20261217.json) cover simulated UI scales. Keep CE-07 open for physical DPI and agreed visual tolerances. CE-02 and CE-03 still require managed bridge and authoritative audit acceptance. See the [canonical plan](../../../docs/CHAT_EDITION_PLAN.md).
+
+### Packaged Chat Edition validation — 2026-12-17
+
+The [packaged live workflows](../artifacts/agent-ui/packaged-live-workflows-fed1b7ea.json), [approval](../artifacts/agent-ui/live-scoped-approval-e564887c7ac24bb6ba8e62c3ca78caaf.json), [recovery](../artifacts/agent-ui/live-error-recovery-645e120a49ec4442850814be182858fa.json) and [isolated task](../artifacts/agent-ui/live-native-doofus-task-aca2b11287bf4f33970d2bfad48cc718.json) passed for the published source. Continue the outstanding managed-service, semantic editing and discovery, and physical/reference acceptance gates in the [canonical plan](../../../docs/CHAT_EDITION_PLAN.md).

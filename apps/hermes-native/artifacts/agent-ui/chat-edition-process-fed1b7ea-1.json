@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "kind": "windows_process_metrics",
+  "scenario": "Portable 1440x900 offline session fixture and accessibility inspection",
+  "started_at_utc": "2026-12-17T21:23:06.803700+00:00",
+  "executable": "hermes-automation.exe",
+  "argument_count": 4,
+  "scope": "direct child only",
+  "interval_seconds": 0.1,
+  "duration_ms": 608.251,
+  "exit_code": 0,
+  "logical_cpu_count": 16,
+  "samples": [
+    {
+      "cpu_seconds": 0.0,
+      "working_set_bytes": 11288576,
+      "private_bytes": 557056,
+      "peak_working_set_bytes": 11288576,
+      "read_transfer_bytes": 0,
+      "write_transfer_bytes": 0,
+      "other_transfer_bytes": 0,
+      "read_operations": 0,
+      "write_operations": 0,
+      "elapsed_ms": 5.598
+    },
+    {
+      "cpu_seconds": 0.09375,
+      "working_set_bytes": 33075200,
+      "private_bytes": 18780160,
+      "peak_working_set_bytes": 38350848,
+      "read_transfer_bytes": 0,
+      "write_transfer_bytes": 1969,
+      "other_transfer_bytes": 1624,
+      "read_operations": 0,
+      "write_operations": 1,
+      "elapsed_ms": 105.826
+    },
+    {
+      "cpu_seconds": 0.203125,
+      "working_set_bytes": 44662784,
+      "private_bytes": 30150656,
+      "peak_working_set_bytes": 47996928,
+      "read_transfer_bytes": 0,
+      "write_transfer_bytes": 1969,
+      "other_transfer_bytes": 1624,
+      "read_operations": 0,
+      "write_operations": 1,
+      "elapsed_ms": 206.35
+    },
+    {
+      "cpu_seconds": 0.28125,
+      "working_set_bytes": 44838912,
+      "private_bytes": 30068736,
+      "peak_working_set_bytes": 48771072,
+      "read_transfer_bytes": 0,
+      "write_transfer_bytes": 1969,
+      "other_transfer_bytes": 1624,
+      "read_operations": 0,
+      "write_operations": 1,
+      "elapsed_ms": 306.917
+    },
+    {
+      "cpu_seconds": 0.390625,
+      "working_set_bytes": 35459072,
+      "private_bytes": 19152896,
+      "peak_working_set_bytes": 51032064,
+      "read_transfer_bytes": 0,
+      "write_transfer_bytes": 35261,
+      "other_transfer_bytes": 1754,
+      "read_operations": 4,
+      "write_operations": 11,
+      "elapsed_ms": 407.416
+    },
+    {
+      "cpu_seconds": 0.46875,
+      "working_set_bytes": 79196160,
+      "private_bytes": 62799872,
+      "peak_working_set_bytes": 92827648,
+      "read_transfer_bytes": 53227112,
+      "write_transfer_bytes": 49798,
+      "other_transfer_bytes": 5292,
+      "read_operations": 21,
+      "write_operations": 26,
+      "elapsed_ms": 507.934
+    },
+    {
+      "cpu_seconds": 0.46875,
+      "working_set_bytes": 32768,
+      "private_bytes": 77824,
+      "peak_working_set_bytes": 92827648,
+      "read_transfer_bytes": 53227112,
+      "write_transfer_bytes": 49798,
+      "other_transfer_bytes": 5292,
+      "read_operations": 21,
+      "write_operations": 26,
+      "elapsed_ms": 608.125
+    }
+  ],
+  "limitations": [
+    "I/O transfer counters include non-disk I/O and do not measure physical disk writes.",
+    "Children and GPU memory are excluded.",
+    "Sampling time includes scheduler delay; application event-loop lag is unmeasured."
+  ]
+}
