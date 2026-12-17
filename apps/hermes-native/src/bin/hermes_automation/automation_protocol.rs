@@ -266,10 +266,15 @@ impl ProtocolState {
                 }
             }
             "widgets.inspect" => {
-                let Some(widget_id) = params
-                    .get("capability_id")
-                    .and_then(Value::as_str)
-                    .filter(|value| !value.is_empty() && value.len() <= 128)
+                let Some(widget_id) =
+                    params
+                        .get("capability_id")
+                        .and_then(Value::as_str)
+                        .filter(|value| {
+                            !value.is_empty()
+                                && value.len()
+                                    <= hermes_native::widget_compiler::MAX_WIDGET_ID_BYTES
+                        })
                 else {
                     return failure(
                         id.clone(),
@@ -2118,6 +2123,9 @@ mod tests {
         assert_eq!(invalid["error"]["code"], "invalid_argument");
         let missing = protocol.handle(json!({"version":1,"id":"widget-missing","method":"widgets.inspect","params":{"capability_id":"user.widget.missing"}}), &mut harness, &app);
         assert_eq!(missing["error"]["code"], "discovery_unavailable");
+        let long_id = format!("user.widget.{}", "a".repeat(150));
+        let missing_long = protocol.handle(json!({"version":1,"id":"widget-missing-long","method":"widgets.inspect","params":{"capability_id":long_id}}), &mut harness, &app);
+        assert_eq!(missing_long["error"]["code"], "discovery_unavailable");
         assert_eq!(protocol.generation, 0);
     }
 

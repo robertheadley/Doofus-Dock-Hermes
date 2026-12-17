@@ -9320,3 +9320,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: No performance improvement claimed.
 - risks: Commands prepare model prompts and review cards. Direct autonomous model tool invocation remains unavailable.
 - follow_up: Validate the complete live command workflow and record the full suite.
+
+### Canonical widget identifier bounds
+
+- id: doofus-code-p0-widget-id-20261217
+- timestamp: 2026-12-17T23:35:05.948643+00:00
+- what: Aligned chat and discovery bounds with the canonical UCM capability ID contract.
+- why: Valid installed widgets must remain inspectable and editable.
+- components: Chat commands, widget registry, automation protocol
+- type: fix
+- validation: Formatting and diff checks passed. Full suite and release build are running.
+- performance: No performance change claimed.
+- risks: Live command acceptance remains pending.
+- follow_up: Verify packaged chat commands and full suite.

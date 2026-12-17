@@ -2,7 +2,7 @@
 //! Commands prepare untrusted model proposals. They never apply changes directly.
 
 use crate::ui_patch::{UiPatchParameters, workspace_edit_prompt};
-use crate::widget_compiler::WidgetPackageRegistry;
+use crate::widget_compiler::{MAX_WIDGET_ID_BYTES, WidgetPackageRegistry};
 
 const ENVELOPE: &str = "Doofus Code workspace command:\n";
 
@@ -64,11 +64,11 @@ pub fn parse(text: &str) -> Result<Option<ChatUiCommand<'_>>, String> {
 
 fn valid_widget_id(id: &str) -> bool {
     id.starts_with("user.widget.")
-        && id.len() <= 128
+        && id.len() <= MAX_WIDGET_ID_BYTES
         && id.len() > "user.widget.".len()
         && id
             .bytes()
-            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'.' | b'_'))
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-' | b'/' | b':'))
 }
 
 /// Ground the request in current canonical declarations. Saved interaction values
@@ -155,6 +155,18 @@ mod tests {
             })
         );
         assert!(parse("/doofus-widget edit ../../file change").is_err());
+        let long_id = format!("user.widget.{}-GPU/Memory:1", "a".repeat(150));
+        assert_eq!(
+            parse(&format!("/doofus-widget inspect {long_id}")).unwrap(),
+            Some(ChatUiCommand::WidgetInspect(&long_id))
+        );
+        assert!(
+            parse(&format!(
+                "/doofus-widget inspect user.widget.{}",
+                "a".repeat(MAX_WIDGET_ID_BYTES)
+            ))
+            .is_err()
+        );
         assert!(parse("/doofus-widget inspect user.widget.gpu extra").is_err());
         assert!(parse("/doofus-ui").is_err());
         assert!(parse(&format!("/doofus-ui {}", "x".repeat(2049))).is_err());

@@ -18,6 +18,8 @@ use std::{
 
 pub const GENERATED_WIDGET_PACKAGE_SCHEMA_VERSION: u32 = 1;
 pub const MAX_GENERATED_WIDGET_PACKAGE_BYTES: usize = 256 * 1024;
+/// Maximum capability ID length accepted by the canonical UCM contract.
+pub const MAX_WIDGET_ID_BYTES: usize = 256;
 const WIDGET_REGISTRY_DATABASE_VERSION: i64 = 3;
 const WIDGET_REGISTRY_MAX_ENTRIES: usize = 1024;
 const WIDGET_REGISTRY_MAX_HISTORY_ENTRIES: usize = 8192;
@@ -251,7 +253,7 @@ impl WidgetPackageRegistry {
         limit: usize,
         expected_revision: Option<u64>,
     ) -> Result<WidgetDiscoveryPage, String> {
-        if !(1..=50).contains(&limit) || after.is_some_and(|id| id.len() > 128) {
+        if !(1..=50).contains(&limit) || after.is_some_and(|id| id.len() > MAX_WIDGET_ID_BYTES) {
             return Err("Widget discovery requires a limit of 1..=50 and a bounded cursor.".into());
         }
         let revision = self.revision()?;
@@ -2149,6 +2151,16 @@ mod tests {
         assert_eq!(page.entries, vec![discovered.clone()]);
         assert!(page.next.is_none());
         assert!(registry.widget_discovery_page(None, 0, None).is_err());
+        assert!(
+            registry
+                .widget_discovery_page(Some(&"a".repeat(MAX_WIDGET_ID_BYTES)), 1, None)
+                .is_ok()
+        );
+        assert!(
+            registry
+                .widget_discovery_page(Some(&"a".repeat(MAX_WIDGET_ID_BYTES + 1)), 1, None)
+                .is_err()
+        );
         assert!(registry.widget_discovery_page(None, 1, Some(0)).is_err());
         let inspection = registry.inspect_widget("user.widget.fixture").unwrap();
         assert_eq!(inspection.discovery, discovered);
