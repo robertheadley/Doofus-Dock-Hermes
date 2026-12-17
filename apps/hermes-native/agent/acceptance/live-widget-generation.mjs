@@ -115,7 +115,7 @@ const generateAndApply = async ({ request, update, previousId, previousVersion }
   const priorLabels = collect(await page.tree({ filter: { contains: " · version " } }));
   const priorIdentities = new Set(priorLabels
     .map((node) => node.value ?? node.name ?? "")
-    .map((value) => /^(user[.]widget[.][A-Za-z0-9_.-]+) · version ([0-9.]+)$/.exec(value))
+    .map((value) => /^(user[.]widget[.][A-Za-z0-9_.:\/-]+) · version ([0-9.]+)$/.exec(value))
     .filter(Boolean).map((identity) => identity[1] + "@" + identity[2]));
   await send.activate();
   const until = Date.now() + 240_000;
@@ -137,7 +137,7 @@ const generateAndApply = async ({ request, update, previousId, previousVersion }
     const preview = nodes.some((node) => node.role === "Button" && node.name === "Preview generated widget");
     if (!preview) continue;
     const identities = nodes.map((node) => node.value ?? node.name ?? "")
-      .map((value) => /^(user[.]widget[.][A-Za-z0-9_.-]+) · version ([0-9.]+)$/.exec(value))
+      .map((value) => /^(user[.]widget[.][A-Za-z0-9_.:\/-]+) · version ([0-9.]+)$/.exec(value))
       .filter((identity) => identity && (update ? identity[1] === previousId : identity[1] !== previousId));
     const identity = identities.filter((item) => !update ||
       item[2].localeCompare(previousVersion, undefined, { numeric: true }) > 0).at(-1);
@@ -260,7 +260,7 @@ try {
     if (!pending) {
       const preview = await namedControls("Preview generated widget", "Button");
       const labels = collect(await page.tree({ filter: { contains: " · version " } }));
-      if (preview.length === 1 && labels.some(node => /^(user[.]widget[.][A-Za-z0-9_.-]+) · version ([0-9.]+)$/.test(node.value ?? node.name ?? ""))) break;
+      if (preview.length === 1 && labels.some(node => /^(user[.]widget[.][A-Za-z0-9_.:\/-]+) · version ([0-9.]+)$/.test(node.value ?? node.name ?? ""))) break;
     }
     await sleep(1000);
   }
@@ -288,7 +288,7 @@ try {
     }
     if (!installControl) throw new Error("Validated widget preview did not expose profile install action");
     const initialIdentities = [...new Set((capture.controls ?? []).map(node => node.value ?? node.name ?? "")
-      .map(value => /^(user[.]widget[.][A-Za-z0-9_.-]+) · version ([0-9.]+)$/.exec(value))
+      .map(value => /^(user[.]widget[.][A-Za-z0-9_.:\/-]+) · version ([0-9.]+)$/.exec(value))
       .filter(Boolean).map(match => match[1] + "@" + match[2]))];
     if (initialIdentities.length !== 1) throw new Error("Initial candidate identity is ambiguous");
     const [initialId, initialVersion] = initialIdentities[0].split("@");
