@@ -445,3 +445,13 @@ The [scale replay](../artifacts/agent-ui/chat-edition-scale-replay-fed1b7ea.json
 The profile registry projects installed widget definitions through the shared A2UI exporter and URNE graph. Read-only inspection returns declared defaults, and the native widget inspector shows the same identities. Discovery is revision-fenced and cached per registry revision. Candidate review and transactional writes reject conflicting aliases and normalized component names. Focused tests cover collision order, revision fences, update, rollback and reopen. The live widget runner now checks discovery after each lifecycle step.
 
 The Windows message probe measures synchronous WM_NULL dispatch and stdio state-to-frame round trips on an isolated native window. The physical disk probe reads cumulative Windows physical-disk counters. Both have explicit scope limits. Full source-matched suite and live package validation are in progress. General semantic agent editing, managed bridge acceptance and physical visual tolerances remain open.
+
+### Shared discovery live acceptance — 2026-12-17
+
+The [live DeepSeek widget receipt](../artifacts/agent-ui/live-widget-result-2026-12-17T22-51-03-968Z.json) verifies discovery and declared defaults after install, update, rollback and a second installation. A changed user value survived update and rollback. The [docked widget](../artifacts/agent-ui/live-widget-docked-2026-12-17T22-51-03-968Z.png) displays the host-bound monitor. The [portable smoke](../artifacts/agent-ui/portable-package-ui-smoke-ab5d7e3a-2026-12-17T23-09-03-285Z.json) passed 13 navigation checks and four hashes.
+
+These receipts use source ab5d7e3a before the duplicate-install validation-order fix. The initial full suite exposed that regression. Its focused test passed after the fix, and the full suite is being rerun. Managed bridge and physical visual acceptance remain open.
+
+### Direct chat workspace commands — 2026-12-17
+
+The composer accepts /doofus-ui <request>, /doofus-widget list, /doofus-widget inspect <id>, /doofus-widget create <request> and /doofus-widget edit <id> <request>. Requests use the current profile's canonical definitions and the normal Hermes session. Saved interaction values are excluded from inspection context. Model responses remain subject to validation, preview and explicit user approval. Commands do not provide autonomous model tool invocation. Focused integration passed. Live command acceptance and the full suite are pending.

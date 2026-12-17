@@ -1,0 +1,363 @@
+{
+  "schema_version": 1,
+  "kind": "hermes_native_live_widget_generation",
+  "started_at": "2026-12-17T22-51-03-968Z",
+  "finished_at": "2026-12-17T22:52:20.012Z",
+  "model": "models/deepseek-v4.1-flash-1017",
+  "provider_route": "cheaperinference",
+  "provider": null,
+  "outcome": "model_widget_lifecycle_verified_in_disposable_profile",
+  "prompt_sent": true,
+  "gateway_state": "connected",
+  "runtime_session_id": "local-d9b6b043352d2bc8ad0141c99f89ae3d6375e1d845e54dad79ed430554a4bba5",
+  "transcript_message_count": 0,
+  "app_status": "Widget installed and opened · registry revision 4 · preserved 0 compatible value(s)",
+  "submission_pending_count": 0,
+  "capture": {
+    "controls": [
+      {
+        "role": "DisclosureTriangle",
+        "name": "Reusable widgets",
+        "value": null,
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 1165,
+          "y": 392,
+          "width": 125.40625,
+          "height": 21
+        }
+      },
+      {
+        "role": "DisclosureTriangle",
+        "name": "Browse canonical UCM widget catalog",
+        "value": null,
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 1183,
+          "y": 435,
+          "width": 245.1875,
+          "height": 21
+        }
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "No installed reusable widgets",
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 1183,
+          "y": 459,
+          "width": 155.8125,
+          "height": 16
+        }
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "No installed reusable widgets",
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 1183,
+          "y": 459,
+          "width": 155.8125,
+          "height": 16
+        }
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "Describe a widget to generate with the selected chat model.",
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 1183,
+          "y": 484,
+          "width": 208.28125,
+          "height": 32
+        }
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "Describe a widget to generate with the ",
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 1183,
+          "y": 484,
+          "width": 208.28125,
+          "height": 16
+        }
+      },
+      {
+        "role": "MultilineTextInput",
+        "name": "Reusable widget request",
+        "value": "A compact GPU monitor card with current NVIDIA utilization and free/total VRAM, a small utilization sparkline bound to /_host/gpu/utilization_history, and a warning threshold slider bound through its value property to a numeric local data_model path so user changes persist. Bind readings only to the host telemetry values already described in the request; show unavailable state without fake readings. Keep the example anatomy dimension, values and mutually_exclusive fields exactly as supplied. Do not add a na",
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 1183,
+          "y": 519,
+          "width": 245.1875,
+          "height": 276
+        }
+      },
+      {
+        "role": "Button",
+        "name": "Prepare widget request",
+        "value": null,
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 1183,
+          "y": 798,
+          "width": 149.40625,
+          "height": 21
+        }
+      },
+      {
+        "role": "Button",
+        "name": "Prepare update for selected widget",
+        "value": null,
+        "enabled": false,
+        "visible": true,
+        "bounds": {
+          "x": 1183,
+          "y": 822,
+          "width": 217.28125,
+          "height": 21
+        }
+      },
+      {
+        "role": "DisclosureTriangle",
+        "name": "Widget generation instructions",
+        "value": null,
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 87,
+          "y": 372,
+          "width": 221.3125,
+          "height": 26
+        }
+      },
+      {
+        "role": "Group",
+        "name": "user: Create one reusable declarative widget package for this request:\nA compact GPU monitor card with current NVIDIA utilization and free/total VRAM, a small utilization sparkline bound to /_host/gpu/utilization_history, and a warning threshold slider bound through its value property to a numeric local data_model path so user changes persist. Bind readings only to the host telemetry values already described in the request; show unavailable state without fake readings. Keep the example anatomy dimension, va",
+        "value": null,
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 80,
+          "y": 239,
+          "width": 859.90625,
+          "height": 166
+        }
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "Generated widget candidate",
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 94,
+          "y": 506,
+          "width": 178.53125,
+          "height": 19
+        }
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "Generated widget candidate",
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 94,
+          "y": 506,
+          "width": 178.53125,
+          "height": 19
+        }
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "user.widget.nvidia_gpu_monitor · version 1.0.0",
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 94,
+          "y": 563,
+          "width": 290.0625,
+          "height": 19
+        }
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "user.widget.nvidia_gpu_monitor · version 1.0.0",
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 94,
+          "y": 563,
+          "width": 290.0625,
+          "height": 19
+        }
+      },
+      {
+        "role": "Button",
+        "name": "Preview generated widget",
+        "value": null,
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 94,
+          "y": 638,
+          "width": 111.46875,
+          "height": 26
+        }
+      }
+    ],
+    "candidate_found": true,
+    "preview_available": true,
+    "install_confirmed": true,
+    "live_gpu_sample_visible": true,
+    "gpu_unavailable_visible": false
+  },
+  "lifecycle": {
+    "requested": true,
+    "update": {
+      "capability_id": "user.widget.nvidia_gpu_monitor",
+      "version": "1.0.1",
+      "registry_revision": 2,
+      "observed_status": "Widget updated and opened · registry revision 2 · preserved 1 compatible value(s)",
+      "persisted_values_preserved": true
+    },
+    "rollback": {
+      "version": "1.0.0",
+      "registry_revision": 3,
+      "persisted_values_preserved": true
+    },
+    "second_widget": {
+      "capability_id": "user.widget.focus_timer_settings",
+      "version": "1.0.0",
+      "registry_revision": 4,
+      "observed_status": "Widget installed and opened · registry revision 4 · preserved 0 compatible value(s)"
+    },
+    "discovery": [
+      {
+        "phase": "install",
+        "capability_id": "user.widget.nvidia_gpu_monitor",
+        "version": "1.0.0",
+        "registry_revision": 1,
+        "catalog_sha256": "f58f79c7a63266c2adde6e722b64614c095314023b765dd775a26741b89e8ae0",
+        "urne_node_id": "ucm_capability:757365722e7769646765742e6e76696469615f6770755f6d6f6e69746f72",
+        "a2ui_components": [
+          "doofusdock_catalog::UserWidgetNvidiaGpuMonitor"
+        ],
+        "declared_defaults_verified": true
+      },
+      {
+        "phase": "update",
+        "capability_id": "user.widget.nvidia_gpu_monitor",
+        "version": "1.0.1",
+        "registry_revision": 2,
+        "catalog_sha256": "f58f79c7a63266c2adde6e722b64614c095314023b765dd775a26741b89e8ae0",
+        "urne_node_id": "ucm_capability:757365722e7769646765742e6e76696469615f6770755f6d6f6e69746f72",
+        "a2ui_components": [
+          "doofusdock_catalog::UserWidgetNvidiaGpuMonitor"
+        ],
+        "declared_defaults_verified": true
+      },
+      {
+        "phase": "rollback",
+        "capability_id": "user.widget.nvidia_gpu_monitor",
+        "version": "1.0.0",
+        "registry_revision": 3,
+        "catalog_sha256": "f58f79c7a63266c2adde6e722b64614c095314023b765dd775a26741b89e8ae0",
+        "urne_node_id": "ucm_capability:757365722e7769646765742e6e76696469615f6770755f6d6f6e69746f72",
+        "a2ui_components": [
+          "doofusdock_catalog::UserWidgetNvidiaGpuMonitor"
+        ],
+        "declared_defaults_verified": true
+      },
+      {
+        "phase": "second_widget",
+        "capability_id": "user.widget.focus_timer_settings",
+        "version": "1.0.0",
+        "registry_revision": 4,
+        "catalog_sha256": "ad96f2f878bb701313b2f48af81563cef6db5c31e052ed60d75ed84afaaa456b",
+        "urne_node_id": "ucm_capability:757365722e7769646765742e666f6375735f74696d65725f73657474696e6773",
+        "a2ui_components": [
+          "doofusdock_catalog::UserWidgetFocusTimerSettings"
+        ],
+        "declared_defaults_verified": true
+      }
+    ],
+    "slider_diagnostics": [
+      {
+        "name": "Warning threshold",
+        "bounds": {
+          "x": 1305.21875,
+          "y": 927,
+          "width": 150,
+          "height": 22
+        },
+        "visible": true
+      },
+      {
+        "name": "Warning threshold",
+        "bounds": {
+          "x": 1305.21875,
+          "y": 577,
+          "width": 150,
+          "height": 22
+        },
+        "visible": true
+      }
+    ],
+    "slider_interaction": {
+      "before": [
+        null
+      ],
+      "after": [
+        null
+      ],
+      "status": "Widget values saved to this profile"
+    },
+    "interaction": "threshold_value_changed_and_persisted",
+    "docked": true,
+    "reopened": true
+  },
+  "timings": [
+    {
+      "operation": "install_ui_to_registry",
+      "duration_ms": 1434.9189000000042
+    },
+    {
+      "operation": "update_ui_to_registry",
+      "duration_ms": 1245.5516000000061
+    },
+    {
+      "operation": "rollback_ui_to_registry",
+      "duration_ms": 2274.318299999999
+    },
+    {
+      "operation": "install_ui_to_registry",
+      "duration_ms": 1199.220199999996
+    }
+  ],
+  "timing_method": "Elapsed time from UI activation to observed durable registry revision in an off-screen native app.",
+  "screenshots": [
+    "apps/hermes-native/artifacts/agent-ui/live-widget-before-2026-12-17T22-51-03-968Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-widget-candidate-2026-12-17T22-51-03-968Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-widget-installed-2026-12-17T22-51-03-968Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-widget-docked-2026-12-17T22-51-03-968Z.png"
+  ]
+}

@@ -7507,6 +7507,7 @@ fn render_message() -> &'static str {
                     .id_salt("workspace-ui-editing")
                     .show(panel, |panel| {
                         panel.label("Describe an appearance change for the chat workspace.");
+                        panel.weak("Chat commands · /doofus-ui <request> · /doofus-widget list, inspect, create, edit");
                         panel.add(
                             egui::TextEdit::multiline(&mut self.workspace_edit_request_draft)
                                 .desired_rows(2)
@@ -12933,6 +12934,21 @@ fn render_message() -> &'static str {
                                                 });
                                         });
                                 }
+                            } else if role == Some("user")
+                                && let Some(command) = crate::chat_ui_commands::display_command(&display_body)
+                            {
+                                open_transcript_file =
+                                    render_transcript_markdown(ui, markdown_cache, &command);
+                                egui::CollapsingHeader::new("Workspace command instructions")
+                                    .id_salt(("workspace-command-instructions", session_id, index))
+                                    .default_open(false)
+                                    .show(ui, |ui| {
+                                        egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
+                                            ui.add(egui::Label::new(
+                                                RichText::new(display_body.as_ref()).monospace(),
+                                            ).wrap());
+                                        });
+                                    });
                             } else if role == Some("user")
                                 && let Some((preamble, request)) =
                                     widget_generation_request_for_display(&display_body)
@@ -24644,6 +24660,16 @@ fn render_message() -> &'static str {
     }
 
     fn create_session_from_draft(&mut self) {
+        // Reject unavailable or invalid workspace commands before creating a session.
+        if let Err(error) = crate::chat_ui_commands::prepare(
+            &self.draft,
+            self.widget_package_registry.as_ref(),
+            self.workspace.preferences.ui_patch.current,
+            self.workspace.preferences.ui_patch.revision,
+        ) {
+            self.status = error;
+            return;
+        }
         if self.handle_timestamps_command() {
             return;
         }
@@ -26732,10 +26758,22 @@ fn render_message() -> &'static str {
             return;
         }
         let display_text = self.draft.trim().to_owned();
+        let prepared_text = match crate::chat_ui_commands::prepare(
+            &display_text,
+            self.widget_package_registry.as_ref(),
+            self.workspace.preferences.ui_patch.current,
+            self.workspace.preferences.ui_patch.revision,
+        ) {
+            Ok(prepared) => prepared.unwrap_or_else(|| display_text.clone()),
+            Err(error) => {
+                self.status = error;
+                return;
+            }
+        };
         let text = match compose_prompt_with_attachments(
             &self.composer_attachments,
             &session_id,
-            &display_text,
+            &prepared_text,
         ) {
             Ok(text) => text,
             Err(error) => {
@@ -84483,6 +84521,36 @@ mod tests {
         harness.run();
         drop(harness);
         assert_eq!(app.mockup_task_panel_visibility_override, Some(true));
+        drop(app);
+        std::fs::remove_dir_all(profile_dir).unwrap();
+    }
+
+    #[test]
+    fn chat_workspace_commands_send_grounded_prompts_and_preserve_rejected_drafts() {
+        let (mut app, profile_dir) = isolated_app();
+        let (gateway, commands, _events) = GatewayDiscovery::for_test_session_create_and_submit();
+        app.gateway_discovery = Some(gateway);
+        app.gateway_connected = true;
+        app.route = AppRoute::Session("stored-command".into());
+        app.active_runtime_session_id = Some("runtime-command".into());
+        app.draft = "/doofus-ui Make spacing compact".into();
+        app.submit_prompt("runtime-command".into());
+        let TestGatewayCommand::SubmitPrompt { text, .. } = commands
+            .recv_timeout(std::time::Duration::from_secs(1))
+            .expect("workspace command submits through Hermes")
+        else {
+            panic!("expected prompt.submit");
+        };
+        assert!(text.contains("doofus-ui-patch-json"));
+        assert_eq!(
+            crate::chat_ui_commands::display_command(&text).as_deref(),
+            Some("/doofus-ui Make spacing compact")
+        );
+        assert_eq!(app.workspace.preferences.ui_patch.revision, 0);
+        app.draft = "/doofus-widget inspect ../../secret".into();
+        app.submit_prompt("runtime-command".into());
+        assert_eq!(app.draft, "/doofus-widget inspect ../../secret");
+        assert!(commands.try_recv().is_err());
         drop(app);
         std::fs::remove_dir_all(profile_dir).unwrap();
     }

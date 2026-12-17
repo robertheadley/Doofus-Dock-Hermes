@@ -9296,3 +9296,27 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: Baselines recorded in BENCHMARKS.md with scope limitations.
 - risks: Physical disk counters are machine-wide. Managed bridge and physical reference acceptance remain open.
 - follow_up: Record source-matched full-suite and live widget results before publication.
+
+### Shared widget acceptance and duplicate-install recovery
+- id: doofus-code-p0-discovery-acceptance-20261217
+- timestamp: 2026-12-17T23:14:10.745203+00:00
+- what: Recorded real-model discovery and lifecycle evidence, package smoke and Windows probes. Corrected duplicate installation validation order.
+- why: Preserve the existing duplicate rejection contract while retaining shared catalog collision checks.
+- components: Native widget registry, acceptance receipts, benchmark documentation
+- type: fix
+- validation: Focused duplicate regression passed. The full suite is rerunning after the fix. The live and package receipts use ab5d7e3a before the fix.
+- performance: Windows message p50 0.1161 ms and p95 0.2343 ms. UI state round-trip p50 1.0754 ms. Machine-wide disk counters do not attribute writes to the process.
+- risks: Managed bridge, physical DPI and visual acceptance remain open.
+- follow_up: Record the corrected full suite and continue semantic UI editing.
+
+### Direct workspace chat commands
+- id: doofus-code-p0-chat-commands-20261217
+- timestamp: 2026-12-17T23:20:17.633512+00:00
+- what: Added explicit chat commands for appearance proposals, widget discovery, inspection, creation and updates.
+- why: Make live UI editing accessible from the composer while retaining canonical validation and explicit review.
+- components: Native chat composer, widget registry, appearance proposals and live acceptance runner
+- type: implementation
+- validation: Focused chat integration and duplicate-install tests passed. Full suite and live chat command acceptance remain pending.
+- performance: No performance improvement claimed.
+- risks: Commands prepare model prompts and review cards. Direct autonomous model tool invocation remains unavailable.
+- follow_up: Validate the complete live command workflow and record the full suite.

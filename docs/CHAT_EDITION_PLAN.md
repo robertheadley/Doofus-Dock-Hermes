@@ -415,3 +415,11 @@ The full native suite passed 1,086 library, 18 automation and 3 launcher tests. 
 Installed widget inspection now derives UCM, A2UI and URNE identities from the profile registry and shared framework exporters. The native inspector and read-only automation methods expose the same projection. The model generation prompt includes bounded discovery context. Installation, update and rollback reject catalog aliases and component names that collide with existing definitions. Saved interaction values remain private to the runtime.
 
 The live acceptance runner now checks discovery at each lifecycle step. A Windows physical-disk counter probe and a native UI message and event-loop probe provide additional CE-00/07 measurements. These probes include machine-wide or protocol overhead and do not establish display latency. CE-04 still lacks general agent-addressable semantic editing, and CE-05/06 require live source-matched proof. Managed bridge and physical visual acceptance remain open.
+
+### P0 shared discovery live acceptance — 2026-12-17
+
+The [live widget receipt](../apps/hermes-native/artifacts/agent-ui/live-widget-result-2026-12-17T22-51-03-968Z.json) verifies the shared UCM, A2UI and URNE identities and declared defaults across installation, update, rollback and a second widget. The [portable navigation smoke](../apps/hermes-native/artifacts/agent-ui/portable-package-ui-smoke-ab5d7e3a-2026-12-17T23-09-03-285Z.json) passed 13 checks and four payload hashes. Both use ab5d7e3a before the duplicate-install error-order correction. The focused regression passed after that correction, and the full suite is being rerun. CE-04 and the remaining managed and physical acceptance gates remain open.
+
+### P0 direct chat UI editing — 2026-12-17
+
+The normal composer now accepts /doofus-ui <request> and /doofus-widget list, inspect <id>, create <request> and edit <id> <request>. These commands ground requests in the active profile's shared widget declarations or saved appearance settings. Responses use the existing review and transaction controls. General autonomous model tool invocation remains open. Focused integration passed. Full and live command validation are pending.

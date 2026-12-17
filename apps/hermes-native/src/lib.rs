@@ -1,5 +1,6 @@
 pub mod app;
 pub mod artifacts;
+mod chat_ui_commands;
 pub mod clipboard_image;
 pub mod composer_drafts;
 pub mod connection_operation;

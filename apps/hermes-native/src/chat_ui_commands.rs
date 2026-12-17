@@ -1,0 +1,177 @@
+//! Explicit chat commands for the existing declarative widget and appearance APIs.
+//! Commands prepare untrusted model proposals. They never apply changes directly.
+
+use crate::ui_patch::{UiPatchParameters, workspace_edit_prompt};
+use crate::widget_compiler::WidgetPackageRegistry;
+
+const ENVELOPE: &str = "Doofus Code workspace command:\n";
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum ChatUiCommand<'a> {
+    Appearance(&'a str),
+    WidgetList,
+    WidgetInspect(&'a str),
+    WidgetCreate(&'a str),
+    WidgetEdit { id: &'a str, request: &'a str },
+}
+
+pub fn parse(text: &str) -> Result<Option<ChatUiCommand<'_>>, String> {
+    let text = text.trim();
+    let (root, rest) = text.split_once(char::is_whitespace).unwrap_or((text, ""));
+    if root != "/doofus-ui" && root != "/doofus-widget" {
+        return Ok(None);
+    }
+    if text.chars().count() > 8_100
+        || text
+            .chars()
+            .any(|c| c.is_control() && !matches!(c, '\n' | '\r' | '\t'))
+    {
+        return Err(
+            "Workspace command is too long or contains unsupported control characters.".into(),
+        );
+    }
+    let rest = rest.trim();
+    if root == "/doofus-ui" {
+        return if rest.is_empty() {
+            Err("Use /doofus-ui <appearance request>.".into())
+        } else if rest.chars().count() > 2_048 {
+            Err("Appearance request must contain at most 2048 characters.".into())
+        } else {
+            Ok(Some(ChatUiCommand::Appearance(rest)))
+        };
+    }
+    let (operation, args) = rest.split_once(char::is_whitespace).unwrap_or((rest, ""));
+    let args = args.trim();
+    let usage = "Use /doofus-widget list, inspect <id>, create <request>, or edit <id> <request>.";
+    match operation {
+        "list" if args.is_empty() => Ok(Some(ChatUiCommand::WidgetList)),
+        "inspect" if valid_widget_id(args) => Ok(Some(ChatUiCommand::WidgetInspect(args))),
+        "create" if !args.is_empty() && args.chars().count() <= 8_000 => {
+            Ok(Some(ChatUiCommand::WidgetCreate(args)))
+        }
+        "edit" => {
+            let (id, request) = args.split_once(char::is_whitespace).unwrap_or((args, ""));
+            let request = request.trim();
+            if valid_widget_id(id) && !request.is_empty() && request.chars().count() <= 8_000 {
+                Ok(Some(ChatUiCommand::WidgetEdit { id, request }))
+            } else {
+                Err(usage.into())
+            }
+        }
+        _ => Err(usage.into()),
+    }
+}
+
+fn valid_widget_id(id: &str) -> bool {
+    id.starts_with("user.widget.")
+        && id.len() <= 128
+        && id.len() > "user.widget.".len()
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'.' | b'_'))
+}
+
+/// Ground the request in current canonical declarations. Saved interaction values
+/// never enter the prompt. Returned text is retained in normal Hermes history.
+pub fn prepare(
+    text: &str,
+    registry: Option<&WidgetPackageRegistry>,
+    appearance: Option<UiPatchParameters>,
+    appearance_revision: u64,
+) -> Result<Option<String>, String> {
+    let Some(command) = parse(text)? else {
+        return Ok(None);
+    };
+    let widget_registry =
+        || registry.ok_or_else(|| "The profile widget registry is unavailable.".to_owned());
+    let instructions = match command {
+        ChatUiCommand::Appearance(request) => {
+            workspace_edit_prompt(request, appearance, appearance_revision)?
+        }
+        ChatUiCommand::WidgetCreate(request) => widget_registry()?.generation_prompt(request)?,
+        ChatUiCommand::WidgetEdit { id, request } => {
+            widget_registry()?.update_generation_prompt(request, id)?
+        }
+        ChatUiCommand::WidgetList => {
+            let page = widget_registry()?.widget_discovery_page(None, 50, None)?;
+            let data = serde_json::to_string(&page)
+                .map_err(|e| format!("Encode widget discovery: {e}"))?;
+            format!(
+                "Describe the installed widgets from this read-only canonical discovery page. Report the registry revision and whether more entries exist. Do not claim changes or emit a widget package.\n{data}"
+            )
+        }
+        ChatUiCommand::WidgetInspect(id) => {
+            let inspection = widget_registry()?.inspect_widget(id)?;
+            let data = serde_json::to_string(&inspection)
+                .map_err(|e| format!("Encode widget inspection: {e}"))?;
+            format!(
+                "Inspect this installed widget using the read-only canonical declaration below. Explain its structure and bindings. The data values are declared defaults, not current user values. Do not emit a widget package or claim changes.\n{data}"
+            )
+        }
+    };
+    let original = serde_json::to_string(text.trim()).map_err(|e| e.to_string())?;
+    Ok(Some(format!("{ENVELOPE}{original}\n\n{instructions}")))
+}
+
+/// Recover the concise command for display only when the complete generated
+/// envelope is present. The full text remains in the persisted conversation.
+pub fn display_command(text: &str) -> Option<String> {
+    let (raw, instructions) = text.strip_prefix(ENVELOPE)?.split_once("\n\n")?;
+    let command: String = serde_json::from_str(raw).ok()?;
+    parse(&command).ok()??;
+    let known = instructions.starts_with("Prepare a workspace appearance edit for this request:")
+        || instructions
+            .starts_with("Create one reusable declarative widget package for this request:")
+        || instructions.starts_with("UPDATE MODE: Modify the installed widget JSON")
+        || instructions.starts_with(
+            "Describe the installed widgets from this read-only canonical discovery page.",
+        )
+        || instructions.starts_with(
+            "Inspect this installed widget using the read-only canonical declaration below.",
+        );
+    known.then_some(command)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn commands_are_explicit_bounded_and_targeted() {
+        assert_eq!(parse("ordinary chat").unwrap(), None);
+        assert_eq!(
+            parse("/doofus-widget list").unwrap(),
+            Some(ChatUiCommand::WidgetList)
+        );
+        assert_eq!(
+            parse("/doofus-widget inspect user.widget.gpu").unwrap(),
+            Some(ChatUiCommand::WidgetInspect("user.widget.gpu"))
+        );
+        assert_eq!(
+            parse("/doofus-widget edit user.widget.gpu Add a slider").unwrap(),
+            Some(ChatUiCommand::WidgetEdit {
+                id: "user.widget.gpu",
+                request: "Add a slider"
+            })
+        );
+        assert!(parse("/doofus-widget edit ../../file change").is_err());
+        assert!(parse("/doofus-widget inspect user.widget.gpu extra").is_err());
+        assert!(parse("/doofus-ui").is_err());
+        assert!(parse(&format!("/doofus-ui {}", "x".repeat(2049))).is_err());
+        assert!(parse("/doofus-ui hello\u{0000}").is_err());
+    }
+
+    #[test]
+    fn appearance_envelope_is_reviewable_and_preserves_multiline_command() {
+        let command = "/doofus-ui Compact spacing\nwith rounded bars";
+        let prepared = prepare(command, None, None, 7).unwrap().unwrap();
+        assert_eq!(display_command(&prepared).as_deref(), Some(command));
+        assert!(prepared.contains("UI revision 7"));
+        assert!(prepared.contains("doofus-ui-patch-json"));
+        assert!(prepare("/doofus-widget list", None, None, 0).is_err());
+        assert!(
+            display_command("Doofus Code workspace command:\n\"/doofus-ui hello\"\n\nunknown")
+                .is_none()
+        );
+    }
+}

@@ -62,7 +62,8 @@ let outcome = "failed_before_prompt";
 let lastState;
 let capture = null;
 const timings = [];
-const lifecycle = { requested: process.env.HERMES_TEST_WIDGET_LIFECYCLE === "1", update: null, rollback: null, second_widget: null, discovery: [] };
+const chatCommands = process.env.HERMES_TEST_CHAT_UI_COMMANDS === "1";
+const lifecycle = { requested: process.env.HERMES_TEST_WIDGET_LIFECYCLE === "1", update: null, rollback: null, second_widget: null, discovery: [], chat_commands: [] };
 const waitForStatus = async (pattern) => {
   const until = Date.now() + 20_000;
   do {
@@ -84,23 +85,28 @@ const waitForEnabled = async (name, timeoutMs = 20_000) => {
   throw new Error(`UI action ${name} did not become uniquely enabled`);
 };
 const generateAndApply = async ({ request, update, previousId, previousVersion }) => {
-  await page.getByRole("MultilineTextInput", { name: "Message composer" }).fill("");
-  await page.getByRole("MultilineTextInput", { name: "Reusable widget request" }).fill(request);
-  const prepareName = update ? "Prepare update for selected widget" : "Prepare widget request";
-  let prepared = false;
-  for (let attempt = 0; attempt < 3 && !prepared; attempt += 1) {
-    await waitForEnabled(prepareName);
-    await page.getByRole("Button", { name: prepareName }).activate();
-    for (let poll = 0; poll < 8; poll += 1) {
-      await sleep(200);
-      lastState = await page.state();
-      if (/Widget request added to the chat draft/.test(lastState.status ?? "")) {
-        prepared = true;
-        break;
+  if (chatCommands) {
+    const command = update ? "/doofus-widget edit " + previousId + " " + request : "/doofus-widget create " + request;
+    await page.getByRole("MultilineTextInput", { name: "Message composer" }).fill(command);
+  } else {
+    await page.getByRole("MultilineTextInput", { name: "Message composer" }).fill("");
+    await page.getByRole("MultilineTextInput", { name: "Reusable widget request" }).fill(request);
+    const prepareName = update ? "Prepare update for selected widget" : "Prepare widget request";
+    let prepared = false;
+    for (let attempt = 0; attempt < 3 && !prepared; attempt += 1) {
+      await waitForEnabled(prepareName);
+      await page.getByRole("Button", { name: prepareName }).activate();
+      for (let poll = 0; poll < 8; poll += 1) {
+        await sleep(200);
+        lastState = await page.state();
+        if (/Widget request added to the chat draft/.test(lastState.status ?? "")) {
+          prepared = true;
+          break;
+        }
       }
     }
+    if (!prepared) throw new Error("Widget request could not be prepared through the visible task panel");
   }
-  if (!prepared) throw new Error("Widget request could not be prepared through the visible task panel");
   // The headless wait primitive checks presence, so check enabled state separately.
   const send = page.getByRole("Button", { name: "Send" });
   await waitForEnabled("Send");
@@ -224,19 +230,22 @@ try {
   if (lastState?.gateway?.state !== "connected" || lastState.chat?.new_chat_model_selection?.status !== "ready") throw new Error("Isolated Gateway/model selection did not become ready");
   if (lastState.route_title !== "New session" || lastState.chat?.active_runtime_session_id || lastState.chat?.transcript_total_message_count !== 0) throw new Error("Expected an untouched New session");
   await captureScreenshot(0);
-  await page.getByRole("MultilineTextInput", { name: "Message composer" }).fill("");
-  try {
-    await page.getByRole("DisclosureTriangle", { name: "Reusable widgets" }).click();
-  } catch {
-    await page.getByRole("Button", { name: "Reusable widgets" }).click();
+  const initialRequest = "A compact GPU monitor card with current NVIDIA utilization and free/total VRAM, a small utilization sparkline bound to /_host/gpu/utilization_history, and a warning threshold slider bound through its value property to a numeric local data_model path so user changes persist. Bind readings only to the host telemetry values already described in the request; show unavailable state without fake readings. Keep the example anatomy dimension, values and mutually_exclusive fields exactly as supplied. Do not add a name field to anatomy.";
+  if (chatCommands) {
+    await page.getByRole("MultilineTextInput", { name: "Message composer" }).fill("/doofus-widget create " + initialRequest);
+  } else {
+    await page.getByRole("MultilineTextInput", { name: "Message composer" }).fill("");
+    try {
+      await page.getByRole("DisclosureTriangle", { name: "Reusable widgets" }).click();
+    } catch {
+      await page.getByRole("Button", { name: "Reusable widgets" }).click();
+    }
+    await page.getByRole("MultilineTextInput", { name: "Reusable widget request" }).fill(initialRequest);
+    await page.getByRole("Button", { name: "Prepare widget request" }).click();
+    const preparedControls = collect(await page.tree());
+    const composerText = preparedControls.map((item) => item.value ?? item.name ?? "").join("\n");
+    if (!composerText.includes("doofus-widget-package-json") || !composerText.includes("GeneratedWidgetPackage")) throw new Error("Widget preparation did not put the catalog-grounded package prompt in the normal composer");
   }
-  await page.getByRole("MultilineTextInput", { name: "Reusable widget request" }).fill("A compact GPU monitor card with current NVIDIA utilization and free/total VRAM, a small utilization sparkline bound to /_host/gpu/utilization_history, and a warning threshold slider bound through its value property to a numeric local data_model path so user changes persist. Bind readings only to the host telemetry values already described in the request; show unavailable state without fake readings. Keep the example anatomy dimension, values and mutually_exclusive fields exactly as supplied. Do not add a name field to anatomy.");
-  await page.getByRole("Button", { name: "Prepare widget request" }).click();
-  // The filtered tree deliberately truncates values to 512 bytes. The initial
-  // draft is still small enough for the full tree and contains the full prompt.
-  const preparedControls = collect(await page.tree());
-  const composerText = preparedControls.map((item) => item.value ?? item.name ?? "").join("\n");
-  if (!composerText.includes("doofus-widget-package-json") || !composerText.includes("GeneratedWidgetPackage")) throw new Error("Widget preparation did not put the catalog-grounded package prompt in the normal composer");
   promptSent = true;
   await page.getByRole("Button", { name: "Run Agent (F5)" }).click();
   const deadline = Date.now() + 180_000;
@@ -398,6 +407,25 @@ try {
       await page.screenshot(dockShot);
       capturedShots.push("apps/hermes-native/artifacts/agent-ui/" + dockShot);
       lifecycle.docked = true;
+      if (chatCommands) {
+        for (const command of ["/doofus-widget list", "/doofus-widget inspect " + initialId]) {
+          const before = (await page.state()).chat?.transcript_total_message_count ?? 0;
+          await page.getByRole("MultilineTextInput", { name: "Message composer" }).fill(command);
+          await waitForEnabled("Send");
+          await page.getByRole("Button", { name: "Send" }).activate();
+          const limit = Date.now() + 180_000;
+          let completed = false;
+          do {
+            await sleep(1000);
+            const state = await page.state();
+            if (state.status === "Hermes turn failed") throw new Error("Workspace command provider turn failed");
+            completed = (state.chat?.transcript_total_message_count ?? 0) >= before + 2
+              && !state.chat?.can_stop && (state.chat?.submission_pending_count ?? 0) === 0;
+          } while (!completed && Date.now() < limit);
+          if (!completed) throw new Error("Workspace command did not complete");
+          lifecycle.chat_commands.push({ command, completed: true });
+        }
+      }
       lifecycle.update = await generateAndApply({
         request: "Update the selected GPU monitor widget. Keep surface.data_model exactly unchanged, including /warning_threshold and its numeric type. Keep the warning threshold slider value bound to /warning_threshold with its existing component and keep every host GPU binding. Add only a compact text label for the GPU name bound to /_host/gpu/name. Keep the real utilization history sparkline. Increment the widget version.",
         update: true, previousId: initialId, previousVersion: initialVersion,

@@ -521,7 +521,6 @@ Installed package JSON:
             .transaction_with_behavior(TransactionBehavior::Immediate)
             .map_err(|error| format!("begin widget install transaction: {error}"))?;
         let current_library = load_widget_library(&transaction, &self.base_library, &self.catalog)?;
-        Self::validate_shared_catalog_projection(&current_library, &candidate.package.capability)?;
         let encoded = serde_json::to_vec(&candidate.package)
             .map_err(|error| format!("encode widget package for install: {error}"))?;
         if encoded.len() > MAX_GENERATED_WIDGET_PACKAGE_BYTES {
@@ -536,6 +535,7 @@ Installed package JSON:
         if candidate.package_sha256 != expected_package_sha256 {
             return Err("Widget candidate fingerprint changed during installation".into());
         }
+        Self::validate_shared_catalog_projection(&current_library, &candidate.package.capability)?;
         let installed_count: i64 = transaction
             .query_row("SELECT COUNT(*) FROM widget_packages", [], |row| row.get(0))
             .map_err(|error| format!("count installed widget packages: {error}"))?;
