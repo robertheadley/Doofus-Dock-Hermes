@@ -1,12 +1,12 @@
-# Doofus Computational Design Grammar: A Unified, URNE-Projected Architecture for Adaptive, Generative and Self-Improving User Interfaces
+# URNE Computational Design Grammar: A Phased, URNE-Native Semantic Architecture Compiled to Doofus UI
 
-**Robert Headley — Doofus ecosystem | Research and architecture whitepaper | v0.3 | 2026-12-18**
+**Robert Headley — Doofus ecosystem | Research and architecture whitepaper | v0.4 | 2026-12-18**
 
-**Status:** Proposed architecture, not a shipped implementation or peer-reviewed experimental result. AI-assisted literature synthesis and drafting. Author approval, grammar-specific schema ADR and original grammar experiments remain outstanding. No change to runtime behavior or canonical ownership is authorized by this paper.
+**Status:** Proposed architecture, not a shipped implementation or peer-reviewed experimental result. AI-assisted literature synthesis and drafting. Ownership direction (Option B) is drafted in [ADR_URNE_DESIGN_GRAMMAR_OWNERSHIP.md](../architecture/ADR_URNE_DESIGN_GRAMMAR_OWNERSHIP.md); author sign-off, URNE v3+ write-contract schema and original grammar experiments remain outstanding. No change to runtime behavior or canonical ownership is authorized by this paper.
 
 ## Abstract
 
-Interface frameworks make controls reusable, but typically leave the relationships that make an entire composition coherent implicit in human judgment, templates or prompts. Generative models can propose visually interesting designs yet cannot alone guarantee semantic integrity, accessibility, stable interaction or fidelity to a project's design language. We propose a typed, stratified computational design grammar whose executable rules, widget contracts and theme/layout definitions remain in their authoritative Doofus UI (Dock/UCM) owners, while URNE v2 provides the deterministic, read-only semantic inspection and provenance projection (never a runtime authority or cache). The grammar combines semantic roles, relational rules, parameterized geometry and perceptual attributes, constrained responsive composition, explicit author intent and evidence-based evaluation. It distinguishes mandatory validity from contextual aesthetic preference. New controls can derive their presentation from the application rather than receiving isolated handcrafted styles. The proposed contribution is an integrated lifecycle of design representation, execution, inspection, adaptation and governed learning, not a new universal theory of beauty. We specify formal contracts, ownership boundaries, incremental execution, security, a staged implementation and controlled experiments. No performance or aesthetic improvement is claimed for Doofus until measured.
+Interface frameworks make controls reusable, but typically leave the relationships that make an entire composition coherent implicit in human judgment, templates or prompts. Generative models can propose visually interesting designs yet cannot alone guarantee semantic integrity, accessibility, stable interaction or fidelity to a project's design language. We propose a typed, stratified computational design grammar with a three-role separation between semantic representation, authoritative persistence and 120 Hz runtime execution, codified in [ADR_URNE_DESIGN_GRAMMAR_OWNERSHIP.md](../architecture/ADR_URNE_DESIGN_GRAMMAR_OWNERSHIP.md). In Phases 0–2, URNE v2 serves strictly as a deterministic, read-only inspection and provenance projection over existing Dock and Doofus Code owners. In Phase 3+ (via gated versioned migration), URNE v3+ becomes the canonical read/write semantic graph for new cross-cutting design knowledge—reusable rules, profiles, design relationships and governed preferences—compiled into Dock's fast-path UDE/Taffy/theme runtime rather than traversed per frame. The grammar combines semantic roles, relational rules, parameterized geometry and perceptual attributes, constrained responsive composition, explicit author intent and evidence-based evaluation. It distinguishes mandatory validity from contextual aesthetic preference. New controls can derive their presentation from the application rather than receiving isolated handcrafted styles. The proposed contribution is an integrated lifecycle of design representation, execution, inspection, adaptation and governed learning, not a new universal theory of beauty. We specify formal contracts, ownership boundaries, incremental execution, security, a staged implementation and controlled experiments. No performance or aesthetic improvement is claimed for Doofus until measured.
 
 **Keywords:** computational design, shape grammars, attributed graphs, URNE, adaptive interfaces, constraint solving, SDF, aesthetic evaluation, human preference, incremental computation.
 
@@ -70,12 +70,12 @@ The destination is the native Doofus Code repository, [Doofus-Dock-Hermes](https
   - Dock's URNE v2 integration is explicitly a read-only, rebuildable projection (emitting `LayoutDocument`, `WorkspaceProfileCatalog`, `ExtensionRegistry`, resolved themes and A2UI surfaces with derived state `unknown`), confirming URNE must not become an upstream hot-path runtime store.
   - Dock already ships `ude_procedural.rs` (reactive DAG with feedback vs. invalidating edges and BFS/SCC cycle checks, baselined in `AUD-06`), `doofus-ucm` (`capability_planner.rs`, `a2ui_catalog.rs`), Taffy forward layout plus `inverse_layout.rs` (baselined in `AUD-17`, $O(N^2)$ pairwise checks), and `evaluate_local_formula` (bounded pure expression evaluator: 16 allowlisted functions, max depth 16, max 2,048 bytes). Native prompt compilation is baselined in `AUD-20`.
 
-This evidence clarifies two architectural boundaries. First, URNE-native *representation* is not equivalent to making today's URNE projection a persisted runtime owner of design data: grammar concepts must be expressible and inspectable in URNE v2 via canonical entities or typed references to the existing authoritative owners, while Dock remains owner of theme, layout, widget and rule contracts and Code remains owner of task evidence and orchestration. Where a new first-class grammar entity has no existing owner, designate exactly one after a grammar schema ADR. If URNE itself is ever to become a durable owner, that requires a deliberate versioned migration, not an implicit copy. Second, the two tracks across [DOOFUS_UI_GRAMMAR.md](../DOOFUS_UI_GRAMMAR.md) and this whitepaper are complementary phases of one pipeline:
+This evidence clarifies two architectural boundaries, resolved via Option B in [ADR_URNE_DESIGN_GRAMMAR_OWNERSHIP.md](../architecture/ADR_URNE_DESIGN_GRAMMAR_OWNERSHIP.md). First, today's URNE v2 projection must not be treated as a persisted runtime store or an implicit copy of Dock/Code data: in **Phases 0–2**, URNE v2 remains strictly a read-only, rebuildable inspection projection while Dock retains ownership of `LayoutDocument`, theme, widget and permission contracts and Code retains ownership of task evidence and orchestration. In **Phase 3+** (activated only via an explicit versioned URNE v3+ schema and write-contract migration after Track 1 succeeds), URNE v3+ becomes the canonical read/write semantic IR for *new* cross-cutting design knowledge that has no existing owner (`DesignRule`, `DesignProfile`, `DesignRelationship`, governed `PreferenceModel` priors/deltas and reviewed rule promotions), while Dock compiles validated URNE v3+ snapshots into its fast-path runtime rather than traversing URNE per frame. Second, the two tracks across [DOOFUS_UI_GRAMMAR.md](../DOOFUS_UI_GRAMMAR.md) and this whitepaper are complementary phases of one pipeline:
 
-- **Track 1 (Patch/Diff Governance — [DOOFUS_UI_GRAMMAR.md](../DOOFUS_UI_GRAMMAR.md)):** Pre-edit contract selection and post-edit diff checking for coding agents modifying native/JSX/TSX source. Track 1 owns the initial native Workbench title-bar fixture.
-- **Track 2 (Declarative Derivation & Runtime Composition — this whitepaper):** Semantic IR derivation, finite responsive alternatives and bidirectional Component Studio authoring in Dock/UCM, reusing Track 1's declared contracts, rule IDs and evidence schema.
+- **Track 1 (Patch/Diff Governance — [DOOFUS_UI_GRAMMAR.md](../DOOFUS_UI_GRAMMAR.md)):** Pre-edit contract selection and post-edit diff checking for coding agents modifying native/JSX/TSX source within the Phase 0–2 URNE v2 projection boundary. Track 1 owns the initial native Workbench title-bar fixture.
+- **Track 2 (Declarative Derivation & Runtime Composition — this whitepaper):** Semantic IR derivation, finite responsive alternatives and bidirectional Component Studio authoring compiled to Dock/UCM, reusing Track 1's declared contracts, rule IDs and evidence schema and transitioning to URNE v3+ semantic ownership in Phase 3+ per the ownership ADR.
 
-While the 2026-12-17 architecture audit and Dock integration contracts have been reviewed, grammar-specific schema ADR decisions, expression-evaluator reuse (`evaluate_local_formula`) and runtime grammar fixtures remain open for Phase 0/1. Do not create parallel YAML, JSON or scripting grammar stores; an external serialization can exchange data but never acquire independent authority.
+While the 2026-12-17 architecture audit, Dock integration contracts and the Option B ownership ADR have been drafted/reviewed, concrete URNE v3+ schema/write-contract specifications, expression-evaluator reuse (`evaluate_local_formula`) and runtime grammar fixtures remain open for Phase 0/1. Do not create parallel YAML, JSON or scripting grammar stores; an external serialization can exchange data but never acquire independent authority.
 
 ## 4. Proposed formal model
 
@@ -168,20 +168,21 @@ Profiles may select restrained or ornamental materials, asymmetry, varied curvat
 
 ```mermaid
 flowchart TD
-    A["Semantic authoring / agent / Component Studio"] --> B["Authoritative Dock theme, layout, widget & rule IR"]
+    A["Semantic authoring / agents / Component Studio"] <--> U["URNE Semantic Graph (v2 read-only projection -> v3+ read/write IR for new design knowledge)"]
+    U -->|"Compile pinned snapshot (Phase 3+)"| B["Dock runtime contracts & compiled grammar IR"]
+    C["Authoritative Dock layout, theme, widget & permission contracts"] --> B
     B --> D["Existing dependency evaluation (UDE)"]
-    D --> E["Rule resolution and typed derivation"]
-    E --> F["Existing compilers and bounded solver adapters"]
-    F --> G["Shared renderer and interaction runtime"]
-    G --> H["Existing evidence and validation path"]
-    B --> U["URNE v2 read-only inspection & provenance projection"]
-    H --> U
-    U --> A
+    D --> E["Rule resolution & typed derivation"]
+    E --> F["Existing compilers & bounded solver adapters"]
+    F --> G["Shared renderer & interaction runtime (120 Hz fast path)"]
+    G --> H["Existing evidence & validation path"]
+    B -->|"Project (v2+)"| U
+    H -->|"Project provenance (v2+)"| U
     H --> I["Reviewed repair / preference / research proposal"]
-    I --> B
+    I --> U
 ```
 
-The diagram describes a proposal, not the current implementation. Each arrow is an adapter contract or reuse of existing functionality, not an instruction to create a new subsystem; URNE v2 sits downstream as a read-only inspection and provenance projection rather than an upstream hot-path store. Phase 0 should evaluate reusing and extending Dock's existing `evaluate_local_formula` evaluator and `ude_procedural.rs` dependency graph before introducing any new expression engine.
+The diagram describes a proposal, not the current implementation. Each arrow is an adapter contract or reuse of existing functionality, not an instruction to create a new subsystem. In **Phases 0–2**, URNE v2 receives read-only projections from Dock contracts and validation evidence; in **Phase 3+** (per [ADR_URNE_DESIGN_GRAMMAR_OWNERSHIP.md](../architecture/ADR_URNE_DESIGN_GRAMMAR_OWNERSHIP.md)), validated URNE v3+ grammar and preference snapshots compile into Dock's fast-path runtime without ever putting URNE graph traversal on the 120 Hz render loop. Phase 0 should evaluate reusing and extending Dock's existing `evaluate_local_formula` evaluator and `ude_procedural.rs` dependency graph before introducing any new expression engine.
 
 The fast path computes only affected deterministic derivations and feasible local layout. Compile stable attributes once; retain ephemeral animation and interaction state in memory. Scope constraints to containers where possible. Invalidation follows actual dependency edges, including inherited context and intrinsic child sizes. Treat changed geometry and evidence separately from changes to authoritative definitions.
 
@@ -296,10 +297,10 @@ Preregister hypotheses, exclusions, statistical analysis and minimally meaningfu
 
 | Phase | Work | Gate |
 | --- | --- | --- |
-| 0 — audit | Pin Dock and Code revisions (building on the 2026-12-17 audit: Dock `f9ddc49c`, native `50fdc5e0`, `AUD-06`/`13`/`17`/`20`); complete grammar schema ADR, UCM-vs-`basic_catalog` reconciliation and `evaluate_local_formula` reuse decision | Evidence-linked inventory and ADR; no duplicate owner |
-| 1 — minimal contract | Typed semantic role, relationship, scoped derivation, required predicate and provenance projection | Workbench fixture and unit/property tests; existing policy intact |
+| 0 — audit | Pin Dock and Code revisions (building on the 2026-12-17 audit: Dock `f9ddc49c`, native `50fdc5e0`, `AUD-06`/`13`/`17`/`20`); specify URNE v3+ write-contract schema per [Option B ADR](../architecture/ADR_URNE_DESIGN_GRAMMAR_OWNERSHIP.md), reconcile UCM-vs-`basic_catalog` and evaluate `evaluate_local_formula` reuse | Evidence-linked inventory, signed-off ownership/write ADR; no duplicate owner |
+| 1 — minimal contract | Typed semantic role, relationship, scoped derivation, required predicate and URNE v2 read-only provenance projection | Workbench fixture and unit/property tests; existing policy intact |
 | 2 — responsive composition | Reuse current layout; add only missing finite alternatives and constraint diagnostics | Native reflow and interaction tests; latency baseline |
-| 3 — broader rules | Parameterized typography, color, spacing, geometry, materials, motion and rich content | Multi-profile fixtures using shared rendering capabilities |
+| 3 — broader rules | Parameterized typography, color, spacing, geometry, materials, motion and rich content; gated activation of URNE v3+ read/write semantic IR compiled into Dock per Option B ADR | Multi-profile fixtures using shared rendering capabilities; all 5 URNE v3+ write gates passed |
 | 4 — authoring | Component Studio inspection, preview, scoped locks and reversible rule edits | Round-trip identity, explicit scope, counterfactual evidence |
 | 5 — extraction | Reference design analysis with confidence and approval | Held-out component fidelity and no inferred behavior claims |
 | 6 — aesthetic intelligence | Soft objectives, optional rankers, bounded repair | Blinded preference and usability comparison; ablations |
@@ -355,12 +356,13 @@ Clickable primary-source records, author pages and specifications (selected lite
 ## Appendix A — repository audit checklist and handoff
 
 - [x] Pin native Code (`50fdc5e04672`) and upstream Dock (`f9ddc49c9d0336cc26d10b35a917e8f82a32c7da`) in [SUBSYSTEMS_DOCK.md](architecture-audit-2026-12-17/SUBSYSTEMS_DOCK.md) and [BENCHMARK_FOLLOWUP.md](architecture-audit-2026-12-17/BENCHMARK_FOLLOWUP.md), and review Dock's `URNE_INTEGRATION.md` and `A2UI_HOST_INTEGRATION.md`.
-- [ ] Complete grammar-specific schema ADR: confirm where first-class grammar entities fit in Dock/UCM vs. URNE v2 projection without changing canonical ownership inadvertently.
+- [x] Draft Option B ownership and compilation boundary in [ADR_URNE_DESIGN_GRAMMAR_OWNERSHIP.md](../architecture/ADR_URNE_DESIGN_GRAMMAR_OWNERSHIP.md) (URNE v2 read-only projection in Phases 0–2; gated URNE v3+ read/write semantic IR for new design knowledge compiled to Dock in Phase 3+).
+- [ ] Complete URNE v3+ write-contract schema specification and pass author sign-off against the Option B ADR gates without duplicating existing Dock/Code owners.
 - [ ] Audit `ude_procedural.rs` and `evaluate_local_formula` for grammar-rule cycle detection, bounded expression reuse, cache/invalidation semantics and numerical equivalence (`AUD-06` baseline recorded).
 - [ ] Reconcile UCM-vs-`basic_catalog` mismatches noted in `A2UI_HOST_INTEGRATION.md` and map each existing widget, theme/app compiler, SDF/material/animation and Taffy/`inverse_layout.rs` entry point (`AUD-17` baseline recorded) to the proposed contract.
 - [x] Locate existing Albers (`DOOFUS_ALBERS.md`), prompt compiler (`AUD-20`), task evidence and provenance capabilities; extend with translucent/gradient backdrop contrast sampling and Track 1 Workbench fixture wiring.
-- [ ] Confirm authoritative owners and document migration decision; implement the Track 1 Workbench end-to-end fixture before freezing a cross-renderer schema.
+- [ ] Confirm authoritative owners and write-gate sign-off; implement the Track 1 Workbench end-to-end fixture before freezing a cross-renderer schema.
 - [ ] Verify full texts for remaining open literature candidates (Aesthetics++, Learning Layouts, LayoutFormer++, LACE, LayoutRectifier), collect exact study designs and effect sizes and perform a broader novelty review.
 - [ ] Record grammar-specific baseline measurements and experimental protocol; do not claim implementation success without runtime evidence.
 
-**Current work status:** v0.3 architecture draft reconciled with the 2026-12-17 repository audit (`SUBSYSTEMS_DOCK.md`, `BENCHMARK_FOLLOWUP.md`), Dock's `URNE_INTEGRATION.md` / `A2UI_HOST_INTEGRATION.md` and `DOOFUS_UI_GRAMMAR.md`; grammar-specific schema ADR, implementation and validation pending. This paper is the research handoff, not a completed development workstream. No application source, backlog or existing grammar contract is modified by its publication beyond aligning [DOOFUS_UI_GRAMMAR.md](../DOOFUS_UI_GRAMMAR.md).
+**Current work status:** v0.4 architecture draft and Option B ownership ADR ([ADR_URNE_DESIGN_GRAMMAR_OWNERSHIP.md](../architecture/ADR_URNE_DESIGN_GRAMMAR_OWNERSHIP.md)) drafted and reconciled with the 2026-12-17 repository audit (`SUBSYSTEMS_DOCK.md`, `BENCHMARK_FOLLOWUP.md`), Dock's `URNE_INTEGRATION.md` / `A2UI_HOST_INTEGRATION.md` and `DOOFUS_UI_GRAMMAR.md`; URNE v3+ write-contract schema, implementation and validation pending. This paper is the research handoff, not a completed development workstream. No application source, runtime behavior or active backlog priority is modified by its publication.

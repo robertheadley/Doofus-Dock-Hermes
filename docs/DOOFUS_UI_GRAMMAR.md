@@ -107,6 +107,9 @@ Research references: [Lu et al., UI Layout Generation with LLMs Guided by UI Gra
 
 Track relationship: this document defines the authoritative **Track 1**
 (patch/diff governance) contract and owns the initial Workbench title-bar
-fixture. See [Doofus Computational Design Grammar](research/URNE_COMPUTATIONAL_DESIGN_GRAMMAR_WHITEPAPER.md)
-for the companion **Track 2** research architecture covering declarative
-semantic derivation, responsive composition and URNE v2 inspection projections.
+fixture within the Phase 0–2 URNE v2 read-only projection boundary. See
+[Doofus Computational Design Grammar](research/URNE_COMPUTATIONAL_DESIGN_GRAMMAR_WHITEPAPER.md)
+for the companion **Track 2** research architecture and
+[ADR_URNE_DESIGN_GRAMMAR_OWNERSHIP.md](architecture/ADR_URNE_DESIGN_GRAMMAR_OWNERSHIP.md)
+for the **Option B** phased ownership boundary (URNE v3+ read/write semantic IR
+for new cross-cutting design knowledge compiled into Dock's runtime in Phase 3+).
