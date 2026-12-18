@@ -103,3 +103,17 @@ Reproduce with python apps/hermes-native/tools/measure_native_message_latency.py
 ### Shared discovery candidate Windows probes — 2026-12-17
 
 The [candidate message receipt](../apps/hermes-native/artifacts/agent-ui/chat-edition-message-candidate-ab5d7e3a.json) records 20 WM_NULL samples without timeouts, p50 0.1161 ms and p95 0.2343 ms. The UI state round-trip p50 was 1.0754 ms and p95 1.6712 ms. The [disk receipt](../apps/hermes-native/artifacts/agent-ui/chat-edition-disk-candidate-ab5d7e3a.json) contains machine-wide physical write deltas for the isolated session inspection. Background activity and scheduling limit comparisons with the earlier baseline. These samples do not establish input-to-paint latency or a speedup.
+
+
+## Native URNE cycle decisions — 2026-12-18
+
+- Run `python tools/benchmark_architecture_audit.py --output docs/benchmarks/native-urne-cycle-2026-12-18.json`.
+- The [receipt](benchmarks/native-urne-cycle-2026-12-18.json) records five
+  interleaved samples per implementation on synthetic ordered edges in a debug
+  build. Median baseline to candidate was 100 nodes 0.0532 to 0.0173 ms, 500 nodes 0.9711 to 0.0808 ms, 1000 nodes 4.9550 to 0.2263 ms, 2000 nodes 15.3029 to 0.4139 ms.
+- The candidate uses an index-order shortcut while accepted edges remain
+  forward and falls back to the existing DFS after an accepted backward edge.
+  A separate test compares decisions on 512 generated graphs.
+- This measures the cycle-decision kernel. Full projection, realistic edge
+  distributions, CPU, peak memory and host writes remain unmeasured. No
+  production optimization has been adopted.

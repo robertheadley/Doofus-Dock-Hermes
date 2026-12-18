@@ -93,3 +93,10 @@ The native Hermes chat edit flow now resolves a missing local durable row ID thr
 MCP stdio setup now has separate accessible environment passthrough rows, and a disposable live Gateway profile has verified profile-scoped secret persistence, server startup/reload and tool discovery. The capability remains partial pending a native UI-driven save and real agent-turn invocation.
 
 DoofusDock framework updates are checked through a pinned, isolated validation workflow. See [the integration policy](apps/hermes-native/docs/integration/README.md) and its source-delta, current-status, and validation artifacts.
+
+
+## Architecture audit
+
+The [implementation record](docs/research/architecture-audit-2026-12-17/IMPLEMENTATION.md)
+links the subsystem inventory, research sources, fixes, benchmark limits and
+remaining owner gates.

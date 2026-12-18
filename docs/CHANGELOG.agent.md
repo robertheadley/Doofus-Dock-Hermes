@@ -9333,3 +9333,17 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: No performance change claimed.
 - risks: Live command acceptance remains pending.
 - follow_up: Verify packaged chat commands and full suite.
+
+
+## architecture-audit-native-20261218
+
+- id: architecture-audit-native-20261218
+- timestamp: 2026-12-18T16:16:48+00:00
+- what: Refreshed the pinned Dock revision and vendored UCM planner, added a test-only URNE cycle-decision experiment, and recorded the cross-repository audit.
+- why: Integrate verified planner fixes while preserving local vendor overlays and testing the native reachability hypothesis.
+- components: Native Cargo manifests and lockfile, vendored UCM, memory URNE tests, benchmark runner and audit documentation.
+- type: dependency update, correctness integration and experiment.
+- validation: Native locked library suite passed 592 tests with 2 ignored. Vendored UCM passed 29 unit and 9 planner tests. The cycle benchmark ran separately.
+- performance: Synthetic debug kernel measurements are recorded in docs/BENCHMARKS.md. No production speedup is established.
+- risks: Native UI and live integrations were not exercised. The experiment excludes full projection and hardware measurements.
+- follow_up: Run remaining benchmark gates with their canonical owners after explicit handoff.

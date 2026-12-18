@@ -185,3 +185,14 @@ CE-04 mockup follow-up: the owner-scoped review patch can now hide or restore th
 - [ ] Research nondeterministic inference, batch-invariant kernels, per-request deterministic replay, TEE remote attestation and zkML only where justified by threat models and measured cost. Review “Visibility into AI Agents” (arXiv:2401.13138), “IDs for AI Systems” (arXiv:2406.12137), “Black-Box Access is Insufficient for Rigorous AI Audits” (arXiv:2401.14446), Thinking Machines Lab's “Defeating Nondeterminism in LLM Inference,” and the report's cited LLM-42 work (arXiv:2601.17768); independently validate primary references before adoption.
 
 **Research exit gate:** evidence-linked coverage/gap matrix, threat model including privileged log tampering and memory poisoning, standards/version status, privacy assessment, integration seams, migration plan, benchmark baseline, and staged acceptance criteria. No production implementation is authorized by this backlog entry alone.
+
+
+## Architecture audit follow-ups — 2026-12-18
+
+The [implementation record](research/architecture-audit-2026-12-17/IMPLEMENTATION.md)
+maps AUD-01 through AUD-24 to existing owners. AUD-08 has a test-only cycle
+decision experiment. Keep it gated on representative full-projection results.
+AUD-09 and AUD-20 remain open for code-context and prompt-revision experiments.
+Dock and Cuivr follow-ups require an explicit handoff and stable published
+revision. The local daily follow-up waits for that handoff and preserves the
+stopped tasks and their working copies.

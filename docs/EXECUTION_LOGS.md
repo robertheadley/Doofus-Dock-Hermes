@@ -1989,3 +1989,40 @@ Append-only records for this workspace.
 {"timestamp": "2026-12-17T23:20:17.633512+00:00", "request_id": "doofus-code-p0-chat-commands-20261217", "intent": "Expose live widget and appearance editing in the normal chat composer.", "tool/action": "Rust implementation and focused integration tests", "inputs": {"commands": ["/doofus-ui", "/doofus-widget list", "/doofus-widget inspect", "/doofus-widget create", "/doofus-widget edit"]}, "preconditions": "Connected writable Hermes chat and active profile widget registry.", "postconditions": {"focused_integration_test": "passed", "duplicate_install_regression": "passed", "full_suite": "pending", "live_command_acceptance": "pending"}, "result": "Commands prepare canonical, reviewable proposals through the existing Gateway and widget registry.", "error": null, "duration_ms": null, "affected_files": ["apps/hermes-native/src/chat_ui_commands.rs", "apps/hermes-native/src/app.rs", "apps/hermes-native/src/widget_compiler.rs"]}
 
 {"timestamp": "2026-12-17T23:35:05.948643+00:00", "request_id": "doofus-code-p0-widget-id-20261217", "intent": "Align widget discovery and chat commands with canonical UCM IDs.", "tool/action": "Source inspection, atomic edits, cargo fmt check, git diff check; restarted full suite and release build.", "inputs": {"canonical_id_max_bytes": 256, "canonical_characters": "ASCII alphanumeric and ._-/:", "previous_limit": 128}, "preconditions": "Existing UCM accepts IDs up to 256 bytes. No operator-owned files changed.", "postconditions": {"format": "passed", "diff_check": "passed", "full_suite": "running", "release_build": "running"}, "result": "Chat parsing and discovery accept canonical-length IDs; regression tests added.", "error": null, "duration_ms": null, "affected_files": ["apps/hermes-native/src/chat_ui_commands.rs", "apps/hermes-native/src/widget_compiler.rs", "apps/hermes-native/src/bin/hermes_automation/automation_protocol.rs"]}
+
+## 2026-12-18T16:16:48+00:00 — Architecture audit integration
+
+```json
+{
+  "timestamp": "2026-12-18T16:16:48+00:00",
+  "request_id": "architecture-audit-native-20261218",
+  "intent": "Integrate the published Dock fix and evaluate native URNE cycle decisions",
+  "tool/action": "Cargo locked tests, targeted rustfmt, benchmark runner, source comparison and AGY review",
+  "inputs": {
+    "dock_revision": "f9ddc49c9d0336cc26d10b35a917e8f82a32c7da",
+    "previous_pin": "9d71c751ed9eff0ccbe62005d39f6f46cc61094c"
+  },
+  "preconditions": {
+    "isolated_worktree": true,
+    "original_operator_checkout_preserved": true,
+    "vendored_planner_matched_previous_upstream": true
+  },
+  "postconditions": {
+    "native_lib_tests": "592 passed, 2 ignored",
+    "vendored_ucm": "29 unit and 9 planner tests passed",
+    "benchmark": "docs/benchmarks/native-urne-cycle-2026-12-18.json",
+    "format": "touched Rust files passed"
+  },
+  "result": "partial",
+  "error": "Live UI, hardware acceptance and remaining hypothesis gates are unverified. AGY follow-up reviews timed out with partial output.",
+  "duration_ms": null,
+  "affected_files": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "apps/hermes-native",
+    "tools/benchmark_architecture_audit.py",
+    "docs",
+    "README.md"
+  ]
+}
+```

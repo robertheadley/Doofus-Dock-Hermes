@@ -454,3 +454,105 @@ mod tests {
         assert!(!rendered.contains("not a production timestamp"));
     }
 }
+
+#[cfg(test)]
+mod architecture_audit_experiment {
+    use super::closes_cycle;
+    use std::hint::black_box;
+    use std::time::Instant;
+
+    // Reproduce the projection's ordered cycle decision for each candidate.
+    // The candidate skips DFS only while every accepted edge follows index order.
+    fn decisions(
+        size: usize,
+        edges: &[(u8, usize, usize)],
+        use_forward_fast_path: bool,
+    ) -> Vec<bool> {
+        let mut outgoing = vec![Vec::new(); size];
+        let mut visited = vec![0; size];
+        let mut stack = Vec::new();
+        let mut forward_only = true;
+        let mut result = Vec::with_capacity(edges.len());
+        for (index, &(_, source, target)) in edges.iter().enumerate() {
+            if outgoing[source].contains(&target) {
+                result.push(true);
+                continue;
+            }
+            let cycle = if use_forward_fast_path && forward_only && source < target {
+                false
+            } else {
+                closes_cycle(
+                    &outgoing,
+                    source,
+                    target,
+                    &mut visited,
+                    index + 1,
+                    &mut stack,
+                )
+            };
+            result.push(!cycle);
+            if !cycle {
+                outgoing[source].push(target);
+                forward_only &= source < target;
+            }
+        }
+        result
+    }
+
+    #[test]
+    fn candidate_matches_existing_cycle_decisions() {
+        let mut seed = 79_u64;
+        for _ in 0..512 {
+            let mut edges = Vec::new();
+            for source in 0..8 {
+                for target in 0..8 {
+                    seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
+                    if seed >> 61 == 0 {
+                        edges.push(((seed >> 56) as u8, source, target));
+                    }
+                }
+            }
+            edges.sort_unstable();
+            assert_eq!(decisions(8, &edges, false), decisions(8, &edges, true));
+        }
+    }
+
+    #[test]
+    #[ignore = "manual bounded benchmark"]
+    fn measure_cycle_decisions() {
+        let mut cases = Vec::new();
+        for size in [100_usize, 500, 1000, 2000] {
+            let split = size / 4;
+            let mut edges: Vec<_> = (split..size - 1).map(|i| (0, i, i + 1)).collect();
+            edges.extend((0..split).map(|i| (1, i, split)));
+            edges.push((2, size - 1, 0));
+            edges.sort_unstable();
+            let reference = decisions(size, &edges, false);
+            assert_eq!(reference, decisions(size, &edges, true));
+            let mut baseline = Vec::new();
+            let mut candidate = Vec::new();
+            for _ in 0..5 {
+                for (enabled, samples) in [(false, &mut baseline), (true, &mut candidate)] {
+                    let start = Instant::now();
+                    assert_eq!(
+                        black_box(decisions(size, black_box(&edges), enabled)),
+                        reference
+                    );
+                    samples.push(start.elapsed().as_nanos() as u64);
+                }
+            }
+            cases.push(serde_json::json!({
+                "nodes": size, "edges": edges.len(),
+                "baseline_ns": baseline, "candidate_ns": candidate
+            }));
+        }
+        println!(
+            "AUDIT_BENCH={}",
+            serde_json::json!({
+                "schema": 1, "debug_assertions": cfg!(debug_assertions),
+                "method": "Cycle-decision kernel only; candidate uses forward-order fast path with DFS fallback. No production change.",
+                "cases": cases
+            })
+        );
+    }
+}

@@ -587,18 +587,27 @@ pub fn register_compiled_application_capabilities(
         })
         .collect();
     let cap_id = format!("app.compiled.{clean_id}");
-    if lib.get(&cap_id).is_some() {
-        return Ok(cap_id);
-    }
     let domain_tag = serde_json::to_value(domain)
         .ok()
         .and_then(|v| v.as_str().map(str::to_owned))
         .unwrap_or_else(|| "mixed".into());
-    let requires: Vec<String> = resolved_cap_ids
-        .iter()
-        .filter(|id| lib.get(id).is_some())
-        .cloned()
-        .collect();
+    if let Some(missing) = resolved_cap_ids.iter().find(|id| lib.get(id).is_none()) {
+        return Err(format!(
+            "Compiled application references missing capability '{missing}'."
+        ));
+    }
+    let requires: Vec<String> = resolved_cap_ids.iter().cloned().collect();
+    if let Some(existing) = lib.get(&cap_id) {
+        if existing.name == format!("Compiled App: {app_name}")
+            && existing.role.as_deref() == Some(format!("application.{domain_tag}").as_str())
+            && existing.requires == requires
+        {
+            return Ok(cap_id);
+        }
+        return Err(format!(
+            "Compiled application capability '{cap_id}' conflicts with an existing registration."
+        ));
+    }
     let spec = CapabilitySpec {
         schema_version: UCM_SCHEMA_VERSION,
         id: cap_id.clone(),
@@ -636,6 +645,51 @@ pub fn register_compiled_application_capabilities(
     Ok(cap_id)
 }
 
+/// Stable requirement IDs keyed by semantic component ID. Unique tags retain
+/// their historical IDs; repeated tags receive distinct, order-independent IDs.
+pub fn functional_requirement_ids(spec: &SemanticApplicationSpec) -> BTreeMap<String, String> {
+    let mut counts = BTreeMap::new();
+    for component in &spec.components {
+        let tag = component.capability_hint.trim();
+        if !tag.is_empty() {
+            *counts.entry(tag).or_insert(0usize) += 1;
+        }
+    }
+    spec.components
+        .iter()
+        .filter_map(|component| {
+            let tag = component.capability_hint.trim();
+            if tag.is_empty() {
+                return None;
+            }
+            let id = if counts[tag] == 1 {
+                format!("req.{tag}")
+            } else {
+                let identity = format!("{}:{}{}", tag.len(), tag, component.id);
+                format!("req-component.{}", crate::sha256_hex(identity.as_bytes()))
+            };
+            Some((component.id.clone(), id))
+        })
+        .collect()
+}
+
+fn target_implementation<'a>(
+    capability: &'a CapabilitySpec,
+    toolkit: &str,
+) -> Option<&'a CapabilityImplementation> {
+    capability
+        .implementations
+        .iter()
+        .filter(|item| item.toolkit == toolkit)
+        .min_by(|a, b| {
+            (a.provider == "restricted")
+                .cmp(&(b.provider == "restricted"))
+                .then_with(|| b.deterministic.cmp(&a.deterministic))
+                .then_with(|| a.provider.cmp(&b.provider))
+                .then_with(|| a.symbol.cmp(&b.symbol))
+        })
+}
+
 /// Match semantic requirements to registered capabilities, enforce sensitivity gates,
 /// pick deterministic algorithms, and emit an acyclic topological dependency plan.
 pub fn resolve_semantic_capabilities(
@@ -645,15 +699,19 @@ pub fn resolve_semantic_capabilities(
 ) -> Result<CapabilityResolutionPlan, String> {
     spec.validate()?;
 
+    let target_toolkit = target_toolkit.trim();
+    if target_toolkit.is_empty() {
+        return Err("Target toolkit must be non-empty.".into());
+    }
+    let ids = functional_requirement_ids(spec);
     let mut reqs = Vec::new();
-    let mut seen_tags = BTreeSet::new();
     for comp in &spec.components {
         let tag = comp.capability_hint.trim();
-        if tag.is_empty() || !seen_tags.insert(tag.to_owned()) {
+        let Some(requirement_id) = ids.get(&comp.id) else {
             continue;
-        }
+        };
         reqs.push(FunctionalContractRequirement {
-            requirement_id: format!("req.{tag}"),
+            requirement_id: requirement_id.clone(),
             required_tag: tag.to_owned(),
             expected_unit: comp.unit,
             source_domain: Some(spec.inferred_domain),
@@ -672,17 +730,21 @@ pub fn resolve_semantic_capabilities(
             sensitivity: comp.role.inferred_sensitivity(),
         });
     }
+    reqs.sort_by(|a, b| a.requirement_id.cmp(&b.requirement_id));
 
     let domain_tag = spec.inferred_domain.canonical_tag();
     let mut resolutions = Vec::with_capacity(reqs.len());
     let mut matched_cap_ids: BTreeSet<String> = BTreeSet::new();
     let mut unresolved_gaps = Vec::new();
     let mut restricted_requirements = Vec::new();
+    let mut dependency_cache = BTreeMap::<String, Result<Vec<String>, String>>::new();
 
     for req in &reqs {
         if matches!(
             req.sensitivity,
-            SensitivityClass::HardwareCapture | SensitivityClass::Destructive
+            SensitivityClass::HardwareCapture
+                | SensitivityClass::Destructive
+                | SensitivityClass::Network
         ) {
             restricted_requirements.push(req.requirement_id.clone());
             resolutions.push(CapabilityResolutionRecord {
@@ -701,6 +763,8 @@ pub fn resolve_semantic_capabilities(
         }
 
         let mut rejected_reasons = Vec::new();
+        let mut needs_adapter = false;
+        let mut needs_permission = false;
         let mut candidates: Vec<(&CapabilitySpec, f64)> = library
             .capabilities
             .values()
@@ -737,23 +801,66 @@ pub fn resolve_semantic_capabilities(
                     }
                 }
 
-                let mut score = 0.50;
-                if c.implementations
-                    .iter()
-                    .any(|i| i.toolkit == target_toolkit)
+                let dependencies = match dependency_cache
+                    .entry(c.id.clone())
+                    .or_insert_with(|| library.resolve_dependencies(&c.id))
+                    .clone()
                 {
-                    score += 0.25;
+                    Ok(dependencies) => dependencies,
+                    Err(error) => {
+                        rejected_reasons.push(format!("{}: {error}", c.id));
+                        return None;
+                    }
+                };
+                for dependency in &dependencies {
+                    let Some(spec) = library.get(dependency) else {
+                        rejected_reasons.push(format!("{}: missing dependency {dependency}", c.id));
+                        return None;
+                    };
+                    if target_implementation(spec, target_toolkit)
+                        .is_some_and(|implementation| implementation.provider == "restricted")
+                    {
+                        needs_permission = true;
+                        rejected_reasons
+                            .push(format!("{}: {dependency} requires permission", c.id));
+                        return None;
+                    }
+                    if req.deterministic
+                        && target_implementation(spec, target_toolkit)
+                            .is_some_and(|implementation| !implementation.deterministic)
+                    {
+                        rejected_reasons.push(format!(
+                            "{}: {dependency} is not deterministic for {target_toolkit}",
+                            c.id
+                        ));
+                        return None;
+                    }
+                    if target_implementation(spec, target_toolkit).is_none() {
+                        needs_adapter = true;
+                        rejected_reasons.push(format!(
+                            "{}: {dependency} has no implementation for {target_toolkit}",
+                            c.id
+                        ));
+                        return None;
+                    }
                 }
-                if c.implementations.iter().any(|i| i.deterministic) {
+                if req.deterministic
+                    && !target_implementation(c, target_toolkit)
+                        .is_some_and(|implementation| implementation.deterministic)
+                {
+                    rejected_reasons.push(format!("{}: target is not deterministic", c.id));
+                    return None;
+                }
+                let mut score = 0.50;
+                score += 0.25;
+                if target_implementation(c, target_toolkit).is_some_and(|i| i.deterministic) {
                     score += 0.10;
                 }
                 if c.contracts.accepted_domains.iter().any(|d| d == domain_tag) {
                     score += 0.10;
                 }
-                if (req.expected_unit != SemanticUnit::None
-                    && c.contracts.accepted_units.contains(&req.expected_unit))
-                    || (c.domain == CapabilityDomain::Algorithm
-                        && req.expected_unit != SemanticUnit::None)
+                if req.expected_unit != SemanticUnit::None
+                    && c.contracts.accepted_units.contains(&req.expected_unit)
                 {
                     score += 0.05;
                 }
@@ -791,11 +898,14 @@ pub fn resolve_semantic_capabilities(
             unresolved_gaps.push(rec.clone());
             resolutions.push(rec);
         } else if let Some((best, score)) = candidates.first() {
-            let deps = library.resolve_dependencies(&best.id)?;
+            let deps = dependency_cache
+                .get(&best.id)
+                .cloned()
+                .ok_or_else(|| format!("Missing dependency analysis for '{}'.", best.id))??;
             for d in &deps {
                 matched_cap_ids.insert(d.clone());
             }
-            let algo = select_algorithm_for(req, best);
+            let algo = select_algorithm_for(req, best, target_toolkit);
             let status = if deps.len() > 1 {
                 ResolutionStatus::Composed
             } else {
@@ -825,13 +935,22 @@ pub fn resolve_semantic_capabilities(
             };
             let gap = CapabilityResolutionRecord {
                 requirement_id: req.requirement_id.clone(),
-                status: ResolutionStatus::Missing,
+                status: if needs_permission {
+                    ResolutionStatus::Restricted
+                } else if needs_adapter {
+                    ResolutionStatus::AdapterRequired
+                } else {
+                    ResolutionStatus::Missing
+                },
                 matched_capability_ids: Vec::new(),
                 selected_algorithm: None,
                 compatibility_score: 0.0,
                 rationale: detail,
                 missing_tags: vec![req.required_tag.clone()],
             };
+            if needs_permission {
+                restricted_requirements.push(req.requirement_id.clone());
+            }
             unresolved_gaps.push(gap.clone());
             resolutions.push(gap);
         }
@@ -851,6 +970,7 @@ pub fn resolve_semantic_capabilities(
 fn select_algorithm_for(
     req: &FunctionalContractRequirement,
     cap: &CapabilitySpec,
+    target_toolkit: &str,
 ) -> Option<AlgorithmCandidate> {
     let algo_id = match req.required_tag.as_str() {
         "audio.dsp" => "dsp.biquad_iir_cascade",
@@ -865,10 +985,11 @@ fn select_algorithm_for(
         algorithm_id: algo_id.to_owned(),
         capability_id: cap.id.clone(),
         estimated_cost: 0.15,
-        deterministic: cap.implementations.iter().any(|i| i.deterministic),
-        streaming_safe: true,
+        deterministic: target_implementation(cap, target_toolkit).is_some_and(|i| i.deterministic),
+        // The current capability schema has no verified streaming deadline contract.
+        streaming_safe: false,
         rationale: format!(
-            "Selected deterministic streaming algorithm '{algo_id}' for '{}'.",
+            "Selected algorithm '{algo_id}' for '{}'; streaming and latency require separate verification.",
             req.required_tag
         ),
     })
@@ -904,12 +1025,20 @@ fn build_acyclic_plan(
     let mut ordered = Vec::new();
     while let Some(id) = queue.pop_front() {
         let spec = library.get(&id).expect("checked");
-        let implementation = spec
-            .implementations
+        if spec
+            .requires
             .iter()
-            .find(|i| i.toolkit == target_toolkit)
-            .cloned()
-            .or_else(|| spec.implementations.first().cloned());
+            .any(|dependency| !cap_ids.contains(dependency))
+        {
+            return Err(format!("Capability '{id}' has an unplanned dependency."));
+        }
+        let implementation = Some(
+            target_implementation(spec, target_toolkit)
+                .ok_or_else(|| {
+                    format!("Capability '{id}' has no implementation for '{target_toolkit}'.")
+                })?
+                .clone(),
+        );
         ordered.push(DependencyPlanStep {
             step_index: ordered.len(),
             capability_id: id.clone(),

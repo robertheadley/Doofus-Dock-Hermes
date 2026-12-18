@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "debug_assertions": true,
+  "method": "Cycle-decision kernel only; candidate uses forward-order fast path with DFS fallback. No production change.",
+  "cases": [
+    {
+      "nodes": 100,
+      "edges": 100,
+      "baseline_ns": [
+        57900,
+        53100,
+        53000,
+        53200,
+        58900
+      ],
+      "candidate_ns": [
+        17300,
+        17000,
+        17500,
+        17000,
+        19300
+      ]
+    },
+    {
+      "nodes": 500,
+      "edges": 500,
+      "baseline_ns": [
+        1096300,
+        966000,
+        971100,
+        960700,
+        973300
+      ],
+      "candidate_ns": [
+        82100,
+        81500,
+        80800,
+        80100,
+        80700
+      ]
+    },
+    {
+      "nodes": 1000,
+      "edges": 1000,
+      "baseline_ns": [
+        5277000,
+        5335300,
+        4955000,
+        4446800,
+        3744900
+      ],
+      "candidate_ns": [
+        347200,
+        323400,
+        226300,
+        211000,
+        206800
+      ]
+    },
+    {
+      "nodes": 2000,
+      "edges": 2000,
+      "baseline_ns": [
+        15302900,
+        14720600,
+        15611000,
+        14839200,
+        16119900
+      ],
+      "candidate_ns": [
+        399300,
+        442300,
+        413900,
+        400500,
+        560900
+      ]
+    }
+  ],
+  "timestamp": "2026-12-18T16:16:01.094091+00:00",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "source_sha256": "dc561cdfe5fd721af41618e4918b6b752f77b73e1aed4b67bf5152e283fd46ab",
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "hermes-native",
+    "--lib",
+    "architecture_audit_experiment::measure_cycle_decisions",
+    "--",
+    "--ignored",
+    "--nocapture"
+  ],
+  "process_wall_ms": 1618.39,
+  "limitations": [
+    "Synthetic cycle decisions only. Debug build.",
+    "CPU, peak memory, full projection and physical writes were not measured.",
+    "The candidate is test-only and has no production speedup claim."
+  ]
+}

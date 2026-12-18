@@ -1,0 +1,22 @@
+{
+  "snapshot_date": "2026-12-17",
+  "copied_from": "Prior local audit working snapshot",
+  "source_sha256": {
+    "SUBSYSTEMS.md": "199deccc088a426d0f97c25326f3e73d6b13390edf2dd90ca256d1a0c7e7bb25",
+    "SUBSYSTEMS_BACKEND.md": "e901070199bb783527b511721d5dcab7b9689d324ef16b4700749765a6aefb72",
+    "SUBSYSTEMS_DOCK.md": "24b3300ddddc6d2211cde16c2a0a6ffdb677ba3a4b220de24f94eba087d921a9",
+    "SUBSYSTEMS_HOST_AUDIO.md": "93b1471a1dcb388af6d54a3b7e771e5288a61d074274646c74a78536c5cd8597",
+    "RESEARCH.md": "e1ee9b334c2fcad95fd9b5b3ec3bf378552384aa9600c1e440cfda61fcb30889",
+    "findings.json": "28021e569bc600b4d5b1ead471ff0aa41e2cb9f12f2a5e14057e2f10208b24ad",
+    "ADJACENT.md": "88da005439b863eea7b161596f0802f97993823fb688d14396be3d5bb0ad1511",
+    "ucm-probe.json": "ec88c609f7c392153c46e3da02d28d55cba91daaac2d0682d90334ebf88ac302"
+  },
+  "limitations": [
+    "Working-copy sources changed during the original review. Findings and statuses are historical.",
+    "Original raw AGY transcripts and large source inventories are omitted from this published copy."
+  ],
+  "publication_notes": [
+    "The historical UCM probe's local build path was removed.",
+    "Inventory index links were adapted to the published materials. Original raw inventories remain local."
+  ]
+}
