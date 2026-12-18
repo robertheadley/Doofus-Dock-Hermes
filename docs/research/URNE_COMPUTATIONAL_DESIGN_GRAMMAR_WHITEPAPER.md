@@ -1,6 +1,6 @@
 # URNE: A Unified Computational Design Grammar for Adaptive, Generative and Self-Improving User Interfaces
 
-**Robert Headley — Doofus ecosystem | Research and architecture whitepaper | v0.1 | 2026-12-18**
+**Robert Headley — Doofus ecosystem | Research and architecture whitepaper | v0.2 | 2026-12-18**
 
 **Status:** Proposed architecture, not a shipped implementation or peer-reviewed experimental result. AI-assisted literature synthesis and drafting. Author approval, full schema audit and original experiments remain outstanding. No change to runtime behavior or canonical ownership is authorized by this paper.
 
@@ -47,6 +47,12 @@ A graph is useful because a UI is not only a containment tree. Labels, controls,
 | DTCG [14] and A2UI [15] | Interchange and catalog mechanisms for design values and declarative interfaces. | Boundary adapters, not replacement authorities or unrestricted generated code. |
 
 This is a selected, verified-link literature survey, not a systematic meta-analysis. Different experiments use different populations, tasks and outcomes. Static visual preference is not task performance; a low overlap score is not accessibility; a faster solver is not better design. Earlier research supplied to this project discusses Ngo's geometric measures, Aesthetics++, Sketchplore, Scout, GRIDS, SemanticAdapt, newer neural layouts, and preference optimization. Their exact effect sizes and full experimental protocols require further primary-text review before quantitative claims enter a publication. We intentionally avoid repeating unverified numerical claims. No experiments from the cited papers have been independently replicated here.
+
+### 2.2.1 Critical review and quantitative evidence
+
+Scout's primary paper [17] reports an evaluation with 18 designers and greater spatial diversity with comparable rated quality. A mean of 97 alternatives (range 19–280, SD 81) is reported in the author's dissertation; neither quantity nor diversity establishes superior aesthetic quality. GRIDS [18] demonstrates mixed-integer layout exploration; the supplied review reports a ratings study (N = 13), design study (N = 16), suggestion adoption of 44.17%, SUS 71.79 and CSI 53.04. These exact GRIDS figures remain review-supplied pending direct full-text verification. Likewise the review's ARNAULD [26] sub-200-ms maximum-margin query versus 40-second Bayesian sampling comparison requires direct verification of the workload and timing conditions. These findings motivate measuring human acceptance, specification effort, late-stage usefulness and exploration diversity rather than computed optimality alone.
+
+Exact metrics from Aesthetics++, Learning Layouts, LayoutFormer++, LACE and LayoutRectifier remain open evidence-extraction tasks. Automated model-judge preferences in theme-sampling preprints must not be presented as human preference or a universal optimal sampling temperature. No such exploration curve is included in this paper.
 
 ### 2.3 Mathematical design is a vocabulary, not a universal law
 
@@ -105,6 +111,16 @@ Hard system invariants are validated regardless of precedence. Author locks cons
 
 Names are conceptual. Use existing URNE types, stable IDs, registries, graph edges and evidence records where equivalent. Do not invent a second identity system. A design grammar must be inspectable through the same semantic tools that inspect other project knowledge. The persisted definition of each rule has one owner; compiled attributes, caches and inspection projections are rebuildable.
 
+### 4.3 MVP versus extensions
+
+The entity inventory in Section 4.2 is a vocabulary for the eventual system, not a requirement to build every entity now. The minimum viable contract has five capabilities: (1) semantic roles and typed relationships; (2) bounded scoped derivation rules and profile parameters; (3) required constraints; (4) finite responsive alternatives; (5) compact source/revision provenance. Reuse existing component registry, author overrides, evidence records and version identifiers; derived values are ephemeral. Only introduce new durable entity types when no equivalent exists. Deferred extensions include general soft-objective optimization, repair search, learned preference models, automated extraction and promotion workflows. Evidence and versioning are mandatory from day one, but standalone new evidence or version stores are not.
+
+### 4.4 Formal transfer and editable views
+
+Attribute evaluation distinguishes inherited context from synthesized intrinsic metrics. Typed graph transformations must declare read/write sets, preserve stable identity, and validate edge cardinality and dangling references before commit. Rete-style indexing [21] is a candidate matching optimization, not a required additional engine. Use existing dependency indexing first and measure memory as well as latency.
+
+For a fixed context and explicitly editable projection, model direct manipulation as a partial lens [20]: get(S) returns the editable view; put(S,V) returns an authorized source update or a structured conflict. GetPut: put(S,get(S)) = S (no-op including persistence). PutGet: get(put(S,V)) = V for accepted, representable edits, modulo documented numerical tolerance. PutPut is a desirable property for repeated edits of the same scope when defined, not a universal promise across semantic changes. A screenshot is not such a lossless view. If a radius drag could mean instance override, profile scale or rule parameter change, present scoped alternatives and require selection before commit. Do not infer global intent. Preserve unrelated semantic state and test round trips, rejection and undo.
+
 ## 5. Mathematical and perceptual rule library
 
 The rule library should preserve formulas, units, applicability, rationale, provenance, evidence tier, conflicts, examples, counterexamples and optional inverse/repair operators. Evidence strength and stylistic usefulness are separate fields.
@@ -135,6 +151,8 @@ The formula for a superellipse defines its boundary, not necessarily an exact Eu
 Use [WCAG 2.2][16] as a reference where applicable, with explicit native-platform mapping. Its normal-text AA contrast threshold is 4.5:1, large text 3:1, and applicable non-text contrast 3:1, subject to criterion-specific conditions and exceptions. Target Size (Minimum) uses 24 CSS pixels with defined exceptions; 44 CSS pixels corresponds to an enhanced criterion, not a universal AA requirement. Logical native units require calibration. The ratio is (Llighter + 0.05)/(Ldarker + 0.05) using relative luminance. Measure the composited colors actually presented, not just nominal tokens.
 
 Reuse Albers for appropriate resolved-color measurements rather than writing a competing color checker. Extend only after proving missing capabilities. Evaluate keyboard traversal, visible focus, accessible names, action semantics, target ergonomics, font scaling, localization, and reduced motion through actual interaction and accessibility-tree tests. Intentional overlapping layers such as menus and modals require declared stacking, focus and hit-test semantics; a blanket geometric non-overlap rule is too strict. No collection of color ratios alone establishes accessibility compliance.
+
+For continuous pointer paths, the Accot–Zhai steering model [19] estimates movement time as a + b times the integral of ds/W(s), with positive path width W and empirically fitted coefficients. This is an ergonomic objective rather than an aesthetic law. WCAG SC 2.3.3 [24] is Level AAA (introduced in WCAG 2.1), not an AA requirement; Doofus may adopt it as a stricter product policy. Apple's Designing Fluid Interfaces [25] supplies practitioner guidance for interruptible motion, not proof of universal timing thresholds.
 
 ### 5.2 Aesthetic diversity and expressive rendering
 
@@ -172,6 +190,14 @@ The slow path performs optional global exploration, expensive diagnostics, candi
 
 Do not integrate six solvers merely because research supports them. Start with one existing path and measure the missing problem. Solver output is a revision-bound proposal; verify it independently before use. For responsive branch selection, use explicit thresholds and hysteresis where useful to avoid oscillation.
 
+### 6.1 Scoped shared alignment guides
+
+Container decomposition must not sever relationships crossing siblings. Introduce a typed guide variable at the nearest authorized common ancestor, in a declared coordinate space and axis. Participating children publish feasible intervals and preferred anchors with revision, strength and intrinsic metrics; the ancestor reconciles the guide and sends the resolved value back to local solvers. Translate coordinates explicitly, include scroll/transform context, and reject incompatible required guides. Bound fan-out and reconciliation passes; detect cycles and report infeasibility. For coupled constraints that cannot be decomposed soundly, solve the smallest affected common-ancestor region or defer refinement, never silently violate requirements. Test numeric columns in sibling form sections, mixer headers, viewport changes and hidden/reinserted participants. These are proposed mechanisms, not verified existing features.
+
+### 6.2 Versioned A2UI adapter contract
+
+Pin and negotiate protocol/catalog version; v0.9.1 [22] and v1.0 [23] differ. A surface is scoped to its authorized owner/session; external component IDs map to stable local identities within that surface. createSurface selects an allowlisted native catalog and profile, never a remote agent's unrestricted grammar. updateComponents validates widget type, references, bindings, roles and structural limits before an atomic semantic mutation. updateDataModel updates only authorized scoped data paths, never system rules or permissions; deleteSurface disposes the owned surface and transient state. Outbound actions retain native authorization and user interaction checks. For v1.0, a2ui:// template resources and MCP linkage are optional version-specific ingress; resource identifiers do not grant execution or network privileges. callRendererFunction and agentFunctionResponse require separate capability, argument, result and correlation validation; they are not unrestricted execution. AG-UI, A2A and MCP are transport/integration choices, not canonical grammar stores. Preserve transport ownership and revision fencing, reject unknown catalog entries and stale/replayed mutations, and keep errors inspectable. Map catalog-declared role and behavior through existing widget contracts; never guess privileged semantics from appearance. Test out-of-order messages, duplicate identities, disallowed bindings, unsupported versions and surface deletion. The proposed mapping requires a source audit of the actual adapter.
+
 ## 7. Component insertion and bidirectional authoring
 
 Consider the existing native Workbench title bar fixture described in the project grammar contract. An agent adds a maximize/restore control adjacent to Close. The agent supplies the actual action and state contract, a semantic role, accessible name and relationship to the window-control group. It does not hardcode a new color, padding or radius.
@@ -207,6 +233,10 @@ Use existing persistence, atomic commits and recovery. Keep temporary layout, an
 Performance is a hypothesis, not a property guaranteed by URNE. Index rules by component type, role, relationship and context; warm-start existing layout calculations; stop propagation for equivalent values using appropriate units; cache derived palettes, shapes and text metrics; invalidate on relevant revision/context changes. Do not conflate exact semantic determinism with GPU pixel identity. Use canonical ordering and documented tolerances, especially for floating point and parallel computation.
 
 Suggested initial budgets are 4–8 ms for grammar plus local layout on a declared reference machine and no unnecessary idle persistence; these are proposed targets, not measurements. At 120 Hz the whole frame is about 8.33 ms, so the grammar budget must be allocated alongside rendering and input. Use measured p50/p95/p99 and worst-case behavior rather than averages alone. An expensive solve must fall back to an explicitly safe previously feasible or responsive state, not commit invalid geometry.
+
+### 9.1 Compact provenance and lazy explanations
+
+Retain compact rule ID/version, input revision, authority and resolution receipt references eagerly, with interned identifiers and shared records. Do not allocate an independent expanded explanation tree for every derived attribute on every frame. Reconstruct the detailed dependency DAG on demand from pinned immutable inputs and evaluator version, subject to bounded work and retention. Record nondeterministic decisions, solver outcomes, author edits and external facts that cannot be replayed exactly. If a snapshot or evaluator is unavailable, mark the explanation incomplete rather than fabricate it. Retain required audit evidence durably using existing storage policy, independently of the transient explanation cache. Benchmark allocation rate, memory per node, explanation latency and replay equivalence at 100, 500 and 2,000 nodes.
 
 ## 10. Experimental methodology
 
@@ -303,6 +333,17 @@ Clickable primary-source records, author pages and specifications (selected lite
 14. Design Tokens Community Group, “Design Tokens Format Module 2025.10,” Final Community Group Report, 2025-10-28; not a W3C Recommendation. [Specification](https://www.w3.org/community/reports/design-tokens/CG-FINAL-format-20251028/).
 15. A2UI, [Catalogs](https://a2ui.org/concepts/catalogs/), referenced in the existing project grammar contract.
 16. W3C, [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/).
+
+17. A. Swearngin et al., Scout: Rapid Exploration of Interface Layout Alternatives through High-Level Design Constraints, CHI 2020. [Author preprint](https://arxiv.org/abs/2001.05424); [conference record](https://programs.sigchi.org/chi/2020/program/content/31918); [author dissertation](https://3dvar.com/Swearngin2020Expanding.pdf).
+18. N. Dayama et al., GRIDS: Interactive Layout Design with Integer Programming, CHI 2020. [Author preprint](https://arxiv.org/abs/2001.02921); [project](https://userinterfaces.aalto.fi/grids/).
+19. J. Accot and S. Zhai, Beyond Fitts' Law: Models for Trajectory-Based HCI Tasks, CHI 1997, pp. 295–302. [DOI](https://doi.org/10.1145/258549.258760).
+20. J. N. Foster et al., Combinators for Bidirectional Tree Transformations: A Linguistic Approach to the View-Update Problem, ACM TOPLAS, 2007. [DOI](https://doi.org/10.1145/1232420.1232424).
+21. C. L. Forgy, Rete: A Fast Algorithm for the Many Pattern/Many Object Pattern Match Problem, Artificial Intelligence, 1982. [DOI](https://doi.org/10.1016/0004-3702(82)90020-0).
+22. A2UI, [v0.9.1 protocol specification](https://github.com/a2ui-project/a2ui/blob/main/specification/v0_9_1/docs/a2ui_protocol.md).
+23. A2UI, [v1.0 protocol specification](https://a2ui.org/specification/v1.0-a2ui/).
+24. W3C, [Understanding SC 2.3.3: Animation from Interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions).
+25. Apple, [Designing Fluid Interfaces](https://developer.apple.com/videos/play/wwdc2018/803/), WWDC 2018.
+26. K. Gajos and D. Weld, ARNAULD: Learning User Interface Preferences, UIST 2005. [DOI](https://doi.org/10.1145/1095034.1095063); [Gajos dissertation](https://www.eecs.harvard.edu/~kgajos/papers/2008/kgajos-dissertation.pdf). Detailed timing claim remains pending verification.
 
 [16]: https://www.w3.org/TR/WCAG22/
 
