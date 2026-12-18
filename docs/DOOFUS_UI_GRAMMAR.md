@@ -17,7 +17,7 @@ depend on the model remembering the prompt.
 | Exemplars | One nearby implementation or fixture pinned to a file, symbol, and revision | A reviewer can see why this was the closest match and compare the relevant states. |
 
 Dock owns its theme and layout compiler inputs, widget contracts and
-[generated catalogs](https://github.com/robertheadley/doofusdock/blob/main/docs/ecosystem/README.md).
+[generated catalogs](https://github.com/robertheadley/doofusdock/blob/f9ddc49c9d0336cc26d10b35a917e8f82a32c7da/docs/ecosystem/README.md).
 Doofus Code owns selecting the relevant contract for an exact task and
 recording the check or exception with its evidence. Reuse Git and the code
 index for non-Dock source locators. Don't hand-maintain a second widget
@@ -45,19 +45,26 @@ hidden states, or permission policy from pixels.
    model. Scope theme-authoring literals, legitimate overrides, examples
    and separate surfaces explicitly rather than banning primitives or
    literals globally.
-2. **Validate the draft diff.** Use the same pinned contract. Examine the
-   new or changed UI, not inherited violations in unrelated files. Resolve
-   symbols and role references rather than guessing from names or nearest
-   values. Keep structural, component, token and interaction findings
-   separate. Run the required rendered or interaction checks when available;
+2. **Validate the draft diff.** Use the same pinned contract. For call-site
+   edits, examine the new or changed UI and its immediate slot rather than
+   inherited violations in unrelated files; when a diff modifies a shared
+   primitive, component contract or theme token, expand validation to the
+   affected variants and consumers. Resolve symbols and role references
+   rather than guessing from names or nearest values. Keep structural,
+   component, token and interaction findings separate. Run the required
+   rendered or interaction checks when available;
    [Albers](DOOFUS_ALBERS.md) can measure resolved color pairs but can't prove
    overall accessibility or that two controls behave alike.
 3. **Repair with bounds.** For an exact, unambiguous replacement within
-   scope, repair deterministically and rerun the check. Otherwise pass the
-   precise finding and source reference for at most one targeted model
-   repair, still in the draft. Never rewrite the grammar or its golden
-   example to clear a failing check. Report unresolved requirements in the
-   ordinary task tree instead of silently dropping a finding or looping.
+   scope—where role and slot context uniquely resolve a single semantic token
+   or primitive—repair deterministically and rerun the check. When multiple
+   semantic tokens alias the same resolved value (e.g., identical hex colors
+   for distinct roles) or no unique replacement applies, pass the precise
+   finding and source reference for at most one targeted model repair or
+   author selection, still in the draft, rather than guessing by value. Never
+   rewrite the grammar or its golden example to clear a failing check. Report
+   unresolved requirements in the ordinary task tree instead of silently
+   dropping a finding or looping.
 4. **Record evidence.** Put rule ID, relevant source revision/locator,
    checked diff and test result on the existing task requirement. For an
    explicit design change or an accessibility need, record a local
@@ -97,3 +104,9 @@ shared vocabulary, not as prerequisites for the first check.
 
 Research references: [Lu et al., UI Layout Generation with LLMs Guided by UI Grammar](https://arxiv.org/abs/2310.15455);
 [A2UI catalogs](https://a2ui.org/concepts/catalogs/).
+
+Track relationship: this document defines the authoritative **Track 1**
+(patch/diff governance) contract and owns the initial Workbench title-bar
+fixture. See [Doofus Computational Design Grammar](research/URNE_COMPUTATIONAL_DESIGN_GRAMMAR_WHITEPAPER.md)
+for the companion **Track 2** research architecture covering declarative
+semantic derivation, responsive composition and URNE v2 inspection projections.
