@@ -1,0 +1,390 @@
+{
+  "schema_version": 1,
+  "git_revision": "405883776d55f0303324d6b5ad267a83c2d86c9b",
+  "source_sha256": {
+    "doofus_hermes/services/task_compiler.py": "953f8f803a7b4d242e90fabb7d89c58e43c5720a9dd55bdf5f3749ba40ce31c5",
+    "doofus_hermes/services/reuse_planner.py": "a13c8b3d153f6020e865bbf892bf18d283992bcb2e4218ca6b43f687d600282f",
+    "doofus_hermes/services/structural_context.py": "206aaf829d31c5e5cb7bb2ef48b8b9889a00a713f0a92864917b496ebebae4f8",
+    "doofus_hermes/storage/store.py": "3632de3174535be2009e537e1b78ca2c0a9f3b796d85cff138ea3fa34a1bcac7"
+  },
+  "environment": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "python": "3.11.15"
+  },
+  "method": "Two warmup and five alternating batches of five calls. Full task compilation versus a fixture-only cache hashing the entire serialized SQLite database and copying results.",
+  "cases": [
+    {
+      "requirements": 2,
+      "mode": "hit",
+      "database_bytes": 765952,
+      "full": {
+        "median_ms_per_call": 10.333319997880608,
+        "median_cpu_ms_per_call": 9.375,
+        "samples": [
+          {
+            "wall_ms": 10.267679998651147,
+            "cpu_ms": 12.5
+          },
+          {
+            "wall_ms": 10.323500004597008,
+            "cpu_ms": 12.5
+          },
+          {
+            "wall_ms": 10.4570799972862,
+            "cpu_ms": 9.375
+          },
+          {
+            "wall_ms": 10.413560003507882,
+            "cpu_ms": 9.375
+          },
+          {
+            "wall_ms": 10.333319997880608,
+            "cpu_ms": 9.375
+          }
+        ]
+      },
+      "snapshot_cache": {
+        "median_ms_per_call": 0.8534800028428435,
+        "median_cpu_ms_per_call": 0.0,
+        "samples": [
+          {
+            "wall_ms": 0.861999997869134,
+            "cpu_ms": 0.0
+          },
+          {
+            "wall_ms": 0.7775799953378737,
+            "cpu_ms": 0.0
+          },
+          {
+            "wall_ms": 0.8936400059610605,
+            "cpu_ms": 0.0
+          },
+          {
+            "wall_ms": 0.7714600069448352,
+            "cpu_ms": 3.125
+          },
+          {
+            "wall_ms": 0.8534800028428435,
+            "cpu_ms": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "requirements": 2,
+      "mode": "alternating_miss",
+      "database_bytes": 765952,
+      "full": {
+        "median_ms_per_call": 10.981479997280985,
+        "median_cpu_ms_per_call": 12.5,
+        "samples": [
+          {
+            "wall_ms": 10.30199999222532,
+            "cpu_ms": 12.5
+          },
+          {
+            "wall_ms": 10.981479997280985,
+            "cpu_ms": 12.5
+          },
+          {
+            "wall_ms": 10.23630000418052,
+            "cpu_ms": 9.375
+          },
+          {
+            "wall_ms": 11.217300000134856,
+            "cpu_ms": 9.375
+          },
+          {
+            "wall_ms": 11.274360003881156,
+            "cpu_ms": 12.5
+          }
+        ]
+      },
+      "snapshot_cache": {
+        "median_ms_per_call": 11.79160000756383,
+        "median_cpu_ms_per_call": 12.5,
+        "samples": [
+          {
+            "wall_ms": 11.450459994375706,
+            "cpu_ms": 9.375
+          },
+          {
+            "wall_ms": 11.76040000282228,
+            "cpu_ms": 12.5
+          },
+          {
+            "wall_ms": 11.79160000756383,
+            "cpu_ms": 12.5
+          },
+          {
+            "wall_ms": 12.144519994035363,
+            "cpu_ms": 12.5
+          },
+          {
+            "wall_ms": 12.118359992746264,
+            "cpu_ms": 12.5
+          }
+        ]
+      }
+    },
+    {
+      "requirements": 17,
+      "mode": "hit",
+      "database_bytes": 778240,
+      "full": {
+        "median_ms_per_call": 12.854259996674955,
+        "median_cpu_ms_per_call": 12.5,
+        "samples": [
+          {
+            "wall_ms": 12.724279996473342,
+            "cpu_ms": 15.625
+          },
+          {
+            "wall_ms": 12.907359993550926,
+            "cpu_ms": 12.5
+          },
+          {
+            "wall_ms": 14.553619991056621,
+            "cpu_ms": 15.625
+          },
+          {
+            "wall_ms": 12.854259996674955,
+            "cpu_ms": 12.5
+          },
+          {
+            "wall_ms": 12.614539999049157,
+            "cpu_ms": 12.5
+          }
+        ]
+      },
+      "snapshot_cache": {
+        "median_ms_per_call": 0.9289199952036142,
+        "median_cpu_ms_per_call": 0.0,
+        "samples": [
+          {
+            "wall_ms": 0.9289199952036142,
+            "cpu_ms": 0.0
+          },
+          {
+            "wall_ms": 0.9023799910210073,
+            "cpu_ms": 0.0
+          },
+          {
+            "wall_ms": 1.00778000196442,
+            "cpu_ms": 0.0
+          },
+          {
+            "wall_ms": 0.9074600064195693,
+            "cpu_ms": 3.125
+          },
+          {
+            "wall_ms": 0.9412400075234473,
+            "cpu_ms": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "requirements": 17,
+      "mode": "alternating_miss",
+      "database_bytes": 778240,
+      "full": {
+        "median_ms_per_call": 14.461780001875013,
+        "median_cpu_ms_per_call": 15.625,
+        "samples": [
+          {
+            "wall_ms": 14.514859998598695,
+            "cpu_ms": 15.625
+          },
+          {
+            "wall_ms": 14.115359995048493,
+            "cpu_ms": 12.5
+          },
+          {
+            "wall_ms": 14.461780001875013,
+            "cpu_ms": 15.625
+          },
+          {
+            "wall_ms": 14.593320002313703,
+            "cpu_ms": 15.625
+          },
+          {
+            "wall_ms": 14.293079997878522,
+            "cpu_ms": 15.625
+          }
+        ]
+      },
+      "snapshot_cache": {
+        "median_ms_per_call": 15.632680000271648,
+        "median_cpu_ms_per_call": 15.625,
+        "samples": [
+          {
+            "wall_ms": 16.04100000113249,
+            "cpu_ms": 15.625
+          },
+          {
+            "wall_ms": 15.632680000271648,
+            "cpu_ms": 15.625
+          },
+          {
+            "wall_ms": 15.351360000204295,
+            "cpu_ms": 15.625
+          },
+          {
+            "wall_ms": 17.03248000703752,
+            "cpu_ms": 15.625
+          },
+          {
+            "wall_ms": 14.265059994067997,
+            "cpu_ms": 12.5
+          }
+        ]
+      }
+    },
+    {
+      "requirements": 65,
+      "mode": "hit",
+      "database_bytes": 802816,
+      "full": {
+        "median_ms_per_call": 20.376359997317195,
+        "median_cpu_ms_per_call": 18.75,
+        "samples": [
+          {
+            "wall_ms": 21.486260008532554,
+            "cpu_ms": 21.875
+          },
+          {
+            "wall_ms": 20.013799995649606,
+            "cpu_ms": 18.75
+          },
+          {
+            "wall_ms": 20.151679997798055,
+            "cpu_ms": 18.75
+          },
+          {
+            "wall_ms": 20.376359997317195,
+            "cpu_ms": 21.875
+          },
+          {
+            "wall_ms": 20.98788000876084,
+            "cpu_ms": 18.75
+          }
+        ]
+      },
+      "snapshot_cache": {
+        "median_ms_per_call": 1.0611000005155802,
+        "median_cpu_ms_per_call": 3.125,
+        "samples": [
+          {
+            "wall_ms": 1.0814600042067468,
+            "cpu_ms": 0.0
+          },
+          {
+            "wall_ms": 1.034739997703582,
+            "cpu_ms": 3.125
+          },
+          {
+            "wall_ms": 1.057140005286783,
+            "cpu_ms": 3.125
+          },
+          {
+            "wall_ms": 1.0611000005155802,
+            "cpu_ms": 0.0
+          },
+          {
+            "wall_ms": 1.1220799991860986,
+            "cpu_ms": 3.125
+          }
+        ]
+      }
+    },
+    {
+      "requirements": 65,
+      "mode": "alternating_miss",
+      "database_bytes": 802816,
+      "full": {
+        "median_ms_per_call": 20.3782600001432,
+        "median_cpu_ms_per_call": 21.875,
+        "samples": [
+          {
+            "wall_ms": 20.060979994013906,
+            "cpu_ms": 18.75
+          },
+          {
+            "wall_ms": 21.01881999988109,
+            "cpu_ms": 21.875
+          },
+          {
+            "wall_ms": 20.35852000117302,
+            "cpu_ms": 18.75
+          },
+          {
+            "wall_ms": 20.625639997888356,
+            "cpu_ms": 21.875
+          },
+          {
+            "wall_ms": 20.3782600001432,
+            "cpu_ms": 21.875
+          }
+        ]
+      },
+      "snapshot_cache": {
+        "median_ms_per_call": 21.76687999162823,
+        "median_cpu_ms_per_call": 21.875,
+        "samples": [
+          {
+            "wall_ms": 21.75211999565363,
+            "cpu_ms": 21.875
+          },
+          {
+            "wall_ms": 21.76687999162823,
+            "cpu_ms": 21.875
+          },
+          {
+            "wall_ms": 23.754260002169758,
+            "cpu_ms": 25.0
+          },
+          {
+            "wall_ms": 22.637639997992665,
+            "cpu_ms": 21.875
+          },
+          {
+            "wall_ms": 21.75561999902129,
+            "cpu_ms": 18.75
+          }
+        ]
+      }
+    }
+  ],
+  "reuse_fault_injection": {
+    "valid_required": 1,
+    "valid_status": "complete",
+    "failure_status": "failed",
+    "failure_error": "analysis_failed",
+    "empty_status": "not_required",
+    "malformed_status": "failed",
+    "malformed_error": "decomposition_failed",
+    "failure_required": 0,
+    "valid_decisions": {
+      "REUSE": 0,
+      "ADAPT": 0,
+      "FORK": 0,
+      "COMPOSE": 0,
+      "BUILD_NEW": 1
+    },
+    "failure_decisions": {
+      "REUSE": 0,
+      "ADAPT": 0,
+      "FORK": 0,
+      "COMPOSE": 0,
+      "BUILD_NEW": 0
+    },
+    "failure_indistinguishable_from_no_needs": false
+  },
+  "limitations": [
+    "The synthetic fixture has stable external files and policy. A production cache must include every external dependency and handle concurrent writes.",
+    "CPU is process time. Native SQLite memory, disk writes and event-loop lag are unmeasured.",
+    "Injected library failure checks the existing degraded result; no capability is fabricated."
+  ]
+}

@@ -9347,3 +9347,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: Synthetic debug kernel measurements are recorded in docs/BENCHMARKS.md. No production speedup is established.
 - risks: Native UI and live integrations were not exercised. The experiment excludes full projection and hardware measurements.
 - follow_up: Run remaining benchmark gates with their canonical owners after explicit handoff.
+
+## architecture-benchmark-followup-20261218
+
+- id: architecture-benchmark-followup-20261218
+- timestamp: 2026-12-18T17:03:59.267661+00:00
+- what: Added bounded native, Dock, backend and committed Cuivré benchmark runners and receipts.
+- why: Validate architectural hypotheses and record correctness faults at failure boundaries.
+- components: Test-only native modules, benchmark tools, receipts, backlog and research report.
+- type: Research and validation.
+- validation: Native library suite passed 595 tests with 5 ignored; the three new experiments ran separately. Backend planning passed 100 tests, memory passed 58, and offline Cuivré comparisons passed.
+- performance: Timings and measured limits are recorded per receipt; no production optimization was adopted.
+- risks: Synthetic inputs, debug native builds, absent physical audio/GPU and physical disk telemetry.
+- follow_up: Continue the unmeasured gates under their canonical owners.

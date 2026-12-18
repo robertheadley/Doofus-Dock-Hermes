@@ -71,3 +71,9 @@ pub mod terminal;
 pub mod ui_patch;
 pub mod widget_compiler;
 pub(crate) mod workbench_theme;
+
+#[cfg(test)]
+mod architecture_ude_benchmark;
+
+#[cfg(test)]
+mod architecture_layout_benchmark;

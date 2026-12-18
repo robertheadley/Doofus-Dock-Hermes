@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "baseline": "Historical clone and per-event insertion algorithm",
+  "method": "Two alternating process runs per mode, two warmups and five timed batches per process. Windows process counters include startup and teardown. Event-loop lag is inapplicable.",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+  },
+  "source_sha256": {
+    "rust-port/synth-core/src/runtime.rs": "b67703e5ea1b04c7a85c2893f545bb63f3d2bca19f05280c18f56a4e23a9e655",
+    "rust-port/synth-core/examples/queue_batch_benchmark.rs": "dbf9af52c179d251e11e5f4dafc4b6faae4eeaf380812d9157ec73f730e52b15",
+    "rust-port/benches/benchmark_queue_batch.py": "583d48eda36ffc416b48c9cd79b56ab1b8680ff5511b2ecf7867b8324b4bc3a9"
+  },
+  "runs": {
+    "legacy": [
+      {
+        "checksum": 2244517759747690049,
+        "events": 16000,
+        "existing_events": 64,
+        "measured": 5,
+        "median_job_ms": 81.7833,
+        "mode": "legacy",
+        "p95_job_ms": 87.3168,
+        "warmups": 2,
+        "startup_to_ready_ms": 45.128,
+        "job_duration_ms": 638.852,
+        "cpu_kernel_ms": 31.25,
+        "cpu_user_ms": 562.5,
+        "peak_working_set_bytes": 17862656,
+        "peak_pagefile_bytes": 23072768,
+        "memory_samples": 109
+      },
+      {
+        "checksum": 2244517759747690049,
+        "events": 16000,
+        "existing_events": 64,
+        "measured": 5,
+        "median_job_ms": 81.1582,
+        "mode": "legacy",
+        "p95_job_ms": 82.44,
+        "warmups": 2,
+        "startup_to_ready_ms": 6.47,
+        "job_duration_ms": 585.243,
+        "cpu_kernel_ms": 0.0,
+        "cpu_user_ms": 578.125,
+        "peak_working_set_bytes": 17362944,
+        "peak_pagefile_bytes": 23035904,
+        "memory_samples": 106
+      }
+    ],
+    "merge": [
+      {
+        "checksum": 2244517759747690049,
+        "events": 16000,
+        "existing_events": 64,
+        "measured": 5,
+        "median_job_ms": 2.656,
+        "mode": "merge",
+        "p95_job_ms": 2.8294,
+        "warmups": 2,
+        "startup_to_ready_ms": 6.533,
+        "job_duration_ms": 34.465,
+        "cpu_kernel_ms": 31.25,
+        "cpu_user_ms": 0.0,
+        "peak_working_set_bytes": 21606400,
+        "peak_pagefile_bytes": 24264704,
+        "memory_samples": 6
+      },
+      {
+        "checksum": 2244517759747690049,
+        "events": 16000,
+        "existing_events": 64,
+        "measured": 5,
+        "median_job_ms": 2.4688000000000003,
+        "mode": "merge",
+        "p95_job_ms": 3.1648,
+        "warmups": 2,
+        "startup_to_ready_ms": 6.546,
+        "job_duration_ms": 34.313,
+        "cpu_kernel_ms": 0.0,
+        "cpu_user_ms": 15.625,
+        "peak_working_set_bytes": 21606400,
+        "peak_pagefile_bytes": 24281088,
+        "memory_samples": 6
+      }
+    ]
+  },
+  "audit_provenance": {
+    "git_revision": "de1fda1b91a595f1a67210c02e336f4c5c52c4a3",
+    "source": "git archive of committed source",
+    "timestamp_utc": "2026-12-18T16:47:41.783327+00:00",
+    "process_wall_ms_including_build": 29785.639,
+    "reproduce": "python tools/benchmark_audit_followups.py --suite cuivre --repo <Cuivre checkout> --revision de1fda1b91a595f1a67210c02e336f4c5c52c4a3 --output-dir <new directory>",
+    "limitations": "Offline synthetic workload without an audio device."
+  }
+}

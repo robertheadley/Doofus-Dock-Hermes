@@ -1,0 +1,375 @@
+{
+  "schema_version": 1,
+  "passed": true,
+  "runs_per_mode": 3,
+  "scenario": "512 blocks of 128 frames, euphonium with notes, rip and MIDI modulation",
+  "method": "Direct DSP callback before buffering and ring-copy callback after buffering. Separate processes, alternating order. PCM bytes must match for each effects mode.",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "profile": "release"
+  },
+  "limitations": [
+    "Buffered job time includes worker scheduling and waiting. Callback time excludes that wait.",
+    "The buffered worker can render up to eight extra blocks. No device or physical playback is measured.",
+    "Windows process counters include setup and shutdown. Other platforms report null counters.",
+    "Event-loop lag is not applicable to the synchronous native callback."
+  ],
+  "summaries": {
+    "dry-direct": {
+      "startup_ms": 1.5539,
+      "job_duration_ms": 42.672000000000004,
+      "cpu_ms": 46.875,
+      "working_set_before_bytes": 4325376,
+      "working_set_after_bytes": 6447104,
+      "peak_working_set_bytes": 6447104,
+      "callback_ns": {
+        "median": 82200,
+        "p95": 104000,
+        "p99": 125100,
+        "maximum": 197400,
+        "deadline": 2666666
+      }
+    },
+    "dry-buffered": {
+      "startup_ms": 2.9549,
+      "job_duration_ms": 44.7707,
+      "cpu_ms": 31.25,
+      "working_set_before_bytes": 4329472,
+      "working_set_after_bytes": 6262784,
+      "peak_working_set_bytes": 6877184,
+      "callback_ns": {
+        "median": 100,
+        "p95": 200,
+        "p99": 300,
+        "maximum": 500,
+        "deadline": 2666666
+      }
+    },
+    "wet-direct": {
+      "startup_ms": 7.2354,
+      "job_duration_ms": 299.83349999999996,
+      "cpu_ms": 296.875,
+      "working_set_before_bytes": 4321280,
+      "working_set_after_bytes": 13762560,
+      "peak_working_set_bytes": 13930496,
+      "callback_ns": {
+        "median": 527100,
+        "p95": 922100,
+        "p99": 1078600,
+        "maximum": 1402500,
+        "deadline": 2666666
+      }
+    },
+    "wet-buffered": {
+      "startup_ms": 13.1086,
+      "job_duration_ms": 265.5963,
+      "cpu_ms": 281.25,
+      "working_set_before_bytes": 4325376,
+      "working_set_after_bytes": 7110656,
+      "peak_working_set_bytes": 14475264,
+      "callback_ns": {
+        "median": 200,
+        "p95": 300,
+        "p99": 400,
+        "maximum": 1400,
+        "deadline": 2666666
+      }
+    }
+  },
+  "runs": {
+    "dry-direct": [
+      {
+        "block_frames": 128,
+        "blocks": 512,
+        "callback_ns": {
+          "deadline": 2666666,
+          "maximum": 197400,
+          "median": 82000,
+          "p95": 89400,
+          "p99": 112100
+        },
+        "cpu_ms": 46.875,
+        "effects": "dry",
+        "job_duration_ms": 41.936800000000005,
+        "mode": "direct",
+        "peak_working_set_bytes": 6938624,
+        "rendered_frames": null,
+        "sample_rate_hz": 48000,
+        "startup_ms": 2.2022,
+        "underrun_frames": null,
+        "working_set_after_bytes": 6938624,
+        "working_set_before_bytes": 4825088,
+        "pcm_sha256": "125755c9cd53f6b4bab36ac8d0b5f846f0d3f0532f7016fba536b99ed00bf0e0"
+      },
+      {
+        "block_frames": 128,
+        "blocks": 512,
+        "callback_ns": {
+          "deadline": 2666666,
+          "maximum": 147100,
+          "median": 82600,
+          "p95": 109300,
+          "p99": 129200
+        },
+        "cpu_ms": 46.875,
+        "effects": "dry",
+        "job_duration_ms": 42.9475,
+        "mode": "direct",
+        "peak_working_set_bytes": 6447104,
+        "rendered_frames": null,
+        "sample_rate_hz": 48000,
+        "startup_ms": 1.5539,
+        "underrun_frames": null,
+        "working_set_after_bytes": 6447104,
+        "working_set_before_bytes": 4325376,
+        "pcm_sha256": "125755c9cd53f6b4bab36ac8d0b5f846f0d3f0532f7016fba536b99ed00bf0e0"
+      },
+      {
+        "block_frames": 128,
+        "blocks": 512,
+        "callback_ns": {
+          "deadline": 2666666,
+          "maximum": 232800,
+          "median": 82200,
+          "p95": 104000,
+          "p99": 125100
+        },
+        "cpu_ms": 46.875,
+        "effects": "dry",
+        "job_duration_ms": 42.672000000000004,
+        "mode": "direct",
+        "peak_working_set_bytes": 6447104,
+        "rendered_frames": null,
+        "sample_rate_hz": 48000,
+        "startup_ms": 1.4455,
+        "underrun_frames": null,
+        "working_set_after_bytes": 6447104,
+        "working_set_before_bytes": 4325376,
+        "pcm_sha256": "125755c9cd53f6b4bab36ac8d0b5f846f0d3f0532f7016fba536b99ed00bf0e0"
+      }
+    ],
+    "dry-buffered": [
+      {
+        "block_frames": 128,
+        "blocks": 512,
+        "callback_ns": {
+          "deadline": 2666666,
+          "maximum": 300,
+          "median": 100,
+          "p95": 200,
+          "p99": 200
+        },
+        "cpu_ms": 31.25,
+        "effects": "dry",
+        "job_duration_ms": 42.687999999999995,
+        "mode": "buffered",
+        "peak_working_set_bytes": 6877184,
+        "rendered_frames": 65536,
+        "sample_rate_hz": 48000,
+        "startup_ms": 3.0866000000000002,
+        "underrun_frames": 0,
+        "working_set_after_bytes": 6262784,
+        "working_set_before_bytes": 4325376,
+        "pcm_sha256": "125755c9cd53f6b4bab36ac8d0b5f846f0d3f0532f7016fba536b99ed00bf0e0"
+      },
+      {
+        "block_frames": 128,
+        "blocks": 512,
+        "callback_ns": {
+          "deadline": 2666666,
+          "maximum": 800,
+          "median": 100,
+          "p95": 200,
+          "p99": 300
+        },
+        "cpu_ms": 46.875,
+        "effects": "dry",
+        "job_duration_ms": 44.7707,
+        "mode": "buffered",
+        "peak_working_set_bytes": 6877184,
+        "rendered_frames": 65536,
+        "sample_rate_hz": 48000,
+        "startup_ms": 2.9549,
+        "underrun_frames": 0,
+        "working_set_after_bytes": 6262784,
+        "working_set_before_bytes": 4329472,
+        "pcm_sha256": "125755c9cd53f6b4bab36ac8d0b5f846f0d3f0532f7016fba536b99ed00bf0e0"
+      },
+      {
+        "block_frames": 128,
+        "blocks": 512,
+        "callback_ns": {
+          "deadline": 2666666,
+          "maximum": 500,
+          "median": 100,
+          "p95": 200,
+          "p99": 300
+        },
+        "cpu_ms": 31.25,
+        "effects": "dry",
+        "job_duration_ms": 45.952600000000004,
+        "mode": "buffered",
+        "peak_working_set_bytes": 6877184,
+        "rendered_frames": 65920,
+        "sample_rate_hz": 48000,
+        "startup_ms": 2.7313,
+        "underrun_frames": 0,
+        "working_set_after_bytes": 6262784,
+        "working_set_before_bytes": 4329472,
+        "pcm_sha256": "125755c9cd53f6b4bab36ac8d0b5f846f0d3f0532f7016fba536b99ed00bf0e0"
+      }
+    ],
+    "wet-direct": [
+      {
+        "block_frames": 128,
+        "blocks": 512,
+        "callback_ns": {
+          "deadline": 2666666,
+          "maximum": 1381100,
+          "median": 529400,
+          "p95": 922100,
+          "p99": 1078600
+        },
+        "cpu_ms": 312.5,
+        "effects": "concert_hall",
+        "job_duration_ms": 306.3218,
+        "mode": "direct",
+        "peak_working_set_bytes": 14061568,
+        "rendered_frames": null,
+        "sample_rate_hz": 48000,
+        "startup_ms": 7.2354,
+        "underrun_frames": null,
+        "working_set_after_bytes": 14061568,
+        "working_set_before_bytes": 4317184,
+        "pcm_sha256": "045ea6ba7c61cf960ea44c85784c1240396485ef068bc0c9ba89b79ac8772363"
+      },
+      {
+        "block_frames": 128,
+        "blocks": 512,
+        "callback_ns": {
+          "deadline": 2666666,
+          "maximum": 1418700,
+          "median": 527100,
+          "p95": 948800,
+          "p99": 1174900
+        },
+        "cpu_ms": 296.875,
+        "effects": "concert_hall",
+        "job_duration_ms": 299.83349999999996,
+        "mode": "direct",
+        "peak_working_set_bytes": 13930496,
+        "rendered_frames": null,
+        "sample_rate_hz": 48000,
+        "startup_ms": 6.7568,
+        "underrun_frames": null,
+        "working_set_after_bytes": 13762560,
+        "working_set_before_bytes": 4321280,
+        "pcm_sha256": "045ea6ba7c61cf960ea44c85784c1240396485ef068bc0c9ba89b79ac8772363"
+      },
+      {
+        "block_frames": 128,
+        "blocks": 512,
+        "callback_ns": {
+          "deadline": 2666666,
+          "maximum": 1402500,
+          "median": 486200,
+          "p95": 744500,
+          "p99": 1035200
+        },
+        "cpu_ms": 296.875,
+        "effects": "concert_hall",
+        "job_duration_ms": 276.7792,
+        "mode": "direct",
+        "peak_working_set_bytes": 13930496,
+        "rendered_frames": null,
+        "sample_rate_hz": 48000,
+        "startup_ms": 7.4764,
+        "underrun_frames": null,
+        "working_set_after_bytes": 13762560,
+        "working_set_before_bytes": 4325376,
+        "pcm_sha256": "045ea6ba7c61cf960ea44c85784c1240396485ef068bc0c9ba89b79ac8772363"
+      }
+    ],
+    "wet-buffered": [
+      {
+        "block_frames": 128,
+        "blocks": 512,
+        "callback_ns": {
+          "deadline": 2666666,
+          "maximum": 1400,
+          "median": 200,
+          "p95": 200,
+          "p99": 400
+        },
+        "cpu_ms": 281.25,
+        "effects": "concert_hall",
+        "job_duration_ms": 265.5963,
+        "mode": "buffered",
+        "peak_working_set_bytes": 14168064,
+        "rendered_frames": 65536,
+        "sample_rate_hz": 48000,
+        "startup_ms": 14.525400000000001,
+        "underrun_frames": 0,
+        "working_set_after_bytes": 7106560,
+        "working_set_before_bytes": 4325376,
+        "pcm_sha256": "045ea6ba7c61cf960ea44c85784c1240396485ef068bc0c9ba89b79ac8772363"
+      },
+      {
+        "block_frames": 128,
+        "blocks": 512,
+        "callback_ns": {
+          "deadline": 2666666,
+          "maximum": 1500,
+          "median": 200,
+          "p95": 300,
+          "p99": 400
+        },
+        "cpu_ms": 281.25,
+        "effects": "concert_hall",
+        "job_duration_ms": 265.5809,
+        "mode": "buffered",
+        "peak_working_set_bytes": 14475264,
+        "rendered_frames": 65536,
+        "sample_rate_hz": 48000,
+        "startup_ms": 12.1511,
+        "underrun_frames": 0,
+        "working_set_after_bytes": 7110656,
+        "working_set_before_bytes": 4325376,
+        "pcm_sha256": "045ea6ba7c61cf960ea44c85784c1240396485ef068bc0c9ba89b79ac8772363"
+      },
+      {
+        "block_frames": 128,
+        "blocks": 512,
+        "callback_ns": {
+          "deadline": 2666666,
+          "maximum": 700,
+          "median": 200,
+          "p95": 300,
+          "p99": 400
+        },
+        "cpu_ms": 281.25,
+        "effects": "concert_hall",
+        "job_duration_ms": 267.1396,
+        "mode": "buffered",
+        "peak_working_set_bytes": 14479360,
+        "rendered_frames": 65536,
+        "sample_rate_hz": 48000,
+        "startup_ms": 13.1086,
+        "underrun_frames": 0,
+        "working_set_after_bytes": 7110656,
+        "working_set_before_bytes": 4325376,
+        "pcm_sha256": "045ea6ba7c61cf960ea44c85784c1240396485ef068bc0c9ba89b79ac8772363"
+      }
+    ]
+  },
+  "audit_provenance": {
+    "git_revision": "de1fda1b91a595f1a67210c02e336f4c5c52c4a3",
+    "source": "git archive of committed source",
+    "timestamp_utc": "2026-12-18T16:47:45.623178+00:00",
+    "process_wall_ms_including_build": 3830.964,
+    "reproduce": "python tools/benchmark_audit_followups.py --suite cuivre --repo <Cuivre checkout> --revision de1fda1b91a595f1a67210c02e336f4c5c52c4a3 --output-dir <new directory>",
+    "limitations": "Offline synthetic workload without an audio device."
+  }
+}

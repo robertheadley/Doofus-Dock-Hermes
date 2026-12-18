@@ -2026,3 +2026,95 @@ Append-only records for this workspace.
   ]
 }
 ```
+
+## Architecture benchmark follow-up
+
+```json
+{
+  "timestamp": "2026-12-18T17:03:59.267661+00:00",
+  "request_id": "architecture-audit-benchmarks-20261218",
+  "intent": "Measure outstanding architecture hypotheses and verify failure boundaries",
+  "tool/action": "Rust tests, Python benchmark runners and Git archive",
+  "inputs": {
+    "native_base": "50fdc5e0",
+    "dock": "f9ddc49",
+    "backend": [
+      "2ba7a6a",
+      "4058837",
+      "74acf5c"
+    ],
+    "cuivre": "de1fda1b"
+  },
+  "preconditions": "Isolated native checkout, committed Cuivr\u00e9 snapshot, disposable backend fixtures; original task checkouts preserved.",
+  "postconditions": {
+    "receipts": 9,
+    "backend_fixes": [
+      "4058837",
+      "74acf5c"
+    ],
+    "hardware_acceptance": "unverified"
+  },
+  "result": "passed",
+  "error": null,
+  "duration_ms": null,
+  "affected_files": [
+    "apps/hermes-native/src",
+    "tools",
+    "docs/benchmarks",
+    "docs/research",
+    "docs/BACKLOG.md",
+    "docs/BENCHMARKS.md",
+    "README.md"
+  ]
+}
+```
+
+## Native benchmark validation
+
+```json
+{
+  "timestamp": "2026-12-18T17:04:46.252765+00:00",
+  "request_id": "architecture-audit-benchmarks-20261218",
+  "intent": "Validate native library after benchmark additions",
+  "tool/action": "cargo test",
+  "inputs": {
+    "command": "cargo test --locked --offline -p hermes-native --lib --quiet"
+  },
+  "preconditions": "Isolated native checkout; experiment receipts generated.",
+  "postconditions": {
+    "passed": 595,
+    "failed": 0,
+    "ignored": 5
+  },
+  "result": "passed",
+  "error": null,
+  "duration_ms": 56670,
+  "affected_files": [
+    "apps/hermes-native/src",
+    "docs/benchmarks",
+    "docs/research"
+  ]
+}
+```
+
+## Benchmark snapshot cleanup attempt
+
+```json
+{
+  "timestamp": "2026-12-18T17:05:21.644173+00:00",
+  "request_id": "architecture-audit-benchmarks-20261218",
+  "intent": "Clean up the first disposable Cuivr\u00e9 benchmark snapshot",
+  "tool/action": "PowerShell Remove-Item",
+  "inputs": {
+    "target": "C:\\Users\\orphe\\AppData\\Local\\Temp\\doofus-audit-cuivre-9zqp5jn6"
+  },
+  "preconditions": "The directory was created by this benchmark run and contained only the archived source and build outputs.",
+  "postconditions": "Cleanup did not run. The benchmark receipts were generated independently and preserved.",
+  "result": "blocked",
+  "error": "Command execution rejected by policy before process creation.",
+  "duration_ms": null,
+  "affected_files": [
+    "temporary Cuivr\u00e9 benchmark snapshot"
+  ]
+}
+```

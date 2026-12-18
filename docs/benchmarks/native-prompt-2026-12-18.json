@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "ledger_tasks": 2,
+      "requirements": 1,
+      "mode": "hit",
+      "calls_per_sample": 10,
+      "warmup_samples": 2,
+      "full": {
+        "median_ms_per_call": 0.95242,
+        "samples_ms_per_call": [
+          0.9434400000000001,
+          0.95039,
+          0.95242,
+          0.95367,
+          0.99307
+        ]
+      },
+      "content_keyed": {
+        "median_ms_per_call": 0.11218999999999998,
+        "samples_ms_per_call": [
+          0.11006,
+          0.11062999999999998,
+          0.11218999999999998,
+          0.11385,
+          0.11769
+        ]
+      }
+    },
+    {
+      "ledger_tasks": 2,
+      "requirements": 1,
+      "mode": "alternating_miss",
+      "calls_per_sample": 10,
+      "warmup_samples": 2,
+      "full": {
+        "median_ms_per_call": 0.9626699999999999,
+        "samples_ms_per_call": [
+          0.9347200000000001,
+          0.9392299999999999,
+          0.9626699999999999,
+          0.9821799999999999,
+          0.9908300000000001
+        ]
+      },
+      "content_keyed": {
+        "median_ms_per_call": 1.08147,
+        "samples_ms_per_call": [
+          1.061,
+          1.06441,
+          1.08147,
+          1.0887300000000002,
+          1.09341
+        ]
+      }
+    },
+    {
+      "ledger_tasks": 100,
+      "requirements": 16,
+      "mode": "hit",
+      "calls_per_sample": 10,
+      "warmup_samples": 2,
+      "full": {
+        "median_ms_per_call": 1.5840900000000002,
+        "samples_ms_per_call": [
+          1.56814,
+          1.5812300000000001,
+          1.5840900000000002,
+          1.6035,
+          1.6060200000000002
+        ]
+      },
+      "content_keyed": {
+        "median_ms_per_call": 0.38576,
+        "samples_ms_per_call": [
+          0.37984999999999997,
+          0.38261,
+          0.38576,
+          0.39842000000000005,
+          0.4108599999999999
+        ]
+      }
+    },
+    {
+      "ledger_tasks": 100,
+      "requirements": 16,
+      "mode": "alternating_miss",
+      "calls_per_sample": 10,
+      "warmup_samples": 2,
+      "full": {
+        "median_ms_per_call": 1.62697,
+        "samples_ms_per_call": [
+          1.55664,
+          1.5887600000000002,
+          1.62697,
+          1.63862,
+          1.735
+        ]
+      },
+      "content_keyed": {
+        "median_ms_per_call": 2.04385,
+        "samples_ms_per_call": [
+          1.9648299999999999,
+          2.01657,
+          2.04385,
+          2.06787,
+          2.1152699999999998
+        ]
+      }
+    },
+    {
+      "ledger_tasks": 500,
+      "requirements": 32,
+      "mode": "hit",
+      "calls_per_sample": 10,
+      "warmup_samples": 2,
+      "full": {
+        "median_ms_per_call": 3.0311600000000003,
+        "samples_ms_per_call": [
+          3.00079,
+          3.01979,
+          3.0311600000000003,
+          3.03625,
+          3.04397
+        ]
+      },
+      "content_keyed": {
+        "median_ms_per_call": 1.4119899999999999,
+        "samples_ms_per_call": [
+          1.4095999999999997,
+          1.41057,
+          1.4119899999999999,
+          1.42292,
+          1.4340300000000001
+        ]
+      }
+    },
+    {
+      "ledger_tasks": 500,
+      "requirements": 32,
+      "mode": "alternating_miss",
+      "calls_per_sample": 10,
+      "warmup_samples": 2,
+      "full": {
+        "median_ms_per_call": 3.04348,
+        "samples_ms_per_call": [
+          3.03446,
+          3.0432,
+          3.04348,
+          3.04671,
+          3.21389
+        ]
+      },
+      "content_keyed": {
+        "median_ms_per_call": 4.55884,
+        "samples_ms_per_call": [
+          4.5386299999999995,
+          4.540789999999999,
+          4.55884,
+          4.5863,
+          4.622819999999999
+        ]
+      }
+    }
+  ],
+  "method": "Debug test build, alternating order, 2 warmup and 5 timed batches of 10 calls. Full wire compile and serialization versus a one-entry cache that hashes full ledger and request.",
+  "limitations": [
+    "Synthetic stable files in OS temp directory; no concurrent writers.",
+    "Cache snapshot and path safety require production design.",
+    "No memory, CPU or physical write counters measured."
+  ],
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "python": "3.15.1",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "timestamp_utc": "2026-12-18T16:57:58.152703+00:00"
+  },
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "hermes-native",
+    "--lib",
+    "context_prompt_compiler::benchmark",
+    "--",
+    "--include-ignored",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "process_wall_ms": 18894.594,
+  "git_revision": "50fdc5e04672a817cbd29856ca732ff8f84f7337",
+  "source_sha256": {
+    "apps/hermes-native/src/context_prompt_compiler.rs": "3219b54d3d03408d05ddadef0f2b353372a861c3a6899fae97fe105ad7c32292",
+    "apps/hermes-native/src/context_prompt_benchmark.rs": "784835d1294de323c24e19fc83c0dc60461c8cef990a36f4e29741ce67730e55",
+    "apps/hermes-native/src/memory_task_links.rs": "65fecd6cb5da2ac9346b2cc709f54f02e41e4f5e05086fd182c00b3b30d29a66",
+    "apps/hermes-native/src/architecture_ude_benchmark.rs": "3a9e832dac6869c4671fc9e42a0c5cb33c0aaac46f87cfcf1a764d37afe68a6e",
+    "apps/hermes-native/src/architecture_layout_benchmark.rs": "deec29bbcbe7fa3d6531b079f284458a31f7bc8fea0d8054810a87d2e1105bcd",
+    "apps/hermes-native/vendor/doofusdock-presentation/src/inverse_layout.rs": "31b9624c1dac8890544cab8059b806a62c9bea925c15565fca532ad0a59efe47",
+    "apps/hermes-native/vendor/doofusdock-core/src/workspaces.rs": "4bcf33ce5af61d304eb6560cfa0b55a25ea9bdd8caceb74301f6ceb6dbc4b1ff",
+    "apps/hermes-native/vendor/doofusdock-core/src/ude_procedural.rs": "2a07e76d42febd11687bb44217d8860387cfd774a3ea4a2a6f07b45e4b9e0636"
+  }
+}

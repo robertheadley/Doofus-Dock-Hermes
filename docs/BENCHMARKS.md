@@ -117,3 +117,10 @@ The [candidate message receipt](../apps/hermes-native/artifacts/agent-ui/chat-ed
 - This measures the cycle-decision kernel. Full projection, realistic edge
   distributions, CPU, peak memory and host writes remain unmeasured. No
   production optimization has been adopted.
+
+## Architecture follow-up experiments — 2026-12-18
+
+The [benchmark follow-up](research/architecture-audit-2026-12-17/BENCHMARK_FOLLOWUP.md)
+links nine receipts, source revisions, reproduction commands and limitations.
+The experiments found two backend correctness issues that were repaired on
+main. Test-only caching and graph indexing remain unadopted.

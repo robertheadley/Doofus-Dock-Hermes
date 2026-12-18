@@ -100,3 +100,8 @@ DoofusDock framework updates are checked through a pinned, isolated validation w
 The [implementation record](docs/research/architecture-audit-2026-12-17/IMPLEMENTATION.md)
 links the subsystem inventory, research sources, fixes, benchmark limits and
 remaining owner gates.
+
+### Architecture benchmark follow-up
+
+The [benchmark follow-up](docs/research/architecture-audit-2026-12-17/BENCHMARK_FOLLOWUP.md)
+contains reproducible experiments, measured results and remaining gates.

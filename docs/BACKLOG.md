@@ -196,3 +196,11 @@ AUD-09 and AUD-20 remain open for code-context and prompt-revision experiments.
 Dock and Cuivr follow-ups require an explicit handoff and stable published
 revision. The local daily follow-up waits for that handoff and preserves the
 stopped tasks and their working copies.
+
+## Architecture benchmark follow-up
+
+The [benchmark follow-up](research/architecture-audit-2026-12-17/BENCHMARK_FOLLOWUP.md)
+records AUD-06, AUD-10, AUD-12, AUD-13, AUD-17, AUD-20 and AUD-21.
+AUD-12 and the index-recovery portion of AUD-21 were repaired in the backend.
+The remaining gates retain their canonical owners. Cache invalidation, physical
+storage writes and live audio/GPU acceptance require additional evidence.

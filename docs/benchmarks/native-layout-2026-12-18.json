@@ -1,0 +1,454 @@
+{
+  "schema_version": 1,
+  "workspace": [
+    {
+      "workspaces": 1,
+      "panels_per_workspace": 8,
+      "active_snapshot_ms": 0.00046350000000000004,
+      "all_snapshots_ms": 0.0014015,
+      "retained_snapshot_sets": 100,
+      "unique_panel_vectors": 1,
+      "unique_roots": 1,
+      "one_document_serialized_bytes": 3101,
+      "process_memory_before_working_private": [
+        11673600,
+        2621440
+      ],
+      "process_memory_after_working_private": [
+        12124160,
+        2940928
+      ],
+      "undo_p95_ms": 0.0401,
+      "redo_p95_ms": 0.0378
+    },
+    {
+      "workspaces": 1,
+      "panels_per_workspace": 64,
+      "active_snapshot_ms": 0.0003575,
+      "all_snapshots_ms": 0.001099,
+      "retained_snapshot_sets": 100,
+      "unique_panel_vectors": 1,
+      "unique_roots": 1,
+      "one_document_serialized_bytes": 23842,
+      "process_memory_before_working_private": [
+        13570048,
+        2793472
+      ],
+      "process_memory_after_working_private": [
+        13832192,
+        3117056
+      ],
+      "undo_p95_ms": 0.25379999999999997,
+      "redo_p95_ms": 0.2574
+    },
+    {
+      "workspaces": 8,
+      "panels_per_workspace": 8,
+      "active_snapshot_ms": 0.0004475,
+      "all_snapshots_ms": 0.0059875,
+      "retained_snapshot_sets": 100,
+      "unique_panel_vectors": 8,
+      "unique_roots": 8,
+      "one_document_serialized_bytes": 3101,
+      "process_memory_before_working_private": [
+        13860864,
+        3084288
+      ],
+      "process_memory_after_working_private": [
+        14200832,
+        3350528
+      ],
+      "undo_p95_ms": 0.0369,
+      "redo_p95_ms": 0.0389
+    },
+    {
+      "workspaces": 8,
+      "panels_per_workspace": 64,
+      "active_snapshot_ms": 0.00035549999999999997,
+      "all_snapshots_ms": 0.005099,
+      "retained_snapshot_sets": 100,
+      "unique_panel_vectors": 8,
+      "unique_roots": 8,
+      "one_document_serialized_bytes": 23842,
+      "process_memory_before_working_private": [
+        14299136,
+        3424256
+      ],
+      "process_memory_after_working_private": [
+        14643200,
+        3784704
+      ],
+      "undo_p95_ms": 0.2993,
+      "redo_p95_ms": 0.2569
+    }
+  ],
+  "geometry": [
+    {
+      "children": 4,
+      "scenario": "clean",
+      "tolerance_px": 0.10000000149011612,
+      "status": "ok",
+      "elapsed_ms": 0.7473,
+      "reported_max_component_error_px": 0.0,
+      "independent_max_edge_error_px": 0.0,
+      "mean_component_error_px": 0.0,
+      "ambiguities": {
+        "CrossAxisStretchVsExplicitSize": 1,
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 4,
+      "scenario": "clean",
+      "tolerance_px": 2.5,
+      "status": "ok",
+      "elapsed_ms": 0.0782,
+      "reported_max_component_error_px": 0.0,
+      "independent_max_edge_error_px": 0.0,
+      "mean_component_error_px": 0.0,
+      "ambiguities": {
+        "CrossAxisStretchVsExplicitSize": 1,
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 4,
+      "scenario": "noisy",
+      "tolerance_px": 0.10000000149011612,
+      "status": "ok",
+      "elapsed_ms": 0.0859,
+      "reported_max_component_error_px": 0.35000038146972656,
+      "independent_max_edge_error_px": 0.35000038146972656,
+      "mean_component_error_px": 0.2699998915195465,
+      "ambiguities": {
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 4,
+      "scenario": "noisy",
+      "tolerance_px": 2.5,
+      "status": "ok",
+      "elapsed_ms": 0.0961,
+      "reported_max_component_error_px": 1.7000007629394531,
+      "independent_max_edge_error_px": 1.7000007629394531,
+      "mean_component_error_px": 0.8000001907348633,
+      "ambiguities": {
+        "CrossAxisStretchVsExplicitSize": 1,
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 4,
+      "scenario": "rotated_aabb",
+      "tolerance_px": 0.10000000149011612,
+      "status": "ok",
+      "elapsed_ms": 0.0768,
+      "reported_max_component_error_px": 0.631195068359375,
+      "independent_max_edge_error_px": 0.3155975341796875,
+      "mean_component_error_px": 0.504956066608429,
+      "ambiguities": {
+        "CrossAxisStretchVsExplicitSize": 1,
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 4,
+      "scenario": "rotated_aabb",
+      "tolerance_px": 2.5,
+      "status": "ok",
+      "elapsed_ms": 0.0733,
+      "reported_max_component_error_px": 0.631195068359375,
+      "independent_max_edge_error_px": 0.3155975341796875,
+      "mean_component_error_px": 0.504956066608429,
+      "ambiguities": {
+        "CrossAxisStretchVsExplicitSize": 1,
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 4,
+      "scenario": "degenerate",
+      "tolerance_px": 0.10000000149011612,
+      "status": "ok",
+      "elapsed_ms": 0.0891,
+      "reported_max_component_error_px": 0.0010000000474974513,
+      "independent_max_edge_error_px": 0.0010000000474974513,
+      "mean_component_error_px": 0.0004000000189989805,
+      "ambiguities": {
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 4,
+      "scenario": "degenerate",
+      "tolerance_px": 2.5,
+      "status": "ok",
+      "elapsed_ms": 0.0722,
+      "reported_max_component_error_px": 0.0010000000474974513,
+      "independent_max_edge_error_px": 0.0010000000474974513,
+      "mean_component_error_px": 0.0004000000189989805,
+      "ambiguities": {
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 16,
+      "scenario": "clean",
+      "tolerance_px": 0.10000000149011612,
+      "status": "ok",
+      "elapsed_ms": 0.2802,
+      "reported_max_component_error_px": 0.0,
+      "independent_max_edge_error_px": 0.0,
+      "mean_component_error_px": 0.0,
+      "ambiguities": {
+        "CrossAxisStretchVsExplicitSize": 1,
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 16,
+      "scenario": "clean",
+      "tolerance_px": 2.5,
+      "status": "ok",
+      "elapsed_ms": 0.2138,
+      "reported_max_component_error_px": 0.0,
+      "independent_max_edge_error_px": 0.0,
+      "mean_component_error_px": 0.0,
+      "ambiguities": {
+        "CrossAxisStretchVsExplicitSize": 1,
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 16,
+      "scenario": "noisy",
+      "tolerance_px": 0.10000000149011612,
+      "status": "ok",
+      "elapsed_ms": 0.2351,
+      "reported_max_component_error_px": 0.350006103515625,
+      "independent_max_edge_error_px": 0.350006103515625,
+      "mean_component_error_px": 0.3176485598087311,
+      "ambiguities": {
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 16,
+      "scenario": "noisy",
+      "tolerance_px": 2.5,
+      "status": "ok",
+      "elapsed_ms": 0.2374,
+      "reported_max_component_error_px": 1.70001220703125,
+      "independent_max_edge_error_px": 1.70001220703125,
+      "mean_component_error_px": 1.1470602750778198,
+      "ambiguities": {
+        "CrossAxisStretchVsExplicitSize": 1,
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 16,
+      "scenario": "rotated_aabb",
+      "tolerance_px": 0.10000000149011612,
+      "status": "ok",
+      "elapsed_ms": 0.22039999999999998,
+      "reported_max_component_error_px": 0.631195068359375,
+      "independent_max_edge_error_px": 0.31561279296875,
+      "mean_component_error_px": 0.5940659642219543,
+      "ambiguities": {
+        "CrossAxisStretchVsExplicitSize": 1,
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 16,
+      "scenario": "rotated_aabb",
+      "tolerance_px": 2.5,
+      "status": "ok",
+      "elapsed_ms": 0.21350000000000002,
+      "reported_max_component_error_px": 0.631195068359375,
+      "independent_max_edge_error_px": 0.31561279296875,
+      "mean_component_error_px": 0.5940659642219543,
+      "ambiguities": {
+        "CrossAxisStretchVsExplicitSize": 1,
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 16,
+      "scenario": "degenerate",
+      "tolerance_px": 0.10000000149011612,
+      "status": "ok",
+      "elapsed_ms": 0.1914,
+      "reported_max_component_error_px": 0.0010000000474974513,
+      "independent_max_edge_error_px": 0.0010000000474974513,
+      "mean_component_error_px": 0.00035294119152240455,
+      "ambiguities": {
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 16,
+      "scenario": "degenerate",
+      "tolerance_px": 2.5,
+      "status": "ok",
+      "elapsed_ms": 0.20320000000000002,
+      "reported_max_component_error_px": 0.0010000000474974513,
+      "independent_max_edge_error_px": 0.0010000000474974513,
+      "mean_component_error_px": 0.00035294119152240455,
+      "ambiguities": {
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 64,
+      "scenario": "clean",
+      "tolerance_px": 0.10000000149011612,
+      "status": "ok",
+      "elapsed_ms": 0.8177,
+      "reported_max_component_error_px": 0.0,
+      "independent_max_edge_error_px": 0.0,
+      "mean_component_error_px": 0.0,
+      "ambiguities": {
+        "CrossAxisStretchVsExplicitSize": 1,
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 64,
+      "scenario": "clean",
+      "tolerance_px": 2.5,
+      "status": "ok",
+      "elapsed_ms": 0.7925,
+      "reported_max_component_error_px": 0.0,
+      "independent_max_edge_error_px": 0.0,
+      "mean_component_error_px": 0.0,
+      "ambiguities": {
+        "CrossAxisStretchVsExplicitSize": 1,
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 64,
+      "scenario": "noisy",
+      "tolerance_px": 0.10000000149011612,
+      "status": "ok",
+      "elapsed_ms": 0.915,
+      "reported_max_component_error_px": 0.350006103515625,
+      "independent_max_edge_error_px": 0.350006103515625,
+      "mean_component_error_px": 0.3346124589443207,
+      "ambiguities": {
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 64,
+      "scenario": "noisy",
+      "tolerance_px": 2.5,
+      "status": "ok",
+      "elapsed_ms": 1.2619,
+      "reported_max_component_error_px": 1.70001220703125,
+      "independent_max_edge_error_px": 1.70001220703125,
+      "mean_component_error_px": 1.2430744171142578,
+      "ambiguities": {
+        "CrossAxisStretchVsExplicitSize": 1,
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 64,
+      "scenario": "rotated_aabb",
+      "tolerance_px": 0.10000000149011612,
+      "status": "ok",
+      "elapsed_ms": 1.2326,
+      "reported_max_component_error_px": 0.631195068359375,
+      "independent_max_edge_error_px": 0.315643310546875,
+      "mean_component_error_px": 0.6214843988418579,
+      "ambiguities": {
+        "CrossAxisStretchVsExplicitSize": 1,
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 64,
+      "scenario": "rotated_aabb",
+      "tolerance_px": 2.5,
+      "status": "ok",
+      "elapsed_ms": 1.2453,
+      "reported_max_component_error_px": 0.631195068359375,
+      "independent_max_edge_error_px": 0.315643310546875,
+      "mean_component_error_px": 0.6214843988418579,
+      "ambiguities": {
+        "CrossAxisStretchVsExplicitSize": 1,
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 64,
+      "scenario": "degenerate",
+      "tolerance_px": 0.10000000149011612,
+      "status": "ok",
+      "elapsed_ms": 1.1136,
+      "reported_max_component_error_px": 0.0010000000474974513,
+      "independent_max_edge_error_px": 0.0010000000474974513,
+      "mean_component_error_px": 0.00033846154110506177,
+      "ambiguities": {
+        "FixedVsFlexGrow": 1
+      }
+    },
+    {
+      "children": 64,
+      "scenario": "degenerate",
+      "tolerance_px": 2.5,
+      "status": "ok",
+      "elapsed_ms": 0.7816000000000001,
+      "reported_max_component_error_px": 0.0010000000474974513,
+      "independent_max_edge_error_px": 0.0010000000474974513,
+      "mean_component_error_px": 0.00033846154110506177,
+      "ambiguities": {
+        "FixedVsFlexGrow": 1
+      }
+    }
+  ],
+  "method": "Debug build, synthetic nested workspaces; 5 alternating snapshot samples of 200 calls. Undo/redo measured individually. Geometry uses the actual inverse and forward solvers.",
+  "limitations": [
+    "Windows process working set and private commit include other process allocations and allocator retention.",
+    "Snapshot methods have different contracts. Logical serialization size is not retained memory.",
+    "Rotations are represented as axis-aligned bounds and cannot recover orientation from a single frame.",
+    "Geometry timings are single exploratory samples per fixture. No GPU or physical UI was measured."
+  ],
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "python": "3.15.1",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "timestamp_utc": "2026-12-18T16:58:02.633904+00:00"
+  },
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "hermes-native",
+    "--lib",
+    "architecture_layout_benchmark",
+    "--",
+    "--include-ignored",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "process_wall_ms": 1117.971,
+  "git_revision": "50fdc5e04672a817cbd29856ca732ff8f84f7337",
+  "source_sha256": {
+    "apps/hermes-native/src/context_prompt_compiler.rs": "3219b54d3d03408d05ddadef0f2b353372a861c3a6899fae97fe105ad7c32292",
+    "apps/hermes-native/src/context_prompt_benchmark.rs": "784835d1294de323c24e19fc83c0dc60461c8cef990a36f4e29741ce67730e55",
+    "apps/hermes-native/src/memory_task_links.rs": "65fecd6cb5da2ac9346b2cc709f54f02e41e4f5e05086fd182c00b3b30d29a66",
+    "apps/hermes-native/src/architecture_ude_benchmark.rs": "3a9e832dac6869c4671fc9e42a0c5cb33c0aaac46f87cfcf1a764d37afe68a6e",
+    "apps/hermes-native/src/architecture_layout_benchmark.rs": "deec29bbcbe7fa3d6531b079f284458a31f7bc8fea0d8054810a87d2e1105bcd",
+    "apps/hermes-native/vendor/doofusdock-presentation/src/inverse_layout.rs": "31b9624c1dac8890544cab8059b806a62c9bea925c15565fca532ad0a59efe47",
+    "apps/hermes-native/vendor/doofusdock-core/src/workspaces.rs": "4bcf33ce5af61d304eb6560cfa0b55a25ea9bdd8caceb74301f6ceb6dbc4b1ff",
+    "apps/hermes-native/vendor/doofusdock-core/src/ude_procedural.rs": "2a07e76d42febd11687bb44217d8860387cfd774a3ea4a2a6f07b45e4b9e0636"
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "git_revision": "74acf5c496c23442d26757052a76a209d8f296b1",
+  "source_sha256": {
+    "doofus_memory/store/memory_store.py": "a6900f06f290c282d14cf0055575845937f8443af9f3c806e3863f8a7827b369",
+    "doofus_memory/store/journal.py": "dda4cd506ae6c603fe9c059512f5ddd35438451f85954ebd00763ec3e16e619c",
+    "doofus_memory/store/json_store.py": "47ffb006fa2b50e1b3f00442bd44130ea423e4ad475c563e6d30eace75ee9c49",
+    "doofus_memory/store/sqlite_index.py": "5649fd9f2039c6af8229f75a8c5bab44cf2b0bc17de8bd61af093a80fe36614d"
+  },
+  "environment": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.15"
+  },
+  "cases": [
+    {
+      "stage": "before_journal",
+      "exit_code": 73,
+      "process_wall_ms": 181.3729999703355,
+      "process_io": {
+        "read_ops": 2,
+        "write_ops": 0,
+        "other_ops": 57,
+        "read_bytes": 204,
+        "write_bytes": 0,
+        "other_bytes": 906
+      },
+      "file_size_deltas_bytes": {
+        "profile/index.sqlite-shm": 32768
+      },
+      "before_recovery": {
+        "file": false,
+        "index": false
+      },
+      "after_recovery": {
+        "file": false,
+        "index": false
+      },
+      "recovery_ms": 18.33950000582263,
+      "replayed": 0,
+      "index_repaired": 0,
+      "index_consistent": true,
+      "second_replayed": 0,
+      "second_index_repaired": 0
+    },
+    {
+      "stage": "after_journal",
+      "exit_code": 73,
+      "process_wall_ms": 201.58079999964684,
+      "process_io": {
+        "read_ops": 2,
+        "write_ops": 0,
+        "other_ops": 57,
+        "read_bytes": 204,
+        "write_bytes": 0,
+        "other_bytes": 906
+      },
+      "file_size_deltas_bytes": {
+        "profile/events/events.jsonl": 1733,
+        "profile/index.sqlite-shm": 32768,
+        "profile/index.sqlite.lock": 5
+      },
+      "before_recovery": {
+        "file": false,
+        "index": false
+      },
+      "after_recovery": {
+        "file": true,
+        "index": true
+      },
+      "recovery_ms": 39.897500013466924,
+      "replayed": 1,
+      "index_repaired": 1,
+      "index_consistent": true,
+      "second_replayed": 0,
+      "second_index_repaired": 0
+    },
+    {
+      "stage": "after_file",
+      "exit_code": 73,
+      "process_wall_ms": 205.51840000553057,
+      "process_io": {
+        "read_ops": 2,
+        "write_ops": 0,
+        "other_ops": 57,
+        "read_bytes": 204,
+        "write_bytes": 0,
+        "other_bytes": 906
+      },
+      "file_size_deltas_bytes": {
+        "profile/events/events.jsonl": 1733,
+        "profile/index.sqlite-shm": 32768,
+        "profile/index.sqlite.lock": 5,
+        "profile/records/declarative/target.json": 1320
+      },
+      "before_recovery": {
+        "file": true,
+        "index": false
+      },
+      "after_recovery": {
+        "file": true,
+        "index": true
+      },
+      "recovery_ms": 25.13959998032078,
+      "replayed": 0,
+      "index_repaired": 1,
+      "index_consistent": true,
+      "second_replayed": 0,
+      "second_index_repaired": 0
+    },
+    {
+      "stage": "after_index",
+      "exit_code": 73,
+      "process_wall_ms": 209.00420000543818,
+      "process_io": {
+        "read_ops": 2,
+        "write_ops": 0,
+        "other_ops": 57,
+        "read_bytes": 204,
+        "write_bytes": 0,
+        "other_bytes": 906
+      },
+      "file_size_deltas_bytes": {
+        "profile/events/events.jsonl": 1733,
+        "profile/index.sqlite-shm": 32768,
+        "profile/index.sqlite-wal": 32992,
+        "profile/index.sqlite.lock": 5,
+        "profile/records/declarative/target.json": 1320
+      },
+      "before_recovery": {
+        "file": true,
+        "index": true
+      },
+      "after_recovery": {
+        "file": true,
+        "index": true
+      },
+      "recovery_ms": 21.703400008846074,
+      "replayed": 0,
+      "index_repaired": 0,
+      "index_consistent": true,
+      "second_replayed": 0,
+      "second_index_repaired": 0
+    },
+    {
+      "stage": "acknowledged",
+      "exit_code": 0,
+      "process_wall_ms": 220.0975000159815,
+      "process_io": {
+        "read_ops": 2,
+        "write_ops": 0,
+        "other_ops": 57,
+        "read_bytes": 204,
+        "write_bytes": 0,
+        "other_bytes": 906
+      },
+      "file_size_deltas_bytes": {
+        "profile/events/events.jsonl": 1733,
+        "profile/records/declarative/target.json": 1320
+      },
+      "before_recovery": {
+        "file": true,
+        "index": true
+      },
+      "after_recovery": {
+        "file": true,
+        "index": true
+      },
+      "recovery_ms": 19.09640000667423,
+      "replayed": 0,
+      "index_repaired": 0,
+      "index_consistent": true,
+      "second_replayed": 0,
+      "second_index_repaired": 0
+    }
+  ],
+  "limitations": [
+    "Each boundary is tested once with a process exit, not power loss.",
+    "Process I/O counters include non-disk I/O. File-size deltas omit overwrites and physical write amplification.",
+    "Host physical disk writes and device endurance are unmeasured."
+  ]
+}

@@ -472,3 +472,7 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+#[path = "context_prompt_benchmark.rs"]
+mod benchmark;
