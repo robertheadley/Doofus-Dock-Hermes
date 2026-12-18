@@ -1,5 +1,9 @@
 # Benchmarks
 
+## Native synthetic input rendering, 2026-12-18
+
+The [receipt](../apps/hermes-native/artifacts/agent-ui/chat-edition-input-render-adfe4b79-20261218.json) records ten samples and one warmup on Windows using source `adfe4b79`. Run `node apps/hermes-native/tools/measure_native_input_render.mjs` with the corresponding isolated native automation executable. The median was 47.94 ms and the 95th percentile was 51.74 ms. Timing includes protocol and PNG encoding. It does not measure physical input, display presentation, CPU, memory or event-loop lag. This is a diagnostic sample and establishes no before/after speedup.
+
 ## HUI-043 — keep the primary gateway responsive during Agent Plugin Update all
 
 - **Scenario:** A local WebSocket fixture holds `plugins.manage action=update_all` until a profile-scoped `plugins.manage action=list` request has completed. Both requests use separate authenticated-socket worker paths in the after case. This isolates RPC scheduling; it is not a Hermes service throughput benchmark.

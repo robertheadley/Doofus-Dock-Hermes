@@ -1191,6 +1191,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "doofus-cli"
+version = "0.1.0"
+dependencies = [
+ "doofus-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "doofus-core"
+version = "0.1.0"
+dependencies = [
+ "doofusdock-core",
+ "serde",
+ "serde_json",
+ "sha2",
+ "time",
+]
+
+[[package]]
 name = "doofus-ucm"
 version = "0.2.0"
 dependencies = [
@@ -2298,6 +2318,7 @@ name = "hermes-native"
 version = "0.1.0"
 dependencies = [
  "base64",
+ "doofus-core",
  "doofusdock-core",
  "doofusdock-host-egui",
  "doofusdock-presentation",

@@ -1,6 +1,6 @@
 # Project UI grammar and design-drift checks
 
-Status: implementation contract, not a shipped checker. The existing
+Status: the Rust core compares supplied declared rules and resolved observations. Source extraction, diff integration, interaction tests and the end-to-end fixture remain open. The existing
 [compiler default](DOOFUS_PROMPT_COMPILER.md#built-in-design-grammar-rule)
 is provider-independent but only instructs the model. This work adds
 a preflight and evidence-based patch check so consistency does not

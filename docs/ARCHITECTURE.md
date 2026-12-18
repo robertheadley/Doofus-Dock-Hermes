@@ -1,5 +1,13 @@
 # Hermes DoofusDock architecture
 
+## Backend-independent Rust core
+
+`crates/doofus-core` owns deterministic planning, contract and audit consistency checks, provenance checks, canonical memory parsing and journal verification, read-only URNE projection, Albers and UI rule comparison. It uses the pinned Dock contracts and has no gateway dependency. The native host retains filesystem access, scope selection, session routing and permission delivery. The canonical ledger and memory files remain the durable authorities.
+
+`tools/doofus-cli` exposes the same checks through a CLI and newline-delimited MCP stdio. The [integration packages](../integrations/README.md) supply rules, skills and session-start hooks for Antigravity and Codex. Caller-supplied data is not authenticated by the inspection tools. The tools do not write task state or approve execution.
+
+The existing Hermes dispatcher still owns live event delivery and approval routing. The separate event normalizer is a tested extraction seam and is not yet the production dispatcher. DHI-04 still requires capability negotiation, full event conformance, process supervision and live regression. Codex and Antigravity host adapters remain unimplemented. Plugin hooks provide guidance and do not enforce permissions.
+
 Hermes Native's PAR-0082 slice provides foreign session import through pinned Hermes Gateway list/preview/import methods. The flow is accessible from Sessions and the command palette, keeps previews read-only until explicit Continue/Open, uses bounded opaque handles, and opens only the validated Hermes session ID in the receipt. Preview content uses the safe CommonMark renderer; safe web links follow the transcript policy, and foreign relative/file links are not resolved against the active local project. Headless tests pass; live Gateway, packaged Windows and source-paired acceptance are still open.
 
 ## Provider-neutral task continuity

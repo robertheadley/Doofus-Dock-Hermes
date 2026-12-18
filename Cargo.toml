@@ -19,9 +19,9 @@ lto = "thin"
 codegen-units = 1
 
 [workspace]
-members = ["apps/hermes-native"]
+members = ["apps/hermes-native", "crates/doofus-core", "tools/doofus-cli"]
 default-members = ["apps/hermes-native"]
-exclude = ["apps/hermes-native-rev1"]
+exclude = ["apps/hermes-native-rev1", "tools/doofus-maintenance"]
 resolver = "3"
 
 [patch.crates-io]

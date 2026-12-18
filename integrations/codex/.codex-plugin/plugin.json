@@ -1,0 +1,8 @@
+{
+  "name": "doofus",
+  "version": "0.1.0",
+  "description": "Inspect Doofus plans and requirements using the local Rust core.",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "hooks": "./hooks/hooks.json"
+}

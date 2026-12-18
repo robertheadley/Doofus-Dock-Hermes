@@ -96,6 +96,43 @@ pub struct WidgetInspection {
     pub package: GeneratedWidgetPackage,
 }
 
+/// A bounded semantic summary of the declared surface changes for review.
+/// User interaction values are never included.
+pub fn surface_change_summary(
+    before: &A2uiSurfaceSnapshot,
+    after: &A2uiSurfaceSnapshot,
+) -> Vec<String> {
+    let old: BTreeMap<_, _> = before.components.iter().map(|n| (&n.id, n)).collect();
+    let new: BTreeMap<_, _> = after.components.iter().map(|n| (&n.id, n)).collect();
+    let mut changes = Vec::new();
+    if before.root_id != after.root_id || before.title != after.title {
+        changes.push("Surface title or root changed".into());
+    }
+    for (id, node) in &new {
+        match old.get(id) {
+            None => changes.push(format!("Added {} · {}", id, node.component_type)),
+            Some(prior) if *prior != *node => {
+                changes.push(format!("Changed {} · {}", id, node.component_type))
+            }
+            _ => {}
+        }
+    }
+    for (id, node) in &old {
+        if !new.contains_key(id) {
+            changes.push(format!("Removed {} · {}", id, node.component_type));
+        }
+    }
+    if before.data_model != after.data_model {
+        changes.push("Declared data defaults changed".into());
+    }
+    if changes.len() > 24 {
+        let remaining = changes.len() - 24;
+        changes.truncate(24);
+        changes.push(format!("{remaining} additional changes"));
+    }
+    changes
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WidgetDiscoveryPage {
     pub registry_revision: u64,
@@ -1840,6 +1877,27 @@ mod tests {
     static TEST_DIRECTORY_SEQUENCE: AtomicU64 = AtomicU64::new(1);
     static TEST_CATALOG: OnceLock<doofusdock_core::ucm::A2uiCatalog> = OnceLock::new();
     static TEST_LIBRARY: OnceLock<doofusdock_core::ucm::CapabilityLibrary> = OnceLock::new();
+
+    #[test]
+    fn surface_change_summary_reports_declarations_without_values() {
+        let package: GeneratedWidgetPackage = serde_json::from_value(package_json()).unwrap();
+        let before = package.surface;
+        let mut after = before.clone();
+        after.components[0].props.insert(
+            "example".into(),
+            doofusdock_core::A2uiBoundValue::Literal(json!("private value")),
+        );
+        after.data_model = json!({"private": "secret"});
+        let summary = surface_change_summary(&before, &after);
+        assert!(summary.iter().any(|s| s.starts_with("Changed ")));
+        assert!(
+            summary
+                .iter()
+                .any(|s| s == "Declared data defaults changed")
+        );
+        assert!(!summary.join(" ").contains("private value"));
+        assert!(!summary.join(" ").contains("secret"));
+    }
 
     fn catalog() -> doofusdock_core::ucm::A2uiCatalog {
         TEST_CATALOG

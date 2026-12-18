@@ -45,6 +45,15 @@ pub(crate) struct TaskPanel {
 }
 
 impl TaskPanel {
+    fn reviewable(task: &TaskSnapshot) -> bool {
+        task.plan_revision.is_some()
+            && task.plan_details.is_some()
+            && !task.steps.is_empty()
+            && task
+                .plan_schedule
+                .as_ref()
+                .is_some_and(|schedule| schedule["ok"] == true)
+    }
     pub(crate) fn snapshot(&self) -> Option<&TaskSnapshot> {
         self.snapshot.as_ref()
     }
@@ -236,7 +245,7 @@ impl TaskPanel {
                     let id = task.task_id.clone();
                     let plan = task.plan_id.clone();
                     let accepted = task.plan_accepted;
-                    let reviewable = task.plan_revision.is_some() && task.plan_details.is_some() && !task.steps.is_empty();
+                    let reviewable = Self::reviewable(task);
                     if plan.is_none() && !task.plan_pending {
                         let label = if task.plan_error.is_some() {
                             "Review plan creation retry"
@@ -331,9 +340,7 @@ impl TaskPanel {
                                     &s.task_id == task
                                         && s.plan_id.as_ref() == Some(plan)
                                         && s.plan_accepted == Some(!accepting)
-                                        && s.plan_revision.is_some()
-                                        && s.plan_details.is_some()
-                                        && !s.steps.is_empty()
+                                        && Self::reviewable(s)
                                         && self.form.reviewed_plan.as_ref()
                                             == Some(&(
                                                 s.task_id.clone(),
@@ -613,6 +620,13 @@ impl TaskPanel {
                 if !task.steps.is_empty() {
                     CollapsingHeader::new("Plan steps").id_salt("hermes-doofus-steps").show(ui, |ui| {
                         for step in &task.steps { ui.label(step); }
+                        if let Some(schedule) = &task.plan_schedule {
+                            if schedule["ok"] == true {
+                                ui.label(format!("Ready steps · {}", schedule["ready"].as_array().map_or(0, Vec::len)));
+                            } else if let Some(reason) = schedule["reason"].as_str() {
+                                ui.colored_label(egui::Color32::YELLOW, reason);
+                            }
+                        }
                     });
                 }
                 CollapsingHeader::new(format!("Requirements · {}", task.requirements.len()))
@@ -646,6 +660,7 @@ mod tests {
             plan_error: None,
             plan_pending: false,
             plan_details: Some(r#"{"goal":"Inspect source"}"#.into()),
+            plan_schedule: Some(serde_json::json!({"ok":true,"ready":["step-1"]})),
             audit_status: None,
             audit_stale: None,
             audit_verified: None,

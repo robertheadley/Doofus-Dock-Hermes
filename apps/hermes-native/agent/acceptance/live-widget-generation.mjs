@@ -46,12 +46,22 @@ if (providerRoute === "ollama-local") {
 } else {
   throw new Error("Unsupported isolated widget acceptance provider");
 }
-const launchOptions = { command: executable, args: ["--stdio-live-gateway"], cwd: repo, env: safeEnv, readyTimeoutMs: 60_000, requestTimeoutMs: 15_000 };
+const launchOptions = { command: executable, args: ["--stdio-live-gateway"], cwd: repo, env: safeEnv, readyTimeoutMs: 60_000, requestTimeoutMs: 60_000 };
 let page = await HermesPage.launch(launchOptions);
 const artifactDir = path.resolve("apps/hermes-native/artifacts/agent-ui");
 await mkdir(artifactDir, { recursive: true });
 const stamp = new Date().toISOString().replaceAll(":", "-").replaceAll(".", "-");
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// A timed-out mutation can already have committed. Observe the registry below
+// before deciding its outcome, and never send the mutation a second time.
+const activateInstallOnce = async (name) => {
+  try {
+    await page.getByRole("Button", { name }).activate();
+  } catch (error) {
+    if (error?.code !== "request_timeout_outcome_unknown") throw error;
+    lifecycle.mutation_timeouts = (lifecycle.mutation_timeouts ?? 0) + 1;
+  }
+};
 const collect = (node, out = []) => {
   if (node?.name || node?.value) out.push({ role: node.role, name: node.name, value: node.value, enabled: node.enabled, visible: node.visible, bounds: node.bounds });
   for (const child of node?.children ?? []) collect(child, out);
@@ -147,7 +157,7 @@ const generateAndApply = async ({ request, update, previousId, previousVersion }
     await page.getByRole("Button", { name: "Preview generated widget" }).activate();
     await page.getByRole("Button", { name: action }).waitFor({ timeoutMs: 5000 });
     const commitStarted = performance.now();
-    await page.getByRole("Button", { name: action }).activate();
+    await activateInstallOnce(action);
     // Gateway refreshes can replace the transient status before the next poll.
     // The profile registry and rendered widget are the authoritative receipts.
     const receiptDeadline = Date.now() + 20_000;
@@ -293,7 +303,7 @@ try {
     if (initialIdentities.length !== 1) throw new Error("Initial candidate identity is ambiguous");
     const [initialId, initialVersion] = initialIdentities[0].split("@");
     const installStarted = performance.now();
-    await page.getByRole("Button", { name: "Install validated widget to active profile" }).activate();
+    await activateInstallOnce("Install validated widget to active profile");
     const installDeadline = Date.now() + 20000;
     let installed = false;
     do {
@@ -314,6 +324,13 @@ try {
     capture.live_gpu_sample_visible = installedText.some((value) => value.includes("Live NVIDIA driver sample"));
     capture.gpu_unavailable_visible = installedText.some((value) => value.includes("GPU telemetry unavailable"));
     if (installed && lifecycle.requested) {
+      // Composer commands install directly without opening the inspector.
+      // Expand the existing widget panel before inspecting its controls.
+      if (chatCommands && (await namedControls("Reusable widgets", "DisclosureTriangle")).length === 1) {
+        await page.getByRole("DisclosureTriangle", { name: "Reusable widgets" }).activate();
+        await waitForEnabled("Focus docked widget", 1500).catch(() => {});
+        await page.state();
+      }
       const installedNodes = collect(await page.tree({ filter: { role: "Button", contains: "Rollback user.widget." } }));
       const rollback = installedNodes.find((node) => node.role === "Button"
         && /^Rollback user[.]widget[.].* to last known-good version$/.test(node.name ?? ""));
@@ -409,7 +426,9 @@ try {
       lifecycle.docked = true;
       if (chatCommands) {
         for (const command of ["/doofus-widget list", "/doofus-widget inspect " + initialId]) {
-          const before = (await page.state()).chat?.transcript_total_message_count ?? 0;
+          const visibleCount = state => Math.max(state.chat?.transcript_visible_message_count ?? 0,
+            state.chat?.transcript_total_message_count ?? 0);
+          const before = visibleCount(await page.state());
           await page.getByRole("MultilineTextInput", { name: "Message composer" }).fill(command);
           await waitForEnabled("Send");
           await page.getByRole("Button", { name: "Send" }).activate();
@@ -419,7 +438,10 @@ try {
             await sleep(1000);
             const state = await page.state();
             if (state.status === "Hermes turn failed") throw new Error("Workspace command provider turn failed");
-            completed = (state.chat?.transcript_total_message_count ?? 0) >= before + 2
+            const after = visibleCount(state);
+            lifecycle.chat_command_observation = { command, before, after,
+              can_stop: state.chat?.can_stop ?? null, status: String(state.status ?? "").slice(0,160) };
+            completed = after >= before + 2
               && !state.chat?.can_stop && (state.chat?.submission_pending_count ?? 0) === 0;
           } while (!completed && Date.now() < limit);
           if (!completed) throw new Error("Workspace command did not complete");

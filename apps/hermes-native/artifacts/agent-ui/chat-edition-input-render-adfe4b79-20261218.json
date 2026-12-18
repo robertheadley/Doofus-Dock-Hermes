@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "kind": "windows_native_synthetic_input_render",
+  "timestamp_utc": "2026-12-18T18:22:52.949Z",
+  "executable_source_commit": "adfe4b795b783e734ae18714a092c61828e9c132",
+  "doofusdock_source": "f9ddc49c9d0336cc26d10b35a917e8f82a32c7da",
+  "measurement_tool_sha256": "23b2638c6626be94228a1aac0569fb643afefc2c4b8e0185169414cc16e73e26",
+  "executable_sha256": "7034365e8d8d22aeb7c21157b687c5208a38fbc9ce5e249450682f278cdb8629",
+  "samples": [
+    {
+      "sample": 1,
+      "input_to_encoded_renderer_png_ms": 51.41219999999976,
+      "png_sha256": "deb58e5fc9b8fb8cde9ad70987eee4cc6179c06d6786f7b95fc4626a46b53623"
+    },
+    {
+      "sample": 2,
+      "input_to_encoded_renderer_png_ms": 50.87039999999979,
+      "png_sha256": "0f8720bbbda98ef819549c1b5e48e876ce9e92cc809bfddf9a20b34f58d3b6ea"
+    },
+    {
+      "sample": 3,
+      "input_to_encoded_renderer_png_ms": 47.93539999999939,
+      "png_sha256": "04262f9938a92b59e4b8041a1cb4b06346577c19bd298db2922d7da8bae9d688"
+    },
+    {
+      "sample": 4,
+      "input_to_encoded_renderer_png_ms": 49.154200000000856,
+      "png_sha256": "deb58e5fc9b8fb8cde9ad70987eee4cc6179c06d6786f7b95fc4626a46b53623"
+    },
+    {
+      "sample": 5,
+      "input_to_encoded_renderer_png_ms": 50.25219999999899,
+      "png_sha256": "deb58e5fc9b8fb8cde9ad70987eee4cc6179c06d6786f7b95fc4626a46b53623"
+    },
+    {
+      "sample": 6,
+      "input_to_encoded_renderer_png_ms": 41.43129999999837,
+      "png_sha256": "680e468237f4537bab7891f4558b362fac6d8d94e489174b59edb624eddc7583"
+    },
+    {
+      "sample": 7,
+      "input_to_encoded_renderer_png_ms": 46.84149999999863,
+      "png_sha256": "3a0e6173808d7aebb080e89a2fb9c76ffe739201b636c391b07186ecd17bae51"
+    },
+    {
+      "sample": 8,
+      "input_to_encoded_renderer_png_ms": 44.67280000000028,
+      "png_sha256": "fa3dcf5f85d44c38d7b2c22dc8cb4316bde3cc133900157f09b20d8b3571ed26"
+    },
+    {
+      "sample": 9,
+      "input_to_encoded_renderer_png_ms": 51.738100000002305,
+      "png_sha256": "fc463ba9f064f3ed372ad9c912904eaff34df57956f1d9fa2752ba9c04dd559f"
+    },
+    {
+      "sample": 10,
+      "input_to_encoded_renderer_png_ms": 45.28319999999803,
+      "png_sha256": "abd917a0d85b80b9262a98594f047d4605d5eac6678c0e46d5359f8f4120235a"
+    }
+  ],
+  "warmup_samples": 1,
+  "p50_ms": 47.93539999999939,
+  "p95_ms": 51.738100000002305,
+  "max_ms": 51.738100000002305,
+  "scope": "Synthetic egui pointer dispatch to encoded renderer screenshot, including protocol and PNG encoding.",
+  "limitations": [
+    "Off-screen inactive native window with isolated profile and disabled Gateway.",
+    "This is an upper-bound diagnostic for this synthetic interaction. It does not measure physical input or display presentation."
+  ]
+}

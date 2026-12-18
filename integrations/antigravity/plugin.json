@@ -1,0 +1,7 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "doofus",
+  "version": "0.1.0",
+  "displayName": "Doofus",
+  "description": "Inspect Doofus plans and requirements using the local Rust core."
+}

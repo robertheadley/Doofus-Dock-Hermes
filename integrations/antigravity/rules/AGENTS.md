@@ -1,0 +1,1 @@
+Use the Doofus tools to inspect the current plan and its requirement coverage when a canonical contract is available. Preserve the existing task and evidence records. Review the exact plan revision before execution and verify evidence before claiming completion. Inspection results do not authorize execution.

@@ -24878,6 +24878,7 @@ mod tests {
         let cursor = "  opaque/+cursor==  ".to_owned();
         let server_cursor = cursor.clone();
         let (reader_started_tx, reader_started_rx) = mpsc::channel();
+        let (prompt_observed_tx, prompt_observed_rx) = mpsc::channel();
         let (test_completed_tx, test_completed_rx) = mpsc::channel();
         let server = thread::spawn(move || {
             let (primary_stream, _) = listener.accept().expect("accept primary gateway");
@@ -24953,6 +24954,11 @@ mod tests {
                 prompt_id,
                 json!({"ref":{"session_id":"runtime-1"},"admission_id":"admit-1","status":"started"}),
             );
+            // Hold the transcript until the test observes the primary receipt.
+            // Independent worker threads may otherwise deliver the transcript first.
+            prompt_observed_rx
+                .recv_timeout(Duration::from_secs(10))
+                .expect("test observes prompt while transcript remains pending");
             let transcript_id = transcript["id"].as_u64().expect("transcript request id");
             reply(
                 &mut reader,
@@ -25033,19 +25039,34 @@ mod tests {
                 attachments: vec![],
             })
             .expect("queue primary prompt while transcript read is pending");
-        let prompt_event = event_rx
-            .recv_timeout(Duration::from_millis(500))
-            .expect("primary prompt completes before transcript response");
-        assert!(matches!(
-            prompt_event,
-            GatewayEvent::PromptSubmitted {
-                session_id,
-                submission_id,
-                result: Ok(PromptSubmitReceipt::Admitted { admission_id, .. }),
-            } if session_id == "runtime-1"
-                && submission_id == "prompt-1"
-                && admission_id == "admit-1"
-        ));
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let prompt_event = loop {
+            let event = event_rx
+                .recv_timeout(deadline.saturating_duration_since(Instant::now()))
+                .expect("primary prompt completes before transcript response");
+            // Transport notifications may arrive before the prompt receipt.
+            // A transcript result still cannot precede the prompt in this fixture.
+            if matches!(event, GatewayEvent::ServerEvent { .. }) {
+                continue;
+            }
+            break event;
+        };
+        assert!(
+            matches!(
+                &prompt_event,
+                GatewayEvent::PromptSubmitted {
+                    session_id,
+                    submission_id,
+                    result: Ok(PromptSubmitReceipt::Admitted { admission_id, .. }),
+                } if session_id == "runtime-1"
+                    && submission_id == "prompt-1"
+                    && admission_id == "admit-1"
+            ),
+            "unexpected prompt event: {prompt_event:?}"
+        );
+        prompt_observed_tx
+            .send(())
+            .expect("release transcript response");
         let transcript_event = event_rx
             .recv_timeout(Duration::from_secs(2))
             .expect("transcript page event after prompt");

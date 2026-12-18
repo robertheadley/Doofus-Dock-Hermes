@@ -2979,6 +2979,7 @@ struct CachedTranscriptA2ui {
 struct CachedWidgetCandidateValidation {
     raw_sha256: String,
     registry_revision: u64,
+    target: crate::chat_ui_commands::WidgetRequestTarget,
     result: Result<crate::widget_compiler::ValidatedWidgetCandidate, String>,
     preview_surface: Option<Result<A2uiSurfaceState, String>>,
 }
@@ -12144,6 +12145,7 @@ fn render_message() -> &'static str {
                     crate::workbench_theme::paper_surface(ui, workbench.as_ref());
                     apply_chat_typography(ui.style_mut());
                     ui.set_max_width(ui.available_width().min(860.0));
+                    let mut widget_target = crate::chat_ui_commands::WidgetRequestTarget::Unspecified;
                     for (index, message) in messages.iter().enumerate() {
                         let tool_result = transcript_tool_result_view(&messages, index);
                         let (speaker, body) = tool_result.as_ref().map_or_else(
@@ -12159,6 +12161,10 @@ fn render_message() -> &'static str {
                             .get("role")
                             .and_then(serde_json::Value::as_str)
                             == Some("assistant");
+                        if message.get("role").and_then(serde_json::Value::as_str) == Some("user") {
+                            let (_, text) = transcript_message_for_render(message);
+                            widget_target = crate::chat_ui_commands::widget_request_target(&text);
+                        }
                         let (display_body_base, a2ui_stream, a2ui_streaming) = if is_assistant {
                             split_transcript_a2ui(body.as_ref())
                         } else {
@@ -12189,14 +12195,17 @@ fn render_message() -> &'static str {
                                     .or_insert_with(|| CachedWidgetCandidateValidation {
                                         raw_sha256: String::new(),
                                         registry_revision: u64::MAX,
+                                        target: crate::chat_ui_commands::WidgetRequestTarget::Unspecified,
                                         result: Err("Validation has not run".into()),
                                         preview_surface: None,
                                     });
                                 if cached.raw_sha256 != raw_sha256
                                     || cached.registry_revision != registry_revision
+                                    || cached.target != widget_target
                                 {
                                     cached.raw_sha256 = raw_sha256;
                                     cached.registry_revision = registry_revision;
+                                    cached.target = widget_target.clone();
                                     let (result, preview_surface) =
                                         self.widget_package_registry.as_ref().map_or_else(
                                             || {
@@ -12206,7 +12215,12 @@ fn render_message() -> &'static str {
                                                 )
                                             },
                                             |registry| {
-                                                let result = registry.validate_candidate_json(&raw);
+                                                let result = registry.validate_candidate_json(&raw).and_then(|candidate| {
+                                                    let id = &candidate.package.capability.id;
+                                                    let installed = registry.is_installed_widget(id)?;
+                                                    crate::chat_ui_commands::check_widget_target(&widget_target, id, installed)?;
+                                                    Ok(candidate)
+                                                });
                                                 let preview = result.as_ref().ok().map(|candidate| {
                                                     candidate_preview_surface(candidate, registry.catalog())
                                                 });
@@ -13026,6 +13040,15 @@ fn render_message() -> &'static str {
                                             candidate.package.capability.id == review.widget_id
                                         })
                                 });
+                                let change_summary = if is_update && preview_active {
+                                    result.as_ref().ok().and_then(|candidate| {
+                                        let before = self.widget_package_registry.as_ref()?
+                                            .surface(&candidate.package.capability.id).ok()??;
+                                        Some(crate::widget_compiler::surface_change_summary(&before, &candidate.package.surface))
+                                    })
+                                } else {
+                                    None
+                                };
                                 render_widget_candidate_card(
                                     ui,
                                     &a2ui_cache_key,
@@ -13037,6 +13060,7 @@ fn render_message() -> &'static str {
                                             (cached.raw_sha256.as_str(), cached.registry_revision)
                                         }),
                                     is_update,
+                                    change_summary.as_deref(),
                                     install_receipt.map(|(_, receipt, _)| receipt),
                                     migration_review,
                                     migration_review_current,
@@ -51248,6 +51272,7 @@ fn render_widget_candidate_card(
     preview_active: bool,
     registry_review: Option<(&str, u64)>,
     is_update: bool,
+    change_summary: Option<&[String]>,
     install_receipt: Option<&crate::widget_compiler::WidgetInstallReceipt>,
     migration_review: Option<&PendingWidgetMigrationReview>,
     migration_review_current: bool,
@@ -51315,6 +51340,16 @@ fn render_widget_candidate_card(
                     }
 
                     if preview_active {
+                        if let Some(changes) = change_summary {
+                            ui.separator();
+                            ui.strong("Declared surface changes");
+                            if changes.is_empty() {
+                                ui.label("No surface changes");
+                            }
+                            for change in changes {
+                                ui.label(change);
+                            }
+                        }
                         ui.weak(if is_update {
                             "Update replaces this installed declarative package, retains the previous version for rollback, and runs no model-provided code. Compatible live widget values are preserved when possible."
                         } else {
@@ -64059,15 +64094,16 @@ mod tests {
             .with_size(egui::vec2(1280.0, 800.0))
             .build_ui(move |ui| frame_app.borrow_mut().draw(ui));
         harness.get_by_label("Message composer").click();
-        harness.run();
+        harness.run_steps(8);
         harness.key_press(egui::Key::End);
-        harness.run();
+        harness.run_steps(8);
         {
             let mut app = app.borrow_mut();
             let composer_id = app
                 .slash_completion_composer_id
                 .expect("focused composer ID");
             let caret = app.draft.chars().count();
+            set_test_composer_caret(&harness.ctx, composer_id, caret);
             app.sync_slash_completion_query(composer_id, Some(caret));
             app.slash_completion_items = vec![SlashCompletionItem {
                 text: "/review fix".into(),
@@ -64076,12 +64112,14 @@ mod tests {
                 group: "Commands".into(),
             }];
             app.slash_completion_due = None;
+            app.slash_completion_error = None;
+            app.slash_completion_pending = None;
         }
-        harness.run();
+        harness.run_steps(8);
         harness
             .get_by_label("Insert /review fix into the message draft without sending")
             .click();
-        harness.run();
+        harness.run_steps(8);
         assert_eq!(app.borrow().draft, "/review fix");
         assert!(app.borrow().pending_submissions.is_empty());
         assert!(app.borrow().slash_completion_dismissed);
@@ -64238,9 +64276,21 @@ mod tests {
             .with_size(egui::vec2(1280.0, 800.0))
             .build_ui(move |ui| frame_app.borrow_mut().draw(ui));
         harness.get_by_label("Message composer").click();
-        harness.run();
+        harness.run_steps(8);
         harness.key_press(egui::Key::End);
-        harness.run();
+        harness.run_steps(8);
+        // Clicking the composer can place the caret at either end depending on
+        // the harness pointer position. Set the real editor state explicitly
+        // before injecting the completion response.
+        let composer_id = app
+            .borrow()
+            .slash_completion_composer_id
+            .expect("focused composer ID");
+        set_test_composer_caret(
+            &harness.ctx,
+            composer_id,
+            app.borrow().draft.chars().count(),
+        );
         {
             let mut app = app.borrow_mut();
             let composer_id = app
@@ -64263,19 +64313,21 @@ mod tests {
                 },
             ];
             app.slash_completion_due = None;
+            app.slash_completion_error = None;
+            app.slash_completion_pending = None;
         }
-        harness.run();
+        harness.run_steps(8);
         harness.key_press(egui::Key::ArrowDown);
-        harness.run();
+        harness.run_steps(8);
         assert_eq!(app.borrow().slash_completion_selected_index, 1);
         harness.key_press(egui::Key::ArrowDown);
-        harness.run();
+        harness.run_steps(8);
         assert_eq!(app.borrow().slash_completion_selected_index, 0);
         harness.key_press(egui::Key::ArrowUp);
-        harness.run();
+        harness.run_steps(8);
         assert_eq!(app.borrow().slash_completion_selected_index, 1);
         harness.key_press(egui::Key::Enter);
-        harness.run();
+        harness.run_steps(8);
         assert_eq!(app.borrow().draft, "/research");
         assert!(app.borrow().pending_submissions.is_empty());
         assert!(app.borrow().slash_completion_dismissed);
@@ -64283,6 +64335,7 @@ mod tests {
             let mut app = app.borrow_mut();
             app.draft = "/r".into();
             let caret = app.draft.chars().count();
+            set_test_composer_caret(&harness.ctx, composer_id, caret);
             let composer_id = app
                 .slash_completion_composer_id
                 .expect("focused composer ID");
@@ -64302,13 +64355,15 @@ mod tests {
                 },
             ];
             app.slash_completion_due = None;
+            app.slash_completion_error = None;
+            app.slash_completion_pending = None;
         }
-        harness.run();
+        harness.run_steps(8);
         harness.key_press(egui::Key::ArrowUp);
-        harness.run();
+        harness.run_steps(8);
         assert_eq!(app.borrow().slash_completion_selected_index, 1);
         harness.key_press(egui::Key::Tab);
-        harness.run();
+        harness.run_steps(8);
         assert_eq!(app.borrow().draft, "/research");
         assert!(app.borrow().pending_submissions.is_empty());
         drop(harness);
@@ -73076,6 +73131,20 @@ mod tests {
         );
     }
 
+    // Keep the real text editor caret consistent with the injected completion.
+    // Pointer clicks can otherwise place the caret before the slash.
+    fn set_test_composer_caret(ctx: &egui::Context, composer_id: egui::Id, length: usize) {
+        let mut state =
+            egui::widgets::text_edit::TextEditState::load(ctx, composer_id).unwrap_or_default();
+        state
+            .cursor
+            .set_char_range(Some(egui::text::CCursorRange::one(
+                egui::text::CCursor::new(length),
+            )));
+        state.store(ctx, composer_id);
+        ctx.memory_mut(|memory| memory.request_focus(composer_id));
+    }
+
     fn isolated_app() -> (HermesNativeApp, std::path::PathBuf) {
         let nonce = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -77371,7 +77440,7 @@ mod tests {
             .expect("retryable failed turn exposes an accessible retry action");
         assert!(!retry.accesskit_node().is_disabled());
         retry.click();
-        harness.run();
+        harness.run_steps(8);
         drop(harness);
         assert_eq!(std::rc::Rc::strong_count(&app), 1);
         let app = std::rc::Rc::try_unwrap(app).ok().unwrap().into_inner();
@@ -84566,9 +84635,9 @@ mod tests {
             .with_size(egui::vec2(800.0, 1600.0))
             .build_ui(|ui| app.mockup_task_panel(ui, ui.max_rect()));
         harness.get_by_label("Workspace UI editing").click();
-        harness.run();
+        harness.run_steps(8);
         harness.get_by_label("Prepare workspace UI edit").click();
-        harness.run();
+        harness.run_steps(8);
         drop(harness);
         assert!(app.draft.starts_with("Keep this draft"));
         assert!(app.draft.contains("Make the spacing compact"));
@@ -85790,12 +85859,12 @@ mod tests {
             });
         if harness.query_by_label("Reusable widgets").is_some() {
             harness.get_by_label("Reusable widgets").click();
-            harness.run();
+            harness.run_steps(8);
         }
         harness
             .get_by_label("Prepare update for selected widget")
             .click();
-        harness.run();
+        harness.run_steps(8);
         drop(harness);
 
         assert!(app.draft.contains("Keep this existing chat draft"));
@@ -86612,7 +86681,7 @@ mod tests {
             "tool image enlargement control must be accessible"
         );
         harness.get_by_label("Open tool image").click_accesskit();
-        harness.run();
+        harness.run_steps(8);
         drop(harness);
         assert!(
             app.tool_image_lightbox.is_some(),

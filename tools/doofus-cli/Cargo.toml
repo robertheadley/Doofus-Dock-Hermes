@@ -1,0 +1,15 @@
+[package]
+name = "doofus-cli"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+
+[dependencies]
+doofus-core = { path = "../../crates/doofus-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[[bin]]
+name = "doofus-cli"
+path = "src/main.rs"

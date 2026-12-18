@@ -9360,3 +9360,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: Timings and measured limits are recorded per receipt; no production optimization was adopted.
 - risks: Synthetic inputs, debug native builds, absent physical audio/GPU and physical disk telemetry.
 - follow_up: Continue the unmeasured gates under their canonical owners.
+
+## doofus-code-p0-rust-core-20261218
+
+- id: doofus-code-p0-rust-core-20261218
+- timestamp: 2026-12-18T23:31:08.7819606Z
+- what: Extracted backend-neutral Rust contracts and read-only CLI and MCP inspections. Added thin Codex and Antigravity packages, native task projections and widget request checks.
+- why: Advance the usable Chat Edition while keeping Hermes transport and authoritative stores separate.
+- components: Shared core, CLI, maintenance comparator, native host, integrations and acceptance runners.
+- type: Architecture, implementation and validation.
+- validation: Locked workspace suite passed 1067 native library tests, 19 automation tests and 3 launcher tests, plus core and CLI tests. Maintenance passed 6 tests, Python checks passed 22 tests, and isolated live widget, streaming and task workflows passed. Plugin validation and core coupling scan passed.
+- performance: No production speedup is claimed. Live timings include polling and protocol overhead.
+- risks: Managed tunnel, physical DPI and reference tolerances remain unverified. DHI-04 dispatcher extraction and DHI-05 authoritative writes remain open. Hooks provide guidance.
+- follow_up: Validate the source-bound portable package and visible Windows behavior, then continue outstanding P0 gates.

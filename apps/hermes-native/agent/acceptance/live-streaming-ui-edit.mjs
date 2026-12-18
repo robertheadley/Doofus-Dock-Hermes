@@ -20,7 +20,7 @@ const env = Object.fromEntries(["PATH","SystemRoot","WINDIR","TEMP","TMP","USERP
 env.HERMES_HOME = profile;
 env.PATH = scripts + path.delimiter + (env.PATH ?? "");
 env.CHEAPERINFERENCE_API_KEY = process.env.CHEAPERINFERENCE_API_KEY;
-const page = await HermesPage.launch({ command: await realpath(process.env.HERMES_TEST_EXE), args: ["--stdio-live-gateway"], env, readyTimeoutMs: 60000 });
+const page = await HermesPage.launch({ command: await realpath(process.env.HERMES_TEST_EXE), args: ["--stdio-live-gateway"], env, readyTimeoutMs: 60000, requestTimeoutMs: 60000 });
 const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
 const walk = n => [n,...(n.children ?? []).flatMap(walk)];
 const controls = async (name,role) => walk(await page.tree({filter:{name,role}})).filter(n => n.name === name && n.role === role);
@@ -53,7 +53,13 @@ try {
     await wait(s=>/Workspace UI edit added to the chat draft/.test(s.status ?? ""),"prepared draft");
   }
   await activate("Run Agent (F5)");
-  const offered=await wait(async s=>(s.chat?.transcript_total_message_count ?? 0)>=2 && (await controls("Preview UI patch","Button")).length===1,"model proposal",180000);
+  const offered=await wait(async s=>{
+    receipt.proposal_observation = { status: String(s.status ?? "").slice(0,160),
+      message_count: s.chat?.transcript_total_message_count ?? null,
+      can_stop: s.chat?.can_stop ?? null, pending: s.chat?.submission_pending_count ?? null,
+      preview_count: (await controls("Preview UI patch","Button")).length };
+    return (s.chat?.transcript_total_message_count ?? 0)>=2 && receipt.proposal_observation.preview_count===1;
+  },"model proposal",180000);
   const owner=offered.chat?.active_runtime_session_id;
   if (!owner) throw new Error("Proposal has no active session owner");
   receipt.session_id=owner;receipt.stages.push("model_proposal");

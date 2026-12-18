@@ -1,0 +1,19 @@
+[package]
+name = "doofus-maintenance"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+
+# JSON arbitrary precision is needed for Python-compatible projection hashes.
+# Keep this tool separate so the feature cannot alter application deserialization.
+[workspace]
+
+[dependencies]
+serde_json = { version = "1", features = ["float_roundtrip", "arbitrary_precision", "preserve_order"] }
+sha2 = "0.10"
+tempfile = "3"
+
+[[bin]]
+name = "compare-urne-projection"
+path = "src/main.rs"

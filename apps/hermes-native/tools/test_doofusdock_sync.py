@@ -107,10 +107,18 @@ class DoofusDockSyncAuditTests(unittest.TestCase):
         self.assertEqual(report["consumed_revision"], self.revision)
 
     def test_audit_fails_closed_when_manifests_disagree(self) -> None:
-        path = self.hermes / "apps/hermes-native-rev1/Cargo.toml"
+        path = self.hermes / "apps/hermes-native/Cargo.toml"
         path.write_text('doofusdock-core = { git = "x", rev = "' + "0" * 40 + '" }\n', encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "pins disagree"):
             sync.audit(self.hermes, self.upstream, "HEAD")
+
+    def test_excluded_rev1_snapshot_does_not_block_active_workspace_audit(self) -> None:
+        historical = self.hermes / "apps/hermes-native-rev1/Cargo.toml"
+        historical.parent.mkdir(parents=True, exist_ok=True)
+        historical.write_text('doofusdock-core = { git = "x", rev = "' + "0" * 40 + '" }\n', encoding="utf-8")
+        report = sync.audit(self.hermes, self.upstream, "HEAD")
+        self.assertEqual(report["consumed_revision"], self.revision)
+        self.assertNotIn("apps/hermes-native-rev1/Cargo.toml", report["manifest_pins"])
 
     def test_lockfile_revision_must_match_manifest_pin(self) -> None:
         lock = self.hermes / "Cargo.lock"

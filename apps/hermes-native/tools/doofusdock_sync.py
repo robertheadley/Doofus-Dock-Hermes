@@ -18,7 +18,7 @@ UPSTREAM_URL = "https://github.com/robertheadley/doofusdock.git"
 MANIFESTS = (
     "Cargo.toml",
     "apps/hermes-native/Cargo.toml",
-    "apps/hermes-native-rev1/Cargo.toml",
+    "crates/doofus-core/Cargo.toml",
 )
 PACKAGES = {
     "doofusdock-core": "crates/doofusdock-core",
@@ -26,7 +26,7 @@ PACKAGES = {
     "doofusdock-render-egui": "crates/doofusdock-render-egui",
     "doofus-ucm": "crates/doofus-ucm",
 }
-LOCKFILES = ("Cargo.lock", "apps/hermes-native-rev1/Cargo.lock")
+LOCKFILES = ("Cargo.lock",)
 IGNORED_VENDOR_FILES = {"Cargo.toml", "Cargo.lock", "VENDOR_NOTES.md", "LICENSE"}
 OVERLAYS = {
     "doofusdock-core": ["tests/group_minimize_contract.rs"],

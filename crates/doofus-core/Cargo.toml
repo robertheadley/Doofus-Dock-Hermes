@@ -1,0 +1,13 @@
+[package]
+name = "doofus-core"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+
+[dependencies]
+doofusdock-core = { git = "https://github.com/robertheadley/doofusdock", rev = "f9ddc49c9d0336cc26d10b35a917e8f82a32c7da" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+time = { version = "0.3.55", features = ["parsing"] }

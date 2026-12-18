@@ -1,5 +1,11 @@
 # Doofus Host Integration — 2026-12-02
 
+## Shared Rust core and standalone integrations
+
+The shared core now hosts deterministic planning, contract checks, audit consistency, provenance, canonical memory verification, URNE projection and Albers. The UI comparison accepts declared revision-pinned rules and supplied observations. Source extraction and interaction verification remain open. The CLI and MCP server expose read-only inspection of these inputs. The thin Antigravity and Codex packages call the same executable.
+
+DHI-04 remains open. The native event normalizer covers selected streamed events and approval metadata with owner checks. The production dispatcher still handles the full Hermes protocol. DHI-05 remains open for authoritative intake, acceptance, execution and evidence writes. No Codex or Antigravity host adapter is implemented. No parallel ledger or memory store is created.
+
 ## Goal and constraints
 Evolve the native Rust application into Doofus Agent / Doofus Code, with Doofus owning governance and Hermes becoming an interchangeable backend. Preserve existing UI and working Gateway behavior. Begin inventory and non-disruptive integration now; do not replace the accepted native release workflow or silently expand the historical parity denominator. No wholesale rewrite, duplicate stores, or assumption that a widget implements its domain service. Keep Doofus Rules (orthogonality, idempotency, type safety, atomicity, fail fast, disk authority, auditability, zero trust, pure core/impure shell). Windows first, portable distribution preserved; external agent executables are optional dependencies, not silently bundled.
 

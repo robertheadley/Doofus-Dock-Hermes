@@ -167,27 +167,7 @@ fn record_ids(path: &Path, budget: usize) -> Result<BTreeSet<String>, &'static s
     Ok(ids)
 }
 
-pub(crate) fn is_legacy_id(id: &str) -> bool {
-    #[cfg(windows)]
-    {
-        // Win32 interprets these stems as devices even with a .json suffix.
-        let stem = id.split('.').next().unwrap_or_default();
-        if matches!(stem, "con" | "prn" | "aux" | "nul")
-            || stem
-                .strip_prefix("com")
-                .or_else(|| stem.strip_prefix("lpt"))
-                .is_some_and(|digit| matches!(digit.as_bytes(), [b'1'..=b'9']))
-        {
-            return false;
-        }
-    }
-    let bytes = id.as_bytes();
-    (3..=128).contains(&bytes.len())
-        && bytes[0].is_ascii_lowercase()
-        && bytes
-            .iter()
-            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || b"._-".contains(byte))
-}
+pub(crate) use doofus_core::memory_legacy::is_legacy_id;
 
 fn read_record(path: &Path, remaining: usize) -> Result<(MemoryRecord, usize), &'static str> {
     let pre = regular_file(path)?;

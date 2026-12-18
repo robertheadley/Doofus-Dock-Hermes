@@ -125,7 +125,7 @@ jobs:
             Set-Content -LiteralPath $candidateProjection -Encoding utf8
           if ($LASTEXITCODE -ne 0) { throw "URNE projection export failed with exit code $LASTEXITCODE" }
           Get-Content -LiteralPath $candidateProjection -Raw | ConvertFrom-Json | Out-Null
-          python apps/hermes-native/tools/compare_urne_projection.py `
+          cargo run --locked --manifest-path tools/doofus-maintenance/Cargo.toml --bin compare-urne-projection -- `
             --baseline apps/hermes-native/docs/integration/doofusdock-urne-baseline.json `
             --candidate $candidateProjection `
             --candidate-revision $env:UPSTREAM_REVISION `
@@ -242,7 +242,7 @@ jobs:
           UPSTREAM_REVISION: ${{ steps.audit.outputs.upstream_revision }}
         run: |
           $candidateProjection = Join-Path $env:RUNNER_TEMP 'doofusdock-urne-candidate.json'
-          python apps/hermes-native/tools/compare_urne_projection.py `
+          cargo run --locked --manifest-path tools/doofus-maintenance/Cargo.toml --bin compare-urne-projection -- `
             --baseline apps/hermes-native/docs/integration/doofusdock-urne-baseline.json `
             --candidate $candidateProjection `
             --candidate-revision $env:UPSTREAM_REVISION `

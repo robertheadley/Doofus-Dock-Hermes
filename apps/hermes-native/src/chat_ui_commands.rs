@@ -15,6 +15,43 @@ pub enum ChatUiCommand<'a> {
     WidgetEdit { id: &'a str, request: &'a str },
 }
 
+/// The operation requested by the user for the current assistant turn.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum WidgetRequestTarget {
+    Unspecified,
+    Create,
+    Edit(String),
+}
+
+/// Only a recognized, complete command envelope can constrain a response.
+pub fn widget_request_target(text: &str) -> WidgetRequestTarget {
+    let Some(command) = display_command(text) else {
+        return WidgetRequestTarget::Unspecified;
+    };
+    match parse(&command) {
+        Ok(Some(ChatUiCommand::WidgetCreate(_))) => WidgetRequestTarget::Create,
+        Ok(Some(ChatUiCommand::WidgetEdit { id, .. })) => WidgetRequestTarget::Edit(id.into()),
+        _ => WidgetRequestTarget::Unspecified,
+    }
+}
+
+/// Check the candidate against the explicit request before showing install controls.
+pub fn check_widget_target(
+    target: &WidgetRequestTarget,
+    candidate_id: &str,
+    installed: bool,
+) -> Result<(), String> {
+    match target {
+        WidgetRequestTarget::Create if installed => {
+            Err("The request was to create a new widget, but this ID is already installed.".into())
+        }
+        WidgetRequestTarget::Edit(id) if id != candidate_id || !installed => {
+            Err("The candidate does not match the installed widget requested for editing.".into())
+        }
+        _ => Ok(()),
+    }
+}
+
 pub fn parse(text: &str) -> Result<Option<ChatUiCommand<'_>>, String> {
     let text = text.trim();
     let (root, rest) = text.split_once(char::is_whitespace).unwrap_or((text, ""));
@@ -135,6 +172,31 @@ pub fn display_command(text: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn widget_requests_bind_candidates_to_the_requested_identity() {
+        let create = prepare("/doofus-ui compact", None, None, 0)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            widget_request_target(&create),
+            WidgetRequestTarget::Unspecified
+        );
+        assert_eq!(
+            widget_request_target("/doofus-widget edit user.widget.a change"),
+            WidgetRequestTarget::Unspecified
+        );
+        let edit = WidgetRequestTarget::Edit("user.widget.a".into());
+        assert!(check_widget_target(&edit, "user.widget.a", true).is_ok());
+        assert!(check_widget_target(&edit, "user.widget.b", true).is_err());
+        assert!(check_widget_target(&edit, "user.widget.a", false).is_err());
+        assert!(check_widget_target(&WidgetRequestTarget::Create, "user.widget.a", true).is_err());
+        assert!(check_widget_target(&WidgetRequestTarget::Create, "user.widget.a", false).is_ok());
+        let envelope = format!(
+            "{ENVELOPE}\"/doofus-widget edit user.widget.a change\"\n\nUPDATE MODE: Modify the installed widget JSON"
+        );
+        assert_eq!(widget_request_target(&envelope), edit);
+    }
 
     #[test]
     fn commands_are_explicit_bounded_and_targeted() {

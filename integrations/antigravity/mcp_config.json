@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "doofus": { "command": "doofus-cli", "args": ["mcp"] }
+  }
+}

@@ -4,6 +4,8 @@ The active milestone is a first usable native Hermes agent-workflow UI against p
 
 Native Rust and egui desktop shell for Hermes, using DoofusDock's persisted `LayoutDocument` as the workspace geometry authority.
 
+The [shared Rust core](docs/ARCHITECTURE.md#backend-independent-rust-core) provides planning, audit consistency, provenance, memory projection, Albers and UI rule inspection. The [CLI and plugin integrations](integrations/README.md) expose these read-only checks to standalone coding agents. Build the CLI with `cargo build --locked --release -p doofus-cli`.
+
 ## Current state
 
 The active transcript supports optional local timestamps with millisecond precision. Hermes Native reads the selected profile's `display.timestamps` value from the pinned `/api/config` endpoint; `/timestamps`, `/timestamps on`, `/timestamps off`, and `/timestamps status` provide the same window-only override without submitting a model prompt. A distinct offline review capture is available at `artifacts/agent-ui/transcript-timestamps-20261115.png`; Hover details include the full local date, milliseconds and UTC offset; structured tool lifecycle timestamps and source-paired visual acceptance remain open.

@@ -455,3 +455,9 @@ These receipts use source ab5d7e3a before the duplicate-install validation-order
 ### Direct chat workspace commands — 2026-12-17
 
 The composer accepts /doofus-ui <request>, /doofus-widget list, /doofus-widget inspect <id>, /doofus-widget create <request> and /doofus-widget edit <id> <request>. Requests use the current profile's canonical definitions and the normal Hermes session. Saved interaction values are excluded from inspection context. Model responses remain subject to validation, preview and explicit user approval. Commands do not provide autonomous model tool invocation. Focused integration passed. Live command acceptance and the full suite are pending.
+
+## Validation update — 2026-12-18
+
+The [canonical plan](../../../docs/CHAT_EDITION_PLAN.md) records the latest isolated package receipts and their source revision. The [input rendering measurement](../artifacts/agent-ui/chat-edition-input-render-adfe4b79-20261218.json) measures synthetic input through encoded renderer output. Physical presentation and managed bridge acceptance remain open. Subsequent Rust core changes require a new packaged live run.
+
+The current working source passed the locked native workspace suite and isolated live widget, streaming UI edit and task-panel workflows. See the [canonical plan](../../../docs/CHAT_EDITION_PLAN.md#isolated-rust-core-validation--2026-12-18) for receipts and remaining gates. These live runs used the debug automation executable and a disposable profile. The managed tunnel remains unavailable.

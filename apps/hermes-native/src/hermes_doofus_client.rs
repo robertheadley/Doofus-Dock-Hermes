@@ -37,6 +37,7 @@ pub(crate) struct TaskSnapshot {
     pub plan_error: Option<String>,
     pub plan_pending: bool,
     pub plan_details: Option<String>,
+    pub plan_schedule: Option<Value>,
     pub audit_status: Option<String>,
     pub audit_stale: Option<bool>,
     pub audit_verified: Option<bool>,
@@ -73,10 +74,18 @@ fn audit_projection(
         .map(str::to_owned);
     let stale = audit["stale"].as_bool();
     let verified = audit["verified"].as_bool().filter(|v| {
-        !*v || (stale == Some(false)
-            && status
-                .as_deref()
-                .is_some_and(|s| matches!(s, "verified" | "fully_verified" | "complete")))
+        if !*v {
+            return true;
+        }
+        let (Some(status), Some(stale)) = (status.as_ref(), stale) else {
+            return false;
+        };
+        let projection = doofus_core::governance::AuditProjection {
+            status: status.clone(),
+            stale,
+            verified: *v,
+        };
+        doofus_core::governance::inspect_final_claim(&projection)["eligible"] == true
     });
     let evidence = &data["lifecycle"]["evidence"];
     let progress = evidence["verified"]
@@ -406,6 +415,12 @@ impl Client {
             .and_then(|p| p["plan_id"].as_str())
             .filter(|s| valid_id(s))
             .map(str::to_owned);
+        let plan_schedule = plan.as_ref().and_then(|p| {
+            let offered = &p["data"]["offered"];
+            offered
+                .is_object()
+                .then(|| doofus_core::planning::dependency_schedule(offered, &json!([])))
+        });
         let plan_details = plan.as_ref().and_then(|p| {
             let data = &p["data"];
             let offered = &data["offered"];
@@ -489,12 +504,13 @@ impl Client {
             plan_error,
             plan_pending,
             plan_details,
+            plan_schedule,
             audit_status,
             audit_stale,
             audit_verified,
             evidence_progress,
             review_required,
-            complete: task["complete"] == true,
+            complete: task["complete"] == true && audit_verified == Some(true),
             progress: units,
             blocking_reason,
             evidence_count,
