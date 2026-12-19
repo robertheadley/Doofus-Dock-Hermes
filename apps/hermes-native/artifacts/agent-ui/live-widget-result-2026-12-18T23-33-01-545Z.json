@@ -1,0 +1,289 @@
+{
+  "schema_version": 1,
+  "kind": "hermes_native_live_widget_generation",
+  "started_at": "2026-12-18T23-33-01-545Z",
+  "finished_at": "2026-12-18T23:34:31.653Z",
+  "model": "models/deepseek-v4.1-flash-1017",
+  "provider_route": "cheaperinference",
+  "provider": null,
+  "outcome": "model_widget_lifecycle_verified_in_disposable_profile",
+  "prompt_sent": true,
+  "gateway_state": "connected",
+  "runtime_session_id": "local-95f9f6ee47d6d4ddacce2290b56cf0500b6855fc2b1eea477cdb7ad4066361f1",
+  "transcript_message_count": 2,
+  "app_status": "Widget installed and opened · registry revision 4 · preserved 0 compatible value(s)",
+  "submission_pending_count": 0,
+  "capture": {
+    "controls": [
+      {
+        "role": "DisclosureTriangle",
+        "name": "Reusable widgets",
+        "value": null,
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 1165,
+          "y": 392,
+          "width": 125.40625,
+          "height": 21
+        }
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "/doofus-widget create A compact GPU monitor card with current NVIDIA utilization and free/total VRAM, a small utilization sparkline bound to /",
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 99,
+          "y": 303,
+          "width": 778.90625,
+          "height": 38
+        }
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "/doofus-widget create A compact GPU monitor card with current NVIDIA utilization and free/total VRAM, a small utilization ",
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 99,
+          "y": 303,
+          "width": 778.90625,
+          "height": 19
+        }
+      },
+      {
+        "role": "Group",
+        "name": "user: Doofus Code workspace command:\n\"/doofus-widget create A compact GPU monitor card with current NVIDIA utilization and free/total VRAM, a small utilization sparkline bound to /_host/gpu/utilization_history, and a warning threshold slider bound through its value property to a numeric local data_model path so user changes persist. Bind readings only to the host telemetry values already described in the request; show unavailable state without fake readings. Keep the example anatomy dimension, values and mu",
+        "value": null,
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 80,
+          "y": 239,
+          "width": 856.90625,
+          "height": 198
+        }
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "Generated widget candidate",
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 94,
+          "y": 538,
+          "width": 178.53125,
+          "height": 19
+        }
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "Generated widget candidate",
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 94,
+          "y": 538,
+          "width": 178.53125,
+          "height": 19
+        }
+      },
+      {
+        "role": "Label",
+        "name": null,
+        "value": "user.widget.gpu_monitor · version 1.0.0",
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 94,
+          "y": 595,
+          "width": 246.5625,
+          "height": 19
+        }
+      },
+      {
+        "role": "TextRun",
+        "name": null,
+        "value": "user.widget.gpu_monitor · version 1.0.0",
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 94,
+          "y": 595,
+          "width": 246.5625,
+          "height": 19
+        }
+      },
+      {
+        "role": "Button",
+        "name": "Preview generated widget",
+        "value": null,
+        "enabled": true,
+        "visible": true,
+        "bounds": {
+          "x": 94,
+          "y": 670,
+          "width": 111.46875,
+          "height": 26
+        }
+      }
+    ],
+    "candidate_found": true,
+    "preview_available": true,
+    "install_confirmed": true,
+    "live_gpu_sample_visible": false,
+    "gpu_unavailable_visible": false
+  },
+  "lifecycle": {
+    "requested": true,
+    "update": {
+      "capability_id": "user.widget.gpu_monitor",
+      "version": "1.0.1",
+      "registry_revision": 2,
+      "observed_status": "Widget updated and opened · registry revision 2 · preserved 1 compatible value(s)",
+      "persisted_values_preserved": true
+    },
+    "rollback": {
+      "version": "1.0.0",
+      "registry_revision": 3,
+      "persisted_values_preserved": true
+    },
+    "second_widget": {
+      "capability_id": "user.widget.focus_timer_settings",
+      "version": "1.0.0",
+      "registry_revision": 4,
+      "observed_status": "Widget installed and opened · registry revision 4 · preserved 0 compatible value(s)"
+    },
+    "discovery": [
+      {
+        "phase": "install",
+        "capability_id": "user.widget.gpu_monitor",
+        "version": "1.0.0",
+        "registry_revision": 1,
+        "catalog_sha256": "4da8cdaa97b47c669de02865cdbc78165f5d2eae62a661995f6de01c87059886",
+        "urne_node_id": "ucm_capability:757365722e7769646765742e6770755f6d6f6e69746f72",
+        "a2ui_components": [
+          "doofusdock_catalog::UserWidgetGpuMonitor"
+        ],
+        "declared_defaults_verified": true
+      },
+      {
+        "phase": "update",
+        "capability_id": "user.widget.gpu_monitor",
+        "version": "1.0.1",
+        "registry_revision": 2,
+        "catalog_sha256": "4da8cdaa97b47c669de02865cdbc78165f5d2eae62a661995f6de01c87059886",
+        "urne_node_id": "ucm_capability:757365722e7769646765742e6770755f6d6f6e69746f72",
+        "a2ui_components": [
+          "doofusdock_catalog::UserWidgetGpuMonitor"
+        ],
+        "declared_defaults_verified": true
+      },
+      {
+        "phase": "rollback",
+        "capability_id": "user.widget.gpu_monitor",
+        "version": "1.0.0",
+        "registry_revision": 3,
+        "catalog_sha256": "4da8cdaa97b47c669de02865cdbc78165f5d2eae62a661995f6de01c87059886",
+        "urne_node_id": "ucm_capability:757365722e7769646765742e6770755f6d6f6e69746f72",
+        "a2ui_components": [
+          "doofusdock_catalog::UserWidgetGpuMonitor"
+        ],
+        "declared_defaults_verified": true
+      },
+      {
+        "phase": "second_widget",
+        "capability_id": "user.widget.focus_timer_settings",
+        "version": "1.0.0",
+        "registry_revision": 4,
+        "catalog_sha256": "358b4121f70aaa6dee56fc42b96ab9b22db9cf6dc0b4ccab23a0e3760b534e33",
+        "urne_node_id": "ucm_capability:757365722e7769646765742e666f6375735f74696d65725f73657474696e6773",
+        "a2ui_components": [
+          "doofusdock_catalog::UserWidgetFocusTimerSettings"
+        ],
+        "declared_defaults_verified": true
+      }
+    ],
+    "chat_commands": [
+      {
+        "command": "/doofus-widget list",
+        "completed": true
+      },
+      {
+        "command": "/doofus-widget inspect user.widget.gpu_monitor",
+        "completed": true
+      }
+    ],
+    "slider_diagnostics": [
+      {
+        "name": "Warning threshold",
+        "bounds": {
+          "x": 1305.21875,
+          "y": 864,
+          "width": 150,
+          "height": 22
+        },
+        "visible": true
+      },
+      {
+        "name": "Warning threshold",
+        "bounds": {
+          "x": 1305.21875,
+          "y": 514,
+          "width": 150,
+          "height": 22
+        },
+        "visible": true
+      }
+    ],
+    "slider_interaction": {
+      "before": [
+        null
+      ],
+      "after": [
+        null
+      ],
+      "status": "Widget values saved to this profile"
+    },
+    "interaction": "threshold_value_changed_and_persisted",
+    "docked": true,
+    "chat_command_observation": {
+      "command": "/doofus-widget inspect user.widget.gpu_monitor",
+      "before": 4,
+      "after": 6,
+      "can_stop": false,
+      "status": "Hermes response complete"
+    },
+    "reopened": true
+  },
+  "timings": [
+    {
+      "operation": "install_ui_to_registry",
+      "duration_ms": 1013.8367999999973
+    },
+    {
+      "operation": "update_ui_to_registry",
+      "duration_ms": 1404.6856000000116
+    },
+    {
+      "operation": "rollback_ui_to_registry",
+      "duration_ms": 2292.965400000001
+    },
+    {
+      "operation": "install_ui_to_registry",
+      "duration_ms": 1068.8422999999893
+    }
+  ],
+  "timing_method": "Elapsed time from UI activation to observed durable registry revision in an off-screen native app.",
+  "screenshots": [
+    "apps/hermes-native/artifacts/agent-ui/live-widget-before-2026-12-18T23-33-01-545Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-widget-candidate-2026-12-18T23-33-01-545Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-widget-installed-2026-12-18T23-33-01-545Z.png",
+    "apps/hermes-native/artifacts/agent-ui/live-widget-docked-2026-12-18T23-33-01-545Z.png"
+  ]
+}

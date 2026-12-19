@@ -1,59 +1,7 @@
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-pub const MAX_UI_PATCH_BYTES: usize = 16 * 1024;
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct UiPatchProposal {
-    pub schema_version: u8,
-    pub title: String,
-    pub summary: String,
-    pub parameters: UiPatchParameters,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct UiPatchParameters {
-    pub compact_spacing_px: u8,
-    pub widget_radius_px: u8,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub task_panel_width_px: Option<u16>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub accent: Option<UiPatchAccent>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub activity_rail_visible: Option<bool>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub task_panel_visible: Option<bool>,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum UiPatchAccent {
-    Theme,
-    Mono,
-    Green,
-    Cyan,
-    Nous,
-    Violet,
-    Red,
-    Orange,
-}
-
-impl UiPatchAccent {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Theme => "theme",
-            Self::Mono => "mono",
-            Self::Green => "green",
-            Self::Cyan => "cyan",
-            Self::Nous => "nous",
-            Self::Violet => "violet",
-            Self::Red => "red",
-            Self::Orange => "orange",
-        }
-    }
-}
+pub use doofus_core::ui_patch::{UiPatchAccent, UiPatchParameters, UiPatchProposal};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -169,53 +117,19 @@ pub fn workspace_edit_prompt(
     ))
 }
 
-impl UiPatchProposal {
-    pub fn parse_json(raw: &str) -> Result<Self, String> {
-        if raw.len() > MAX_UI_PATCH_BYTES {
-            return Err(format!(
-                "UI patch proposal exceeds the {MAX_UI_PATCH_BYTES} byte limit"
-            ));
-        }
-        let proposal: Self = serde_json::from_str(raw)
-            .map_err(|error| format!("Invalid UI patch proposal: {error}"))?;
-        proposal.validate()?;
-        Ok(proposal)
+/// Apply host theme constraints after portable structural validation.
+pub fn validate_for_host(proposal: &UiPatchProposal) -> Result<(), String> {
+    proposal.validate()?;
+    if let Some(accent) = proposal.parameters.accent {
+        crate::workbench_theme::resolve_accent_pick(accent.as_str())?;
     }
+    Ok(())
+}
 
-    pub fn validate(&self) -> Result<(), String> {
-        if self.schema_version != 1 {
-            return Err("Unsupported UI patch schema version".into());
-        }
-        if self.title.trim().is_empty()
-            || self.title.chars().count() > 96
-            || self.title.chars().any(char::is_control)
-        {
-            return Err("UI patch title must be 1–96 printable characters".into());
-        }
-        if self.summary.trim().is_empty()
-            || self.summary.chars().count() > 320
-            || self.summary.chars().any(char::is_control)
-        {
-            return Err("UI patch summary must be 1–320 printable characters".into());
-        }
-        if !(2..=24).contains(&self.parameters.compact_spacing_px) {
-            return Err("Compact spacing must be between 2 and 24 px".into());
-        }
-        if self.parameters.widget_radius_px > 16 {
-            return Err("Widget radius must be between 0 and 16 px".into());
-        }
-        if self
-            .parameters
-            .task_panel_width_px
-            .is_some_and(|width| !(220..=480).contains(&width))
-        {
-            return Err("Task panel width must be between 220 and 480 px".into());
-        }
-        if let Some(accent) = self.parameters.accent {
-            crate::workbench_theme::resolve_accent_pick(accent.as_str())?;
-        }
-        Ok(())
-    }
+pub fn parse_for_host(raw: &str) -> Result<UiPatchProposal, String> {
+    let proposal = UiPatchProposal::parse_json(raw)?;
+    validate_for_host(&proposal)?;
+    Ok(proposal)
 }
 
 pub fn proposal_id(source_key: &str, proposal: &UiPatchProposal) -> String {
@@ -244,7 +158,7 @@ mod tests {
 
     #[test]
     fn parses_bounded_typed_appearance_proposals() {
-        let proposal = UiPatchProposal::parse_json(VALID).unwrap();
+        let proposal = parse_for_host(VALID).unwrap();
         assert_eq!(proposal.parameters.compact_spacing_px, 4);
         assert_eq!(proposal.parameters.widget_radius_px, 6);
         assert_eq!(proposal.parameters.task_panel_width_px, None);
@@ -259,26 +173,26 @@ mod tests {
             "\"schema_version\": 1,",
             "\"schema_version\": 1, \"command\": \"shell\",",
         );
-        assert!(UiPatchProposal::parse_json(&unknown).is_err());
+        assert!(parse_for_host(&unknown).is_err());
 
         let wide_spacing = VALID.replace("\"compact_spacing_px\": 4", "\"compact_spacing_px\": 25");
-        assert!(UiPatchProposal::parse_json(&wide_spacing).is_err());
+        assert!(parse_for_host(&wide_spacing).is_err());
 
         let large_radius = VALID.replace("\"widget_radius_px\": 6", "\"widget_radius_px\": 255");
-        assert!(UiPatchProposal::parse_json(&large_radius).is_err());
+        assert!(parse_for_host(&large_radius).is_err());
 
         let wide_panel = VALID.replace(
             "\"widget_radius_px\": 6",
             "\"widget_radius_px\": 6, \"task_panel_width_px\": 481",
         );
-        assert!(UiPatchProposal::parse_json(&wide_panel).is_err());
+        assert!(parse_for_host(&wide_panel).is_err());
 
         let valid_panel = VALID.replace(
             "\"widget_radius_px\": 6",
             "\"widget_radius_px\": 6, \"task_panel_width_px\": 340",
         );
         assert_eq!(
-            UiPatchProposal::parse_json(&valid_panel)
+            parse_for_host(&valid_panel)
                 .unwrap()
                 .parameters
                 .task_panel_width_px,
@@ -289,17 +203,14 @@ mod tests {
             "\"widget_radius_px\": 6",
             "\"widget_radius_px\": 6, \"accent\": \"pink\"",
         );
-        assert!(UiPatchProposal::parse_json(&invalid_accent).is_err());
+        assert!(parse_for_host(&invalid_accent).is_err());
 
         let valid_accent = VALID.replace(
             "\"widget_radius_px\": 6",
             "\"widget_radius_px\": 6, \"accent\": \"cyan\"",
         );
         assert_eq!(
-            UiPatchProposal::parse_json(&valid_accent)
-                .unwrap()
-                .parameters
-                .accent,
+            parse_for_host(&valid_accent).unwrap().parameters.accent,
             Some(UiPatchAccent::Cyan)
         );
 
@@ -308,7 +219,7 @@ mod tests {
             "\"widget_radius_px\": 6, \"activity_rail_visible\": false",
         );
         assert_eq!(
-            UiPatchProposal::parse_json(&hidden_rail)
+            parse_for_host(&hidden_rail)
                 .unwrap()
                 .parameters
                 .activity_rail_visible,
@@ -319,7 +230,7 @@ mod tests {
             "\"widget_radius_px\": 6, \"task_panel_visible\": false",
         );
         assert_eq!(
-            UiPatchProposal::parse_json(&hidden_task_panel)
+            parse_for_host(&hidden_task_panel)
                 .unwrap()
                 .parameters
                 .task_panel_visible,
@@ -329,7 +240,7 @@ mod tests {
 
     #[test]
     fn proposal_identity_is_stable_and_owner_scoped() {
-        let proposal = UiPatchProposal::parse_json(VALID).unwrap();
+        let proposal = parse_for_host(VALID).unwrap();
         assert_eq!(
             proposal_id("profile/session/message", &proposal),
             proposal_id("profile/session/message", &proposal)

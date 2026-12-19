@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "kind": "hermes_native_live_error_recovery",
+  "model": "models/deepseek-v4.1-flash-1017",
+  "fault": "loopback-injected HTTP 503",
+  "outcome": "passed",
+  "ui": {
+    "outcome": "recovered_same_session",
+    "stages": [
+      "retryable_failure_visible",
+      "same_session_retry",
+      "provider_response_visible"
+    ]
+  },
+  "proxy_counts": {
+    "injected_503": 2,
+    "upstream_success": 2,
+    "upstream_error": 0
+  },
+  "duration_ms": 32561.14,
+  "limitations": [
+    "Injected local HTTP 503 followed by a real provider completion.",
+    "Off-screen native UI and disposable profile; no managed bridge or physical display."
+  ]
+}

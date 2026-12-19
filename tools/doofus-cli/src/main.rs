@@ -45,6 +45,7 @@ fn run() -> Result<(), String> {
                 | "albers_analyze"
                 | "memory_project"
                 | "ui_inspect"
+                | "ui_patch_inspect"
         )
     {
         return Err(

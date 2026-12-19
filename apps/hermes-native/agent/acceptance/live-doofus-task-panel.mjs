@@ -43,10 +43,22 @@ const fill = async (role, name, text) => {
   await wait(async () => (await nodes({name, role})).some(n => n.name === name && n.enabled), name);
   await page.getByRole(role, {name}).fill(text);
 };
+let planReadUnavailableSince;
 const label = async (needle, ms) => wait(async () => {
   if (needle === "Plan awaiting acceptance") {
     const errors = (await nodes({contains: "Plan unavailable"})).filter(n => n.role === "Label");
-    if (errors.length) throw new Error("Plan generation failed: " + errors[0].name);
+    const detail = errors.flatMap(n => [n.name, n.value, n.description]).find(text => typeof text === "string" && text.includes("Plan unavailable"));
+    // The panel refreshes read-only state every 15 seconds. Allow two refreshes
+    // for a transient unavailable response without resubmitting the mutation.
+    if (detail) {
+      receipt.last_plan_read_error = detail.slice(0, 200);
+      if (!detail.includes("state_unavailable")) throw new Error("Plan read failed: " + detail.slice(0, 160));
+      planReadUnavailableSince ??= Date.now();
+      if (Date.now() - planReadUnavailableSince >= 45000)
+        throw new Error("Plan read remained unavailable after read-only refreshes");
+    } else {
+      planReadUnavailableSince = undefined;
+    }
   }
   const rows = await nodes({contains: needle});
   return rows.flatMap(n => [n.name, n.value, n.description])

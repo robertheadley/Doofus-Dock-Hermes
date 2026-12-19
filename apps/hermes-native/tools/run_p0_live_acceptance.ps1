@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory)][string]$CredentialFile,
     [Parameter(Mandatory)][string]$AutomationExe,
     [Parameter(Mandatory)][string]$HermesScripts,
-    [ValidateSet('widgets', 'streaming', 'planning')][string[]]$Suite = @('widgets', 'streaming') ,
+    [ValidateSet('widgets', 'streaming', 'planning', 'approval', 'recovery')][string[]]$Suite = @('widgets', 'streaming'),
     [string]$HermesRoot,
     [string]$GatewayRoot,
     [string]$Python
@@ -45,13 +45,31 @@ try {
     try {
         $failed = @()
         foreach ($suiteName in $Suite) {
+            if ($suiteName -in @('approval', 'recovery')) {
+                if (-not $Python) { throw 'Approval and recovery require Python.' }
+                $env:HERMES_TEST_EXE = $exe
+                $env:HERMES_TEST_SCRIPTS = $scripts
+                $env:PYTHONDONTWRITEBYTECODE = '1'
+                $tool = if ($suiteName -eq 'approval') { 'live_scoped_approval.py' } else { 'live_error_recovery.py' }
+                & $Python (Join-Path $repoRoot "apps\hermes-native\tools\$tool")
+                if ($LASTEXITCODE -ne 0) { $failed += $suiteName }
+                continue
+            }
             if ($suiteName -eq 'planning') {
                 if (-not $HermesRoot -or -not $GatewayRoot -or -not $Python) { throw 'Planning requires HermesRoot, GatewayRoot and Python.' }
                 $env:PYTHONDONTWRITEBYTECODE = '1'
                 # Gateway diagnostics can include complete prompts. Surface only
                 # the bounded structured result from the planning fixture.
                 & $Python (Join-Path $repoRoot 'apps\hermes-native\tools\test_live_doofus_planning.py') --hermes-root $HermesRoot --gateway-root $GatewayRoot --native-exe $exe 2>&1 | ForEach-Object {
-                    if ($_.ToString() -match '^\{"outcome": "verified_isolated_real_planning"') { Write-Output $_ }
+                    $line = $_.ToString()
+                    if ($line -match '^\{"outcome": "verified_isolated_real_planning"') { Write-Output $line }
+                    elseif ($line -match '^(RuntimeError|ModuleNotFoundError|ValueError|OSError):') {
+                        if ($line -match '"bridge_errors": (\[.*?\])') {
+                            Write-Output ('Bridge diagnostics ' + $Matches[1])
+                        }
+                        $safeLine = $line.Replace($credential, '[redacted]')
+                        Write-Output ($safeLine.Substring(0, [Math]::Min(500, $safeLine.Length)))
+                    }
                 }
                 if ($LASTEXITCODE -ne 0) { $failed += $suiteName }
                 continue

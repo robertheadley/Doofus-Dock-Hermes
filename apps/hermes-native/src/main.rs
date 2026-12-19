@@ -254,8 +254,8 @@ fn main() -> eframe::Result {
         }
     };
     let title = window.as_ref().map_or_else(
-        || "Hermes".to_owned(),
-        |window| format!("Hermes · Window {}", window.id),
+        || "Doofus Code".to_owned(),
+        |window| format!("Doofus Code · Window {}", window.id),
     );
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()

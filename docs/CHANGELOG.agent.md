@@ -9373,3 +9373,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: No production speedup is claimed. Live timings include polling and protocol overhead.
 - risks: Managed tunnel, physical DPI and reference tolerances remain unverified. DHI-04 dispatcher extraction and DHI-05 authoritative writes remain open. Hooks provide guidance.
 - follow_up: Validate the source-bound portable package and visible Windows behavior, then continue outstanding P0 gates.
+
+## Doofus Code P0 plan review and appearance — 2026-12-19
+
+- id: doofus-code-p0-plan-review-20261219
+- timestamp: 2026-12-19T01:13:48.916242+00:00
+- what: Shared typed appearance validation and read-only CLI/MCP inspection, classified requirement coverage in native plan review, Hermes approval translation and active status normalization, and isolated acceptance runner fixes.
+- why: Keep domain checks in Rust, protect reviewed plan identity, and advance the native Chat Edition workflow.
+- components: Doofus core, CLI/MCP, native host, integration packages, acceptance fixtures and evidence.
+- type: Architecture, behavior and validation.
+- validation: Locked workspace passed 1072 native library, 19 automation and 3 launcher tests plus core and CLI tests. Four native tests and one other test were ignored; the isolated real-bridge test passed separately. Python checks passed 45 tests with two skipped. Rust formatting, coupling scan, documentation links, Node and PowerShell syntax and diff checks passed.
+- performance: No performance improvement claimed. Release build and source-matched package checks are tracked separately.
+- risks: Managed tunnel is unavailable. DHI-04 full dispatcher extraction, DHI-05 authoritative governance writes, wider semantic editing, physical DPI and agreed visual tolerances remain open.
+- follow_up: Validate the source-bound portable package and isolated live workflows, then continue the remaining P0 gates.

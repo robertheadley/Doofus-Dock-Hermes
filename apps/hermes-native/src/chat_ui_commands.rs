@@ -1,13 +1,14 @@
 //! Explicit chat commands for the existing declarative widget and appearance APIs.
 //! Commands prepare untrusted model proposals. They never apply changes directly.
 
-use crate::ui_patch::{UiPatchParameters, workspace_edit_prompt};
+use crate::ui_patch::{UiPatchParameters, UiPatchProposal, workspace_edit_prompt};
 use crate::widget_compiler::{MAX_WIDGET_ID_BYTES, WidgetPackageRegistry};
 
 const ENVELOPE: &str = "Doofus Code workspace command:\n";
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum ChatUiCommand<'a> {
+    AppearanceInspect,
     Appearance(&'a str),
     WidgetList,
     WidgetInspect(&'a str),
@@ -32,6 +33,27 @@ pub fn widget_request_target(text: &str) -> WidgetRequestTarget {
         Ok(Some(ChatUiCommand::WidgetCreate(_))) => WidgetRequestTarget::Create,
         Ok(Some(ChatUiCommand::WidgetEdit { id, .. })) => WidgetRequestTarget::Edit(id.into()),
         _ => WidgetRequestTarget::Unspecified,
+    }
+}
+
+/// A read-only appearance request cannot authorize a patch card.
+pub fn is_appearance_inspection(text: &str) -> bool {
+    display_command(text).is_some_and(|command| {
+        matches!(parse(&command), Ok(Some(ChatUiCommand::AppearanceInspect)))
+    })
+}
+
+pub fn guard_appearance_inspection(
+    read_only: bool,
+    proposal: Option<Result<UiPatchProposal, String>>,
+) -> Option<Result<UiPatchProposal, String>> {
+    if read_only && proposal.is_some() {
+        Some(Err(
+            "Appearance inspection is read-only. Use /doofus-ui <request> to propose a change."
+                .into(),
+        ))
+    } else {
+        proposal
     }
 }
 
@@ -71,6 +93,8 @@ pub fn parse(text: &str) -> Result<Option<ChatUiCommand<'_>>, String> {
     if root == "/doofus-ui" {
         return if rest.is_empty() {
             Err("Use /doofus-ui <appearance request>.".into())
+        } else if rest == "inspect" {
+            Ok(Some(ChatUiCommand::AppearanceInspect))
         } else if rest.chars().count() > 2_048 {
             Err("Appearance request must contain at most 2048 characters.".into())
         } else {
@@ -122,6 +146,14 @@ pub fn prepare(
     let widget_registry =
         || registry.ok_or_else(|| "The profile widget registry is unavailable.".to_owned());
     let instructions = match command {
+        ChatUiCommand::AppearanceInspect => {
+            let current = serde_json::to_string(&appearance).map_err(|e| e.to_string())?;
+            format!(
+                "Inspect the saved workspace appearance using this read-only snapshot. UI revision {appearance_revision}: {current}. \
+                 Null means no saved override. Explain the supported spacing, radius, accent, task panel width and sidebar visibility settings. \
+                 Do not propose or apply changes. Recovery controls and session state are outside the editable appearance."
+            )
+        }
         ChatUiCommand::Appearance(request) => {
             workspace_edit_prompt(request, appearance, appearance_revision)?
         }
@@ -157,6 +189,8 @@ pub fn display_command(text: &str) -> Option<String> {
     let command: String = serde_json::from_str(raw).ok()?;
     parse(&command).ok()??;
     let known = instructions.starts_with("Prepare a workspace appearance edit for this request:")
+        || instructions
+            .starts_with("Inspect the saved workspace appearance using this read-only snapshot.")
         || instructions
             .starts_with("Create one reusable declarative widget package for this request:")
         || instructions.starts_with("UPDATE MODE: Modify the installed widget JSON")
@@ -246,6 +280,40 @@ mod tests {
         assert!(
             display_command("Doofus Code workspace command:\n\"/doofus-ui hello\"\n\nunknown")
                 .is_none()
+        );
+    }
+
+    #[test]
+    fn appearance_inspection_uses_current_revision_without_requesting_a_patch() {
+        let prepared = prepare("/doofus-ui inspect", None, None, 19)
+            .unwrap()
+            .unwrap();
+        assert!(prepared.contains("UI revision 19: null"));
+        assert!(!prepared.contains("doofus-ui-patch-json"));
+        assert_eq!(
+            display_command(&prepared).as_deref(),
+            Some("/doofus-ui inspect")
+        );
+        assert_eq!(
+            parse("/doofus-ui inspect").unwrap(),
+            Some(ChatUiCommand::AppearanceInspect)
+        );
+        assert!(is_appearance_inspection(&prepared));
+        assert!(!is_appearance_inspection("/doofus-ui inspect"));
+        assert!(!is_appearance_inspection(
+            &prepare("/doofus-ui compact", None, None, 19)
+                .unwrap()
+                .unwrap()
+        ));
+        let patch = UiPatchProposal::parse_json(r#"{"schema_version":1,"title":"Compact","summary":"Reduce spacing.","parameters":{"compact_spacing_px":4,"widget_radius_px":6}}"#).unwrap();
+        assert!(
+            guard_appearance_inspection(true, Some(Ok(patch.clone())))
+                .unwrap()
+                .is_err()
+        );
+        assert_eq!(
+            guard_appearance_inspection(false, Some(Ok(patch.clone()))),
+            Some(Ok(patch))
         );
     }
 }

@@ -46,6 +46,15 @@ struct UiInput {
     observations: Vec<doofus_core::ui_grammar::UiObservation>,
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct UiPatchInput {
+    proposal: doofus_core::ui_patch::UiPatchProposal,
+    current: Option<doofus_core::ui_patch::UiPatchParameters>,
+    current_revision: u64,
+    expected_revision: u64,
+}
+
 pub fn inspect(operation: &str, input: Value) -> Result<Value, String> {
     match operation {
         "plan_schedule" => {
@@ -92,6 +101,15 @@ pub fn inspect(operation: &str, input: Value) -> Result<Value, String> {
             let input: UiInput = serde_json::from_value(input).map_err(|e| e.to_string())?;
             doofus_core::ui_grammar::inspect(&input.revision, &input.rules, &input.observations)
                 .map_err(str::to_owned)
+        }
+        "ui_patch_inspect" => {
+            let input: UiPatchInput = serde_json::from_value(input).map_err(|e| e.to_string())?;
+            doofus_core::ui_patch::inspect(
+                &input.proposal,
+                input.current,
+                input.current_revision,
+                input.expected_revision,
+            )
         }
         _ => Err("unknown inspection".into()),
     }
@@ -142,6 +160,19 @@ pub fn tools() -> Value {
         {"name":"memory_project", "description":"Project checksum-checked canonical memory records into a read-only URNE view. Supply only records within the caller's authorized scope.",
          "inputSchema":{"type":"object","properties":{"records":{"type":"array","items":{"type":"string"}}},
              "required":["records"],"additionalProperties":false}},
+        {"name":"ui_patch_inspect", "description":"Validate and describe a typed appearance proposal against a supplied revision. Host authorization and theme validation remain required. Never applies changes.",
+         "inputSchema":{"type":"object","properties":{
+             "proposal":{"type":"object","properties":{"schema_version":{"const":1},"title":{"type":"string"},"summary":{"type":"string"},
+                 "parameters":{"$ref":"#/$defs/parameters"}},"required":["schema_version","title","summary","parameters"],"additionalProperties":false},
+             "current":{"anyOf":[{"$ref":"#/$defs/parameters"},{"type":"null"}]},
+             "current_revision":{"type":"integer","minimum":0},"expected_revision":{"type":"integer","minimum":0}},
+             "$defs":{"parameters":{"type":"object","properties":{
+                 "compact_spacing_px":{"type":"integer","minimum":2,"maximum":24},"widget_radius_px":{"type":"integer","minimum":0,"maximum":16},
+                 "task_panel_width_px":{"type":"integer","minimum":220,"maximum":480},
+                 "accent":{"enum":["theme","mono","green","cyan","nous","violet","red","orange"]},
+                 "activity_rail_visible":{"type":"boolean"},"task_panel_visible":{"type":"boolean"}},
+                 "required":["compact_spacing_px","widget_radius_px"],"additionalProperties":false}},
+             "required":["proposal","current_revision","expected_revision"],"additionalProperties":false}},
         {"name":"ui_inspect", "description":"Compare resolved UI observations with declared revision-pinned rules. Interaction remains unverified.",
          "inputSchema":{"type":"object","properties":{"revision":{"type":"string"},
              "rules":{"type":"array","items":{"type":"object","properties":{
@@ -196,6 +227,7 @@ pub fn rpc(message: Value) -> Option<Value> {
                     | "albers_analyze"
                     | "memory_project"
                     | "ui_inspect"
+                    | "ui_patch_inspect"
             ) {
                 return Some(rpc_error(id, -32602, "unknown tool"));
             }
@@ -230,7 +262,7 @@ mod tests {
                 .as_array()
                 .unwrap()
                 .len(),
-            7
+            8
         );
         assert_eq!(
             rpc(json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"execute"}}))

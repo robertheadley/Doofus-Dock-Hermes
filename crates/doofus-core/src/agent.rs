@@ -69,7 +69,8 @@ pub enum AgentEvent {
     ToolFinished {
         session: SessionRef,
         call_id: String,
-        success: bool,
+        /// None means the adapter received no explicit outcome.
+        success: Option<bool>,
     },
     ApprovalRequested {
         request: ApprovalRequest,

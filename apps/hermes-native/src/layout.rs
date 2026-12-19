@@ -1471,14 +1471,7 @@ impl Workspace {
         {
             return Err("UI patch title is invalid".into());
         }
-        if !(2..=24).contains(&parameters.compact_spacing_px)
-            || parameters.widget_radius_px > 16
-            || parameters
-                .task_panel_width_px
-                .is_some_and(|width| !(220..=480).contains(&width))
-        {
-            return Err("UI patch parameters are outside their validated ranges".into());
-        }
+        parameters.validate()?;
         if let Some(accent) = parameters.accent {
             crate::workbench_theme::resolve_accent_pick(accent.as_str())?;
         }

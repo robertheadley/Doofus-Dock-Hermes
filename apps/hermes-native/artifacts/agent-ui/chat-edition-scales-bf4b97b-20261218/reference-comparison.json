@@ -1,0 +1,115 @@
+{
+  "kind": "chat_edition_visual_comparison",
+  "acceptance": "unassessed",
+  "schema_version": 1,
+  "diff_image": "reference-comparison.png",
+  "reference_sha256": "51249a1e96d60150f2b21409e6a1bcb4059c9054d28e4b6e722ecb5c7755460e",
+  "regions": [
+    {
+      "fraction_max_channel_difference_above_48": 0.133237,
+      "bounds": [
+        0.0,
+        0.0,
+        1672.0,
+        941.0
+      ],
+      "fraction_max_channel_difference_above_16": 0.670069,
+      "pixels": 1573352,
+      "mean_absolute_rgb_difference": 27.2528,
+      "name": "all"
+    },
+    {
+      "fraction_max_channel_difference_above_48": 0.156275,
+      "bounds": [
+        0.0,
+        0.0,
+        1672.0,
+        113.0
+      ],
+      "fraction_max_channel_difference_above_16": 0.433067,
+      "pixels": 188936,
+      "mean_absolute_rgb_difference": 27.6542,
+      "name": "header"
+    },
+    {
+      "fraction_max_channel_difference_above_48": 0.07446,
+      "bounds": [
+        0.0,
+        113.0,
+        95.0,
+        941.0
+      ],
+      "fraction_max_channel_difference_above_16": 0.96359,
+      "pixels": 78660,
+      "mean_absolute_rgb_difference": 24.507,
+      "name": "activity_rail"
+    },
+    {
+      "fraction_max_channel_difference_above_48": 0.131701,
+      "bounds": [
+        95.0,
+        113.0,
+        1312.0,
+        832.0
+      ],
+      "fraction_max_channel_difference_above_16": 0.621992,
+      "pixels": 875023,
+      "mean_absolute_rgb_difference": 26.1393,
+      "name": "transcript"
+    },
+    {
+      "fraction_max_channel_difference_above_48": 0.130166,
+      "bounds": [
+        1312.0,
+        113.0,
+        1672.0,
+        941.0
+      ],
+      "fraction_max_channel_difference_above_16": 0.827519,
+      "pixels": 298080,
+      "mean_absolute_rgb_difference": 30.2947,
+      "name": "task_manager"
+    },
+    {
+      "fraction_max_channel_difference_above_48": 0.157731,
+      "bounds": [
+        95.0,
+        832.0,
+        1312.0,
+        904.0
+      ],
+      "fraction_max_channel_difference_above_16": 0.735917,
+      "pixels": 87624,
+      "mean_absolute_rgb_difference": 28.8866,
+      "name": "composer"
+    },
+    {
+      "fraction_max_channel_difference_above_48": 0.141753,
+      "bounds": [
+        95.0,
+        904.0,
+        1312.0,
+        941.0
+      ],
+      "fraction_max_channel_difference_above_16": 0.91561,
+      "pixels": 45029,
+      "mean_absolute_rgb_difference": 28.6863,
+      "name": "footer"
+    }
+  ],
+  "candidate": "chat-edition-scale-100pct.png",
+  "dimensions": [
+    1672,
+    941
+  ],
+  "reference": "apps/hermes-native/docs/reference/doofus-code-live-widget-editing-mockup-2026-12-13.png",
+  "candidate_sha256": "b410bdd12bd53a29483dbfbc085420fa44f508b5c33ba2c3cf53861e2c731924",
+  "timestamp": "2026-12-18T23:51:14.9059726Z",
+  "limitations": [
+    "Pixel differences include different content and rendering.",
+    "Thresholds 16 and 48 are descriptive bins, not acceptance criteria.",
+    "Physical DPI, fullscreen and operator-approved tolerances require separate evidence."
+  ],
+  "source_commit": "bf4b97b01e8a5b890538e653fca3499fd4e07619",
+  "source_note": "Working tree included the native window-title correction. Captures use the synthetic offline fixture."
+}

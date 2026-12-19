@@ -39,7 +39,7 @@ fn stdio_handshake_and_tools_share_the_cli_implementation() {
         .collect();
     assert_eq!(rows.len(), 3);
     assert_eq!(rows[0]["result"]["protocolVersion"], "2025-06-18");
-    assert_eq!(rows[1]["result"]["tools"].as_array().unwrap().len(), 7);
+    assert_eq!(rows[1]["result"]["tools"].as_array().unwrap().len(), 8);
     let (ok, output) = call(
         &["plan_schedule"],
         r#"{"plan":{"steps":[{"id":"a"}]},"completed":[]}"#,
@@ -48,6 +48,23 @@ fn stdio_handshake_and_tools_share_the_cli_implementation() {
     assert_eq!(
         serde_json::from_str::<Value>(&output).unwrap(),
         rows[2]["result"]["structuredContent"]
+    );
+}
+
+#[test]
+fn ui_patch_inspection_is_read_only_and_revision_fenced() {
+    let input = r#"{"proposal":{"schema_version":1,"title":"Compact","summary":"Reduce spacing.","parameters":{"compact_spacing_px":4,"widget_radius_px":6}},"current":{"compact_spacing_px":8,"widget_radius_px":6},"current_revision":3,"expected_revision":3}"#;
+    let (ok, output) = call(&["ui_patch_inspect"], input);
+    assert!(ok);
+    let result: Value = serde_json::from_str(&output).unwrap();
+    assert_eq!(result["applied"], false);
+    assert_eq!(result["changes"][0]["parameter"], "compact_spacing_px");
+    assert!(
+        !call(
+            &["ui_patch_inspect"],
+            &input.replace("\"expected_revision\":3", "\"expected_revision\":2")
+        )
+        .0
     );
 }
 

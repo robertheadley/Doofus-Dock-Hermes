@@ -8,12 +8,14 @@ No existing project, profile, host process, or execution session is modified.
 import argparse
 import io
 import json
+import logging
 import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import time
+import traceback
 from types import SimpleNamespace
 import urllib.request
 import uuid
@@ -69,6 +71,20 @@ def main():
         from doofus_hermes.services.project_registration import ProjectRegistrationService
         from doofus_hermes.storage import db
 
+        # Preserve bounded exception locations for fixture failures without
+        # exposing prompts, credentials, paths or SQL values.
+        bridge_errors = []
+        class BridgeDiagnostics(logging.Handler):
+            def emit(self, record):
+                if record.exc_info and record.exc_info[0]:
+                    frames = traceback.extract_tb(record.exc_info[2])
+                    bridge_errors.append({"type": record.exc_info[0].__name__,
+                        "frames": [f"{Path(f.filename).name}:{f.lineno}:{f.name}" for f in frames[-5:]]})
+                    del bridge_errors[:-8]
+        diagnostic_logger = logging.getLogger("doofus_hermes.services.mcp_bridge")
+        diagnostic_handler = BridgeDiagnostics()
+        diagnostic_logger.addHandler(diagnostic_handler)
+
         ledger = home / "fixture.db"
         original_connect = db.connect
         db.connect = lambda db_path=None: original_connect(db_path or ledger)
@@ -114,6 +130,8 @@ def main():
         def host_request(task_id, action, **extra):
             if action == "queue_plan":
                 requirements.set_semantic_extractor(extractor)
+            # Inspection and acceptance must reach the same isolated host ledger.
+            # Returning None here makes a valid plan read fail at the bridge.
             return plugin.request_plan_generation({"task_id": task_id, "action": action, **extra})
 
         mcp_tools._host_plan_request = host_request
@@ -214,6 +232,7 @@ def main():
                 except ValueError:
                     raise RuntimeError("Native task panel returned no valid receipt") from None
                 if runner.returncode or result.get("outcome") != "passed":
+                    result["bridge_errors"] = bridge_errors
                     with db.connect(ledger) as diagnostic:
                         result["ledger_task_count"] = diagnostic.execute(
                             "SELECT COUNT(*) FROM tasks WHERE project_scope_id = ?", (registration.scope_id,)).fetchone()[0]
@@ -322,6 +341,7 @@ def main():
             print(json.dumps({"outcome": "verified_isolated_real_planning", "task_id": task,
                 "plan_id": plan, "execution_before_acceptance": "refused", "execution_after_acceptance": execution}))
         finally:
+            diagnostic_logger.removeHandler(diagnostic_handler)
             server.begin_drain()
             server.drain_and_stop(timeout=15)
             if gateway:

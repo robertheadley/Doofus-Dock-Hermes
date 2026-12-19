@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "kind": "hermes_native_scoped_read_approval",
+  "model": "models/deepseek-v4.1-flash-1017",
+  "outcome": "passed",
+  "ui": {
+    "outcome": "passed",
+    "stages": [
+      "deny.txt:Deny",
+      "allow.txt:Allow once"
+    ],
+    "session_id": "local-f8a890a3906478cad2a934067c454dd59a6e5b5c20db47c408fc3f9f9b29b520"
+  },
+  "checks": {
+    "allowed_read_persisted": true,
+    "denied_read_absent": true,
+    "fixture_unchanged": true
+  },
+  "duration_ms": 44707.89,
+  "limitations": [
+    "Real provider and Hermes plugin approval on scoped read-only fixture.",
+    "Off-screen native UI and isolated profile."
+  ]
+}

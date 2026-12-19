@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "kind": "hermes_native_streaming_ui_edit",
+  "started_at": "2026-12-18T23-34-41-291Z",
+  "outcome": "verified_in_disposable_profile",
+  "stages": [
+    "model_proposal",
+    "stream_observed",
+    "preview_while_streaming",
+    "apply_while_streaming",
+    "draft_preserved",
+    "same_session",
+    "stop_acknowledged"
+  ],
+  "timings_ms": {
+    "send_to_visible_marker": 2508.2554999999993,
+    "preview_to_state": 11.95980000000418,
+    "apply_to_state": 20.13289999999688,
+    "stop_to_acknowledgement": 14882.135900000001
+  },
+  "timing_method": "Elapsed UI activation to observed native state in an off-screen app; includes polling and protocol overhead.",
+  "entry_point": "chat_command",
+  "proposal_observation": {
+    "status": "Hermes response complete",
+    "message_count": 2,
+    "can_stop": false,
+    "pending": 0,
+    "preview_count": 1
+  },
+  "session_id": "local-cac9a22e61568f61aa77393ed4e9157dd18d75244761a30286b04a870a333a5c",
+  "stream_observation": {
+    "samples": 9,
+    "stoppable_samples": 9,
+    "marker_samples": 1,
+    "transitions": [
+      {
+        "can_stop": true,
+        "same_owner": true,
+        "pending": 1,
+        "uncertain": false,
+        "status": "Sending message to Hermes…"
+      },
+      {
+        "can_stop": true,
+        "same_owner": true,
+        "pending": 1,
+        "uncertain": false,
+        "status": "Hermes is thinking…"
+      }
+    ]
+  },
+  "finished_at": "2026-12-18T23:35:33.646Z"
+}

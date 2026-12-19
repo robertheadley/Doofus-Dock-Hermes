@@ -12,3 +12,4 @@ pub mod planning;
 pub mod provenance_gate;
 pub mod session_owner;
 pub mod ui_grammar;
+pub mod ui_patch;

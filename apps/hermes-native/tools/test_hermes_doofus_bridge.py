@@ -70,7 +70,7 @@ def main():
                  "{}", "explicit", "pass", "2026-12-01T00:00:00Z", "", "", ""))
             conn.commit()
             plan = {"plan_id": "fixture-plan", "revision": 1, "source": "host",
-                    "goal": "Verify scoped task", "steps": [{"id": "step-1", "intent": "Inspect task"}],
+                    "goal": "Verify scoped task", "steps": [{"id": "step-1", "intent": "Inspect task", "requirements": ["REQ-001"], "depends_on": []}],
                     "scope": {"read_only": True}, "completion_conditions": ["Scoped read succeeds"]}
             EventStore(conn).append(event_types.EventType.PLAN_CREATED, task_id="fixture-task",
                 payload={"plan_id": plan["plan_id"], "revision": 1, "plan": plan})

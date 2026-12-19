@@ -461,3 +461,15 @@ The composer accepts /doofus-ui <request>, /doofus-widget list, /doofus-widget i
 The [canonical plan](../../../docs/CHAT_EDITION_PLAN.md) records the latest isolated package receipts and their source revision. The [input rendering measurement](../artifacts/agent-ui/chat-edition-input-render-adfe4b79-20261218.json) measures synthetic input through encoded renderer output. Physical presentation and managed bridge acceptance remain open. Subsequent Rust core changes require a new packaged live run.
 
 The current working source passed the locked native workspace suite and isolated live widget, streaming UI edit and task-panel workflows. See the [canonical plan](../../../docs/CHAT_EDITION_PLAN.md#isolated-rust-core-validation--2026-12-18) for receipts and remaining gates. These live runs used the debug automation executable and a disposable profile. The managed tunnel remains unavailable.
+
+### Packaged live and visual follow-up — 2026-12-18
+
+The [canonical plan](../../../docs/CHAT_EDITION_PLAN.md#packaged-live-and-visual-follow-up--2026-12-18) links the `bf4b97b0` package receipts for navigation, widget lifecycle, streaming edits, scoped approval and recovery. The [packaged planning receipt](../artifacts/agent-ui/live-native-doofus-task-fb315849c6b54e9486b5fb57a77702f6.json) confirms exact plan review and the scoped read after the fixture host-route correction. Managed bridge access remains unverified.
+
+Windows window and fullscreen controls were inspected on one display. The observed Hermes title was subsequently changed to Doofus Code. The [scale comparison](../artifacts/agent-ui/chat-edition-scales-bf4b97b-20261218/reference-comparison.json) uses a synthetic fixture and records no acceptance verdict. Physical DPI variants and approved visual tolerances remain open.
+
+### Plan review and appearance boundary — 2026-12-19
+
+The task panel now checks current classified requirement coverage and compares the offered plan's displayed fields before enabling acceptance or execution. Changed requirements invalidate an open review. The isolated bridge round trip passed against the real local service. The shared Rust appearance inspection and native read-only chat command remain bounded to supported settings. See the [host integration notes](../../../docs/DOOFUS_HOST_INTEGRATION.md) for remaining dispatcher and governance authority work.
+
+The latest managed bridge health check returned `tunnel_client_not_seen`. Existing live package receipts refer to `bf4b97b0`; source-matched package validation is tracked separately.

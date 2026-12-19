@@ -12146,6 +12146,7 @@ fn render_message() -> &'static str {
                     apply_chat_typography(ui.style_mut());
                     ui.set_max_width(ui.available_width().min(860.0));
                     let mut widget_target = crate::chat_ui_commands::WidgetRequestTarget::Unspecified;
+                    let mut appearance_inspection = false;
                     for (index, message) in messages.iter().enumerate() {
                         let tool_result = transcript_tool_result_view(&messages, index);
                         let (speaker, body) = tool_result.as_ref().map_or_else(
@@ -12164,20 +12165,23 @@ fn render_message() -> &'static str {
                         if message.get("role").and_then(serde_json::Value::as_str) == Some("user") {
                             let (_, text) = transcript_message_for_render(message);
                             widget_target = crate::chat_ui_commands::widget_request_target(&text);
+                            appearance_inspection = crate::chat_ui_commands::is_appearance_inspection(&text);
                         }
-                        let (display_body_base, a2ui_stream, a2ui_streaming) = if is_assistant {
+                        let (display_body_base, a2ui_stream, a2ui_streaming) = if is_assistant && !appearance_inspection {
                             split_transcript_a2ui(body.as_ref())
                         } else {
                             (std::borrow::Cow::Borrowed(body.as_ref()), None, false)
                         };
                         let (display_body, ui_patch_proposal, ui_patch_streaming) =
                             if is_assistant {
-                                split_transcript_ui_patch(display_body_base.as_ref())
+                                let (body, proposal, streaming) = split_transcript_ui_patch(display_body_base.as_ref());
+                                let proposal = crate::chat_ui_commands::guard_appearance_inspection(appearance_inspection, proposal);
+                                (body, proposal, streaming)
                             } else {
                                 (std::borrow::Cow::Borrowed(display_body_base.as_ref()), None, false)
                             };
                         let (display_body, widget_candidate_json, widget_candidate_streaming) =
-                            if is_assistant {
+                            if is_assistant && !appearance_inspection {
                                 split_transcript_widget_package(display_body.as_ref())
                             } else {
                                 (std::borrow::Cow::Borrowed(display_body.as_ref()), None, false)
@@ -28601,21 +28605,11 @@ fn render_message() -> &'static str {
             .get("allow_permanent")
             .and_then(|value| value.as_bool())
             != Some(false);
-        let choices = params
-            .get("choices")
-            .and_then(|value| value.as_array())
-            .map(|values| {
-                values
-                    .iter()
-                    .filter_map(|choice| choice.as_str())
-                    .filter(|choice| {
-                        matches!(*choice, "once" | "session" | "always" | "deny")
-                            && (allow_permanent || *choice != "always")
-                    })
-                    .map(str::to_owned)
-                    .collect::<Vec<_>>()
-            })
-            .unwrap_or_default();
+        let choices = crate::hermes_agent_events::approval_choices(&params, allow_permanent)
+            .iter()
+            .filter_map(crate::hermes_agent_events::approval_choice_wire)
+            .map(str::to_owned)
+            .collect::<Vec<_>>();
         if choices.is_empty() {
             self.reject_server_request(
                 server_request_id,
@@ -30796,20 +30790,16 @@ fn render_message() -> &'static str {
                     .get("execution_generation")
                     .or_else(|| payload.get("execution_generation"))
                     .and_then(|value| value.as_u64());
-                let choices = payload
-                    .get("choices")
-                    .and_then(|value| value.as_array())
-                    .map(|choices| {
-                        choices
-                            .iter()
-                            .filter_map(|choice| choice.as_str())
-                            .filter(|choice| {
-                                matches!(*choice, "once" | "session" | "always" | "deny")
-                            })
-                            .map(str::to_owned)
-                            .collect::<Vec<_>>()
-                    })
-                    .unwrap_or_default();
+                let allow_permanent = payload
+                    .get("allow_permanent")
+                    .and_then(serde_json::Value::as_bool)
+                    != Some(false);
+                let choices =
+                    crate::hermes_agent_events::approval_choices(&payload, allow_permanent)
+                        .iter()
+                        .filter_map(crate::hermes_agent_events::approval_choice_wire)
+                        .map(str::to_owned)
+                        .collect::<Vec<_>>();
                 if let (Some(prompt_id), Some(execution_generation)) =
                     (prompt_id, execution_generation)
                     && !choices.is_empty()
@@ -30981,23 +30971,13 @@ fn render_message() -> &'static str {
                 if let Some(failed_prompt) = failed_prompt.as_ref() {
                     attach_failed_retry_context(&mut self.transcript, failed_prompt);
                 }
-                if event_type == "tool.start" {
-                    let name = payload
-                        .get("name")
-                        .and_then(|value| value.as_str())
-                        .unwrap_or("tool");
-                    self.status = format!("Running {name}…");
-                } else if event_type == "message.start" {
-                    self.status = "Hermes is thinking…".into();
-                } else if event_type == "message.complete" {
-                    self.status = if payload.get("status").and_then(|value| value.as_str())
-                        == Some("error")
-                    {
-                        "Hermes turn failed"
-                    } else {
-                        "Hermes response complete"
-                    }
-                    .into();
+                if let Some(status) = crate::hermes_agent_events::activity_status(
+                    &event,
+                    connection_id_ref,
+                    active_session,
+                    self.active_session_profile.as_deref(),
+                ) {
+                    self.status = status;
                 }
             }
             "error" => {
@@ -33309,7 +33289,7 @@ fn render_message() -> &'static str {
             }
             RegisteredUiAction::ProposeUiPatch { owner, proposal } => {
                 owner.validate()?;
-                proposal.validate()?;
+                crate::ui_patch::validate_for_host(&proposal)?;
                 if !self.gateway_connected
                     || self.active_gateway_connection_id() != owner.connection_id
                     || self.active_session_profile.as_deref() != owner.profile.as_deref()
@@ -51173,7 +51153,7 @@ fn split_transcript_ui_patch(
                 "Only one UI patch proposal is allowed per assistant message".into(),
             ));
         } else {
-            proposal = Some(UiPatchProposal::parse_json(&raw));
+            proposal = Some(crate::ui_patch::parse_for_host(&raw));
         }
         index += 1;
     }
@@ -52610,7 +52590,7 @@ fn a2ui_ui_patch_proposal(
     }
     let raw = serde_json::to_string(value)
         .map_err(|_| "proposal argument could not be encoded as JSON".to_owned())?;
-    UiPatchProposal::parse_json(&raw)
+    crate::ui_patch::parse_for_host(&raw)
 }
 
 /// Apply only newly completed JSONL records from the transcript snapshot.
@@ -70309,7 +70289,7 @@ mod tests {
             .next()
             .expect("work profile composer")
             .focus();
-        harness.run();
+        harness.run_steps(8);
         assert!(
             harness
                 .query_all_by(|node| {
@@ -70329,7 +70309,7 @@ mod tests {
             .next()
             .expect("focused work profile composer")
             .type_text("work edit");
-        harness.run();
+        harness.run_steps(8);
         harness
             .query_all_by(|node| {
                 node.role() == Role::MultilineTextInput
@@ -70338,7 +70318,7 @@ mod tests {
             .next()
             .expect("personal profile composer")
             .focus();
-        harness.run();
+        harness.run_steps(8);
         harness
             .query_all_by(|node| {
                 node.role() == Role::MultilineTextInput
@@ -70347,7 +70327,7 @@ mod tests {
             .next()
             .expect("focused personal profile composer")
             .type_text("personal edit");
-        harness.run();
+        harness.run_steps(8);
         let edited_values: Vec<_> = harness
             .query_all_by(|node| node.value().is_some())
             .map(|node| node.value())
@@ -70379,7 +70359,7 @@ mod tests {
             .next()
             .expect("work composer for inline skill suggestions")
             .focus();
-        harness.run();
+        harness.run_steps(8);
         harness
             .query_all_by(|node| {
                 node.role() == Role::MultilineTextInput
@@ -70390,7 +70370,7 @@ mod tests {
             .next()
             .expect("focused work composer")
             .type_text(" /review");
-        harness.run();
+        harness.run_steps(8);
         let work_completion_owner = {
             let mut app = app.borrow_mut();
             app.slash_completion_due = None;
@@ -70398,13 +70378,20 @@ mod tests {
             app.slash_completion_composer_id
                 .expect("focused work composer owns inline completion")
         };
-        app.borrow_mut().slash_completion_items = vec![SlashCompletionItem {
-            text: "/review".into(),
-            display: "/review".into(),
-            meta: "Review the working tree".into(),
-            group: "Skills".into(),
-        }];
-        harness.run();
+        {
+            let mut app = app.borrow_mut();
+            // Simulate a completed catalog response even if the offline fixture
+            // already reached its debounce deadline during rendering.
+            app.slash_completion_error = None;
+            app.slash_completion_pending = None;
+            app.slash_completion_items = vec![SlashCompletionItem {
+                text: "/review".into(),
+                display: "/review".into(),
+                meta: "Review the working tree".into(),
+                group: "Skills".into(),
+            }];
+        }
+        harness.run_steps(8);
         assert!(
             harness
                 .query_all_by(|node| {
@@ -70426,7 +70413,7 @@ mod tests {
             .next()
             .expect("personal composer for completion focus switch")
             .focus();
-        harness.run();
+        harness.run_steps(8);
         let personal_completion_owner = {
             let mut app = app.borrow_mut();
             app.slash_completion_due = None;
@@ -70459,7 +70446,7 @@ mod tests {
             .next()
             .expect("focused personal composer")
             .type_text(" /research");
-        harness.run();
+        harness.run_steps(8);
         {
             let mut app = app.borrow_mut();
             app.slash_completion_due = None;
@@ -84634,9 +84621,15 @@ mod tests {
         let mut harness = egui_kittest::Harness::builder()
             .with_size(egui::vec2(800.0, 1600.0))
             .build_ui(|ui| app.mockup_task_panel(ui, ui.max_rect()));
-        harness.get_by_label("Workspace UI editing").click();
+        // The panel scrolls continuously as other cards update. Use the
+        // accessibility action so the test does not depend on pointer geometry.
+        harness
+            .get_by_label("Workspace UI editing")
+            .click_accesskit();
         harness.run_steps(8);
-        harness.get_by_label("Prepare workspace UI edit").click();
+        harness
+            .get_by_label("Prepare workspace UI edit")
+            .click_accesskit();
         harness.run_steps(8);
         drop(harness);
         assert!(app.draft.starts_with("Keep this draft"));

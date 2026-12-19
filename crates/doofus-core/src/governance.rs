@@ -76,6 +76,30 @@ pub fn inspect_plan(contract: &TaskContract, plan: &Value) -> Value {
                 .into(),
         );
     }
+    let required = contract
+        .requirements
+        .iter()
+        .filter(|r| r.mandatory)
+        .map(|r| r.id.clone())
+        .collect::<Vec<_>>();
+    let known = ids.iter().map(|id| (*id).to_owned()).collect::<Vec<_>>();
+    issues.extend(inspect_plan_coverage(&required, &known, plan));
+    json!({"valid": issues.is_empty(), "issues": issues, "schedule": schedule,
+        "task_id": contract.task_id, "contract_revision": contract.revision})
+}
+
+/// Check coverage against the caller's canonical current requirement IDs.
+/// The caller supplies the classification and authenticates the ledger source.
+pub fn inspect_plan_coverage(required: &[String], known: &[String], plan: &Value) -> Vec<String> {
+    let mut issues = Vec::new();
+    let ids: BTreeSet<&str> = known.iter().map(String::as_str).collect();
+    if required.is_empty()
+        || ids.len() != known.len()
+        || known.iter().any(|id| id.trim().is_empty())
+        || required.iter().any(|id| !ids.contains(id.as_str()))
+    {
+        issues.push("current requirement identities are incomplete or duplicated".into());
+    }
     let mut covered = BTreeSet::new();
     if let Some(steps) = plan["steps"].as_array() {
         if steps.is_empty() {
@@ -92,18 +116,19 @@ pub fn inspect_plan(contract: &TaskContract, plan: &Value) -> Value {
                         None => issues.push("requirement reference must be a string".into()),
                     }
                 }
+            } else {
+                issues.push("step requirements must be an array".into());
             }
         }
     } else {
         issues.push("plan steps must be an array".into());
     }
-    for req in contract.requirements.iter().filter(|r| r.mandatory) {
-        if !covered.contains(req.id.as_str()) {
-            issues.push(format!("uncovered mandatory requirement: {}", req.id));
+    for id in required {
+        if !covered.contains(id.as_str()) {
+            issues.push(format!("uncovered mandatory requirement: {id}"));
         }
     }
-    json!({"valid": issues.is_empty(), "issues": issues, "schedule": schedule,
-        "task_id": contract.task_id, "contract_revision": contract.revision})
+    issues
 }
 
 #[cfg(test)]
@@ -131,6 +156,24 @@ mod tests {
         let result = inspect_plan(&contract(), &bad);
         assert_eq!(result["valid"], false);
         assert_eq!(result["issues"].as_array().unwrap().len(), 3);
+    }
+
+    #[test]
+    fn coverage_rejects_missing_unknown_and_duplicate_identities() {
+        let ids = vec!["R1".to_owned(), "R2".to_owned()];
+        let good = json!({"steps":[{"requirements":["R1","R2"]}]});
+        assert!(inspect_plan_coverage(&ids, &ids, &good).is_empty());
+        let bad = json!({"steps":[{"requirements":["R1","other"]},{}]});
+        let issues = inspect_plan_coverage(&ids, &ids, &bad);
+        assert!(issues.iter().any(|s| s.contains("unknown requirement")));
+        assert!(
+            issues
+                .iter()
+                .any(|s| s.contains("uncovered mandatory requirement: R2"))
+        );
+        assert!(issues.iter().any(|s| s.contains("must be an array")));
+        assert!(!inspect_plan_coverage(&[], &[], &good).is_empty());
+        assert!(!inspect_plan_coverage(&ids, &[ids[0].clone(), ids[0].clone()], &good).is_empty());
     }
 
     #[test]

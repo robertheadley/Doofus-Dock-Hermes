@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "kind": "chat_edition_synthetic_scale_captures",
+  "fixture": "offline session working-directory fixture",
+  "captures": [
+    {
+      "file": "chat-edition-scale-100pct.png",
+      "pixels_per_point": 1.0,
+      "physical_size": [
+        1672,
+        941
+      ],
+      "logical_size": [
+        1672.0,
+        941.0
+      ],
+      "sha256": "b410bdd12bd53a29483dbfbc085420fa44f508b5c33ba2c3cf53861e2c731924"
+    },
+    {
+      "file": "chat-edition-scale-125pct.png",
+      "pixels_per_point": 1.25,
+      "physical_size": [
+        1672,
+        941
+      ],
+      "logical_size": [
+        1337.5999755859375,
+        752.7999877929688
+      ],
+      "sha256": "6315e720d63a0e3f24b9e3d408b58a389afc5fc2d2657764cfb4ef721add8019"
+    },
+    {
+      "file": "chat-edition-scale-150pct.png",
+      "pixels_per_point": 1.5,
+      "physical_size": [
+        1672,
+        941
+      ],
+      "logical_size": [
+        1114.6666259765625,
+        627.3333129882812
+      ],
+      "sha256": "d6560d1304310cf204fe8b5f1620b7e6da78d674e675dd7b01704faa8b1ec388"
+    },
+    {
+      "file": "chat-edition-scale-200pct.png",
+      "pixels_per_point": 2.0,
+      "physical_size": [
+        1672,
+        941
+      ],
+      "logical_size": [
+        836.0,
+        470.5
+      ],
+      "sha256": "834dc0015a4542e399bd2b137c56368e30cf358896fab7a593b0c7580352b94f"
+    }
+  ],
+  "acceptance": "unassessed",
+  "limitations": [
+    "Headless egui rendering at simulated scale factors.",
+    "Physical monitor DPI and operator-approved visual tolerances require separate acceptance."
+  ]
+}

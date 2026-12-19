@@ -2,7 +2,7 @@
 
 ## Shared Rust core and standalone integrations
 
-The shared core now hosts deterministic planning, contract checks, audit consistency, provenance, canonical memory verification, URNE projection and Albers. The UI comparison accepts declared revision-pinned rules and supplied observations. Source extraction and interaction verification remain open. The CLI and MCP server expose read-only inspection of these inputs. The thin Antigravity and Codex packages call the same executable.
+The shared core now hosts deterministic planning, contract checks, audit consistency, provenance, canonical memory verification, URNE projection and Albers. The UI comparison accepts declared revision-pinned rules and supplied observations. The shared appearance schema and structural validation also support read-only revision-fenced patch inspection through the CLI and MCP. The native host validates theme constraints and owns review, persistence and rollback. Source extraction and interaction verification remain open. The CLI and MCP server expose read-only inspection of these inputs. The thin Antigravity and Codex packages call the same executable.
 
 DHI-04 remains open. The native event normalizer covers selected streamed events and approval metadata with owner checks. The production dispatcher still handles the full Hermes protocol. DHI-05 remains open for authoritative intake, acceptance, execution and evidence writes. No Codex or Antigravity host adapter is implemented. No parallel ledger or memory store is created.
 
@@ -149,3 +149,9 @@ Acceptance: map child requirements to their existing DHI owners and canonical le
 
 ## Definition of done
 Each slice has an accepted plan, regression tests, evidence mapped to requirements, source provenance, native/headless and live acceptance as applicable, and an explicit rollback/compatibility path. Preserve existing behavior until equivalent replacement is demonstrated. No production execution or agent spawning authorized merely by this roadmap.
+
+### Native plan review and event boundary — 2026-12-19
+
+The native task panel checks offered plan coverage against the bridge's current classified obligations using the shared Rust governance check. It withholds acceptance and execution when classifications are missing, requirements are uncovered, dependencies are invalid, or the returned plan projections disagree. Review snapshots include the requirement rows and exact plan content. The bridge remains the authority for acceptance and execution.
+
+The Hermes adapter translates supported approval choices and preserves unknown tool outcomes. The active transcript status uses normalized events with a legacy display fallback. Raw transcript rendering, server requests, cancellation and the remaining Gateway dispatcher still need DHI-04 extraction. DHI-05 authoritative intake and evidence writes remain open. The isolated bridge test uses the existing ledger and an ephemeral credential.

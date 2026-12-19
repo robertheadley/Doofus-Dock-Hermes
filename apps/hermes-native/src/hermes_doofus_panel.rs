@@ -20,7 +20,12 @@ struct TaskForm {
     correction: String,
     abandon_confirm: bool,
     reviewing: Option<Mutation>,
-    reviewed_plan: Option<(String, Option<u64>, Option<String>)>,
+    reviewed_plan: Option<(
+        String,
+        Option<u64>,
+        Option<String>,
+        Vec<crate::hermes_doofus_client::Requirement>,
+    )>,
     // A missing transport receipt leaves the outcome unknown. Retain the
     // exact command and identity until the operator retries or abandons it.
     unresolved: Option<(Mutation, String)>,
@@ -47,6 +52,7 @@ pub(crate) struct TaskPanel {
 impl TaskPanel {
     fn reviewable(task: &TaskSnapshot) -> bool {
         task.plan_revision.is_some()
+            && task.plan_review_issues.is_empty()
             && task.plan_details.is_some()
             && !task.steps.is_empty()
             && task
@@ -137,10 +143,14 @@ impl TaskPanel {
     fn begin_review(&mut self, mutation: Mutation) {
         match Client::validate_mutation(&mutation) {
             Ok(()) => {
-                self.form.reviewed_plan = self
-                    .snapshot
-                    .as_ref()
-                    .map(|s| (s.task_id.clone(), s.plan_revision, s.plan_details.clone()));
+                self.form.reviewed_plan = self.snapshot.as_ref().map(|s| {
+                    (
+                        s.task_id.clone(),
+                        s.plan_revision,
+                        s.plan_details.clone(),
+                        s.requirements.clone(),
+                    )
+                });
                 self.form.reviewing = Some(mutation);
                 self.error = None;
             }
@@ -309,7 +319,7 @@ impl TaskPanel {
                                 }
                                 self.snapshot.as_ref().is_some_and(|s| {
                                     &s.task_id == task && self.form.reviewed_plan.as_ref()
-                                        == Some(&(s.task_id.clone(), s.plan_revision, s.plan_details.clone()))
+                                        == Some(&(s.task_id.clone(), s.plan_revision, s.plan_details.clone(), s.requirements.clone()))
                                 })
                             }
                             Mutation::AcceptPlan { task, plan }
@@ -319,7 +329,7 @@ impl TaskPanel {
                                     "{} plan {plan} for {task}",
                                     if accepting { "Accept" } else { "Execute" }
                                 ));
-                                if let Some((_, revision, details)) = &self.form.reviewed_plan {
+                                if let Some((_, revision, details, _)) = &self.form.reviewed_plan {
                                     ui.label(format!(
                                         "Reviewed revision · {}",
                                         revision.map_or_else(
@@ -346,6 +356,7 @@ impl TaskPanel {
                                                 s.task_id.clone(),
                                                 s.plan_revision,
                                                 s.plan_details.clone(),
+                                                s.requirements.clone(),
                                             ))
                                 })
                             }
@@ -596,6 +607,9 @@ impl TaskPanel {
                 if task.review_required == Some(true) {
                     ui.label("Service requests review");
                 }
+                for issue in &task.plan_review_issues {
+                    ui.colored_label(egui::Color32::YELLOW, issue);
+                }
                 if let Some(details) = &task.plan_details {
                     CollapsingHeader::new("Plan scope and validation")
                         .id_salt("hermes-doofus-plan-details").show(ui, |ui| {
@@ -661,6 +675,7 @@ mod tests {
             plan_pending: false,
             plan_details: Some(r#"{"goal":"Inspect source"}"#.into()),
             plan_schedule: Some(serde_json::json!({"ok":true,"ready":["step-1"]})),
+            plan_review_issues: Vec::new(),
             audit_status: None,
             audit_stale: None,
             audit_verified: None,
@@ -736,7 +751,8 @@ mod tests {
     #[test]
     fn incomplete_plan_cannot_be_accepted_or_executed() {
         let mut task = snapshot();
-        task.plan_details = None;
+        task.plan_review_issues
+            .push("uncovered mandatory requirement: REQ-001".into());
         let panel = std::cell::RefCell::new(TaskPanel {
             connected: true,
             snapshot: Some(task),

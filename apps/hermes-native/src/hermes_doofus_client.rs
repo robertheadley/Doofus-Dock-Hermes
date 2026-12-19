@@ -18,11 +18,13 @@ pub(crate) struct TaskRow {
     pub state: String,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 pub(crate) struct Requirement {
     pub req_id: String,
     pub text: String,
     pub status: String,
+    pub obligation_kind: Option<String>,
+    pub verification_applicability: Option<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -38,6 +40,7 @@ pub(crate) struct TaskSnapshot {
     pub plan_pending: bool,
     pub plan_details: Option<String>,
     pub plan_schedule: Option<Value>,
+    pub plan_review_issues: Vec<String>,
     pub audit_status: Option<String>,
     pub audit_stale: Option<bool>,
     pub audit_verified: Option<bool>,
@@ -99,6 +102,39 @@ fn audit_projection(
         progress,
         data["handoff"]["review_required"].as_bool(),
     )
+}
+
+/// Use the bridge's classifications to identify obligations owed in this task.
+fn plan_coverage_issues(requirements: &[Requirement], offered: &Value) -> Vec<String> {
+    let mut issues = Vec::new();
+    let mut current = Vec::new();
+    let mut known = Vec::new();
+    for requirement in requirements {
+        match (
+            requirement.obligation_kind.as_deref(),
+            requirement.verification_applicability.as_deref(),
+        ) {
+            (Some("requirement"), Some("current")) => {
+                current.push(requirement.req_id.clone());
+                known.push(requirement.req_id.clone());
+            }
+            (
+                Some(
+                    "requirement" | "question" | "proposal" | "preference" | "future_invariant"
+                    | "informational",
+                ),
+                Some("current" | "future" | "non_verifiable"),
+            ) => known.push(requirement.req_id.clone()),
+            _ => issues.push(format!(
+                "Requirement {} has no recognized classification",
+                requirement.req_id
+            )),
+        }
+    }
+    issues.extend(doofus_core::governance::inspect_plan_coverage(
+        &current, &known, offered,
+    ));
+    issues
 }
 
 fn safe_text(value: &str, max: usize) -> bool {
@@ -421,11 +457,17 @@ impl Client {
                 .is_object()
                 .then(|| doofus_core::planning::dependency_schedule(offered, &json!([])))
         });
+        let plan_review_issues = plan.as_ref().map_or_else(Vec::new, |p| {
+            plan_coverage_issues(&requirements, &p["data"]["offered"])
+        });
         let plan_details = plan.as_ref().and_then(|p| {
             let data = &p["data"];
             let offered = &data["offered"];
             if offered["plan_id"] != p["plan_id"]
                 || offered["revision"] != data["revision"]
+                || ["steps", "goal", "scope", "completion_conditions"]
+                    .iter()
+                    .any(|field| offered[*field] != data[*field])
                 || data["revision"].as_u64().is_none()
                 || !data["steps"]
                     .as_array()
@@ -505,6 +547,7 @@ impl Client {
             plan_pending,
             plan_details,
             plan_schedule,
+            plan_review_issues,
             audit_status,
             audit_stale,
             audit_verified,
@@ -576,6 +619,30 @@ mod tests {
             })
             .is_err()
         );
+    }
+
+    #[test]
+    fn plan_review_requires_classified_current_obligations() {
+        let row = |id: &str, kind: Option<&str>, applicability: Option<&str>| Requirement {
+            req_id: id.into(),
+            text: "Requirement".into(),
+            status: "captured".into(),
+            obligation_kind: kind.map(str::to_owned),
+            verification_applicability: applicability.map(str::to_owned),
+        };
+        let rows = [
+            row("R1", Some("requirement"), Some("current")),
+            row("Q1", Some("question"), Some("non_verifiable")),
+        ];
+        let plan = json!({"steps":[{"requirements":["R1"]}]});
+        assert!(plan_coverage_issues(&rows, &plan).is_empty());
+        let issues = plan_coverage_issues(&rows, &json!({"steps":[{"requirements":["Q1"]}]}));
+        assert!(
+            issues
+                .iter()
+                .any(|s| s.contains("uncovered mandatory requirement: R1"))
+        );
+        assert!(!plan_coverage_issues(&[row("R1", None, None)], &plan).is_empty());
     }
 
     #[test]
