@@ -128,3 +128,9 @@ The [benchmark follow-up](research/architecture-audit-2026-12-17/BENCHMARK_FOLLO
 links nine receipts, source revisions, reproduction commands and limitations.
 The experiments found two backend correctness issues that were repaired on
 main. Test-only caching and graph indexing remain unadopted.
+
+## Doofus Code portable measurements — 2026-12-19
+
+Windows x64, package `092b6d54`, Doofus UI `f9ddc49c`. Three sequential offline 1440x900 session inspections measured 608.992, 609.516 and 609.280 ms. Peak working sets were 91,467,776, 92,008,448 and 91,545,600 bytes. CPU was 0.546875, 0.484375 and 0.5 seconds. Each direct process reported 49,798 write-transfer bytes. Raw [run 1](../apps/hermes-native/artifacts/agent-ui/chat-edition-process-092b6d54-20261219-1.json), [run 2](../apps/hermes-native/artifacts/agent-ui/chat-edition-process-092b6d54-20261219-2.json) and [run 3](../apps/hermes-native/artifacts/agent-ui/chat-edition-process-092b6d54-20261219-3.json) include 100 ms sampling. Transfer counters include non-disk I/O and exclude children and GPU memory.
+
+The [message probe](../apps/hermes-native/artifacts/agent-ui/chat-edition-message-092b6d54-20261219.json) recorded WM_NULL p50 0.1104 ms and p95 0.135 ms with zero timeouts. UI state round-trip p50 was 1.0839 ms and p95 1.9989 ms. The [synthetic input-to-renderer PNG probe](../apps/hermes-native/artifacts/agent-ui/chat-edition-input-render-092b6d54-20261219.json) recorded ten samples, p50 41.59 ms and p95 57.35 ms. It excludes physical display presentation. The [physical disk probe](../apps/hermes-native/artifacts/agent-ui/chat-edition-disk-092b6d54-20261219.json) includes machine-wide background writes and a drain interval. These observations do not establish a performance improvement or a per-process physical write total.

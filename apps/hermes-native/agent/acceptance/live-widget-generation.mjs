@@ -286,7 +286,8 @@ try {
   } else if (!candidate || !packagePreview) {
     outcome = "model_response_without_valid_candidate";
   } else {
-    await page.getByRole("Button", { name: "Preview generated widget" }).click();
+    // Use the native accessibility action for an off-screen preview control.
+    await page.getByRole("Button", { name: "Preview generated widget" }).activate();
     const previewDeadline = Date.now() + 20_000;
     let installControl = false;
     while (Date.now() < previewDeadline) {

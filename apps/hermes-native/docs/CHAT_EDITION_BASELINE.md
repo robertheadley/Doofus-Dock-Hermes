@@ -473,3 +473,7 @@ Windows window and fullscreen controls were inspected on one display. The observ
 The task panel now checks current classified requirement coverage and compares the offered plan's displayed fields before enabling acceptance or execution. Changed requirements invalidate an open review. The isolated bridge round trip passed against the real local service. The shared Rust appearance inspection and native read-only chat command remain bounded to supported settings. See the [host integration notes](../../../docs/DOOFUS_HOST_INTEGRATION.md) for remaining dispatcher and governance authority work.
 
 The latest managed bridge health check returned `tunnel_client_not_seen`. Existing live package receipts refer to `bf4b97b0`; source-matched package validation is tracked separately.
+
+### Source-matched portable follow-up — 2026-12-19
+
+The [canonical plan](../../../docs/CHAT_EDITION_PLAN.md#portable-source-matched-validation--2026-12-19) links the package and live receipts for `092b6d54`. A pointer activation failed to open the widget preview on the first attempt. The acceptance runner switched to the native accessibility action and the full widget lifecycle passed. These are isolated off-screen checks. Managed access and physical reference acceptance remain open.

@@ -9386,3 +9386,16 @@ Added caret-aware inline skill autocomplete to Hermes Native. Selecting an item 
 - performance: No performance improvement claimed. Release build and source-matched package checks are tracked separately.
 - risks: Managed tunnel is unavailable. DHI-04 full dispatcher extraction, DHI-05 authoritative governance writes, wider semantic editing, physical DPI and agreed visual tolerances remain open.
 - follow_up: Validate the source-bound portable package and isolated live workflows, then continue the remaining P0 gates.
+
+## Doofus Code portable acceptance — 2026-12-19
+
+- id: doofus-code-p0-package-20261219
+- timestamp: 2026-12-19T01:53:51.970812+00:00
+- what: Corrected the off-screen widget preview activation and recorded source-matched portable and live receipts plus Windows measurements.
+- why: Verify the published P0 slice through the real isolated provider and make failures observable.
+- components: Native acceptance runner, portable package, widget lifecycle, streaming edits, task review, approvals and recovery.
+- type: Validation and test repair.
+- validation: Portable smoke, five isolated live suites, three process runs, message, synthetic input and physical disk probes passed after correcting fixture invocations.
+- performance: Measurements recorded in docs/BENCHMARKS.md; no speedup or physical presentation claim.
+- risks: Managed bridge, physical DPI and visual tolerances remain unverified. DHI-04 and DHI-05 remain open.
+- follow_up: Continue the remaining P0 acceptance and governance extraction gates.
